@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <!-- Typed IDs as primitives (IIdCatalog visitor) and paging defaults (PageRequest). -->
     <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" />
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
   </ItemGroup>
 </Project>

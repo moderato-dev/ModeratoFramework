@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" />
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
   </ItemGroup>
 </Project>

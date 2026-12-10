@@ -3,7 +3,16 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Ids/Moderato.Ids.csproj" />
+    <!-- The typed ID in TestsIds.cs is real generator output, as in a module. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <Using Include="Xunit" />
   </ItemGroup>
 </Project>

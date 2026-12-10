@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <!-- AddModeratoAuditing (ambient scope, policy) and the audit scope carrier. -->
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <!-- Records go to the module's outbox (IOutbox); m.UseEntityFrameworkAuditing<TDbContext>() registers their publication. -->
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
   </ItemGroup>
 </Project>

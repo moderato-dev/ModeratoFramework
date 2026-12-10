@@ -1,21 +1,75 @@
 # Moderato.AspNetCore.ProblemDetails
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Every error response as RFC 9457 Problem Details: domain errors via `IProblemFactory` (translated `detail`, `code`, `parameters`), validation and binding failures (400), unexpected exceptions (generic 500), and bodiless statuses (401/403/404/405/415). Builds on ASP.NET Core's `AddProblemDetails`, `AddValidation`, `UseExceptionHandler`, `UseStatusCodePages`.
 
 ## Install
-1. `<PackageReference Include="Moderato.AspNetCore.ProblemDetails" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.AspNetCore.ProblemDetails" />` (or via `Moderato.Layer.Api`)
+2. Host: `services.AddModeratoProblemDetails(o => o.ErrorTypeBaseUri = new("https://docs.example.com/errors/"))` (idempotent; adds `AddModeratoLocalization`, `AddProblemDetails`, `AddValidation`).
+3. Pipeline, first: `app.UseModeratoProblemDetails()` (= `UseExceptionHandler().UseStatusCodePages()`), then `UseAuthentication()`/`UseAuthorization()` explicitly so 401/403 pass through it, then `UseRequestLocalization(...)` (host concern: user → tenant → global culture).
+
+## Types
+|Type|Use|
+|-|-|
+|`IProblemFactory`|`IResult Create<TError>(TError domainError, int statusCode)` (400–599); `IResult Validation<TError>(TError domainError, string field)` (400, `errors[field]`). `TError`: a `DomainError` or a union of them (`DomainError.From`)|
+|`ModeratoProblemDetailsOptions`|`ErrorTypeBaseUri`, `IsExceptionDetailIncluded`|
+|`ProblemMembers`|Extension member names: `code`, `messageKey`, `parameters`, `traceId`, `exception`|
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// Every error mapped explicitly: a missing arm is CS8509, a build error.
+private static async Task<IResult> HandleAsync(long customerId, OpenAccountRequest request,
+    OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken)
+{
+    var result = await handler.HandleAsync(customerId, request, cancellationToken);
+    return result.Match(
+        ok => TypedResults.Created($"/banking/accounts/{ok.AccountId}", ok),
+        error => error switch
+        {
+            InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
+            CustomerNotFoundError e => problems.Create(e, 404),
+            MaxAccountsReachedError e => problems.Create(e, 422),
+            CustomerBlockedError e => problems.Create(e, 422),
+            ConcurrencyConflictError e => problems.Create(e, 409),
+        });
+}
 ```
+
+`problems.Create(new MaxAccountsReachedError(Actual: 5, Maximum: 5), 422)` with `Accept-Language: nl`:
+```json
+{
+  "type": "https://docs.example.com/errors/accounts.max-reached",
+  "title": "Unprocessable Entity",
+  "status": 422,
+  "detail": "Maximaal 5 rekeningen; u hebt er 5.",
+  "code": "accounts.max-reached",
+  "messageKey": "accounts.max-reached",
+  "parameters": { "actual": 5, "maximum": 5 },
+  "traceId": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+}
+```
+
+## Behaviour
+|Case|Response|
+|-|-|
+|`Create(error, status)`|`status`; `type` = base URI + code (no base URI: RFC 9110 section link); `detail` in `CurrentUICulture`|
+|`Validation(error, field)`|400; `errors[field]` = translated detail; same extension members|
+|Data annotations fail (body, `[AsParameters]`, parameters)|400, `errors` keyed by CLR path (`Name`, `Holders[1].Email`); contracts in other assemblies too|
+|Invalid JSON / wrong type / missing `required` member|400, key `$` or `$.name`, fixed message: no input, position or type names echoed|
+|Unexpected exception|500 with `type`, `title`, `status`, `traceId` only; `exception` (type, message, stack) only in Development|
+|`BadHttpRequestException`|Its own status (400, 413, ...), same shape|
+|401/403/404/405/415 without body|Problem Details with that status (status code pages)|
+|`AddModeratoProblemDetails` twice|Registered once|
+
+Validation runs before endpoint filters (ASP.NET Core's validation filter). ASP.NET Core's validation generator only sees endpoints and types of the compilation that calls `AddValidation`; this package adds a reflection resolver for data annotations on types from any assembly (cached per type; DI services and `[FromServices]` are skipped).
 
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
+|`ErrorTypeBaseUri`|`null`|Base of `type`: `{base}/{code}`; `null` = RFC 9110 link per status|
+|`IsExceptionDetailIncluded`|`null`|`null` = Development only; `true`/`false` force it|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Results and errors](../../dotnet-backend/references/results-and-errors.md)
+- [API: validation](../../dotnet-backend/references/api.md)
+- [Example: endpoints](../../dotnet-backend/references/example-application-api.md)
+- ADR-0002 (union errors), ADR-0009 (localization contract)

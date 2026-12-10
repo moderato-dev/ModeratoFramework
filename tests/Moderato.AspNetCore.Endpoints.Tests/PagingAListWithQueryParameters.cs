@@ -1,0 +1,61 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Moderato.AspNetCore.Endpoints.Tests.Fixtures;
+using Moderato.Testing.Integration;
+
+namespace Moderato.AspNetCore.Endpoints.Tests;
+
+/// <summary>
+/// <c>GET</c> with <c>[AsParameters]</c> on a <c>PageRequest</c> query: ASP.NET Core binds an absent value as 0 (the
+/// initializer is lost); module endpoints get the contract's defaults instead.
+/// </summary>
+public sealed class PagingAListWithQueryParameters : IAsyncLifetime
+{
+    private WebApplication _app = null!;
+    private HttpClient _client = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        _app = await BankingApi.StartAsync(map: app => app.MapGet("/plain", ([AsParameters] EligibleCustomersQuery query) => query).WithPageDefaults());
+        _client = _app.ClientWith();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _client.Dispose();
+        await _app.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Absent_page_and_page_size_take_the_contract_defaults()
+    {
+        var query = await GetAsync("/banking/customers");
+
+        Assert.Equal(1, query.Page);
+        Assert.Equal(25, query.PageSize);
+    }
+
+    [Fact]
+    public async Task Given_values_are_kept()
+    {
+        var query = await GetAsync("/banking/customers?page=3&pageSize=10&search=jans");
+
+        Assert.Equal(new EligibleCustomersQuery { Page = 3, PageSize = 10, Search = "jans" }, query);
+    }
+
+    [Fact]
+    public async Task Endpoints_outside_modules_opt_in_with_WithPageDefaults()
+    {
+        var query = await GetAsync("/plain?pageSize=5");
+
+        Assert.Equal(1, query.Page);
+        Assert.Equal(5, query.PageSize);
+    }
+
+    private async Task<EligibleCustomersQuery> GetAsync(string uri)
+    {
+        using var response = await _client.GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
+        await response.AssertStatusAsync(System.Net.HttpStatusCode.OK);
+        return (await response.Content.ReadFromJsonAsync<EligibleCustomersQuery>(TestContext.Current.CancellationToken))!;
+    }
+}

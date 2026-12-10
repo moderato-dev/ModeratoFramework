@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+  </ItemGroup>
+</Project>

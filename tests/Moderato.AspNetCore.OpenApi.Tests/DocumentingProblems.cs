@@ -1,0 +1,51 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.OpenApi;
+using Moderato.AspNetCore.OpenApi.Tests.Fixtures;
+
+namespace Moderato.AspNetCore.OpenApi.Tests;
+
+/// <summary>Every declared problem is documented as Problem Details with the Moderato members.</summary>
+public sealed class DocumentingProblems : IAsyncLifetime
+{
+    private const string ProblemJson = "application/problem+json";
+
+    private WebApplication _app = null!;
+    private OpenApiDocument _document = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        _app = await BankingApi.StartAsync();
+        _document = await _app.DocumentAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    [Theory]
+    [InlineData("400")]
+    [InlineData("404")]
+    [InlineData("409")]
+    [InlineData("422")]
+    public void Each_declared_problem_is_a_problem_json_response(string status)
+    {
+        var responses = _document.Operation("/banking/customers/{customerId}/accounts", "POST").Responses!;
+
+        Assert.Contains(ProblemJson, responses[status].Content!.Keys);
+    }
+
+    [Theory]
+    [InlineData("ProblemDetails")]
+    [InlineData("HttpValidationProblemDetails")]
+    public void A_problem_has_code_message_key_parameters_and_trace_id(string schema)
+    {
+        var problem = _document.Component(schema);
+
+        Assert.Equal(JsonSchemaType.String, problem.Property("code").Type);
+        Assert.Equal(JsonSchemaType.String, problem.Property("messageKey").Type);
+        Assert.Equal(JsonSchemaType.Object, problem.Property("parameters").Type);
+        Assert.Equal(JsonSchemaType.String, problem.Property("traceId").Type);
+    }
+
+    [Fact]
+    public void Every_problem_member_has_an_example() =>
+        Assert.All(_document.Component("HttpValidationProblemDetails").Properties!, property => Assert.NotNull(Assert.IsType<OpenApiSchema>(property.Value).FirstExample()));
+}

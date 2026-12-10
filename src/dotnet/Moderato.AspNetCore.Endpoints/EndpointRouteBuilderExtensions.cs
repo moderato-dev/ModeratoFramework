@@ -1,0 +1,70 @@
+using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Modularity;
+
+namespace Moderato.AspNetCore.Endpoints;
+
+/// <summary>Maps endpoints and modules: explicitly, no scanning.</summary>
+public static class EndpointRouteBuilderExtensions
+{
+    /// <summary>The HTTP method of complex searches (RFC 9110 extension, OpenAPI 3.2 <c>query</c>): safe, idempotent, with a body.</summary>
+    public const string Query = "QUERY";
+
+    private static readonly string[] QueryMethod = [Query];
+
+    /// <summary>Maps <typeparamref name="TEndpoint"/> on <paramref name="app"/>: <c>app.Map&lt;OpenAccountEndpoint&gt;()</c>.</summary>
+    /// <typeparam name="TEndpoint">The endpoint.</typeparam>
+    /// <param name="app">The route builder, usually the module's group.</param>
+    /// <returns>The same builder, to map the next endpoint.</returns>
+    public static IEndpointRouteBuilder Map<TEndpoint>(this IEndpointRouteBuilder app)
+        where TEndpoint : IEndpoint
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        TEndpoint.Map(app);
+        return app;
+    }
+
+    /// <summary>
+    /// Maps an HTTP <c>QUERY</c> endpoint (<c>MapMethods(pattern, ["QUERY"], handler)</c>). A complex parameter binds from the
+    /// JSON body, as for <c>POST</c>; OpenAPI 3.2 documents it as a <c>query</c> operation.
+    /// </summary>
+    /// <param name="app">The route builder.</param>
+    /// <param name="pattern">The route pattern.</param>
+    /// <param name="handler">The handler; its query parameter is the body.</param>
+    /// <returns>The endpoint builder.</returns>
+    public static RouteHandlerBuilder MapQuery(this IEndpointRouteBuilder app, [StringSyntax("Route")] string pattern, Delegate handler) =>
+        app.MapMethods(pattern, QueryMethod, handler);
+
+    /// <summary>
+    /// Maps every installed module (<c>builder.AddModule&lt;T&gt;()</c>) that implements <see cref="IModuleWithEndpoints"/>, in the
+    /// order added, each under its own group: route <c>/{name in kebab-case}</c>, tag = name in PascalCase,
+    /// <see cref="ModuleEndpointMetadata"/>, and <see cref="PageDefaults.WithPageDefaults{TBuilder}"/>.
+    /// <c>banking</c> → <c>/banking</c>, tag <c>Banking</c>; <c>customerCare</c> → <c>/customer-care</c>, tag <c>CustomerCare</c>.
+    /// </summary>
+    /// <param name="app">The app, or a group to put all modules under (<c>app.MapGroup("/api").MapModules()</c>).</param>
+    /// <returns>The same builder.</returns>
+    /// <exception cref="InvalidOperationException">No module was added.</exception>
+    public static IEndpointRouteBuilder MapModules(this IEndpointRouteBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var registry = app.ServiceProvider.GetService<IModuleRegistry>()
+            ?? throw new InvalidOperationException("No modules are installed. Add them in the host with builder.AddModule<TModule>() before app.MapModules().");
+
+        foreach (var module in registry.Modules)
+        {
+            if (module is not IModuleWithEndpoints withEndpoints)
+                continue;
+
+            var group = app.MapGroup("/" + ModuleNames.ToKebabCase(module.Name))
+                .WithTags(ModuleNames.ToPascalCase(module.Name))
+                .WithMetadata(new ModuleEndpointMetadata(module.Name))
+                .WithPageDefaults();
+            withEndpoints.MapEndpoints(group);
+        }
+
+        return app;
+    }
+}

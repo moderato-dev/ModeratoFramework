@@ -1,21 +1,97 @@
 # Moderato.AspNetCore.Endpoints
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints per module under the module's route group (`MapModules`), the HTTP `QUERY` verb, paging defaults for `[AsParameters]`, permission policies, typed IDs in JSON, and an endpoint catalog for convention tests.
 
 ## Install
-1. `<PackageReference Include="Moderato.AspNetCore.Endpoints" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.AspNetCore.Endpoints" />` (or via `Moderato.Layer.Api`)
+2. Host: `services.AddModeratoEndpoints()` (typed-ID JSON converters from every registered `IIdCatalog`), then after the pipeline: `app.MapModules()`.
+3. Module `Install`: `services.AddIds(BankingIds.Catalog).AddPermissions(BankingPermissions.All)`.
+
+## Types
+|Type|Use|
+|-|-|
+|`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case|
+|`IModuleWithEndpoints`|`void MapEndpoints(IEndpointRouteBuilder app)`; implemented next to `IModule`|
+|`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`, `Query = "QUERY"`|
+|`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property initializer (MapModules applies it per module)|
+|`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission|
+|`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
+|`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
+|`EndpointCatalog.Describe(IServiceProvider)`|`IReadOnlyList<EndpointInfo>`: `Name`, `HttpMethod`, `Route`, `ResponseType`, `IsList`, `Module`|
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// Banking.Api/Customers/GetCustomer/GetCustomerEndpoint.cs: route value is the typed ID (IParsable)
+public sealed class GetCustomerEndpoint : IEndpoint
+{
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapGet("/customers/{customerId}", Handle)
+           .WithName("GetCustomer")
+           .RequireAuthorization(BankingPermissions.AccountsRead);
+
+    private static Ok<CustomerResponse> Handle(CustomerId customerId) =>
+        TypedResults.Ok(new CustomerResponse { CustomerId = customerId, Name = "Jan Janssens" });
+}
+
+// HTTP QUERY with a JSON body: complex searches
+public sealed class EligibleCustomersEndpoint : IEndpoint
+{
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapQuery("/customers/eligible-for-account", Handle)
+           .WithName("EligibleCustomersForAccount");
+
+    private static Ok<PagedResult<string>> Handle(EligibleCustomersQuery query) =>
+        TypedResults.Ok(PagedResult.Create<string>([query.Search ?? "all"], query, totalItems: 1));
+}
+
+// Banking.Api/BankingModule.cs: the framework makes the group, the module lists its endpoints
+public sealed class BankingModule : IModule, IModuleWithEndpoints
+{
+    public string Name => "banking";
+
+    public void Install(IServiceCollection services, IConfiguration configuration) => services
+        .AddIds(TestsIds.Catalog)   // the generated catalog of the module's IDs
+        .AddPermissions(BankingPermissions.All);
+
+    public void MapEndpoints(IEndpointRouteBuilder app) => app
+        .Map<GetCustomerEndpoint>()
+        .Map<EligibleCustomersEndpoint>();
+}
+
+// Host
+builder.Services.AddModeratoEndpoints();
+builder.AddModule<BankingModule>();
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapModules();
 ```
+
+Permissions are plain constants (`public const string AccountsOpen = "accounts.open"`) plus `All`; nested classes (`BankingPermissions.Accounts.Open`) trip CA1034.
+
+## Behaviour
+|Case|Result|
+|-|-|
+|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group `/{kebab-name}` (`customerCare` → `/customer-care`), tag `CustomerCare`, `ModuleEndpointMetadata`, page defaults|
+|`MapModules()` without `AddModule`|`InvalidOperationException` naming `builder.AddModule<TModule>()`|
+|`MapQuery`|`QUERY` only (other verbs 405); body bound like POST; empty body with nullable parameter → `null`|
+|`[AsParameters] PageRequest`, `page`/`pageSize` absent|`1` / `25` (initializers), not `0`|
+|`RequireAuthorization("accounts.open")`|Unauthenticated 401; no `permission` claim with that value 403|
+|`AddPermissions` for an existing policy name|Existing policy kept|
+|Typed ID in route/query|Bound via `IParsable`; invalid → 400|
+|Typed ID in JSON|Primitive (`42`, `"0193…"`), not `{ "value": … }`|
+|`EndpointCatalog.Describe`|Route `/banking/customers/{customerId}`; `ResponseType` = lowest 2xx typed response; `IsList` = paged parameter; excluded-from-description endpoints skipped|
+
+Convention test input (`Moderato.Testing.Architecture`): `EndpointCatalog.Describe(factory.Services).Select(e => new EndpointDescriptor(e.Name, e.HttpMethod, e.Route, e.ResponseType, e.IsList))`.
 
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
+|`PermissionOptions.ClaimType`|`permission`|Claim checked by permission policies; matches `Moderato.Testing.Integration` test users|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [API](../../dotnet-backend/references/api.md)
+- [Platform: authorization](../../dotnet-backend/references/platform.md)
+- [Example: endpoints](../../dotnet-backend/references/example-application-api.md)
+- [Convention tests](../../dotnet-testing/references/convention-tests.md)
+- ADR-0001 (explicit module wiring)

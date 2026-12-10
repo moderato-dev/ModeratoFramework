@@ -2,8 +2,23 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
+
+  <!--
+    Tests that need SQL Server (MODERATO_TEST_SQL or Docker) carry [Trait("Category", "slow")] and are left out by default,
+    so a run without Docker passes quickly. Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Ids/Moderato.EntityFrameworkCore.Ids.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The sample IDs in Fixtures/ are real generator output, as in a module's Domain.Shared. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <Using Include="Xunit" />
   </ItemGroup>
 </Project>

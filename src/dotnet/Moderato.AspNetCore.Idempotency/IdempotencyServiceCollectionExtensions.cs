@@ -1,0 +1,39 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+
+namespace Moderato.AspNetCore.Idempotency;
+
+/// <summary>Registers HTTP idempotency.</summary>
+public static class IdempotencyServiceCollectionExtensions
+{
+    /// <summary>
+    /// Adds the options (validated on start) and <see cref="TimeProvider.System"/> unless a <see cref="TimeProvider"/> is
+    /// registered. A store is needed too: <see cref="AddInMemoryIdempotencyStore"/> or a module's database store.
+    /// </summary>
+    /// <param name="services">The services.</param>
+    /// <param name="configure">Changes the defaults.</param>
+    /// <returns>The same services, for chaining.</returns>
+    public static IServiceCollection AddModeratoIdempotency(this IServiceCollection services, Action<IdempotencyOptions>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        var options = services.AddOptions<IdempotencyOptions>().ValidateOnStart();
+        if (configure is not null) options.Configure(configure);
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<IdempotencyOptions>>(new IdempotencyOptionsValidator()));
+        services.TryAddSingleton(TimeProvider.System);
+        return services;
+    }
+
+    /// <summary>Adds the <see cref="InMemoryIdempotencyStore"/> as the default <see cref="IIdempotencyStore"/> (tests, development).</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same services, for chaining.</returns>
+    public static IServiceCollection AddInMemoryIdempotencyStore(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.TryAddSingleton(provider => new InMemoryIdempotencyStore(provider.GetRequiredService<TimeProvider>()));
+        services.TryAddSingleton<IIdempotencyStore>(provider => provider.GetRequiredService<InMemoryIdempotencyStore>());
+        return services;
+    }
+}

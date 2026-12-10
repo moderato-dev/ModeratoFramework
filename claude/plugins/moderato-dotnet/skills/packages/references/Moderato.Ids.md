@@ -4,7 +4,7 @@ Contracts for strongly typed IDs: `[Id]`, `IId<TSelf, TValue>`, the per-assembly
 
 ## Install
 1. `<PackageReference Include="Moderato.Ids" />` (or via `Moderato.Layer.Domain` / `.Contracts`)
-2. No registration. JSON: `options.Converters.AddIds(BankingIds.Catalog)` per module.
+2. Module `Install`: `services.AddIds(BankingIds.Catalog)` (singleton `IIdCatalog`, added once). Layers read `IEnumerable<IIdCatalog>`: EF Core via [Moderato.EntityFrameworkCore.Ids](Moderato.EntityFrameworkCore.Ids.md); JSON: `options.Converters.AddIds(catalog)`.
 
 ## Types
 |Type|Use|
@@ -15,6 +15,7 @@ Contracts for strongly typed IDs: `[Id]`, `IId<TSelf, TValue>`, the per-assembly
 |`IIdVisitor`|`Visit<TId, TValue>() where TId : struct, IId<TId, TValue> where TValue : notnull`|
 |`Json.IdJsonConverter<TId, TValue>`|`JsonConverter<TId>`: raw value; also dictionary keys; trimming/AOT safe|
 |`Json.IdJsonConverterCollectionExtensions.AddIds`|`IList<JsonConverter>.AddIds(IIdCatalog)`: one converter per ID|
+|`IdServiceCollectionExtensions.AddIds`|`IServiceCollection.AddIds(IIdCatalog)`: `TryAddEnumerable` singleton `IIdCatalog`|
 
 `TValue`: `int`, `long`, `Guid`, `string` (what the generator supports).
 

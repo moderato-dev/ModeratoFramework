@@ -1,21 +1,86 @@
 # Moderato.EntityFrameworkCore.Auditing
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Audits a module's EF Core changes (ADR-0004): a `SaveChanges` interceptor diffs registered rows into `AuditRecord`s and adds them to the module's outbox in the same transaction, and stamps the "created/changed by and when" columns.
 
 ## Install
-1. `<PackageReference Include="Moderato.EntityFrameworkCore.Auditing" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.EntityFrameworkCore.Auditing" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
+2. Rows: `entity.HasAuditColumns()`; module: `m.UseEntityFrameworkAuditing<TDbContext>(...)` next to `m.UseEntityFrameworkOutbox<TDbContext>()`; levels: `services.AddAuditPolicy(...)` (Moderato.Auditing).
+3. Migration: the four audit columns on every audited table (below). `AddModeratoAuditing()` is called for you.
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// BankingDbContext.OnModelCreating: every aggregate row gets the audit columns
+modelBuilder.Entity<CustomerRow>(customer =>
+{
+    customer.ToTable("Customers");
+    customer.HasAuditColumns();   // CreatedAt, CreatedBy, ChangedAt, ChangedBy (shadow properties)
+});
+
+// BankingModule.Install: explicit row → entity type mapping (storage model ≠ domain model), personal data outside the domain
+services.AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
+    .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("iban").Ignore("lastSeenAt"))
+    .Entity("draft", AuditLevel.Off));
+services.AddMessaging("banking", m => m
+    .UseEntityFrameworkOutbox<BankingDbContext>()
+    .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
+        .Entity<CustomerRow>("customer", customer => customer.Id)
+        .Entity<NoteRow>("note", note => note.Id)));
+
+// Handler: the scope gives the records their business meaning; the repository's SaveChanges does the rest
+using var action = scopes.Begin("audit.customers.registered", new Dictionary<string, AuditValue> { ["customerName"] = "Ada" });
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Type|Meaning|
+|-|-|
+|`UseEntityFrameworkAuditing<TDbContext>(audit)`|Publishes `<module>.audit-recorded.v1`, keyed scoped `IAuditRecordSink`, interceptor on `TDbContext`|
+|`AuditedEntitiesBuilder.Entity<TRow>(entityType, id, fields?)`|Exact row type → entity type key + ID (read after the insert); `fields.Field(nameof(Row.Prop), "key")` renames|
+|`HasAuditColumns()`|Shadow columns, stamped on every insert/update of the row, whatever the level|
+|`AuditColumns`|Column names (`EF.Property<DateTimeOffset>(row, AuditColumns.CreatedAt)` in queries)|
+|`AuditRecordedIntegrationEvent`|The wire contract below; `From(AuditRecord)`, `ToAuditRecord()`, `MessageTypeOf(module)`|
+|`EntityFrameworkAuditing.UnscopedKey`|`audit.unscoped`: scope key of saves outside an audit scope (one new scope ID per save)|
+
+## Audit columns (every audited table)
+|Column|Type|Null|Stamped|
+|-|-|-|-|
+|`CreatedAt`|`datetimeoffset`|no|Insert; never changed afterwards (an overwrite is reverted)|
+|`CreatedBy`|`nvarchar(128)`|yes|Insert; `ICurrentUser.UserId`, `NULL` = system work|
+|`ChangedAt`|`datetimeoffset`|no|Insert and every update|
+|`ChangedBy`|`nvarchar(128)`|yes|Insert and every update|
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Registered row added / changed / deleted|One record: `created` (non-null values) / `changed` (changed fields, old → new) / `deleted` (last non-null values)|
+|Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: add them with `IAuditRecordSink`|
+|Field `ValueExcluded` · `Ignored`|Field name only, never a value · not recorded; a save changing only ignored fields records nothing|
+|Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns|
+|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name|
+|Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction or one the interceptor begins and commits|
+|Save fails (either save)|Nothing stored: neither the change nor its records|
+|Who, tenant, scope, time|`ICurrentUser`, `ITenantContext`, `IAuditContext.Current` (or `audit.unscoped`), `TimeProvider`; trace from the scope or `Activity.Current`|
+|DbContext not the scope's instance (factory, pool, `new`)|`InvalidOperationException` on save: the outbox writes to the scope's DbContext|
+
+## Contract for the audit module
+- Message type `<module>.audit-recorded.v1` per audited module (`AuditRecordedIntegrationEvent.MessageTypeOf("banking")`); one message per record; partition key `<entityType>:<entityId>`; envelope headers carry user, tenant, trace and audit scope.
+- Subscribe once per audited module: `m.Subscribes<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf("banking"))`; store idempotently on `recordId` (at least once); `ToAuditRecord()` gives the `AuditRecord`.
+- Body (System.Text.Json web defaults):
+
+```json
+{ "recordId": "guid", "scopeId": "guid", "parentScopeId": "guid|null", "scopeKey": "audit.customers.registered",
+  "scopeParameters": { "customerName": { "kind": "text", "value": "Ada" } },
+  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "acme|null", "occurredAt": "2026-12-10T09:00:00+00:00",
+  "module": "banking", "entityType": "customer", "entityId": "17", "action": "created|changed|deleted|read", "eventKey": null,
+  "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false },
+               { "field": "iban", "oldValue": null, "newValue": null, "isValueExcluded": true } ] }
+```
+
+|`kind`|`value` (invariant text)|
+|-|-|
+|`text` · `wholeNumber` · `number`|As is · `7` · `12.50`|
+|`flag` · `identifier`|`true`/`false` · GUID `D`|
+|`timestamp` · `date`|ISO 8601 `O` with offset · `yyyy-MM-dd`|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Audit and personal data](../../dotnet-backend/references/audit.md) · [Moderato.Auditing](Moderato.Auditing.md) · [Moderato.EntityFrameworkCore.Outbox](Moderato.EntityFrameworkCore.Outbox.md)
+- ADR-0004 (audit via module outbox), [ADR-0021](../../../../../../docs/adr/0021-backend-reliability.md) (one `SaveChanges` per use case)
+- `AddDbContext`, not pooled: the interceptor reads the scope's user, tenant and outbox. With `EnableRetryOnFailure`, run a use case that inserts identity-keyed audited rows inside `CreateExecutionStrategy().ExecuteAsync(...)` with an explicit transaction.
