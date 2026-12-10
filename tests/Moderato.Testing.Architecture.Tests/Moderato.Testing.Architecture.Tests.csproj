@@ -4,6 +4,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <!-- Sample module assemblies are emitted in memory (Fixtures/Sample.cs): a violating and a conforming sample per rule, no fixture projects. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
   </ItemGroup>
 </Project>

@@ -1,2 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.assert" />
+    <!-- The rules name framework types: AggregateRoot, DomainError, IIntegrationEvent, PagedResult. -->
+    <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" />
+    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+  </ItemGroup>
 </Project>

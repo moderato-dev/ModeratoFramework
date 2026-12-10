@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
   </ItemGroup>
 </Project>

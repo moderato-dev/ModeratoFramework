@@ -1,21 +1,49 @@
 # Moderato.Modularity
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+`IModule` and `builder.AddModule<T>()`: the host installs each business module explicitly, in order, and keeps a registry of them for the edge packages. No scanning. Depends only on the DI, Configuration and Hosting abstractions.
 
 ## Install
-1. `<PackageReference Include="Moderato.Modularity" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Modularity" />` (or via `Moderato.Layer.Api`)
+2. Per module, in the host: `builder.AddModule<BankingModule>()`.
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// Banking.Module/BankingModule.cs
+public sealed class BankingModule : IModule
+{
+    public string Name => "banking";   // one source: schema, messaging, jobs, audit policy
+
+    public void Install(IServiceCollection services, IConfiguration configuration) =>
+        services.AddSingleton(new BankingService(configuration["Banking:Greeting"] ?? "none"));
+}
+
+// Host
+builder.AddModule<ReservationsModule>().AddModule<BankingModule>();
+
+// Edge packages: per module, in the order added
+var modules = app.Services.GetRequiredService<IModuleRegistry>().Modules;   // after Build
+var modules = builder.GetModuleRegistry().Modules;                          // while building
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Member|Meaning|
+|-|-|
+|`IModule.Name`|Stable camelCase name (`ModuleName.Pattern` = `^[a-z][a-zA-Z0-9]*$`); unique per host|
+|`IModule.Install(services, configuration)`|Registers the module's services; called once, immediately, by `AddModule`|
+|`AddModule<TModule>()`|`TModule : class, IModule, new()`; returns the builder for chaining|
+|`IModuleRegistry.Modules`|Installed module instances, in the order added (singleton)|
+|`GetModuleRegistry()`|The same registry before `Build()`|
+|`ModuleName.IsValid(name)`|The name rule, for packages that take a module name|
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Same module type added twice|`InvalidOperationException`, nothing installed|
+|Two modules with the same `Name`|`InvalidOperationException`, nothing installed|
+|`Name` not camelCase (`Banking`, `customer-care`)|`InvalidOperationException`|
+
+`IModuleWithEndpoints` lives in `Moderato.AspNetCore.Endpoints`: a module implements both when it has endpoints.
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Architecture: wiring](../../dotnet-backend/references/architecture.md)
+- [Example: module wiring](../../dotnet-backend/references/example-infrastructure.md)
+- ADR-0001 (explicit wiring), ADR-0012 (package structure)
