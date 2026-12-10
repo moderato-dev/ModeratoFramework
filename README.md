@@ -8,11 +8,12 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|0.1.0|
 |Decisions|`docs/adr/`|0.1.0|
 |Project template|`templates/project/`|0.1.0|
-|MSBuild SDK `Moderato.Sdk`|`src/dotnet/Moderato.Sdk/`|0.1.0, not yet built|
+|MSBuild SDK `Moderato.Sdk`|`src/dotnet/Moderato.Sdk/`|0.1.0, built and packed locally (`pack-smoke`)|
 |Version sync / check|`node scripts/sync-version.mjs [--check]`|0.1.0|
 |Skill evals|`claude/EVALS.md`|0.1.0|
 |Docs check · AI index · changelog|`node scripts/docs-check.mjs` · `llms.txt` (`build-llms-txt.mjs`) · `CHANGELOG.md` (`npx git-cliff -o CHANGELOG.md`)|0.1.0|
-|Packages, `dotnet new` / `turbo gen` templates|`src/`, `templates/`|Planned (`docs/README.md`)|
+|.NET packages|`src/` (`src/README.md`)|Skeletons, build infrastructure in place|
+|`dotnet new` / `turbo gen` templates|`templates/`|Planned (`docs/README.md`)|
 
 ## Principles
 1. Platform first: standard .NET / ASP.NET Core / React; nothing paid by default.

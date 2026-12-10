@@ -1,0 +1,47 @@
+<Project>
+  <Import Project="Moderato.Sdk/Sdk/Sdk.targets" />
+
+  <!--
+    Bootstrap: Sdk.targets adds PackageReference Moderato.Analyzers (what consumers get). In this repo the analyzers are
+    built from source instead, as an analyzer-only project reference (not a package dependency: PrivateAssets="all").
+    Roslyn components (analyzers, generators, code fixes) cannot load themselves, so they get none.
+  -->
+  <ItemGroup>
+    <PackageReference Remove="Moderato.Analyzers" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Moderato.Analyzers/Moderato.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      Condition="'$(ModeratoAnalyzers)' != 'false' and '$(IsRoslynComponent)' != 'true'" />
+  </ItemGroup>
+
+  <!-- Roslyn components: netstandard2.0, compiler-only references, packed under analyzers/ as a development dependency. -->
+  <PropertyGroup Condition="'$(IsRoslynComponent)' == 'true'">
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);ModeratoPackRoslynComponent</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsRoslynComponent)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Extra files (e.g. a code fix assembly): ModeratoRoslynPackFile items from a target in ModeratoPackRoslynComponentDependsOn. -->
+  <Target Name="ModeratoPackRoslynComponent" DependsOnTargets="$(ModeratoPackRoslynComponentDependsOn)">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath);@(ModeratoRoslynPackFile)" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Package README = the package doc in the packages skill (docs/README.md: one home per fact). -->
+  <PropertyGroup Condition="'$(IsPackable)' != 'false'">
+    <!-- PackageId gets its default only after this file; the project name is the package id unless set. -->
+    <ModeratoPackageDoc>$(ModeratoPackageDocs)$([MSBuild]::ValueOrDefault('$(PackageId)', '$(MSBuildProjectName)')).md</ModeratoPackageDoc>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(ModeratoPackageDoc)" Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+  <Target Name="ModeratoRequirePackageDoc" BeforeTargets="GenerateNuspec" Condition="'$(IsPackable)' != 'false'">
+    <Error Condition="!Exists('$(ModeratoPackageDoc)')" Text="$(PackageId) has no package doc. Create $(ModeratoPackageDoc) (node scripts/new-package.mjs $(PackageId))." />
+  </Target>
+</Project>

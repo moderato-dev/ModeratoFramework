@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Testing/Moderato.Testing.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

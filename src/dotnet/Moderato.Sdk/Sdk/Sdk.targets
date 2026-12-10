@@ -1,15 +1,11 @@
 <Project>
+  <!-- Items only: item conditions are evaluated after all properties, so project-file values count.
+       Properties that depend on project-file values live in Moderato.Project.targets (imported later). -->
+
   <!-- Analyzers in every project: fastest feedback. Opt out with <ModeratoAnalyzers>false</ModeratoAnalyzers>. -->
   <ItemGroup Condition="'$(ModeratoAnalyzers)' != 'false'">
     <PackageReference Include="Moderato.Analyzers" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
   </ItemGroup>
-
-  <!-- Lock files: same packages everywhere; CI fails when packages.lock.json is stale.
-       In targets so a project file can opt out with <ModeratoLockFiles>false</ModeratoLockFiles>. -->
-  <PropertyGroup Condition="'$(ModeratoLockFiles)' != 'false'">
-    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
-  </PropertyGroup>
 
   <!-- IsTestProject is known only after the project body: relaxed rules for test projects. -->
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">

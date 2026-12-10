@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Lock files stay on (the consumer default) but packages.lock.json is not committed: every local pack of the same
+    version has a new content hash. pack-smoke.mjs deletes it and bin/obj before each restore.
+  -->
+  <ItemGroup>
+    <!-- A meta-package: proves Moderato.* versions come from the SDK and that parts (incl. generators) flow through. -->
+    <PackageReference Include="Moderato.Layer.Domain" />
+  </ItemGroup>
+</Project>

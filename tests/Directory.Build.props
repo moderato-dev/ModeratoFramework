@@ -1,0 +1,10 @@
+<Project>
+  <!-- Test projects build exactly like the packages (Moderato.Sdk, artifacts output). tests/PackSmoke has its own files. -->
+  <Import Project="../src/dotnet/Directory.Build.props" />
+
+  <PropertyGroup>
+    <!-- xUnit v3 test projects are executables on Microsoft.Testing.Platform (global.json). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,120 @@
+<Solution>
+  <Folder Name="/Build/">
+    <Project Path="src/dotnet/Moderato.Analyzers.CodeFixes/Moderato.Analyzers.CodeFixes.csproj" />
+    <Project Path="src/dotnet/Moderato.Analyzers/Moderato.Analyzers.csproj" />
+    <Project Path="src/dotnet/Moderato.Sdk/Moderato.Sdk.csproj" />
+    <Project Path="tests/Moderato.Analyzers.Tests/Moderato.Analyzers.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="src/dotnet/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <Project Path="src/dotnet/Moderato.Domain/Moderato.Domain.csproj" />
+    <Project Path="src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj" />
+    <Project Path="src/dotnet/Moderato.Ids/Moderato.Ids.csproj" />
+    <Project Path="src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" />
+    <Project Path="src/dotnet/Moderato.Localization/Moderato.Localization.csproj" />
+    <Project Path="src/dotnet/Moderato.Results/Moderato.Results.csproj" />
+    <Project Path="tests/Moderato.Contracts.Tests/Moderato.Contracts.Tests.csproj" />
+    <Project Path="tests/Moderato.Domain.Tests/Moderato.Domain.Tests.csproj" />
+    <Project Path="tests/Moderato.Ids.Generators.Tests/Moderato.Ids.Generators.Tests.csproj" />
+    <Project Path="tests/Moderato.Ids.Tests/Moderato.Ids.Tests.csproj" />
+    <Project Path="tests/Moderato.Localization.Generators.Tests/Moderato.Localization.Generators.Tests.csproj" />
+    <Project Path="tests/Moderato.Localization.Tests/Moderato.Localization.Tests.csproj" />
+    <Project Path="tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Application/">
+    <Project Path="src/dotnet/Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <Project Path="src/dotnet/Moderato.Context/Moderato.Context.csproj" />
+    <Project Path="src/dotnet/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
+    <Project Path="src/dotnet/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <Project Path="src/dotnet/Moderato.Jobs/Moderato.Jobs.csproj" />
+    <Project Path="src/dotnet/Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
+    <Project Path="src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <Project Path="src/dotnet/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <Project Path="tests/Moderato.Auditing.Abstractions.Tests/Moderato.Auditing.Abstractions.Tests.csproj" />
+    <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
+    <Project Path="tests/Moderato.Jobs.Abstractions.Tests/Moderato.Jobs.Abstractions.Tests.csproj" />
+    <Project Path="tests/Moderato.Jobs.Hangfire.Tests/Moderato.Jobs.Hangfire.Tests.csproj" />
+    <Project Path="tests/Moderato.Jobs.InMemory.Tests/Moderato.Jobs.InMemory.Tests.csproj" />
+    <Project Path="tests/Moderato.Jobs.Tests/Moderato.Jobs.Tests.csproj" />
+    <Project Path="tests/Moderato.Messaging.Abstractions.Tests/Moderato.Messaging.Abstractions.Tests.csproj" />
+    <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
+    <Project Path="tests/Moderato.Messaging.InProcess.Tests/Moderato.Messaging.InProcess.Tests.csproj" />
+    <Project Path="tests/Moderato.Messaging.Tests/Moderato.Messaging.Tests.csproj" />
+    <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
+    <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
+    <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Edges/">
+    <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Ids/Moderato.EntityFrameworkCore.Ids.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
+    <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Endpoints.Tests/Moderato.AspNetCore.Endpoints.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Idempotency.Tests/Moderato.AspNetCore.Idempotency.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Auditing.Tests/Moderato.EntityFrameworkCore.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Ids.Tests/Moderato.EntityFrameworkCore.Ids.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
+    <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
+    <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Modules/">
+    <Project Path="src/dotnet/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
+    <Project Path="src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="tests/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj" />
+    <Project Path="tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Testing/">
+    <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
+    <Project Path="src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <Project Path="src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
+    <Project Path="tests/Moderato.Testing.Architecture.Tests/Moderato.Testing.Architecture.Tests.csproj" />
+    <Project Path="tests/Moderato.Testing.Integration.Tests/Moderato.Testing.Integration.Tests.csproj" />
+    <Project Path="tests/Moderato.Testing.Tests/Moderato.Testing.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Layers/">
+    <Project Path="src/dotnet/Moderato.Layer.Api/Moderato.Layer.Api.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Application/Moderato.Layer.Application.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Contracts/Moderato.Layer.Contracts.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Host/Moderato.Layer.Host.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Infrastructure.EfCore/Moderato.Layer.Infrastructure.EfCore.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Testing/Moderato.Layer.Testing.csproj" />
+  </Folder>
+  <Folder Name="/Templates/">
+    <Project Path="src/dotnet/Moderato.Templates/Moderato.Templates.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="src/dotnet/Directory.Build.props" />
+    <File Path="src/dotnet/Directory.Build.targets" />
+    <File Path="tests/Directory.Build.props" />
+    <File Path="tests/Directory.Build.targets" />
+    <File Path="version.json" />
+  </Folder>
+</Solution>

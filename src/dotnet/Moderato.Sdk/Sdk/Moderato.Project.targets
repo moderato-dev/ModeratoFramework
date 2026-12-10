@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Imported after the project body (CustomAfterDirectoryBuildTargets, registered in Sdk.props). Property conditions here
+    see values set in a project file; Sdk.targets cannot, because <Sdk Name="Moderato.Sdk" /> in Directory.Build.props
+    imports it at the end of that file, before the project body.
+  -->
+
+  <!-- Lock files: same packages everywhere; CI fails when packages.lock.json is stale.
+       Opt out in a project file with <ModeratoLockFiles>false</ModeratoLockFiles>. -->
+  <PropertyGroup Condition="'$(ModeratoLockFiles)' != 'false'">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+</Project>

@@ -22,6 +22,12 @@
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.globalconfig" />
   </ItemGroup>
 
+  <!-- Settings that must see project-file values (opt-outs) are imported after the project body. -->
+  <PropertyGroup>
+    <CustomAfterDirectoryBuildTargets Condition="'$(CustomAfterDirectoryBuildTargets)' != ''">$(CustomAfterDirectoryBuildTargets);$(MSBuildThisFileDirectory)Moderato.Project.targets</CustomAfterDirectoryBuildTargets>
+    <CustomAfterDirectoryBuildTargets Condition="'$(CustomAfterDirectoryBuildTargets)' == ''">$(MSBuildThisFileDirectory)Moderato.Project.targets</CustomAfterDirectoryBuildTargets>
+  </PropertyGroup>
+
   <!-- Moderato packages always match the SDK. Never repeat them in Directory.Packages.props. -->
   <ItemGroup>
     <PackageVersion Include="Moderato.Analyzers" Version="$(ModeratoVersion)" />
@@ -32,10 +38,19 @@
     <PackageVersion Include="Moderato.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Localization" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Localization.Generators" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Context" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.MultiTenancy.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.MultiTenancy" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Auditing.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Auditing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Jobs.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Jobs" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Jobs.InMemory" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Jobs.Hangfire" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Messaging.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Messaging" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Messaging.InProcess" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Messaging.AzureServiceBus" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modularity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ProblemDetails" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ETags" Version="$(ModeratoVersion)" />
@@ -52,6 +67,8 @@
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Functions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Audit" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />

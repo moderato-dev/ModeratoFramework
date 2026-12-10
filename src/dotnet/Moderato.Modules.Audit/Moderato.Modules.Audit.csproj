@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
+  </ItemGroup>
+</Project>

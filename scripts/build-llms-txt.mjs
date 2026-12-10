@@ -1,22 +1,17 @@
 #!/usr/bin/env node
 // Generates /llms.txt: a compact index of all docs for any AI tool (ADR-0014).
 // Usage: node scripts/build-llms-txt.mjs [--check]
-import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { repoRoot, relPosix } from './lib/paths.mjs';
+import { walk } from './lib/walk.mjs';
+import { parseFrontmatter, markdownTitle, sameIgnoringEol, matchEol } from './lib/frontmatter.mjs';
+import { isReference, isAdr } from './lib/classify.mjs';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = repoRoot(import.meta.url);
 const check = process.argv.includes('--check');
 const { version } = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8'));
-const rel = (p) => relative(root, p);
-const walk = (dir) => readdirSync(dir).flatMap((f) => {
-  const p = join(dir, f);
-  return statSync(p).isDirectory() ? walk(p) : [p];
-});
-const title = (p) => (readFileSync(p, 'utf8').match(/^# (.+)$/m)?.[1] ?? rel(p)).trim();
-const frontmatter = (p) => {
-  const fm = readFileSync(p, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
-  return { name: fm.match(/^name: (.+)$/m)?.[1], description: fm.match(/^description: (.+)$/m)?.[1] };
-};
+const title = (rel) => markdownTitle(readFileSync(join(root, rel), 'utf8'), rel);
 
 const lines = [
   '# Moderato',
@@ -35,21 +30,21 @@ for (const plugin of readdirSync(pluginsDir).sort()) {
   if (!existsSync(skillsDir)) continue;
   for (const skill of readdirSync(skillsDir).sort()) {
     const file = join(skillsDir, skill, 'SKILL.md');
-    const { name, description } = frontmatter(file);
-    lines.push(`- [${plugin}/${name}](${rel(file)}): ${description}`);
+    const { name, description } = parseFrontmatter(readFileSync(file, 'utf8'));
+    lines.push(`- [${plugin}/${name}](${relPosix(root, file)}): ${description}`);
   }
 }
 lines.push('', '## References');
-for (const file of walk(pluginsDir).filter((f) => f.endsWith('.md') && !f.endsWith('SKILL.md') && !f.endsWith('README.md') && !f.includes('/_')).sort())
-  lines.push(`- [${title(file)}](${rel(file)})`);
+for (const file of walk(pluginsDir).map((f) => `claude/plugins/${f}`).filter(isReference))
+  lines.push(`- [${title(file)}](${file})`);
 lines.push('', '## Decisions');
-for (const file of walk(join(root, 'docs/adr')).filter((f) => /\/\d{4}-.*\.md$/.test(f) && !f.endsWith('0000-template.md')).sort())
-  lines.push(`- [${title(file)}](${rel(file)})`);
+for (const file of walk(join(root, 'docs/adr')).map((f) => `docs/adr/${f}`).filter(isAdr))
+  lines.push(`- [${title(file)}](${file})`);
 lines.push('', '## Optional', '- [Changelog](CHANGELOG.md)', '- [Evals](claude/EVALS.md)', '');
 
 const out = lines.join('\n');
 const target = join(root, 'llms.txt');
 const current = existsSync(target) ? readFileSync(target, 'utf8') : '';
-if (out === current) console.log('llms.txt up to date.');
+if (sameIgnoringEol(out, current)) console.log('llms.txt up to date.');
 else if (check) { console.error('llms.txt is outdated. Run: node scripts/build-llms-txt.mjs'); process.exit(1); }
-else { writeFileSync(target, out); console.log('llms.txt written.'); }
+else { writeFileSync(target, matchEol(out, current)); console.log('llms.txt written.'); }

@@ -1,4 +1,26 @@
 # Packages
 
 Overview: [claude/plugins/moderato-dotnet/skills/packages/references/overview.md](../claude/plugins/moderato-dotnet/skills/packages/references/overview.md).
-Per package docs (also the package README): same folder, `<Package>.md`. Build only: `src/dotnet/Moderato.Sdk` (written, not yet built).
+Per package docs (also the package README): same folder, `<Package>.md`.
+
+## Layout
+|Path|What|
+|-|-|
+|`Moderato.slnx`|All packages and tests; solution folders follow the overview groups|
+|`src/dotnet/<Package>/`|One project per package; the csproj holds only its own references|
+|`tests/<Package>.Tests/`|xUnit v3 on Microsoft.Testing.Platform (`global.json`)|
+|`tests/PackSmoke/`|Consumer of the packed SDK and packages, outside the repo build settings|
+|`Directory.Packages.props`|Approved third-party versions (ADR-0006); `Moderato.*` versions are in `Sdk.props`|
+
+## Build settings
+- The repo builds with its own SDK: `src/dotnet/Directory.Build.props` / `.targets` import `Moderato.Sdk/Sdk/Sdk.props` / `.targets` by path; `tests/` imports the same files.
+- `Moderato.Analyzers` is a project reference (analyzer only) here, instead of the package the SDK adds for consumers.
+- Roslyn components (`IsRoslynComponent`): netstandard2.0, packed under `analyzers/dotnet/cs`, development dependency.
+- Output in `artifacts/` (or `$MODERATO_ARTIFACTS_PATH`). No lock files in this repo (reason in `src/dotnet/Directory.Build.props`); `tests/PackSmoke` keeps the consumer default.
+- A test project without source files passes with zero tests; once it has a `.cs` file, zero tests fails.
+
+## New package
+```bash
+node scripts/new-package.mjs Jobs.InMemory --ref Jobs.Abstractions   # --analyzer | --meta, --no-tests
+```
+Creates the project, test project and doc, adds it to `Moderato.slnx` and `Sdk.props`. Then: row in `overview.md`, `node scripts/build-llms-txt.mjs`.

@@ -1,12 +1,13 @@
 # Package overview
 
-Small packages, each with one job and only the dependencies of its layer. `Moderato.Layer.*` packages bundle them per layer for a quick start; replace a layer package by its parts when a project needs control. Versions always come from `Moderato.Sdk`.
+Small packages, each with one job and only the dependencies of its layer. `Moderato.Layer.*` packages bundle them per layer for a quick start; replace a layer package by its parts when a project needs control. Versions always come from `Moderato.Sdk`. Build state per package: the `Status` line of its doc (skeletons are empty).
 
 ## Build
 |Package|Contents|Depends on|
 |-|-|-|
 |`Moderato.Sdk`|MSBuild SDK: strict props, `.globalconfig`, `Moderato.*` versions, adds `Moderato.Analyzers` (opt out: `<ModeratoAnalyzers>false</ModeratoAnalyzers>`)|—|
-|`Moderato.Analyzers`|`Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer references|analyzer only|
+|`Moderato.Analyzers`|`Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer references; code fixes (assembly `Moderato.Analyzers.CodeFixes`, same package)|analyzer only|
+|`Moderato.Templates`|`dotnet new` template pack: `moderato-app`, `moderato-module`, `moderato-feature` (installed, not referenced)|—|
 
 ## Core (BCL only)
 |Package|Contents|
@@ -18,13 +19,18 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, analyzer for locale files|
 
-## Application (abstractions only)
+## Application
+Handlers see only `*.Abstractions`; the implementations are wired once in the host.
+
 |Package|Contents|
 |-|-|
-|`Moderato.MultiTenancy.Abstractions`|`ITenantContext`|
-|`Moderato.Auditing.Abstractions`|`IAuditScope`|
-|`Moderato.Jobs.Abstractions`|`IJobScheduler`|
-|`Moderato.Messaging.Abstractions`|`IOutbox`, integration event envelope|
+|`Moderato.Context`|Execution context shared by requests, jobs and messages|
+|`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext` · its implementation|
+|`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScope` · its implementation|
+|`Moderato.Jobs.Abstractions` · `Moderato.Jobs`|`IJobScheduler` · job runtime|
+|`Moderato.Jobs.InMemory` · `.Hangfire`|Job providers: in-memory (tests, local) · Hangfire|
+|`Moderato.Messaging.Abstractions` · `Moderato.Messaging`|`IOutbox`, integration event envelope · dispatch runtime|
+|`Moderato.Messaging.InProcess` · `.AzureServiceBus`|Transports: in-process (modular monolith, tests) · Azure Service Bus|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 
 ## Edges
@@ -36,6 +42,11 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`|
 |`Moderato.ServiceDefaults`|OpenTelemetry, log buffering, health checks, `ValidateOnBuild`|ASP.NET Core, OpenTelemetry|
 |`Moderato.Functions`|Explicit HTTP triggers calling handlers (later)|Azure Functions worker|
+
+## Modules
+|Package|Contents|
+|-|-|
+|`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit`|Reusable audit module (ADR-0004): contracts · module|
 
 ## Testing
 |Package|Contents|Depends on|
