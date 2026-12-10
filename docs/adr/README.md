@@ -23,3 +23,6 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0016](0016-framework-docs-site-and-mcp.md)|Docs site and MCP|framework|Accepted|
 |[0017](0017-framework-devcontainer-and-local-dependencies.md)|Devcontainer and local dependencies|framework|Proposed|
 |[0018](0018-backend-result-api.md)|Result API|backend|Proposed|
+|[0019](0019-backend-messaging-abstraction.md)|Messaging behind ports|backend|Proposed|
+|[0020](0020-backend-jobs-abstraction.md)|Background jobs behind ports|backend|Proposed|
+|[0021](0021-backend-reliability.md)|Reliability: transactions, idempotency, retry|backend|Proposed|

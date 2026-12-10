@@ -1,0 +1,4 @@
+{
+  "concurrency.conflict": "Someone else changed this data in the meantime. Reload it and try again.",
+  "@concurrency.conflict": { "description": "ConcurrencyConflictError (Moderato.Results): optimistic concurrency, HTTP 409." }
+}

@@ -1,0 +1,34 @@
+using Microsoft.Extensions.Logging;
+
+namespace Moderato.Jobs;
+
+/// <summary>The runtime's log messages: constant templates, IDs and names only.</summary>
+internal static partial class JobsLog
+{
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Job {JobName} {JobId} attempt {Attempt} succeeded")]
+    public static partial void Succeeded(ILogger logger, string jobName, string jobId, int attempt);
+
+    [LoggerMessage(EventId = 2, Level = LogLevel.Warning, Message = "Job {JobName} {JobId} attempt {Attempt} failed; retrying in {RetryDelay}")]
+    public static partial void Retrying(ILogger logger, Exception exception, string jobName, string jobId, int attempt, TimeSpan retryDelay);
+
+    [LoggerMessage(EventId = 3, Level = LogLevel.Error, Message = "Job {JobName} {JobId} is dead after attempt {Attempt}")]
+    public static partial void Dead(ILogger logger, Exception exception, string jobName, string jobId, int attempt);
+
+    [LoggerMessage(EventId = 4, Level = LogLevel.Information, Message = "Job {JobName} {JobId} attempt {Attempt} was interrupted by shutdown; it runs again")]
+    public static partial void Interrupted(ILogger logger, string jobName, string jobId, int attempt);
+
+    [LoggerMessage(EventId = 5, Level = LogLevel.Error, Message = "Job {JobName} {JobId} is dead: no job is registered with this name")]
+    public static partial void UnknownJob(ILogger logger, string jobName, string jobId);
+
+    [LoggerMessage(EventId = 6, Level = LogLevel.Error, Message = "Job {JobName} {JobId} is dead: its arguments or context cannot be read")]
+    public static partial void Unreadable(ILogger logger, Exception exception, string jobName, string jobId);
+
+    [LoggerMessage(EventId = 7, Level = LogLevel.Error, Message = "Recurring job {RecurringId} could not enqueue its occurrence for tenant {TenantId}")]
+    public static partial void OccurrenceFailed(ILogger logger, Exception exception, string recurringId, string tenantId);
+
+    [LoggerMessage(EventId = 8, Level = LogLevel.Warning, Message = "Recurring job {RecurringId} skipped an occurrence: no job is registered with the name {JobName}")]
+    public static partial void OccurrenceOfUnknownJob(ILogger logger, string recurringId, string jobName);
+
+    [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Recurring job {RecurringId} removed: no longer declared")]
+    public static partial void RecurringJobRemoved(ILogger logger, string recurringId);
+}

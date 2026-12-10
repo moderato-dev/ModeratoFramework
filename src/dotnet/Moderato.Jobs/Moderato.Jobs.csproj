@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" />
+    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
   </ItemGroup>
 </Project>

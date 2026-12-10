@@ -124,6 +124,9 @@
 - [ADR-0016: Docs site and MCP](docs/adr/0016-framework-docs-site-and-mcp.md)
 - [ADR-0017: Devcontainer and local dependencies](docs/adr/0017-framework-devcontainer-and-local-dependencies.md)
 - [ADR-0018: Result API](docs/adr/0018-backend-result-api.md)
+- [ADR-0019: Messaging abstraction: own ports, outbox, explicit registration](docs/adr/0019-backend-messaging-abstraction.md)
+- [ADR-0020: Background jobs behind ports](docs/adr/0020-backend-jobs-abstraction.md)
+- [ADR-0021: Reliability: transactions, idempotency, retry and backoff](docs/adr/0021-backend-reliability.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

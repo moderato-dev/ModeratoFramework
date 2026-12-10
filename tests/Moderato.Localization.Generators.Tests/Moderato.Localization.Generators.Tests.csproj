@@ -4,6 +4,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <!-- Drives the generator with CSharpGeneratorDriver directly (no Microsoft.CodeAnalysis.*.Testing: no net11 reference assemblies, own asserts). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="../../src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" />
+    <!-- Generated code is compiled against the real DomainError. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Results/Moderato.Results.csproj" />
+    <Using Include="Xunit" />
+    <Using Include="System.Globalization" />
   </ItemGroup>
 </Project>

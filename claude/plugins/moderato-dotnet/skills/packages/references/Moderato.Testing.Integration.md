@@ -1,21 +1,118 @@
 # Moderato.Testing.Integration
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resolved per ADR-0017, a database per test class, the app in memory on fake time with a test sign-in, and assertions for the HTTP conventions.
 
 ## Install
-1. `<PackageReference Include="Moderato.Testing.Integration" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Testing.Integration" />` in the `<M>.IntegrationTests` project (xUnit v3).
+2. Once per test assembly: `[assembly: AssemblyFixture(typeof(TestSqlServer))]`.
+3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host).
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// The module's fixture: connection string name, migrations (any tool), fakes for ports
+public sealed class TestAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+{
+    protected override string ConnectionStringName => TestAppSettings.ConnectionStringName;
+
+    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
+        TestMigrations.RunAsync(connectionString, cancellationToken);   // e.g. the module's FluentMigrator runner
+
+    protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) =>
+        factory.ReplaceService<IGreeter>(new FakeGreeter(FakeGreeting));
+}
+
+// A test class: its own database, created and migrated before the first test, dropped after the last
+public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixture<TestAppApi>
+{
+    [Fact]
+    public async Task Clients_sign_in_as_test_users()
+    {
+        using var client = api.CreateClientAs(user => user.WithId("u1").InTenant("acme").WithPermissions(TestAppSettings.ReadAccounts));
+
+        using var response = await client.GetAsync(new Uri("/accounts", UriKind.Relative), Cancellation);
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+    }
+}
 ```
+
+```csharp
+// Scenario table helpers
+var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
+Assert.Equal(5, problem.GetParameter<int>("maximum"));
+
+var etag = first.AssertETag();
+using var second = await SendAsync(HttpMethod.Get, "/items/1", request => request.WithIfNoneMatch(etag));   // 304
+
+using var response = await _client.QueryAsJsonAsync(new Uri("/customers", UriKind.Relative), new CustomerQuery { Page = 2, PageSize = 2 }, Cancellation);
+var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page, PageSize, TotalItems, TotalPages
+```
+
+## SQL Server (ADR-0017)
+|Order|Source|When|
+|-|-|-|
+|1|`MODERATO_TEST_SQL`|Set and not blank: a server-level connection string (in-image SQL Server, sidecar, host). Docker is not probed|
+|2|Testcontainers, `mcr.microsoft.com/mssql/server:2025-latest`|A Docker daemon answers: one container per test run, removed at the end|
+|3|Failure|Neither: every test fails with how to fix it (`eval "$(bash scripts/dev/start-sql.sh)"`, the variable, Docker). Never skipped|
+
+`TestSqlServer.Source` says which one was used; a malformed variable fails naming it.
+
+## Databases
+- `moderato_test_<TestClass>_<12 hex>` (≤ 128 characters), one per test class fixture, never shared between classes.
+- Dropped when the fixture is disposed, open sessions included (the app's pool too).
+- Leftovers of crashed runs: the first database of a run drops `moderato_test_*` databases older than `TestDatabase.StaleAfter` (best effort).
+- A failing migration drops the database and fails the fixture with the migration's exception.
+
+### Tests within a class
+- Tests share the class's database and must not depend on order: each test creates the rows it needs, with unique values from `TestData.CreateFaker(nameof(ThisTest))`.
+- A test that asserts on whole tables (counts, lists) first calls `Database.ResetAsync(keepTables: ["dbo.Countries"])`: deletes every row (constraints off, re-checked after), keeps the schema and reference data seeded by migrations.
+- Why delete rows and not recreate: `CREATE` + `DROP DATABASE` is 0.6–0.75 s plus the migrations per test; Respawn would be a new package for the same `DELETE`s.
+
+## Test sign-in
+`ModeratoWebApplicationFactory` calls `services.AddModeratoTestAuthentication()`: the test scheme becomes the default (authenticate, challenge, forbid), overriding JWT bearer or cookies. It throws in the `Production` environment and exists only in this package.
+
+|`TestUser`|Header|Claim (`TestAuthenticationOptions`)|
+|-|-|-|
+|`WithId("u1")`, default `test-user`|`Moderato-Test-User-Id`|`ClaimTypes.NameIdentifier`, also the name|
+|`InTenant("acme")`|`Moderato-Test-Tenant-Id`|`tenant_id`|
+|`WithPermissions("accounts.open")`|`Moderato-Test-Permissions`|`permission`, one per value (permission = policy name)|
+|`WithRoles("teller")`|`Moderato-Test-Roles`|`ClaimTypes.Role`, so `IsInRole` works|
+
+- No user header = anonymous: `CreateAnonymousClient()` gets 401 on protected endpoints.
+- Values with commas, control characters or surrounding spaces are rejected (`ArgumentException`).
+- Policies that name their own authentication scheme keep it: name none, use the default.
+
+## Host
+|`ModeratoWebApplicationFactory<TEntryPoint>`|Meaning|
+|-|-|
+|`WithConnectionString(name, value)`, `WithSetting(key, value)`|Overrides configuration before `Program` reads it|
+|`Time`|`FakeTimeProvider` replacing `TimeProvider`; shared by a class's tests, so `SetUtcNow` in each test that needs it|
+|`ReplaceService<T>(fake)`, `ConfigureServices(...)`|Fakes for ports, after the app's registrations|
+|`CreateClientAs(...)`, `CreateAnonymousClient()`|Clients (also on any `WebApplicationFactory<T>`)|
+
+Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).
+
+## HTTP helpers
+|Scenario|Helper|
+|-|-|
+|Happy path|`AssertStatusAsync(status)` (failure shows the body), `AssertCreatedAsync()` → `Location`|
+|Validation|`AssertValidationProblemAsync("Name")` → `Errors`|
+|Business rule, conflict, 412, generic 500|`AssertProblemAsync(status, code?)`; `GetCode()`, `GetParameter<T>(name)`, `GetTraceId()`|
+|ETag|`AssertETag()`, `WithIfNoneMatch(etag)`, `WithIfMatch(etag)`|
+|Idempotency|`WithIdempotencyKey(key)`: send twice, compare|
+|Search, paging|`QueryAsJsonAsync(uri, query)` (HTTP `QUERY`), `ReadPageAsync<T>()`|
+
+Outbox and audit assertions are not here: they need the EF Core packages.
 
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
+|`MODERATO_TEST_SQL`|—|Server-level connection string; wins over Docker|
+|`TestAuthenticationOptions` claim types|see above|Match what the app's authorization and tenant resolution read|
+|`TestDatabase.StaleAfter`|2 h|Age after which a `moderato_test_*` database counts as left over|
+|`TestData.Seed`|`20261210`|Seed of every faker; a scope derives its own fixed seed|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Testing skill](../../dotnet-testing/SKILL.md) · [Scenario table](../../dotnet-testing/references/integration-tests.md)
+- [ADR-0017](../../../../../../docs/adr/0017-framework-devcontainer-and-local-dependencies.md): resolution order, test sign-in instead of Keycloak.
+- [Platform: authorization](../../dotnet-backend/references/platform.md) (permission = policy).

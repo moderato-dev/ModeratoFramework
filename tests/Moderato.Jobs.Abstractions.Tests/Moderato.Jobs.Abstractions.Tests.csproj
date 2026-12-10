@@ -5,5 +5,6 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 </Project>

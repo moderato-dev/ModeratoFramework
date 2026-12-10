@@ -1,0 +1,3 @@
+{
+  "concurrency.conflict": "Quelqu'un d'autre a modifié ces données entre-temps. Rechargez-les et réessayez."
+}

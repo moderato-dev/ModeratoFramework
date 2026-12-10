@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
   </ItemGroup>
 </Project>

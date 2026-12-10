@@ -1,0 +1,9 @@
+namespace Moderato.Messaging.Abstractions;
+
+/// <summary>A module's subscription to an integration event (<c>m.Subscribes&lt;TEvent, THandler&gt;(messageType)</c>).</summary>
+/// <param name="Name">Unique name <c>&lt;module&gt;.&lt;messageType&gt;</c> (<c>orders.payments.payment-succeeded.v1</c>); the inbox key and the transport's subscription.</param>
+/// <param name="Module">The consuming module.</param>
+/// <param name="MessageType">The wire name it takes.</param>
+/// <param name="EventType">The CLR type the body is deserialised to.</param>
+/// <param name="HandlerType">The <see cref="IIntegrationEventHandler{TEvent}"/>.</param>
+public sealed record MessageSubscription(string Name, string Module, string MessageType, Type EventType, Type HandlerType);

@@ -3,7 +3,13 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Tests only: the DI container, configuration and host implementations. The package itself stays host-neutral. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- The adapter contract tests, shared with every transport and store adapter (Service Bus, EF Core outbox). -->
+    <Compile Include="../Shared/MessagingContract/**/*.cs" LinkBase="Contract" />
+    <Using Include="Xunit" />
   </ItemGroup>
 </Project>
