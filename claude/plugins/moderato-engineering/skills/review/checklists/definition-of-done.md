@@ -1,0 +1,19 @@
+# Definition of Done
+
+|Item|Verified by|
+|-|-|
+|Ticket, Conventional Commits, branch name|Hooks + PR check|
+|TDD, behavioural test names|Check flags code without test changes; rest by review|
+|`CancellationToken` everywhere|CA2016 + convention test|
+|Lists paged|Convention test|
+|OpenAPI complete with examples|Convention test + contract check|
+|Integration events in AsyncAPI|Convention test|
+|Error codes documented + translated|Analyzer + convention test|
+|All texts translated|Analyzer (backend), CI check (frontend)|
+|Audit / personal-data config|Convention test (exists) + review (content)|
+|Key flows in the trace|Review|
+|ADR for architectural choice|Review (architecture is outside the whitelist anyway)|
+|Docs updated in their one home, same PR (ADR-0014)|`docs-check.mjs` (links, sizes, index, llms.txt) + review|
+|PR title conventional, readable as changelog line|PR title check|
+|Breaking change has an upgrade guide (+ code fix where possible)|Review|
+|General feedback captured|Human + review|

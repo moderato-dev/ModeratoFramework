@@ -1,0 +1,15 @@
+# Architecture
+- [ ] Cross-module references only to `Application.Contracts`.
+- [ ] Code in the right project; one folder per use case; one class per file.
+- [ ] One action changes one aggregate; rule lives there; aggregate stays valid.
+- [ ] Operations return `Result` with a `union` of errors; every error mapped in the endpoint.
+- [ ] Handlers only coordinate; no managers/generic services/mediator.
+- [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
+- [ ] Integrations behind a domain port; adapter in its own project.
+- [ ] Tenant, trace context, audit scope handled by infrastructure.
+- [ ] Events past tense + in AsyncAPI; commands imperative.
+- [ ] Explicit wiring; no scanning or generated registration.
+- [ ] No excluded package (ADR-0006); new package justified.
+- [ ] `ModeratoAnalyzers=false` only with a reason in the project file.
+- [ ] `ModeratoLockFiles=false` only with a reason in the project file; changed versions come with updated `packages.lock.json`.
+- [ ] New architectural choice has an ADR.

@@ -1,0 +1,19 @@
+# Delivery and operations
+
+## Bicep
+- Default template per profile; `.bicepparam` per env; lint always; what-if in PR where feasible.
+
+## Azure Pipelines
+|Stage|Contents|
+|-|-|
+|PR|Build (warnings = errors), unit/integration/convention tests, format, architecture rules, contract check, Aikido, AI review, Chromatic, Bicep lint, coverage (info)|
+|Deploy|`dev` → `tst` → `acc` → `prd`; smoke flows gate auto-deploy to `acc`; Playwright on temp env or release gate|
+
+## Monitoring
+- Alerts as code: failure rate, 5xx, latency, dependency failures, outbox backlog; one dashboard per app.
+- Application Insights default; other sinks possible.
+- Health probes: `/health/live`, `/health/ready`.
+
+## Releases and backups
+- Apps: `release/<major>.<minor>.<patch>`. Packages: version + changelog from Conventional Commits.
+- Backups/restore: per project.

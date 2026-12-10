@@ -1,0 +1,8 @@
+<Project>
+  <!-- Set by scripts/sync-version.mjs from version.json. -->
+  <PropertyGroup>
+    <ModeratoVersion>0.1.0</ModeratoVersion>
+    <Version>$(ModeratoVersion)</Version>
+    <Authors>Moderato</Authors>
+  </PropertyGroup>
+</Project>

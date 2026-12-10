@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Central Package Management. Moderato.* package versions come from Moderato.Sdk and always match the framework version.
+    Adding a package here, or a major upgrade, needs human approval in the pull request (ADR-0006).
+  -->
+  <ItemGroup>
+    <!-- <PackageVersion Include="Some.Package" Version="1.2.3" /> -->
+  </ItemGroup>
+</Project>

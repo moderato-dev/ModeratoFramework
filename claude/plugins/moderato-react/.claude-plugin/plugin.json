@@ -1,0 +1,15 @@
+{
+  "name": "moderato-react",
+  "version": "0.1.0",
+  "description": "Moderato frontend conventions for React and TypeScript: monorepo architecture, shell, state, forms, UI contracts and styling adapters, testing.",
+  "dependencies": [
+    {
+      "name": "moderato-engineering",
+      "version": "=0.1.0"
+    }
+  ],
+  "license": "LicenseRef-Moderato-Proprietary",
+  "author": {
+    "name": "Moderato"
+  }
+}

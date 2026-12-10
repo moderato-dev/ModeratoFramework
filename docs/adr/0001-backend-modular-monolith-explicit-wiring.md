@@ -1,0 +1,27 @@
+# ADR-0001: Modular monolith, explicit wiring
+
+Accepted · backend · 2026-12-07
+
+## Context
+- Monoliths become one blob; microservices cost too much too early.
+- Scanning or generated wiring hides adapters, defaults and lifetimes.
+
+## Decision
+- Modular monolith; each module owns its schema and migrations.
+- Modules use only each other's `Application.Contracts`: data via sync calls, consequences via integration events.
+- One folder per use case.
+- Projects: `Domain.Shared`, `Domain`, `Application.Contracts`, `Application`, `Infrastructure.Database`, `Infrastructure.<Integration>`, `Api`, `Module`.
+- Module implements `IModule`; host registers it explicitly. No scanning, no generated registration, no mediator.
+- Source generators only for translations and strongly typed IDs (ADR-0012).
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Layered monolith|Domains leak, no extraction path|
+|Microservices first|Cost without need|
+|Assembly scanning / generated DI|Opaque, slow, unclear lifetimes|
+|MediatR|Solves nothing here|
+
+## Consequences
+- More, small projects (cacheable builds); architecture tests guard boundaries.
+- Extracting a module: its host becomes the wiring, contracts go HTTP.

@@ -1,0 +1,27 @@
+{
+  "name": "moderato",
+  "version": "0.1.0",
+  "description": "Bundle: installs all Moderato plugins in the matching framework version.",
+  "dependencies": [
+    {
+      "name": "moderato-dotnet",
+      "version": "=0.1.0"
+    },
+    {
+      "name": "moderato-react",
+      "version": "=0.1.0"
+    },
+    {
+      "name": "moderato-azure",
+      "version": "=0.1.0"
+    },
+    {
+      "name": "moderato-engineering",
+      "version": "=0.1.0"
+    }
+  ],
+  "license": "LicenseRef-Moderato-Proprietary",
+  "author": {
+    "name": "Moderato"
+  }
+}

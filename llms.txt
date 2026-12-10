@@ -1,0 +1,79 @@
+# Moderato
+
+> Framework for .NET 11, React and Azure business apps. Version 0.1.0. Conventions live in Claude Code skills; decisions in ADRs.
+
+## Start
+- [README](README.md): parts and principles
+- [Docs map](docs/README.md): where each kind of fact lives
+
+## Skills
+- [moderato-azure/azure-bicep](claude/plugins/moderato-azure/skills/azure-bicep/SKILL.md): Applies Moderato Azure conventions - hosting profiles, Bicep with Azure Verified Modules, CAF naming, Key Vault and managed identities, Azure Pipelines, alerts, local Aspire setup. Use when writing or reviewing Bicep, pipeline YAML or Azure resource choices.
+- [moderato-dotnet/dotnet-backend](claude/plugins/moderato-dotnet/skills/dotnet-backend/SKILL.md): Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
+- [moderato-dotnet/dotnet-testing](claude/plugins/moderato-dotnet/skills/dotnet-testing/SKILL.md): Applies Moderato testing conventions to .NET - test-driven development, xUnit domain tests, functional builders, Testcontainers integration tests, Bogus data, convention tests. Use when writing or reviewing .NET tests or implementing backend behaviour.
+- [moderato-dotnet/new-feature](claude/plugins/moderato-dotnet/skills/new-feature/SKILL.md): Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, test-driven. Use when asked to add a feature, use case, endpoint or operation to a module.
+- [moderato-dotnet/new-module](claude/plugins/moderato-dotnet/skills/new-module/SKILL.md): Scaffolds a new module in a Moderato modular monolith. Use when asked to add a business domain or module.
+- [moderato-dotnet/packages](claude/plugins/moderato-dotnet/skills/packages/SKILL.md): Explains which Moderato NuGet packages exist, which layer may use them and how to install, adopt and configure each one. Use when adding, choosing or configuring a Moderato package, or when a project file references Moderato.*.
+- [moderato-engineering/framework-feedback](claude/plugins/moderato-engineering/skills/framework-feedback/SKILL.md): Classifies review feedback or a user correction and proposes where it belongs - code fix only, project rule, or Moderato framework rule. Use after resolving a review comment so the same remark does not return.
+- [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, release and hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
+- [moderato-engineering/localization](claude/plugins/moderato-engineering/skills/localization/SKILL.md): Applies Moderato localization conventions shared by backend and frontend - JSON with ICU MessageFormat, typed keys, code-defined contracts, validation of all languages. Use when adding or changing user-facing text, error messages, translation files or keys.
+- [moderato-engineering/observability](claude/plugins/moderato-engineering/skills/observability/SKILL.md): Applies Moderato observability conventions - OpenTelemetry in backend and frontend, trace propagation through HTTP, events and jobs, log buffering, Application Insights. Use when adding logging or instrumentation, or propagating context through messages.
+- [moderato-engineering/review](claude/plugins/moderato-engineering/skills/review/SKILL.md): Reviews current changes in an independent context against the Moderato architecture, security, Definition of Done and test-quality checklists, and scores the auto-merge whitelist. Use before opening a pull request or when asked to review a branch or diff.
+- [moderato-engineering/security](claude/plugins/moderato-engineering/skills/security/SKILL.md): Applies the Moderato security baseline - object-level authorization, 403 vs 404, error leakage, log injection, headers, CORS, secrets, token handling, supply chain. Use when touching auth, input, errors, headers, secrets, personal data or external tokens, or when reviewing for security.
+- [moderato-engineering/upgrade](claude/plugins/moderato-engineering/skills/upgrade/SKILL.md): Upgrades a project to a newer Moderato version by applying code fixes and the upgrade guides of every version in between. Use when asked to upgrade Moderato, bump the framework version or fix breaking changes after an upgrade.
+- [moderato-engineering/write-adr](claude/plugins/moderato-engineering/skills/write-adr/SKILL.md): Writes an Architecture Decision Record in the Moderato format and updates the index. Use when a significant technical choice is made or changed, or when asked to document a decision.
+- [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Storybook stories, Chromatic visual tests, Playwright end-to-end tests in three layers with data-testid selectors, Vitest for logic. Use when writing or reviewing frontend tests or stories.
+- [moderato-react/react-frontend](claude/plugins/moderato-react/skills/react-frontend/SKILL.md): Applies Moderato conventions to React and TypeScript frontends - monorepo packages, features, business vs UI components, shell, TanStack Query/Router/Form, styling adapters, design tokens, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
+
+## References
+- [Delivery and operations](claude/plugins/moderato-azure/skills/azure-bicep/references/delivery.md)
+- [Hosting](claude/plugins/moderato-azure/skills/azure-bicep/references/hosting.md)
+- [Naming](claude/plugins/moderato-azure/skills/azure-bicep/references/naming.md)
+- [Security and configuration](claude/plugins/moderato-azure/skills/azure-bicep/references/security-config.md)
+- [API](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/api.md)
+- [Architecture](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/architecture.md)
+- [Audit and personal data (ADR-0004)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/audit.md)
+- [Data access](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/data-access.md)
+- [Domain modelling](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/domain-modelling.md)
+- [Example: contracts, handler, endpoints, lookup](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-application-api.md)
+- [Example: domain (Banking, open account, max 5 per customer)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-domain.md)
+- [Example: repository and module wiring](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-infrastructure.md)
+- [Example: tests](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-tests.md)
+- [Integrations](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/integrations.md)
+- [Multitenancy](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/multitenancy.md)
+- [Platform](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/platform.md)
+- [Results and errors](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/results-and-errors.md)
+- [Convention tests](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/convention-tests.md)
+- [Integration test scenarios](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/integration-tests.md)
+- [Moderato.Sdk](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Sdk.md)
+- [Package overview](claude/plugins/moderato-dotnet/skills/packages/references/overview.md)
+- [Architecture](claude/plugins/moderato-engineering/skills/review/checklists/architecture.md)
+- [Definition of Done](claude/plugins/moderato-engineering/skills/review/checklists/definition-of-done.md)
+- [Security](claude/plugins/moderato-engineering/skills/review/checklists/security.md)
+- [Test quality](claude/plugins/moderato-engineering/skills/review/checklists/test-quality.md)
+- [Frontend architecture](claude/plugins/moderato-react/skills/react-frontend/references/architecture.md)
+- [Forms and errors](claude/plugins/moderato-react/skills/react-frontend/references/forms-and-errors.md)
+- [Shell (`@moderato/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
+- [State and data](claude/plugins/moderato-react/skills/react-frontend/references/state-and-data.md)
+- [UI and styling](claude/plugins/moderato-react/skills/react-frontend/references/ui-and-styling.md)
+
+## Decisions
+- [ADR-0001: Modular monolith, explicit wiring](docs/adr/0001-backend-modular-monolith-explicit-wiring.md)
+- [ADR-0002: Result pattern with union errors](docs/adr/0002-backend-result-pattern-with-union-errors.md)
+- [ADR-0003: Repository without IQueryable](docs/adr/0003-backend-repository-without-iqueryable.md)
+- [ADR-0004: Audit via module outbox](docs/adr/0004-backend-audit-via-module-outbox.md)
+- [ADR-0005: Migrations: EF code-first or FluentMigrator](docs/adr/0005-backend-database-migrations.md)
+- [ADR-0006: Minimal dependencies, nothing paid](docs/adr/0006-framework-minimal-dependencies.md)
+- [ADR-0007: Monorepo, one version, Moderato.Sdk](docs/adr/0007-framework-monorepo-lockstep-versioning.md)
+- [ADR-0008: Generators before AI](docs/adr/0008-framework-deterministic-generators-first.md)
+- [ADR-0009: Localization contract, ICU](docs/adr/0009-frontend-backend-localization-contract.md)
+- [ADR-0010: Whitelist auto-merge](docs/adr/0010-process-whitelist-auto-merge.md)
+- [ADR-0011: Reviews in a fork](docs/adr/0011-framework-reviews-in-a-fork.md)
+- [ADR-0012: Package structure](docs/adr/0012-framework-package-structure.md)
+- [ADR-0013: Distribution and supply chain](docs/adr/0013-framework-distribution-and-supply-chain.md)
+- [ADR-0014: Documentation](docs/adr/0014-framework-documentation.md)
+- [ADR-0015: Changelog and upgrades](docs/adr/0015-framework-changelog-and-upgrades.md)
+- [ADR-0016: Docs site and MCP](docs/adr/0016-framework-docs-site-and-mcp.md)
+
+## Optional
+- [Changelog](CHANGELOG.md)
+- [Evals](claude/EVALS.md)

@@ -1,0 +1,21 @@
+is_global = true
+global_level = 100
+
+# Style (enforced in build)
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+dotnet_diagnostic.IDE0005.severity = warning
+
+# Async: forward tokens; no ConfigureAwait in ASP.NET Core apps
+dotnet_diagnostic.CA2016.severity = error
+dotnet_diagnostic.CA2007.severity = none
+
+# Nullable reference types cover argument null checks
+dotnet_diagnostic.CA1062.severity = none
+
+# Modules expose public contracts across assemblies
+dotnet_diagnostic.CA1515.severity = none
+
+# Logging: constant message templates (log injection, performance)
+dotnet_diagnostic.CA2254.severity = error
+dotnet_diagnostic.CA1848.severity = warning

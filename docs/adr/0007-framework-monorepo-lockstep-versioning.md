@@ -1,0 +1,23 @@
+# ADR-0007: Monorepo, one version, Moderato.Sdk
+
+Accepted · framework · 2026-12-07
+
+## Context
+- Skills, packages, templates and analyzers must match; base files must update centrally.
+
+## Decision
+- One repo `moderato`: `claude/`, `src/dotnet`, `src/js`, `templates/`, `docs/`. One version (`version.json`) for everything; plugin tags `<plugin>--v<version>`.
+- `Moderato.Sdk`: MSBuild SDK via NuGet, pinned in `global.json`. Ships strict props, analyzers, `.globalconfig`, and `PackageVersion` of all `Moderato.*`.
+- Project keeps only a small `.editorconfig`.
+- A check verifies SDK, `@moderato/*` and plugin versions match.
+- Names: `Moderato.*`, `@moderato/*`, `moderato-*`.
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Repo per part|Versions drift|
+|Independent versions|Compatibility matrix|
+|Copied base files|No central updates|
+
+## Consequences
+- Any change = new framework version; projects upgrade as a whole (major = human).

@@ -1,0 +1,12 @@
+# Security
+- [ ] Every endpoint has `RequireAuthorization(<permission>)`.
+- [ ] Object-level + tenant check on every access; 404 where existence is sensitive.
+- [ ] Input validated at the edge; no raw input in errors.
+- [ ] Unexpected errors: generic 500 + `traceId`.
+- [ ] Message-template logging; no personal data, tokens or secrets in logs, events, outbox, audit values.
+- [ ] No secrets in code/config files.
+- [ ] Own token never forwarded; tokens added in the adapter handler.
+- [ ] New personal-data fields added to the module configuration.
+- [ ] Limits and rate limiting fit the endpoint.
+- [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.
+- [ ] New package: license and maintenance checked.

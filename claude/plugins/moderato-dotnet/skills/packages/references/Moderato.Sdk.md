@@ -1,0 +1,35 @@
+# Moderato.Sdk
+
+MSBuild SDK with Moderato's build settings, analyzers and package versions.
+
+## Install
+ 1. `global.json`: `"msbuild-sdks": { "Moderato.Sdk": "<version>" }`
+2. `Directory.Build.props`: `<Sdk Name="Moderato.Sdk" />`
+3. Remove `Moderato.*` entries from `Directory.Packages.props`.
+
+## Contents
+
+|Ships|Detail|
+|-|-|
+|Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off), deterministic|
+|Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
+|Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
+|Rules|`Moderato.globalconfig`; `Moderato.Tests.globalconfig` for test projects|
+
+## Analyzers
+`Moderato.Analyzers` is added to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>`, only with a reason in the project file and human approval.
+
+```xml
+<PropertyGroup>
+  <!-- Reason: generated client project, rules do not apply. -->
+  <ModeratoAnalyzers>false</ModeratoAnalyzers>
+</PropertyGroup>
+```
+
+## Lock files
+- Every project gets `packages.lock.json`; commit it. CI restores in locked mode: a stale lock file fails the build.
+- After a version change: `dotnet restore --force-evaluate`, commit the updated lock files in the same PR.
+- Opt out per project with `<ModeratoLockFiles>false</ModeratoLockFiles>`, only with a reason in the project file and human approval.
+
+## Rules
+- [platform.md](../../dotnet-backend/references/platform.md)

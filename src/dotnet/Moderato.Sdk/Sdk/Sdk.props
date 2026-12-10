@@ -1,0 +1,66 @@
+<Project>
+  <!-- Imported via <Sdk Name="Moderato.Sdk" /> in Directory.Build.props; version pinned in global.json. -->
+  <PropertyGroup>
+    <ModeratoVersion Condition="'$(ModeratoVersion)' == ''">0.1.0</ModeratoVersion>
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Needed for IDE0005 and OpenAPI <example>; missing XML docs are not an error. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true' or '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.globalconfig" />
+  </ItemGroup>
+
+  <!-- Moderato packages always match the SDK. Never repeat them in Directory.Packages.props. -->
+  <ItemGroup>
+    <PackageVersion Include="Moderato.Analyzers" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Results" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Ids" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Ids.Generators" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Domain" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Contracts" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Localization" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Localization.Generators" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.MultiTenancy.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Auditing.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Jobs.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Messaging.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modularity" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.ProblemDetails" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.ETags" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Idempotency" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Auditing" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.MultiTenancy" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.OpenApi" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Endpoints" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Auditing" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Ids" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Functions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Domain" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Contracts" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Application" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Api" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Infrastructure.EfCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Host" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Testing" Version="$(ModeratoVersion)" />
+  </ItemGroup>
+</Project>
