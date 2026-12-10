@@ -1,21 +1,68 @@
 # Moderato.ServiceDefaults
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+What every Moderato host needs, in one call: OpenTelemetry, per-request log buffering, health checks, a validated container, request limits, security headers, CORS and rate limit policies. No Aspire, no service discovery (ADR-0017).
 
 ## Install
-1. `<PackageReference Include="Moderato.ServiceDefaults" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.ServiceDefaults" />` (or via `Moderato.Layer.Host`)
+2. `builder.AddModeratoServiceDefaults()`, `app.UseModeratoServiceDefaults()`, `app.MapModeratoHealthEndpoints()`
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+var builder = WebApplication.CreateBuilder(args);
+builder.AddModeratoServiceDefaults(options => options.Cors.AllowedOrigins = ["https://app.example.com"]);
+builder.Services.AddHealthChecks().AddReadinessCheck<BankingDatabaseCheck>("banking-db");   // module registrations
+// ... AddModeratoContext, AddModeratoMultiTenancy, AddModeratoAuditing, modules, AddProblemDetails ...
+
+var app = builder.Build();
+app.UseModeratoServiceDefaults();     // buffer flush, security headers, CORS, rate limiter, request timeout, body limit
+app.UseExceptionHandler();            // after the defaults: a thrown exception is a 500 that flushes the buffer
+app.UseAuthentication();
+app.UseAuthorization();
+// tenant, auditing, idempotency middleware: order in each package doc
+app.MapModeratoHealthEndpoints();     // /health/live, /health/ready
+app.MapPost("/files", Upload).WithMaxRequestBodySize(50_000_000).WithLongRequestTimeout();
+app.MapGet("/accounts/available", Check).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
+app.Run();
 ```
 
+## Behaviour
+|Area|Result|
+|-|-|
+|Container|`ValidateScopes` + `ValidateOnBuild` in every environment (a captive scoped service stops the host)|
+|Clock|`TimeProvider.System` unless the app registered one first|
+|Tracing|Sources `Moderato.Context`, `Moderato.Messaging`, `Moderato.Jobs` (constants, not strings), ASP.NET Core (health probes excluded), HttpClient, SqlClient (no statement text)|
+|Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, ASP.NET Core, HttpClient, runtime|
+|Logs|OpenTelemetry logger (formatted message, scopes)|
+|Exporters|OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (standard `OTEL_*` variables); Azure Monitor when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set; both optional|
+|Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request Trace/Debug are dropped (global buffer)|
+|Log levels|When `Logging:LogLevel:Default` is not configured: Trace for the app, Information for `Microsoft`/`System`. An app that configures levels must allow Debug/Trace for its own categories, or nothing reaches the buffer|
+|`/health/live`|Process is up, runs no check|
+|`/health/ready`|Checks tagged `ModeratoHealth.ReadyTag` (`AddReadinessCheck`); 503 when unhealthy|
+|Health body|`Healthy`, `Degraded` or `Unhealthy` only; never names, descriptions or exceptions; anonymous, no rate limit, no timeout, no span|
+|Headers|`X-Content-Type-Options`, `Content-Security-Policy` (`frame-ancestors 'none'`), `Permissions-Policy`, `Referrer-Policy`, HSTS (HTTPS, not Development); an endpoint's own value wins|
+|CORS|Only the configured origins (wildcards refused at start); none configured = no CORS|
+|Limits|Request timeout 504; body over the limit 413 (`Content-Length`, else the server's body-size feature); shutdown timeout|
+|Rate limit|Default per user (else IP): 429 + `Retry-After`; `StrictRateLimit` policy for login and uniqueness checks|
+
 ## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+`Moderato:ServiceDefaults` (`ModeratoServiceDefaultsOptions`); code defaults first, configuration overrides; validated on start.
+|Setting|Default|
+|-|-|
+|`ServiceName`|`OTEL_SERVICE_NAME`, else the application name|
+|`Limits.RequestTimeout` · `LongRequestTimeout`|30 s · 5 min|
+|`Limits.MaxRequestBodySize` · `ShutdownTimeout`|1 MiB · 30 s|
+|`SecurityHeaders.ContentSecurityPolicy` · `PermissionsPolicy` · `ReferrerPolicy` · `HstsMaxAge`|`default-src 'none'; frame-ancestors 'none'` · all features off · `no-referrer` · 365 days|
+|`Cors.AllowedOrigins` · `AllowedHeaders` · `ExposedHeaders` · `AllowedMethods`|none · incl. `Idempotency-Key`, `If-Match` · `ETag`, `Location`, `Retry-After` · incl. `QUERY`|
+|`RateLimiting.IsEnabled` · `PermitLimit` · `Window`|true · 300 · 1 min|
+|`RateLimiting.StrictPermitLimit` · `StrictWindow`|10 · 1 min|
+|`LogBuffering.IsEnabled` · `BufferedLevel` · `FlushFromStatusCode` · `MaxBufferSizeInBytes`|true · Debug · 400 · 1 MiB|
+
+## Testing
+- In-test host: `WebApplication.CreateBuilder` + `UseTestServer()` + the three calls; add an exporter with `ConfigureOpenTelemetryTracerProvider` / `ConfigureOpenTelemetryMeterProvider` (a `BaseExporter<Activity>` on a `SimpleActivityExportProcessor`).
+- Request timeouts and attempt timeouts run on the real clock; rate limit windows too (tests use permit limits, not time).
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Observability](../../../../moderato-engineering/skills/observability/SKILL.md)
+- [Platform: config, DI, operations](../../dotnet-backend/references/platform.md)
+- [API: limits](../../dotnet-backend/references/api.md)
+- [Security configuration](../../../../moderato-azure/skills/azure-bicep/references/security-config.md)
