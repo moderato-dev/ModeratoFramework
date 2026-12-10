@@ -4,6 +4,7 @@ using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
+using Moderato.Modules.Audit.Contracts;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 

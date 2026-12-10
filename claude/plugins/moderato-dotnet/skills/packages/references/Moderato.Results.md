@@ -1,6 +1,6 @@
 # Moderato.Results
 
-Results for business operations: a value or a typed error, never ignored. `DomainError` base and `ConcurrencyConflictError`. BCL only.
+Results for business operations: a value or a typed error, never ignored. `DomainError` base, `ConcurrencyConflictError` and `StaleVersionError`. BCL only.
 
 ## Install
 1. `<PackageReference Include="Moderato.Results" />` (or via `Moderato.Layer.Domain` / `.Contracts` / `.Application`)
@@ -14,6 +14,7 @@ Results for business operations: a value or a typed error, never ignored. `Domai
 |`Result.Ok()` · `Result.Ok(value)` · `Result.Fail(error)`|Markers `Success`, `Success<T>`, `Failure<TError>`; convert implicitly|
 |`DomainError(string Code)`|Base record of every business error; code = translation key, not empty|
 |`ConcurrencyConflictError`|`concurrency.conflict` (409), returned by repositories|
+|`StaleVersionError(Expected, Actual)`|`concurrency.stale-version` (412), returned by a handler before it changes anything when the client's `If-Match` (`IfMatchVersion`) is not the current version|
 |`DomainError.From(error)`|Any error or (nested) union case as `DomainError`: ProblemDetails, logging|
 |`MustUseAttribute`|Marks the result types: the analyzer reports a discarded result|
 

@@ -5,6 +5,7 @@ using Moderato.EntityFrameworkCore.Auditing.Tests.Fixtures;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
+using Moderato.Modules.Audit.Contracts;
 
 namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 

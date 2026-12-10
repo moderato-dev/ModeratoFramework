@@ -59,6 +59,7 @@
 - [Moderato.Domain](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Domain.md)
 - [Moderato.EntityFrameworkCore.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Auditing.md)
 - [Moderato.EntityFrameworkCore.Concurrency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Concurrency.md)
+- [Moderato.EntityFrameworkCore.Idempotency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Idempotency.md)
 - [Moderato.EntityFrameworkCore.Ids](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Ids.md)
 - [Moderato.EntityFrameworkCore.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.MultiTenancy.md)
 - [Moderato.EntityFrameworkCore.Outbox](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Outbox.md)

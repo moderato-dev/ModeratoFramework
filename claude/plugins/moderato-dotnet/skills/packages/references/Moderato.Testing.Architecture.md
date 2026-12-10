@@ -52,11 +52,21 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
 |Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|Aggregate types that are configured (waits for `Moderato.Auditing`)|
-|List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (waits for `Moderato.AspNetCore.Endpoints`)|
-|Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (waits for `Moderato.AspNetCore.OpenApi`)|
+|List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|
+|Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato/*`), `.claude/settings.json` marketplace `ref`|
 
 Analyzer-owned only (not repeated): `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), `CancellationToken` forwarding (CA2016), own-module layer direction (MOD0501).
+
+API rules take plain values, so this package stays free of ASP.NET Core; map the app's own descriptions in the test (`factory` = the module's `WebApplicationFactory`):
+```csharp
+ApiConventions.ListEndpointsReturnPagedResult(EndpointCatalog.Describe(factory.Services)   // Moderato.AspNetCore.Endpoints
+    .Select(e => new EndpointDescriptor(e.Name, e.HttpMethod, e.Route, e.ResponseType, e.IsList)));
+
+var document = await OpenApiDocuments.GetAsync(factory.Services, cancellationToken: ct);   // Moderato.AspNetCore.OpenApi
+ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
+    .Select(p => new SchemaProperty(p.Schema, p.Property, p.HasExample)));
+```
 
 ## Limits
 - References: direct assembly references only. Booleans: locals are not reflected.

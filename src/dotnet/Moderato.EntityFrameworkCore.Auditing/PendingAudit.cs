@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Moderato.Auditing.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
@@ -82,7 +83,7 @@ internal sealed class PendingAudit
         ScopeParameters = header.ScopeParameters,
         TraceId = header.TraceId,
         UserId = header.UserId,
-        TenantId = header.TenantId,
+        TenantId = RowTenant() ?? header.TenantId,
         OccurredAt = header.OccurredAt,
         ModuleName = _module,
         EntityType = _entity.EntityType,
@@ -90,6 +91,13 @@ internal sealed class PendingAudit
         Action = _action,
         Changes = _level >= AuditLevel.Full ? [.. _fields.Select(Change).OfType<AuditFieldChange>()] : [],
     };
+
+    /// <summary>
+    /// The tenant stamped on a tenant-owned row; it wins over the scope's tenant: in host maintenance the scope has none and the
+    /// row names it. <see langword="null"/> before the tenant write guard has run (the scope's tenant is the same then).
+    /// </summary>
+    private string? RowTenant() =>
+        _entry.Properties.FirstOrDefault(p => IsOwningTenant(p.Metadata))?.CurrentValue is TenantId { Value: { Length: > 0 } tenant } ? tenant : null;
 
     private AuditFieldChange? Change(AuditedField field)
     {
@@ -102,13 +110,21 @@ internal sealed class PendingAudit
     }
 
     // Technical columns are never field changes: keys (the entity ID), concurrency tokens, values the database computes,
-    // the discriminator, the audit columns.
+    // the discriminator, the audit columns, the owning tenant (the record carries it).
     private static bool IsAudited(IProperty property) =>
         !property.IsPrimaryKey()
         && !property.IsConcurrencyToken
         && property.ValueGenerated != Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAddOrUpdate
         && property != property.DeclaringType.ContainingEntityType.FindDiscriminatorProperty()
-        && !(property.IsShadowProperty() && AuditColumns.IsAuditColumn(property.Name));
+        && !(property.IsShadowProperty() && AuditColumns.IsAuditColumn(property.Name))
+        && !IsOwningTenant(property);
+
+    /// <summary>
+    /// The tenant column of a tenant-owned row: a shadow <see cref="TenantId"/> property (<c>IsTenantOwned()</c> of
+    /// <c>Moderato.EntityFrameworkCore.MultiTenancy</c>), stamped by its write guard.
+    /// </summary>
+    private static bool IsOwningTenant(IReadOnlyProperty property) =>
+        property.IsShadowProperty() && property.ClrType == typeof(TenantId);
 
     /// <summary>A typed value: enums by name, strongly typed IDs and other converted values by their stored form.</summary>
     internal static AuditValue? ToAuditValue(IProperty property, object? value)

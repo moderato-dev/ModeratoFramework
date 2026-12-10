@@ -1,0 +1,4 @@
+{
+  "tenancy.tenant-required": "Diese Anfrage benötigt einen Mandanten und nennt keinen.",
+  "tenancy.tenant-unknown": "Der Mandant dieser Anfrage ist unbekannt."
+}

@@ -75,6 +75,7 @@
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Auditing.Tests/Moderato.EntityFrameworkCore.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Combined.Tests/Moderato.EntityFrameworkCore.Combined.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Idempotency.Tests/Moderato.EntityFrameworkCore.Idempotency.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Ids.Tests/Moderato.EntityFrameworkCore.Ids.Tests.csproj" />

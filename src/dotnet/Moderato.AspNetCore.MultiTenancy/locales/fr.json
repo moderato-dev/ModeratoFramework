@@ -1,0 +1,4 @@
+{
+  "tenancy.tenant-required": "Cette requête nécessite un tenant et n'en indique aucun.",
+  "tenancy.tenant-unknown": "Le tenant de cette requête est inconnu."
+}

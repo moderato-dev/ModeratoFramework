@@ -114,7 +114,14 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
     /// <summary>Stamps, records what it can, keeps the rest for after the insert. Returns the state when a second save is needed.</summary>
     private SaveState? BeforeSave(DbContext context)
     {
-        if (_states.TryGetValue(context, out var current) && current.IsNested) return null;
+        if (_states.TryGetValue(context, out var current))
+        {
+            if (current.IsNested) return null;
+
+            // A previous save never finished: an interceptor after this one threw in SavingChanges (e.g. the tenant write guard),
+            // and EF Core does not report that as a failed save. Roll back the transaction begun for it and forget its records.
+            End(context, current);
+        }
 
         var tracker = context.ChangeTracker;
         tracker.DetectChanges();

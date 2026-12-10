@@ -1,0 +1,12 @@
+{
+  "precondition.if-match-required": "This change requires If-Match with the ETag of the version it is based on.",
+  "@precondition.if-match-required": { "description": "428: RequireIfMatch, no If-Match header." },
+  "precondition.if-match-invalid": "If-Match must be exactly one ETag as returned by GET.",
+  "@precondition.if-match-invalid": { "description": "400: If-Match weak, *, a list or not a version." },
+  "concurrency.stale-version": "This data changed since you read it (you sent version {expected}, the current version is {actual}). Reload it and try again.",
+  "@concurrency.stale-version": { "description": "StaleVersionError (Moderato.Results): If-Match names another version, HTTP 412." },
+  "patch.conflict": "Someone else changed {fields} in the meantime. Reload and try again.",
+  "@patch.conflict": { "description": "PatchConflictError: failing JSON Patch tests, HTTP 409; fields = the paths, joined." },
+  "patch.invalid": "{reason, select, test-missing {Add a test of {path} before replacing it.} operation-not-supported {Only test and replace are supported ({path}).} path-not-found {The field {path} does not exist.} value-invalid {The value for {path} is not valid.} other {The patch is not valid at {path}.}}",
+  "@patch.invalid": { "description": "InvalidPatchError: the patch breaks the PATCH rules, HTTP 400." }
+}

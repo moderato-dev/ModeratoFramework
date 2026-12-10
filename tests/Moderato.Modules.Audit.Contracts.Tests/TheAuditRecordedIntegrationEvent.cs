@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Moderato.Auditing.Abstractions;
 
-namespace Moderato.EntityFrameworkCore.Auditing.Tests;
+namespace Moderato.Modules.Audit.Contracts.Tests;
 
 /// <summary>The wire contract between every module's outbox and the central audit module.</summary>
 public sealed class TheAuditRecordedIntegrationEvent

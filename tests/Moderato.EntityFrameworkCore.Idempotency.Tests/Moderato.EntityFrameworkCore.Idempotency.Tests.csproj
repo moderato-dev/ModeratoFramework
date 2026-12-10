@@ -2,8 +2,26 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
+
+  <!--
+    Tests that need SQL Server (MODERATO_TEST_SQL or Docker) carry [Trait("Category", "slow")] and are left out by default,
+    so a run without Docker passes quickly. Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
+    <!-- End to end: the handler's aggregate and outbox message commit with the idempotency record. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The store contract, shared with the in-memory store (Moderato.AspNetCore.Idempotency.Tests). -->
+    <Compile Include="../Shared/IdempotencyContract/**/*.cs" LinkBase="Contract" />
+    <Using Include="Xunit" />
   </ItemGroup>
 </Project>

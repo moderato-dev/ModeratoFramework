@@ -36,7 +36,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |`AuditedEntitiesBuilder.Entity<TRow>(entityType, id, fields?)`|Exact row type → entity type key + ID (read after the insert); `fields.Field(nameof(Row.Prop), "key")` renames|
 |`HasAuditColumns()`|Shadow columns, stamped on every insert/update of the row, whatever the level|
 |`AuditColumns`|Column names (`EF.Property<DateTimeOffset>(row, AuditColumns.CreatedAt)` in queries)|
-|`AuditRecordedIntegrationEvent`|The wire contract below; `From(AuditRecord)`, `ToAuditRecord()`, `MessageTypeOf(module)`|
+|`AuditRecordedIntegrationEvent`|The wire contract below, in [Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md) (referenced by this package)|
 |`EntityFrameworkAuditing.UnscopedKey`|`audit.unscoped`: scope key of saves outside an audit scope (one new scope ID per save)|
 
 ## Audit columns (every audited table)
@@ -53,14 +53,17 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Registered row added / changed / deleted|One record: `created` (non-null values) / `changed` (changed fields, old → new) / `deleted` (last non-null values)|
 |Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: add them with `IAuditRecordSink`|
 |Field `ValueExcluded` · `Ignored`|Field name only, never a value · not recorded; a save changing only ignored fields records nothing|
-|Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns|
+|Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns, the tenant column of a tenant-owned row|
 |Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name|
 |Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction or one the interceptor begins and commits|
 |Save fails (either save)|Nothing stored: neither the change nor its records|
-|Who, tenant, scope, time|`ICurrentUser`, `ITenantContext`, `IAuditContext.Current` (or `audit.unscoped`), `TimeProvider`; trace from the scope or `Activity.Current`|
+|Another interceptor throws in `SavingChanges` (e.g. the tenant write guard registered after this one)|Nothing stored; the next save on that DbContext rolls back the transaction begun for it and forgets its records|
+|Who, tenant, scope, time|`ICurrentUser`, the row's stamped tenant (tenant-owned rows; also in host maintenance) else `ITenantContext`, `IAuditContext.Current` (or `audit.unscoped`), `TimeProvider`; trace from the scope or `Activity.Current`|
 |DbContext not the scope's instance (factory, pool, `new`)|`InvalidOperationException` on save: the outbox writes to the scope's DbContext|
 
 ## Contract for the audit module
+Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAuditModule(a => a.AuditedModules("banking"))`).
+
 - Message type `<module>.audit-recorded.v1` per audited module (`AuditRecordedIntegrationEvent.MessageTypeOf("banking")`); one message per record; partition key `<entityType>:<entityId>`; envelope headers carry user, tenant, trace and audit scope.
 - Subscribe once per audited module: `m.Subscribes<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf("banking"))`; store idempotently on `recordId` (at least once); `ToAuditRecord()` gives the `AuditRecord`.
 - Body (System.Text.Json web defaults):

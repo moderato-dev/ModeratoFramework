@@ -37,7 +37,10 @@ public static class ProblemDetailsServiceCollectionExtensions
 
         services.AddProblemDetails();
         services.AddSingleton<IConfigureOptions<ProblemDetailsOptions>>(provider =>
-            new ProblemDetailsCustomizer(provider.GetRequiredService<IOptions<ModeratoProblemDetailsOptions>>(), provider.GetService<IHostEnvironment>()));
+            new ProblemDetailsCustomizer(
+                provider.GetRequiredService<IOptions<ModeratoProblemDetailsOptions>>(),
+                provider.GetService<IHostEnvironment>(),
+                provider.GetRequiredService<JsonStringLocalizerFactory>()));
         services.AddSingleton<IConfigureOptions<ExceptionHandlerOptions>>(_ => new ExceptionStatusCodes());
 
         // Before AddValidation: the resolvers of a source generator are inserted in front, this one comes next.

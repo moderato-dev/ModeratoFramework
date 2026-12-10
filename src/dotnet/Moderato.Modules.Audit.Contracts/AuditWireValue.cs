@@ -1,7 +1,7 @@
 using System.Globalization;
 using Moderato.Auditing.Abstractions;
 
-namespace Moderato.EntityFrameworkCore.Auditing;
+namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>
 /// An <see cref="AuditValue"/> on the wire: its kind and its value as invariant text, so every kind round-trips exactly.

@@ -4,7 +4,19 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
+  <!--
+    For the host: the implementations behind the abstractions, wired once. In-process transport and in-memory jobs are the
+    defaults; Moderato.Messaging.AzureServiceBus and Moderato.Jobs.Hangfire stay opt-in (cloud dependencies).
+  -->
   <ItemGroup>
+    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Jobs/Moderato.Jobs.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

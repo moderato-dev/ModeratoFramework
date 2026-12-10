@@ -1,0 +1,77 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Moderato.Modularity;
+
+namespace Moderato.Modules.Audit;
+
+/// <summary>The host's settings of the audit module: which modules it audits (explicit, no scanning) and its database.</summary>
+public sealed class AuditModuleBuilder
+{
+    private readonly List<string> _auditedModules = [];
+
+    internal AuditModuleBuilder()
+    {
+    }
+
+    internal IReadOnlyList<string> Modules => _auditedModules;
+
+    internal Action<DbContextOptionsBuilder>? Database { get; private set; }
+
+    /// <summary>
+    /// Subscribes to the audit records of <paramref name="modules"/> (<c>&lt;module&gt;.audit-recorded.v1</c>), published by
+    /// their <c>UseEntityFrameworkAuditing</c>. List every audited module of the host, once.
+    /// </summary>
+    /// <param name="modules">Module names (<see cref="IModule.Name"/>, camelCase), e.g. <c>"banking", "payments"</c>.</param>
+    /// <returns>The same builder.</returns>
+    /// <exception cref="ArgumentException">Not a module name, <c>audit</c> itself, or listed before.</exception>
+    public AuditModuleBuilder AuditedModules(params IEnumerable<string> modules)
+    {
+        ArgumentNullException.ThrowIfNull(modules);
+        foreach (var module in modules)
+        {
+            if (!ModuleName.IsValid(module))
+            {
+                throw new ArgumentException($"'{module}' is not a module name ({ModuleName.Pattern}).", nameof(modules));
+            }
+
+            if (module == AuditModule.ModuleName)
+            {
+                throw new ArgumentException("The audit module does not audit itself.", nameof(modules));
+            }
+
+            if (_auditedModules.Contains(module, StringComparer.Ordinal))
+            {
+                throw new ArgumentException($"Module '{module}' is listed twice.", nameof(modules));
+            }
+
+            _auditedModules.Add(module);
+        }
+
+        return this;
+    }
+
+    /// <summary>The audit module's database: SQL Server (schema <c>audit</c>; tables in <see cref="AuditTables"/>).</summary>
+    /// <param name="connectionString">The connection string; often the application's database (one schema per module).</param>
+    /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
+    /// <returns>The same builder.</returns>
+    public AuditModuleBuilder UseSqlServer(string connectionString, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        Database = options => options.UseSqlServer(connectionString, sqlServer);
+        return this;
+    }
+
+    internal void Validate()
+    {
+        if (_auditedModules.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "The audit module audits no module: list them, e.g. builder.AddAuditModule(audit => audit.AuditedModules(\"banking\", \"payments\")...).");
+        }
+
+        if (Database is null)
+        {
+            throw new InvalidOperationException("The audit module has no database: add audit.UseSqlServer(connectionString).");
+        }
+    }
+}

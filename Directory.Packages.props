@@ -39,6 +39,8 @@
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <!-- Transitive pin: Hangfire.Core depends on Newtonsoft.Json 11.0.1 (GHSA-5crp-9r3c-p9vr). -->
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Diagnostics.Middleware" Version="11.1.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Context;
 using Moderato.MultiTenancy;
@@ -33,7 +34,7 @@ internal sealed class TestApp : IAsyncDisposable
     public IEnumerable<Endpoint> Endpoints => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
 
     public static async Task<TestApp> StartAsync(
-        Action<WebApplication> map, Action<IServiceCollection>? services = null, bool isIdempotencyUsed = true)
+        Action<WebApplication> map, Action<IServiceCollection>? services = null, bool isIdempotencyUsed = true, Action<IHostApplicationBuilder>? host = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -45,6 +46,7 @@ internal sealed class TestApp : IAsyncDisposable
         builder.Services.AddModeratoMultiTenancy();
         builder.Services.AddModeratoIdempotency().AddInMemoryIdempotencyStore();
         services?.Invoke(builder.Services);
+        host?.Invoke(builder);
 
         var app = builder.Build();
         app.UseAuthentication();

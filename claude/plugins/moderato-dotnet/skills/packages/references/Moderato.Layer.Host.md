@@ -1,21 +1,29 @@
 # Moderato.Layer.Host
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Everything the host needs to wire the implementations once: modules, service defaults, execution context, tenancy, auditing, messaging (in-process) and jobs (in-memory).
 
 ## Install
-1. `<PackageReference Include="Moderato.Layer.Host" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Layer.Host" />` in the host project.
+2. Cloud adapters stay opt-in: add [Moderato.Messaging.AzureServiceBus](Moderato.Messaging.AzureServiceBus.md) and [Moderato.Jobs.Hangfire](Moderato.Jobs.Hangfire.md) when the hosting profile needs them.
 
 ## Use
-```csharp
-// minimal snippet, taken from the Banking sample
+```xml
+<!-- Banking.Host.csproj -->
+<PackageReference Include="Moderato.Layer.Host" />
+<ProjectReference Include="../Banking/Banking.Module/Banking.Module.csproj" />
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Part|Why here|
+|-|-|
+|[Moderato.Modularity](Moderato.Modularity.md)|`AddModule<T>()`|
+|[Moderato.ServiceDefaults](Moderato.ServiceDefaults.md)|OpenTelemetry, health checks, `ValidateOnBuild`|
+|[Moderato.Context](Moderato.Context.md)|Context propagation over requests, jobs, messages|
+|[Moderato.MultiTenancy](Moderato.MultiTenancy.md)|`ITenantContext` implementation|
+|[Moderato.Auditing](Moderato.Auditing.md)|Audit scopes, policy|
+|[Moderato.Messaging](Moderato.Messaging.md) + [Moderato.Messaging.InProcess](Moderato.Messaging.InProcess.md)|Dispatch, relay, in-process transport|
+|[Moderato.Jobs](Moderato.Jobs.md) + [Moderato.Jobs.InMemory](Moderato.Jobs.InMemory.md)|Job runtime, in-memory provider|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- The HTTP parts (`MapModules`, problem details, tenant resolution) reach the host through the modules' `Moderato.Layer.Api`.
+- Reusable modules (e.g. [Moderato.Modules.Audit](Moderato.Modules.Audit.md)) are referenced separately.
+- [Platform](../../dotnet-backend/references/platform.md)

@@ -117,8 +117,3 @@ public sealed class RequiringIfMatch : IAsyncLifetime
         }
     }
 }
-
-/// <summary>Stand-in for the error the handler returns when <c>If-Match</c> names another version (412).</summary>
-/// <param name="Expected">The version of <c>If-Match</c>.</param>
-/// <param name="Actual">The stored version.</param>
-internal sealed record StaleVersionError(long Expected, long Actual) : DomainError("concurrency.stale-version");

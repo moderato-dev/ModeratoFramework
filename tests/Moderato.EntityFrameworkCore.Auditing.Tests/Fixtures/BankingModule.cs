@@ -6,6 +6,7 @@ using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
+using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
 
@@ -120,7 +121,8 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
     }
 
     /// <summary>The banking module as a host wires it: DbContext, auditing, policy, messaging with the EF Core outbox.</summary>
-    public ServiceProvider CreateServices(FakeTimeProvider time, AuditLevel customerLevel = AuditLevel.Full, string? tenantId = "acme")
+    public ServiceProvider CreateServices(
+        FakeTimeProvider time, AuditLevel customerLevel = AuditLevel.Full, string? tenantId = "acme", Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
@@ -135,6 +137,7 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
                 .Entity<CustomerRow>("customer", customer => customer.Id)
                 .Entity<NoteRow>("note", note => note.Id)
                 .Entity<DraftRow>("draft", draft => draft.Id)));
+        configure?.Invoke(services);
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 

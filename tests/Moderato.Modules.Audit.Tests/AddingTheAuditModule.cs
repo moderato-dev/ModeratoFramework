@@ -1,0 +1,104 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Moderato.Messaging.Abstractions;
+using Moderato.Modularity;
+using Moderato.Modules.Audit.Contracts;
+
+namespace Moderato.Modules.Audit.Tests;
+
+/// <summary>The host adds the audit module once and lists the modules it audits: explicit, no scanning.</summary>
+public sealed class AddingTheAuditModule
+{
+    private const string ConnectionString = "Server=unused;Database=unused;Integrated Security=true";
+
+    [Fact]
+    public void Installs_a_module_named_audit()
+    {
+        var builder = Builder();
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
+
+        var module = Assert.Single(builder.GetModuleRegistry().Modules);
+        Assert.Equal(("audit", typeof(AuditModule)), (module.Name, module.GetType()));
+    }
+
+    [Fact]
+    public void Subscribes_to_the_audit_records_of_each_listed_module()
+    {
+        var builder = Builder();
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking", "payments").UseSqlServer(ConnectionString));
+
+        using var services = builder.Services.BuildServiceProvider();
+        var subscriptions = services.GetRequiredService<IMessagingRegistry>().Subscriptions;
+        Assert.Equal(
+            [("audit.banking.audit-recorded.v1", "banking.audit-recorded.v1"), ("audit.payments.audit-recorded.v1", "payments.audit-recorded.v1")],
+            subscriptions.Select(s => (s.Name, s.MessageType)));
+        Assert.All(subscriptions, s => Assert.Equal(typeof(AuditRecordedIntegrationEvent), s.EventType));
+    }
+
+    [Fact]
+    public void Keeps_its_inbox_in_its_own_database()
+    {
+        var builder = Builder();
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
+
+        using var services = builder.Services.BuildServiceProvider();
+        Assert.True(services.GetRequiredService<IServiceProviderIsKeyedService>().IsKeyedService(typeof(IInboxStore), AuditModule.ModuleName));
+    }
+
+    [Fact]
+    public void Declares_the_read_permission_as_a_policy()
+    {
+        var builder = Builder();
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
+
+        using var services = builder.Services.BuildServiceProvider();
+        Assert.NotNull(services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(AuditPermissions.RecordsRead));
+    }
+
+    [Fact]
+    public void Needs_at_least_one_audited_module()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Builder().AddAuditModule(audit => audit.UseSqlServer(ConnectionString)));
+
+        Assert.Contains("AuditedModules", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Needs_a_database()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Builder().AddAuditModule(audit => audit.AuditedModules("banking")));
+
+        Assert.Contains("UseSqlServer", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Banking")]
+    [InlineData("customer-care")]
+    [InlineData("")]
+    public void Refuses_a_name_that_is_not_a_module_name(string module) =>
+        Assert.Throws<ArgumentException>(() => Builder().AddAuditModule(audit => audit.AuditedModules(module)));
+
+    [Fact]
+    public void Refuses_to_audit_itself() =>
+        Assert.Throws<ArgumentException>(() => Builder().AddAuditModule(audit => audit.AuditedModules("audit")));
+
+    [Fact]
+    public void Refuses_a_module_listed_twice() =>
+        Assert.Throws<ArgumentException>(() => Builder().AddAuditModule(audit => audit.AuditedModules("banking").AuditedModules("banking")));
+
+    [Fact]
+    public void Added_without_its_settings_it_names_the_way_to_add_it()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Builder().AddModule<AuditModule>());
+
+        Assert.Contains("AddAuditModule", exception.Message, StringComparison.Ordinal);
+    }
+
+    private static HostApplicationBuilder Builder() => Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+}

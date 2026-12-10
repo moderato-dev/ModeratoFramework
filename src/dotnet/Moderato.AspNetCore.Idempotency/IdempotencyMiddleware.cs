@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
 
@@ -97,10 +98,18 @@ internal sealed partial class IdempotencyMiddleware(
     private static string EndpointOf(HttpContext context, Endpoint endpoint) =>
         $"{context.Request.Method} {(endpoint is RouteEndpoint route ? route.RoutePattern.RawText : endpoint.DisplayName)}";
 
-    private static IIdempotencyStore StoreOf(HttpContext context, Endpoint endpoint) =>
-        endpoint.Metadata.GetMetadata<IdempotencyStoreMetadata>() is { } module
-            ? context.RequestServices.GetRequiredKeyedService<IIdempotencyStore>(module.ServiceKey)
-            : context.RequestServices.GetRequiredService<IIdempotencyStore>();
+    // Named on the endpoint (required) > the module that mapped it (MapModules), when it has its own store > the default store.
+    private static IIdempotencyStore StoreOf(HttpContext context, Endpoint endpoint)
+    {
+        var services = context.RequestServices;
+        if (endpoint.Metadata.GetMetadata<IdempotencyStoreMetadata>() is { } named)
+            return services.GetRequiredKeyedService<IIdempotencyStore>(named.ServiceKey);
+
+        return endpoint.Metadata.GetMetadata<ModuleEndpointMetadata>() is { } module
+            && services.GetKeyedService<IIdempotencyStore>(module.ModuleName) is { } moduleStore
+                ? moduleStore
+                : services.GetRequiredService<IIdempotencyStore>();
+    }
 
     private static async Task<string> HashAsync(HttpRequest request)
     {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Auditing.Abstractions;
 using Moderato.Messaging.Abstractions;
+using Moderato.Modules.Audit.Contracts;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 

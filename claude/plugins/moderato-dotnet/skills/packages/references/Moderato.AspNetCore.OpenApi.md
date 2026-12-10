@@ -70,6 +70,8 @@ Host `.csproj`:
 |Data annotations|`maxLength`, `pattern`, `minimum`/`maximum`, `required` (ASP.NET Core native)|
 |Numbers|`integer`/`number` only; ASP.NET's `["integer","string"]` + pattern (from `AllowReadingFromString`) removed|
 |`ProducesProblem`/`ProducesValidationProblem`|`application/problem+json`; `ProblemDetails` and `HttpValidationProblemDetails` get `code`, `messageKey`, `parameters`, `traceId`, an example on every member|
+|`IRequestHeaderMetadata` (`RequireIfMatch`, `RequireIdempotencyKey`, `ProducesETag`)|Header parameter (`required`, description), once per name|
+|`IResponseHeaderMetadata`|Header on the named responses (none: 2xx and 304): `ETag`, `Idempotent-Replayed`, `Retry-After` (409)|
 |`[AsParameters] PageRequest`|`Page`/`PageSize` optional with `default` 1/25; each query parameter gets its property's summary and example|
 |`SchemaProperties`|Every component property, ordered; a `$ref` counts as having an example|
 

@@ -3,5 +3,10 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.JsonPatch.SystemTextJson" />
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
+    <!-- IRequestHeaderMetadata / IResponseHeaderMetadata: the headers for the OpenAPI document. -->
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <!-- Translations of the problem codes (locales/*.json), registered with AddModeratoETags. -->
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 </Project>

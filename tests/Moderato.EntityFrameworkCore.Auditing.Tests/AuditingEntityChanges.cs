@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing.Tests.Fixtures;
+using Moderato.Modules.Audit.Contracts;
 
 namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 
@@ -167,6 +169,28 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     }
 
     [Fact]
+    public async Task Records_nothing_for_a_save_a_later_interceptor_refuses_and_leaves_the_next_save_alone()
+    {
+        // EF Core does not report a throw in SavingChanges as a failed save; the transaction begun for the identity insert must not linger.
+        await using var services = database.CreateServices(_time, configure: s =>
+            s.ConfigureDbContext<BankingDbContext>(options => options.AddInterceptors(new RefuseCustomersNamed("Refused"))));
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
+        var refused = NewCustomer();
+        refused.Name = "Refused";
+        db.Customers.Add(refused);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Token));
+        db.ChangeTracker.Clear();
+
+        db.Notes.Add(new NoteRow { Id = Guid.CreateVersion7(Now), Text = "Next" });
+        await db.SaveChangesAsync(Token);
+
+        Assert.Null(db.Database.CurrentTransaction);
+        Assert.Equal(["note"], (await database.ReadAuditTrailAsync()).Select(r => r.EntityType));
+        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
+    }
+
+    [Fact]
     public async Task Joins_the_callers_transaction_and_rolls_back_with_it()
     {
         await using var scope = OpenScope();
@@ -281,4 +305,14 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
             : $"{change.Field}: {Describe(change.OldValue)} -> {Describe(change.NewValue)}";
 
     private static string Describe(AuditWireValue? value) => value is null ? "-" : $"{value.Kind} {value.Value}";
+
+    /// <summary>Another package's guard after the audit interceptor (as the tenant write guard can be): refuses in SavingChanges.</summary>
+    private sealed class RefuseCustomersNamed(string name) : SaveChangesInterceptor
+    {
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default) =>
+            eventData.Context!.ChangeTracker.Entries<CustomerRow>().Any(e => e.Entity.Name == name)
+                ? throw new InvalidOperationException($"Customers named '{name}' are refused.")
+                : ValueTask.FromResult(result);
+    }
 }

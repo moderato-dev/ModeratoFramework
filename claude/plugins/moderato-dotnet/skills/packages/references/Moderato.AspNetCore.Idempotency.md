@@ -4,7 +4,7 @@
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Idempotency" />` (or via `Moderato.Layer.Api`)
-2. `services.AddModeratoIdempotency()` plus a store: a module's database store, or `.AddInMemoryIdempotencyStore()` (tests, development).
+2. `services.AddModeratoIdempotency()` (also registers the problem translations) plus a store: a module's database store ([Moderato.EntityFrameworkCore.Idempotency](Moderato.EntityFrameworkCore.Idempotency.md)), or `.AddInMemoryIdempotencyStore()` (tests, development).
 3. `app.UseModeratoIdempotency()` after `UseAuthorization()`, directly before the endpoints (order: [Moderato.AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md)).
 
 ## Use
@@ -13,7 +13,7 @@ app.MapPost("/customers/{customerId:long}/accounts", HandleAsync)
    .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
    .RequireIdempotencyKey();
 
-// A module's endpoints use the module's store (its DbContext): once on the group
+// Endpoints mapped by MapModules() use their module's store (keyed by module name) automatically; elsewhere name it
 var banking = app.MapGroup("/banking").WithIdempotencyStore("banking");
 
 // Tests: send the same key twice (Moderato.Testing.Integration)
@@ -44,7 +44,7 @@ Task AbandonAsync(IdempotencyKey key, CancellationToken cancellationToken);
 // IdempotencyRequest(Key, RequestHash, ExpiresAt) · IdempotencyKey(TenantId?, UserId?, Endpoint, Key).Id = 64 hex (PK)
 // IdempotentResponse(StatusCode, IReadOnlyDictionary<string,string> Headers, ReadOnlyMemory<byte> Body)
 ```
-Resolved per request from `RequestServices` (keyed by `WithIdempotencyStore(key)`, else unkeyed), so a database store shares the module's scoped DbContext with the handler. Sequence of a database store (EF Core):
+Resolved per request from `RequestServices`: keyed by `WithIdempotencyStore(key)`; else, on an endpoint of `MapModules()`, keyed by the module name when the module registered one; else unkeyed, so a database store shares the module's scoped DbContext with the handler. Sequence of a database store (EF Core):
 
 1. `BeginAsync`: on the module DbContext begin a transaction (read committed); delete the row of `Key.Id` if `ExpiresAt <= now`; INSERT the pending row (`Id`, tenant, user, endpoint, key, `RequestHash`, `ExpiresAt`, no response) with a short lock timeout.
    - Inserted → `Claimed`; the transaction stays open.
@@ -68,7 +68,7 @@ Resolved per request from `RequestServices` (keyed by `WithIdempotencyStore(key)
 |`IdempotencyOptions.InFlightRetryAfter`|1 s|`Retry-After` of the 409 (seconds, rounded up)|
 |`IdempotencyOptions.ReplayedHeaders`|`Content-Type`, `Content-Language`, `Location`, `ETag`|Headers stored with the response|
 
-Endpoint metadata for OpenAPI: `IdempotencyKeyMetadata` (`HeaderName`, `IsRequired`, `Description`), `ProducesProblem(409/422)`. Problem codes: `IdempotencyProblemCodes`.
+Endpoint metadata for OpenAPI: `IdempotencyKeyMetadata` (`IRequestHeaderMetadata`), response headers `Idempotent-Replayed` (2xx) and `Retry-After` (409) (`ResponseHeaderMetadata`), `ProducesProblem(409/422)`. Problem codes: `IdempotencyProblemCodes`, translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered.
 
 ## Rules
 - [ADR-0021](../../../../../../docs/adr/0021-backend-reliability.md) · [API: idempotency](../../dotnet-backend/references/api.md)

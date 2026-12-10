@@ -1,0 +1,4 @@
+{
+  "tenancy.tenant-required": "Dit verzoek heeft een tenant nodig en noemt er geen.",
+  "tenancy.tenant-unknown": "De tenant van dit verzoek is onbekend."
+}

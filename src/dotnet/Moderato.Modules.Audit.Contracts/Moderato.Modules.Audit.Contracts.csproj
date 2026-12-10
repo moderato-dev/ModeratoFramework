@@ -1,2 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    BCL-only like every module's Application.Contracts: audited modules (Moderato.EntityFrameworkCore.Auditing) and hosts
+    reference it without pulling in EF Core or ASP.NET Core.
+  -->
+  <ItemGroup>
+    <!-- IIntegrationEvent, PageRequest, PagedResult. -->
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- AuditRecord ↔ wire form (From, ToAuditRecord). -->
+    <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+  </ItemGroup>
 </Project>

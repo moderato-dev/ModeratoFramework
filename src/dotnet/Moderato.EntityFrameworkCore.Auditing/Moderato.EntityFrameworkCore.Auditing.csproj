@@ -7,5 +7,7 @@
     <!-- Records go to the module's outbox (IOutbox); m.UseEntityFrameworkAuditing<TDbContext>() registers their publication. -->
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <!-- The wire contract (AuditRecordedIntegrationEvent) is the audit module's published language; BCL-only. -->
+    <ProjectReference Include="../Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
   </ItemGroup>
 </Project>

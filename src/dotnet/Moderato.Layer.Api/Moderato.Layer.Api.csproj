@@ -4,14 +4,14 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
+  <!-- For <M>.Api: endpoints and their HTTP concerns. Moderato.Modularity arrives through Endpoints. -->
   <ItemGroup>
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

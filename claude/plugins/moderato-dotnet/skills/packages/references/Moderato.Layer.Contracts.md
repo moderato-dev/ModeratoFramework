@@ -1,21 +1,23 @@
 # Moderato.Layer.Contracts
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Everything a module's `<M>.Application.Contracts` project needs: results, IDs, paging. BCL-only, so other modules and clients can reference the contracts.
 
 ## Install
-1. `<PackageReference Include="Moderato.Layer.Contracts" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Layer.Contracts" />` in `<M>.Application.Contracts`.
 
 ## Use
-```csharp
-// minimal snippet, taken from the Banking sample
+```xml
+<!-- Banking.Application.Contracts.csproj: requests, responses, integration events -->
+<PackageReference Include="Moderato.Layer.Contracts" />
+<ProjectReference Include="../Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Part|Why here|
+|-|-|
+|[Moderato.Results](Moderato.Results.md)|Errors in the contract|
+|[Moderato.Ids](Moderato.Ids.md)|Typed IDs from Domain.Shared in requests and responses|
+|[Moderato.Contracts](Moderato.Contracts.md)|`PageRequest`, `PagedResult`|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- No generator: IDs are declared in Domain.Shared. Integration events are plain records (no messaging package needed).
+- [Architecture](../../dotnet-backend/references/architecture.md)

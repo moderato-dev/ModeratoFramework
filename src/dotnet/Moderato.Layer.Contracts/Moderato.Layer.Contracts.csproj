@@ -4,6 +4,7 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
+  <!-- For <M>.Application.Contracts: BCL-only, other modules and clients reference it. -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" PrivateAssets="none" />

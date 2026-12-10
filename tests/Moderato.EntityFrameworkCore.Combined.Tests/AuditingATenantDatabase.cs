@@ -1,0 +1,150 @@
+using Microsoft.EntityFrameworkCore;
+using Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
+using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.Modules.Audit.Contracts;
+using Moderato.MultiTenancy.Abstractions;
+
+namespace Moderato.EntityFrameworkCore.Combined.Tests;
+
+/// <summary>
+/// The tenant write guard and the audit interceptor on one DbContext, in either order: records carry the tenant stamped on the
+/// row, never the tenant column as a field change, and a write the guard refuses leaves nothing behind.
+/// </summary>
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class AuditingATenantDatabase(OrdersDatabase database) : IClassFixture<OrdersDatabase>
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData(Registration.DbContextFirst)]
+    [InlineData(Registration.MessagingFirst)]
+    [InlineData(Registration.OutboxOutsideMessaging)]
+    public async Task Records_carry_the_tenant_of_the_row(Registration registration)
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
+
+        var orderId = await PlaceAsync(app, "acme", $"Ada {registration}");
+
+        var created = Assert.Single(await RecordsOfAsync(orderId));
+        Assert.Equal(("created", "acme"), (created.Action, created.TenantId));
+        Assert.Equal("acme", await database.ScalarAsync<string>("SELECT TenantId FROM orders.Orders WHERE Id = @id", ("@id", orderId.Value)));
+    }
+
+    [Theory]
+    [InlineData(Registration.DbContextFirst)]
+    [InlineData(Registration.MessagingFirst)]
+    [InlineData(Registration.OutboxOutsideMessaging)]
+    public async Task The_tenant_column_is_never_a_field_change(Registration registration)
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
+        var orderId = await PlaceAsync(app, "acme", $"Grace {registration}");
+
+        var lineId = await app.InTenantAsync("acme", async (db, _) =>
+        {
+            var row = await db.Orders.SingleAsync(o => o.Id == orderId, Token);
+            var line = new OrderLineRow { Product = "Compiler", Quantity = 1 };
+            row.Customer = $"Grace Hopper {registration}";   // recorded before the save
+            row.Lines.Add(line);                               // identity key: recorded after the insert
+            await db.SaveChangesAsync(Token);
+            return line.Id;
+        });
+
+        var records = await RecordsOfAsync(orderId);
+        Assert.Equal(["created", "changed"], records.Select(r => r.Action));
+        Assert.All(records, record => Assert.Equal(["customer"], record.Changes.Select(c => c.Field)));
+        var line = Assert.Single(await database.ReadAuditTrailAsync(), r => r.EntityType == "orderLine" && r.EntityId == lineId.ToString());
+        Assert.Equal(["orderId", "product", "quantity"], line.Changes.Select(c => c.Field).Order(StringComparer.Ordinal));
+        Assert.Equal("acme", line.TenantId);
+    }
+
+    [Fact]
+    public async Task Records_of_host_maintenance_carry_the_tenant_of_the_row()
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString);
+
+        var orderId = await app.InHostScopeAsync(async (db, _) =>
+        {
+            using (db.TenantIsolation.BypassForHostMaintenance("Tenant data migration: default order"))
+            {
+                var row = new OrderRow { Customer = "Default order" };
+                db.Orders.Add(row);
+                db.Entry(row).Property(TenantOwnership.TenantIdProperty).CurrentValue = new TenantId("acme");
+                await db.SaveChangesAsync(Token);
+                return row.Id;
+            }
+        });
+
+        var created = Assert.Single(await RecordsOfAsync(orderId));
+        Assert.Equal("acme", created.TenantId);
+    }
+
+    [Theory]
+    [InlineData(Registration.DbContextFirst)]
+    [InlineData(Registration.MessagingFirst)]
+    public async Task A_write_the_tenant_guard_refuses_does_not_swallow_the_next_save(Registration registration)
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
+        var orderId = await PlaceAsync(app, "acme", $"Before a refused write {registration}");
+        var repaired = $"Repaired after a refused write {registration}";
+
+        await app.InHostScopeAsync(async (db, _) =>
+        {
+            var refused = new OrderRow { Customer = $"Written in host scope {registration}" };   // identity key: the audit needs a second save
+            db.Orders.Add(refused);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Token));
+
+            // The caller recovers on the same DbContext: drops the bad row, repairs an existing row as host maintenance.
+            db.Entry(refused).State = EntityState.Detached;
+            using (db.TenantIsolation.BypassForHostMaintenance("Repair after a refused write"))
+            {
+                var row = await db.Orders.SingleAsync(o => o.Id == orderId, Token);
+                row.Customer = repaired;
+                return await db.SaveChangesAsync(Token);
+            }
+        });
+
+        Assert.Equal(repaired, await database.ScalarAsync<string>("SELECT Customer FROM orders.Orders WHERE Id = @id", ("@id", orderId.Value)));
+        Assert.Single(await RecordsOfAsync(orderId), r => r.Action == "changed" && r.TenantId == "acme");
+        Assert.DoesNotContain(await database.ReadAuditTrailAsync(), r => r.Changes.Any(c => c.NewValue?.Value == $"Written in host scope {registration}"));
+    }
+
+    [Theory]
+    [InlineData(Registration.DbContextFirst)]
+    [InlineData(Registration.MessagingFirst)]
+    public async Task A_write_the_tenant_guard_refuses_leaves_no_transaction_and_no_record_behind(Registration registration)
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
+        var orderId = await PlaceAsync(app, "acme", $"Untouched {registration}");
+
+        var isInTransaction = await app.InHostScopeAsync(async (db, _) =>
+        {
+            db.Orders.Add(new OrderRow { Customer = $"Refused {registration}" });
+            await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Token));
+            db.ChangeTracker.Clear();
+
+            using (db.TenantIsolation.BypassForHostMaintenance("Read after a refused write"))
+            {
+                Assert.NotNull(await db.Orders.SingleOrDefaultAsync(o => o.Id == orderId, Token));
+                await db.SaveChangesAsync(Token);   // nothing to save
+            }
+
+            return db.Database.CurrentTransaction is not null;
+        });
+
+        Assert.False(isInTransaction);
+        Assert.DoesNotContain(await database.ReadAuditTrailAsync(), r => r.Changes.Any(c => c.NewValue?.Value == $"Refused {registration}"));
+    }
+
+    private static Task<OrderId> PlaceAsync(OrdersApp app, string tenantId, string customer) =>
+        app.InTenantAsync(tenantId, async (db, _) =>
+        {
+            var row = new OrderRow { Customer = customer };
+            db.Orders.Add(row);
+            await db.SaveChangesAsync(Token);
+            return row.Id;
+        });
+
+    private async Task<IReadOnlyList<AuditRecordedIntegrationEvent>> RecordsOfAsync(OrderId orderId) =>
+        [.. (await database.ReadAuditTrailAsync()).Where(r => r.EntityType == "order" && r.EntityId == orderId.ToString())];
+}

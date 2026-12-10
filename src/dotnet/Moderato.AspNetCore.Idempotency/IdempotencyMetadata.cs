@@ -1,10 +1,12 @@
+using Moderato.AspNetCore.Endpoints;
+
 namespace Moderato.AspNetCore.Idempotency;
 
 /// <summary>
 /// Endpoint metadata of <see cref="IdempotencyEndpointConventionBuilderExtensions.RequireIdempotencyKey"/>: the request header
-/// <see cref="HeaderName"/> is required. Read by the middleware and the OpenAPI document.
+/// <see cref="HeaderName"/> is required. Read by the middleware and, as <see cref="IRequestHeaderMetadata"/>, the OpenAPI document.
 /// </summary>
-public sealed class IdempotencyKeyMetadata
+public sealed class IdempotencyKeyMetadata : IRequestHeaderMetadata
 {
     private IdempotencyKeyMetadata()
     {
@@ -27,7 +29,7 @@ public sealed class IdempotencyKeyMetadata
 
 /// <summary>
 /// Endpoint metadata of <see cref="IdempotencyEndpointConventionBuilderExtensions.WithIdempotencyStore{TBuilder}"/>: the
-/// keyed <see cref="IIdempotencyStore"/> of the endpoint's module.
+/// keyed <see cref="IIdempotencyStore"/> of the endpoint's module. Wins over the module of <c>MapModules</c>.
 /// </summary>
 /// <param name="serviceKey">The DI service key.</param>
 public sealed class IdempotencyStoreMetadata(object serviceKey)

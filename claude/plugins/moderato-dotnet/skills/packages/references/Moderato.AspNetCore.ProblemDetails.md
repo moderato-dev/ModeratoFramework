@@ -58,6 +58,7 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 |Unexpected exception|500 with `type`, `title`, `status`, `traceId` only; `exception` (type, message, stack) only in Development|
 |`BadHttpRequestException`|Its own status (400, 413, ...), same shape|
 |401/403/404/405/415 without body|Problem Details with that status (status code pages)|
+|Problem with only a `code` (and `parameters`) through `IProblemDetailsService` (ETags, Idempotency, MultiTenancy)|`detail` translated from the code (kept when no translation), `messageKey`, `parameters`, `type`: same shape as `Create`|
 |`AddModeratoProblemDetails` twice|Registered once|
 
 Validation runs before endpoint filters (ASP.NET Core's validation filter). ASP.NET Core's validation generator only sees endpoints and types of the compilation that calls `AddValidation`; this package adds a reflection resolver for data annotations on types from any assembly (cached per type; DI services and `[FromServices]` are skipped).

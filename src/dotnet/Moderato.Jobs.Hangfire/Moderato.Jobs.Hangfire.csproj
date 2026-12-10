@@ -1,5 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <!-- The dashboard helper maps endpoints; Hangfire runs in the ASP.NET Core host (hosting.md). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Hangfire.AspNetCore" />
+    <PackageReference Include="Hangfire.Core" />
+    <PackageReference Include="Hangfire.SqlServer" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <!--
+      Transitive pin: Hangfire.Core 1.8.25 depends on Newtonsoft.Json >= 11.0.1, which has GHSA-5crp-9r3c-p9vr (NU1903).
+      Not pinned centrally yet: move to Directory.Packages.props as a transitive pin (like Microsoft.Bcl.Cryptography).
+    -->
+    <PackageReference Include="Newtonsoft.Json" />
+    <ProjectReference Include="../Moderato.Jobs/Moderato.Jobs.csproj" />
+    <InternalsVisibleTo Include="Moderato.Jobs.Hangfire.Tests" />
   </ItemGroup>
 </Project>

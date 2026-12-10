@@ -41,3 +41,11 @@ public abstract record DomainError(string Code)
 
 /// <summary>The aggregate changed since it was read (optimistic concurrency); HTTP 409.</summary>
 public sealed record ConcurrencyConflictError() : DomainError("concurrency.conflict");
+
+/// <summary>
+/// The client's expected version (<c>If-Match</c>) is not the aggregate's current version; HTTP 412 on endpoints with
+/// <c>If-Match</c>. Returned by the handler before it changes anything.
+/// </summary>
+/// <param name="Expected">The version the client read.</param>
+/// <param name="Actual">The aggregate's current version.</param>
+public sealed record StaleVersionError(long Expected, long Actual) : DomainError("concurrency.stale-version");

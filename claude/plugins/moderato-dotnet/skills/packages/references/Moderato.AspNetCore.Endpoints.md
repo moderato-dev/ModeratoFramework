@@ -17,6 +17,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission|
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
+|`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|
 |`EndpointCatalog.Describe(IServiceProvider)`|`IReadOnlyList<EndpointInfo>`: `Name`, `HttpMethod`, `Route`, `ResponseType`, `IsList`, `Module`|
 
 ## Use
@@ -72,7 +73,7 @@ Permissions are plain constants (`public const string AccountsOpen = "accounts.o
 ## Behaviour
 |Case|Result|
 |-|-|
-|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group `/{kebab-name}` (`customerCare` → `/customer-care`), tag `CustomerCare`, `ModuleEndpointMetadata`, page defaults|
+|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group `/{kebab-name}` (`customerCare` → `/customer-care`), tag `CustomerCare`, `ModuleEndpointMetadata` (also picks the module's idempotency store), page defaults|
 |`MapModules()` without `AddModule`|`InvalidOperationException` naming `builder.AddModule<TModule>()`|
 |`MapQuery`|`QUERY` only (other verbs 405); body bound like POST; empty body with nullable parameter → `null`|
 |`[AsParameters] PageRequest`, `page`/`pageSize` absent|`1` / `25` (initializers), not `0`|

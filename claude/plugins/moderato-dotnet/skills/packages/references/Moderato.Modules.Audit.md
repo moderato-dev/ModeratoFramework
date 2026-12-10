@@ -1,21 +1,77 @@
 # Moderato.Modules.Audit
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+The central audit module (ADR-0004), reusable as a package: subscribes to `<module>.audit-recorded.v1` of the modules you list, stores every record once in its own `audit` schema and serves `QUERY /audit/records`.
 
 ## Install
-1. `<PackageReference Include="Moderato.Modules.Audit" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Modules.Audit" />` in the host.
+2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` maps the endpoint under `/audit`.
+3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
+4. Migration: `CREATE SCHEMA audit;` then `AuditTables.CreateScriptV1()` (records + the module's outbox/inbox).
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// Host (tests/Moderato.Modules.Audit.Tests/Fixtures/AuditApp.cs)
+builder.AddModule<NotesModule>();   // NotesModule: UseEntityFrameworkOutbox + UseEntityFrameworkAuditing
+builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
+app.MapModules();
+
+// Migration (FluentMigrator in the app: Execute.Sql(...))
+await ExecuteAsync(connectionString, "CREATE SCHEMA audit;", cancellationToken);
+await ExecuteAsync(connectionString, AuditTables.CreateScriptV1(), cancellationToken);
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+```http
+QUERY /audit/records
+Content-Type: application/json
+
+{ "module": "notes", "entityType": "note", "entityId": "42", "page": 1, "pageSize": 50 }
+```
+
+|API|Meaning|
+|-|-|
+|`AddAuditModule(this IHostApplicationBuilder, Action<AuditModuleBuilder>)`|Validates, registers `AuditModule` (`IModule` named `audit`)|
+|`AuditModuleBuilder.AuditedModules(params IEnumerable<string>)`|Modules to subscribe to; required; not `audit`, no duplicates|
+|`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database; required|
+|`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
+|`AuditTables.Schema` · `RecordsTableName` · `CreateScriptV1()`|`audit` · `AuditRecords` · DDL (no FluentMigrator reference)|
+|Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions.RecordsRead`|
+
+## Table `audit.AuditRecords`
+|Column|Type|Null|Meaning|
+|-|-|-|-|
+|`Sequence`|`bigint IDENTITY`|no|Clustered PK; tie-breaker of the sort|
+|`RecordId`|`uniqueidentifier`|no|Unique (`UX_AuditRecords_RecordId`): stored once|
+|`TenantId`|`varchar(63)`|yes|Tenant of the record; `NULL` = host work|
+|`ScopeId` · `ParentScopeId`|`uniqueidentifier`|no · yes|Audit scope|
+|`ScopeKey`|`nvarchar(200)`|no|Scope key (translated by the client)|
+|`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes|
+|`TraceId`|`varchar(32)`|yes|W3C trace ID|
+|`UserId`|`nvarchar(128)`|yes|`NULL` = system work|
+|`OccurredAt`|`datetimeoffset`|no|When the change happened|
+|`Module` · `EntityType`|`nvarchar(200)`|no|Publishing module · entity type key|
+|`EntityId`|`nvarchar(200)`|no|Entity ID as text|
+|`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`|
+|`EventKey`|`nvarchar(200)`|yes|Business event key|
+
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, trace (filtered `NOT NULL`).
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Record delivered twice (relay retry, redelivery)|Stored once: inbox per message + `RecordId` check + unique index|
+|Message from tenant scope, record of the same tenant|Stored with that tenant|
+|Message from host scope (no tenant header)|Stored with the record's tenant (host maintenance writes tenant rows)|
+|Record of another tenant than the message · module ≠ publisher · unreadable or too long|`Reject` (dead letter) with `audit.record-of-other-tenant` · `audit.record-of-other-module` · `audit.record-unreadable`|
+|`QUERY /audit/records` in a tenant|That tenant's records only; all filters optional and combined (AND)|
+|Same, in host scope|Untenanted records only|
+|Sort|`OccurredAt` desc, then `Sequence` desc: stable across pages|
+|Caller|Anonymous 401; without `audit.records.read` 403|
+
+## Decisions
+- **Not tenant-isolated** (`IsTenantOwned` not used): host-scope records have no tenant, and host maintenance stores a tenant's records without a tenant header. The store checks the tenant on write and filters it on read itself.
+- **Layout: two packages, not the 8-project module layout.** A framework module ships as packages: `Modules.Audit.Contracts` is BCL-only so audited modules' infrastructure (and clients) can reference it; everything else (`AuditDbContext`, handler, endpoint) is internal to `Moderato.Modules.Audit`. The module-layer analyzers (MOD05xx) do not apply to these assembly names.
+- Own `DbContext`, own schema, own outbox/inbox: same rules as any module (ADR-0001).
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Audit](../../dotnet-backend/references/audit.md)
+- [Multi-tenancy](../../dotnet-backend/references/multitenancy.md)

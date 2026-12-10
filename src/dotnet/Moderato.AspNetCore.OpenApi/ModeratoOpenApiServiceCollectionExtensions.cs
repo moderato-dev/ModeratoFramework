@@ -40,6 +40,7 @@ public static class ModeratoOpenApiServiceCollectionExtensions
             options.AddSchemaTransformer(new ProblemSchemaTransformer());
             options.AddOperationTransformer(new IdParameterTransformer(ids));
             options.AddOperationTransformer(new QueryParameterTransformer());
+            options.AddOperationTransformer(new HeaderTransformer());
             configure?.Invoke(options);
         });
         return services;

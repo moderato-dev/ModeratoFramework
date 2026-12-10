@@ -22,4 +22,13 @@ public sealed class ADomainError
     [Fact]
     public void For_a_concurrency_conflict_is_provided_by_the_framework() =>
         Assert.Equal("concurrency.conflict", new ConcurrencyConflictError().Code);
+
+    [Fact]
+    public void For_a_stale_version_is_provided_by_the_framework_with_both_versions()
+    {
+        var error = new StaleVersionError(Expected: 3, Actual: 5);
+
+        Assert.Equal("concurrency.stale-version", error.Code);
+        Assert.Equal((3L, 5L), (error.Expected, error.Actual));
+    }
 }

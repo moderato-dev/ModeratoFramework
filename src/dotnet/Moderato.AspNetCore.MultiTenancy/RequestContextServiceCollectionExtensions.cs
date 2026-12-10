@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Moderato.Context;
+using Moderato.Localization;
 using Moderato.MultiTenancy;
 
 namespace Moderato.AspNetCore.MultiTenancy;
@@ -25,8 +26,8 @@ public static class RequestContextServiceCollectionExtensions
 
     /// <summary>
     /// Adds multi-tenancy (<see cref="MultiTenancyServiceCollectionExtensions.AddModeratoMultiTenancy(IServiceCollection)"/>),
-    /// the claim strategy as <see cref="ITenantResolver"/> (unless one is registered), <see cref="TenantSelection"/> and the
-    /// options (validated on start). An <c>ITenantCatalog</c> must be registered too.
+    /// the claim strategy as <see cref="ITenantResolver"/> (unless one is registered), <see cref="TenantSelection"/>, the
+    /// options (validated on start) and the translations of <see cref="TenancyProblemCodes"/> (en, nl, fr, de; used by Moderato Problem Details). An <c>ITenantCatalog</c> must be registered too.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configure">Changes the defaults.</param>
@@ -42,6 +43,7 @@ public static class RequestContextServiceCollectionExtensions
         services.TryAddScoped<ITenantResolver>(provider =>
             new ClaimTenantResolver(provider.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.ClaimType));
         services.TryAddScoped<TenantSelection>();
+        services.Configure<ModeratoLocalizationOptions>(o => o.AddResources(typeof(TenancyProblemCodes).Assembly));
         return services;
     }
 

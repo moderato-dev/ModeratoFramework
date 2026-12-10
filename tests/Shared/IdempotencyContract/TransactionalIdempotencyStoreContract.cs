@@ -14,7 +14,10 @@ public interface ITransactionalIdempotencyStoreFixture : IIdempotencyStoreFixtur
     /// <returns>A task.</returns>
     Task MakeBusinessChangeAsync(IIdempotencyStore store, string marker);
 
-    /// <summary>Whether the change is committed, seen from a new unit of work.</summary>
+    /// <summary>
+    /// Whether the change is committed, seen from a new unit of work. Must not wait for the open unit of work: read committed
+    /// data only and skip what it holds (SQL Server: <c>WITH (READPAST)</c>).
+    /// </summary>
     /// <param name="marker">The change.</param>
     /// <returns>Whether it is visible.</returns>
     Task<bool> IsCommittedAsync(string marker);

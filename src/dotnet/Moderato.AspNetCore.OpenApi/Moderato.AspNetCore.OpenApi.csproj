@@ -6,5 +6,7 @@
     <!-- Typed IDs as primitives (IIdCatalog visitor) and paging defaults (PageRequest). -->
     <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" />
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- IRequestHeaderMetadata / IResponseHeaderMetadata: headers other packages attach (ETags, Idempotency), without referencing them. -->
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,96 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Endpoints;
+using Moderato.Modularity;
+using Moderato.Testing.Integration;
+
+namespace Moderato.AspNetCore.Idempotency.Tests;
+
+/// <summary>
+/// <c>app.MapModules()</c>: the endpoints of a module use the module's store (keyed by module name, its DbContext) without
+/// naming it; an explicit <c>WithIdempotencyStore</c> wins; a module without its own store uses the default store.
+/// </summary>
+public sealed class UsingTheStoreOfTheModule
+{
+    private const string Endpoint = "POST /banking/accounts";
+
+    private readonly Accounts _accounts = new();
+    private readonly InMemoryIdempotencyStore _banking = new(TimeProvider.System);
+    private readonly InMemoryIdempotencyStore _explicit = new(TimeProvider.System);
+
+    [Fact]
+    public async Task Claims_the_key_in_the_store_keyed_by_the_module_name()
+    {
+        await using var app = await StartAsync(services => services.AddKeyedSingleton<IIdempotencyStore>("banking", _banking));
+
+        await PostAsync(app, "/banking/accounts", "key-1");
+
+        Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(_banking, Endpoint, "key-1"));
+        Assert.Equal(IdempotencyClaimStatus.Claimed, await ClaimAsync(app.Services.GetRequiredService<InMemoryIdempotencyStore>(), Endpoint, "key-1"));
+    }
+
+    [Fact]
+    public async Task Prefers_the_store_named_on_the_endpoint()
+    {
+        await using var app = await StartAsync(services => services
+            .AddKeyedSingleton<IIdempotencyStore>("banking", _banking)
+            .AddKeyedSingleton<IIdempotencyStore>("archive", _explicit));
+
+        await PostAsync(app, "/banking/archived-accounts", "key-1");
+
+        Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(_explicit, "POST /banking/archived-accounts", "key-1"));
+        Assert.Equal(IdempotencyClaimStatus.Claimed, await ClaimAsync(_banking, "POST /banking/archived-accounts", "key-1"));
+    }
+
+    [Fact]
+    public async Task Uses_the_default_store_when_the_module_has_none()
+    {
+        await using var app = await StartAsync();
+
+        await PostAsync(app, "/banking/accounts", "key-1");
+
+        Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(app.Services.GetRequiredService<InMemoryIdempotencyStore>(), Endpoint, "key-1"));
+    }
+
+    private Task<TestApp> StartAsync(Action<IServiceCollection>? services = null) => TestApp.StartAsync(
+        app => app.MapModules(),
+        collection =>
+        {
+            collection.AddSingleton(_accounts);
+            services?.Invoke(collection);
+        },
+        host: builder => builder.AddModule<BankingModule>());
+
+    private static async Task PostAsync(TestApp app, string uri, string key)
+    {
+        using var client = app.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative)) { Content = JsonContent.Create(new OpenAccountRequest("Savings")) };
+        using var response = await client.SendAsync(request.WithIdempotencyKey(key), TestContext.Current.CancellationToken);
+        await response.AssertCreatedAsync();
+    }
+
+    // The same key for another request: KeyReused when the store holds the first one, Claimed when it never saw it.
+    private static async Task<IdempotencyClaimStatus> ClaimAsync(InMemoryIdempotencyStore store, string endpoint, string key) =>
+        (await store.BeginAsync(
+            new IdempotencyRequest(new IdempotencyKey("acme", "user-1", endpoint, key), "another-request", DateTimeOffset.MaxValue),
+            TestContext.Current.CancellationToken)).Status;
+
+    private sealed class BankingModule : IModule, IModuleWithEndpoints
+    {
+        public string Name => "banking";
+
+        public void Install(IServiceCollection services, IConfiguration configuration)
+        {
+        }
+
+        public void MapEndpoints(IEndpointRouteBuilder app)
+        {
+            app.MapPost("/accounts", (OpenAccountRequest request, Accounts accounts) => accounts.OpenAsync(0, request)).RequireIdempotencyKey();
+            app.MapPost("/archived-accounts", (OpenAccountRequest request, Accounts accounts) => accounts.OpenAsync(0, request))
+                .RequireIdempotencyKey()
+                .WithIdempotencyStore("archive");
+        }
+    }
+}

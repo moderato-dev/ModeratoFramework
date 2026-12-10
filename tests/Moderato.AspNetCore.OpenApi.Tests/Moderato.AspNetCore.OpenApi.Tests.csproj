@@ -9,6 +9,9 @@
     <!-- The host as the template wires it: endpoints per module, Problem Details. -->
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <!-- Packages that attach header metadata: the document reads it through the Endpoints interfaces only. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- The IDs in Fixtures/ are real generator output, as in a module's Domain.Shared. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"

@@ -1,0 +1,6 @@
+{
+  "idempotency.key-missing": "Cette requête exige un en-tête Idempotency-Key.",
+  "idempotency.key-invalid": "Idempotency-Key doit être une seule valeur de 1 à 255 caractères ASCII visibles.",
+  "idempotency.key-reused": "Cette Idempotency-Key a été utilisée pour une autre requête. Utilisez une nouvelle clé pour une nouvelle requête.",
+  "idempotency.in-flight": "Une requête avec cette Idempotency-Key est encore en cours de traitement. Réessayez plus tard."
+}

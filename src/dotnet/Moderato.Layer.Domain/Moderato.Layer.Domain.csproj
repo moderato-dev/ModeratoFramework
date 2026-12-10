@@ -4,6 +4,11 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
+  <!--
+    For <M>.Domain. Not for <M>.Domain.Shared: it would see Moderato.Domain (MOD0504); reference the parts there
+    (Results, Ids, Ids.Generators, Localization.Generators). PrivateAssets="none": the generators reach the consumer as
+    analyzers, and Localization.Generators its buildTransitive props (locale files as AdditionalFiles/resources).
+  -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" PrivateAssets="none" />

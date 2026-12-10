@@ -1,14 +1,15 @@
-using System.Diagnostics.CodeAnalysis;
 using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 
-namespace Moderato.EntityFrameworkCore.Auditing;
+namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>
 /// One <see cref="AuditRecord"/> on its way from a module's outbox to the central audit module (ADR-0004). Message type
 /// <c>&lt;module&gt;.audit-recorded.v1</c> (<see cref="MessageTypeOf"/>), one message per record, partition key
 /// <c>&lt;entityType&gt;:&lt;entityId&gt;</c>. The audit module subscribes per audited module with this type and stores the
-/// record idempotently on <see cref="RecordId"/>. Keys and typed values only, never translated text.
+/// record idempotently on <see cref="RecordId"/>. Keys and typed values only, never translated text. Not sealed: the
+/// publisher (<c>Moderato.EntityFrameworkCore.Auditing</c>) derives one CLR type per module, because the messaging registry
+/// allows one publisher per event type; the JSON is the same.
 /// </summary>
 public record AuditRecordedIntegrationEvent : IIntegrationEvent
 {
@@ -132,18 +133,4 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         AuditAction.Read => "read",
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown audit action."),
     };
-}
-
-/// <summary>
-/// The CLR type one module publishes its audit records as: the messaging registry allows one publisher per event type, so each
-/// module's DbContext makes its own. Same JSON as <see cref="AuditRecordedIntegrationEvent"/>, which subscribers use.
-/// </summary>
-/// <typeparam name="TDbContext">The publishing module's DbContext.</typeparam>
-internal sealed record ModuleAuditRecorded<TDbContext> : AuditRecordedIntegrationEvent
-{
-    [SetsRequiredMembers]
-    public ModuleAuditRecorded(AuditRecordedIntegrationEvent payload)
-        : base(payload)
-    {
-    }
 }

@@ -2,8 +2,29 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
+
+  <!--
+    Tests against the Service Bus emulator (Docker) carry [Trait("Category", "slow")] and are left out by default,
+    so a run without Docker passes quickly. Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
   <ItemGroup>
+    <!-- Tests only: the host, configuration and DI implementations. The package itself stays host-neutral. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- The emulator and its SQL Server companion; Testcontainers.MsSql brings the core Testcontainers API (generic containers, networks). -->
+    <PackageReference Include="Testcontainers.MsSql" />
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
+    <!-- The in-memory outbox/inbox stores for the contract hosts. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- The adapter contract tests, shared with every transport and store adapter. -->
+    <Compile Include="../Shared/MessagingContract/**/*.cs" LinkBase="Contract" />
+    <Using Include="Xunit" />
+    <!-- Example infrastructure: the topology JSON (checked against the registry by a test) and the Bicep that loads it. -->
+    <None Include="Infrastructure/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

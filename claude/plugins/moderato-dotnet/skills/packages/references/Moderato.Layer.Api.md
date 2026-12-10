@@ -1,21 +1,27 @@
 # Moderato.Layer.Api
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Everything a module's `<M>.Api` endpoints need: endpoint conventions and the HTTP concerns (problem details, OpenAPI, ETags, idempotency, tenant resolution, audit scopes).
 
 ## Install
-1. `<PackageReference Include="Moderato.Layer.Api" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Layer.Api" />` in `<M>.Api` (brings the `Microsoft.AspNetCore.App` framework reference).
+2. Each part's host registration stays in the host (`AddModeratoProblemDetails`, `AddModeratoIdempotency`, ...): see the part's doc.
 
 ## Use
-```csharp
-// minimal snippet, taken from the Banking sample
+```xml
+<!-- Banking.Api.csproj -->
+<PackageReference Include="Moderato.Layer.Api" />
+<ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Part|Why here|
+|-|-|
+|[Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md)|`IEndpoint`, `MapQuery`, `IModuleWithEndpoints`; brings `Moderato.Modularity`|
+|[Moderato.AspNetCore.ProblemDetails](Moderato.AspNetCore.ProblemDetails.md)|`Result` → RFC 9457|
+|[Moderato.AspNetCore.OpenApi](Moderato.AspNetCore.OpenApi.md)|OpenAPI documents|
+|[Moderato.AspNetCore.ETags](Moderato.AspNetCore.ETags.md)|`ETag` / `If-Match`|
+|[Moderato.AspNetCore.Idempotency](Moderato.AspNetCore.Idempotency.md)|`Idempotency-Key`|
+|[Moderato.AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md)|Tenant from the request|
+|[Moderato.AspNetCore.Auditing](Moderato.AspNetCore.Auditing.md)|Audit scope per endpoint|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [API](../../dotnet-backend/references/api.md)

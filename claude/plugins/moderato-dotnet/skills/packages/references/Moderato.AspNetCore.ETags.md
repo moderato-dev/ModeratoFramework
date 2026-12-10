@@ -4,7 +4,7 @@ Optimistic concurrency over HTTP: the aggregate version as a strong `ETag`, `HEA
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.ETags" />` (or via `Moderato.Layer.Api`)
-2. No registration. Problems go through ASP.NET Core's `IProblemDetailsService` (`AddProblemDetails()`, or Moderato.AspNetCore.ProblemDetails).
+2. `services.AddModeratoETags()`: the translations (en, nl, fr, de) of its problems and errors. Problems go through ASP.NET Core's `IProblemDetailsService` (`AddProblemDetails()`, or Moderato.AspNetCore.ProblemDetails, which translates them).
 
 ## Use
 ```csharp
@@ -53,8 +53,8 @@ Client side of PATCH: `[{"op":"test","path":"/name","value":"Checking"},{"op":"r
 |`VersionETag`|The one format: `From(long)` → `"42"` (strong); `TryParse` reads exactly one strong version tag|
 |`WithETag(version, context)`|On `IResult`: sets `ETag`; GET/HEAD + matching `If-None-Match` → 304; HEAD → body dropped|
 |`MapGetAndHead(pattern, handler)`|`MapMethods` with GET and HEAD|
-|`ProducesETag()`|`Produces(304)` + `ETagMetadata` (response header `ETag`, request header `If-None-Match`)|
-|`RequireIfMatch()`|Filter: missing 428, not one version tag 400; `IfMatchMetadata`; `ProducesProblem(412/428)`|
+|`ProducesETag()`|`Produces(304)` + `ETagMetadata` (`IResponseHeaderMetadata` `ETag`, `IRequestHeaderMetadata` `If-None-Match`)|
+|`RequireIfMatch()`|Filter: missing 428, not one version tag 400; `IfMatchMetadata` (`IRequestHeaderMetadata`); `ProducesProblem(412/428)`|
 |`IfMatchVersion`|Parameter bound from `If-Match`: `Version`. Without `.RequireIfMatch()`: `InvalidOperationException`|
 |`ApplyWithTests(current)`|On `JsonPatchDocument<T>`: `Result<T, PatchError>`; returns a patched copy|
 |`PatchConflictError(Fields)` · `InvalidPatchError(Path, Reason)`|`patch.conflict` (409) · `patch.invalid` (400); union `PatchError`|
@@ -81,4 +81,5 @@ Client side of PATCH: `[{"op":"test","path":"/name","value":"Checking"},{"op":"r
 
 ## Rules
 - [API: concurrency](../../dotnet-backend/references/api.md) · [Status codes](../../dotnet-backend/references/results-and-errors.md)
-- `StaleVersionError` lives with the domain errors (Moderato.Results); 412 only on endpoints with `If-Match`.
+- `StaleVersionError(Expected, Actual)` lives with the domain errors (Moderato.Results); 412 only on endpoints with `If-Match`.
+- Translated keys (`locales/*.json`): `ETagProblemCodes`, `patch.conflict` (`fields`, joined in the text, an array in `parameters`), `patch.invalid` (`path`, `reason`), `concurrency.stale-version` (`expected`, `actual`).

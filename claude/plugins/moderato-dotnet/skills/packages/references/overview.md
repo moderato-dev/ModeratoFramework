@@ -38,7 +38,7 @@ Handlers see only `*.Abstractions`; the implementations are wired once in the ho
 |-|-|-|
 |`Moderato.Modularity`|`IModule`, `AddModule<T>()`|DI, Configuration abstractions|
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi` · `.Endpoints`|One concern each; `.Endpoints` = `IModuleWithEndpoints`|ASP.NET Core|
-|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.Ids`|One concern each|EF Core|
+|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.Ids` · `.Idempotency`|One concern each|EF Core|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`|
 |`Moderato.ServiceDefaults`|OpenTelemetry, log buffering, health checks, `ValidateOnBuild`|ASP.NET Core, OpenTelemetry|
 |`Moderato.Functions`|Explicit HTTP triggers calling handlers (later)|Azure Functions worker|
