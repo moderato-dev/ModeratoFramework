@@ -5,6 +5,12 @@
     <ModeratoPackRoslynComponentDependsOn>ModeratoAddCodeFixes</ModeratoPackRoslynComponentDependsOn>
   </PropertyGroup>
 
+  <!-- Release tracking (RS2008): every rule is listed in AnalyzerReleases.Unshipped.md until a release ships it. -->
+  <ItemGroup>
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
   <!-- The package also ships the code fix assembly (Moderato.Analyzers.CodeFixes references this project, so build it here). -->
   <Target Name="ModeratoAddCodeFixes">
     <MSBuild Projects="../Moderato.Analyzers.CodeFixes/Moderato.Analyzers.CodeFixes.csproj" Targets="Build">

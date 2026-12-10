@@ -1,0 +1,154 @@
+using Microsoft.CodeAnalysis;
+
+namespace Moderato.Analyzers;
+
+/// <summary>All Moderato rules. Severity Warning: Moderato builds treat warnings as errors.</summary>
+internal static class Descriptors
+{
+    /// <summary>Placeholder until the docs site exists (ADR-0016); the rule id is appended.</summary>
+    public const string HelpLinkBase = "https://docs.example.com/analyzers/";
+
+    private const string Category = "Moderato";
+
+    public static readonly DiagnosticDescriptor DiscardedResult = new(
+        DiagnosticIds.DiscardedResult,
+        "Result is discarded",
+        "'{0}' is discarded: handle its error or return it",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "A value of a type marked [MustUse] (Result, Result.Ok, Result.Fail) carries an error that must be handled. "
+        + "Discarding it as a statement, with '_ =', or in a local that is never read loses the error.",
+        HelpLinkBase + DiagnosticIds.DiscardedResult);
+
+    public static readonly DiagnosticDescriptor UncheckedResultValue = new(
+        DiagnosticIds.UncheckedResultValue,
+        "Result value is read without a success check",
+        "'{0}' is read without a preceding IsFailure or IsSuccess check",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Value throws on a failure. Return early ('if (x.IsFailure) return ...;'), read it inside 'if (x.IsSuccess)', "
+        + "a ternary or after '&&', or use Match. Test projects are exempt.",
+        HelpLinkBase + DiagnosticIds.UncheckedResultValue);
+
+    public static readonly DiagnosticDescriptor CatchAllErrorArm = new(
+        DiagnosticIds.CatchAllErrorArm,
+        "Catch-all arm in a switch over domain errors",
+        "The arm '{0}' catches more than one case of '{1}': write one arm per case",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "A switch expression over an error union is only exhaustiveness-checked (CS8509) when every case has its own arm. "
+        + "A discard, var, base-type (DomainError) or negated arm hides errors added later.",
+        HelpLinkBase + DiagnosticIds.CatchAllErrorArm);
+
+    public static readonly DiagnosticDescriptor ErrorUnionSwitchStatement = new(
+        DiagnosticIds.ErrorUnionSwitchStatement,
+        "Switch statement over domain errors",
+        "A switch statement over '{0}' is not checked for exhaustiveness: use a switch expression with one arm per case",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Switch statements are not checked for exhaustiveness, so an error added to the union would go unmapped.",
+        HelpLinkBase + DiagnosticIds.ErrorUnionSwitchStatement);
+
+    public static readonly DiagnosticDescriptor InvalidResultErrorType = new(
+        DiagnosticIds.InvalidResultErrorType,
+        "Result error type is not a domain error",
+        "'{0}' is not a DomainError-derived record or a union of them",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "TError of Result<TError> and Result<T, TError> is one specific DomainError or a union of them, so callers know what to handle. "
+        + "DomainError itself is too generic. Open type parameters are allowed. Test projects are exempt.",
+        HelpLinkBase + DiagnosticIds.InvalidResultErrorType);
+
+    public static readonly DiagnosticDescriptor DomainErrorNotSealedRecord = new(
+        DiagnosticIds.DomainErrorNotSealedRecord,
+        "Domain error is not a sealed record",
+        "'{0}' derives from DomainError and must be a sealed record",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Domain errors are sealed records: value equality for tests, no hierarchies that a union switch could catch at once.",
+        HelpLinkBase + DiagnosticIds.DomainErrorNotSealedRecord);
+
+    public static readonly DiagnosticDescriptor BooleanName = new(
+        DiagnosticIds.BooleanName,
+        "Boolean name does not start with Is, Has or Can",
+        "Boolean {0} '{1}' must start with Is, Has or Can",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Booleans read as a question: IsBlocked, HasAccounts, CanOpenAccount. Checked on properties, fields and parameters; "
+        + "overrides, interface implementations and 'disposing' are skipped.",
+        HelpLinkBase + DiagnosticIds.BooleanName);
+
+    public static readonly DiagnosticDescriptor SystemClock = new(
+        DiagnosticIds.SystemClock,
+        "Use TimeProvider instead of the system clock",
+        "'{0}' reads the system clock: use an injected TimeProvider",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Time comes from TimeProvider only, so tests control it (FakeTimeProvider).",
+        HelpLinkBase + DiagnosticIds.SystemClock);
+
+    public static readonly DiagnosticDescriptor QueryableExposed = new(
+        DiagnosticIds.QueryableExposed,
+        "IQueryable is exposed",
+        "'{0}' exposes IQueryable in {1}: return fully materialized results",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Repositories (types named *Repository), domain ports (interfaces in <Module>.Domain) and public contracts "
+        + "(<Module>.Application.Contracts) never take or return IQueryable: queries stay in the database project.",
+        HelpLinkBase + DiagnosticIds.QueryableExposed);
+
+    public static readonly DiagnosticDescriptor LayerReference = new(
+        DiagnosticIds.LayerReference,
+        "Forbidden layer reference",
+        "'{0}' ({1}) must not reference '{2}' ({3})",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Inside a module, dependencies point inwards: Domain.Shared <- Domain <- Application <- Infrastructure/Api <- Module; "
+        + "Application.Contracts sees only Domain.Shared.",
+        HelpLinkBase + DiagnosticIds.LayerReference,
+        WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor ModuleReference = new(
+        DiagnosticIds.ModuleReference,
+        "Forbidden module reference",
+        "'{0}' must not reference '{1}' of module '{2}': reference only its Application.Contracts",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Modules talk through contracts. Another module's Domain.Shared is allowed only as a dependency of its Application.Contracts.",
+        HelpLinkBase + DiagnosticIds.ModuleReference,
+        WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor DomainReference = new(
+        DiagnosticIds.DomainReference,
+        "Domain references an assembly that is not BCL-only",
+        "'{0}' may only see BCL-only packages, but references '{1}'",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Domain and Domain.Shared never load infrastructure, ASP.NET Core or EF Core. Allowed: the BCL and Moderato.Results, "
+        + "Ids, Domain and Contracts. An approved BCL-only package goes in 'moderato.domain_allowed_references' (.globalconfig).",
+        HelpLinkBase + DiagnosticIds.DomainReference,
+        WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor DomainSharedSeesDomain = new(
+        DiagnosticIds.DomainSharedSeesDomain,
+        "Domain.Shared references Moderato.Domain",
+        "'{0}' must not see Moderato.Domain: reference Moderato.Results and Moderato.Ids instead of Moderato.Layer.Domain",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Domain.Shared holds constants, IDs and errors only; aggregates and domain events (Moderato.Domain) belong in Domain.",
+        HelpLinkBase + DiagnosticIds.DomainSharedSeesDomain,
+        WellKnownDiagnosticTags.CompilationEnd);
+}

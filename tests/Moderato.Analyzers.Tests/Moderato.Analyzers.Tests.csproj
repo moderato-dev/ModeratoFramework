@@ -4,6 +4,11 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" />
+    <!-- Lifts the testing packages' Workspaces dependency to the pinned compiler (C# 15 unions). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
     <ProjectReference Include="../../src/dotnet/Moderato.Analyzers/Moderato.Analyzers.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Analyzers.CodeFixes/Moderato.Analyzers.CodeFixes.csproj" />
   </ItemGroup>
 </Project>

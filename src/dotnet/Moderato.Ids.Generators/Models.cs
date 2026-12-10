@@ -1,0 +1,43 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
+
+namespace Moderato.Ids.Generators;
+
+/// <summary>Underlying value types an ID can wrap.</summary>
+internal enum IdValueKind
+{
+    Int32,
+    Int64,
+    Guid,
+    String,
+}
+
+/// <summary>A valid ID, reduced to what the source writers need (no symbols or syntax: keeps the pipeline cacheable).</summary>
+internal sealed record IdModel(string? Namespace, string Name, string FullyQualifiedName, IdValueKind Kind)
+{
+    public string HintName => Namespace is null ? $"{Name}.g.cs" : $"{Namespace}.{Name}.g.cs";
+}
+
+/// <summary>Outcome of inspecting one <c>[Id]</c> type: the model when valid, otherwise its diagnostics.</summary>
+internal sealed record IdCandidate(IdModel? Id, EquatableArray<DiagnosticInfo> Diagnostics);
+
+/// <summary>The assembly's catalog.</summary>
+internal sealed record CatalogModel(string Namespace, string ClassName, EquatableArray<IdModel> Ids)
+{
+    public string HintName => $"{Namespace}.{ClassName}.g.cs";
+}
+
+/// <summary>Equatable diagnostic data; becomes a <see cref="Diagnostic"/> only in the output step.</summary>
+internal sealed record DiagnosticInfo(DiagnosticDescriptor Descriptor, LocationInfo Location, EquatableArray<string> Arguments)
+{
+    public Diagnostic ToDiagnostic() => Diagnostic.Create(Descriptor, Location.ToLocation(), [.. Arguments]);
+}
+
+/// <summary>Equatable location: no syntax tree reference, so it does not pin old compilations.</summary>
+internal sealed record LocationInfo(string FilePath, TextSpan Span, LinePositionSpan LineSpan)
+{
+    public static LocationInfo From(Location location) =>
+        new(location.SourceTree?.FilePath ?? string.Empty, location.SourceSpan, location.GetLineSpan().Span);
+
+    public Location ToLocation() => Location.Create(FilePath, Span, LineSpan);
+}

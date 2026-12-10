@@ -1,21 +1,75 @@
 # Moderato.Analyzers
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`, `TimeProvider`, no `IQueryable` from repositories, layer and module references. Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
 
 ## Install
-1. `<PackageReference Include="Moderato.Analyzers" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
-
-## Use
-```csharp
-// minimal snippet, taken from the Banking sample
-```
-
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+1. Nothing: `Moderato.Sdk` adds it to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
+2. Severity Warning; Moderato builds treat warnings as errors.
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+|Id|Reports|Why|Fix|
+|-|-|-|-|
+|MOD0101|A `[MustUse]` value (`Result<…>`, `Result.Ok()`, `Result.Fail(e)`), also of a (un)awaited `Task`/`ValueTask`, discarded: statement, `_ =`, local never read|An error must never be ignored silently|Check, `Match` or return it; tests assert on it|
+|MOD0102|`result.Value` without a dominating success check in the method|`Value` throws on a failure|Guard clause `if (r.IsFailure) return …;`|
+|MOD0103|Switch expression over an error union with `_`, `var`, `DomainError`, `{ }` or `not` arm|Defeats CS8509: a new error goes unmapped|One arm per case|
+|MOD0104|Switch statement over an error union|Not checked for exhaustiveness|Switch expression|
+|MOD0105|`TError` of a result is not a `DomainError`-derived type or a union of them (`DomainError` itself included)|Callers must know what to handle|Specific error or union|
+|MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
+|MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can` (`IsBlocked`, `isBlocked`, `_isBlocked`)|Booleans read as a question|Rename|
+|MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
+|MOD0401|`IQueryable` (or `DbSet<T>`, also inside `Task<…>`/`Func<…>`) in a non-private member signature of a `*Repository` type, a `<M>.Domain` interface, or a public `<M>.Application.Contracts` type|Queries stay in the database project (ADR-0003)|Return materialized results; filters as data|
+|MOD0501|Module project references an outer layer of its own module|Dependencies point inwards|Move the code|
+|MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|
+|MOD0503|`Domain`/`Domain.Shared` references a non-BCL-only assembly|Domain never loads EF Core, ASP.NET Core, infrastructure (ADR-0012)|Move the code, or allow an approved package|
+|MOD0504|`Domain.Shared` sees `Moderato.Domain`|ADR-0012|`Moderato.Results` + `Moderato.Ids` instead of `Moderato.Layer.Domain`|
+
+Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses CA1815 on a union; MODS0002 suppresses CA2225 on a conversion operator in a union (the widening operator, ADR-0018). No other rule fires on a union under `AnalysisLevel latest-all`.
+
+Code fix MOD0301: `DateTimeOffset.UtcNow` → `time.GetUtcNow()`, `DateTimeOffset.Now` → `time.GetLocalNow()`, `DateTime.UtcNow` → `time.GetUtcNow().UtcDateTime`, using a `TimeProvider` local, parameter, primary constructor parameter, field or property in scope. `DateTime.Now`/`Today`: no fix (`Kind` would change). Batch: `dotnet format analyzers --diagnostics MOD0301`.
+
+## Recognition
+- Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, `MustUseAttribute`); error union = `union` whose cases all derive from `DomainError` (or are such unions).
+- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102 and MOD0105. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105.
+- Module project = assembly name `<M>.Domain.Shared`, `<M>.Domain`, `<M>.Application.Contracts`, `<M>.Application`, `<M>.Infrastructure.<Adapter>` (one segment), `<M>.Api`, `<M>.Module`; `<M>` is everything before the suffix (`Banking`, `Moderato.Modules.Audit`). `Moderato.*` framework packages, tests, hosts: not module projects, so name a host `<App>.Host`, never `*.Api`/`*.Module`.
+- Layer rules run on all references the compiler sees, transitive ones included; they are reported at build (compilation end), not while typing.
+
+Allowed references inside one module:
+
+|From|May reference|
+|-|-|
+|`Domain.Shared`|—|
+|`Domain`, `Application.Contracts`|`Domain.Shared`|
+|`Application`|`Domain.Shared`, `Domain`, `Application.Contracts`|
+|`Api`|`Application` and what it references|
+|`Infrastructure.*`|`Application` and what it references, other `Infrastructure.*`|
+|`Module`|everything|
+
+BCL-only for MOD0503: the `Microsoft.NETCore.App` reference pack (on net11.0 this includes the pruned `Microsoft.Extensions.*.Abstractions`, `Options`, `Primitives`), `System.*`, `Microsoft.Bcl.*`, and `Moderato.Results`, `.Ids`, `.Domain`, `.Contracts`, `.Layer.Domain`, `.Layer.Contracts`.
+
+## MOD0102 flow check
+Recognised as a check of the same `r` (local, parameter, or field/property chain), anywhere in the enclosing blocks before the read:
+
+```csharp
+if (r.IsFailure) return r.Error;          // also throw, break, continue, goto, yield break; block ending in one
+if (!r.IsSuccess || other) { …; return; } // || on a guard, && inside a branch
+if (r.IsSuccess) { use(r.Value); }        // also else of if (r.IsFailure), while (r.IsSuccess)
+var v = r.IsFailure ? 0 : r.Value;        // ternary, &&, ||, == true/false, is true, is { IsSuccess: true }
+r.Match(_ => r.Value, e => …);            // success lambda of Match (prefer its parameter)
+```
+
+Limits: a check stored in a `bool` local, an `Assert`/`Debug.Assert`, a `switch` on `IsSuccess`, top-level statements and property patterns reading `Value` are not understood (reported, or for patterns not analysed); reassigning `r` between check and read is not detected (not reported). `r?.Value` is not analysed.
+
+## Configure
+|Setting (`.globalconfig`)|Default|Meaning|
+|-|-|-|
+|`dotnet_diagnostic.MOD0201.severity = none`|`warning`|Turn a rule off (any id); needs a reason and human approval, like the opt-out|
+|`moderato.domain_allowed_references = NodaTime, Acme.*`|empty|Extra assemblies `Domain`/`Domain.Shared` may see; only packages approved as BCL-only (ADR-0006)|
+
+## Left to `Moderato.Testing.Architecture`
+- Handlers take a `CancellationToken` (reflection; CA2016 forwards it).
+- Other convention tests in [convention-tests.md](../../dotnet-testing/references/convention-tests.md) (paged list endpoints, examples, AsyncAPI, error docs, audit config).
+
+## Rules
+- [Results and errors](../../dotnet-backend/references/results-and-errors.md) · [Architecture](../../dotnet-backend/references/architecture.md) · [Data access](../../dotnet-backend/references/data-access.md) · [Platform](../../dotnet-backend/references/platform.md)
+- [Convention tests](../../dotnet-testing/references/convention-tests.md)
+- ADR-0002, ADR-0003, ADR-0012, ADR-0015 (code fixes for upgrades), ADR-0018

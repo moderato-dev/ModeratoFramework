@@ -123,6 +123,7 @@
 - [ADR-0015: Changelog and upgrades](docs/adr/0015-framework-changelog-and-upgrades.md)
 - [ADR-0016: Docs site and MCP](docs/adr/0016-framework-docs-site-and-mcp.md)
 - [ADR-0017: Devcontainer and local dependencies](docs/adr/0017-framework-devcontainer-and-local-dependencies.md)
+- [ADR-0018: Result API](docs/adr/0018-backend-result-api.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

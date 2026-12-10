@@ -1,0 +1,89 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Moderato.Ids.Generators;
+
+/// <summary>Turns one <c>[Id]</c> type into an <see cref="IdCandidate"/>.</summary>
+internal static class IdParser
+{
+    private const string ValueName = "Value";
+
+    public static IdCandidate Parse(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
+    {
+        var type = (INamedTypeSymbol)context.TargetSymbol;
+        var declaration = (TypeDeclarationSyntax)context.TargetNode;
+        var location = LocationInfo.From(declaration.Identifier.GetLocation());
+        var diagnostics = new List<DiagnosticInfo>();
+
+        void Report(DiagnosticDescriptor descriptor, params string[] arguments) =>
+            diagnostics.Add(new DiagnosticInfo(descriptor, location, new EquatableArray<string>([type.Name, .. arguments])));
+
+        if (type.ContainingType is not null || type.IsGenericType || type.IsFileLocal)
+        {
+            Report(IdDiagnostics.NotTopLevel);
+        }
+
+        if (!declaration.Modifiers.Any(SyntaxKind.PartialKeyword))
+        {
+            Report(IdDiagnostics.NotPartial);
+        }
+
+        IdValueKind? kind = null;
+        if (type is not { IsRecord: true, IsReadOnly: true, TypeKind: TypeKind.Struct })
+        {
+            Report(IdDiagnostics.NotReadonlyRecordStruct);
+        }
+        else if (FindValueParameter(type, cancellationToken) is not { } value || HasOtherInstanceState(type))
+        {
+            Report(IdDiagnostics.NotSingleValue);
+        }
+        else
+        {
+            kind = KindOf(value.Type);
+            if (kind is null)
+            {
+                Report(IdDiagnostics.UnsupportedValueType, value.Type.ToDisplayString());
+            }
+        }
+
+        if (diagnostics.Count > 0 || kind is null)
+        {
+            return new IdCandidate(null, new EquatableArray<DiagnosticInfo>(diagnostics));
+        }
+
+        var model = new IdModel(
+            type.ContainingNamespace.IsGlobalNamespace ? null : type.ContainingNamespace.ToDisplayString(),
+            type.Name,
+            type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            kind.Value);
+        return new IdCandidate(model, EquatableArray<DiagnosticInfo>.Empty);
+    }
+
+    /// <summary>The single parameter of the primary (positional) constructor, when it is named <c>Value</c>.</summary>
+    private static IParameterSymbol? FindValueParameter(INamedTypeSymbol type, CancellationToken cancellationToken)
+    {
+        var primary = type.InstanceConstructors.FirstOrDefault(constructor =>
+            constructor.Parameters.Length > 0 &&
+            constructor.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax(cancellationToken) is TypeDeclarationSyntax));
+        return primary is { Parameters.Length: 1 } && primary.Parameters[0].Name == ValueName ? primary.Parameters[0] : null;
+    }
+
+    private static bool HasOtherInstanceState(INamedTypeSymbol type) =>
+        type.GetMembers().Any(member => member switch
+        {
+            { IsStatic: true } or { IsImplicitlyDeclared: true } => false,
+            IPropertySymbol property => property.Name != ValueName,
+            IFieldSymbol field => field.AssociatedSymbol is null,
+            _ => false,
+        });
+
+    private static IdValueKind? KindOf(ITypeSymbol type) => type switch
+    {
+        { SpecialType: SpecialType.System_Int32 } => IdValueKind.Int32,
+        { SpecialType: SpecialType.System_Int64 } => IdValueKind.Int64,
+        { SpecialType: SpecialType.System_String, NullableAnnotation: not NullableAnnotation.Annotated } => IdValueKind.String,
+        { Name: "Guid", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } } => IdValueKind.Guid,
+        _ => null,
+    };
+}

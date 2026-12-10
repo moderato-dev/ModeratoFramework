@@ -7,8 +7,11 @@
     <PackageReference Include="Moderato.Analyzers" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
   </ItemGroup>
 
-  <!-- IsTestProject is known only after the project body: relaxed rules for test projects. -->
+  <!-- IsTestProject is known only after the project body: relaxed rules for test projects.
+       EditorConfigFiles, not GlobalAnalyzerConfigFiles: the compiler targets copy the latter into
+       EditorConfigFiles during evaluation, which has already happened when this file is imported
+       from Directory.Build.targets. -->
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
-    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.Tests.globalconfig" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.Tests.globalconfig" />
   </ItemGroup>
 </Project>

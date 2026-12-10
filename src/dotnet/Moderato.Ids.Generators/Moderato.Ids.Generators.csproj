@@ -3,4 +3,10 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <IsRoslynComponent>true</IsRoslynComponent>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Diagnostic release tracking (RS2008). -->
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+    <InternalsVisibleTo Include="Moderato.Ids.Generators.Tests" />
+  </ItemGroup>
 </Project>

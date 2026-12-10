@@ -1,0 +1,108 @@
+using System.Linq.Expressions;
+using Moderato.Ids.Tests.Fixtures;
+
+namespace Moderato.Ids.Tests;
+
+/// <summary>
+/// The generated catalog hands every ID to a visitor as type arguments. These visitors are the shapes the API (OpenAPI)
+/// and database (EF Core value converters) packages build on; JSON is in <see cref="SerializingIdsAsJson"/>.
+/// The catalog of this assembly (<c>Moderato.Ids.Tests</c>, no layer segment) is <c>TestsIds</c>.
+/// </summary>
+public sealed class VisitingTheCatalog
+{
+    [Fact]
+    public void Visits_every_id_of_the_assembly_once_ordered_by_full_name()
+    {
+        var visitor = new RecordingVisitor();
+
+        TestsIds.Catalog.Accept(visitor);
+
+        Assert.Equal(
+            [
+                (typeof(AccountId), typeof(Guid)),
+                (typeof(BranchId), typeof(int)),
+                (typeof(CustomerId), typeof(long)),
+                (typeof(TenantId), typeof(string)),
+            ],
+            visitor.Visited);
+    }
+
+    [Fact]
+    public void Rejects_a_missing_visitor() => Assert.Throws<ArgumentNullException>(() => TestsIds.Catalog.Accept(null!));
+
+    [Fact]
+    public void An_OpenAPI_visitor_maps_each_id_to_the_schema_of_its_value()
+    {
+        var visitor = new SchemaVisitor();
+
+        TestsIds.Catalog.Accept(visitor);
+
+        Assert.Equal(("integer", "int64"), visitor.Schemas[typeof(CustomerId)]);
+        Assert.Equal(("integer", "int32"), visitor.Schemas[typeof(BranchId)]);
+        Assert.Equal(("string", "uuid"), visitor.Schemas[typeof(AccountId)]);
+        Assert.Equal(("string", null), visitor.Schemas[typeof(TenantId)]);
+    }
+
+    [Fact]
+    public void An_EF_Core_visitor_builds_value_converter_expressions_per_id()
+    {
+        var visitor = new ValueConverterVisitor();
+
+        TestsIds.Catalog.Accept(visitor);
+
+        var (toProvider, fromProvider) = visitor.Converters[typeof(CustomerId)];
+        Assert.Equal(42L, toProvider.Compile().DynamicInvoke(new CustomerId(42)));
+        Assert.Equal(new CustomerId(42), fromProvider.Compile().DynamicInvoke(42L));
+        Assert.Equal(4, visitor.Converters.Count);
+    }
+
+    private sealed class RecordingVisitor : IIdVisitor
+    {
+        public List<(Type Id, Type Value)> Visited { get; } = [];
+
+        public void Visit<TId, TValue>()
+            where TId : struct, IId<TId, TValue>
+            where TValue : notnull =>
+            Visited.Add((typeof(TId), typeof(TValue)));
+    }
+
+    /// <summary>What <c>Moderato.AspNetCore.OpenApi</c> needs: the ID type and the JSON schema of its value.</summary>
+    private sealed class SchemaVisitor : IIdVisitor
+    {
+        public Dictionary<Type, (string Type, string? Format)> Schemas { get; } = [];
+
+        public void Visit<TId, TValue>()
+            where TId : struct, IId<TId, TValue>
+            where TValue : notnull =>
+            Schemas[typeof(TId)] = typeof(TValue) switch
+            {
+                var t when t == typeof(long) => ("integer", "int64"),
+                var t when t == typeof(int) => ("integer", "int32"),
+                var t when t == typeof(Guid) => ("string", "uuid"),
+                _ => ("string", null),
+            };
+    }
+
+    /// <summary>
+    /// What <c>Moderato.EntityFrameworkCore.Ids</c> needs: <c>ValueConverter&lt;TId, TValue&gt;</c> takes expressions.
+    /// An expression tree cannot call a static abstract member (CS8927), so <c>TId.From</c> goes through a generic helper.
+    /// </summary>
+    private sealed class ValueConverterVisitor : IIdVisitor
+    {
+        public Dictionary<Type, (LambdaExpression ToProvider, LambdaExpression FromProvider)> Converters { get; } = [];
+
+        public void Visit<TId, TValue>()
+            where TId : struct, IId<TId, TValue>
+            where TValue : notnull
+        {
+            Expression<Func<TId, TValue>> toProvider = id => id.Value;
+            Expression<Func<TValue, TId>> fromProvider = value => Create<TId, TValue>(value);
+            Converters[typeof(TId)] = (toProvider, fromProvider);
+        }
+
+        private static TId Create<TId, TValue>(TValue value)
+            where TId : struct, IId<TId, TValue>
+            where TValue : notnull =>
+            TId.From(value);
+    }
+}

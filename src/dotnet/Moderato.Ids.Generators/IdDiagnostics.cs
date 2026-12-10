@@ -1,0 +1,38 @@
+using Microsoft.CodeAnalysis;
+
+namespace Moderato.Ids.Generators;
+
+/// <summary>Misuse of <c>[Id]</c>. Errors: an ID that is not generated would fail later in less obvious places.</summary>
+internal static class IdDiagnostics
+{
+    private const string Category = "Moderato.Ids";
+
+    public static readonly DiagnosticDescriptor NotPartial = Create(
+        "MODID001",
+        "ID must be partial",
+        "ID '{0}' must be declared partial so the generator can add IId and IParsable");
+
+    public static readonly DiagnosticDescriptor NotReadonlyRecordStruct = Create(
+        "MODID002",
+        "ID must be a readonly record struct",
+        "ID '{0}' must be a readonly partial record struct");
+
+    public static readonly DiagnosticDescriptor UnsupportedValueType = Create(
+        "MODID003",
+        "Unsupported underlying type",
+        "ID '{0}' wraps '{1}', which is not supported; use int, long, Guid or string");
+
+    public static readonly DiagnosticDescriptor NotSingleValue = Create(
+        "MODID004",
+        "ID must have exactly one property, the positional Value",
+        "ID '{0}' must declare exactly one positional parameter named 'Value' and no other instance properties or fields");
+
+    public static readonly DiagnosticDescriptor NotTopLevel = Create(
+        "MODID005",
+        "ID must be a top-level, non-generic, non-file-local type",
+        "ID '{0}' must be a top-level, non-generic, non-file-local type so the catalog can reference it");
+
+    private static DiagnosticDescriptor Create(string id, string title, string message) =>
+        new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
+            description: "Strongly typed IDs: [Id] public readonly partial record struct CustomerId(long Value);");
+}

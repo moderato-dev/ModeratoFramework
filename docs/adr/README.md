@@ -22,3 +22,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0015](0015-framework-changelog-and-upgrades.md)|Changelog and upgrades|framework|Accepted|
 |[0016](0016-framework-docs-site-and-mcp.md)|Docs site and MCP|framework|Accepted|
 |[0017](0017-framework-devcontainer-and-local-dependencies.md)|Devcontainer and local dependencies|framework|Proposed|
+|[0018](0018-backend-result-api.md)|Result API|backend|Proposed|
