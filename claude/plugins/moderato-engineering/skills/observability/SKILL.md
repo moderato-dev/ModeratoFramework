@@ -10,10 +10,10 @@ description: Applies Moderato observability conventions - OpenTelemetry in backe
 - External trace headers not trusted blindly; no baggage to third parties.
 
 ## Logging
-- Log generously (incl. Trace/Debug) with **log buffering** (`Microsoft.Extensions.Diagnostics`): flushed only when a request fails; 500 always flushes.
+- Log generously (incl. Trace/Debug) with **log buffering** (`Microsoft.Extensions.Diagnostics`, wired by `AddModeratoServiceDefaults`): flushed only when a request fails (status >= 400); an unhandled exception always flushes.
 - Record 4xx too (own frontend may miss a check).
-- Test buffering against the known flush issue (dotnet/extensions #7806).
+- Buffering is per request on .NET 11.1 (`Moderato.ServiceDefaults`, `LogBuffering` options); `Logging:LogLevel` must allow Debug/Trace for the app's own categories or nothing reaches the buffer.
 - Message templates only; no personal data or secrets.
 
 ## Sinks
-- Application Insights default; Serilog rolling file possible with the same buffering. Locally the Aspire dashboard.
+- Application Insights default; Serilog rolling file possible with the same buffering. Locally the standalone Aspire Dashboard image as OTLP viewer (compose profile `telemetry`; no Aspire packages, ADR-0017).

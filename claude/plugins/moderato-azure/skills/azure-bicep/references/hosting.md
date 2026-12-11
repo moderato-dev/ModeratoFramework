@@ -5,9 +5,11 @@
 |Stable, larger|App Service|Per project, often Azure SQL|Static Web App(s)|
 |Small, ~€0/month|Container Apps, scale to zero (Functions later via `Moderato.Functions`)|Table Storage / Cosmos serverless|Static Web App(s)|
 
-- Container Apps run the same minimal APIs as App Service. Jobs: Hangfire (or similar) in the app; triggers once on Functions.
+- Container Apps run the same minimal APIs as App Service. Jobs: Hangfire adapter (`Host:JobsAdapter=Hangfire`) in the app; triggers once on Functions. Messaging: in-process while it is one app, Azure Service Bus (`Host:MessagingTransport=AzureServiceBus`) when modules split.
+- The app migrates with the host command `migrate` as a pipeline step before the new version starts, with an identity that may run DDL; the running app needs data rights only.
 - Central micro-frontend hosting: later.
 
-## Local
-- Aspire AppHost = single source; `aspire publish` generates Docker Compose (non-.NET users, CI/Playwright).
-- Containers/emulators: SQL, Azurite, Cosmos emulator. User secrets; `DefaultAzureCredential`.
+## Local (ADR-0017)
+- Devcontainer in every repo: one container, no Docker inside; SQL Server on demand (`eval "$(bash scripts/dev/start-sql.sh)"` sets `MODERATO_TEST_SQL`). No Aspire AppHost.
+- Docker host: `compose.yaml` of the app: `sql`, `keycloak` (realm import), profile `servicebus` (emulator), profile `telemetry` (standalone Aspire Dashboard image as OTLP viewer). The app runs with `dotnet run`; secrets in user secrets; `DefaultAzureCredential` for Azure resources.
+- Tests: `MODERATO_TEST_SQL` → Testcontainers → fail; slow tests `-p:ModeratoSlowTests=true`. E2E with real OIDC and the Service Bus emulator: compose, on the host or in CI.

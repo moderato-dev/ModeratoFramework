@@ -6,7 +6,7 @@
 |-|-|
 |`CLAUDE.md`|Project choices; conventions come from plugins|
 |`.claude/settings.json`|Marketplace + enabled plugins|
-|`global.json`|.NET SDK + `Moderato.Sdk` version (= framework version)|
+|`global.json`|.NET SDK 11.0.101, `Moderato.Sdk` version (= framework version), Microsoft.Testing.Platform runner|
 |`Directory.Build.props`|Applies `Moderato.Sdk`|
 |`Directory.Packages.props`|Versions of non-Moderato packages|
 |`.editorconfig`|IDE formatting only|
@@ -22,4 +22,7 @@
 |`dotnet new moderato-app -n <App>`|Solution: host, convention tests, devcontainer, compose, files above|
 |`dotnet new moderato-module -n <M> --app <App>`|All module projects and tests|
 |`dotnet new moderato-feature -n <UseCase> --module <M> --aggregate <A> --kind command\|query`|Contract, errors, handler, endpoint, failing-first tests|
-|`turbo gen moderato-feature`|Frontend feature package (planned)|
+|`turbo gen moderato-feature`|Frontend feature package (`@moderato/generators`)|
+
+- Local dependencies: devcontainer (one container, no Docker inside, SQL Server on demand via `scripts/dev/start-sql.sh`) in every project; `compose.yaml` on a Docker host. No Aspire (ADR-0017).
+- Skills: `new-module`, `new-feature` (`moderato-dotnet`) drive these commands and the manual wiring.

@@ -1,22 +1,32 @@
 # Domain modelling
 
 ## Aggregates
-- Always valid; small; derive from `AggregateRoot` (version + domain events).
-- One action changes one aggregate. The rule lives where the change happens; other aggregates are read and passed in.
+- Always valid; small; derive from `AggregateRoot` (`Version`, `Raise`, `DequeueEvents`). Banking has two: `Customer` and `Account` (each its own repository and version).
+- One action changes one aggregate. A rule that needs another aggregate reads it and gets it passed in (`Account.Open(customer, openAccounts, name, time)`).
+- Static factories: `Open`/`Register` create (version 0, raise events); `FromStorage(...)` rebuilds without checks. No public constructors.
 - Domain methods as pure as possible: data and `TimeProvider` passed in.
+- A rule that can fail returns `Result<TError>` / `Result<T, TRuleError>`; a command that cannot fail returns `void`.
 - No god aggregates, no `XxxManager`, no generic "domain services".
 
 ## Guards
-- At the edge (raw → typed): return `Result`.
-- Inside the domain: values are valid; a violation is a bug → throw.
+- At the edge (raw → typed value object): `Create` returns `Result<T, InvalidXError>`; `FromStorage` skips the check.
+- Inside the domain: values are valid; a violation is a bug → throw (`ArgumentNullException.ThrowIfNull`).
+
+## Errors
+- Sealed record per error in `Domain.Shared`: `DomainError("<area>.<kebab-code>")`; parameters are typed properties. A reason is an enum (`AccountNameProblem`), not a string: the translation `select`s on its kebab-case name. Details: [results-and-errors.md](results-and-errors.md).
+
+## Domain events
+- `sealed record X(...) : IDomainEvent` in `Domain`; raised by the aggregate with `Raise`, dequeued by the repository on save.
+- Stay in the module; the `IDomainEventHandler<T>` that turns one into an integration event lives in the use case's folder in `Application` (class named after what it does: `PublishAccountOpened`, CA1724). See [messaging.md](messaging.md).
 
 ## IDs
-- Strongly typed record structs, generic over the underlying type; `Moderato.Ids.Generators` adds `IParsable` and `IId<TSelf, TValue>`, plus a catalog per assembly (`BankingIds.Catalog`).
-- Register the catalog in the module: `services.AddIds(BankingIds.Catalog)`. API (JSON, OpenAPI) and database (EF converters) read it via a visitor; nothing per ID by hand.
-- SQL default: `int`/`long` identity. `Guid` (v7) when the use case needs the ID before saving; comment why.
-- IDs are guessable → authorize every object access (404 if the user may not know it exists).
+- `[Id] public readonly partial record struct CustomerId(long Value);` in `Domain.Shared`; `Moderato.Ids.Generators` adds `IId<TSelf, TValue>`, `IParsable` and `<Module>Ids.Catalog` (`BankingIds.Catalog`) per assembly. `TValue`: `int`, `long`, `Guid`, `string`.
+- Register once in `Install`: `services.AddIds(BankingIds.Catalog)`. Routes, query strings, JSON, OpenAPI and EF Core read the catalog (no per-ID code); messages and job arguments too.
+- Typed IDs everywhere in code: routes (`CustomerId customerId`), contracts (`required AccountId AccountId`), rows. On the wire they are primitives (`42`, `"0193…"`).
+- Default `long` identity (`CustomerId`); `Guid` v7 when the ID is needed before the insert (`AccountId.New(time)`); say why in the XML comment.
+- IDs are guessable → authorize every object access (404 if the caller may not know it exists).
 
 ## Constants
-- Limits, lengths, patterns in `Domain.Shared`; reused by domain, data annotations, EF configuration, lookups.
+- Limits, lengths, patterns in `Domain.Shared` (`AccountConstants`); reused by domain, data annotations, EF configuration, lookups.
 
 Code: [example-domain.md](example-domain.md).

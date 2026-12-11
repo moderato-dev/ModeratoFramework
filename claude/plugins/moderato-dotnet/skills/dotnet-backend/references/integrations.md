@@ -7,7 +7,7 @@
 
 ## Errors and resilience
 - Functional error (external 404 = doesn't exist) → result. Transient → retry, then exception.
-- `Microsoft.Extensions.Http.Resilience` (retry, timeout, circuit breaker).
+- `Moderato.Http` (over `Microsoft.Extensions.Http.Resilience`): resilience defaults, trace/tenant propagation, token `DelegatingHandler` base; retries only idempotent calls or calls with an idempotency key. Adapter example: `Banking.Infrastructure.Sanctions`; settings `Moderato:Http:Clients:<kebab-name>:BaseAddress` (the host refuses to start without it).
 
 ## Identity to external services
 - Never forward our own token. Token added by a `DelegatingHandler` reading the scoped user context.

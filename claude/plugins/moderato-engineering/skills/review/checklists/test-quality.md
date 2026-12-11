@@ -2,10 +2,10 @@
 - [ ] Every rule/bugfix has a test that fails without the change.
 - [ ] Domain rules tested on the domain, not only via the API.
 - [ ] Names read as a specification.
-- [ ] Functional builders; no long initialisers.
+- [ ] Stored-aggregate factories or functional builders; no long initialisers.
 - [ ] `FakeTimeProvider`; no `DateTime.Now`, no sleeps.
 - [ ] No domain mocks; fakes for ports.
 - [ ] xUnit `Assert` (+ extensions); no FluentAssertions.
-- [ ] Integration: Testcontainers, Bogus fixed seed, no shared DB, no order dependency, scenario table covered.
+- [ ] Integration: SQL Server (`MODERATO_TEST_SQL` or Testcontainers), database per test class, Bogus fixed seed, no order dependency, scenario table covered; concurrency rows deterministic (interleaving repository), no sleeps.
 - [ ] Frontend: stories for new UI components; Playwright via POM → actions → flows with `data-testid`.
 - [ ] No tests deleted or weakened to pass.

@@ -7,11 +7,11 @@
 - [Docs map](docs/README.md): where each kind of fact lives
 
 ## Skills
-- [moderato-azure/azure-bicep](claude/plugins/moderato-azure/skills/azure-bicep/SKILL.md): Applies Moderato Azure conventions - hosting profiles, Bicep with Azure Verified Modules, CAF naming, Key Vault and managed identities, Azure Pipelines, alerts, local Aspire setup. Use when writing or reviewing Bicep, pipeline YAML or Azure resource choices.
-- [moderato-dotnet/dotnet-backend](claude/plugins/moderato-dotnet/skills/dotnet-backend/SKILL.md): Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
-- [moderato-dotnet/dotnet-testing](claude/plugins/moderato-dotnet/skills/dotnet-testing/SKILL.md): Applies Moderato testing conventions to .NET - test-driven development, xUnit domain tests, functional builders, Testcontainers integration tests, Bogus data, convention tests. Use when writing or reviewing .NET tests or implementing backend behaviour.
-- [moderato-dotnet/new-feature](claude/plugins/moderato-dotnet/skills/new-feature/SKILL.md): Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, test-driven. Use when asked to add a feature, use case, endpoint or operation to a module.
-- [moderato-dotnet/new-module](claude/plugins/moderato-dotnet/skills/new-module/SKILL.md): Scaffolds a new module in a Moderato modular monolith. Use when asked to add a business domain or module.
+- [moderato-azure/azure-bicep](claude/plugins/moderato-azure/skills/azure-bicep/SKILL.md): Applies Moderato Azure conventions - hosting profiles, Bicep with Azure Verified Modules, CAF naming, Key Vault and managed identities, Azure Pipelines, alerts, local devcontainer and compose setup. Use when writing or reviewing Bicep, pipeline YAML or Azure resource choices.
+- [moderato-dotnet/dotnet-backend](claude/plugins/moderato-dotnet/skills/dotnet-backend/SKILL.md): Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, messaging, jobs, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
+- [moderato-dotnet/dotnet-testing](claude/plugins/moderato-dotnet/skills/dotnet-testing/SKILL.md): Applies Moderato testing conventions to .NET - test-driven development, xUnit v3 domain tests, stored-aggregate factories, SQL Server integration tests with a test sign-in, flow tests, convention tests. Use when writing or reviewing .NET tests or implementing backend behaviour.
+- [moderato-dotnet/new-feature](claude/plugins/moderato-dotnet/skills/new-feature/SKILL.md): Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, test-driven, from the dotnet new template. Use when asked to add a feature, use case, endpoint or operation to a module.
+- [moderato-dotnet/new-module](claude/plugins/moderato-dotnet/skills/new-module/SKILL.md): Scaffolds a new module in a Moderato modular monolith with the dotnet new template and wires it into the host. Use when asked to add a business domain or module.
 - [moderato-dotnet/packages](claude/plugins/moderato-dotnet/skills/packages/SKILL.md): Explains which Moderato NuGet packages exist, which layer may use them and how to install, adopt and configure each one. Use when adding, choosing or configuring a Moderato package, or when a project file references Moderato.*.
 - [moderato-engineering/framework-feedback](claude/plugins/moderato-engineering/skills/framework-feedback/SKILL.md): Classifies review feedback or a user correction and proposes where it belongs - code fix only, project rule, or Moderato framework rule. Use after resolving a review comment so the same remark does not return.
 - [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, release and hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
@@ -35,15 +35,18 @@
 - [Data access](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/data-access.md)
 - [Domain modelling](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/domain-modelling.md)
 - [Example: contracts, handler, endpoints, lookup](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-application-api.md)
-- [Example: domain (Banking, open account, max 5 per customer)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-domain.md)
-- [Example: repository and module wiring](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-infrastructure.md)
+- [Example: domain (Banking: customers and accounts)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-domain.md)
+- [Example: repository, DbContext, migration, module wiring](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-infrastructure.md)
 - [Example: tests](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-tests.md)
 - [Integrations](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/integrations.md)
+- [Background jobs (ADR-0020)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/jobs.md)
+- [Messaging (ADR-0019)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/messaging.md)
 - [Multitenancy](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/multitenancy.md)
 - [Platform](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/platform.md)
+- [Reliability (ADR-0021)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/reliability.md)
 - [Results and errors](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/results-and-errors.md)
 - [Convention tests](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/convention-tests.md)
-- [Integration test scenarios](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/integration-tests.md)
+- [Integration tests](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/integration-tests.md)
 - [Moderato.Analyzers](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md)
 - [Moderato.AspNetCore.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Auditing.md)
 - [Moderato.AspNetCore.Bff](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.md)
@@ -112,7 +115,7 @@
 - [ADR-0002: Result pattern with union errors](docs/adr/0002-backend-result-pattern-with-union-errors.md)
 - [ADR-0003: Repository without IQueryable](docs/adr/0003-backend-repository-without-iqueryable.md)
 - [ADR-0004: Audit via module outbox](docs/adr/0004-backend-audit-via-module-outbox.md)
-- [ADR-0005: Migrations: EF code-first or FluentMigrator](docs/adr/0005-backend-database-migrations.md)
+- [ADR-0005: Migrations: FluentMigrator per module](docs/adr/0005-backend-database-migrations.md)
 - [ADR-0006: Minimal dependencies, nothing paid](docs/adr/0006-framework-minimal-dependencies.md)
 - [ADR-0007: Monorepo, one version, Moderato.Sdk](docs/adr/0007-framework-monorepo-lockstep-versioning.md)
 - [ADR-0008: Generators before AI](docs/adr/0008-framework-deterministic-generators-first.md)
@@ -129,6 +132,12 @@
 - [ADR-0019: Messaging abstraction: own ports, outbox, explicit registration](docs/adr/0019-backend-messaging-abstraction.md)
 - [ADR-0020: Background jobs behind ports](docs/adr/0020-backend-jobs-abstraction.md)
 - [ADR-0021: Reliability: transactions, idempotency, retry and backoff](docs/adr/0021-backend-reliability.md)
+- [ADR-0022: Build bootstrap, self-consumption and lock files](docs/adr/0022-framework-build-bootstrap-and-self-consumption.md)
+- [ADR-0023: Typed IDs: attribute, catalog, JSON](docs/adr/0023-backend-typed-ids.md)
+- [ADR-0024: Context propagation, module names, tenant id](docs/adr/0024-backend-context-propagation-and-names.md)
+- [ADR-0025: Idempotency: one transaction, stored answers](docs/adr/0025-backend-idempotency-transaction-design.md)
+- [ADR-0026: Frontend sign-in through the host's own BFF](docs/adr/0026-security-frontend-sign-in-via-own-bff.md)
+- [ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget](docs/adr/0027-frontend-styling-i18n-codegen-and-size.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

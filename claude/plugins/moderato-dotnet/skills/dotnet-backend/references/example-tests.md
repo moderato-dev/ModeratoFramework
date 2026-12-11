@@ -1,65 +1,88 @@
 # Example: tests
 
+Source: `tests/Banking/tests`. Domain tests need nothing; integration tests need SQL Server ([integration-tests.md](../../dotnet-testing/references/integration-tests.md)).
+
+## Domain tests (`Banking.Domain.Tests`): class + test names read as a specification
 ```csharp
-// Banking.Domain.Tests/Builders/CustomerAccountsBuilder.cs — functional methods, always valid
-public sealed class CustomerAccountsBuilder
+// Banking.Domain.Tests/StoredCustomers.cs — a stored aggregate to build on; add a factory per state you need
+internal static class StoredCustomers
 {
-    private static long _nextId;
-    private readonly FakeTimeProvider _time = new();
-    private readonly CustomerId _customerId = new(Interlocked.Increment(ref _nextId));
-    private int _accountCount;
-    private bool _isBlocked;
-
-    public CustomerAccountsBuilder AsNewCustomer() { _accountCount = 0; _isBlocked = false; return this; }
-    public CustomerAccountsBuilder AtAccountLimit() { _accountCount = AccountConstants.MaxAccountsPerCustomer; return this; }
-    public CustomerAccountsBuilder AsBlockedCustomer() { _isBlocked = true; return this; }
-
-    public CustomerAccounts Build() => new(_customerId, _isBlocked,
-        Enumerable.Range(1, _accountCount).Select(_ => AccountMother.Default(_time)), version: 1);
+    public static readonly CustomerId Id = new(7);
+    public static Customer Active(string? onlineBankingUserId = null) =>
+        Customer.FromStorage(Id, CustomerName.FromStorage("Ada Lovelace"), onlineBankingUserId, isBlocked: false, primaryAccount: null, version: 1);
 }
 
-// Banking.Domain.Tests/Accounts/OpeningAnAccount.cs — class + test names read as a specification
+// Banking.Domain.Tests/Accounts/OpeningAnAccount.cs
 public sealed class OpeningAnAccount
 {
-    private readonly FakeTimeProvider _time = new();
-    private readonly AccountName _name = AccountName.Create("Holiday savings").Value;
+    private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero));
+    private static readonly AccountName Savings = AccountName.Create("Holiday savings").AssertSuccess();
 
     [Fact]
-    public void A_new_customer_can_open_an_account() =>
-        Assert.True(new CustomerAccountsBuilder().AsNewCustomer().Build().OpenAccount(_name, _time).IsSuccess);
-
-    [Fact]
-    public void A_customer_at_the_limit_cannot_open_another_account()
+    public void Opening_raises_AccountOpened_marking_the_first_account()
     {
-        var result = new CustomerAccountsBuilder().AtAccountLimit().Build().OpenAccount(_name, _time);
+        var first = Account.Open(StoredCustomers.Active(), openAccounts: 0, Savings, Time).AssertSuccess();
+        var second = Account.Open(StoredCustomers.Active(), openAccounts: 1, Savings, Time).AssertSuccess();
 
-        var error = Assert.IsType<MaxAccountsReachedError>(result.Error.Value);
-        Assert.Equal(6, error.Actual);
-        Assert.Equal(5, error.Maximum);
+        var opened = first.AssertRaised<AccountOpened>();
+        Assert.True(opened.IsFirstAccount);
+        Assert.False(second.AssertRaised<AccountOpened>().IsFirstAccount);
     }
 
     [Fact]
-    public void A_blocked_customer_cannot_open_an_account() =>
-        Assert.IsType<CustomerBlockedError>(
-            new CustomerAccountsBuilder().AsBlockedCustomer().Build().OpenAccount(_name, _time).Error.Value);
-
-    [Fact]
-    public void Opening_an_account_raises_AccountOpened()
+    public void A_blocked_customer_cannot_open_an_account()
     {
-        var customer = new CustomerAccountsBuilder().AsNewCustomer().Build();
-        customer.OpenAccount(_name, _time);
-        Assert.Single(customer.Events.OfType<AccountOpened>());
+        var customer = StoredCustomers.Active();
+        customer.Block();
+
+        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerBlockedError>();
+
+        Assert.Equal(StoredCustomers.Id, error.CustomerId);
     }
 }
 ```
+Helpers (`Moderato.Testing`): `AssertSuccess()`, `AssertFailure().Is<TCase>()`, `AssertRaised<TEvent>()`, `AssertNoEventsRaised()`. No FluentAssertions, no mocks of domain types; fakes for ports.
 
-## Integration tests (`Banking.IntegrationTests`, Testcontainers, Bogus fixed seed)
-|Scenario|Expect|
+## Integration tests (`Banking.IntegrationTests`): one row per scenario
+```csharp
+[Trait("Category", "slow")]
+public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>   // fixture: own migrated database per class
+{
+    [Fact]
+    public async Task The_maximum_of_open_accounts_is_a_business_rule_translated_for_the_caller()
+    {
+        using var teller = api.Teller();   // tenant "acme", every permission except read-own
+        var customerId = await teller.RegisterCustomerAsync("Margaret Hamilton");
+        for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(customerId, $"Account {i}");
+        teller.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
+
+        using var response = await teller.PostAsync($"/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Sixth" });
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
+        Assert.Equal((5, 6), (problem.GetParameter<int>("maximum"), problem.GetParameter<int>("actual")));
+        Assert.Equal("Een klant kan hoogstens 5 open rekeningen hebben.", problem.Detail);
+    }
+}
+```
+|Scenario|Banking test|
 |-|-|
-|POST|201 + `Location`; `AccountOpenedIntegrationEvent` in outbox with tenant, trace, audit scope|
-|6th account|422, Problem Details `code`, `parameters`, translated `detail`|
-|Same `Idempotency-Key` twice|Same response, one account|
-|Two concurrent POSTs|One 201, one 409|
-|GET + `If-None-Match` = ETag|304|
-|Other tenant's customer|404|
-|Audit|Scope `audit.accounts.opened` with field changes|
+|Happy path, `Location`|`OpeningAnAccount.A_teller_opens_an_account_and_finds_it_at_its_Location`|
+|Validation 400|`…A_name_that_is_not_valid_is_a_validation_problem_on_the_field`|
+|Rule 422 translated|`…The_maximum_of_open_accounts_is_a_business_rule_translated_for_the_caller`|
+|Other tenant 404|`…Another_tenants_customer_does_not_exist`|
+|Idempotency|`MovingMoney.A_deposit_sent_twice_with_the_same_key_moves_the_money_once`|
+|409 save conflict|`ChangingAnAccount.A_change_saved_by_someone_else_between_load_and_save_is_a_409_conflict` (`api.ConcurrentWrites.Before(accountId)`: `InterleavingAccountRepository` saves a concurrent deposit between load and save; deterministic, no timing)|
+|412 / 428|`ChangingAnAccount.Renaming_with_a_stale_version_is_412_and_without_If_Match_428`|
+|ETag, 304, HEAD|`ReadingAnAccount.*`|
+|PATCH|`ChangingAnAccount.A_failing_test_in_the_patch_is_a_409_naming_the_field_and_changes_nothing`|
+|Outbox envelope|`…Opening_publishes_AccountOpened_with_tenant_trace_and_audit_scope` (`BankingTables.ReadOutboxAsync`)|
+|Audit|`ChangingAnAccount.A_rename_is_audited_in_its_scope_with_the_old_and_the_new_name`|
+|Authorization|`…Without_the_permission_it_is_forbidden_and_without_a_user_unauthorized`|
+|Leakage|`RegisteringACustomer.When_the_screening_fails_the_caller_gets_a_generic_500_with_a_trace_id_and_no_details`|
+
+## Flow tests (`Flows/`): relay and jobs run by hand on a fake clock
+```csharp
+await api.RelayAsync(Cancellation);   // every module's outbox to its subscribers
+await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays), api.Time.Advance, Cancellation);
+```
+`WelcomingANewCustomer`: account opened → outbox → `RecordAccountOpened` → welcome-bonus job a week later; the same event twice is `Duplicate` (`IMessagePump.DeliverAsync`); an event about an unknown customer is rejected to the dead letters. `RunningTheRecurringJobs`: one summary per tenant.

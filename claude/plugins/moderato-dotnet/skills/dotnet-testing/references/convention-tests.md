@@ -1,17 +1,27 @@
 # Convention tests
 
-Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Moderato.Testing.Architecture` (reflection, no external library).
+Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Moderato.Testing.Architecture` (reflection, no external library). Two projects per app: the module's rules and the app's API rules.
 
-|Rule|Check|
-|-|-|
-|Modules reference only other modules' `Application.Contracts`|Assembly references|
-|Domain has no infrastructure/ASP.NET Core/EF references|Assembly references|
-|Handlers take `CancellationToken`|Reflection (+ CA2016 for forwarding)|
-|List endpoints return `PagedResult<T>`|Endpoint metadata|
-|Every contract property has an example|Generated OpenAPI|
-|Every integration event in AsyncAPI|Types vs spec|
-|Every `DomainError`: docs + all translations|Types vs docs and locale files|
-|Every aggregate has audit config|`AggregateRoot` types|
-|Repositories never return `IQueryable`|Interface signatures|
-|Booleans start with `Is`/`Has`/`Can`|Reflection or analyzer|
-|Framework versions match|`global.json`, `package.json`, `.claude/settings.json`|
+## Banking as the example
+- `FollowingTheModuleConventions` (`tests/Banking/tests/Banking.ConventionTests`): `ModuleConventions.For(m => m.DomainShared(..).Domain(..).ApplicationContracts(..).Application(..).Infrastructure(..).Api(..).Module(..))`, one `[Fact]` per rule. Generated per module by `moderato-module` (`FollowingThe<Module>Conventions` in the app's convention test project).
+- `FollowingTheApiConventions`: `ApiConventions` rules fed by `EndpointCatalog.Describe(host.Services)` and the OpenAPI document of the host built with placeholder connection strings (`BankingHost`, nothing connects).
+- `ServingTheBuiltOpenApiDocument`: the committed `openapi/<Host>.json` equals what the running host serves.
+- Locale input: the module's `locales/<lang>.json` keys per language, copied next to the test (`<None Include="…locales/*.json" Link="locales/…">`).
+- The test csproj needs `<OutputType>Exe</OutputType>` and `<IsTestProject>true</IsTestProject>`.
+
+|Rule|Check|Also|
+|-|-|-|
+|Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|MOD0502|
+|Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
+|Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|CA2016 forwards|
+|Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
+|Booleans start with `Is`/`Has`/`Can`|`BooleansUseIsHasCanPrefix()`|MOD0201|
+|Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
+|List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
+|Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
+|Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented`|waits for the AsyncAPI generator|
+|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration`|not in Banking yet|
+|Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
+
+Analyzer-owned, no test: `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), layer direction (MOD0501), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
+Not enforced by any rule yet: one `SaveChanges` per use case; handlers idempotent; endpoint → `.Audited` on every write; `RequireIdempotencyKey` on creates.

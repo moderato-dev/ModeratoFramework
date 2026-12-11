@@ -60,4 +60,5 @@ Proposed · backend · 2026-12-10
 ## Consequences
 - Every handler and job is written for "at least once, maybe out of order".
 - Operators need a dead-letter view and replay (EF outbox: reset `retryAt`; broker: resubmit).
+- Outbox storage decisions (`Moderato.EntityFrameworkCore.Outbox`): the outbox is a queue, so sent rows are deleted (small tables keep the lease query cheap, no cleanup job; history lives in the audit module, traces and the consumers' inboxes); dead letters stay until replayed. The order key is a HiLo sequence (`OutboxMessageSequence`, increment 100), not `IDENTITY`: SQL Server does not guarantee identity order inside one multi-row insert. Inbox rows are deleted by a per-module retention job, kept longer than a message can be redelivered (30 days in Banking). Audit records use the same outbox (ADR-0004).
 - Retry defaults (1 s · 2 · 10 min · 20 attempts) ride out a broker outage of about 1.5–2 hours (jitter included) before dead-lettering; tune per host.

@@ -9,7 +9,7 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0002](0002-backend-result-pattern-with-union-errors.md)|Result pattern with union errors|backend|Accepted|
 |[0003](0003-backend-repository-without-iqueryable.md)|Repository without IQueryable|backend|Accepted|
 |[0004](0004-backend-audit-via-module-outbox.md)|Audit via module outbox|backend|Accepted|
-|[0005](0005-backend-database-migrations.md)|Migrations: EF code-first or FluentMigrator|backend|Proposed|
+|[0005](0005-backend-database-migrations.md)|Migrations: FluentMigrator per module|backend|Proposed|
 |[0006](0006-framework-minimal-dependencies.md)|Minimal dependencies, nothing paid|framework|Accepted|
 |[0007](0007-framework-monorepo-lockstep-versioning.md)|Monorepo, one version, Moderato.Sdk|framework|Accepted|
 |[0008](0008-framework-deterministic-generators-first.md)|Generators before AI|framework|Accepted|
@@ -26,3 +26,9 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0019](0019-backend-messaging-abstraction.md)|Messaging behind ports|backend|Proposed|
 |[0020](0020-backend-jobs-abstraction.md)|Background jobs behind ports|backend|Proposed|
 |[0021](0021-backend-reliability.md)|Reliability: transactions, idempotency, retry|backend|Proposed|
+|[0022](0022-framework-build-bootstrap-and-self-consumption.md)|Build bootstrap, self-consumption, lock files|framework|Proposed|
+|[0023](0023-backend-typed-ids.md)|Typed IDs: attribute, catalog, JSON|backend|Proposed|
+|[0024](0024-backend-context-propagation-and-names.md)|Context propagation, module names, tenant id|backend|Proposed|
+|[0025](0025-backend-idempotency-transaction-design.md)|Idempotency: one transaction, stored answers|backend|Proposed|
+|[0026](0026-security-frontend-sign-in-via-own-bff.md)|Frontend sign-in through the host's own BFF|security|Proposed|
+|[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget|frontend|Proposed|

@@ -10,7 +10,7 @@ Optimistic concurrency over HTTP: the aggregate version as a strong `ETag`, `HEA
 ```csharp
 // GET + HEAD in one endpoint (ASP.NET Core answers HEAD on a MapGet route with 405)
 app.MapGetAndHead("/accounts/{accountId:guid}", HandleAsync)
-   .RequireAuthorization(BankingPermissions.Accounts.Read)
+   .RequireAuthorization(BankingPermissions.AccountsRead)
    .Produces<AccountResponse>().ProducesETag().ProducesProblem(404);
 
 // ETag = version; If-None-Match match → 304 without body; HEAD → headers only

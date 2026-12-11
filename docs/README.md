@@ -33,11 +33,11 @@ Order: foundation → templates → Banking sample on templates + packages. TDD 
 
 |Item|Status|
 |-|-|
-|`Moderato.Sdk` build in CI, publish to feed|Next|
-|Core packages (`src/README.md`)|Next|
-|`dotnet new moderato-app/-module/-feature`|Next|
-|Banking sample (validates the example feature)|Next|
-|`turbo gen` generators, `@moderato/*` packages|Next|
+|`Moderato.Sdk`, core and edge packages (`src/README.md`)|Built; publish to the feed: next|
+|`dotnet new moderato-app/-module/-feature`|Built (`template-smoke`)|
+|Banking reference (`tests/Banking`, validates the example feature)|Built|
+|`turbo gen` generators, `@moderato/*` packages|Built|
+|Ticketing sample (`samples/Ticketing`, built with the templates and plugins)|Next|
 |Versioned docs site + remote MCP (ADR-0016)|Next|
 |Deterministic outer harness (headless Claude)|Later|
 |Security deep dive (OWASP ASVS 5.0)|Later|

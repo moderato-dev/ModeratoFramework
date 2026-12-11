@@ -1,0 +1,25 @@
+# ADR-0023: Typed IDs: attribute, catalog, JSON
+
+Proposed · backend · 2026-12-11
+
+## Context
+- Primitive IDs (`long customerId, Guid accountId`) swap silently; every layer needs routes, JSON, OpenAPI and EF converters per ID.
+- Generation is allowed for translations and IDs only (ADR-0012); wiring stays explicit.
+
+## Decision
+- An ID is `[Id] public readonly partial record struct CustomerId(long Value);` in `Domain.Shared`; `TValue` is `int`, `long`, `Guid` or `string`. The generator adds `IId<TSelf, TValue>`, `IParsable`/`ISpanParsable` (invariant culture) and one catalog per assembly, `<Module>Ids.Catalog`.
+- The module registers it: `services.AddIds(BankingIds.Catalog)`. Each layer walks the catalog with a visitor (`Visit<TId, TValue>()`, no reflection): ASP.NET Core JSON + OpenAPI, EF Core converters (`UseIds`), messages and job arguments (converters from every registered `IIdCatalog`).
+- Typed in code everywhere (routes, query strings, contracts, rows); primitive on the wire (`42`, `"0193…"`, never `{ "value": … }`); OpenAPI shows the primitive.
+- Default `long` identity; `Guid` v7 (`AccountId.New(time)`) when the ID is needed before the insert (Location, event, idempotent replay), said in the type's comment.
+- Route binding uses `IParsable`: an invalid ID is 400; guessable IDs mean object-level authorization on every access.
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Primitive IDs|Swappable arguments; per-ID plumbing in each layer|
+|Strongly typed ID library (StronglyTypedId, Vogen)|Own generator is small, exposes the catalog and visitor each layer needs|
+|Reflection to find IDs at start|Not trimming/AOT safe; hidden|
+
+## Consequences
+- A new layer or host adds one visitor, not per-ID code.
+- EF value converters cannot call a static abstract member inside an expression tree (CS8927): converters go through a generic helper.

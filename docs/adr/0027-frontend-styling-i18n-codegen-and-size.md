@@ -1,0 +1,25 @@
+# ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget
+
+Proposed · frontend · 2026-12-11
+
+## Context
+- UI components must be themeable and accessible without business code, and the bundle must not grow unnoticed.
+- The backend's ICU subset (ADR-0009) has to behave the same in the browser; HTTP `QUERY` and OpenAPI 3.2 are newer than the common tooling.
+
+## Decision
+- Styling: design tokens are the only source of colour, spacing, type and radius (`@moderato/ui-tailwind`, Tailwind v4 `@theme static`, defaults cleared). Components are CSS modules written in BEM; they use Tailwind utilities only through `@apply` inside the CSS module, never as utility classes in TSX. Components implement the contracts of `@moderato/ui-contracts` (native HTML + React Aria); another adapter replaces them.
+- i18n: `@moderato/i18n` has its own ICU parser, formatter and plural rules (the backend's subset); i18next only loads namespaces (`parseInterpolation: false`). A Vite step emits typed keys and ICU parameter types; a locale validator checks every language against the base file.
+- API client: types generated from the committed `openapi/<Host>.json` (`moderato-api`, openapi-typescript). openapi-typescript 7 ignores OpenAPI 3.2 `query` operations (and 3.1 `x-oai-additionalOperations.QUERY`), so the generator lifts each into a synthetic `post` path, generates, and puts it back as `query` in the AST. Remove the workaround when the tool supports `QUERY`.
+- Size: `@moderato/size-budget` (`moderato-size`) fails the build when gzipped output passes the limits in a package's `size-budget.json` (ui-tailwind: 12 kB script, 8 kB CSS).
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Utility classes in TSX|Business and layout code would depend on one styling library; adapters could not be swapped|
+|i18next's own interpolation / ICU plugin|No typed parameters; behaviour differs from the backend's subset|
+|Hand-written API types|Drift from the backend (ADR-0014: generated)|
+|`POST /search` for complex searches|`QUERY` is the verb (api.md); the workaround is small and temporary|
+
+## Consequences
+- The ICU subset is implemented twice (backend, frontend); a change to it changes both.
+- The `QUERY` lift is code to delete later.

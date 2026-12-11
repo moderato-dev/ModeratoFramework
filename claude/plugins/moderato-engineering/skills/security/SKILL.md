@@ -11,7 +11,7 @@ Security by design, not by obscurity.
 - ASP.NET Core policies; permissions on roles; resource-based via `IAuthorizationService`.
 - Authorize **every object**, not only the endpoint (IDs are guessable).
 - May not know it exists (other tenant) → 404; else missing rights → 403.
-- Frontend sign-in: usually BFF (no tokens in JS).
+- Frontend sign-in: cookie BFF in the API host (`Moderato.AspNetCore.Bff`; no tokens in JS): `__Host-bff` session cookie; with it every request (any method) needs `X-CSRF: 1` (`RequireBffCsrfHeader()` on the module group, 400 otherwise); the API answers 401/403 Problem Details, never a redirect; the identity provider's roles become permissions only through `Moderato:Bff:RolePermissions`. Bearer-only hosts: `Host:Authentication=JwtBearer`.
 
 ## Errors and logs
 - 500 = generic + `traceId`; developer page only locally; never echo raw input.

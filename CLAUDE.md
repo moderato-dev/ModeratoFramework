@@ -13,6 +13,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 dotnet build Moderato.slnx                # 0 warnings: warnings are errors
 dotnet test --solution Moderato.slnx      # Microsoft.Testing.Platform (global.json)
 node scripts/pack-smoke.mjs               # pack locally + build a consumer of the packed SDK; gate for package changes
+node scripts/template-smoke.mjs           # slow: pack, install templates in an isolated hive, generate app + module + feature, build, test; gate for template changes
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 node scripts/docs-check.mjs               # also runs sync-version --check and build-llms-txt --check
 node --test "scripts/tests/*.test.mjs"    # script tests

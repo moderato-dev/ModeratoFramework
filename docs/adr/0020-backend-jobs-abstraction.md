@@ -31,7 +31,7 @@ Proposed · backend · 2026-12-10
 
 ### Recurring
 - `JobSchedule`: 5-field cron (`*`, values, ranges, steps, lists, month/day names; not both day-of-month and day-of-week; no `?`, `L`, `W`, `#`, seconds) or `Every(interval)`, a clock-aligned interval that divides an hour or a day (so every adapter can express it as cron).
-- Evaluated in an IANA zone (Windows IDs refused). DST: a skipped local time runs once at the end of the gap; a repeated local time runs once (first pass), except hour-`*` schedules, which run in both passes (elapsed time). Cronos (Hangfire) is close but not proven equal: the Hangfire adapter verifies it or evaluates with `GetNextOccurrence`.
+- Evaluated in an IANA zone (Windows IDs refused). DST: a skipped local time runs once at the end of the gap; a repeated local time runs once (first pass), except hour-`*` schedules, which run in both passes (elapsed time). Cronos (Hangfire) differs: it runs a step or range in the minute or hour field in both passes of the autumn overlap, also with a fixed hour (`*/30 2 * * *`, `Every(2 hours)`), where the runtime runs once; proven by `ComparingHangfiresCronWithTheRuntime`. So the Hangfire adapter does not use Hangfire's recurring jobs: it stores the definitions and the runtime evaluates them (`GetNextOccurrence`). Misfire: an occurrence after downtime runs once.
 - Misfire: after downtime an occurrence runs once, not once per missed occurrence.
 - Each occurrence enqueues the job: once in host scope, or once per tenant of `ITenantCatalog` (read at every occurrence) with that tenant in the context. Deduplication key per recurring job and tenant: no overlapping executions; a failing tenant retries alone.
 - Declarations are applied at start by a hosted service: add-or-update all; remove stored recurring IDs whose module prefix belongs to a module with `AddJobs` in this host and that are no longer declared. Adapters without storage list nothing: nothing survived to remove. Run-time recurring jobs are not supported (removed at the next start).
@@ -48,7 +48,7 @@ Proposed · backend · 2026-12-10
 |Retry outcome|Filter elects `ScheduledState(delay)`, `[AutomaticRetry(0)]`|Reschedule trigger, attempt in `JobDataMap`|Update ticker time, `Retries = 0`|Complete + resend scheduled, attempt property|
 |Interrupted|Requeued on shutdown|`RequestsRecovery`|Re-run by ticker|Abandon (redelivered)|
 |Recurring|`RecurringJob.AddOrUpdate` + `TimeZone`, misfire relaxed|`CronTrigger` (translated: seconds, `?`, day 1–7) + `InTimeZone`, fire-once misfire|Minute `CronTicker` evaluating `GetNextOccurrence`|Minute `TimerTrigger` evaluating `GetNextOccurrence`|
-|Cron dialect|Cronos: superset; DST rules to verify|Translated; else chained one-shot triggers|UTC only → core evaluator|NCRONTAB, UTC → core evaluator|
+|Cron dialect|Cronos: superset, DST differs (proven) → core evaluator|Translated; else chained one-shot triggers|UTC only → core evaluator|NCRONTAB, UTC → core evaluator|
 
 - Changes made so every column works: adapters implement string ports (not the generic ones); `Every` restricted to clock-aligned intervals; day-of-month and day-of-week not both; `GetNextOccurrence` public for adapters without time-zone cron; `CancelAsync` may return `false` when the adapter can no longer cancel.
 

@@ -1,6 +1,6 @@
 ---
 name: azure-bicep
-description: Applies Moderato Azure conventions - hosting profiles, Bicep with Azure Verified Modules, CAF naming, Key Vault and managed identities, Azure Pipelines, alerts, local Aspire setup. Use when writing or reviewing Bicep, pipeline YAML or Azure resource choices.
+description: Applies Moderato Azure conventions - hosting profiles, Bicep with Azure Verified Modules, CAF naming, Key Vault and managed identities, Azure Pipelines, alerts, local devcontainer and compose setup. Use when writing or reviewing Bicep, pipeline YAML or Azure resource choices.
 paths:
   - "**/*.bicep"
   - "**/*.bicepparam"
@@ -21,7 +21,7 @@ paths:
 ## References
 |Need|File|
 |-|-|
-|Profiles, local development|[hosting.md](references/hosting.md)|
+|Profiles, devcontainer and compose|[hosting.md](references/hosting.md)|
 |Naming|[naming.md](references/naming.md)|
 |Security, config, headers|[security-config.md](references/security-config.md)|
 |Bicep, pipelines, monitoring, releases|[delivery.md](references/delivery.md)|

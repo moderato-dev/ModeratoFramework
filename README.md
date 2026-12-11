@@ -5,15 +5,18 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 ## Contents
 |Part|Where|Status|
 |-|-|-|
-|Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|0.1.0|
-|Decisions|`docs/adr/`|0.1.0|
-|Project template|`templates/project/`|0.1.0|
-|MSBuild SDK `Moderato.Sdk`|`src/dotnet/Moderato.Sdk/`|0.1.0, built and packed locally (`pack-smoke`)|
-|Version sync / check|`node scripts/sync-version.mjs [--check]`|0.1.0|
-|Skill evals|`claude/EVALS.md`|0.1.0|
-|Docs check · AI index · changelog|`node scripts/docs-check.mjs` · `llms.txt` (`build-llms-txt.mjs`) · `CHANGELOG.md` (`npx git-cliff -o CHANGELOG.md`)|0.1.0|
-|.NET packages|`src/` (`src/README.md`)|Skeletons, build infrastructure in place|
-|`dotnet new` / `turbo gen` templates|`templates/`|Planned (`docs/README.md`)|
+|Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|Built: dotnet, react, engineering, azure|
+|Decisions|`docs/adr/`|ADR-0001 to 0027|
+|MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
+|.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
+|JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
+|`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/js/packages/generators`|Built, gated by `template-smoke`|
+|Banking reference application (proves packages + templates)|`tests/Banking/`|Built: two aggregates, messaging, jobs, audit, 12 endpoints|
+|Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Pending|
+|Project template (copyable files)|`templates/project/`|Built|
+|Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt`, `CHANGELOG.md`|Built|
+|Skill evals|`claude/EVALS.md`|Built|
+|Docs site, remote MCP (ADR-0016)|—|Planned|
 
 ## Principles
 1. Platform first: standard .NET / ASP.NET Core / React; nothing paid by default.
