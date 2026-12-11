@@ -1,0 +1,131 @@
+# Moderato framework CI. Tool versions: .NET from global.json, pnpm from package.json (packageManager), Node 22 (engines).
+# Unrun: validate in Azure DevOps before relying on it.
+trigger:
+  branches:
+    include: [main, 'release/*']
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+resources:
+  containers:
+    - container: sql
+      image: mcr.microsoft.com/mssql/server:2022-latest
+      ports: ['1433:1433']
+      env:
+        ACCEPT_EULA: 'Y'
+        MSSQL_SA_PASSWORD: $(SQL_SA_PASSWORD) # secret pipeline variable
+
+variables:
+  NODE_VERSION: 22.x
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+stages:
+  - stage: Verify
+    jobs:
+      - job: Checks
+        displayName: Version, docs, scripts
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: $(NODE_VERSION) }
+          - script: node scripts/sync-version.mjs --check
+            displayName: Version check
+          - script: node scripts/docs-check.mjs
+            displayName: Docs check
+          - script: node --test "scripts/tests/*.test.mjs"
+            displayName: Script tests
+
+      - job: Dotnet
+        displayName: .NET build and fast tests
+        steps:
+          - task: UseDotNet@2
+            inputs: { useGlobalJson: true }
+          - script: dotnet build Moderato.slnx -c Release
+            displayName: Build (warnings are errors)
+          - script: dotnet test --solution Moderato.slnx -c Release --no-build
+            displayName: Test (fast)
+          - script: |
+              dotnet build Moderato.slnx -c Release
+              git diff --exit-code -- 'tests/Banking/src/Banking.Host/openapi/*.json' 'samples/Ticketing/src/Ticketing.Host/openapi/*.json'
+            displayName: OpenAPI drift (build regenerates the documents)
+
+      - job: SlowTests
+        displayName: .NET slow tests (SQL Server)
+        services:
+          sql: sql
+        steps:
+          - task: UseDotNet@2
+            inputs: { useGlobalJson: true }
+          - script: dotnet test --solution Moderato.slnx -c Release -p:ModeratoSlowTests=true
+            displayName: Test (slow)
+            env:
+              MODERATO_TEST_SQL: Server=localhost,1433;User Id=sa;Password=$(SQL_SA_PASSWORD);TrustServerCertificate=True # pipeline secret variable
+
+      - job: Frontend
+        displayName: Frontend (pnpm, turbo)
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: $(NODE_VERSION) }
+          - script: corepack enable && pnpm install --frozen-lockfile
+            displayName: Install (pnpm version from packageManager)
+          - script: pnpm typecheck && pnpm lint && pnpm test && pnpm size
+            displayName: Typecheck, lint, test, size budget
+
+  - stage: Smoke
+    dependsOn: Verify
+    jobs:
+      - job: PackSmoke
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: $(NODE_VERSION) }
+          - task: UseDotNet@2
+            inputs: { useGlobalJson: true }
+          - script: node scripts/pack-smoke.mjs
+            displayName: Pack smoke
+      - job: TemplateSmoke
+        timeoutInMinutes: 60
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: $(NODE_VERSION) }
+          - task: UseDotNet@2
+            inputs: { useGlobalJson: true }
+          - script: corepack enable
+            displayName: Enable pnpm
+          - script: node scripts/template-smoke.mjs
+            displayName: Template smoke
+
+  # Present but disabled: enable each when its service connection or variable exists.
+  - stage: Scans
+    dependsOn: Verify
+    jobs:
+      - job: Saas
+        displayName: SaaS checks (disabled)
+        steps:
+          - script: pnpm exec chromatic --project-token=$CHROMATIC_PROJECT_TOKEN
+            displayName: Chromatic
+            condition: false  # enable: secret variable CHROMATIC_PROJECT_TOKEN and the chromatic dev dependency
+            env: { CHROMATIC_PROJECT_TOKEN: $(CHROMATIC_PROJECT_TOKEN) }
+          - task: SonarQubePrepare@7
+            displayName: SonarQube prepare
+            condition: false  # enable: SonarQube service connection `sonarqube`, then add SonarQubeAnalyze/Publish after the build
+            inputs: { SonarQube: sonarqube, scannerMode: dotnet, projectKey: moderato }
+          - script: echo "run the Aikido CI scan here"
+            displayName: Aikido
+            condition: false  # enable: Aikido CI token as secret variable AIKIDO_TOKEN and the scan command from Aikido's docs
+
+  - stage: Publish
+    dependsOn: [Verify, Smoke]
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Pack
+        steps:
+          - task: UseDotNet@2
+            inputs: { useGlobalJson: true }
+          - script: dotnet pack Moderato.slnx -c Release -o $(Build.ArtifactStagingDirectory)/nupkg
+            displayName: Pack
+          - publish: $(Build.ArtifactStagingDirectory)/nupkg
+            artifact: nupkg
