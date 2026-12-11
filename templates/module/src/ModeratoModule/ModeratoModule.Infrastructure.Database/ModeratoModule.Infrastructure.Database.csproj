@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Storage model, repositories, read stores, database jobs and the module's migrations (FluentMigrator, ADR-0005).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="FluentMigrator" />
+    <PackageReference Include="FluentMigrator.Runner.SqlServer" />
+    <ProjectReference Include="../ModeratoModule.Application/ModeratoModule.Application.csproj" />
+    <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />
+  </ItemGroup>
+</Project>

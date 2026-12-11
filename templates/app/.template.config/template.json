@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Moderato",
+  "classifications": [
+    "Moderato",
+    "Web",
+    "API",
+    "Modular monolith",
+    "SQL Server"
+  ],
+  "identity": "Moderato.Template.App",
+  "name": "Moderato application",
+  "description": "A Moderato solution: the host (pipeline, migrate command, OpenAPI at build, audit module), convention tests, devcontainer and compose. Add modules with moderato-module.",
+  "shortName": "moderato-app",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "ModeratoApp",
+  "preferNameDirectory": true,
+  "symbols": {
+    "moderatoVersion": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Moderato version: the Moderato.Sdk version in global.json (all Moderato.* packages follow it).",
+      "defaultValue": "0.1.0",
+      "replaces": "MODERATO_VERSION"
+    },
+    "localFeed": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Folder of locally packed Moderato packages (node scripts/pack-local.mjs in the framework repo), used as the moderato source in nuget.config. Empty: the Azure Artifacts placeholder.",
+      "defaultValue": "",
+      "replaces": "LOCAL_FEED_PATH"
+    },
+    "hasLocalFeed": {
+      "type": "computed",
+      "value": "localFeed != \"\""
+    },
+    "appLower": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "lowerCase",
+      "replaces": "moderatoapp"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "**/bin/**",
+            "**/obj/**",
+            "**/artifacts/**",
+            "**/.vs/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "ModeratoApp.slnx"
+    }
+  ]
+}

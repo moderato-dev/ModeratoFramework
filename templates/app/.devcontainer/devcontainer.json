@@ -1,0 +1,28 @@
+// Moderato devcontainer (ADR-0017): single container, no Docker inside.
+// Tools and env live in the Dockerfile (a harness runs that image without this file);
+// this file only adds editor and bind-mount concerns.
+{
+  "name": "ModeratoApp",
+  "build": { "dockerfile": "Dockerfile" },
+  "init": true,
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  "mounts": [
+    // node_modules off the Windows/macOS bind mount: Linux binaries, faster installs.
+    { "type": "volume", "source": "moderatoapp-node-modules-${devcontainerId}", "target": "${containerWorkspaceFolder}/node_modules" },
+    { "type": "volume", "source": "moderatoapp-nuget-${devcontainerId}", "target": "/home/dev/.nuget/packages" }
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-mssql.mssql",
+        "editorconfig.editorconfig"
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    One outbound integration (ModeratoIntegration), behind a domain port. Configuration: Moderato:Http:Clients:moderato-integration:BaseAddress.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../ModeratoModule.Domain/ModeratoModule.Domain.csproj" />
+    <PackageReference Include="Moderato.Http" />
+  </ItemGroup>
+</Project>

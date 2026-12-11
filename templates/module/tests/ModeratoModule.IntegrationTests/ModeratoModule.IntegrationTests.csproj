@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HTTP tests of the whole host against real SQL Server (one database per test class): every row of the scenario table
+    (integration-tests.md), and the asynchronous flows with the relay and the jobs run by hand on a fake clock.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    These tests need SQL Server (MODERATO_TEST_SQL or Docker): [Trait("Category", "slow")], left out by default.
+    Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Moderato.Layer.Testing" />
+    <ProjectReference Include="../../src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
+    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

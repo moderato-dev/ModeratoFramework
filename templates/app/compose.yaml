@@ -1,0 +1,54 @@
+# Local dependencies on a Docker host (ADR-0017). Not for the devcontainer: it has no Docker, and its image already has
+# SQL Server (eval "$(bash scripts/dev/start-sql.sh)"). The app runs with `dotnet run`; settings come from appsettings.Development.json.
+#   docker compose up -d                          SQL Server on localhost:1433
+#   docker compose --profile keycloak up -d       + Keycloak on localhost:8080 (realm moderatoapp, user dev/dev)
+#   docker compose --profile servicebus up -d     + Service Bus emulator on localhost:5672 (needs SERVICEBUS_SQL_PASSWORD)
+# Accepting the EULA (ACCEPT_EULA=Y) accepts the licence terms of SQL Server and the emulator: development and test only.
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Moderato_dev_1   # the password of appsettings.Development.json
+    volumes:
+      - sql-data:/var/opt/mssql
+
+  keycloak:
+    profiles: [keycloak]
+    image: quay.io/keycloak/keycloak:26.4
+    command: start-dev --import-realm
+    ports:
+      - "8080:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./compose/keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro
+
+  servicebus:
+    profiles: [servicebus]
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1
+    volumes:
+      # The topology of the modules: regenerate with ServiceBusTopology.ToEmulatorConfig() when a module's messages change.
+      - ./compose/servicebus-emulator.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+    ports:
+      - "5672:5672"
+      - "5300:5300"
+    environment:
+      SQL_SERVER: servicebus-sql
+      MSSQL_SA_PASSWORD: ${SERVICEBUS_SQL_PASSWORD:?set SERVICEBUS_SQL_PASSWORD}
+      ACCEPT_EULA: "Y"
+    depends_on: [servicebus-sql]
+  # The app connects with ConnectionStrings:servicebus =
+  #   Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;
+  servicebus-sql:
+    profiles: [servicebus]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      MSSQL_SA_PASSWORD: ${SERVICEBUS_SQL_PASSWORD:?set SERVICEBUS_SQL_PASSWORD}
+      ACCEPT_EULA: "Y"
+
+volumes:
+  sql-data:

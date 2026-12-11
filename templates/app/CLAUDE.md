@@ -1,0 +1,40 @@
+# ModeratoApp
+
+<What the app does, for whom.>
+
+Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/settings.json`); don't derive them elsewhere.
+
+## Choices
+|Choice|Value|
+|-|-|
+|Hosting|<App Service / Container Apps / Functions>|
+|Database|Azure SQL; one database, one schema per module|
+|Migrations|FluentMigrator, run by `dotnet run --project src/ModeratoApp.Host -- migrate` (never at app start)|
+|Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
+|Identity provider · sign-in|<Entra ID> · <BFF>|
+|Languages|base en; nl (`locales/*.json` per module)|
+|Default time zone|<Europe/Brussels>|
+|Tickets|<Azure Boards>, key <1234>|
+
+## Modules
+|Module|Responsibility|
+|-|-|
+|<Catalog>|<what it owns>|
+
+## Commands
+```bash
+dotnet build                          # 0 warnings: warnings are errors
+dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
+eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
+dotnet run --project src/ModeratoApp.Host -- migrate   # deploy step: migrates every database
+dotnet new moderato-module -n <Module> --app ModeratoApp
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+```
+
+## Workflow
+1. `feature/<ticket>-<summary>` from `develop`.
+2. Generate, then implement test-driven (the generated tests fail first, on purpose).
+3. `/moderato-engineering:review` before the PR.
+4. General feedback → `/moderato-engineering:framework-feedback`.
+
+File-scoped project rules: `.claude/rules/*.md` with `paths` frontmatter.

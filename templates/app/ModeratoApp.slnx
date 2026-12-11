@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ModeratoApp.ConventionTests/ModeratoApp.ConventionTests.csproj" />
+  </Folder>
+</Solution>

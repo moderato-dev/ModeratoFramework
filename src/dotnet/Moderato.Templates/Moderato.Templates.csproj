@@ -1,13 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- dotnet new template pack (moderato-app, moderato-module, moderato-feature); install with dotnet new install,
-       so no PackageVersion in Sdk.props. Skeleton: the templates are added as content later. -->
+       so no PackageVersion in Sdk.props. The templates are the folders templates/{app,module,feature}; templates/project is
+       the copyable project folder and not part of the pack. Tested by scripts/template-smoke.mjs. -->
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
-    <IncludeContentInPack>true</IncludeContentInPack>
-    <ContentTargetFolders>content</ContentTargetFolders>
     <NoDefaultExcludes>true</NoDefaultExcludes>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
-    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <!-- NU5123: template paths contain the placeholder names (ModeratoModule.Application.Contracts/...) and are renamed shorter on generation. -->
+    <NoWarn>$(NoWarn);NU5128;NU5123</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TemplatesRoot>$(ModeratoRepoRoot)templates/</TemplatesRoot>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(TemplatesRoot)app/**" Exclude="**/bin/**;**/obj/**;**/artifacts/**" PackagePath="content/app/" Pack="true" />
+    <None Include="$(TemplatesRoot)module/**" Exclude="**/bin/**;**/obj/**;**/artifacts/**" PackagePath="content/module/" Pack="true" />
+    <None Include="$(TemplatesRoot)feature/**" Exclude="**/bin/**;**/obj/**;**/artifacts/**" PackagePath="content/feature/" Pack="true" />
+  </ItemGroup>
 </Project>

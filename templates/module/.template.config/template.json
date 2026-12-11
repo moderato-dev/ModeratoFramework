@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Moderato",
+  "classifications": [
+    "Moderato",
+    "Web",
+    "API",
+    "Modular monolith",
+    "Module"
+  ],
+  "identity": "Moderato.Template.Module",
+  "name": "Moderato module",
+  "description": "A module of a Moderato app: Domain.Shared, Domain, Application.Contracts, Application, Infrastructure.Database, Api, Module, Domain.Tests, IntegrationTests and its convention tests, without features. Run it in the app root.",
+  "shortName": "moderato-module",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "sourceName": "ModeratoModule",
+  "preferNameDirectory": false,
+  "symbols": {
+    "app": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "description": "The name of the app (the solution Moderato.App was generated with): ModeratoApp.slnx, ModeratoApp.Host, tests/ModeratoApp.ConventionTests.",
+      "replaces": "ModeratoApp",
+      "fileRename": "ModeratoApp"
+    },
+    "integration": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Adds the project Infrastructure.<Integration>: one outbound HTTP integration (PascalCase, e.g. Sanctions).",
+      "defaultValue": "",
+      "replaces": "ModeratoIntegration",
+      "fileRename": "ModeratoIntegration"
+    },
+    "hasIntegration": {
+      "type": "computed",
+      "value": "integration != \"\""
+    },
+    "moduleKebab": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "kebabCase",
+      "replaces": "moderato-module"
+    },
+    "moduleCamel": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "firstLowerCase",
+      "replaces": "moderatoModule"
+    },
+    "integrationKebab": {
+      "type": "derived",
+      "valueSource": "integration",
+      "valueTransform": "kebabCase",
+      "replaces": "moderato-integration"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!hasIntegration)",
+          "exclude": [
+            "src/ModeratoModule/ModeratoModule.Infrastructure.ModeratoIntegration/**"
+          ]
+        },
+        {
+          "exclude": [
+            "**/bin/**",
+            "**/obj/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "postActions": [
+    {
+      "id": "sln",
+      "description": "Add projects to the solution",
+      "actionId": "D396686C-DE0E-4DE6-906D-291CD29FC5DE",
+      "args": { "inRoot": "true" },
+      "continueOnError": true,
+      "manualInstructions": [
+        {
+          "text": "Add the new projects to the solution (dotnet sln add)."
+        }
+      ]
+    },
+    {
+      "id": "instructions",
+      "description": "Wire the module into the host",
+      "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
+      "manualInstructions": [
+        {
+          "text": "Next: wire the module into the host (3 lines, exact text in src/<Module>/README.md), then dotnet build && dotnet test."
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Domain.Shared/ModeratoModule.Domain.Shared.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Domain/ModeratoModule.Domain.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Application.Contracts/ModeratoModule.Application.Contracts.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Application/ModeratoModule.Application.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Api/ModeratoModule.Api.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Module/ModeratoModule.Module.csproj"
+    },
+    {
+      "path": "tests/ModeratoModule.Domain.Tests/ModeratoModule.Domain.Tests.csproj"
+    },
+    {
+      "path": "tests/ModeratoModule.IntegrationTests/ModeratoModule.IntegrationTests.csproj"
+    },
+    {
+      "condition": "(hasIntegration)",
+      "path": "src/ModeratoModule/ModeratoModule.Infrastructure.ModeratoIntegration/ModeratoModule.Infrastructure.ModeratoIntegration.csproj"
+    }
+  ]
+}

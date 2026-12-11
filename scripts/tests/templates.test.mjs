@@ -1,0 +1,56 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { wireModuleIntoHost, wireFeatureIntoModule, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
+
+const host = {
+  program: 'var x = 1;\nif (HostSettings.HasModules)\n    builder.AddAuditModule(a);\n',
+  settings: 'public static IReadOnlyList<string> AuditedModules { get; } = [];',
+  migrations: 'x();\n        MigrateAudit(Required());',
+};
+
+describe('wireModuleIntoHost', () => {
+  test('adds the module, its audit entry and its migration, with the usings', () => {
+    const wired = wireModuleIntoHost({ module: 'Catalog' }, host);
+    assert.match(wired.program, /^using Moderato.Modularity;\nusing Catalog.Module;\n/);
+    assert.match(wired.program, /builder.AddModule<CatalogModule>\(\);\nif \(HostSettings.HasModules\)/);
+    assert.match(wired.settings, /AuditedModules \{ get; \} = \[Catalog.Domain.Shared.CatalogNames.Module\];/);
+    assert.match(wired.migrations, /CatalogMigrations.MigrateUp\(.*\);\n        MigrateAudit\(/);
+  });
+  test('a second module is appended to the audited modules', () => {
+    const first = wireModuleIntoHost({ module: 'Catalog' }, host);
+    const second = wireModuleIntoHost({ module: 'Orders' }, { ...host, settings: first.settings });
+    assert.match(second.settings, /= \[Catalog.Domain.Shared.CatalogNames.Module, Orders.Domain.Shared.OrdersNames.Module\];/);
+  });
+  test('fails loudly when the host no longer has the lines the instructions name', () =>
+    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { ...host, program: 'nothing' }), /Program.cs/));
+});
+
+describe('wireFeatureIntoModule', () => {
+  const files = {
+    module: 'class M\n        // Handlers: one AddScoped per use case.\n        // Endpoints: one Map per use case, e.g. app.Map<X>();\n}',
+    permissions: 'public static IReadOnlyList<string> All { get; } = [];',
+  };
+  test('registers handler and endpoint and lists the permission', () => {
+    const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
+    assert.match(wired.module, /Handlers: one AddScoped per use case\.\n        services.AddScoped<AddProductHandler>\(\);/);
+    assert.match(wired.module, /app.Map<AddProductEndpoint>\(\);/);
+    assert.match(wired.module, /^using Catalog.Api.Products.AddProduct;\nusing Catalog.Application.Products.AddProduct;\n/);
+    assert.match(wired.permissions, /= \[AddProductPermissions.Required\];/);
+  });
+});
+
+test('addTranslation keeps existing keys', () =>
+  assert.deepEqual(JSON.parse(addTranslation('{"a":"1"}', 'b', '2')), { a: '1', b: '2' }));
+
+test('addHttpClientSetting adds the client under Moderato:Http:Clients', () =>
+  assert.equal(JSON.parse(addHttpClientSetting('{"Moderato":{}}', 'sanctions', 'https://x/')).Moderato.Http.Clients.sanctions.BaseAddress, 'https://x/'));
+
+test('kebab matches the templates kebabCase form', () => assert.equal(kebab('OrderItems'), 'order-items'));
+
+test('a second use case of the same area does not repeat the usings', () => {
+  const files = { module: '// Handlers: one AddScoped per use case.\n// Endpoints: one Map per use case.\n', permissions: 'All { get; } = [];' };
+  const first = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
+  const second = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts' }, first);
+  assert.equal(second.permissions.match(/using Catalog.Application.Contracts.Products;/g).length, 1);
+  assert.equal(second.module.match(/using Catalog.Api.Products.AddProduct;/g).length, 1);
+});

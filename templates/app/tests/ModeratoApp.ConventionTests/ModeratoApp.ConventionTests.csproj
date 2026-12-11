@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Architecture and API conventions (Moderato.Testing.Architecture) and the drift check of the committed OpenAPI document.
+    Fast: the host is built with placeholder connection strings and nothing touches a database.
+    `dotnet new moderato-module` adds one <Module>ModuleConventions.cs here; the module projects are referenced by pattern.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Moderato.Layer.Testing" />
+    <ProjectReference Include="../../src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
+    <ProjectReference Include="../../src/*/*/*.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The translations of every module (locales/<Module>/<project>/locales/en.json) and the committed OpenAPI document. -->
+    <None Include="../../src/**/locales/*.json" Link="locales/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/ModeratoApp.Host/openapi/ModeratoApp.Host.json" Link="openapi/ModeratoApp.Host.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

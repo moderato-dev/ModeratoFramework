@@ -37,6 +37,7 @@ for (const plugin of readdirSync(join(root, 'claude/plugins'))) {
 }
 
 update('templates/project/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
+update('templates/app/.template.config/template.json', json((t) => (t.symbols.moderatoVersion.defaultValue = version)));
 update('tests/PackSmoke/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
 update('src/dotnet/Directory.Build.props', (t) => t.replace(/<ModeratoVersion>[^<]*<\/ModeratoVersion>/, `<ModeratoVersion>${version}</ModeratoVersion>`));
 update('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => t.replace(/(<ModeratoVersion Condition="[^"]*">)[^<]*(<\/ModeratoVersion>)/, `$1${version}$2`));

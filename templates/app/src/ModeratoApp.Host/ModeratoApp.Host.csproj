@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    The deployable host: pipeline, adapters chosen by configuration, the modules, and the migrate command.
+    Modules are referenced by pattern: `dotnet new moderato-module` only adds projects, never edits this file.
+  -->
+  <PropertyGroup>
+    <!-- The OpenAPI document is written at build into openapi/ and committed: a contract change shows in the diff (drift test). -->
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="FluentMigrator.Runner.SqlServer" />
+    <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Layer.Api" />
+    <PackageReference Include="Moderato.Modules.Audit" />
+    <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
+    <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <ProjectReference Include="../*/*.Module/*.Module.csproj" />
+  </ItemGroup>
+</Project>

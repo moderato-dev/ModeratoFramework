@@ -1,0 +1,30 @@
+# ModeratoApp
+
+A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, modules as vertical slices.
+
+## Run
+```bash
+dotnet build                      # also writes src/ModeratoApp.Host/openapi/ModeratoApp.Host.json: commit it
+eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker compose up -d
+dotnet run --project src/ModeratoApp.Host -- migrate
+dotnet run --project src/ModeratoApp.Host
+```
+Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
+(`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
+
+## Test
+```bash
+dotnet test                       # domain, convention and flow tests: nothing needed
+dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL or Docker
+```
+`MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
+
+## Migrate
+`dotnet ModeratoApp.Host.dll migrate` is the deploy pipeline's step before the new version starts. Each module has its own version table.
+
+## Add
+```bash
+dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; prints the lines to add to the host
+dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
+```
+Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013).
