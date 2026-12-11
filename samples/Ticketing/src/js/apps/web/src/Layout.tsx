@@ -1,0 +1,36 @@
+import { useTranslation } from '@moderato/i18n';
+import { useAuth, useNavigation } from '@moderato/shell';
+import { Button, Link, Stack, Text } from '@moderato/ui-contracts';
+import type { ReactNode } from 'react';
+import { features } from './features.js';
+
+/** The app frame: landmarks, navigation from the features the user may use, and sign-out. */
+export function Layout({ children }: { children: ReactNode }) {
+  const { t } = useTranslation('app');
+  const { user, logout } = useAuth();
+  const navigation = useNavigation(features);
+  return (
+    <Stack gap="lg">
+      <header>
+        <Stack direction="row" justify="between" align="center">
+          <nav aria-label={t('navigation')}>
+            <Stack direction="row">
+              {navigation.map((item) => (
+                <Link key={item.to} to={item.to} variant="standalone">
+                  {item.label}
+                </Link>
+              ))}
+            </Stack>
+          </nav>
+          <Stack direction="row" align="center">
+            <Text tone="muted">{user.name}</Text>
+            <Button size="sm" onPress={logout}>
+              {t('signOut')}
+            </Button>
+          </Stack>
+        </Stack>
+      </header>
+      <main>{children}</main>
+    </Stack>
+  );
+}

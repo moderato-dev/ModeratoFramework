@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ticketing.Host/Ticketing.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ticketing.ConventionTests/Ticketing.ConventionTests.csproj" />
+  </Folder>
+  <Project Path="src/Catalog/Catalog.Api/Catalog.Api.csproj" />
+  <Project Path="src/Catalog/Catalog.Application.Contracts/Catalog.Application.Contracts.csproj" />
+  <Project Path="src/Catalog/Catalog.Application/Catalog.Application.csproj" />
+  <Project Path="src/Catalog/Catalog.Domain.Shared/Catalog.Domain.Shared.csproj" />
+  <Project Path="src/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
+  <Project Path="src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
+  <Project Path="src/Catalog/Catalog.Module/Catalog.Module.csproj" />
+  <Project Path="tests/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj" />
+  <Project Path="tests/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
+</Solution>

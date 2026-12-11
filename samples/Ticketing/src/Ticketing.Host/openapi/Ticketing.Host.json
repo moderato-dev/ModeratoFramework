@@ -1,0 +1,2398 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Ticketing.Host | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/catalog/halls": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Creates a hall with its seating (at most 500 seats, seat labels unique within the hall).",
+        "operationId": "CreateHall",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateHallResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Lists the halls by name, then ID; optional name search.",
+        "operationId": "ListHalls",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "Part of the name, case-insensitive.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "example": "main"
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfHallListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/halls/{hallId}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD).",
+        "operationId": "GetHall",
+        "parameters": [
+          {
+            "name": "hallId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HallResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD).",
+        "operationId": "GetHall",
+        "parameters": [
+          {
+            "name": "hallId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HallResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/halls/{hallId}/layout": {
+      "put": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Replaces a hall's seating; not while performances are still to come in the hall.",
+        "operationId": "ChangeHallLayout",
+        "parameters": [
+          {
+            "name": "hallId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeHallLayoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HallResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/performances": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Schedules a draft performance in a hall: in the future, 60 minutes from the hall's other performances.",
+        "operationId": "SchedulePerformance",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchedulePerformanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePerformanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "query": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Finds performances by hall, state and start range, by start, then ID.",
+        "operationId": "FindPerformances",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindPerformancesQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfPerformanceListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/performances/{performanceId}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Reads a performance with its price list; ETag = version.",
+        "operationId": "GetPerformance",
+        "parameters": [
+          {
+            "name": "performanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Reads a performance with its price list; ETag = version.",
+        "operationId": "GetPerformance",
+        "parameters": [
+          {
+            "name": "performanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Changes a performance's title or times with JSON Patch (a test of the current value before every replace).",
+        "operationId": "ChangePerformance",
+        "parameters": [
+          {
+            "name": "performanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatchDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/performances/{performanceId}/price-list": {
+      "put": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Replaces a draft's price list (euro cents per zone × ticket type); immutable once on sale.",
+        "operationId": "SetPriceList",
+        "parameters": [
+          {
+            "name": "performanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPriceListRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/performances/{performanceId}/put-on-sale": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Puts a draft on sale: its price list covers every zone × ticket type and it has not started.",
+        "operationId": "PutPerformanceOnSale",
+        "parameters": [
+          {
+            "name": "performanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/performances/{performanceId}/cancel": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Cancels a draft or a performance on sale, until it starts.",
+        "operationId": "CancelPerformance",
+        "parameters": [
+          {
+            "name": "performanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit/records": {
+      "query": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditRecords",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditRecordsQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAuditRecordItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditRecordItem": {
+        "required": [
+          "recordId",
+          "scopeId",
+          "scopeKey",
+          "scopeParameters",
+          "occurredAt",
+          "module",
+          "entityType",
+          "entityId",
+          "action",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The record ID (unique; the idempotency key of the delivery).",
+            "format": "uuid"
+          },
+          "scopeId": {
+            "examples": [
+              "0193a6f2-7c40-7a11-8c3e-1d2f4b6a8e90"
+            ],
+            "type": "string",
+            "description": "The audit scope (business action) the change belongs to.",
+            "format": "uuid"
+          },
+          "parentScopeId": {
+            "examples": [
+              "null"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The parent of that scope, if any.",
+            "format": "uuid"
+          },
+          "scopeKey": {
+            "examples": [
+              "audit.customers.registered"
+            ],
+            "type": "string",
+            "description": "The scope's key; audit.unscoped for changes outside a scope."
+          },
+          "scopeParameters": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AuditWireValue"
+            },
+            "description": "The scope's typed parameters."
+          },
+          "traceId": {
+            "examples": [
+              "4bf92f3577b34da6a3ce929d0e0e4736"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The OpenTelemetry trace ID, if any."
+          },
+          "userId": {
+            "examples": [
+              "user-42"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user ID; null for system work."
+          },
+          "occurredAt": {
+            "examples": [
+              "2026-12-10T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the change was saved.",
+            "format": "date-time"
+          },
+          "module": {
+            "examples": [
+              "banking"
+            ],
+            "type": "string",
+            "description": "The module that owns the entity."
+          },
+          "entityType": {
+            "examples": [
+              "customer"
+            ],
+            "type": "string",
+            "description": "The entity type key."
+          },
+          "entityId": {
+            "examples": [
+              "17"
+            ],
+            "type": "string",
+            "description": "The entity ID as invariant text."
+          },
+          "action": {
+            "examples": [
+              "created"
+            ],
+            "type": "string",
+            "description": "created, changed, deleted or read."
+          },
+          "eventKey": {
+            "examples": [
+              "null"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The domain event's meaning as a key, if any."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditWireFieldChange"
+            },
+            "description": "The field changes (keys, typed old and new values); empty below level Full."
+          }
+        },
+        "description": "One stored audit record, as QUERY /audit/records returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+      },
+      "AuditRecordsQuery": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "examples": [
+              "banking"
+            ],
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The module that owns the object (banking)."
+          },
+          "entityType": {
+            "examples": [
+              "customer"
+            ],
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The object's entity type key (customer)."
+          },
+          "entityId": {
+            "examples": [
+              "17"
+            ],
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The object's ID as invariant text (17); with EntityType: one object's history."
+          },
+          "userId": {
+            "examples": [
+              "user-42"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user who made the changes (user ID, never a name)."
+          },
+          "scopeId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The audit scope (business action) the records belong to.",
+            "format": "uuid"
+          },
+          "traceId": {
+            "examples": [
+              "4bf92f3577b34da6a3ce929d0e0e4736"
+            ],
+            "pattern": "^[0-9a-f]{32}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The OpenTelemetry trace ID (32 lowercase hex characters)."
+          },
+          "occurredFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Records at or after this moment.",
+            "format": "date-time"
+          },
+          "occurredBefore": {
+            "examples": [
+              "2026-12-11T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Records before this moment (exclusive), so consecutive ranges never overlap.",
+            "format": "date-time"
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "pattern": "^(created|changed|deleted|read)$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "created, changed, deleted or read."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "The body of QUERY /audit/records: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (occurredAt, then store order)."
+      },
+      "AuditWireFieldChange": {
+        "required": [
+          "field",
+          "oldValue",
+          "newValue",
+          "isValueExcluded"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "examples": [
+              "name"
+            ],
+            "type": "string",
+            "description": "The field key, translated on read."
+          },
+          "oldValue": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AuditWireValue"
+              }
+            ]
+          },
+          "newValue": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AuditWireValue"
+              }
+            ]
+          },
+          "isValueExcluded": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Personal data: only the field is recorded, never its values."
+          }
+        },
+        "description": "A field change on the wire."
+      },
+      "AuditWireValue": {
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "examples": [
+              "text"
+            ],
+            "type": "string",
+            "description": "The value kind."
+          },
+          "value": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "type": "string",
+            "description": "The value as invariant text."
+          }
+        },
+        "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
+      },
+      "ChangeHallLayoutRequest": {
+        "required": [
+          "zones"
+        ],
+        "type": "object",
+        "properties": {
+          "zones": {
+            "examples": [
+              [
+                {
+                  "name": "Stalls",
+                  "rows": [
+                    {
+                      "label": "A",
+                      "seats": [
+                        "A1",
+                        "A2",
+                        "A3"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneLayout"
+            },
+            "description": "The zones, in order."
+          }
+        },
+        "description": "The hall's new seating; replaces the old one (not while performances are still to come in the hall)."
+      },
+      "CreateHallRequest": {
+        "required": [
+          "name",
+          "zones"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Main hall"
+            ],
+            "maxLength": 100,
+            "type": "string",
+            "description": "The hall's name."
+          },
+          "zones": {
+            "examples": [
+              [
+                {
+                  "name": "Stalls",
+                  "rows": [
+                    {
+                      "label": "A",
+                      "seats": [
+                        "A1",
+                        "A2",
+                        "A3"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneLayout"
+            },
+            "description": "The zones, in order."
+          }
+        },
+        "description": "A new hall: its name and seating (at most 500 seats, seat labels unique within the hall)."
+      },
+      "CreateHallResponse": {
+        "required": [
+          "hallId"
+        ],
+        "type": "object",
+        "properties": {
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The new hall's ID.",
+            "format": "uuid"
+          }
+        },
+        "description": "The created hall."
+      },
+      "FindPerformancesQuery": {
+        "type": "object",
+        "properties": {
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only this hall.",
+            "format": "uuid"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PerformanceState"
+              }
+            ]
+          },
+          "startsFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only performances starting at or after this time.",
+            "format": "date-time"
+          },
+          "startsBefore": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only performances starting before this time.",
+            "format": "date-time"
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "A page of performances (HTTP QUERY), by start (then ID); every filter is optional."
+      },
+      "HallListItem": {
+        "required": [
+          "hallId",
+          "name",
+          "capacity"
+        ],
+        "type": "object",
+        "properties": {
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The hall's ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Main hall"
+            ],
+            "type": "string",
+            "description": "The hall's name."
+          },
+          "capacity": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The number of seats.",
+            "format": "int32"
+          }
+        },
+        "description": "A hall in a list."
+      },
+      "HallResponse": {
+        "required": [
+          "hallId",
+          "name",
+          "capacity",
+          "zones",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The hall's ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Main hall"
+            ],
+            "type": "string",
+            "description": "The hall's name."
+          },
+          "capacity": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The number of seats.",
+            "format": "int32"
+          },
+          "zones": {
+            "examples": [
+              [
+                {
+                  "name": "Stalls",
+                  "rows": [
+                    {
+                      "label": "A",
+                      "seats": [
+                        "A1",
+                        "A2",
+                        "A3"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneLayout"
+            },
+            "description": "The zones, in order."
+          },
+          "version": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The hall's version: send it back in If-Match to change the layout.",
+            "format": "int64"
+          }
+        },
+        "description": "A hall with its seating; Version is the ETag."
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/accounts.max-reached"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The account name is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/banking/customers/42/accounts"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "errors": {
+            "examples": [
+              {
+                "Name": [
+                  "The account name is not valid."
+                ]
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The validation errors by field."
+          },
+          "code": {
+            "examples": [
+              "accounts.name-invalid"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "accounts.name-invalid"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "reason": "invalid-characters"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "JsonPatchDocument": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "required": [
+                "op",
+                "path",
+                "value"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "add",
+                    "replace",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "value": { }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path",
+                "from"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "move",
+                    "copy"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "remove"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "PagedResultOfAuditRecordItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRecordItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PagedResultOfHallListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HallListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PagedResultOfPerformanceListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PerformanceListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PerformanceListItem": {
+        "required": [
+          "performanceId",
+          "hallId",
+          "title",
+          "startsAt",
+          "endsAt",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance's ID.",
+            "format": "uuid"
+          },
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "Its hall.",
+            "format": "uuid"
+          },
+          "title": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "type": "string",
+            "description": "The title."
+          },
+          "startsAt": {
+            "examples": [
+              "2026-12-24T18:30:00+00:00"
+            ],
+            "type": "string",
+            "description": "The start, UTC.",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "examples": [
+              "2026-12-24T21:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "The end, UTC.",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PerformanceState"
+          }
+        },
+        "description": "A performance in a list."
+      },
+      "PerformanceResponse": {
+        "required": [
+          "performanceId",
+          "hallId",
+          "title",
+          "startsAt",
+          "endsAt",
+          "state",
+          "prices",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance's ID.",
+            "format": "uuid"
+          },
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "Its hall.",
+            "format": "uuid"
+          },
+          "title": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "type": "string",
+            "description": "The title."
+          },
+          "startsAt": {
+            "examples": [
+              "2026-12-24T18:30:00+00:00"
+            ],
+            "type": "string",
+            "description": "The start, UTC.",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "examples": [
+              "2026-12-24T21:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "The end, UTC.",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PerformanceState"
+          },
+          "prices": {
+            "examples": [
+              [
+                {
+                  "zone": "Stalls",
+                  "ticketType": "Adult",
+                  "priceInCents": 2500
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketPrice"
+            },
+            "description": "The prices."
+          },
+          "version": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The performance's version: send it back in If-Match to change the price list.",
+            "format": "int64"
+          }
+        },
+        "description": "A performance; Version is the ETag."
+      },
+      "PerformanceState": {
+        "examples": [
+          "OnSale"
+        ],
+        "enum": [
+          "Draft",
+          "OnSale",
+          "Cancelled",
+          "Completed"
+        ],
+        "description": "Where it is in its life."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/accounts.max-reached"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "A customer can have at most 5 accounts."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/banking/customers/42/accounts"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "code": {
+            "examples": [
+              "accounts.max-reached"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "accounts.max-reached"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "actual": 6,
+                "maximum": 5
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "RowLayout": {
+        "required": [
+          "label",
+          "seats"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "examples": [
+              "A"
+            ],
+            "maxLength": 10,
+            "type": "string",
+            "description": "The row's label."
+          },
+          "seats": {
+            "examples": [
+              [
+                "A1",
+                "A2",
+                "A3"
+              ]
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The seat labels in order; unique within the hall."
+          }
+        },
+        "description": "A row of seats in a zone."
+      },
+      "SchedulePerformanceRequest": {
+        "required": [
+          "hallId",
+          "title",
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The hall.",
+            "format": "uuid"
+          },
+          "title": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "maxLength": 200,
+            "type": "string",
+            "description": "The title."
+          },
+          "startsAt": {
+            "examples": [
+              "2026-12-24T19:30:00+01:00"
+            ],
+            "type": "string",
+            "description": "The start (ISO 8601 with offset; stored in UTC).",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "examples": [
+              "2026-12-24T22:00:00+01:00"
+            ],
+            "type": "string",
+            "description": "The end; after the start.",
+            "format": "date-time"
+          }
+        },
+        "description": "A new performance in a hall: in the future, at least 60 minutes from the hall's other performances."
+      },
+      "SchedulePerformanceResponse": {
+        "required": [
+          "performanceId"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The new performance's ID.",
+            "format": "uuid"
+          }
+        },
+        "description": "The scheduled performance (a draft)."
+      },
+      "SetPriceListRequest": {
+        "required": [
+          "prices"
+        ],
+        "type": "object",
+        "properties": {
+          "prices": {
+            "examples": [
+              [
+                {
+                  "zone": "Stalls",
+                  "ticketType": "Adult",
+                  "priceInCents": 2500
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketPrice"
+            },
+            "description": "The prices."
+          }
+        },
+        "description": "The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once."
+      },
+      "TicketPrice": {
+        "required": [
+          "zone",
+          "ticketType",
+          "priceInCents"
+        ],
+        "type": "object",
+        "properties": {
+          "zone": {
+            "examples": [
+              "Stalls"
+            ],
+            "maxLength": 50,
+            "type": "string",
+            "description": "The zone's name, as in the hall's layout."
+          },
+          "ticketType": {
+            "$ref": "#/components/schemas/TicketType"
+          },
+          "priceInCents": {
+            "examples": [
+              2500
+            ],
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "The price in euro cents.",
+            "format": "int32"
+          }
+        },
+        "description": "The price of one ticket type in one zone."
+      },
+      "TicketType": {
+        "examples": [
+          "Adult"
+        ],
+        "enum": [
+          "Adult",
+          "Child",
+          "Senior",
+          "Student"
+        ],
+        "description": "The ticket type."
+      },
+      "ZoneLayout": {
+        "required": [
+          "name",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Stalls"
+            ],
+            "maxLength": 50,
+            "type": "string",
+            "description": "The zone's name; unique within the hall."
+          },
+          "rows": {
+            "examples": [
+              [
+                {
+                  "label": "A",
+                  "seats": [
+                    "A1",
+                    "A2",
+                    "A3"
+                  ]
+                }
+              ]
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RowLayout"
+            },
+            "description": "The rows in order."
+          }
+        },
+        "description": "A zone of a hall: one price per ticket type, with its rows."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Audit"
+    },
+    {
+      "name": "Catalog"
+    }
+  ]
+}

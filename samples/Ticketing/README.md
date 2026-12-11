@@ -1,0 +1,60 @@
+# Ticketing
+
+A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, modules as vertical slices.
+
+## Run
+```bash
+dotnet build                      # also writes src/Ticketing.Host/openapi/Ticketing.Host.json: commit it
+eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker compose up -d
+dotnet run --project src/Ticketing.Host -- migrate
+dotnet run --project src/Ticketing.Host
+```
+Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
+(`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
+
+## Frontend
+`src/js` is a pnpm workspace (React, Vite, Turborepo): `apps/web` and one package per feature in `features/`.
+```bash
+dotnet build                      # writes the OpenAPI document the client is generated from
+pnpm install
+pnpm api:generate                 # src/js/apps/web/src/api/schema.gen.ts; `pnpm api:check` fails on drift
+pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
+pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
+pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+```
+The host answers a browser navigation to an unknown path with `index.html`; API calls and `/bff`, `/health`, `/openapi`, `/scalar` keep their 404.
+
+## Sign-in
+`Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
+- BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
+  `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
+- Locally: `docker compose --profile keycloak up -d`, then `dotnet run --project src/Ticketing.Host` and open
+  `https://localhost:7180/bff/login` (Keycloak admin: http://localhost:8080, admin/admin).
+
+|Realm `ticketing`|Value|
+|-|-|
+|Users|`alice`/`alice`: role `admin`, tenant `acme` · `bob`/`bob`: role `viewer`, tenant `globex`|
+|Client `ticketing-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
+|Client `ticketing-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
+|ID token|`realm_access.roles` and `tenant_id` (user attribute)|
+
+The client secret in `appsettings.Development.json` is the local realm's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment at the identity provider.
+
+## Test
+```bash
+dotnet test                       # domain, convention and flow tests: nothing needed
+dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL or Docker
+```
+`MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
+
+## Migrate
+`dotnet Ticketing.Host.dll migrate` is the deploy pipeline's step before the new version starts. Each module has its own version table.
+
+## Add
+```bash
+dotnet new moderato-module -n Catalog --app Ticketing        # in this folder; prints the lines to add to the host
+dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
+```
+Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013).

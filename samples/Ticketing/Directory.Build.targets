@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    The XML docs of package assemblies next to them in the output: Moderato.AspNetCore.OpenApi reads the <example> tags of
+    contract types (also those of Moderato.Contracts, e.g. PagedResult) from <Assembly>.xml. Project references copy them; package
+    references do not (the SDK only copies them on publish). Remove when Moderato.Sdk does this itself.
+  -->
+  <Target Name="ModeratoCopyPackageXmlDocs" AfterTargets="ResolveLockFileCopyLocalFiles;ResolveAssemblyReferences">
+    <ItemGroup>
+      <_ModeratoPackageDll Include="@(ReferenceCopyLocalPaths->WithMetadataValue('Extension', '.dll'))" />
+      <_ModeratoPackageXml Include="@(_ModeratoPackageDll->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <ReferenceCopyLocalPaths Include="@(_ModeratoPackageXml)" Condition="Exists('%(_ModeratoPackageXml.FullPath)')" />
+    </ItemGroup>
+  </Target>
+</Project>

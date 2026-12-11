@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+TestResults/
+.nuget-local/
+.npm-local/
+
+# Node / frontend
+node_modules/
+.turbo/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local settings and secrets
+appsettings.*.local.json
+.env
