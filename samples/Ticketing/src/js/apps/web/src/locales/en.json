@@ -2,6 +2,15 @@
   "navigation": "Main",
   "@navigation": "Accessible name of the main navigation.",
   "signOut": "Sign out",
-  "home.title": "Welcome",
-  "home.body": "This is the start page of the app."
+  "appName": "Ticketing",
+  "home.title": "Welcome to Ticketing",
+  "home.body": "Browse the performances on sale, choose your seats and pay securely.",
+  "home.browse": "Browse performances",
+  "nav./catalog": "Performances",
+  "@nav./catalog": "Navigation label of the public performance list.",
+  "nav./booking/orders": "My orders",
+  "nav./backoffice/halls": "Halls",
+  "nav./backoffice/performances": "Manage performances",
+  "nav./backoffice/discount-codes": "Discount codes",
+  "nav./backoffice/payments": "Payments"
 }

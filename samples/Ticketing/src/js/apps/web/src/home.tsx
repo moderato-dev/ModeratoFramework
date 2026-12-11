@@ -1,14 +1,23 @@
 import { useTranslation } from '@moderato/i18n';
 import { defineFeature, rootRoute } from '@moderato/shell';
-import { PageHeader } from '@moderato/ui-contracts';
+import { Link, PageHeader, Stack } from '@moderato/ui-contracts';
 import { createRoute } from '@tanstack/react-router';
 
 function Home() {
   const { t } = useTranslation('app');
-  return <PageHeader title={t('home.title')} description={t('home.body')} />;
+  return (
+    <Stack gap="lg">
+      <PageHeader title={t('home.title')} description={t('home.body')} />
+      <Stack direction="row">
+        <Link to="/catalog" variant="standalone">
+          {t('home.browse')}
+        </Link>
+      </Stack>
+    </Stack>
+  );
 }
 
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home });
 
-/** The start page: replace it with the app's own. */
+/** The start page. */
 export const homeFeature = defineFeature({ id: 'home', routes: [homeRoute] });

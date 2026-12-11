@@ -42,7 +42,13 @@ builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
-builder.Services.AddModeratoOpenApi();
+builder.Services.AddModeratoOpenApi(configure: options => options.AddOperationTransformer((operation, context, _) =>
+{
+    // HEAD shares the operationId of its GET (MapGetAndHead); openapi-typescript refuses duplicates.
+    if (HttpMethods.IsHead(context.Description.HttpMethod ?? string.Empty) && operation.OperationId is { } id)
+        operation.OperationId = "Head" + id;
+    return Task.CompletedTask;
+}));
 var isBff = HostSettings.IsBff(builder.Configuration);
 if (isBff)
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host

@@ -1,0 +1,47 @@
+import { useTranslation } from '@moderato/i18n';
+import { Authorized, useRouteParams } from '@moderato/shell';
+import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato/ui-contracts';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { getPerformance } from '../api/index.js';
+import { formatMoney } from '../format.js';
+import { catalogDetailRoute as route } from '../routes.js';
+
+export function CatalogDetailPage() {
+  const { t, language } = useTranslation('catalog');
+  const { performanceId } = useRouteParams(route);
+  const { data } = useSuspenseQuery(getPerformance(performanceId));
+  const columns: TableColumn<(typeof data.prices)[number]>[] = [
+    { id: 'zone', header: t('prices.zone'), isRowHeader: true, cell: (p) => p.zone },
+    { id: 'ticketType', header: t('prices.ticketType'), cell: (p) => t(`ticketType.${p.ticketType}`) },
+    { id: 'price', header: t('prices.price'), align: 'end', cell: (p) => formatMoney(language, p.priceInCents) },
+  ];
+  return (
+    <Stack gap="lg">
+      <PageHeader
+        title={data.title}
+        breadcrumbs={[{ label: t('title'), to: '/catalog' }, { label: data.title }]}
+        actions={
+          data.state === 'OnSale' ? (
+            <Authorized permission="reservations.orders.place">
+              <Link to={`/booking/performances/${data.performanceId}`} variant="standalone">
+                {t('chooseSeats')}
+              </Link>
+            </Authorized>
+          ) : null
+        }
+      />
+      <DescriptionList
+        items={[
+          { term: t('detail.starts'), description: t('starts', { when: new Date(data.startsAt) }) },
+          { term: t('detail.ends'), description: t('starts', { when: new Date(data.endsAt) }) },
+          { term: t('detail.state'), description: <Badge tone={data.state === 'OnSale' ? 'success' : 'neutral'}>{t(`state.${data.state}`)}</Badge> },
+        ]}
+      />
+      {data.prices.length === 0 ? (
+        <Text tone="muted">{t('prices.empty')}</Text>
+      ) : (
+        <Table caption={t('prices.title')} columns={columns} rows={data.prices} getRowId={(p) => `${p.zone}/${p.ticketType}`} />
+      )}
+    </Stack>
+  );
+}

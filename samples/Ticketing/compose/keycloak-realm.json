@@ -151,6 +151,29 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "carol",
+      "email": "carol@globex.example",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Buyer",
+      "enabled": true,
+      "attributes": {
+        "tenant_id": [
+          "globex-live"
+        ]
+      },
+      "realmRoles": [
+        "viewer"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

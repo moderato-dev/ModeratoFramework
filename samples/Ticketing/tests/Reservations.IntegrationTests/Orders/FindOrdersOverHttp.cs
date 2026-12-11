@@ -73,14 +73,28 @@ public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<Rese
     }
 
     [Fact]
-    public async Task Customers_are_forbidden_and_without_a_user_it_is_unauthorized()
+    public async Task Customers_find_their_own_orders_only_whoever_they_ask_for()
     {
-        using var customer = api.Customer();
+        var performanceId = await api.OnSaleAsync();
+        using var customer = api.Customer("customer-1");
+        using var other = api.Customer("customer-2");
+        var mine = await customer.PlaceAsync(performanceId, "S1");
+        await other.PlaceAsync(performanceId, "S2");
+
+        using var everyone = await customer.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId });
+        using var asOther = await customer.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId, CustomerId = "customer-2" });
+
+        Assert.Equal(mine.OrderId, Assert.Single((await everyone.ReadAsync<PagedResult<OrderListItem>>()).Items).OrderId);
+        Assert.Equal(mine.OrderId, Assert.Single((await asOther.ReadAsync<PagedResult<OrderListItem>>()).Items).OrderId);
+    }
+
+    [Fact]
+    public async Task Without_a_user_it_is_unauthorized()
+    {
         using var anonymous = api.CreateAnonymousClient();
 
-        using var forbidden = await customer.QueryAsync(Route, new FindOrdersQuery());
         using var unauthorized = await anonymous.QueryAsync(Route, new FindOrdersQuery());
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
     }
 }

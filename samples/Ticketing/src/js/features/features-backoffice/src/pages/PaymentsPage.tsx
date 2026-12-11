@@ -1,0 +1,95 @@
+import { useApiMutation } from '@moderato/api';
+import { useTranslation } from '@moderato/i18n';
+import { applyServerErrors, bindField, rules, usePermission, useRouteSearch } from '@moderato/shell';
+import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Table, TextField, type TableColumn, type Tone } from '@moderato/ui-contracts';
+import { useForm } from '@tanstack/react-form';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { api, backofficeQueries, findPayments } from '../api/index.js';
+import type { components } from '../api/schema.gen.js';
+import { formatMoney, isBusinessProblem, problemText } from '../format.js';
+import { Pager } from '../Pager.js';
+import { paymentsRoute as route } from '../routes.js';
+
+type Item = components['schemas']['PaymentListItem'];
+const stateTone: Record<Item['state'], Tone> = { Pending: 'warning', Succeeded: 'success', Failed: 'danger', Cancelled: 'neutral', Refunded: 'info' };
+
+export function PaymentsPage() {
+  const { t, language } = useTranslation('backoffice');
+  const { page } = useRouteSearch(route);
+  const canRefund = usePermission('payments.refund');
+  const [refunding, setRefunding] = useState<Item | undefined>();
+  const { data, isPending } = useQuery({ ...findPayments(page), placeholderData: keepPreviousData });
+  const columns: TableColumn<Item>[] = [
+    { id: 'order', header: t('payments.column.order'), isRowHeader: true, cell: (p) => p.orderId },
+    { id: 'amount', header: t('payments.column.amount'), align: 'end', cell: (p) => formatMoney(language, p.amountInCents, p.currency) },
+    { id: 'state', header: t('payments.column.state'), cell: (p) => <Badge tone={stateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge> },
+    { id: 'started', header: t('payments.column.started'), cell: (p) => t('payments.started', { when: new Date(p.startedAt) }) },
+    {
+      id: 'actions',
+      header: '',
+      cell: (p) =>
+        canRefund && p.state === 'Succeeded' ? (
+          <Button size="sm" variant="secondary" onPress={() => { setRefunding(p); }} testId={`refund-${p.paymentId}`}>
+            {t('refund.open')}
+          </Button>
+        ) : null,
+    },
+  ];
+  return (
+    <Stack gap="lg">
+      <PageHeader title={t('payments.title')} description={t('payments.description')} />
+      <Table caption={t('payments.title')} columns={columns} rows={data?.items ?? []} getRowId={(p) => p.paymentId} isLoading={isPending} emptyState={<EmptyState title={t('payments.empty')} />} />
+      <Pager data={data} to={route.fullPath} />
+      {refunding ? <RefundDialog payment={refunding} onClose={() => { setRefunding(undefined); }} /> : null}
+    </Stack>
+  );
+}
+
+function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
+  const { t } = useTranslation('backoffice');
+  const refund = useApiMutation(api, 'post', '/payments/{paymentId}/refund', { invalidates: [backofficeQueries.all()] });
+  const [failure, setFailure] = useState<string | undefined>();
+  const form = useForm({
+    defaultValues: { reason: '' },
+    onSubmit: async ({ value, formApi }) => {
+      setFailure(undefined);
+      try {
+        await refund.mutateAsync({ params: { path: { paymentId: payment.paymentId } }, body: { reason: value.reason.trim() } });
+        onClose();
+      } catch (error) {
+        const unmatched = applyServerErrors(formApi, error);
+        if (unmatched.length > 0 || isBusinessProblem(error)) setFailure(problemText(error, t('refund.failed')));
+      }
+    },
+  });
+  return (
+    <Dialog
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+      title={t('refund.title')}
+      role="alertdialog"
+      actions={
+        <>
+          <Button variant="secondary" onPress={onClose}>
+            {t('refund.keep')}
+          </Button>
+          <Button variant="danger" isPending={refund.isPending} onPress={() => void form.handleSubmit()} testId="confirm-refund">
+            {t('refund.submit')}
+          </Button>
+        </>
+      }
+    >
+      <Form aria-label={t('refund.title')} onSubmit={() => void form.handleSubmit()}>
+        <Stack gap="md">
+          {failure ? <Alert tone="danger" live="assertive">{failure}</Alert> : null}
+          <form.Field name="reason" validators={{ onSubmit: rules.required(t('refund.reasonRequired')), onBlur: rules.required(t('refund.reasonRequired')) }}>
+            {(field) => <TextField {...bindField<string>(field)} label={t('refund.reason')} isRequired maxLength={200} testId="refund-reason" />}
+          </form.Field>
+        </Stack>
+      </Form>
+    </Dialog>
+  );
+}

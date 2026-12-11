@@ -11,7 +11,7 @@ The Reservations module (`reservations`): seatings (one per performance on sale)
 |`POST\|DELETE /orders/{orderId}/discount-code`|Apply / remove a code|place (own), manage|
 |`POST /orders/{orderId}/checkout`|→ AwaitingPayment; event to Payments|place (own), manage|
 |`POST /orders/{orderId}/cancel`|Cancel; seats released|place (own), manage|
-|`QUERY /orders`|Back office list|manage, read|
+|`QUERY /orders`|Back office and readers: the tenant's orders; customers: their own only|place, manage, read|
 |`POST /discount-codes` (`Idempotency-Key`), `POST /discount-codes/{id}/deactivate`, `QUERY /discount-codes`|Discount codes|`reservations.discounts.manage` (list: also read)|
 
 Any-of-permissions policies: `Reservations.Api/ReservationsPolicies.cs`.

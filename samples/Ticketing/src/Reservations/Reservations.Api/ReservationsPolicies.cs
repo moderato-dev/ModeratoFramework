@@ -16,8 +16,8 @@ public static class ReservationsPolicies
     /// <summary>Changing an order (discount, checkout, cancel): its customer or the back office.</summary>
     public const string ChangeOrders = "reservations.orders.change";
 
-    /// <summary>Lists of orders: the back office and readers.</summary>
-    public const string ReadOrders = "reservations.orders.read";
+    /// <summary>Finding orders: the back office and readers (every order) and customers (their own; the endpoint narrows).</summary>
+    public const string FindOrders = "reservations.orders.find";
 
     /// <summary>Lists of discount codes: who manages them and readers.</summary>
     public const string ReadDiscountCodes = "reservations.discount-codes.read";
@@ -32,7 +32,7 @@ public static class ReservationsPolicies
             .AddPolicy(Browse, policy => policy.RequireClaim(claimType,
                 ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read))
             .AddPolicy(ChangeOrders, policy => policy.RequireClaim(claimType, ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage))
-            .AddPolicy(ReadOrders, policy => policy.RequireClaim(claimType, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read))
+            .AddPolicy(FindOrders, policy => policy.RequireClaim(claimType, ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read))
             .AddPolicy(ReadDiscountCodes, policy => policy.RequireClaim(claimType, ReservationsPermissions.DiscountsManage, ReservationsPermissions.Read));
         return services;
     }

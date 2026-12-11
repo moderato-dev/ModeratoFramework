@@ -1,6 +1,14 @@
 {
   "navigation": "Hoofdmenu",
   "signOut": "Afmelden",
-  "home.title": "Welkom",
-  "home.body": "Dit is de startpagina van de app."
+  "appName": "Ticketing",
+  "home.title": "Welkom bij Ticketing",
+  "home.body": "Bekijk de voorstellingen in de verkoop, kies je plaatsen en betaal veilig.",
+  "home.browse": "Voorstellingen bekijken",
+  "nav./catalog": "Voorstellingen",
+  "nav./booking/orders": "Mijn bestellingen",
+  "nav./backoffice/halls": "Zalen",
+  "nav./backoffice/performances": "Voorstellingen beheren",
+  "nav./backoffice/discount-codes": "Kortingscodes",
+  "nav./backoffice/payments": "Betalingen"
 }

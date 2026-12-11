@@ -17,6 +17,9 @@
     "size": "moderato-size"
   },
   "dependencies": {
+    "@ticketing/features-backoffice": "workspace:*",
+    "@ticketing/features-booking": "workspace:*",
+    "@ticketing/features-catalog": "workspace:*",
     "@moderato/api": "0.1.0",
     "@moderato/i18n": "0.1.0",
     "@moderato/shell": "0.1.0",

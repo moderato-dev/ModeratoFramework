@@ -1,17 +1,11 @@
 import type { NamespaceDefinition } from '@moderato/i18n';
+import { backofficeFeature, backofficeMessages } from '@ticketing/features-backoffice';
+import { bookingFeature, bookingMessages } from '@ticketing/features-booking';
+import { catalogFeature, catalogMessages } from '@ticketing/features-catalog';
 import { homeFeature } from './home.js';
-// features:import
 
-/**
- * Every feature of the app; the order is the navigation order. `pnpm gen:feature` creates a feature package: add the package to
- * package.json ("@ticketing/features-<name>": "workspace:*"), then its import, feature and messages below.
- */
-export const features = [
-  homeFeature,
-  // features:list
-] as const;
+/** Every feature of the app; the order is the navigation order. */
+export const features = [homeFeature, catalogFeature, bookingFeature, backofficeFeature] as const;
 
 /** The i18n namespaces of the features. */
-export const featureMessages: NamespaceDefinition[] = [
-  // features:messages
-];
+export const featureMessages: NamespaceDefinition[] = [catalogMessages, bookingMessages, backofficeMessages];

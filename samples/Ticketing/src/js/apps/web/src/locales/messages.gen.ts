@@ -6,10 +6,26 @@ export interface AppMessages {
   'navigation': NoParameters;
   /** Sign out */
   'signOut': NoParameters;
-  /** Welcome */
+  /** Ticketing */
+  'appName': NoParameters;
+  /** Welcome to Ticketing */
   'home.title': NoParameters;
-  /** This is the start page of the app. */
+  /** Browse the performances on sale, choose your seats and pay securely. */
   'home.body': NoParameters;
+  /** Browse performances */
+  'home.browse': NoParameters;
+  /** Performances */
+  'nav./catalog': NoParameters;
+  /** My orders */
+  'nav./booking/orders': NoParameters;
+  /** Halls */
+  'nav./backoffice/halls': NoParameters;
+  /** Manage performances */
+  'nav./backoffice/performances': NoParameters;
+  /** Discount codes */
+  'nav./backoffice/discount-codes': NoParameters;
+  /** Payments */
+  'nav./backoffice/payments': NoParameters;
 }
 
 declare module '@moderato/i18n' {

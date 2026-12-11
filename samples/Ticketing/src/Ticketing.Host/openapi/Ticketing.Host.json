@@ -233,7 +233,7 @@
           "Catalog"
         ],
         "summary": "Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD).",
-        "operationId": "GetHall",
+        "operationId": "HeadGetHall",
         "parameters": [
           {
             "name": "hallId",
@@ -607,7 +607,7 @@
           "Catalog"
         ],
         "summary": "Reads a performance with its price list; ETag = version.",
-        "operationId": "GetPerformance",
+        "operationId": "HeadGetPerformance",
         "parameters": [
           {
             "name": "performanceId",
@@ -1051,7 +1051,7 @@
           "Reservations"
         ],
         "summary": "Reads a performance's seat map: every seat's state and the current price per zone and ticket type; ETag = version.",
-        "operationId": "GetSeatMap",
+        "operationId": "HeadGetSeatMap",
         "parameters": [
           {
             "name": "performanceId",
@@ -1205,7 +1205,7 @@
         "tags": [
           "Reservations"
         ],
-        "summary": "Finds orders by performance, state, customer and placing time, newest first, then ID.",
+        "summary": "Finds orders by performance, state, customer and placing time, newest first, then ID. Customers get their own orders only.",
         "operationId": "FindOrders",
         "requestBody": {
           "content": {
@@ -1314,7 +1314,7 @@
           "Reservations"
         ],
         "summary": "Reads an order with its lines, discount and totals: its customer's, or any for the back office; ETag = version.",
-        "operationId": "GetOrder",
+        "operationId": "HeadGetOrder",
         "parameters": [
           {
             "name": "orderId",
@@ -1880,7 +1880,7 @@
           "Payments"
         ],
         "summary": "Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.",
-        "operationId": "GetPaymentForOrder",
+        "operationId": "HeadGetPaymentForOrder",
         "parameters": [
           {
             "name": "orderId",

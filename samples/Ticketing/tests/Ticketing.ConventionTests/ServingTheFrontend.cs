@@ -94,4 +94,18 @@ public sealed class ServingTheFrontend : IDisposable
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task The_security_policy_lets_the_app_load_its_own_scripts_and_styles()
+    {
+        using var host = new AppHost();
+        using var client = Client(host, "text/html");
+
+        using var response = await client.GetAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        var policy = string.Join(";", response.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("script-src 'self'", policy, StringComparison.Ordinal);
+        Assert.Contains("style-src 'self'", policy, StringComparison.Ordinal);
+        Assert.Contains("frame-ancestors 'none'", policy, StringComparison.Ordinal);
+    }
 }

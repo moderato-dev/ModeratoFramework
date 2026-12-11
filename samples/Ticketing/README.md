@@ -73,3 +73,14 @@ dotnet new moderato-module -n Catalog --app Ticketing        # in this folder; p
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013).
+
+### The web app
+|Feature package|Routes|Needs|
+|-|-|-|
+|`features-catalog`|`/catalog`, `/catalog/:performanceId`|`catalog.read`|
+|`features-booking`|`/booking/performances/:id` (seat picker), `/booking/orders` (mine), `/booking/orders/:id` (price breakdown, discount code, checkout, status)|`reservations.orders.place`|
+|`features-backoffice`|`/backoffice/halls`, `/performances`, `/performances/:id` (price list, put on sale, cancel), `/discount-codes`, `/payments` (refund)|`catalog.halls.manage`, `catalog.performances.manage`, `reservations.discounts.manage`, `payments.read` / `payments.refund`|
+
+Demo: start the stack above, `pnpm build`, run FakePsp and the host with `Host__FrontendPath=<repo>/src/js/apps/web/dist`, open https://localhost:7180, sign in as `bob`/`bob` (buyer, `globex-live`), `carol`/`carol` (second buyer) or `alice`/`alice` (back office, `acme-events`). After paying at FakePsp go back to *My orders* (FakePsp has no return URL).
+
+End-to-end flows (real stack running; Chromium, one worker): `pnpm --filter @ticketing/e2e e2e` (first time `npx playwright install chromium` in `src/js/apps/e2e`): book and pay, declined payment frees the seats, two buyers on one seat.
