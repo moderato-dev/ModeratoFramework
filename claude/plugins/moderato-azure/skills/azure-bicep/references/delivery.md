@@ -6,7 +6,7 @@
 ## Azure Pipelines
 |Stage|Contents|
 |-|-|
-|PR|Build (warnings = errors), unit/integration/convention tests, format, architecture rules, contract check, Aikido, AI review, Chromatic, Bicep lint, coverage (info)|
+|PR|Build (warnings = errors), unit/integration/convention tests, format, architecture rules, contract check, Aikido, AI review, Storybook build + axe per story, Bicep lint, coverage (info)|
 |Deploy|`dev` → `tst` → `acc` → `prd`; smoke flows gate auto-deploy to `acc`; Playwright on temp env or release gate|
 
 ## Monitoring

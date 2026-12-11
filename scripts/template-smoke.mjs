@@ -5,16 +5,19 @@
 // Usage: node scripts/template-smoke.mjs [--no-pack] [--keep]
 //   --no-pack  reuse the current .nuget-local/
 //   --keep     keep the generated folder (its path is printed)
+// Frontend: the generated app's pnpm workspace resolves @moderato/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
+// installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
 // Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
-import { wireModuleIntoHost, wireFeatureIntoModule, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
+import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
 const feed = join(root, '.nuget-local');
+const jsFeed = join(root, '.npm-local');
 const keep = process.argv.includes('--keep');
 const work = mkdtempSync(join(tmpdir(), 'moderato-template-smoke-'));
 const hive = join(work, 'hive');
@@ -29,17 +32,22 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query' },
 ];
 
+const APP_TESTS = 3 + 1 + 1 + 5 + 1;   // app conventions: 3; ServingTheFrontend: 1 + 1 + 5 + 1
+const FRONTEND_FEATURE = 'products';
 const step = (text) => console.log(`\n== ${text}`);
-function run(cmd, args, { cwd = work, expectFailure = false } = {}) {
-  const result = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+function run(cmd, args, { cwd = work, expectFailure = false, shell = false } = {}) {
+  const result = spawnSync(cmd, args, { cwd, shell, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   const failed = result.status !== 0;
   if (failed !== expectFailure) {
     console.error(output);
-    throw new Error(`${cmd} ${args.join(' ')} ${expectFailure ? 'should have failed' : `failed (exit ${result.status})`}`);
+    throw Object.assign(new Error(`${cmd} ${args.join(' ')} ${expectFailure ? 'should have failed' : `failed (exit ${result.status})`}`), { output });
   }
   return output;
 }
+const isWindows = process.platform === 'win32';
+/** pnpm is a .cmd shim on Windows. */
+const pnpm = (args, cwd = app) => run(isWindows ? 'pnpm.cmd' : 'pnpm', args, { cwd, shell: isWindows });
 const dotnetNew = (args, cwd) => run('dotnet', ['new', ...args, '--debug:custom-hive', hive], { cwd });
 const read = (...p) => readFileSync(join(app, ...p), 'utf8');
 const write = (p, text) => writeFileSync(join(app, ...p), text);
@@ -70,6 +78,8 @@ try {
   if (!process.argv.includes('--no-pack')) {
     step('pack the packages and the templates');
     execFileSync(process.execPath, [join(root, 'scripts', 'pack-local.mjs')], { cwd: root, stdio: 'inherit' });
+    step('pack the JavaScript packages');
+    execFileSync(process.execPath, [join(root, 'scripts', 'pack-local-js.mjs')], { cwd: root, stdio: 'inherit' });
   }
   else {
     step('repack the templates only');
@@ -87,10 +97,10 @@ try {
   }
 
   step(`moderato-app -n ${APP}`);
-  dotnetNew(['moderato-app', '-n', APP, '--local-feed', toPosix(feed)], work);
+  dotnetNew(['moderato-app', '-n', APP, '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
-  passes('app', [], 3);
+  passes('app', [], APP_TESTS);
 
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
@@ -106,7 +116,7 @@ try {
   write([...hostDir, 'Migrations', 'DatabaseMigrations.cs'], wiredHost.migrations);
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
-  passes('app + module', [], 3 + 6 + 2);   // app: 3; module conventions: 6; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 6 + 2);   // module conventions: 6; module domain tests: 2
 
   for (const feature of features) {
     step(`moderato-feature -n ${feature.name} --module ${MODULE} --aggregate ${feature.aggregate} --kind ${feature.kind}`);
@@ -129,6 +139,40 @@ try {
   buildHasNoWarnings('app + module + features');
   passes('conventions with the features mapped', ['--project', join('tests', `${APP}.ConventionTests`)]);
   isRed('domain tests', ['--project', join('tests', `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
+
+  step('frontend: install, generate the API client from the host OpenAPI document');
+  pnpm(['install', '--no-frozen-lockfile']);
+  const apiDocument = read('src', `${APP}.Host`, 'openapi', `${APP}.Host.json`);
+  if (!apiDocument.includes('"paths"')) throw new Error('The host did not write its OpenAPI document at build.');
+  pnpm(['api:generate']);
+  pnpm(['api:check']);
+  console.log('   api: client generated, no drift');
+  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument.replace('"paths": {', '"paths": {\n    "/smoke-drift": { "get": { "responses": { "200": { "description": "OK" } } } },'));
+  run(isWindows ? 'pnpm.cmd' : 'pnpm', ['api:check'], { cwd: app, shell: isWindows, expectFailure: true });
+  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument);
+  console.log('   api: a changed OpenAPI document is reported as drift, as designed');
+
+  step(`pnpm gen:feature --args ${FRONTEND_FEATURE}`);
+  pnpm(['gen:feature', '--args', FRONTEND_FEATURE]);
+  const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
+    packageJson: read('src', 'js', 'apps', 'web', 'package.json'),
+    features: read('src', 'js', 'apps', 'web', 'src', 'features.ts'),
+  });
+  write(['src', 'js', 'apps', 'web', 'package.json'], wiredWeb.packageJson);
+  write(['src', 'js', 'apps', 'web', 'src', 'features.ts'], wiredWeb.features);
+  pnpm(['install', '--no-frozen-lockfile']);
+  for (const script of ['build', 'lint', 'typecheck', 'test', 'size']) {
+    try { pnpm([script]); }
+    catch (error) {
+      // vitest gives its worker 90 s to start: a loaded machine can miss it (not a test failure); one retry.
+      if (script !== 'test' || !/Timeout waiting for worker/.test(String(error.output))) throw error;
+      console.log('   pnpm test: a vitest worker did not start in time, retrying once');
+      pnpm([script]);
+    }
+    console.log(`   pnpm ${script}: ok`);
+  }
+  buildHasNoWarnings('app + module + features, built frontend present');
+  passes('conventions with the built frontend present', ['--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 6);
 
   if (hasSqlServer()) {
     step('slow tests of the generated module (SQL Server available)');

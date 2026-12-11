@@ -21,8 +21,8 @@
 - [moderato-engineering/security](claude/plugins/moderato-engineering/skills/security/SKILL.md): Applies the Moderato security baseline - object-level authorization, 403 vs 404, error leakage, log injection, headers, CORS, secrets, token handling, supply chain. Use when touching auth, input, errors, headers, secrets, personal data or external tokens, or when reviewing for security.
 - [moderato-engineering/upgrade](claude/plugins/moderato-engineering/skills/upgrade/SKILL.md): Upgrades a project to a newer Moderato version by applying code fixes and the upgrade guides of every version in between. Use when asked to upgrade Moderato, bump the framework version or fix breaking changes after an upgrade.
 - [moderato-engineering/write-adr](claude/plugins/moderato-engineering/skills/write-adr/SKILL.md): Writes an Architecture Decision Record in the Moderato format and updates the index. Use when a significant technical choice is made or changed, or when asked to document a decision.
-- [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Storybook stories, Chromatic visual tests, Playwright end-to-end tests in three layers with data-testid selectors, Vitest for logic. Use when writing or reviewing frontend tests or stories.
-- [moderato-react/react-frontend](claude/plugins/moderato-react/skills/react-frontend/SKILL.md): Applies Moderato conventions to React and TypeScript frontends - monorepo packages, features, business vs UI components, shell, TanStack Query/Router/Form, styling adapters, design tokens, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
+- [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Vitest with Testing Library and testApp for features, Storybook stories with jsdom axe checks, Playwright end-to-end tests in three layers with data-testid selectors. Use when writing or reviewing frontend tests or stories.
+- [moderato-react/react-frontend](claude/plugins/moderato-react/skills/react-frontend/SKILL.md): Applies Moderato conventions to React and TypeScript frontends - the generated app and feature packages, shell, typed API layer, TanStack Query/Router/Form, forms and errors, UI contracts and the Tailwind adapter, i18n, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
 
 ## References
 - [Delivery and operations](claude/plugins/moderato-azure/skills/azure-bicep/references/delivery.md)
@@ -138,6 +138,7 @@
 - [ADR-0025: Idempotency: one transaction, stored answers](docs/adr/0025-backend-idempotency-transaction-design.md)
 - [ADR-0026: Frontend sign-in through the host's own BFF](docs/adr/0026-security-frontend-sign-in-via-own-bff.md)
 - [ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget](docs/adr/0027-frontend-styling-i18n-codegen-and-size.md)
+- [ADR-0028: Frontend in the app template: local tarballs, host-served build](docs/adr/0028-frontend-in-the-app-template.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

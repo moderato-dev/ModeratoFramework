@@ -1,6 +1,6 @@
 ---
 name: react-frontend
-description: Applies Moderato conventions to React and TypeScript frontends - monorepo packages, features, business vs UI components, shell, TanStack Query/Router/Form, styling adapters, design tokens, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
+description: Applies Moderato conventions to React and TypeScript frontends - the generated app and feature packages, shell, typed API layer, TanStack Query/Router/Form, forms and errors, UI contracts and the Tailwind adapter, i18n, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
 paths:
   - "**/*.ts"
   - "**/*.tsx"
@@ -9,22 +9,24 @@ paths:
 
 # Moderato frontend
 
-pnpm workspaces · Turborepo · Vite · TypeScript strict · TanStack Query/Router/Table/Form. New features via `turbo gen`.
+pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStack Query/Router/Form. `dotnet new moderato-app` generates the workspace and `src/js/apps/web`; `pnpm gen:feature --args <name>` generates a feature package (details: [architecture.md](references/architecture.md)). The packages are `@moderato/*`; the proof is `src/js/apps/playground`.
 
 ## Rules
-1. Business components: no HTML/CSS/UI plumbing. UI components: no business logic.
-2. Features never import each other; only `ui-contracts`, shell, shared utils (lint rule). Public surface = `index.ts`.
-3. API types generated from OpenAPI; never hand-written.
-4. Server data only via feature hooks on a typed query key factory (`queryOptions`).
-5. Backend decides; form validation is UX only.
-6. Every text translated (ICU, typed keys) — see `localization` skill.
-7. WCAG 2.2 AA in UI components; design tokens only (no raw colours/spacing).
+1. Feature pages compose `@moderato/ui-contracts` components: no HTML elements, class names, inline styles or stylesheets (lint `moderato/no-ui-plumbing`). UI adapters hold no business logic: no query, API, shell or feature imports (lint `no-restricted-imports`).
+2. Features never import each other; they import `ui-contracts`, `shell`, `api`, `i18n` (lint `moderato/feature-boundaries`). Public surface = `src/index.ts`. Only tests and stories may import an adapter.
+3. API types are generated from the host's OpenAPI document (`moderato-api generate`), never hand-written; the build fails on drift (`moderato-api check`).
+4. Server data only through the feature's `queryScope` (typed query options and keys); mutations through `useApiMutation`.
+5. Backend decides; client validation is UX only.
+6. Every text translated (ICU, typed keys): `@moderato/i18n`, skill `localization`.
+7. WCAG 2.2 AA; design tokens only (no raw colours, sizes or utility classes in TSX).
+8. Native HTML first (`dialog`, popover, `details`, native inputs); React Aria only where HTML has no equivalent (date picker, combobox, menu, tabs, table).
 
 ## References
 |Need|File|
 |-|-|
-|Packages, feature layout, micro-frontends|[architecture.md](references/architecture.md)|
-|Shell building blocks|[shell.md](references/shell.md)|
-|State, Query, URL state, performance|[state-and-data.md](references/state-and-data.md)|
+|Packages, the generated app, feature layout, new-feature steps, routes|[architecture.md](references/architecture.md)|
+|Shell: config, BFF contract, providers, errors, idle logout, testing helper|[shell.md](references/shell.md)|
+|API layer, Query, URL state, performance|[state-and-data.md](references/state-and-data.md)|
 |Forms, validation, errors|[forms-and-errors.md](references/forms-and-errors.md)|
-|UI contracts, adapters, styling, tokens, a11y|[ui-and-styling.md](references/ui-and-styling.md)|
+|UI contracts, Tailwind adapter, tokens, a11y, i18n|[ui-and-styling.md](references/ui-and-styling.md)|
+|Tests and stories|skill `frontend-testing`|

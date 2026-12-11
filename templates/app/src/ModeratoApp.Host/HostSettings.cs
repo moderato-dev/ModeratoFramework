@@ -16,6 +16,12 @@ public static class HostSettings
     public static bool IsBff(IConfiguration configuration) =>
         !string.Equals(configuration?[Authentication], "JwtBearer", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see <see cref="FrontendHosting"/>);
+    /// no build there: the host serves the API only.
+    /// </summary>
+    public const string FrontendPath = "Host:FrontendPath";
+
     /// <summary><c>InProcess</c> (default) or <c>AzureServiceBus</c> (<c>Moderato:Messaging:AzureServiceBus</c>).</summary>
     public const string MessagingTransport = "Host:MessagingTransport";
 

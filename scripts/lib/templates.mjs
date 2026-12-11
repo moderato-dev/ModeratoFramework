@@ -54,3 +54,26 @@ export function addTranslation(localeJson, key, text) {
 
 /** Kebab-case, as the templates' kebabCase form: OrderItems -> order-items. */
 export const kebab = (pascal) => pascal.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+/** camelCase of a kebab-case name, as the frontend generator spells it: customer-notes -> customerNotes. */
+export const camel = (kebabName) => kebabName.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+/**
+ * Web app edits for a new frontend feature (the "Next:" of `pnpm gen:feature`; templates/app/src/js/apps/web/src/features.ts):
+ * the package dependency, and the feature, its import and its messages in features.ts.
+ */
+export function wireFeatureIntoWebApp({ scope, feature }, files) {
+  const pkg = `${scope}/features-${feature}`;
+  const name = camel(feature);
+  const manifest = JSON.parse(files.packageJson);
+  manifest.dependencies = { ...manifest.dependencies, [pkg]: 'workspace:*' };
+  const before = (text, marker, line) => {
+    if (!text.includes(marker)) throw new Error(`features.ts: "${marker}" not found`);
+    return text.replace(marker, `${line}${marker}`);
+  };
+  let source = files.features;
+  source = before(source, '// features:import', `import { ${name}Feature, ${name}Messages } from '${pkg}';\n`);
+  source = before(source, '// features:list', `${name}Feature,\n  `);
+  source = before(source, '// features:messages', `${name}Messages,\n  `);
+  return { packageJson: JSON.stringify(manifest, null, 2) + '\n', features: source };
+}

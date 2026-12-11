@@ -1,13 +1,39 @@
 # Forms and errors
 
-## Forms (TanStack Form)
-- Client validation hand-written for UX; reuse simple OpenAPI constraints (pattern, min/max length).
-- Async validation via backend helpers (uniqueness). Backend stays authoritative.
-- Save disabled when the form equals its original values.
-- 400 `errors` from Problem Details shown on the matching field.
+## Forms (TanStack Form + shell helpers)
+Source: `src/js/packages/shell/src/form.ts`; working example: `src/js/packages/shell/test/form.test.tsx`.
+- Native attributes for accessibility (`required`, `maxLength`, `type`) stay on the fields; the browser's own validation display is off (`Form` renders `<form noValidate>`). Messages come from our rules and the server: inline under the field (`aria-invalid`, `aria-describedby` on the input) and in the `ErrorSummary` (focused on a failed submit; prop `focusOnChange`, default true; each item links to its field).
+- Validation is hand-written for UX (`rules.required`, `rules.maxLength`, `rules.pattern`; reuse simple OpenAPI constraints); the backend stays authoritative. Async validation (uniqueness) via backend helpers.
+- A 400's `errors` land on the matching fields (`applyServerErrors`), shown until the user edits that field; the rest is returned for an alert or toast.
+- Save is disabled while the form equals its original values or is submitting (`canSave`). `UnsavedChangesGuard` protects leaving a dirty form.
+
+```tsx
+// src/js/packages/shell/test/form.test.tsx
+const form = useForm({
+  defaultValues: { name: 'Daily', iban: 'BE68' },
+  onSubmit: async ({ value, formApi }) => {
+    try { await save(value); } catch (error) { onUnmatched(applyServerErrors(formApi, error)); }
+  },
+});
+<Form aria-label="Rename" onSubmit={() => void form.handleSubmit()} summary={<ErrorSummary title="There is a problem" errors={errorSummaryOf(form)} />}>
+  <form.Field name="name" validators={{ onBlur: rules.required('Enter a name.'), onSubmit: rules.required('Enter a name.') }}>
+    {(field) => <TextField label="Name" isRequired {...bindField<string>(field)} />}
+  </form.Field>
+  <Button type="submit" isDisabled={!canSave(form)}>Save</Button>
+</Form>
+```
+|Helper|Does|
+|-|-|
+|`bindField<T>(field)`|`name`, `value`, `onChange` (clears the server error), `onBlur`, `error` (after blur or a submit attempt) for a field contract|
+|`bindCheckbox(field)`|The same for `Checkbox` / `Switch` (`isSelected`)|
+|`errorSummaryOf(form)`|The summary items, in field order|
+|`canSave(form)`|Not default values and not submitting|
+|`applyServerErrors(form, error)`|Field errors of an `ApiProblem` (`validation`) onto fields on screen; returns the unmatched messages|
+|`rules`|`required`, `maxLength`, `pattern`: `(message) => validator`|
 
 ## Errors
-- Error boundary per route + global one in the shell.
-- 4xx business errors: at the field or as a message (translated `detail`, or `code` + `parameters` for richer UI).
-- 5xx: generic message + `traceId`.
-- 4xx from our own frontend are logged (may reveal missing frontend checks).
+- Error boundary per route (the router's `defaultErrorComponent` = `ProblemView` with retry) and a global one in the shell.
+- API 404 on a page's data (loader or query): `ApiProblem.isNotFound` is also what TanStack Router recognises as `notFound()`, so the page shows `rootRoute.notFoundComponent` (the shell's not-found page) inside the layout; unknown URLs end there too (playground test: `shows an item the API does not know (404) as not found`).
+- 4xx business errors: at the field or as a message (the backend's translated `detail`; `code`/`messageKey` + `parameters` for richer UI).
+- 5xx and network: generic message + `traceId` (`Reference: …`), retry offered.
+- 401: the shell navigates to login. 4xx from our own frontend are logged (they may reveal missing frontend checks).

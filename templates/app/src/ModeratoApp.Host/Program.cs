@@ -80,6 +80,8 @@ app.UseRequestLocalization(localization => localization
     .AddSupportedCultures(HostSettings.Cultures)
     .AddSupportedUICultures(HostSettings.Cultures));
 app.UseModeratoProblemDetails();
+var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);
+if (frontend is not null) app.UseFrontend(frontend);   // the built web app; the API and the host's paths are untouched
 app.UseAuthentication();
 if (isBff) app.UseModeratoBff();   // requests with the session cookie need X-CSRF: 1 on the module endpoints
 app.UseModeratoCurrentUser();

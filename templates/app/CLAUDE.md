@@ -29,6 +29,10 @@ eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, 
 dotnet run --project src/ModeratoApp.Host -- migrate   # deploy step: migrates every database
 dotnet new moderato-module -n <Module> --app ModeratoApp
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json
+pnpm build | lint | typecheck | test | size      # turbo over src/js; `pnpm api:check` fails on a drifted API client
+pnpm gen:feature --args <name>        # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
+pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API to https://localhost:7180
 ```
 
 ## Workflow

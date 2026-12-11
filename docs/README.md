@@ -34,7 +34,7 @@ Order: foundation → templates → Banking sample on templates + packages. TDD 
 |Item|Status|
 |-|-|
 |`Moderato.Sdk`, core and edge packages (`src/README.md`)|Built; publish to the feed: next|
-|`dotnet new moderato-app/-module/-feature`|Built (`template-smoke`)|
+|`dotnet new moderato-app/-module/-feature` (the app includes the web frontend, ADR-0028)|Built (`template-smoke`)|
 |Banking reference (`tests/Banking`, validates the example feature)|Built|
 |`turbo gen` generators, `@moderato/*` packages|Built|
 |Ticketing sample (`samples/Ticketing`, built with the templates and plugins)|Next|

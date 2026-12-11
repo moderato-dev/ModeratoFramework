@@ -1,7 +1,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { sameIgnoringEol, matchEol } from '../lib/frontmatter.mjs';
@@ -26,8 +27,18 @@ describe('entry points run on this platform', () => {
   test('new-package without a name prints the usage and fails', () => {
     assert.throws(() => run('new-package.mjs'), (e) => /Usage/.test(e.stderr) && e.status === 1);
   });
-  test('new-package for an existing package changes nothing', () => {
-    assert.match(run('new-package.mjs', 'Results'), /Moderato\.Results: nothing to do/);
+  test('new-package writes a package into a repo once and then has nothing to do (temporary copy, never the real repo)', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'new-package-'));
+    try {
+      const real = join(scripts, '..');
+      for (const file of ['Moderato.slnx', 'src/dotnet/Moderato.Sdk/Sdk/Sdk.props', 'claude/plugins/moderato-dotnet/skills/packages/references/_template.md']) {
+        mkdirSync(join(repo, file, '..'), { recursive: true });
+        cpSync(join(real, file), join(repo, file));
+      }
+      const create = () => execFileSync(process.execPath, [join(scripts, 'new-package.mjs'), 'Results'], { encoding: 'utf8', env: { ...process.env, MODERATO_REPO_ROOT: repo } });
+      assert.match(create(), /Written:/);
+      assert.match(create(), /Moderato\.Results: nothing to do/);
+    } finally { rmSync(repo, { recursive: true, force: true }); }
   });
   test('committed llms.txt contains only POSIX link targets', () => {
     const txt = readFileSync(join(scripts, '..', 'llms.txt'), 'utf8');

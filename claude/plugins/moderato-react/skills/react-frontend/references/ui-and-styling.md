@@ -1,7 +1,34 @@
 # UI and styling
 
-- Contracts in `ui-contracts`; adapters implement them (Tailwind or client library); features import contracts only.
-- Tailwind or custom CSS, always BEM + CSS modules (scoped).
-- Tokens as CSS custom properties: spacing, colour, typography, radius. Components use tokens only → consistent layout by default.
-- WCAG 2.2 AA built into components; axe checks in Storybook and Playwright.
-- Every UI component: Storybook stories + Chromatic (see `frontend-testing`).
+## Contracts and adapters
+- `@moderato/ui-contracts`: props/events of every component (`contractNames`), layout primitives (`Stack`, `PageHeader`, `Table`, `Form`, `TextField`, …), `UiProvider`. Features import contracts only; the app picks the adapter (`tailwindComponents`) and passes it to `startApp`.
+- `@moderato/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + adapter implementation + story.
+- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, toast.
+
+## Styling rule
+Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); components style BEM-named classes in CSS modules with `@apply` of token-backed utilities or `var(--token)`; TSX never contains utility classes.
+```css
+/* src/js/packages/ui-tailwind/src/components/actions.module.css */
+@reference '../styles/theme.css';
+.button { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium; }
+.button--primary { @apply bg-primary text-text-inverse; }
+```
+```tsx
+// actions.tsx
+className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styles['button--sm'])}
+```
+- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. App CSS: `import '@moderato/ui-tailwind/styles.css'` once in `main.tsx`.
+- Enforced by tests in `ui-tailwind/test/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
+- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
+
+## Accessibility
+- WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
+- Every UI component has stories for every state (loading, error, disabled, long text); a jsdom axe test runs over every story (`ui-tailwind/test/stories.test.tsx`); `@storybook/addon-a11y` in Storybook.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 12 kB script, 8 kB CSS gzipped.
+
+## i18n (`@moderato/i18n`)
+- Own ICU parser, formatter and plural rules, the same subset as the backend (ADR-0009, ADR-0027); i18next only loads namespaces.
+- One namespace per package: `defineNamespace('orders', { en: () => import('./locales/en.json', { with: { type: 'json' } }), nl: … })`; the app registers them in `createI18n({ language, namespaces })`; `pickLanguage(supported)` picks the browser's.
+- Base language file `src/locales/en.json` (`"@key"` entries describe messages for translators); `moderato-i18n generate` (or the Vite plugin `moderatoI18n()` from `@moderato/i18n/vite`, in dev and build) writes `messages.gen.ts`: typed keys and ICU parameters, so `t('count', { count })` is checked.
+- `moderato-i18n check` fails when `messages.gen.ts` is stale; `moderato-i18n validate --sources src` checks every language against the base (keys, placeholders, ICU, metadata) and reports unused keys. Both run in `build` / `lint`.
+- Backend problems arrive translated (`detail`); frontend texts never repeat backend messages.

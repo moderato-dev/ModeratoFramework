@@ -1,26 +1,85 @@
 # Frontend architecture
 
-## Packages (one app per repo)
+## Packages
 |Package|Role|
 |-|-|
-|`ui-contracts`|Component props/events, no styling|
-|`ui-tailwind` / `ui-<client>`|Adapter implementing the contracts (BEM, CSS modules, tokens); chosen by the app|
-|`shell`|Providers, auth, errors, unsaved-changes guard, auto logout; no routes|
-|`features-*`|Reusable functional modules; export route definitions, don't mount them|
-|`apps/<app>`|Thin app: picks adapter, sets up shell, composes routes|
+|`@moderato/ui-contracts`|Component props/events, layout primitives, messages; no styling|
+|`@moderato/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
+|`@moderato/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
+|`@moderato/api`|`createApi`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
+|`@moderato/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
+|`@moderato/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
+|`@moderato/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
+|`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
+|`apps/web`|Thin app: adapter, shell, features list, layout|
 
-Reusable packages come from `@moderato/*`.
+Source of truth: `src/js/packages/*/src`.
 
-## Feature layout
+## The generated app (`dotnet new moderato-app`, `templates/app`)
 ```
-features-customers/
-  api/         generated client, query keys, queryOptions, hooks
-  components/  business components
-  hooks/  routes/  types/
-  index.ts     public surface
+package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.ts
+src/js/apps/web/       index.html vite.config.ts size-budget.json public/config.json
+  src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts api/index.ts locales/{en,nl}.json
+  test/ setup.ts (MSW, tests only) app.test.tsx
+src/js/features/       one package per feature (generated)
 ```
+- Root scripts: `build lint typecheck test size` (turbo), `gen:feature`, `api:generate`, `api:check`.
+- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `apps/web/src/api/schema.gen.ts`. Run `dotnet build` before the first `pnpm build`.
+- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/bff` and the API prefixes (first path segment of every OpenAPI path) to `https://localhost:7180`. Production: the host serves `apps/web/dist` (`Host:FrontendPath`).
+- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment.
+
+## New feature
+```bash
+pnpm gen:feature --args customer-notes      # creates src/js/features/features-customer-notes
+```
+Then by hand (the generator prints them):
+1. `package.json` of `apps/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
+2. `apps/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
+3. Replace the placeholder `openapi/customer-notes.json` and `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
+4. Make the generated tests pass for the real pages, translate `nl`.
+
+## Feature layout (generated; `src/js/packages/generators/src/feature.ts`)
+```
+features-customer-notes/
+  openapi/customer-notes.json      input of the API type generation
+  src/
+    api/index.ts                   appApi<paths>(), queryScope, list/get query options
+    api/schema.gen.ts              generated: never edit
+    locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
+    i18n.ts  search.ts  routes.ts  index.ts   (namespace · URL state · lazy routes · public surface)
+    pages/CustomerNotesListPage.tsx  CustomerNotesDetailPage.tsx
+  test/setup.ts  CustomerNotes.test.tsx       (uses testApp)
+```
+`package.json` scripts: `generate`, `build` (= `moderato-api check` + `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
+
+## Routing
+- `rootRoute` (shell) renders the app layout around an `<Outlet />`, with the not-found page. Features hang routes under it; the app mounts them.
+```ts
+// src/js/features/features-demo/src/routes.ts
+export const demoListRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'demo',
+  validateSearch: validateDemoSearch,
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, deps }) => context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
+  component: lazyRouteComponent(() => import('./pages/DemoListPage.js'), 'DemoListPage'),
+});
+```
+```ts
+// src/js/features/features-demo/src/index.ts
+export const demoFeature = defineFeature({
+  id: 'demo',
+  routes: [demoListRoute, demoDetailRoute],
+  navigation: [{ label: 'Demo', to: '/demo', permission: 'demo.read' }],
+});
+```
+```ts
+// src/js/apps/playground/src/router.ts
+export const routeTree = rootRoute.addChildren(routesOf(features));
+export const router = createAppRouter(routeTree, queryClient);
+```
+- Pages are lazy: one chunk per page (size budget). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
+- Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router).
 
 ## Micro-frontends
-- Real micro-frontends → Module Federation; until then feature packages, keep switching easy.
-- Keep typing; mind versioning; React only.
-- Backend URL per feature via the shell (mechanism open).
+- Real micro-frontends → Module Federation; until then feature packages, keep switching easy. Keep typing; mind versioning; React only.

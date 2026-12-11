@@ -8,7 +8,7 @@
 
 ## Use
 ```bash
-dotnet new moderato-app -n Ticketing                                # [--moderato-version x.y.z] [--local-feed <folder>]
+dotnet new moderato-app -n Ticketing                                # [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
 cd Ticketing
 dotnet new moderato-module -n Catalog --app Ticketing               # [--integration Sanctions]
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command   # or query; [--area Products]
@@ -16,10 +16,12 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 
 |Template|Creates|You still do (printed, exact lines in the generated files)|
 |-|-|-|
-|`moderato-app`|`.slnx`, `Ticketing.Host` (pipeline, `migrate`, OpenAPI at build, adapter switch, audit module), `ConventionTests`, `global.json` (Moderato.Sdk), `nuget.config`, `Directory.*`, `.devcontainer/`, `compose.yaml`, `CLAUDE.md`, `.claude/settings.json`, `README.md`|Replace the feed in `nuget.config` when generated with `--local-feed`|
+|`moderato-app`|`.slnx`, `Ticketing.Host` (pipeline, `migrate`, OpenAPI at build, adapter switch, audit module), `ConventionTests`, the frontend (below), `global.json` (Moderato.Sdk), `nuget.config`, `Directory.*`, `.devcontainer/`, `compose.yaml`, `CLAUDE.md`, `.claude/settings.json`, `README.md`|Replace the feeds in `nuget.config` / `.npmrc` when generated with `--local-feed` / `--local-js`; `dotnet build`, `pnpm install`, `pnpm api:generate` before the first `pnpm build`|
 |`moderato-module`|7 projects (+ `Infrastructure.<Integration>`), `Domain.Tests`, `IntegrationTests`, `<Module>ModuleConventions.cs`; adds them to the solution|Host: `AddModule<>()`, `HostSettings.AuditedModules`, migrate line (`src/<Module>/README.md`)|
 |`moderato-feature`|Contract(s), error union (command), handler, endpoint, permission, domain + integration test|Module: handler + `Map<>()`, permission in `All`, translations (comment atop the endpoint)|
 
+- The frontend of `moderato-app`: pnpm workspace (`package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.npmrc`, `turbo/generators/config.ts`), `src/js/apps/web` (shell, `ui-tailwind`, i18n en/nl, `public/config.json`, start page, Vite proxy of `/bff` and the API prefixes to `https://localhost:7180`, MSW in tests only, size budget) and `src/js/features/` for `pnpm gen:feature --args <name>` (feature steps: `react-frontend` skill, architecture). The API client is generated from `src/<App>.Host/openapi/<App>.Host.json` (`pnpm api:generate`; `pnpm api:check` fails on drift).
+- The host serves the built web app (`FrontendHosting`): files from `Host:FrontendPath`, else `wwwroot` (publish copies `dist` there), else `../js/apps/web/dist`; `index.html` for a GET that accepts `text/html`, matched no endpoint and is not under `/bff`, `/health`, `/openapi`, `/scalar`. API calls (JSON) to unknown paths keep their 404 problem; no build present: API only. Tested by `ServingTheFrontend` in the generated convention tests. Keep SPA routes off the API's concrete endpoint paths.
 - The generated tests fail first, on purpose: `<Feature>Rules` (`Assert.Fail`) and the success case of `<Feature>OverHttp`; the handler throws `NotImplementedException`.
 - Host and convention tests reference module projects by pattern; a host without modules skips the audit module and `MapModules` (both refuse to run empty).
 - Third-party versions are in the app's `Directory.Packages.props` (copy of the framework's pins); `Directory.Build.targets` copies package XML docs next to the assemblies (OpenAPI examples).
@@ -28,10 +30,11 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 |Setting|Default|Meaning|
 |-|-|-|
 |`--moderato-version`|framework version|`Moderato.Sdk` version in `global.json`|
-|`--local-feed`|none|Folder of locally packed packages as the `moderato` source|
+|`--local-feed`|none|Folder of locally packed NuGet packages as the `moderato` source|
+|`--local-js`|none|Folder of locally packed `@moderato/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: Azure Artifacts registry placeholder. After repacking: `pnpm install --force`|
 |`--integration`|none|Adds the outbound HTTP project; needs `Moderato:Http:Clients:<kebab>:BaseAddress`|
 |`--kind`, `--area`|`command`, aggregate + `s`|Use case kind; folder, namespace and route segment|
 
 ## Rules
-- Gate: `node scripts/template-smoke.mjs` (slow: packs, installs into an isolated hive, generates, builds with 0 warnings, tests).
+- Gate: `node scripts/template-smoke.mjs` (slow: packs NuGet and JS, installs into an isolated hive, generates, builds with 0 warnings, tests; then `pnpm install`, API client generation and drift check, `pnpm gen:feature`, `pnpm build lint typecheck test size`).
 - [architecture.md](../../dotnet-backend/references/architecture.md)

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { wireModuleIntoHost, wireFeatureIntoModule, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
+import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 const host = {
   program: 'var x = 1;\nif (HostSettings.HasModules)\n    builder.AddAuditModule(a);\n',
@@ -53,4 +53,25 @@ test('a second use case of the same area does not repeat the usings', () => {
   const second = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts' }, first);
   assert.equal(second.permissions.match(/using Catalog.Application.Contracts.Products;/g).length, 1);
   assert.equal(second.module.match(/using Catalog.Api.Products.AddProduct;/g).length, 1);
+});
+
+describe('wireFeatureIntoWebApp', () => {
+  const files = {
+    packageJson: '{"name":"@app/web","dependencies":{"react":"1"}}',
+    features: "import { homeFeature } from './home.js';\n// features:import\n\nexport const features = [\n  homeFeature,\n  // features:list\n] as const;\nexport const featureMessages: Namespace[] = [\n  // features:messages\n];\n",
+  };
+  test('adds the package, the import, the feature and its messages', () => {
+    const wired = wireFeatureIntoWebApp({ scope: '@app', feature: 'customer-notes' }, files);
+    assert.equal(JSON.parse(wired.packageJson).dependencies['@app/features-customer-notes'], 'workspace:*');
+    assert.match(wired.features, /import \{ customerNotesFeature, customerNotesMessages \} from '@app\/features-customer-notes';\n\/\/ features:import/);
+    assert.match(wired.features, /homeFeature,\n  customerNotesFeature,\n  \/\/ features:list/);
+    assert.match(wired.features, /customerNotesMessages,\n  \/\/ features:messages/);
+  });
+  test('a second feature is added after the first', () => {
+    const first = wireFeatureIntoWebApp({ scope: '@app', feature: 'orders' }, files);
+    const second = wireFeatureIntoWebApp({ scope: '@app', feature: 'customers' }, { ...files, ...first });
+    assert.match(second.features, /ordersFeature,\n  customersFeature,\n  \/\/ features:list/);
+  });
+  test('fails when the markers are gone', () =>
+    assert.throws(() => wireFeatureIntoWebApp({ scope: '@app', feature: 'x' }, { ...files, features: 'nothing' }), /not found/));
 });

@@ -6,6 +6,7 @@ artifacts/
 .vs/
 TestResults/
 .nuget-local/
+.npm-local/
 
 # Node / frontend
 node_modules/

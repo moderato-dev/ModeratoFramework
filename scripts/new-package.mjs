@@ -15,7 +15,8 @@ import {
   solutionFolder, addProjectsToSlnx, addPackageVersion,
 } from './lib/packages.mjs';
 
-const root = repoRoot(import.meta.url);
+// MODERATO_REPO_ROOT: the tests run the script against a temporary copy, never the real repo.
+const root = process.env.MODERATO_REPO_ROOT ?? repoRoot(import.meta.url);
 let args;
 try { args = parseNewPackageArgs(process.argv.slice(2)); }
 catch (e) { console.error(e.message); process.exit(1); }

@@ -12,6 +12,18 @@ dotnet run --project src/ModeratoApp.Host
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
+## Frontend
+`src/js` is a pnpm workspace (React, Vite, Turborepo): `apps/web` and one package per feature in `features/`.
+```bash
+dotnet build                      # writes the OpenAPI document the client is generated from
+pnpm install
+pnpm api:generate                 # src/js/apps/web/src/api/schema.gen.ts; `pnpm api:check` fails on drift
+pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
+pnpm --filter @moderatoapp/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
+pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+```
+The host answers a browser navigation to an unknown path with `index.html`; API calls and `/bff`, `/health`, `/openapi`, `/scalar` keep their 404.
+
 ## Sign-in
 `Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the

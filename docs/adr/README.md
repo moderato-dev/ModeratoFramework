@@ -32,3 +32,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0025](0025-backend-idempotency-transaction-design.md)|Idempotency: one transaction, stored answers|backend|Proposed|
 |[0026](0026-security-frontend-sign-in-via-own-bff.md)|Frontend sign-in through the host's own BFF|security|Proposed|
 |[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget|frontend|Proposed|
+|[0028](0028-frontend-in-the-app-template.md)|Frontend in the app template: local tarballs, host-served build|frontend|Proposed|

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PlopTypes } from '@turbo/gen';
 import { writeFeature } from './generate.js';
-import { validateFeatureName } from './names.js';
+import { featureNames, validateFeatureName } from './names.js';
 
 export { featureTemplate, type FeatureOptions, type FeatureTemplate } from './feature.js';
 export { renderFeature, writeFeature } from './generate.js';
@@ -17,11 +17,12 @@ interface Answers {
   turbo?: { paths: { root: string } };
 }
 
-/** Registers `moderato-feature`. An app's `turbo/generators/config.ts`: `export default registerModeratoGenerators;`. */
-export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI): void {
-  plop.setGenerator('moderato-feature', {
-    description: 'A feature package: lazy routes, typed API client, URL state, locales (en/nl/fr/de), tests',
-    prompts: [
+/** Answers an app fixes once (its `turbo/generators/config.ts`) instead of asking for them on every feature. */
+export type GeneratorDefaults = Partial<Pick<Answers, 'directory' | 'scope' | 'moderatoVersion'>>;
+
+const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
+  (
+    [
       {
         type: 'input',
         name: 'name',
@@ -31,16 +32,27 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI): void {
       { type: 'input', name: 'directory', message: 'Parent directory of feature packages', default: 'src/js/features' },
       { type: 'input', name: 'scope', message: 'npm scope of the app packages', default: '@app' },
       { type: 'input', name: 'moderatoVersion', message: 'Version of the @moderato packages', default: '0.1.0' },
-    ],
+    ] satisfies PlopTypes.PromptQuestion[]
+  ).filter((question) => !(question.name in fixed));
+
+/**
+ * Registers `moderato-feature`. An app's `turbo/generators/config.ts`:
+ * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
+ */
+export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
+  plop.setGenerator('moderato-feature', {
+    description: 'A feature package: lazy routes, typed API client, URL state, locales (en/nl/fr/de), tests',
+    prompts: questions(fixed),
     actions: [
       async (answers) => {
-        const a = answers as Answers;
+        const a = { ...(answers as Answers), ...fixed };
         const root = await writeFeature(
           resolve(a.turbo?.paths.root ?? plop.getDestBasePath(), a.directory),
           { name: a.name, scope: a.scope, moderatoVersion: a.moderatoVersion },
           existsSync,
         );
-        return `Created ${root}. Next: pnpm install, add the feature to the app's routes, i18n namespaces and dependencies.`;
+        const { camel } = featureNames(a.name);
+        return `Created ${root}. Next: add "${a.scope}/features-${featureNames(a.name).kebab}": "workspace:*" to the app's package.json, register ${camel}Feature and ${camel}Messages in the app (features.ts), pnpm install.`;
       },
     ],
   });

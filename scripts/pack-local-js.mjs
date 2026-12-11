@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Packs every @moderato/* package into <repo>/.npm-local/ (pnpm pack: workspace:* ranges become the version), the JavaScript
+// counterpart of pack-local.mjs. `dotnet new moderato-app --local-js <that folder>` makes the generated app resolve @moderato/*
+// from these tarballs (pnpm.overrides); packages are not published.
+// Usage: node scripts/pack-local-js.mjs [--no-build]
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { repoRoot } from './lib/paths.mjs';
+import { moderatoPackages, tarballName } from './lib/jspackages.mjs';
+
+const root = repoRoot(import.meta.url);
+const out = join(root, '.npm-local');
+// pnpm is a .cmd shim on Windows.
+const pnpm = (args, cwd) => execFileSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+
+if (!process.argv.includes('--no-build')) pnpm(['exec', 'turbo', 'run', 'build', '--filter=@moderato/*'], root);
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+const packages = moderatoPackages(root, (manifest) => JSON.parse(readFileSync(join(root, manifest), 'utf8')));
+for (const { dir } of packages) pnpm(['pack', '--pack-destination', out], join(root, dir));
+
+const packed = new Set(readdirSync(out));
+const missing = packages.filter(({ name, version }) => !packed.has(tarballName(name, version)));
+if (missing.length > 0) throw new Error(`Not packed: ${missing.map((p) => p.name).join(', ')}`);
+console.log(`Packed ${packages.length} packages into ${out}.`);

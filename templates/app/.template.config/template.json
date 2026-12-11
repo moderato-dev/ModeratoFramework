@@ -6,11 +6,12 @@
     "Web",
     "API",
     "Modular monolith",
-    "SQL Server"
+    "SQL Server",
+    "React"
   ],
   "identity": "Moderato.Template.App",
   "name": "Moderato application",
-  "description": "A Moderato solution: the host (pipeline, migrate command, OpenAPI at build, audit module), convention tests, devcontainer and compose. Add modules with moderato-module.",
+  "description": "A Moderato solution: the host (pipeline, migrate command, OpenAPI at build, audit module, serves the built frontend), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose. Add modules with moderato-module.",
   "shortName": "moderato-app",
   "tags": {
     "language": "C#",
@@ -42,6 +43,17 @@
       "valueSource": "name",
       "valueTransform": "lowerCase",
       "replaces": "moderatoapp"
+    },
+    "localJs": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Folder of locally packed @moderato/* tarballs (node scripts/pack-local-js.mjs in the framework repo): pnpm.overrides in package.json point at them. Empty: the Azure Artifacts placeholder in .npmrc.",
+      "defaultValue": "",
+      "replaces": "LOCAL_JS_PATH"
+    },
+    "hasLocalJs": {
+      "type": "computed",
+      "value": "localJs != \"\""
     }
   },
   "sources": [
@@ -62,5 +74,29 @@
     {
       "path": "ModeratoApp.slnx"
     }
-  ]
+  ],
+  "specialCustomOperations": {
+    "**/.npmrc": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "style": "line",
+            "token": "#"
+          }
+        }
+      ]
+    },
+    "**/package.json": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "style": "line",
+            "token": "//"
+          }
+        }
+      ]
+    }
+  }
 }
