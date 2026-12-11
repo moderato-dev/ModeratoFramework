@@ -23,6 +23,9 @@ Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/
 - `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
 - `useAuth()` → `{ user, logout }`; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
 
+## Hosting the built app
+The API host serves `apps/web/dist` (`FrontendHosting`). Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
+
 ## Building blocks
 |Need|Use|
 |-|-|

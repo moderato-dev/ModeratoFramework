@@ -13,10 +13,10 @@ public sealed class BankingConventions
 {
     private readonly ModuleConventions _banking = ModuleConventions.For(module => module
         .DomainShared(typeof(AccountConstants).Assembly)
-        .Domain(typeof(CustomerAccounts).Assembly)
+        .Domain(typeof(Account).Assembly)
         .ApplicationContracts(typeof(OpenAccountRequest).Assembly)
         .Application(typeof(OpenAccountHandler).Assembly)
-        .Infrastructure(typeof(CustomerAccountsRepository).Assembly));
+        .Infrastructure(typeof(AccountRepository).Assembly));
 
     [Fact]
     public void The_domain_is_pure() => _banking.DomainIsPure();

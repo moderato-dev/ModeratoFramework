@@ -25,7 +25,7 @@ public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        // services.AddIds(ModeratoModuleIds.Catalog);   // once the module has an [Id] type: route values, JSON, EF Core
+        // services.AddIds(ModeratoModuleIds.Catalog);   // once the module has an [Id] type (add using Moderato.Ids): route values, JSON, EF Core
         services.AddPermissions(ModeratoModulePermissions.All);
         services.AddModeratoLocalization(localization => localization.AddResources(ModeratoModuleMessages.Assembly, ModeratoModuleMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full);

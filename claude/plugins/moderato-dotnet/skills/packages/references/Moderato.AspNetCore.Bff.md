@@ -26,6 +26,8 @@ app.MapGroup("").RequireBffCsrfHeader().MapModules();
   "RoleClaimType": "realm_access.roles",
   "RolePermissions": { "teller": [ "accounts.read", "accounts.open" ], "auditor": [ "accounts.read" ] } } }
 ```
+From a script (curl): the sign-in is a `form_post` hop: after the login form the provider answers an auto-submit form to `/bff/signin-oidc`; post its `code`, `iss`, `state` and `session_state` there with the same cookie jar.
+
 Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`, post-logout redirect URI `https://<host>/bff/signout-callback-oidc`.
 
 ## Contract (`auth.ts`)

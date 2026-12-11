@@ -35,7 +35,7 @@ pnpm gen:feature --args customer-notes      # creates src/js/features/features-c
 Then by hand (the generator prints them):
 1. `package.json` of `apps/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `apps/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
-3. Replace the placeholder `openapi/customer-notes.json` and `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
+3. Replace the placeholder `openapi/customer-notes.json` (the generated pages are written against it, so it stays until you rewrite them), or point `generate`/`build` at the host's document (`../../../<App>.Host/openapi/<App>.Host.json`) once the pages use the real operations and delete the placeholder; `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
 4. Make the generated tests pass for the real pages, translate `nl`.
 
 ## Feature layout (generated; `src/js/packages/generators/src/feature.ts`)
@@ -78,7 +78,7 @@ export const demoFeature = defineFeature({
 export const routeTree = rootRoute.addChildren(routesOf(features));
 export const router = createAppRouter(routeTree, queryClient);
 ```
-- Pages are lazy: one chunk per page (size budget). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
+- Pages are lazy: one chunk per page (size budget: `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }`; without `each` the limit is for the sum of the matching chunks). `pnpm test` in `apps/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router).
 
 ## Micro-frontends

@@ -14,7 +14,7 @@ The Reservations module (`reservations`): seatings (one per performance on sale)
 |`QUERY /orders`|Back office and readers: the tenant's orders; customers: their own only|place, manage, read|
 |`POST /discount-codes` (`Idempotency-Key`), `POST /discount-codes/{id}/deactivate`, `QUERY /discount-codes`|Discount codes|`reservations.discounts.manage` (list: also read)|
 
-Any-of-permissions policies: `Reservations.Api/ReservationsPolicies.cs`.
+Endpoints that accept several permissions use `RequireAnyPermission`.
 
 ## Rules worth knowing
 - Price = Catalog base price × demand factor of the seating's level (Low 0.90, Normal 1.00, High 1.15, Peak 1.30), rounded half away from zero to a cent; an order fixes its prices at the hold. Thresholds: `Reservations.Domain/Seatings/DemandPricingPolicy.cs`, specified in `tests/Reservations.Domain.Tests/Seatings/PricingByDemand.cs`.

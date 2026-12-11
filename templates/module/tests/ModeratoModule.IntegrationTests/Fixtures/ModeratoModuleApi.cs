@@ -2,7 +2,6 @@ using Moderato.Testing.Integration;
 using ModeratoApp.Host;
 using ModeratoApp.Host.Migrations;
 using ModeratoModule.Domain.Shared;
-using ModeratoModule.Infrastructure.Database.Migrations;
 
 namespace ModeratoModule.IntegrationTests.Fixtures;
 
@@ -17,18 +16,18 @@ public sealed class ModeratoModuleApi(TestSqlServer sqlServer) : ApiFixture<Prog
 
     protected override string ConnectionStringName => ModeratoModuleNames.ConnectionStringName;
 
-    /// <summary>The module's migrations and the audit module's: the other modules of the host are not this fixture's business.</summary>
-    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
-    {
-        ModeratoModuleMigrations.MigrateUp(connectionString);
-        DatabaseMigrations.MigrateAudit(connectionString);
-        return Task.CompletedTask;
-    }
+    /// <summary>The default (what modules without their own connection string use) and the audit module's database are the test database too.</summary>
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+
+    /// <summary>
+    /// The host's own migrate command: every module the host installs (the host boots them all, so their jobs and subscribers
+    /// need their tables), the audit module, and Hangfire's schema when a test sets <c>Host:JobsAdapter</c>.
+    /// </summary>
+    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
+        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithConnectionString(HostSettings.DefaultConnectionStringName, Database.ConnectionString)
-        .WithConnectionString(HostSettings.AuditConnectionStringName, Database.ConnectionString)
         .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
         .WithSetting(HostSettings.IsJobsWorkerEnabled, "false");
 

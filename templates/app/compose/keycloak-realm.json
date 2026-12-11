@@ -151,6 +151,52 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "carol",
+      "email": "carol@acme.example",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Viewer",
+      "enabled": true,
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      },
+      "realmRoles": [
+        "viewer"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dave",
+      "email": "dave@globex.example",
+      "emailVerified": true,
+      "firstName": "Dave",
+      "lastName": "Admin",
+      "enabled": true,
+      "attributes": {
+        "tenant_id": [
+          "globex"
+        ]
+      },
+      "realmRoles": [
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dave",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

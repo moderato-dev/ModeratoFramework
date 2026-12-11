@@ -34,7 +34,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |-|-|
 |`UseEntityFrameworkAuditing<TDbContext>(audit)`|Publishes `<module>.audit-recorded.v1`, keyed scoped `IAuditRecordSink`, interceptor on `TDbContext`|
 |`AuditedEntitiesBuilder.Entity<TRow>(entityType, id, fields?)`|Exact row type → entity type key + ID (read after the insert); `fields.Field(nameof(Row.Prop), "key")` renames|
-|`HasAuditColumns()`|Shadow columns, stamped on every insert/update of the row, whatever the level|
+|`HasAuditColumns()`|Shadow columns, stamped on every insert/update of the row, whatever the level. `CreatedAt`, `CreatedBy`, `ChangedAt`, `ChangedBy` are reserved: a row property with one of these names fails at model build (use `StartedAt`)|
 |`AuditColumns`|Column names (`EF.Property<DateTimeOffset>(row, AuditColumns.CreatedAt)` in queries)|
 |`AuditRecordedIntegrationEvent`|The wire contract below, in [Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md) (referenced by this package)|
 |`EntityFrameworkAuditing.UnscopedKey`|`audit.unscoped`: scope key of saves outside an audit scope (one new scope ID per save)|

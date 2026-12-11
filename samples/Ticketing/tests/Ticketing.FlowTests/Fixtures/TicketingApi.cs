@@ -1,8 +1,6 @@
 using Catalog.Application.Contracts;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Jobs.InMemory;
-using Moderato.Messaging;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
 using Payments.Domain.Shared;
@@ -35,10 +33,6 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
     /// <summary>The PSP behind the adapter.</summary>
     public FakePspServer Psp { get; } = new();
 
-    /// <summary>Delivers every module's outbox once (relay off in tests).</summary>
-    public Task<int> RelayAsync(CancellationToken cancellationToken) =>
-        Factory.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToken);
-
     /// <summary>
     /// Runs the asynchronous part until <paramref name="isDone"/> holds: relay and due jobs, round after round (in-process, deterministic);
     /// fails when nothing moves any more and it still does not hold.
@@ -65,13 +59,10 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
     protected static TimeSpan SettleTimeout => Patience;
 
     /// <summary>Every database of the host, as the deploy step's `migrate` does (with <see cref="MigrationSettings"/>).</summary>
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>(MigrationSettings(connectionString))
-            {
-                [$"ConnectionStrings:{HostSettings.DefaultConnectionStringName}"] = connectionString,
-            })
-            .Build(), cancellationToken);
+        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString, MigrationSettings(connectionString)), cancellationToken);
 
     /// <summary>Extra settings the `migrate` step sees for the database (Hangfire: <c>Host:JobsAdapter</c> and its connection string).</summary>
     protected virtual IReadOnlyDictionary<string, string?> MigrationSettings(string connectionString) => new Dictionary<string, string?>();
@@ -81,8 +72,6 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
         ArgumentNullException.ThrowIfNull(factory);
         factory
             .WithSetting("environment", "Testing")
-            .WithConnectionString(HostSettings.DefaultConnectionStringName, Database.ConnectionString)
-            .WithConnectionString(HostSettings.AuditConnectionStringName, Database.ConnectionString)
             .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
             .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
             .WithSetting($"{FakePspOptions.Section}:WebhookSecret", WebhookSecret)

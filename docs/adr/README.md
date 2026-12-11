@@ -33,3 +33,8 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0026](0026-security-frontend-sign-in-via-own-bff.md)|Frontend sign-in through the host's own BFF|security|Proposed|
 |[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget|frontend|Proposed|
 |[0028](0028-frontend-in-the-app-template.md)|Frontend in the app template: local tarballs, host-served build|frontend|Proposed|
+|[0029](0029-testing-fixtures-refuse-unstubbed-outbound-http.md)|Test fixtures refuse outbound HTTP unless stubbed|testing|Proposed|
+|[0030](0030-backend-startup-validation-skipped-at-build-time-openapi.md)|Start-up validation is skipped during the build-time OpenAPI run|backend|Proposed|
+|[0031](0031-backend-schema-name-collisions-fail-the-document.md)|Schema name collisions fail the OpenAPI document|backend|Proposed|
+|[0032](0032-security-csp-chosen-by-response-content-type.md)|Content Security Policy chosen by response content type|security|Proposed|
+|[0033](0033-framework-a-host-with-zero-modules-is-valid.md)|A host with zero modules is valid|framework|Proposed|

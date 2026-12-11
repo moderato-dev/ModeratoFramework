@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders.RequestCheckout;
 using Reservations.Domain.Shared.Orders;
@@ -21,7 +22,7 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
         app.MapPost("/orders/{orderId}/checkout", HandleAsync)
            .WithName("RequestCheckout")
            .WithSummary("Checks out a pending order with the buyer's email and name: it awaits payment until its hold lapses.")
-           .RequireAuthorization(ReservationsPolicies.ChangeOrders)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
            .Audited("audit.orders.checkout-requested", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()

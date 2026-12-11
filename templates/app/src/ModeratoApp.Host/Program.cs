@@ -1,5 +1,6 @@
 using ModeratoApp.Host;
 using ModeratoApp.Host.Migrations;
+using ModeratoApp.Host.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
@@ -23,7 +24,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (args is [DatabaseMigrations.Command, ..])
 {
-    await DatabaseMigrations.RunAsync(builder.Configuration, CancellationToken.None);
+    await DatabaseMigrations.RunAsync(builder.Configuration, CancellationToken.None, isCreatingMissingDatabases: builder.Environment.IsDevelopment());
     return;
 }
 
@@ -71,6 +72,12 @@ if (HostSettings.HasModules)
         .UseSqlServerConnectionString(HostSettings.AuditConnectionStringName));
 
 var app = builder.Build();
+
+if (args is [DemoData.Command, ..])
+{
+    await DemoData.SeedAsync(app.Services, CancellationToken.None);   // after migrate; demo data for a local run
+    return;
+}
 
 app.UseModeratoServiceDefaults();
 // Before the problem middleware: the culture is an AsyncLocal, so a problem written by an outer middleware (404, 401, 500)

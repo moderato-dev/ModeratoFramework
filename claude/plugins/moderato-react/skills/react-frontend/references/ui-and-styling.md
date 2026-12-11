@@ -26,9 +26,14 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 - Every UI component has stories for every state (loading, error, disabled, long text); a jsdom axe test runs over every story (`ui-tailwind/test/stories.test.tsx`); `@storybook/addon-a11y` in Storybook.
 - Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 12 kB script, 8 kB CSS gzipped.
 
+## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
+No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no money formatting (a `formatMoney` helper over `Intl.NumberFormat`; the ICU subset has no currency style; features cannot share code below `shell`, so keep one copy in the app and pass it in, or accept the duplicate), no `ToggleButtonGroup`.
+
 ## i18n (`@moderato/i18n`)
 - Own ICU parser, formatter and plural rules, the same subset as the backend (ADR-0009, ADR-0027); i18next only loads namespaces.
 - One namespace per package: `defineNamespace('orders', { en: () => import('./locales/en.json', { with: { type: 'json' } }), nl: … })`; the app registers them in `createI18n({ language, namespaces })`; `pickLanguage(supported)` picks the browser's.
 - Base language file `src/locales/en.json` (`"@key"` entries describe messages for translators); `moderato-i18n generate` (or the Vite plugin `moderatoI18n()` from `@moderato/i18n/vite`, in dev and build) writes `messages.gen.ts`: typed keys and ICU parameters, so `t('count', { count })` is checked.
 - `moderato-i18n check` fails when `messages.gen.ts` is stale; `moderato-i18n validate --sources src` checks every language against the base (keys, placeholders, ICU, metadata) and reports unused keys. Both run in `build` / `lint`.
+- Keys built at run time (`t(`state.${state}`)`) are reported by `moderato-i18n validate` as unused: keep them under one prefix per enum (`state.*`) and list the prefix in the lint ignore of the feature (known gap: no pattern marker yet). Navigation labels: `labelKey` + `namespace` on the `NavigationItem` (the layout translates them), not a fixed string.
+- Languages: the generator writes the app's languages only (`languages` in `turbo/generators/config.ts`, default en + nl).
 - Backend problems arrive translated (`detail`); frontend texts never repeat backend messages.

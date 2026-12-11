@@ -52,7 +52,7 @@ public Result<Account, OpenAccountRuleError> OpenAccount(AccountName name)
 }
 
 // No value
-public async Task<Result<ConcurrencyConflictError>> SaveAsync(CustomerAccounts accounts, CancellationToken cancellationToken)
+public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
 {
     await Task.Yield();   // test double; real code: SaveChangesAsync, catch DbUpdateConcurrencyException
     if (conflict) return new ConcurrencyConflictError();

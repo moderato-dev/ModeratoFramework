@@ -1,7 +1,7 @@
 # Local dependencies on a Docker host (ADR-0017). Not for the devcontainer: it has no Docker, and its image already has
 # SQL Server (eval "$(bash scripts/dev/start-sql.sh)"). The app runs with `dotnet run`; settings come from appsettings.Development.json.
 #   docker compose up -d                          SQL Server on localhost:1433
-#   docker compose --profile keycloak up -d       + Keycloak on localhost:8080 (realm moderatoapp, users alice/alice and bob/bob)
+#   docker compose --profile keycloak up -d       + Keycloak on localhost:8080 (realm moderatoapp, users alice, carol (acme), bob, dave (globex); password = name)
 #   docker compose --profile servicebus up -d     + Service Bus emulator on localhost:5672 (SQL password: SERVICEBUS_SQL_PASSWORD, dev default)
 # Accepting the EULA (ACCEPT_EULA=Y) accepts the licence terms of SQL Server and the emulator: development and test only.
 services:
@@ -31,7 +31,7 @@ services:
     profiles: [servicebus]
     image: mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1
     volumes:
-      # The topology of the modules: regenerate with ServiceBusTopology.ToEmulatorConfig() when a module's messages change.
+      # The topology of the modules: regenerate when a module's messages change: MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/<App>.ConventionTests (a convention test fails when it is stale).
       - ./compose/servicebus-emulator.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
     ports:
       - "5672:5672"

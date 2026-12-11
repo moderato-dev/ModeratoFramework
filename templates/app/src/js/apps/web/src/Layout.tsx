@@ -6,7 +6,7 @@ import { features } from './features.js';
 
 /** The app frame: landmarks, navigation from the features the user may use, and sign-out. */
 export function Layout({ children }: { children: ReactNode }) {
-  const { t } = useTranslation('app');
+  const { t, i18n } = useTranslation('app');
   const { user, logout } = useAuth();
   const navigation = useNavigation(features);
   return (
@@ -17,7 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Stack direction="row">
               {navigation.map((item) => (
                 <Link key={item.to} to={item.to} variant="standalone">
-                  {item.label}
+                  {item.labelKey ? i18n.t(item.labelKey, { ns: item.namespace }) : item.label}
                 </Link>
               ))}
             </Stack>

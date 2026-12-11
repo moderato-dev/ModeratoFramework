@@ -6,6 +6,9 @@ Source: `src/js/packages/shell/src/form.ts`; working example: `src/js/packages/s
 - Validation is hand-written for UX (`rules.required`, `rules.maxLength`, `rules.pattern`; reuse simple OpenAPI constraints); the backend stays authoritative. Async validation (uniqueness) via backend helpers.
 - A 400's `errors` land on the matching fields (`applyServerErrors`), shown until the user edits that field; the rest is returned for an alert or toast.
 - Save is disabled while the form equals its original values or is submitting (`canSave`). `UnsavedChangesGuard` protects leaving a dirty form.
+- `canSave(form)` is not reactive in a component: wrap the button in `<form.Subscribe selector={(state) => state}>{() => <Button type="submit" isDisabled={!canSave(form)}>Save</Button>}</form.Subscribe>`. A form whose defaults are already valid and prefilled (checkout with the user's name) is never "dirty": disable on `isPending` of the mutation only.
+- Business errors (409/422) are not field errors: `applyServerErrors` returns them as unmatched messages. Keep one `message` state per form, set it from the unmatched list or from `ApiProblem.detail`, render `<Alert>` above the buttons and clear it on the next submit. Write the `try`/`catch` once per app as a helper (`submitWithProblems(form, mutate, setMessage)`) instead of per form.
+- A form inside a `Dialog` (refund, confirm): the form owns its submit; close the dialog from `onSuccess`, keep it open and show the alert on a business error. `@tanstack/react-form` is a peer and dev dependency of the feature (the generator adds it).
 
 ```tsx
 // src/js/packages/shell/test/form.test.tsx

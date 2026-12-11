@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Seatings;
 using Reservations.Application.Seatings.GetSeatMap;
 using Reservations.Domain.Shared.Seatings;
@@ -21,7 +22,7 @@ public sealed class GetSeatMapEndpoint : IEndpoint
         app.MapGetAndHead("/performances/{performanceId}/seat-map", HandleAsync)
            .WithName("GetSeatMap")
            .WithSummary("Reads a performance's seat map: every seat's state and the current price per zone and ticket type; ETag = version.")
-           .RequireAuthorization(ReservationsPolicies.Browse)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read)
            .Produces<SeatMapResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);

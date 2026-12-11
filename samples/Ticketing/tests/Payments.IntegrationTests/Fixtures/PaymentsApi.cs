@@ -1,7 +1,4 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Jobs.InMemory;
-using Moderato.Messaging;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
@@ -38,13 +35,6 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
     /// <summary>Reservations' orders as Payments reads them.</summary>
     public ScriptedPayableOrders Orders => Factory.Services.GetRequiredService<ScriptedPayableOrders>();
 
-    /// <summary>The in-memory jobs (worker off).</summary>
-    public InMemoryJobs Jobs => Factory.Services.GetRequiredService<InMemoryJobs>();
-
-    /// <summary>Delivers every module's outbox to its subscribers, once (the relay is off in tests).</summary>
-    public Task RelayAsync(CancellationToken cancellationToken) =>
-        Factory.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToken);
-
     /// <summary>A scope of <paramref name="tenant"/>, as a subscriber would run.</summary>
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
@@ -54,15 +44,13 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
     }
 
     /// <summary>Every database of the host, as the deploy step's `migrate` does (the host installs every module).</summary>
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { [$"ConnectionStrings:{HostSettings.DefaultConnectionStringName}"] = connectionString })
-            .Build(), cancellationToken);
+        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithConnectionString(HostSettings.DefaultConnectionStringName, Database.ConnectionString)
-        .WithConnectionString(HostSettings.AuditConnectionStringName, Database.ConnectionString)
         .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
         .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
         .WithSetting($"{FakePspOptions.Section}:WebhookSecret", WebhookSecret)

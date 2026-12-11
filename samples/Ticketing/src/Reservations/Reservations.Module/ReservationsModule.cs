@@ -2,7 +2,6 @@ using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
 using Payments.Application.Contracts;
 using Payments.Application.Contracts.Payments;
-using Reservations.Api;
 using Reservations.Api.DiscountCodes.CreateDiscountCode;
 using Reservations.Api.DiscountCodes.DeactivateDiscountCode;
 using Reservations.Api.DiscountCodes.FindDiscountCodes;
@@ -76,7 +75,6 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
     {
         services.AddIds(ReservationsIds.Catalog);
         services.AddPermissions(ReservationsPermissions.All);
-        services.AddReservationsPolicies();
         services.AddModeratoLocalization(localization => localization.AddResources(ReservationsMessages.Assembly, ReservationsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("seating", AuditLevel.Full)

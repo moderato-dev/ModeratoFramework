@@ -233,7 +233,7 @@
           "Catalog"
         ],
         "summary": "Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD).",
-        "operationId": "HeadGetHall",
+        "operationId": "HeadHall",
         "parameters": [
           {
             "name": "hallId",
@@ -607,7 +607,7 @@
           "Catalog"
         ],
         "summary": "Reads a performance with its price list; ETag = version.",
-        "operationId": "HeadGetPerformance",
+        "operationId": "HeadPerformance",
         "parameters": [
           {
             "name": "performanceId",
@@ -1051,7 +1051,7 @@
           "Reservations"
         ],
         "summary": "Reads a performance's seat map: every seat's state and the current price per zone and ticket type; ETag = version.",
-        "operationId": "HeadGetSeatMap",
+        "operationId": "HeadSeatMap",
         "parameters": [
           {
             "name": "performanceId",
@@ -1314,7 +1314,7 @@
           "Reservations"
         ],
         "summary": "Reads an order with its lines, discount and totals: its customer's, or any for the back office; ETag = version.",
-        "operationId": "HeadGetOrder",
+        "operationId": "HeadOrder",
         "parameters": [
           {
             "name": "orderId",
@@ -1880,7 +1880,7 @@
           "Payments"
         ],
         "summary": "Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.",
-        "operationId": "HeadGetPaymentForOrder",
+        "operationId": "HeadPaymentForOrder",
         "parameters": [
           {
             "name": "orderId",
@@ -2208,7 +2208,7 @@
           },
           "parentScopeId": {
             "examples": [
-              "null"
+              null
             ],
             "type": [
               "null",
@@ -2289,7 +2289,7 @@
           },
           "eventKey": {
             "examples": [
-              "null"
+              null
             ],
             "type": [
               "null",
@@ -3442,7 +3442,7 @@
             "description": "Its zone."
           },
           "ticketType": {
-            "$ref": "#/components/schemas/TicketType"
+            "$ref": "#/components/schemas/ReservationsTicketType"
           },
           "unitPriceInCents": {
             "examples": [
@@ -4541,6 +4541,18 @@
         },
         "description": "Who pays: fixes the amount and asks Payments to start a payment."
       },
+      "ReservationsTicketType": {
+        "examples": [
+          "Adult"
+        ],
+        "enum": [
+          "Adult",
+          "Child",
+          "Senior",
+          "Student"
+        ],
+        "description": "The ticket type."
+      },
       "RowLayout": {
         "required": [
           "label",
@@ -4663,7 +4675,7 @@
             "description": "The zone."
           },
           "ticketType": {
-            "$ref": "#/components/schemas/TicketType"
+            "$ref": "#/components/schemas/ReservationsTicketType"
           },
           "priceInCents": {
             "examples": [
@@ -4802,7 +4814,7 @@
             "description": "The seat's label."
           },
           "ticketType": {
-            "$ref": "#/components/schemas/TicketType"
+            "$ref": "#/components/schemas/ReservationsTicketType"
           }
         },
         "description": "A seat to hold and the ticket type for it."

@@ -64,6 +64,8 @@ services.AddMessaging(Name, messaging => messaging
     .Subscribes<AccountOpenedIntegrationEvent, RecordAccountOpened>(BankingMessageTypes.AccountOpened)
     .UseBankingDatabase());   // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(...)
 ```
+- A module may subscribe to its own integration events (`Publishes` and `Subscribes` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
+- The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
 - One subscription per module per message type (`<module>.<type>`). Another module subscribes to a published type by its contract constant, with its own handler.
 - Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (default) or `m.UseAzureServiceBus()`, chosen by configuration (`Host:MessagingTransport`). Exactly one transport.
 - Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
@@ -72,4 +74,4 @@ services.AddMessaging(Name, messaging => messaging
 `UseEntityFrameworkAuditing` publishes `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Modules.Audit.Contracts`); the host's `AddAuditModule` subscribes. See [audit.md](audit.md).
 
 ## Tests
-Flow tests run the relay and the handlers by hand: `await api.RelayAsync(ct)`; duplicate and reject paths through `IMessagePump.DeliverAsync` ([example-tests.md](example-tests.md)).
+Flow tests run the relay and the handlers by hand: `await api.RelayAsync(ct)`; duplicate and reject paths through `IMessagePump.DeliverAsync("<module>.<messageType>", ...)` (the subscription name, not the module: a module name returns `NoHandler`) ([example-tests.md](example-tests.md)).

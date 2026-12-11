@@ -4,7 +4,7 @@
 - Minimal APIs; one `public sealed class XEndpoint : IEndpoint` per use case in `<M>.Api/<Area>/<UseCase>/` with `public static void Map(IEndpointRouteBuilder app)` and a private static `HandleAsync`. The module lists them: `MapEndpoints(app) => app.Map<A>().Map<B>()`; `MapModules()` creates the group (`/banking`).
 - Declare `WithName`, `WithSummary`, `RequireAuthorization(permission)`, every response (`Produces…`, `ProducesProblem(StatusCodes.*)`). Map every error explicitly ([results-and-errors.md](results-and-errors.md)); return `TypedResults`.
 - Typed IDs in route parameters (`CustomerId customerId`, bound via `IParsable`; invalid → 400); no route constraints.
-- Permissions: flat constants in `<M>.Application.Contracts` (`BankingPermissions.AccountsOpen = "banking.accounts.open"`) plus `All`; `services.AddPermissions(BankingPermissions.All)` makes each a policy. Nested classes trip CA1034. Composite policies in `<M>.Api` (`BankingPolicies`). Object-level checks: `IAuthorizationService` in the endpoint, handler narrows.
+- Permissions: flat constants in `<M>.Application.Contracts` (`BankingPermissions.AccountsOpen = "banking.accounts.open"`) plus `All`; `services.AddPermissions(BankingPermissions.All)` makes each a policy. Nested classes trip CA1034. Composite policies in `<M>.Api` (`BankingPolicies`). An endpoint open to several permissions: `.RequireAnyPermission(a, b)` (two `RequireAuthorization` calls require both). Object-level checks: `IAuthorizationService` in the endpoint, handler narrows; a resource of one owner (an order) is for the owner or the back office (manage permission): anyone else gets 404, not 403, so existence does not leak. A list for buyers returns only the caller's own rows (the endpoint sets the owner filter from `ICurrentUser`).
 - Code: [example-application-api.md](example-application-api.md).
 
 ## Host pipeline
@@ -25,7 +25,11 @@ Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoA
 
 ## OpenAPI
 - OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; contract projects `GenerateDocumentationFile`.
-- Written at build to `<Host>/openapi/<Host>.json` (committed; `Microsoft.Extensions.ApiDescription.Server` runs `Program` up to `Build()`, so no connection strings are read at that point: read them lazily). CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from the file.
+- Written at build to `<Host>/openapi/<Host>.json` (committed; the build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy).
+- Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); schema names are the simple type name and must be unique across modules: a collision fails the build, so give contract types of different modules different names (`ReservationsTicketType`) or set `CreateSchemaReferenceId`.
+- Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared`; the document then lists the names.
+- Error records must not have a parameter named `Code` (it hides `DomainError.Code`, MODL003): use `EnteredCode`.
+- A JSON Patch `test` compares the serialized text: a client sends the value exactly as it read it (a `DateTimeOffset` re-formatted with `:O` fails with 409). CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from the file.
 - Header metadata (`ETag`, `If-Match`, `Idempotency-Key`, `Idempotent-Replayed`, `Retry-After`) comes from `IRequestHeaderMetadata`/`IResponseHeaderMetadata` (`Moderato.AspNetCore.Endpoints`); attached by `ProducesETag()`, `RequireIfMatch()`, `RequireIdempotencyKey()`.
 
 ## Validation

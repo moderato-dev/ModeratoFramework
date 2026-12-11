@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders.FindOrders;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +23,7 @@ public sealed class FindOrdersEndpoint : IEndpoint
         app.MapQuery("/orders", HandleAsync)
            .WithName("FindOrders")
            .WithSummary("Finds orders by performance, state, customer and placing time, newest first, then ID. Customers get their own orders only.")
-           .RequireAuthorization(ReservationsPolicies.FindOrders)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read)
            .ProducesValidationProblem();
 
     private static async Task<Ok<PagedResult<OrderListItem>>> HandleAsync(

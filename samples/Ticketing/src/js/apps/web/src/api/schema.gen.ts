@@ -32,7 +32,7 @@ export interface paths {
         delete?: never;
         options?: never;
         /** Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD). */
-        head: operations["HeadGetHall"];
+        head: operations["HeadHall"];
         patch?: never;
         trace?: never;
     };
@@ -85,7 +85,7 @@ export interface paths {
         delete?: never;
         options?: never;
         /** Reads a performance with its price list; ETag = version. */
-        head: operations["HeadGetPerformance"];
+        head: operations["HeadPerformance"];
         /** Changes a performance's title or times with JSON Patch (a test of the current value before every replace). */
         patch: operations["ChangePerformance"];
         trace?: never;
@@ -155,7 +155,7 @@ export interface paths {
         delete?: never;
         options?: never;
         /** Reads a performance's seat map: every seat's state and the current price per zone and ticket type; ETag = version. */
-        head: operations["HeadGetSeatMap"];
+        head: operations["HeadSeatMap"];
         patch?: never;
         trace?: never;
     };
@@ -191,7 +191,7 @@ export interface paths {
         delete?: never;
         options?: never;
         /** Reads an order with its lines, discount and totals: its customer's, or any for the back office; ETag = version. */
-        head: operations["HeadGetOrder"];
+        head: operations["HeadOrder"];
         patch?: never;
         trace?: never;
     };
@@ -296,7 +296,7 @@ export interface paths {
         delete?: never;
         options?: never;
         /** Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read. */
-        head: operations["HeadGetPaymentForOrder"];
+        head: operations["HeadPaymentForOrder"];
         patch?: never;
         trace?: never;
     };
@@ -1044,7 +1044,7 @@ export interface components {
              * @example Stalls
              */
             zone: string;
-            ticketType: components["schemas"]["TicketType"];
+            ticketType: components["schemas"]["ReservationsTicketType"];
             /**
              * Format: int32
              * @description The price fixed at the hold, in euro cents.
@@ -1669,6 +1669,12 @@ export interface components {
              */
             buyerName: string;
         };
+        /**
+         * @description The ticket type.
+         * @example Adult
+         * @enum {unknown}
+         */
+        ReservationsTicketType: "Adult" | "Child" | "Senior" | "Student";
         /** @description A row of seats in a zone. */
         RowLayout: {
             /**
@@ -1734,7 +1740,7 @@ export interface components {
              * @example Stalls
              */
             zone: string;
-            ticketType: components["schemas"]["TicketType"];
+            ticketType: components["schemas"]["ReservationsTicketType"];
             /**
              * Format: int32
              * @description The price in euro cents.
@@ -1801,7 +1807,7 @@ export interface components {
              * @example A1
              */
             seat: string;
-            ticketType: components["schemas"]["TicketType"];
+            ticketType: components["schemas"]["ReservationsTicketType"];
         };
         /**
          * @description Free, held or sold.
@@ -2023,7 +2029,7 @@ export interface operations {
             };
         };
     };
-    HeadGetHall: {
+    HeadHall: {
         parameters: {
             query?: never;
             header?: {
@@ -2287,7 +2293,7 @@ export interface operations {
             };
         };
     };
-    HeadGetPerformance: {
+    HeadPerformance: {
         parameters: {
             query?: never;
             header?: {
@@ -2616,7 +2622,7 @@ export interface operations {
             };
         };
     };
-    HeadGetSeatMap: {
+    HeadSeatMap: {
         parameters: {
             query?: never;
             header?: {
@@ -2797,7 +2803,7 @@ export interface operations {
             };
         };
     };
-    HeadGetOrder: {
+    HeadOrder: {
         parameters: {
             query?: never;
             header?: {
@@ -3230,7 +3236,7 @@ export interface operations {
             };
         };
     };
-    HeadGetPaymentForOrder: {
+    HeadPaymentForOrder: {
         parameters: {
             query?: never;
             header?: {

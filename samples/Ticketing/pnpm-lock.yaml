@@ -864,7 +864,7 @@ packages:
       typescript: '>=6.0.0 <6.1.0'
 
   '@moderato/generators@file:../../.npm-local/moderato-generators-0.1.0.tgz':
-    resolution: {integrity: sha512-MHz2n1z5DZng0kOzC8tgLtTFeUC9Y0yFpqde0yqOtJ8xOGJh2AneWL/+zTwPX2KQBuDBXHZMQa/Dn5MzLO0rXg==, tarball: file:../../.npm-local/moderato-generators-0.1.0.tgz}
+    resolution: {integrity: sha512-YgVG7cnxue3V0ADkLYfHe684yGVtwG1qhgt0MRDKccxWvhpanvYMUKFzoSBnbErRzVJy66MRprKKh1CEpeuCXg==, tarball: file:../../.npm-local/moderato-generators-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@turbo/gen': ^2.11.0
@@ -872,7 +872,7 @@ packages:
       typescript: '>=6.0 <6.1'
 
   '@moderato/i18n@file:../../.npm-local/moderato-i18n-0.1.0.tgz':
-    resolution: {integrity: sha512-8F7ca8KAacmxR9S6bLfOkXZXEdGFWUVx+ksUC0GHCX/h+AkvlHG5KOEYJlzLTDmp5F6cDuPwR4fKKRwtfpIQgQ==, tarball: file:../../.npm-local/moderato-i18n-0.1.0.tgz}
+    resolution: {integrity: sha512-oJg0clQkpiRQAkCMx/TNPnZ1vTjNlCmkJiP+FXZX5ds8J4l6nMmbXdvILnAPidE4x/kGhMiNlSmQ6Xt32YoijQ==, tarball: file:../../.npm-local/moderato-i18n-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
     peerDependencies:
@@ -883,7 +883,7 @@ packages:
         optional: true
 
   '@moderato/shell@file:../../.npm-local/moderato-shell-0.1.0.tgz':
-    resolution: {integrity: sha512-GUvDIHJRb8lfhjQrNEjX5D/XMJpvJu/WTCIIdhrNg5XwLbxgGuL21u6NdFXTwZyb5hFN5rhbhXV/v62aZ2K1IA==, tarball: file:../../.npm-local/moderato-shell-0.1.0.tgz}
+    resolution: {integrity: sha512-E6QuUH5HZTXYM1pPbceRqovlSjnouowUV+AxW/c/kcGKYXX8wp1F28Ib4KpaoGSAEph0U0weeA3MGGursziIjQ==, tarball: file:../../.npm-local/moderato-shell-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@moderato/api': file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-api-0.1.0.tgz
@@ -895,7 +895,7 @@ packages:
       react-dom: ^19.0.0
 
   '@moderato/size-budget@file:../../.npm-local/moderato-size-budget-0.1.0.tgz':
-    resolution: {integrity: sha512-fHJO89/+yB3mmf/D+3HPiXht+Yxrtc9BegYb/zTz2CNc9qhBven2B6tf4q8HHapQxQFrgujKIHj84oG6BSmR9w==, tarball: file:../../.npm-local/moderato-size-budget-0.1.0.tgz}
+    resolution: {integrity: sha512-01yS7RJjUla7kpw1zkuzMtH7RSUc6HReWDpultWRx1H/WNsD8OKP8NMyAuX/5ZBgKFc9Giz+M1JGhDyFcRTp7w==, tarball: file:../../.npm-local/moderato-size-budget-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
 

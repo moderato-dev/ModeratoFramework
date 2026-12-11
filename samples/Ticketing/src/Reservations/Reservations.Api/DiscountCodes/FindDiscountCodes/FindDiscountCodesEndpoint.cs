@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes.FindDiscountCodes;
 using Microsoft.AspNetCore.Builder;
@@ -17,7 +18,7 @@ public sealed class FindDiscountCodesEndpoint : IEndpoint
         app.MapQuery("/discount-codes", HandleAsync)
            .WithName("FindDiscountCodes")
            .WithSummary("Finds discount codes by code prefix, activity and performance, by code, then ID.")
-           .RequireAuthorization(ReservationsPolicies.ReadDiscountCodes)
+           .RequireAnyPermission(ReservationsPermissions.DiscountsManage, ReservationsPermissions.Read)
            .ProducesValidationProblem();
 
     private static async Task<Ok<PagedResult<DiscountCodeListItem>>> HandleAsync(

@@ -2,6 +2,6 @@
   "budgets": [
     { "files": "dist/assets/index-*.js", "maxGzipKb": 235 },
     { "files": "dist/assets/*.css", "maxGzipKb": 10 },
-    { "files": "dist/assets/*Page-*.js", "maxGzipKb": 20 }
+    { "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }
   ]
 }

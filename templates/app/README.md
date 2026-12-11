@@ -34,7 +34,7 @@ The host answers a browser navigation to an unknown path with `index.html`; API 
 
 |Realm `moderatoapp`|Value|
 |-|-|
-|Users|`alice`/`alice`: role `admin`, tenant `acme` · `bob`/`bob`: role `viewer`, tenant `globex`|
+|Users (password = name)|`acme`: `alice` (`admin`), `carol` (`viewer`) · `globex`: `bob` (`viewer`), `dave` (`admin`). A convention test keeps tenants and roles equal to the host's configuration|
 |Client `moderatoapp-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
 |Client `moderatoapp-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
 |ID token|`realm_access.roles` and `tenant_id` (user attribute)|
@@ -44,13 +44,15 @@ from Key Vault or user secrets, never in a committed file. Register the two redi
 
 ## Test
 ```bash
-dotnet test                       # domain, convention and flow tests: nothing needed
-dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL or Docker
+dotnet test                       # domain and convention tests: nothing needed
+dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 
 ## Migrate
-`dotnet ModeratoApp.Host.dll migrate` is the deploy pipeline's step before the new version starts. Each module has its own version table.
+`dotnet ModeratoApp.Host.dll migrate` is the deploy pipeline's step before the new version starts. Each module has its own version table. In Development (`dotnet run ... -- migrate`) it creates a database that is missing; elsewhere the database is the infrastructure's.
+
+`dotnet run --project src/ModeratoApp.Host -- seed` (after `migrate`) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
 
 ## Add
 ```bash

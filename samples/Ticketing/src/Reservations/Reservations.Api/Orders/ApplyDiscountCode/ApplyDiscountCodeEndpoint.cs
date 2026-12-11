@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders.ApplyDiscountCode;
 using Reservations.Domain.Shared.DiscountCodes;
@@ -22,7 +23,7 @@ public sealed class ApplyDiscountCodeEndpoint : IEndpoint
         app.MapPost("/orders/{orderId}/discount-code", HandleAsync)
            .WithName("ApplyDiscountCode")
            .WithSummary("Applies a discount code to a pending order; it replaces another code, and counts only when it beats the group discount.")
-           .RequireAuthorization(ReservationsPolicies.ChangeOrders)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
            .Audited("audit.orders.discount-code-applied", (ApplyDiscountCodeRequest request) => new() { ["code"] = request.Code })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()

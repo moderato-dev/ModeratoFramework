@@ -16,7 +16,7 @@ modelBuilder.Entity<CustomerRow>(customer =>
 });
 
 // Repository: whole aggregate in, Result<ConcurrencyConflictError> out
-public async Task<Result<ConcurrencyConflictError>> SaveAsync(CustomerAccounts customer, CancellationToken cancellationToken)
+public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account customer, CancellationToken cancellationToken)
 {
     var row = await db.Customers.Include(c => c.Accounts)
         .SingleOrDefaultAsync(c => c.Id == customer.CustomerId, cancellationToken);

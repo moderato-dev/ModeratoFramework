@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Orders.CancelOrder;
 using Reservations.Domain.Shared.Orders;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +21,7 @@ public sealed class CancelOrderEndpoint : IEndpoint
         app.MapPost("/orders/{orderId}/cancel", HandleAsync)
            .WithName("CancelOrder")
            .WithSummary("Cancels a pending or checked-out order (its customer or the back office) and releases its seats.")
-           .RequireAuthorization(ReservationsPolicies.ChangeOrders)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
            .Audited("audit.orders.cancelled", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)

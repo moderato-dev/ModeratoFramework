@@ -75,7 +75,11 @@ export interface Feature<R extends readonly AnyRoute[] = readonly AnyRoute[]> {
 }
 
 export interface NavigationItem {
+  /** The fallback and the English label. */
   label: string;
+  /** Key of the label in `namespace`: the app's layout translates it (`i18n.t(labelKey, { ns: namespace })`) so the navigation follows the language. */
+  labelKey?: string;
+  namespace?: string;
   to: string;
   /** Shown only to users with this permission. */
   permission?: string;

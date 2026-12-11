@@ -3,9 +3,7 @@ using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
 using Catalog.Infrastructure.Database.Performances;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.MultiTenancy;
@@ -37,17 +35,8 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     /// <summary>The events the probe received.</summary>
     public CatalogEventsProbe Probe => Factory.Services.GetRequiredService<CatalogEventsProbe>();
 
-    /// <summary>The in-memory jobs (worker off): <c>Jobs.AdvanceAsync(span, Time.Advance, ct)</c> runs what falls due.</summary>
-    public InMemoryJobs Jobs => Factory.Services.GetRequiredService<InMemoryJobs>();
-
     /// <summary>Saves a concurrent change between a use case's load and save of a performance (409 scenario).</summary>
     public ConcurrentWrites ConcurrentWrites => Factory.Services.GetRequiredService<ConcurrentWrites>();
-
-    /// <summary>Delivers every module's outbox to its subscribers, once (the relay is off in tests).</summary>
-    /// <param name="cancellationToken">Cancels the relay.</param>
-    /// <returns>A task.</returns>
-    public Task RelayAsync(CancellationToken cancellationToken) =>
-        Factory.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToken);
 
     /// <summary>A scope of <paramref name="tenant"/>, as a subscriber or another module's handler would run.</summary>
     /// <param name="tenant">The tenant.</param>
@@ -63,15 +52,13 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     /// Every database of the host, as the deploy step's `migrate` does: the host installs every module (their jobs and
     /// subscribers run here too), so every module's tables must exist, not only this module's.
     /// </summary>
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { [$"ConnectionStrings:{HostSettings.DefaultConnectionStringName}"] = connectionString })
-            .Build(), cancellationToken);
+        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithConnectionString(HostSettings.DefaultConnectionStringName, Database.ConnectionString)
-        .WithConnectionString(HostSettings.AuditConnectionStringName, Database.ConnectionString)
         .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
         .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
         .ConfigureServices(services =>

@@ -19,6 +19,8 @@ const i18n = await createI18n({ language: 'en', namespaces: [ordersMessages] });
 render(testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path, i18n, user: { permissions: ['orders.read'] } }).element);
 ```
 - Fake the backend at `fetch` (a function from `Request` to `Response`) or with MSW; MSW belongs to tests only (`test/setup.ts` of the app), development talks to the host.
+- jsdom has no `HTMLDialogElement.showModal/close`; the generated `test/setup.ts` polyfills them and sets `configure({ asyncUtilTimeout: 4000 })` (the first lazy route of a run is slow). Keep both in new setups.
+- The `Table` contract renders `role=grid` with `rowheader`/`gridcell` and the caption as `aria-label`: query `getByRole('grid', { name: caption })` and cells, not `table`/`row` names (rows have no accessible name).
 - Assert what the user sees and the URL (`router.state.location.search`), with role/label queries; one test per behaviour, names read as a specification.
 - The app's own test (`apps/web/test/app.test.tsx`) composes the real shell, adapter, BFF client and features against MSW.
 - Little logic in the frontend; where present (hooks, formatting): Vitest.
@@ -32,5 +34,6 @@ render(testApp({ features: [ordersFeature], components: tailwindComponents, fetc
 2. Functional actions: `fillCustomerForm(customer: CustomerInput)`.
 3. Business flows: `openAccountForNewCustomer()`.
 
+- Scaffold (by hand; the template does not ship it yet): `src/js/apps/e2e` (`@<app>/e2e`, script `e2e`, not `test`, so `pnpm test` needs no running stack), `playwright.config.ts` with `workers: 1`, `fullyParallel: false`, `testIdAttribute: 'data-testid'`, `ignoreHTTPSErrors` for the dev certificate, `baseURL` from `APP_URL`; `tests/support/{pages,actions,flows}`. Pitfalls: `browser.newContext()` ignores the config's `baseURL` (pass it, or use the `page` fixture); assign page-object locators in the constructor (TS 6 class-field order breaks `constructor(private page) { readonly x = page.locator() }`); `npx playwright install chromium` once per Playwright version; sign in through the BFF/Keycloak once in a helper and reuse `storageState`.
 - Select with `getByTestId` (`data-testid`, forwarded via a `testId` prop): label changes don't break flows. Text and visuals are covered by the Vitest tests.
 - Runs against a temporary environment (the app's `compose.yaml` plus `dotnet run`) or in a release gate. Smoke flows gate deployment to acceptance.

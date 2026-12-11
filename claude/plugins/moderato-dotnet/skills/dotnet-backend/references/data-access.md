@@ -1,5 +1,8 @@
 # Data access
 
+## Demo data
+A `seed` host command (`<Host>/Seeding/DemoData.cs`, after `migrate`) fills a local database. It lives in the host (modules do not know each other), calls the modules' own use cases in a tenant scope (never SQL), is idempotent per tenant, and relays the outbox at the end.
+
 ## Repositories
 - Interface in `Domain` (`IAccountRepository`), implementation in `Infrastructure.Database`: `public sealed class AccountRepository(...)`, registered `AddScoped` in `Add<M>Database`.
 - Whole aggregate in and out; no `IQueryable`, no lazy loading, fully materialized. Storage rows (`AccountRow`, `internal`) differ from the domain model: `ToDomain()` / `ApplyFrom(aggregate)`.

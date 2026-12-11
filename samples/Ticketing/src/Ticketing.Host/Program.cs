@@ -42,13 +42,13 @@ builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
-builder.Services.AddModeratoOpenApi(configure: options => options.AddOperationTransformer((operation, context, _) =>
+// Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).
+builder.Services.AddModeratoOpenApi(configure: options =>
 {
-    // HEAD shares the operationId of its GET (MapGetAndHead); openapi-typescript refuses duplicates.
-    if (HttpMethods.IsHead(context.Description.HttpMethod ?? string.Empty) && operation.OperationId is { } id)
-        operation.OperationId = "Head" + id;
-    return Task.CompletedTask;
-}));
+    var defaultName = options.CreateSchemaReferenceId;
+    options.CreateSchemaReferenceId = type =>
+        type.Type == typeof(Reservations.Domain.Shared.Orders.TicketType) ? "ReservationsTicketType" : defaultName(type);
+});
 var isBff = HostSettings.IsBff(builder.Configuration);
 if (isBff)
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host

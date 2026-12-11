@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders.GetOrder;
 using Reservations.Domain.Shared.Orders;
@@ -20,7 +21,7 @@ public sealed class GetOrderEndpoint : IEndpoint
         app.MapGetAndHead("/orders/{orderId}", HandleAsync)
            .WithName("GetOrder")
            .WithSummary("Reads an order with its lines, discount and totals: its customer's, or any for the back office; ETag = version.")
-           .RequireAuthorization(ReservationsPolicies.Browse)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read)
            .Produces<OrderResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);

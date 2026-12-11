@@ -1,4 +1,6 @@
 // Wire-up, then delete this comment:
+//   Id: Domain.Shared needs [Id] public readonly partial record struct ModeratoAggregateId(Guid Value); (once per aggregate; the contracts use it), and the module's Install registers the catalog: uncomment services.AddIds(ModeratoModuleIds.Catalog) (using Moderato.Ids).
+//   Route: the generated route is the resource route of the area; a second command or query on the same area needs its own (api.md).
 //   Module (src/ModeratoModule/ModeratoModule.Module/ModeratoModuleModule.cs):
 //     Install:       services.AddScoped<ModeratoFeatureHandler>();
 //     MapEndpoints:  app.Map<ModeratoFeatureEndpoint>();            (plus the two usings)
@@ -25,12 +27,12 @@ using ModeratoModule.Domain.Shared.ModeratoArea;
 namespace ModeratoModule.Api.ModeratoArea.ModeratoFeature;
 
 //#if (isCommand)
-/// <summary><c>POST /moderato-module/moderato-area/moderato-feature</c>: ModeratoFeature.</summary>
+/// <summary><c>POST /moderato-module/moderato-area</c>: ModeratoFeature (the resource route; an action on one resource is <c>POST /moderato-area/{id}/moderato-feature</c>).</summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/moderato-area/moderato-feature", HandleAsync)
+        app.MapPost("/moderato-area", HandleAsync)
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
            .RequireAuthorization(ModeratoFeaturePermissions.Required)
@@ -48,12 +50,12 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
             });
 }
 //#else
-/// <summary><c>GET /moderato-module/moderato-area/moderato-feature?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>
+/// <summary><c>GET /moderato-module/moderato-area?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGet("/moderato-area/moderato-feature", HandleAsync)
+        app.MapGet("/moderato-area", HandleAsync)
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
            .RequireAuthorization(ModeratoFeaturePermissions.Required)

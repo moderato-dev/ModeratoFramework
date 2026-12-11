@@ -9,20 +9,20 @@ Optimistic concurrency over HTTP: the aggregate version as a strong `ETag`, `HEA
 ## Use
 ```csharp
 // GET + HEAD in one endpoint (ASP.NET Core answers HEAD on a MapGet route with 405)
-app.MapGetAndHead("/accounts/{accountId:guid}", HandleAsync)
+app.MapGetAndHead("/accounts/{accountId}", HandleAsync)
    .RequireAuthorization(BankingPermissions.AccountsRead)
    .Produces<AccountResponse>().ProducesETag().ProducesProblem(404);
 
 // ETag = version; If-None-Match match → 304 without body; HEAD → headers only
-ok => Results.Ok(ok).WithETag(ok.Version, context)
+ok => TypedResults.Ok(ok).WithETag(ok.Version, context)
 
 // PUT: If-Match required; the expected version is a typed parameter, the handler compares it
-app.MapPut("/accounts/{accountId:guid}", RenameAsync).RequireIfMatch();
+app.MapPut("/accounts/{accountId}", RenameAsync).RequireIfMatch();
 
-private static async Task<IResult> RenameAsync(Guid accountId, RenameAccountRequest request, IfMatchVersion expected,
+private static async Task<IResult> RenameAsync(AccountId accountId, RenameAccountRequest request, IfMatchVersion expected,
     RenameAccountHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-    (await handler.HandleAsync(new AccountId(accountId), request, expected.Version, cancellationToken)).Match(
-        ok => Results.Ok(ok).WithETag(ok.Version, context),
+    (await handler.HandleAsync(accountId, request, expected.Version, cancellationToken)).Match(
+        ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
         error => error switch
         {
             StaleVersionError e => problems.Create(e, 412),          // expected.Version != aggregate.Version
@@ -31,9 +31,9 @@ private static async Task<IResult> RenameAsync(Guid accountId, RenameAccountRequ
         });
 
 // PATCH: current values → patch model → ApplyWithTests → handler (rules → 422)
-app.MapPatch("/accounts/{accountId:guid}", async (Guid accountId, JsonPatchDocument<AccountPatch> patch, ...) =>
+app.MapPatch("/accounts/{accountId}", async (AccountId accountId, JsonPatchDocument<AccountPatch> patch, ...) =>
 {
-    var current = await reader.GetPatchModelAsync(new AccountId(accountId), cancellationToken);   // AccountPatch + version
+    var current = await reader.GetPatchModelAsync(accountId, cancellationToken);   // AccountPatch + version
     var patched = patch.ApplyWithTests(current.Model);
     if (patched.IsFailure)
         return patched.Error switch
@@ -41,7 +41,7 @@ app.MapPatch("/accounts/{accountId:guid}", async (Guid accountId, JsonPatchDocum
             PatchConflictError e => problems.Create(e, 409),   // parameter fields: ["/name"]
             InvalidPatchError e => problems.Create(e, 400),    // path, reason
         };
-    return (await handler.HandleAsync(new AccountId(accountId), patched.Value, current.Version, cancellationToken)).Match(...);
+    return (await handler.HandleAsync(accountId, patched.Value, current.Version, cancellationToken)).Match(...);
 });
 ```
 

@@ -13,12 +13,13 @@ interface Answers {
   directory: string;
   scope: string;
   moderatoVersion: string;
+  languages?: string[];
   /** Added by turbo gen. */
   turbo?: { paths: { root: string } };
 }
 
 /** Answers an app fixes once (its `turbo/generators/config.ts`) instead of asking for them on every feature. */
-export type GeneratorDefaults = Partial<Pick<Answers, 'directory' | 'scope' | 'moderatoVersion'>>;
+export type GeneratorDefaults = Partial<Pick<Answers, 'directory' | 'scope' | 'moderatoVersion' | 'languages'>>;
 
 const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
   (
@@ -37,18 +38,18 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
 
 /**
  * Registers `moderato-feature`. An app's `turbo/generators/config.ts`:
- * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
+ * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0', languages: ['en', 'nl'] })`; the fixed answers are not asked.
  */
 export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
   plop.setGenerator('moderato-feature', {
-    description: 'A feature package: lazy routes, typed API client, URL state, locales (en/nl/fr/de), tests',
+    description: 'A feature package: lazy routes, typed API client, URL state, locales (the app languages, default en/nl), tests',
     prompts: questions(fixed),
     actions: [
       async (answers) => {
         const a = { ...(answers as Answers), ...fixed };
         const root = await writeFeature(
           resolve(a.turbo?.paths.root ?? plop.getDestBasePath(), a.directory),
-          { name: a.name, scope: a.scope, moderatoVersion: a.moderatoVersion },
+          { name: a.name, scope: a.scope, moderatoVersion: a.moderatoVersion, ...(a.languages ? { languages: a.languages } : {}) },
           existsSync,
         );
         const { camel } = featureNames(a.name);

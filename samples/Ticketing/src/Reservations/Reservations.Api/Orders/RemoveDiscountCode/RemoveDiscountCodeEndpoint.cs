@@ -1,3 +1,4 @@
+using Reservations.Application.Contracts;
 using Reservations.Application.Orders.RemoveDiscountCode;
 using Reservations.Domain.Shared.Orders;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +21,7 @@ public sealed class RemoveDiscountCodeEndpoint : IEndpoint
         app.MapDelete("/orders/{orderId}/discount-code", HandleAsync)
            .WithName("RemoveDiscountCode")
            .WithSummary("Removes the discount code from a pending order; the group discount stays automatic.")
-           .RequireAuthorization(ReservationsPolicies.ChangeOrders)
+           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
            .Audited("audit.orders.discount-code-removed", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)

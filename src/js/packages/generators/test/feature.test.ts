@@ -58,7 +58,40 @@ describe('The feature template', () => {
       Object.keys(JSON.parse(template.files[`src/locales/${language}.json`]!) as object)
         .filter((k) => !k.startsWith('@'))
         .sort();
-    for (const language of ['nl', 'fr', 'de']) expect(keys(language), language).toEqual(keys('en'));
+    const all = featureTemplate({ ...options, languages: ['en', 'nl', 'fr', 'de'] });
+    const allKeys = (language: string) =>
+      Object.keys(JSON.parse(all.files[`src/locales/${language}.json`]!) as object)
+        .filter((k) => !k.startsWith('@'))
+        .sort();
+    for (const language of ['nl', 'fr', 'de']) expect(allKeys(language), language).toEqual(allKeys('en'));
+    expect(keys('nl')).toEqual(keys('en'));
+  });
+
+  it('ships English and Dutch unless the app configures other languages', () => {
+    expect(Object.keys(template.files).filter((f) => f.startsWith('src/locales/')).sort()).toEqual([
+      'src/locales/en.json',
+      'src/locales/nl.json',
+    ]);
+    expect(template.files['src/i18n.ts']).not.toContain("'./locales/fr.json'");
+    const french = featureTemplate({ ...options, languages: ['en', 'fr'] });
+    expect(french.files['src/locales/fr.json']).toBeDefined();
+    expect(french.files['src/i18n.ts']).toContain("fr: () => import('./locales/fr.json'");
+    expect(() => featureTemplate({ ...options, languages: ['en', 'xx'] })).toThrow(/xx/);
+  });
+
+  it('can use the form helpers of the shell: @tanstack/react-form is a peer and dev dependency', () => {
+    expect(pkg.peerDependencies['@tanstack/react-form']).toBeDefined();
+    expect(pkg.devDependencies['@tanstack/react-form']).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it('has a translatable navigation label', () => {
+    expect(template.files['src/index.ts']).toContain("labelKey: 'title', namespace: 'customer-notes'");
+  });
+
+  it('polyfills what jsdom lacks and waits long enough for lazy routes in its test setup', () => {
+    const setup = template.files['test/setup.ts']!;
+    expect(setup).toContain('showModal');
+    expect(setup).toContain('asyncUtilTimeout');
   });
 
   it('loads its pages lazily and guards navigation with a permission', () => {

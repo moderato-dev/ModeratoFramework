@@ -9,6 +9,8 @@ export interface FeatureOptions {
   moderatoVersion: string;
   /** Permission that guards the feature's navigation entry; default `<name>.read`. */
   permission?: string;
+  /** Languages of the feature's locale files; the app's supported languages. Default `['en', 'nl']`. */
+  languages?: readonly string[];
 }
 
 export interface FeatureTemplate {
@@ -27,6 +29,7 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** Pinned like the rest of the workspace (save-exact): bump with the framework. */
 const toolVersions = {
+  '@tanstack/react-form': '1.33.6',
   '@tanstack/react-query': '5.108.7',
   '@tanstack/react-router': '1.171.0',
   '@testing-library/jest-dom': '8.0.0',
@@ -69,6 +72,7 @@ function packageJson(n: FeatureNames, o: FeatureOptions) {
       '@moderato/i18n': m,
       '@moderato/shell': m,
       '@moderato/ui-contracts': m,
+      '@tanstack/react-form': '^1.33.0',
       '@tanstack/react-query': '^5.108.0',
       '@tanstack/react-router': '^1.171.0',
       react: '^19.0.0',
@@ -112,10 +116,19 @@ export default defineConfig({
 `;
 
 const testSetup = `import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+configure({ asyncUtilTimeout: 4000 });   // the first lazy route of a run can take longer than the default second on a loaded machine
 afterEach(cleanup);
+
+// jsdom has no <dialog> methods: the Dialog contract calls them.
+HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+};
+HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+  this.removeAttribute('open');
+};
 `;
 
 const problem = { $ref: '#/components/schemas/ProblemDetails' };
@@ -273,16 +286,14 @@ export type ${n.pascal}Search = SearchOf<typeof ${n.camel}SearchSchema>;
 `;
 }
 
-function i18nModule(n: FeatureNames) {
+function i18nModule(n: FeatureNames, languages: readonly string[]) {
+  const loaders = languages.map((l) => `  ${l}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`).join('\n');
   return `import { defineNamespace } from '@moderato/i18n';
 import './locales/messages.gen.js';
 
 /** Register in the app: \`createI18n({ namespaces: [${n.camel}Messages, …] })\`. */
 export const ${n.camel}Messages = defineNamespace('${n.kebab}', {
-  en: () => import('./locales/en.json', { with: { type: 'json' } }),
-  nl: () => import('./locales/nl.json', { with: { type: 'json' } }),
-  fr: () => import('./locales/fr.json', { with: { type: 'json' } }),
-  de: () => import('./locales/de.json', { with: { type: 'json' } }),
+${loaders}
 });
 `;
 }
@@ -401,7 +412,7 @@ export { ${n.camel}Queries } from './api/index.js';
 export const ${n.camel}Feature = defineFeature({
   id: '${n.kebab}',
   routes: [${n.camel}ListRoute, ${n.camel}DetailRoute],
-  navigation: [{ label: '${n.title}', to: '/${n.kebab}', permission: '${permission}' }],
+  navigation: [{ label: '${n.title}', labelKey: 'title', namespace: '${n.kebab}', to: '/${n.kebab}', permission: '${permission}' }],
 });
 `;
 }
@@ -466,8 +477,12 @@ describe('${n.title}', () => {
 export function featureTemplate(options: FeatureOptions): FeatureTemplate {
   const n = featureNames(options.name);
   const permission = options.permission ?? `${n.kebab}.read`;
+  const languages = options.languages ?? ['en', 'nl'];
+  const available = locales(n);
+  const unknown = languages.filter((language) => !(language in available));
+  if (unknown.length > 0) throw new Error(`No starter translations for: ${unknown.join(', ')} (available: ${Object.keys(available).join(', ')}).`);
   const localeFiles = Object.fromEntries(
-    Object.entries(locales(n)).map(([language, messages]) => [`src/locales/${language}.json`, json(messages)]),
+    languages.flatMap((language) => (available[language] ? [[`src/locales/${language}.json`, json(available[language])]] : [])),
   );
   return {
     directory: `features-${n.kebab}`,
@@ -486,7 +501,7 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
       ...localeFiles,
       'src/api/index.ts': apiModule(n),
       'src/search.ts': searchModule(n),
-      'src/i18n.ts': i18nModule(n),
+      'src/i18n.ts': i18nModule(n, languages),
       [`src/pages/${n.pascal}ListPage.tsx`]: listPage(n),
       [`src/pages/${n.pascal}DetailPage.tsx`]: detailPage(n),
       'src/routes.ts': routesModule(n),

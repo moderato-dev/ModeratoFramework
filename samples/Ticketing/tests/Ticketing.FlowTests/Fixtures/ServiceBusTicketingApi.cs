@@ -54,23 +54,6 @@ public sealed class ServiceBusTicketingApi(TestSqlServer sqlServer) : TicketingA
         Assert.Fail($"The flow did not reach the expected state within {SettleTimeout} on Service Bus and Hangfire.");
     }
 
-    /// <summary>
-    /// Stops the host. Stopping it on these adapters throws in the framework (Moderato 0.1.0: <c>HangfireJobsServer.StopAsync</c> a
-    /// <c>NullReferenceException</c>; <c>OutboxRelayService</c> and <c>ServiceBusProcessorHost</c> an <c>ObjectDisposedException</c>,
-    /// docs/framework-gaps.md): reported to the test output, not failed on, so the database is still dropped.
-    /// </summary>
-    protected override async ValueTask DisposeAsyncCore()
-    {
-        try
-        {
-            await base.DisposeAsyncCore();
-        }
-        catch (Exception exception) when (exception is AggregateException or NullReferenceException or ObjectDisposedException)
-        {
-            TestContext.Current.SendDiagnosticMessage($"Stopping the host on Service Bus and Hangfire threw: {exception.GetType().Name}: {exception.Message}");
-        }
-    }
-
     /// <summary>Moves the clock past <paramref name="duration"/>; Hangfire's delayed-job scheduler polls on it and enqueues what fell due.</summary>
     public override Task PassAsync(TimeSpan duration, CancellationToken cancellationToken)
     {

@@ -7,7 +7,13 @@
 
 ## Errors and resilience
 - Functional error (external 404 = doesn't exist) → result. Transient → retry, then exception.
-- `Moderato.Http` (over `Microsoft.Extensions.Http.Resilience`): resilience defaults, trace/tenant propagation, token `DelegatingHandler` base; retries only idempotent calls or calls with an idempotency key. Adapter example: `Banking.Infrastructure.Sanctions`; settings `Moderato:Http:Clients:<kebab-name>:BaseAddress` (the host refuses to start without it).
+- `Moderato.Http` (over `Microsoft.Extensions.Http.Resilience`): resilience defaults, trace/tenant propagation, token `DelegatingHandler` base; retries only idempotent calls or calls with an idempotency key. Adapter example: `Banking.Infrastructure.Sanctions`; settings `Moderato:Http:Clients:<kebab-name>:BaseAddress` (the host refuses to start without it, except during the build-time OpenAPI run).
+
+## Inbound webhooks
+- Endpoint in the adapter's project (or an Api seam it registers), not on the domain port: the signature header name and scheme are transport details and stay out of the domain (`IPaymentProvider` has no `SignatureHeader`). Verify the signature over the raw body first: bad signature 401 without detail.
+- Deduplicate by the provider's event ID (our inbox only knows our own message IDs): keep processed IDs on the aggregate (or a table) and answer 200 for a repeat.
+- Unknown payment or merchant: 200 and a log (a non-2xx makes the provider retry for days); concurrency conflict: 409 so the provider retries.
+- Late success: the provider reports a payment for an order that expired or was cancelled meanwhile. The money exists, so record the payment as succeeded, let the order module reject it (`order-payment-rejected`) and refund through the port; never drop the event.
 
 ## Identity to external services
 - Never forward our own token. Token added by a `DelegatingHandler` reading the scoped user context.
