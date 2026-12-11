@@ -2,8 +2,8 @@ using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
-using Catalog.Infrastructure.Database.Migrations;
 using Catalog.Infrastructure.Database.Performances;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
@@ -59,13 +59,14 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
         return scope;
     }
 
-    /// <summary>The module's migrations and the audit module's: the other modules of the host are not this fixture's business.</summary>
-    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
-    {
-        CatalogMigrations.MigrateUp(connectionString);
-        DatabaseMigrations.MigrateAudit(connectionString);
-        return Task.CompletedTask;
-    }
+    /// <summary>
+    /// Every database of the host, as the deploy step's `migrate` does: the host installs every module (their jobs and
+    /// subscribers run here too), so every module's tables must exist, not only this module's.
+    /// </summary>
+    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
+        DatabaseMigrations.RunAsync(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { [$"ConnectionStrings:{HostSettings.DefaultConnectionStringName}"] = connectionString })
+            .Build(), cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")

@@ -1,0 +1,46 @@
+# Reservations
+
+The Reservations module (`reservations`): seatings (one per performance on sale), orders (hold → checkout → paid) and discount codes. Generated with `dotnet new moderato-module`; reaches Catalog only through `Catalog.Application.Contracts`.
+
+## Endpoints (`/reservations`)
+|Route|Use case|Permission|
+|-|-|-|
+|`GET\|HEAD /performances/{performanceId}/seat-map`|Seat states and current prices; ETag|place, manage or read|
+|`POST /orders` (`Idempotency-Key`)|Hold ≤ 8 seats for 15 min, all or nothing; 201; 409 when taken|`reservations.orders.place`|
+|`GET\|HEAD /orders/{orderId}`|Order; ETag; others' orders 404|place (own), manage, read|
+|`POST\|DELETE /orders/{orderId}/discount-code`|Apply / remove a code|place (own), manage|
+|`POST /orders/{orderId}/checkout`|→ AwaitingPayment; event to Payments|place (own), manage|
+|`POST /orders/{orderId}/cancel`|Cancel; seats released|place (own), manage|
+|`QUERY /orders`|Back office list|manage, read|
+|`POST /discount-codes` (`Idempotency-Key`), `POST /discount-codes/{id}/deactivate`, `QUERY /discount-codes`|Discount codes|`reservations.discounts.manage` (list: also read)|
+
+Any-of-permissions policies: `Reservations.Api/ReservationsPolicies.cs`.
+
+## Rules worth knowing
+- Price = Catalog base price × demand factor of the seating's level (Low 0.90, Normal 1.00, High 1.15, Peak 1.30), rounded half away from zero to a cent; an order fixes its prices at the hold. Thresholds: `Reservations.Domain/Seatings/DemandPricingPolicy.cs`, specified in `tests/Reservations.Domain.Tests/Seatings/PricingByDemand.cs`.
+- Discount: the best single one of the order's code and the group discount (≥ 4 tickets, 10 %); a tie goes to the group; the total never drops below 50 % of the subtotal.
+- Holding saves the seating (contended: version conflict → 409) and then creates the order, both in the request's idempotency transaction; a lost order's hold lapses by itself.
+- Effects on other aggregates go through the module's own events: order placed → `expire-hold` job; order cancelled/expired → seats released; order paid → seats sold; discount code used → redemption counted.
+
+## Messages
+|Direction|Type|Handler / publisher|
+|-|-|-|
+|In (Catalog)|`catalog.performance-put-on-sale.v1`|`OpenSeatingForPerformance` (idempotent: the seating's ID is the performance's)|
+|In (Catalog)|`catalog.performance-cancelled.v1`|`CloseSalesForCancelledPerformance` (one `reservations.cancel-order` job per open order)|
+|In (Catalog)|`catalog.performance-completed.v1`|`CloseSalesForCompletedPerformance`|
+|Out|`reservations.order-checkout-requested.v1`, `order-cancelled.v1`, `order-expired.v1`, `order-paid.v1`, `order-payment-rejected.v1`|`ReservationsMessageTypes`, records in `Reservations.Application.Contracts/Orders`|
+|Out + in (own)|`reservations.order-placed.v1`, `reservations.discount-code-used.v1`|Internal follow-ups (above)|
+
+Jobs: `reservations.expire-hold` (delayed), `reservations.cancel-order` (enqueued), `reservations.recalculate-price-levels` (every 5 min, per tenant, Europe/Brussels).
+
+## For Payments
+- Read: `IPayableOrders.GetAsync(orderId, ct)` → `PayableOrder(OrderId, AmountInCents, Currency, State, ExpiresAt)` (`Reservations.Application.Contracts/Orders`).
+- Subscribe, in `ReservationsModule.Install` once `Payments.Application.Contracts` exists, with a thin `IIntegrationEventHandler` per event that maps it and calls (both registered scoped, idempotent, tested in `tests/Reservations.IntegrationTests/Payments`):
+
+|Event|Calls|Effect|
+|-|-|-|
+|`payments.payment-succeeded.v1` (order id, payment id, amount)|`Reservations.Application.Orders.RecordPayment.MarkOrderPaid.HandleAsync(new SucceededPayment(orderId, paymentId, amountInCents), ct)`|Paid → seats sold, code redeemed; expired/cancelled/already paid/wrong amount → `reservations.order-payment-rejected.v1` (refund)|
+|`payments.payment-failed.v1` (order id, payment id, reason)|`Reservations.Application.Orders.RecordPayment.CancelOrderAfterFailedPayment.HandleAsync(new FailedPayment(orderId, paymentId, reason), ct)`|Awaiting payment → cancelled (`PaymentFailed`), seats released|
+
+## Add a use case
+`dotnet new moderato-feature -n <UseCase> --module Reservations --aggregate <Aggregate> --kind command|query`

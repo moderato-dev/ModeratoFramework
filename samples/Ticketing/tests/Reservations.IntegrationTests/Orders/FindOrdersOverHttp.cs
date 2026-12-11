@@ -1,0 +1,86 @@
+using System.Net;
+using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Orders.FindOrders;
+using Reservations.Domain.Shared.Orders;
+using Reservations.IntegrationTests.Fixtures;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
+using Moderato.Testing.Integration;
+
+namespace Reservations.IntegrationTests.Orders;
+
+[Trait("Category", "slow")]
+public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+{
+    private const string Route = "/reservations/orders";
+
+    [Fact]
+    public async Task The_back_office_finds_a_performances_orders_by_state_newest_first_in_pages()
+    {
+        var performanceId = await api.OnSaleAsync();
+        using var customer = api.Customer();
+        var first = await customer.PlaceAsync(performanceId, "S1");
+        api.Time.Advance(TimeSpan.FromSeconds(1));
+        var second = await customer.PlaceAsync(performanceId, "S2");
+        api.Time.Advance(TimeSpan.FromSeconds(1));
+        var third = await customer.PlaceAsync(performanceId, "S3");
+        await customer.CheckedOutAsync(third.OrderId);
+        using var backOffice = api.BackOffice();
+
+        using var pending = await backOffice.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId, State = OrderState.Pending, PageSize = 1 });
+        using var all = await backOffice.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId });
+
+        var page = await pending.ReadAsync<PagedResult<OrderListItem>>();
+        Assert.Equal((2L, 2), (page.TotalItems, page.TotalPages));
+        Assert.Equal(second.OrderId, Assert.Single(page.Items).OrderId);
+        Assert.Equal([third.OrderId, second.OrderId, first.OrderId], (await all.ReadAsync<PagedResult<OrderListItem>>()).Items.Select(item => item.OrderId));
+    }
+
+    [Fact]
+    public async Task Readers_find_orders_but_never_another_tenants()
+    {
+        var globexShow = await api.OnSaleAsync(tenant: ReservationsApi.Globex);
+        using var globexCustomer = api.Customer("customer-1", ReservationsApi.Globex);
+        await globexCustomer.PlaceAsync(globexShow, "S1");
+        using var reader = api.Reader();
+
+        using var response = await reader.QueryAsync(Route, new FindOrdersQuery { PerformanceId = globexShow });
+
+        Assert.Empty((await response.ReadAsync<PagedResult<OrderListItem>>()).Items);
+    }
+
+    [Fact]
+    public async Task When_the_store_fails_the_caller_gets_a_generic_500_with_a_trace_id_and_no_details()
+    {
+        using var failing = api.Factory.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
+            services.AddScoped<IOrderReadStore>(_ => new FailingOrderReadStore())));
+        using var reader = failing.CreateClientAs(user => user.WithId("reader").InTenant(ReservationsApi.Acme).WithPermissions("reservations.read"));
+
+        using var response = await reader.QueryAsync(Route, new FindOrdersQuery());
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
+        Assert.NotNull(problem.GetTraceId());
+        Assert.DoesNotContain(FailingOrderReadStore.Secret, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    private sealed class FailingOrderReadStore : IOrderReadStore
+    {
+        public const string Secret = "Server=orders-db;Password=hunter2";
+
+        public Task<PagedResult<OrderListItem>> FindAsync(FindOrdersQuery query, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException(Secret);
+    }
+
+    [Fact]
+    public async Task Customers_are_forbidden_and_without_a_user_it_is_unauthorized()
+    {
+        using var customer = api.Customer();
+        using var anonymous = api.CreateAnonymousClient();
+
+        using var forbidden = await customer.QueryAsync(Route, new FindOrdersQuery());
+        using var unauthorized = await anonymous.QueryAsync(Route, new FindOrdersQuery());
+
+        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+    }
+}

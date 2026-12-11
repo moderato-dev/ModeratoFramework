@@ -1,0 +1,11 @@
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
+using Moderato.Domain;
+
+namespace Reservations.Domain.Orders;
+
+/// <summary>Seats were held for a new order; its hold lapses at <paramref name="ExpiresAt"/>.</summary>
+/// <param name="OrderId">The order.</param>
+/// <param name="PerformanceId">The performance.</param>
+/// <param name="ExpiresAt">When the hold lapses.</param>
+public sealed record OrderPlaced(OrderId OrderId, PerformanceId PerformanceId, DateTimeOffset ExpiresAt) : IDomainEvent;

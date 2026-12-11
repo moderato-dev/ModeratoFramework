@@ -20,6 +20,7 @@ Moderato 0.1.0. Conventions come from the Moderato plugins (`.claude/settings.js
 |Module|Responsibility|
 |-|-|
 |Catalog|halls (zones → rows → seats), performances (schedule, price list per zone × ticket type, on sale → cancelled/completed)|
+|Reservations|seatings per performance on sale (free/held/sold, demand price levels), orders (hold 15 min → checkout → paid/cancelled/expired), discount codes; Payments' handlers ready (`src/Reservations/README.md`)|
 
 ## Commands
 ```bash

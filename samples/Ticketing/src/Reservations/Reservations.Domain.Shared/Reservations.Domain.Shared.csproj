@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Constants, strongly typed IDs, domain errors and their translations (locales/*.json). BCL-only: never Moderato.Domain (MOD0504).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Moderato.Results" />
+    <PackageReference Include="Moderato.Ids" />
+    <PackageReference Include="Moderato.Ids.Generators" />
+    <PackageReference Include="Moderato.Localization.Generators" />
+  </ItemGroup>
+</Project>

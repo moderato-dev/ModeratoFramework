@@ -1,0 +1,21 @@
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
+using Moderato.Contracts;
+
+namespace Reservations.Application.Contracts.Orders;
+
+/// <summary>
+/// <c>reservations.order-cancelled.v1</c>: the order was cancelled and its held seats released. When it was paid
+/// (<paramref name="PaymentId"/> set, only for <see cref="CancellationReason.PerformanceCancelled"/>) Payments refunds
+/// <paramref name="RefundInCents"/>. Partition key = order ID.
+/// </summary>
+/// <param name="OrderId">The order.</param>
+/// <param name="PerformanceId">The performance.</param>
+/// <param name="Reason">Why.</param>
+/// <param name="PaymentId">The payment to refund, or <see langword="null"/> when unpaid.</param>
+/// <param name="RefundInCents">The amount to refund (0 when unpaid).</param>
+/// <param name="Currency">ISO 4217, <c>EUR</c>.</param>
+/// <param name="CancelledAt">When, UTC.</param>
+public sealed record OrderCancelledIntegrationEvent(
+    OrderId OrderId, PerformanceId PerformanceId, CancellationReason Reason, Guid? PaymentId, int RefundInCents, string Currency, DateTimeOffset CancelledAt)
+    : IIntegrationEvent;

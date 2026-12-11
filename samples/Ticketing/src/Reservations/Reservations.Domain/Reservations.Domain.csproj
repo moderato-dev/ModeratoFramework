@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Aggregates, value objects, domain events and ports. BCL + Moderato.Domain only (MOD0503).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Reservations.Domain.Shared/Reservations.Domain.Shared.csproj" />
+    <PackageReference Include="Moderato.Domain" />
+    <PackageReference Include="Moderato.Results" />
+  </ItemGroup>
+</Project>

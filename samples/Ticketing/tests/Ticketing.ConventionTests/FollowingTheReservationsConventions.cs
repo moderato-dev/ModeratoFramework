@@ -1,0 +1,50 @@
+using System.Reflection;
+using System.Text.Json;
+using Moderato.Testing.Architecture;
+
+namespace Ticketing.ConventionTests;
+
+/// <summary>The Reservations module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
+public sealed class FollowingTheReservationsConventions
+{
+    private static readonly ModuleConventions Conventions = ModuleConventions.For(module => module
+        .DomainShared(Assembly.Load("Reservations.Domain.Shared"))
+        .Domain(Assembly.Load("Reservations.Domain"))
+        .ApplicationContracts(Assembly.Load("Reservations.Application.Contracts"))
+        .Application(Assembly.Load("Reservations.Application"))
+        .Infrastructure(Assembly.Load("Reservations.Infrastructure.Database"))
+        .Api(Assembly.Load("Reservations.Api"))
+        .Module(Assembly.Load("Reservations.Module")));
+
+    [Fact]
+    public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Conventions.DomainIsPure();
+
+    [Fact]
+    public void Other_modules_are_reached_only_through_their_contracts() => Conventions.ModulesReferenceOnlyContracts();
+
+    [Fact]
+    public void Every_handler_takes_a_CancellationToken() => Conventions.HandlersTakeCancellationToken();
+
+    [Fact]
+    public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void Booleans_read_as_questions() => Conventions.BooleansUseIsHasCanPrefix();
+
+    [Fact]
+    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
+        Conventions.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
+        {
+            ["en"] = KeysOf("en"),
+            ["nl"] = KeysOf("nl"),
+        });
+
+    private static IEnumerable<string> KeysOf(string locale)
+    {
+        // The test project copies every module's locales/*.json (see its csproj): locales/<Module>/<project>/locales/<locale>.json.
+        var path = Path.Combine(AppContext.BaseDirectory, "locales", "Reservations", "Reservations.Domain.Shared", "locales", $"{locale}.json");
+        using var stream = File.OpenRead(path);
+        using var document = JsonDocument.Parse(stream);
+        return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
+    }
+}

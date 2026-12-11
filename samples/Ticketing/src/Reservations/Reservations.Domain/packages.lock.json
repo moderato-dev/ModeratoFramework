@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "Moderato.Analyzers": {
+        "type": "Direct",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "QI5joA7WcyadizE9v9R10Ftn8Kqt5wLjL1nSIzglYpYAujF90w0nVA/cKMZlVpzHDg4WyWxGF1wOB5EFQPC3Kg=="
+      },
+      "Moderato.Domain": {
+        "type": "Direct",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "XiBFcQCQU2LJCXpGLxbFxZRgXVCpxcELoS1jSrV/31XMm25a6tD0WnBgL9Vjnq/dGpEvlykOuXQkf7FcvMyStg=="
+      },
+      "Moderato.Results": {
+        "type": "Direct",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "JWy2wjYqnBHjpyccMvAhUry+bj1b8W60I0ESS9jd2Tv5O9hOKTFF70pwSfcOpK+wayZ52waafivmgOsRlxih4g=="
+      },
+      "reservations.domain.shared": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Ids": "[0.1.0, )",
+          "Moderato.Ids.Generators": "[0.1.0, )",
+          "Moderato.Localization.Generators": "[0.1.0, )",
+          "Moderato.Results": "[0.1.0, )"
+        }
+      },
+      "Moderato.Ids": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "TshIb8QqBlqGs4XP5mxItpnerpK9bpliG38yy9Orm3CNBTAFHF8ZMFC5xA2OhG8gOzVigeXLd7gbaoFbdq2SSA=="
+      },
+      "Moderato.Ids.Generators": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "O0D6fXCoahxzK3VVvq3HYuQBMz1HKK1cUDw9h2AxJKwhUrj6jXppchtU8/YvgoSVybr9lviD9svOvNTo6EJVug=="
+      },
+      "Moderato.Localization.Generators": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "LOwApXMlnDUGD+kzgpJcpwMCJ44NM/cqGMKPUspZxJmKtvraAVD2WEmZTN9N21DKTRYkLf7Tc3mqftAP8HvMdA=="
+      }
+    }
+  }
+}

@@ -22,6 +22,7 @@ public static class DatabaseMigrations
         ArgumentNullException.ThrowIfNull(configuration);
         // Modules: `dotnet new moderato-module` prints the line to add here.
         Catalog.Infrastructure.Database.Migrations.CatalogMigrations.MigrateUp(HostSettings.ConnectionString(configuration, Catalog.Domain.Shared.CatalogNames.ConnectionStringName));
+        Reservations.Infrastructure.Database.Migrations.ReservationsMigrations.MigrateUp(HostSettings.ConnectionString(configuration, Reservations.Domain.Shared.ReservationsNames.ConnectionStringName));
         MigrateAudit(HostSettings.ConnectionString(configuration, HostSettings.AuditConnectionStringName));
         if (string.Equals(configuration[HostSettings.JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
             await HangfireJobsSchema.InstallAsync(HostSettings.ConnectionString(configuration, HostSettings.JobsConnectionStringName), cancellationToken: cancellationToken);

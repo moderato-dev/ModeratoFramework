@@ -12,6 +12,15 @@
   <Project Path="src/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
   <Project Path="src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
   <Project Path="src/Catalog/Catalog.Module/Catalog.Module.csproj" />
+  <Project Path="src/Reservations/Reservations.Api/Reservations.Api.csproj" />
+  <Project Path="src/Reservations/Reservations.Application.Contracts/Reservations.Application.Contracts.csproj" />
+  <Project Path="src/Reservations/Reservations.Application/Reservations.Application.csproj" />
+  <Project Path="src/Reservations/Reservations.Domain.Shared/Reservations.Domain.Shared.csproj" />
+  <Project Path="src/Reservations/Reservations.Domain/Reservations.Domain.csproj" />
+  <Project Path="src/Reservations/Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
+  <Project Path="src/Reservations/Reservations.Module/Reservations.Module.csproj" />
   <Project Path="tests/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj" />
   <Project Path="tests/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
+  <Project Path="tests/Reservations.Domain.Tests/Reservations.Domain.Tests.csproj" />
+  <Project Path="tests/Reservations.IntegrationTests/Reservations.IntegrationTests.csproj" />
 </Solution>

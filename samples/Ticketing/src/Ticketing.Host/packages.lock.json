@@ -482,6 +482,68 @@
           "Moderato.Modularity": "[0.1.0, )"
         }
       },
+      "reservations.api": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Layer.Api": "[0.1.0, )",
+          "Reservations.Application": "[1.0.0, )"
+        }
+      },
+      "reservations.application": {
+        "type": "Project",
+        "dependencies": {
+          "Catalog.Application.Contracts": "[1.0.0, )",
+          "Moderato.Layer.Application": "[0.1.0, )",
+          "Reservations.Application.Contracts": "[1.0.0, )",
+          "Reservations.Domain": "[1.0.0, )"
+        }
+      },
+      "reservations.application.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Contracts": "[0.1.0, )",
+          "Reservations.Domain.Shared": "[1.0.0, )"
+        }
+      },
+      "reservations.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Domain": "[0.1.0, )",
+          "Moderato.Results": "[0.1.0, )",
+          "Reservations.Domain.Shared": "[1.0.0, )"
+        }
+      },
+      "reservations.domain.shared": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Ids": "[0.1.0, )",
+          "Moderato.Ids.Generators": "[0.1.0, )",
+          "Moderato.Localization.Generators": "[0.1.0, )",
+          "Moderato.Results": "[0.1.0, )"
+        }
+      },
+      "reservations.infrastructure.database": {
+        "type": "Project",
+        "dependencies": {
+          "FluentMigrator": "[8.0.1, )",
+          "FluentMigrator.Runner.SqlServer": "[8.0.1, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
+          "Moderato.Layer.Infrastructure.EfCore": "[0.1.0, )",
+          "Reservations.Application": "[1.0.0, )"
+        }
+      },
+      "reservations.module": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Auditing": "[0.1.0, )",
+          "Moderato.Jobs": "[0.1.0, )",
+          "Moderato.Localization": "[0.1.0, )",
+          "Moderato.Messaging": "[0.1.0, )",
+          "Moderato.Modularity": "[0.1.0, )",
+          "Reservations.Api": "[1.0.0, )",
+          "Reservations.Infrastructure.Database": "[1.0.0, )"
+        }
+      },
       "Azure.Messaging.ServiceBus": {
         "type": "CentralTransitive",
         "requested": "[7.21.0, )",

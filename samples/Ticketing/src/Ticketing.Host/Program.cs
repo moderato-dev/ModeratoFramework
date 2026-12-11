@@ -1,6 +1,7 @@
 using Ticketing.Host;
 using Ticketing.Host.Migrations;
 using Catalog.Module;
+using Reservations.Module;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
@@ -68,6 +69,7 @@ builder.AddModeratoJobs(jobs =>
 // Modules: `dotnet new moderato-module` prints the lines to add here (plus `using Moderato.Modularity;` and the module namespace).
 // The audit module needs at least one audited module, so it joins the host with the first module (HostSettings.AuditedModules).
 builder.AddModule<CatalogModule>();
+builder.AddModule<ReservationsModule>();
 if (HostSettings.HasModules)
     builder.AddAuditModule(audit => audit
         .AuditedModules(HostSettings.AuditedModules)

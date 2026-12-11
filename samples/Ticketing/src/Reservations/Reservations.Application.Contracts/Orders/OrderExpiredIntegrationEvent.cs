@@ -1,0 +1,11 @@
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
+using Moderato.Contracts;
+
+namespace Reservations.Application.Contracts.Orders;
+
+/// <summary><c>reservations.order-expired.v1</c>: the hold lapsed before payment; the seats are released. Partition key = order ID.</summary>
+/// <param name="OrderId">The order.</param>
+/// <param name="PerformanceId">The performance.</param>
+/// <param name="ExpiredAt">When the hold lapsed, UTC.</param>
+public sealed record OrderExpiredIntegrationEvent(OrderId OrderId, PerformanceId PerformanceId, DateTimeOffset ExpiredAt) : IIntegrationEvent;
