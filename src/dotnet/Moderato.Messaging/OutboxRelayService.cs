@@ -18,6 +18,8 @@ internal sealed class OutboxRelayService(
     ILogger<OutboxRelayService> logger) : BackgroundService
 {
     private readonly CancellationTokenSource _inFlight = new();
+    private readonly Lock _gate = new();
+    private bool _isDisposed;
 
     public override Task StartAsync(CancellationToken cancellationToken)
     {
@@ -28,26 +30,49 @@ internal sealed class OutboxRelayService(
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         // The shutdown timeout (or an already cancelled token) also cancels the batch in flight.
-        using var abandon = cancellationToken.Register(_inFlight.Cancel);
+        // Stopping is idempotent: again, concurrently or after Dispose (a test host stopped twice) it is a no-op.
+        using var abandon = cancellationToken.Register(static state => ((OutboxRelayService)state!).AbandonInFlight(), this);
         await base.StopAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public override void Dispose()
     {
-        _inFlight.Dispose();
+        lock (_gate)
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+            _inFlight.Dispose();
+        }
+
         base.Dispose();
+    }
+
+    private void AbandonInFlight()
+    {
+        lock (_gate)
+        {
+            if (!_isDisposed)
+            {
+                _inFlight.Cancel();
+            }
+        }
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        var inFlight = _inFlight.Token;
         while (!stoppingToken.IsCancellationRequested)
         {
             int relayed;
             try
             {
-                relayed = await relay.RelayOnceAsync(_inFlight.Token).ConfigureAwait(false);
+                relayed = await relay.RelayOnceAsync(inFlight).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (_inFlight.IsCancellationRequested)
+            catch (OperationCanceledException) when (inFlight.IsCancellationRequested)
             {
                 return;
             }

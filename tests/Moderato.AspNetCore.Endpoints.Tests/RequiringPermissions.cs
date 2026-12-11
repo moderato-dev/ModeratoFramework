@@ -1,5 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -66,6 +68,72 @@ public sealed class RequiringPermissions
         using var response = await client.GetAsync(Customer, TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData(BankingPermissions.AccountsRead)]
+    [InlineData(BankingPermissions.AccountsOpen)]
+    public async Task An_endpoint_that_accepts_any_of_several_permissions_allows_a_user_with_one_of_them(string permission)
+    {
+        await using var app = await BankingApi.StartAsync(map: MapStatement);
+        using var client = app.ClientWith(permission);
+
+        using var response = await client.GetAsync(Statement, TestContext.Current.CancellationToken);
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task An_endpoint_that_accepts_any_of_several_permissions_forbids_a_user_with_none_of_them()
+    {
+        await using var app = await BankingApi.StartAsync(map: MapStatement);
+        using var client = app.ClientWith("reports.read");
+
+        using var response = await client.GetAsync(Statement, TestContext.Current.CancellationToken);
+
+        await response.AssertStatusAsync(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task An_endpoint_that_accepts_any_of_several_permissions_refuses_an_anonymous_caller()
+    {
+        await using var app = await BankingApi.StartAsync(map: MapStatement);
+        using var client = app.GetTestClient();
+
+        using var response = await client.GetAsync(Statement, TestContext.Current.CancellationToken);
+
+        await response.AssertStatusAsync(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Any_of_several_permissions_reads_the_configured_claim_type()
+    {
+        await using var app = await BankingApi.StartAsync(
+            services => services
+                .Configure<PermissionOptions>(options => options.ClaimType = "scp")
+                .Configure<TestAuthenticationOptions>(TestAuthentication.SchemeName, options => options.PermissionClaimType = "scp"),
+            MapStatement);
+        using var client = app.ClientWith(BankingPermissions.AccountsOpen);
+
+        using var response = await client.GetAsync(Statement, TestContext.Current.CancellationToken);
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public void Any_of_no_permissions_is_refused() =>
+        Assert.Throws<ArgumentException>(() => new ConventionBuilderStub().RequireAnyPermission());
+
+    private static readonly Uri Statement = new("/statement", UriKind.Relative);
+
+    private static void MapStatement(WebApplication app) =>
+        app.MapGet("/statement", () => TypedResults.Ok()).RequireAnyPermission(BankingPermissions.AccountsRead, BankingPermissions.AccountsOpen);
+
+    private sealed class ConventionBuilderStub : IEndpointConventionBuilder
+    {
+        public void Add(Action<EndpointBuilder> convention)
+        {
+        }
     }
 
     [Theory]

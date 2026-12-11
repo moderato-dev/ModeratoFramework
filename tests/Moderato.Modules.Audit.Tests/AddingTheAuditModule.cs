@@ -63,11 +63,15 @@ public sealed class AddingTheAuditModule
     }
 
     [Fact]
-    public void Needs_at_least_one_audited_module()
+    public void A_host_without_modules_yet_adds_it_auditing_nothing()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() => Builder().AddAuditModule(audit => audit.UseSqlServer(ConnectionString)));
+        var builder = Builder();
 
-        Assert.Contains("AuditedModules", exception.Message, StringComparison.Ordinal);
+        builder.AddAuditModule(audit => audit.UseSqlServer(ConnectionString));
+
+        using var services = builder.Services.BuildServiceProvider();
+        Assert.Empty(services.GetRequiredService<IMessagingRegistry>().Subscriptions);
+        Assert.Equal("audit", Assert.Single(builder.GetModuleRegistry().Modules).Name);
     }
 
     [Fact]

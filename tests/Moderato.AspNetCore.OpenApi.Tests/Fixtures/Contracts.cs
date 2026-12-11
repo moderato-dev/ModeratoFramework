@@ -14,6 +14,11 @@ public sealed record OpenAccountRequest
     /// <summary>The branch that manages the account.</summary>
     /// <example>12</example>
     public BranchNumber? Branch { get; init; }
+
+    /// <summary>The customer's own reference, if any.</summary>
+    /// <example>null</example>
+    [MaxLength(30)]
+    public string? Reference { get; init; }
 }
 
 public sealed record OpenAccountResponse

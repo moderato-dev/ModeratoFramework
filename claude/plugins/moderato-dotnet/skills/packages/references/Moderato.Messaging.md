@@ -64,7 +64,7 @@ Validated on start (generated data-annotation validators); `ConfigureRelay`/`Con
 |Crash after send, before mark|Lease expires, sent again; the inbox skips the duplicate|
 |Two relays|A leased message is invisible to the other; lease expiry = takeover|
 |One module's store fails|Logged; other modules continue|
-|Host stops|Batch in flight finishes; the shutdown timeout cancels it (nothing marked, leases expire)|
+|Host stops|Batch in flight finishes; the shutdown timeout cancels it (nothing marked, leases expire). Stopping again, concurrently or after dispose is a no-op|
 |Delivery|New DI scope, `IContextPropagator.Restore`, consume activity, inbox `TryBegin`, handler, inbox `Complete`|
 |Body is not the event|`Rejected` (dead letter), handler not called|
 |Unknown subscription or type mismatch|`NoHandler` (dead letter)|

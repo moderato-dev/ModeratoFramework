@@ -148,7 +148,7 @@
           "Banking"
         ],
         "summary": "Reads a customer.",
-        "operationId": "GetCustomer",
+        "operationId": "HeadCustomer",
         "parameters": [
           {
             "name": "customerId",
@@ -552,7 +552,7 @@
           "Banking"
         ],
         "summary": "Reads an account.",
-        "operationId": "GetAccount",
+        "operationId": "HeadAccount",
         "parameters": [
           {
             "name": "accountId",
@@ -1266,7 +1266,7 @@
           },
           "parentScopeId": {
             "examples": [
-              "null"
+              null
             ],
             "type": [
               "null",
@@ -1347,7 +1347,7 @@
           },
           "eventKey": {
             "examples": [
-              "null"
+              null
             ],
             "type": [
               "null",

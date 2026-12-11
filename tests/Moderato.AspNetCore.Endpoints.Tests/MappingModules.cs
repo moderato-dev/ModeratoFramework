@@ -50,15 +50,15 @@ public sealed class MappingModules : IAsyncLifetime
         Assert.DoesNotContain(Endpoints(), endpoint => endpoint.RoutePattern.RawText?.Contains("reporting", StringComparison.Ordinal) == true);
 
     [Fact]
-    public async Task Mapping_modules_needs_modules()
+    public async Task A_host_without_modules_yet_maps_nothing()
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         await using var app = builder.Build();
 
-        var exception = Assert.Throws<InvalidOperationException>(() => app.MapModules());
+        app.MapModules();
 
-        Assert.Contains("AddModule", exception.Message, StringComparison.Ordinal);
+        Assert.Empty(((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints));
     }
 
     private RouteEndpoint Endpoint(string name) =>

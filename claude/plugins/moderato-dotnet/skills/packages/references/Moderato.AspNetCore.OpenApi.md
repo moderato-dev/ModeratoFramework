@@ -14,6 +14,7 @@ The OpenAPI 3.2 document the frontend client is generated from, on `Microsoft.As
 |`ModeratoOpenApiEndpointRouteBuilderExtensions`|`MapModeratoOpenApi()`: `MapOpenApi()` + `MapScalarApiReference()`|
 |`OpenApiDocuments`|`GetAsync(services, documentName, ct)` → `OpenApiDocument`; `GetJsonAsync(...)` → JSON in the configured version; `SchemaProperties(document)`|
 |`OpenApiSchemaProperty`|`(Schema, Property, HasExample)`|
+|`BuildTimeDocument`|`IsGenerating`: true while `dotnet build` writes the document (entry assembly `GetDocument.Insider`)|
 
 ## Use
 ```csharp
@@ -56,7 +57,7 @@ Host `.csproj`:
   <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
 </PropertyGroup>
 ```
-`dotnet build` runs the host up to `Build()` (module `Install` included, no server) and writes `openapi/<HostProject>.json`. CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from that file.
+`dotnet build` starts the host with a mock server (module `Install` included) and writes `openapi/<HostProject>.json`. Settings only a deployed host has are missing there: `AddModeratoOpenApi` skips the start-up validation of options (every `ValidateOnStart`: required secrets, `Moderato:Http:Clients:<name>:BaseAddress`) during that run; other start-up work (reading a secret store, connecting) checks `BuildTimeDocument.IsGenerating` itself. CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from that file.
 
 ## Behaviour
 |Case|Document|
@@ -64,7 +65,7 @@ Host `.csproj`:
 |Version|`"openapi": "3.2.0"` (ASP.NET Core 11 default); `OpenApiVersion = OpenApi3_1` gives 3.1.2|
 |`MapQuery` endpoint|3.2: a `query` operation with `requestBody`; 3.1: under `x-oai-additionalOperations.QUERY`|
 |Typed ID (`long`/`int`/`Guid`/`string`) in body, route or query|`integer` int64 / `integer` int32 / `string` uuid / `string`; inline, no component; nullable adds `null`|
-|`/// <example>` on a property (any assembly)|`examples: [...]`, parsed as JSON unless the schema is a string|
+|`/// <example>` on a property (any assembly)|`examples: [...]`, parsed as JSON unless the schema is a string; `<example>null</example>` is JSON `null`|
 |`/// <summary>` on a contract type or property|`description`|
 |Property of another component type|No example needed (it has its own component); description stays on the component|
 |Data annotations|`maxLength`, `pattern`, `minimum`/`maximum`, `required` (ASP.NET Core native)|
@@ -73,6 +74,8 @@ Host `.csproj`:
 |`IRequestHeaderMetadata` (`RequireIfMatch`, `RequireIdempotencyKey`, `ProducesETag`)|Header parameter (`required`, description), once per name|
 |`IResponseHeaderMetadata`|Header on the named responses (none: 2xx and 304): `ETag`, `Idempotent-Replayed`, `Retry-After` (409)|
 |`[AsParameters] PageRequest`|`Page`/`PageSize` optional with `default` 1/25; each query parameter gets its property's summary and example|
+|Endpoint name (`WithName`)|`operationId`; the HEAD operation of a GET + HEAD endpoint (`MapGetAndHead`) gets `Head` + the name without `Get` (`GetSeat` → `HeadSeat`)|
+|Two contract types with one simple name (two modules' `TicketType`)|Building the document fails naming both types: rename one (module prefix) or set `CreateSchemaReferenceId` in `configure`|
 |`SchemaProperties`|Every component property, ordered; a `$ref`, or a list or map of one, counts as having an example|
 
 ASP.NET Core's own XML comment generator only reads the compilation that calls `AddOpenApi` and its project references; module contracts in packages would be missed, so this package reads the XML files at runtime (cached per assembly).

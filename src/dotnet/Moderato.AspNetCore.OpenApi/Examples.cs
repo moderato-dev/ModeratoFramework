@@ -4,26 +4,38 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>Turns an XML <c>&lt;example&gt;</c> into JSON of the schema's type: text for strings, parsed JSON otherwise.</summary>
+/// <summary>
+/// Turns an XML <c>&lt;example&gt;</c> into JSON of the schema's type: <c>null</c> is JSON null (for any type), text for strings,
+/// parsed JSON otherwise.
+/// </summary>
 internal static class Examples
 {
-    public static JsonNode? Parse(string? example, IOpenApiSchema? schema)
+    /// <summary>Whether there is an example; <paramref name="value"/> is <see langword="null"/> for the JSON null example.</summary>
+    public static bool TryParse(string? example, IOpenApiSchema? schema, out JsonNode? value)
     {
+        value = null;
         if (example is null)
-            return null;
+            return false;
+        if (example.Trim() == "null")
+            return true;
 
         var type = schema?.Type ?? 0;
         if ((type & JsonSchemaType.String) != 0)
-            return JsonValue.Create(example);
+        {
+            value = JsonValue.Create(example);
+            return true;
+        }
 
         try
         {
-            return JsonNode.Parse(example) ?? JsonValue.Create(example);
+            value = JsonNode.Parse(example) ?? JsonValue.Create(example);
         }
         catch (JsonException)
         {
-            return JsonValue.Create(example);
+            value = JsonValue.Create(example);
         }
+
+        return true;
     }
 
     /// <summary>

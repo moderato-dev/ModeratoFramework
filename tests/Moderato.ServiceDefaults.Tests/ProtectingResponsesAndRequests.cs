@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.ServiceDefaults.Tests;
 
@@ -30,7 +31,8 @@ public sealed class ProtectingResponsesAndRequests
             await Task.Delay(Timeout.InfiniteTimeSpan, context.RequestAborted);
             return TypedResults.Ok();
         });
-        routes.MapGet("/login-check", () => TypedResults.Ok()).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
+        routes.MapGet("/index.html", () => TypedResults.Content("<!DOCTYPE html><script type=\"module\" src=\"/assets/index.js\"></script>", "text/html; charset=utf-8"));
+        routes.MapGet("/login-check",() => TypedResults.Ok()).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
     }
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? origin = null)
@@ -82,6 +84,43 @@ public sealed class ProtectingResponsesAndRequests
         using var response = await GetAsync(host.CreateClient(), "/ping");
 
         Assert.Equal("default-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Fact]
+    public async Task An_API_response_gets_the_strict_policy_that_allows_no_content()
+    {
+        await using var host = await TestHost.StartAsync(Map);
+
+        using var response = await GetAsync(host.CreateClient(), "/ping");
+
+        Assert.Equal("default-src 'none'; frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Fact]
+    public async Task An_HTML_page_the_host_serves_gets_a_policy_that_loads_its_own_scripts_styles_and_API_calls()
+    {
+        await using var host = await TestHost.StartAsync(Map);
+
+        using var response = await GetAsync(host.CreateClient(), "/index.html");
+
+        var policy = response.Headers.GetValues("Content-Security-Policy").Single();
+        Assert.Contains("script-src 'self'", policy, StringComparison.Ordinal);
+        Assert.Contains("style-src 'self'", policy, StringComparison.Ordinal);
+        Assert.Contains("connect-src 'self'", policy, StringComparison.Ordinal);
+        Assert.Contains("frame-ancestors 'none'", policy, StringComparison.Ordinal);
+        Assert.DoesNotContain("unsafe-eval", policy, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_policy_of_HTML_pages_can_be_changed_by_options()
+    {
+        await using var host = await TestHost.StartAsync(Map, options => options.SecurityHeaders.HtmlContentSecurityPolicy = "default-src 'self'");
+
+        using var page = await GetAsync(host.CreateClient(), "/index.html");
+        using var api = await GetAsync(host.CreateClient(), "/ping");
+
+        Assert.Equal("default-src 'self'", page.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("default-src 'none'; frame-ancestors 'none'", api.Headers.GetValues("Content-Security-Policy").Single());
     }
 
     [Fact]
@@ -216,6 +255,51 @@ public sealed class ProtectingResponsesAndRequests
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
         Assert.Equal(HttpStatusCode.OK, other.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_body_over_the_limit_gets_a_Problem_Details_body_when_the_host_writes_problems()
+    {
+        await using var host = await TestHost.StartAsync(Map, options => options.Limits.MaxRequestBodySize = 100, WithProblemDetails);
+        using var content = new StringContent(new string('x', 101));
+
+        using var response = await host.CreateClient().PostAsync(new Uri("/echo", UriKind.Relative), content, TestContext.Current.CancellationToken);
+
+        await AssertProblemAsync(response, HttpStatusCode.RequestEntityTooLarge);
+    }
+
+    [Fact]
+    public async Task A_request_over_the_rate_limit_gets_a_Problem_Details_body_when_the_host_writes_problems()
+    {
+        await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.PermitLimit = 1, WithProblemDetails);
+        var client = host.CreateClient();
+
+        using var first = await GetAsync(client, "/ping");
+        using var second = await GetAsync(client, "/ping");
+
+        await AssertProblemAsync(second, HttpStatusCode.TooManyRequests);
+        Assert.True(second.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task A_request_that_runs_too_long_gets_a_Problem_Details_body_when_the_host_writes_problems()
+    {
+        await using var host = await TestHost.StartAsync(Map, options => options.Limits.RequestTimeout = TimeSpan.FromMilliseconds(100), WithProblemDetails);
+
+        using var response = await GetAsync(host.CreateClient(), "/slow");
+
+        await AssertProblemAsync(response, HttpStatusCode.GatewayTimeout);
+    }
+
+    private static void WithProblemDetails(WebApplicationBuilder builder) => builder.Services.AddProblemDetails();
+
+    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var body = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal((int)status, body.RootElement.GetProperty("status").GetInt32());
+        Assert.False(string.IsNullOrEmpty(body.RootElement.GetProperty("title").GetString()));
     }
 
     [Fact]

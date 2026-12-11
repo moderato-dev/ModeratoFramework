@@ -60,4 +60,49 @@ public sealed class HostingTheAppUnderTest
         Assert.Throws<InvalidOperationException>(() => app.WithSetting("Key", "value"));
         Assert.Throws<InvalidOperationException>(() => app.ReplaceService<IGreeter>(new FakeGreeter("too late")));
     }
+
+    [Fact]
+    public async Task An_outbound_call_to_a_real_host_fails_at_once_naming_the_client_and_how_to_stub_it()
+    {
+        // A real call would fail transiently and the client's retry backoff would wait on the fake clock that nobody advances.
+        await using var app = new ModeratoWebApplicationFactory<Program>();
+        app.StartServer();
+        using var partner = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient(TestAppSettings.PartnerClient);
+
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => partner.GetAsync(new Uri("status", UriKind.Relative), Cancellation));
+
+        Assert.Contains($"'{TestAppSettings.PartnerClient}'", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("https://partner.example.com", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("ConfigurePrimaryHttpMessageHandler", refusal.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_outbound_client_whose_handler_the_test_replaced_reaches_the_stub()
+    {
+        await using var app = new ModeratoWebApplicationFactory<Program>();
+        app.ConfigureServices(services => services.AddHttpClient(TestAppSettings.PartnerClient).ConfigurePrimaryHttpMessageHandler(() => new AnsweringHandler()));
+        app.StartServer();
+        using var partner = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient(TestAppSettings.PartnerClient);
+
+        using var response = await partner.GetAsync(new Uri("status", UriKind.Relative), Cancellation);
+
+        Assert.Equal(System.Net.HttpStatusCode.Accepted, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_outbound_call_to_a_loopback_address_goes_to_the_network()
+    {
+        await using var app = new ModeratoWebApplicationFactory<Program>();
+        app.StartServer();
+        using var partner = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient(TestAppSettings.PartnerClient);
+
+        // Port 1 on loopback: nothing listens, so the network refuses the connection (not the fixture).
+        await Assert.ThrowsAsync<HttpRequestException>(() => partner.GetAsync(new Uri("http://127.0.0.1:1/status"), Cancellation));
+    }
+
+    private sealed class AnsweringHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.Accepted));
+    }
 }

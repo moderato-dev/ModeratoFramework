@@ -88,6 +88,40 @@ public sealed class RunningTheHost
         await Assert.ThrowsAsync<OptionsValidationException>(() =>
             TestHost.StartAsync(configure: options => options.Limits.MaxRequestBodySize = 0));
     }
+
+    [Fact]
+    public async Task An_out_of_range_time_limit_is_refused_with_the_setting_and_its_bounds()
+    {
+        var refusal = await Assert.ThrowsAsync<OptionsValidationException>(() =>
+            TestHost.StartAsync(configure: options => options.RateLimiting.Window = TimeSpan.FromHours(2)));
+
+        Assert.Contains(refusal.Failures, failure =>
+            failure.Contains("Window", StringComparison.Ordinal) && failure.Contains("01:00:00", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void No_time_limit_uses_RangeAttribute_whose_lazy_conversion_breaks_hosts_started_in_parallel()
+    {
+        var sections = typeof(ModeratoServiceDefaultsOptions).GetProperties().Select(property => property.PropertyType);
+
+        var lazyTimeRanges = sections
+            .SelectMany(section => section.GetProperties())
+            .Where(property => property.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.RangeAttribute), inherit: true)
+                .Cast<System.ComponentModel.DataAnnotations.RangeAttribute>()
+                .Any(range => range.OperandType == typeof(TimeSpan)))
+            .Select(property => $"{property.DeclaringType!.Name}.{property.Name}");
+
+        Assert.Empty(lazyTimeRanges);
+    }
+
+    [Fact]
+    public async Task Hosts_started_in_parallel_all_pass_options_validation()
+    {
+        var hosts = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => TestHost.StartAsync(), TestContext.Current.CancellationToken)));
+
+        foreach (var host in hosts) await host.DisposeAsync();
+        Assert.Equal(8, hosts.Length);
+    }
 }
 
 public sealed class Scoped;

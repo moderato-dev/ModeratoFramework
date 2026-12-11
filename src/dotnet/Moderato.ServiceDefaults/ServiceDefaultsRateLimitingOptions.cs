@@ -17,10 +17,10 @@ public sealed class ServiceDefaultsRateLimitingOptions
     public int StrictPermitLimit { get; set; } = 10;
 
     /// <summary>Window of <see cref="PermitLimit"/>. Default 1 minute.</summary>
-    [Range(typeof(TimeSpan), "00:00:01", "01:00:00")]
+    [TimeSpanRange("00:00:01", "01:00:00")]
     public TimeSpan Window { get; set; } = TimeSpan.FromMinutes(1);
 
     /// <summary>Window of <see cref="StrictPermitLimit"/>. Default 1 minute.</summary>
-    [Range(typeof(TimeSpan), "00:00:01", "01:00:00")]
+    [TimeSpanRange("00:00:01", "01:00:00")]
     public TimeSpan StrictWindow { get; set; } = TimeSpan.FromMinutes(1);
 }

@@ -101,7 +101,7 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
 
         var accountId = await teller.OpenAccountAsync(customerId, "Published");
 
-        var message = Assert.Single(await BankingTables.ReadOutboxAsync(api.Database.ConnectionString, BankingMessageTypes.AccountOpened),
+        var message = Assert.Single(await api.Database.ReadOutboxAsync("banking", BankingMessageTypes.AccountOpened, Cancellation),
             m => m.Body.GetProperty("accountId").GetGuid() == accountId.Value);
         Assert.Equal(("banking", BankingApi.Globex, "audit.accounts.opened", "teller-1"),
             (message.Source, message.Headers[ContextHeaders.TenantId], message.Headers[ContextHeaders.AuditScopeKey], message.Headers[ContextHeaders.UserId]));

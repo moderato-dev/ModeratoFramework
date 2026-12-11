@@ -15,7 +15,7 @@ public static class AuditModuleHostApplicationBuilderExtensions
     /// <param name="builder">The host builder.</param>
     /// <param name="configure">The settings, e.g. <c>audit => audit.AuditedModules("banking").UseSqlServer(connectionString)</c>.</param>
     /// <returns>The same builder.</returns>
-    /// <exception cref="InvalidOperationException">No audited module or no database.</exception>
+    /// <exception cref="InvalidOperationException">No database. No audited module is fine: a host without modules yet audits nothing.</exception>
     public static IHostApplicationBuilder AddAuditModule(this IHostApplicationBuilder builder, Action<AuditModuleBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(builder);

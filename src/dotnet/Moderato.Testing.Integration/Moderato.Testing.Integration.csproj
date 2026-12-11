@@ -10,6 +10,9 @@
     <PackageReference Include="xunit.v3.assert" />
     <PackageReference Include="xunit.v3.extensibility.core" />
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- RelayAsync (one relay pass) and Jobs (the in-memory job adapter): the background work a test runs by hand. -->
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
     <InternalsVisibleTo Include="Moderato.Testing.Integration.Tests" />
   </ItemGroup>
 </Project>

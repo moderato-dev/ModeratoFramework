@@ -79,7 +79,7 @@ resource rules 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-
 |Handler throws|Wait `RetryBaseDelay·2^(n-1)` (≤ `RetryMaxDelay`, lock renewed), then abandon; the broker dead-letters after `MaxDeliveryCount`|
 |Message without partition key|Session released after settling: the processor takes the next session at once|
 |Trace|Handler runs outside the SDK's process activity; `message.consume` continues the envelope's `traceparent` (no second parent)|
-|Stop|Processors stop taking messages, handlers in flight finish; a running backoff abandons at once; the shutdown timeout cancels handlers|
+|Stop|Processors stop taking messages, handlers in flight finish; a running backoff abandons at once; the shutdown timeout cancels handlers. Stopping again, concurrently or after dispose is a no-op|
 
 ## Configure
 |Setting (`Moderato:Messaging:AzureServiceBus:…`)|Default|Meaning|

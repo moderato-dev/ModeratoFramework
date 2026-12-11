@@ -23,6 +23,7 @@ internal sealed partial class HangfireJobsServer(
     private CancellationTokenSource? _stopping;
     private Task? _recurringLoop;
     private IDisposable? _logging;
+    private readonly Lock _gate = new();
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -45,23 +46,37 @@ internal sealed partial class HangfireJobsServer(
             serverOptions.WorkerCount = workers;
         }
 
-        _server = new BackgroundJobServer(serverOptions, storage.Storage);
-        _stopping = new CancellationTokenSource();
-        _recurringLoop = RunRecurringAsync(_stopping.Token);
+        var stopping = new CancellationTokenSource();
+        lock (_gate)
+        {
+            _server = new BackgroundJobServer(serverOptions, storage.Storage);
+            _stopping = stopping;
+            _recurringLoop = RunRecurringAsync(stopping.Token);
+        }
+
         return Task.CompletedTask;
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        if (_stopping is not null)
+        // Idempotent: one caller takes the running parts over, so stopping again, concurrently or after Dispose is a no-op.
+        CancellationTokenSource? stopping;
+        Task? loop;
+        BackgroundJobServer? server;
+        lock (_gate)
         {
-            await _stopping.CancelAsync().ConfigureAwait(false);
-            await _recurringLoop!.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-            _stopping.Dispose();
-            _stopping = null;
+            (stopping, loop, server) = (_stopping, _recurringLoop, _server);
+            (_stopping, _recurringLoop, _server) = (null, null, null);
         }
 
-        if (_server is not { } server)
+        if (stopping is not null)
+        {
+            await stopping.CancelAsync().ConfigureAwait(false);
+            await (loop ?? Task.CompletedTask).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            stopping.Dispose();
+        }
+
+        if (server is null)
         {
             return;
         }
@@ -71,21 +86,35 @@ internal sealed partial class HangfireJobsServer(
         {
             await server.WaitForShutdownAsync(cancellationToken).ConfigureAwait(false);
             server.Dispose();
-            _server = null;
-            _logging?.Dispose();
-            _logging = null;
+            lock (_gate)
+            {
+                _logging?.Dispose();
+                _logging = null;
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // The host's stop timeout is over: leave the workers to Hangfire's shutdown timeout; Dispose releases the server.
+            lock (_gate)
+            {
+#pragma warning disable CA1508 // False positive: another StartAsync may have set _server since this call took it.
+                _server ??= server;
+#pragma warning restore CA1508
+            }
         }
     }
 
     public void Dispose()
     {
-        _stopping?.Dispose();
-        _server?.Dispose();
-        _logging?.Dispose();
+        lock (_gate)
+        {
+            _stopping?.Dispose();
+            _stopping = null;
+            _server?.Dispose();
+            _server = null;
+            _logging?.Dispose();
+            _logging = null;
+        }
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing pass (storage down) must not stop the loop; it is logged and the next poll tries again.")]

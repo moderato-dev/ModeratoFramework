@@ -42,6 +42,17 @@ public sealed class DocumentingContracts : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_null_example_is_JSON_null_not_the_text_null()
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(await OpenApiDocuments.GetJsonAsync(_app.Services, cancellationToken: TestContext.Current.CancellationToken));
+
+        var examples = json.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("OpenAccountRequest")
+            .GetProperty("properties").GetProperty("reference").GetProperty("examples");
+
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, Assert.Single(examples.EnumerateArray()).ValueKind);
+    }
+
+    [Fact]
     public void A_list_example_is_json()
     {
         var page = _document.Component("PagedResultOfCustomerLookupItem");

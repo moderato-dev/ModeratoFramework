@@ -145,6 +145,22 @@ public sealed class ConfiguringTheTransport : IDisposable
         Assert.Equal(3, topology.Settings.MaxDeliveryCount);
     }
 
+    [Fact]
+    public async Task Stopping_the_processors_twice_at_once_and_again_after_the_host_was_disposed_is_clean()
+    {
+        // No subscriptions and no provisioning: the host starts without reaching a namespace.
+        var host = Build(new() { ["ConnectionStrings:servicebus"] = EmulatorConnectionString }, options => options.ConnectionStringName = "servicebus", null);
+        await host.StartAsync(Token);
+        var hosted = host.Services.GetServices<IHostedService>().ToList();
+
+        await Task.WhenAll(hosted.Select(service => service.StopAsync(Token)).Concat(hosted.Select(service => service.StopAsync(Token))));
+        host.Dispose();
+        _hosts.Remove(host);
+
+        foreach (var service in hosted) await service.StopAsync(new CancellationToken(canceled: true));
+        Assert.Contains(hosted, service => service is ServiceBusProcessorHost);
+    }
+
     private AzureServiceBusOptions Options(Dictionary<string, string?> settings, Action<AzureServiceBusOptions>? configure = null) =>
         Services(settings, configure).GetRequiredService<IOptions<AzureServiceBusOptions>>().Value;
 

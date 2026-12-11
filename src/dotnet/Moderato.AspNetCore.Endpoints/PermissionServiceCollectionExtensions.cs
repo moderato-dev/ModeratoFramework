@@ -26,6 +26,7 @@ public static class PermissionServiceCollectionExtensions
             ArgumentException.ThrowIfNullOrWhiteSpace(permission, nameof(permissions));
 
         services.AddAuthorization();
+        services.AddAnyPermissionHandler();
         services.Configure<PermissionOptions>(options => options.Add(declared));
         if (services.All(service => service.ServiceType != typeof(PermissionPolicies)))
         {

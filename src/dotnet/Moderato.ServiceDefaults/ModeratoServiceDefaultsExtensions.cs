@@ -164,13 +164,21 @@ public static class ModeratoServiceDefaultsExtensions
     private static void AddRequestLimits(IServiceCollection services, ModeratoServiceDefaultsOptions settings) =>
         services.AddRequestTimeouts(options =>
         {
-            options.DefaultPolicy = new RequestTimeoutPolicy { Timeout = settings.Limits.RequestTimeout, TimeoutStatusCode = StatusCodes.Status504GatewayTimeout };
+            options.DefaultPolicy = new RequestTimeoutPolicy
+            {
+                Timeout = settings.Limits.RequestTimeout,
+                TimeoutStatusCode = StatusCodes.Status504GatewayTimeout,
+                WriteTimeoutResponse = WriteTimeoutProblem,
+            };
             options.AddPolicy(ModeratoPolicies.LongRequestTimeout, new RequestTimeoutPolicy
             {
                 Timeout = settings.Limits.LongRequestTimeout,
                 TimeoutStatusCode = StatusCodes.Status504GatewayTimeout,
+                WriteTimeoutResponse = WriteTimeoutProblem,
             });
         });
+
+    private static Task WriteTimeoutProblem(HttpContext context) => LimitProblems.WriteAsync(context, StatusCodes.Status504GatewayTimeout).AsTask();
 
     private static void AddCors(IServiceCollection services, ModeratoServiceDefaultsOptions settings)
     {
@@ -194,7 +202,7 @@ public static class ModeratoServiceDefaultsExtensions
             {
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
                     context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-                return ValueTask.CompletedTask;
+                return LimitProblems.WriteAsync(context.HttpContext, StatusCodes.Status429TooManyRequests);
             };
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 context.Request.Path.StartsWithSegments(HealthPathPrefix[0], StringComparison.OrdinalIgnoreCase)

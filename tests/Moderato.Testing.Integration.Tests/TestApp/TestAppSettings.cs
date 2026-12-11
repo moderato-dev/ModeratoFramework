@@ -5,6 +5,7 @@ public static class TestAppSettings
 {
     public const string ConnectionStringName = "Main";
     public const string ReadAccounts = "accounts.read";
+    public const string PartnerClient = "partner";
     public const int CurrentVersion = 1;
     public const string CurrentETag = "\"1\"";
 

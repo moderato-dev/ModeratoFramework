@@ -23,6 +23,7 @@ public static class EndpointsServiceCollectionExtensions
 
         services.AddSingleton(provider => new IdJsonOptions(provider.GetServices<IIdCatalog>()));
         services.AddSingleton<IConfigureOptions<JsonOptions>>(provider => provider.GetRequiredService<IdJsonOptions>());
+        services.AddAnyPermissionHandler();
         return services;
     }
 }

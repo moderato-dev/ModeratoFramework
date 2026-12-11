@@ -82,12 +82,6 @@ public sealed class AuditModuleBuilder
 
     internal void Validate()
     {
-        if (_auditedModules.Count == 0)
-        {
-            throw new InvalidOperationException(
-                "The audit module audits no module: list them, e.g. builder.AddAuditModule(audit => audit.AuditedModules(\"banking\", \"payments\")...).");
-        }
-
         if (Database is null)
         {
             throw new InvalidOperationException(

@@ -5,11 +5,8 @@ using Banking.Host;
 using Banking.Host.Migrations;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Sanctions;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moderato.Jobs.InMemory;
-using Moderato.Messaging;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
@@ -31,25 +28,16 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
 
     public ConcurrentWrites ConcurrentWrites { get; } = new();
 
-    public IServiceProvider Services => Factory.Services;
-
-    public InMemoryJobs Jobs => Services.GetRequiredService<InMemoryJobs>();
-
     protected override string ConnectionStringName => BankingNames.ConnectionStringName;
 
-    /// <summary>The host's own <c>migrate</c> command, against the test database: the deploy step is tested too.</summary>
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
+
+    /// <summary>The host's own <c>migrate</c> command, against the test database: every module, and the deploy step is tested too.</summary>
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(
-            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                [$"ConnectionStrings:{BankingNames.ConnectionStringName}"] = connectionString,
-                [$"ConnectionStrings:{HostSettings.AuditConnectionStringName}"] = connectionString,
-            }).Build(),
-            cancellationToken);
+        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithConnectionString(HostSettings.AuditConnectionStringName, Database.ConnectionString)
         .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
         .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
         .ConfigureServices(services =>
@@ -70,9 +58,6 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     /// <summary>A bank employee of <paramref name="tenant"/> with every Banking permission except reading only their own accounts.</summary>
     public HttpClient Teller(string tenant = Acme) =>
         Client(tenant, "teller-1", [.. BankingPermissions.All.Where(p => p != BankingPermissions.AccountsReadOwn)]);
-
-    /// <summary>The relay's pass: every module's outbox to its subscribers (Banking itself, the audit module).</summary>
-    public Task RelayAsync(CancellationToken cancellationToken) => Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToken);
 
     /// <summary>Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant would.</summary>
     public async Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work)

@@ -21,6 +21,9 @@ internal sealed partial class ServiceBusProcessorHost(
 {
     private readonly List<ServiceBusSessionProcessor> _processors = [];
     private readonly CancellationTokenSource _abort = new();
+    private readonly Lock _gate = new();
+    private bool _isDisposed;
+    private bool _isAbortReleased;
     private readonly ILogger _logger = loggers.CreateLogger<ServiceBusProcessorHost>();
 
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -69,19 +72,59 @@ internal sealed partial class ServiceBusProcessorHost(
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         // The processors wait for their handlers; the shutdown timeout cancels those handlers.
-        using var abortOnTimeout = cancellationToken.Register(_abort.Cancel);
-        await Task.WhenAll(_processors.Select(processor => processor.StopProcessingAsync(CancellationToken.None))).ConfigureAwait(false);
+        // Idempotent: stopping again, concurrently or after DisposeAsync (a test host stopped twice) is a no-op.
+        ServiceBusSessionProcessor[] processors;
+        lock (_gate)
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            processors = [.. _processors];
+        }
+
+        using var abortOnTimeout = cancellationToken.Register(static state => ((ServiceBusProcessorHost)state!).Abort(), this);
+        await Task.WhenAll(processors.Select(processor => processor.StopProcessingAsync(CancellationToken.None))).ConfigureAwait(false);
     }
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var processor in _processors)
+        ServiceBusSessionProcessor[] processors;
+        lock (_gate)
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+            processors = [.. _processors];
+            _processors.Clear();
+        }
+
+        foreach (var processor in processors)
         {
             await processor.DisposeAsync().ConfigureAwait(false);
         }
 
-        _processors.Clear();
-        _abort.Dispose();
+        // After the processors: their handlers read (and a late stop timeout cancels) the abort token until they are gone.
+        lock (_gate)
+        {
+            _isAbortReleased = true;
+            _abort.Dispose();
+        }
+    }
+
+    private void Abort()
+    {
+        lock (_gate)
+        {
+            if (!_isAbortReleased)
+            {
+                _abort.Cancel();
+            }
+        }
     }
 
     [LoggerMessage(1, LogLevel.Information, "Started {Count} Service Bus session processors")]

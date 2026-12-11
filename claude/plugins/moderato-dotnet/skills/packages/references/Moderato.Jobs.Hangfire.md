@@ -40,6 +40,7 @@ await using var host = await HangfireContractHost.StartAsync(database, services 
 |`Retry(delay)`|Same background job back to `Scheduled` at now + delay (rounded up to a whole second), attempt + 1 (job parameter `Moderato.Attempt`); Hangfire's automatic retry is off|
 |`Dead(error)`|`Failed` state with the error as exception message; deduplication key freed|
 |`Interrupted` (shutdown)|Hangfire requeues the job; runs again with the same attempt|
+|Host stops|Server stops after `StopTimeout`; stopping again, concurrently or after dispose is a no-op|
 |Deduplication key|Hash `moderato:dedup:<sha256>` under a distributed lock of the same name: one job per key across servers; freed on `Succeeded`/`Failed`/`Deleted`; stale entries replaced|
 |`CancelAsync`|`Deleted` if `Enqueued`/`Scheduled`/`Awaiting`; `false` when running, finished or unknown|
 |Recurring|Not Hangfire's recurring jobs (page stays empty): definitions in hash `moderato:recurring:<id>`, due set `moderato:recurring`; evaluated by the runtime (`GetNextOccurrence`) under lock `moderato:recurring:lock`|

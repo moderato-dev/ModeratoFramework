@@ -162,6 +162,20 @@ public sealed class RunningJobsOnHangfire(HangfireDatabase database) : JobsContr
         Assert.Empty(Hangfire.Storage.Storage.GetMonitoringApi().Servers());
     }
 
+    [Fact]
+    public async Task Stopping_the_server_twice_at_once_and_again_after_it_was_disposed_is_clean()
+    {
+        await StartAsync();
+        var server = Hangfire.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<HangfireJobsServer>().Single();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
+        await Task.WhenAll(server.StopAsync(timeout.Token), server.StopAsync(timeout.Token));
+        server.Dispose();
+        await server.StopAsync(new CancellationToken(canceled: true));
+
+        Assert.Empty(Hangfire.Storage.Storage.GetMonitoringApi().Servers());
+    }
+
     protected override async Task<IJobsContractHost> StartHostAsync(Action<IServiceCollection> configureServices)
     {
         _configureServices = configureServices;

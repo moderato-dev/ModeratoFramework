@@ -18,6 +18,9 @@
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="TestApp/Moderato.Testing.Integration.TestApp.csproj" />
+    <!-- The in-process transport for the relay pass; the outbox DDL for reading the outbox. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

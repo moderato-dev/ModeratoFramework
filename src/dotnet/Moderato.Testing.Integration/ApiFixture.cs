@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Jobs.InMemory;
 
 namespace Moderato.Testing.Integration;
 
@@ -21,8 +23,45 @@ public abstract class ApiFixture<TEntryPoint>(TestSqlServer sqlServer) : Databas
     /// <summary>The app's clock (<see cref="ModeratoWebApplicationFactory{TEntryPoint}.Time"/>).</summary>
     public FakeTimeProvider Time => Factory.Time;
 
+    /// <summary>The app's services (<see cref="ModeratoWebApplicationFactory{TEntryPoint}"/>.<c>Services</c>).</summary>
+    public IServiceProvider Services => Factory.Services;
+
+    /// <summary>The app's in-memory job adapter (<see cref="ModeratoWebApplicationFactory{TEntryPoint}.Jobs"/>).</summary>
+    public InMemoryJobs Jobs => Factory.Jobs;
+
     /// <summary>The name of the connection string the app reads (<c>ConnectionStrings:{name}</c>); it gets the test database.</summary>
     protected abstract string ConnectionStringName { get; }
+
+    /// <summary>
+    /// Other connection string names of the host that get the test database too (one database, one schema per module), e.g. the
+    /// audit module's. The app gets them, and so does <see cref="MigrationConfiguration"/>. Default: none.
+    /// </summary>
+    protected virtual IReadOnlyCollection<string> OtherConnectionStringNames => [];
+
+    /// <summary>One relay pass (<see cref="ModeratoWebApplicationFactory{TEntryPoint}.RelayAsync"/>).</summary>
+    /// <param name="cancellationToken">Cancels the pass.</param>
+    /// <returns>The number of messages relayed.</returns>
+    public Task<int> RelayAsync(CancellationToken cancellationToken) => Factory.RelayAsync(cancellationToken);
+
+    /// <summary>
+    /// The configuration for the host's own <c>migrate</c> command (<c>DatabaseMigrations.RunAsync(configuration, ct)</c>), so the fixture
+    /// migrates every module the host installs, not only its own: <see cref="ConnectionStringName"/> and every
+    /// <see cref="OtherConnectionStringNames"/> point at <paramref name="connectionString"/>, plus <paramref name="settings"/>
+    /// (e.g. the jobs adapter the command installs a schema for).
+    /// <code>protected override Task MigrateAsync(string connectionString, CancellationToken ct) =&gt;
+    ///     DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), ct);</code>
+    /// </summary>
+    /// <param name="connectionString">The test database (<see cref="DatabaseFixture.MigrateAsync"/>'s argument).</param>
+    /// <param name="settings">More settings the command reads; keys with <c>:</c> separators.</param>
+    /// <returns>An in-memory configuration.</returns>
+    protected IConfiguration MigrationConfiguration(string connectionString, IReadOnlyDictionary<string, string?>? settings = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        var values = new Dictionary<string, string?>(settings ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
+        foreach (var name in OtherConnectionStringNames.Append(ConnectionStringName))
+            values[$"ConnectionStrings:{name}"] = connectionString;
+        return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+    }
 
     /// <summary>Creates a client signed in as the user built from <see cref="TestUser.Default"/>.</summary>
     /// <param name="user">Describes the user: <c>user => user.WithId("u1").InTenant("acme").WithPermissions("accounts.open")</c>.</param>
@@ -46,7 +85,8 @@ public abstract class ApiFixture<TEntryPoint>(TestSqlServer sqlServer) : Databas
         var factory = new ModeratoWebApplicationFactory<TEntryPoint>();
         try
         {
-            factory.WithConnectionString(ConnectionStringName, Database.ConnectionString);
+            foreach (var name in OtherConnectionStringNames.Append(ConnectionStringName))
+                factory.WithConnectionString(name, Database.ConnectionString);
             ConfigureFactory(factory);
             factory.StartServer();
             _factory = factory;

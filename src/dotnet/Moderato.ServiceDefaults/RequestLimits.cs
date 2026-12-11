@@ -41,10 +41,7 @@ internal sealed class RequestBodyLimitMiddleware(RequestDelegate next, IOptions<
     {
         var limit = context.GetEndpoint()?.Metadata.GetMetadata<MaxRequestBodySizeMetadata>()?.Bytes ?? _default;
         if (context.Request.ContentLength > limit)
-        {
-            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
-            return Task.CompletedTask;
-        }
+            return LimitProblems.WriteAsync(context, StatusCodes.Status413PayloadTooLarge).AsTask();
 
         var feature = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (feature is { IsReadOnly: false }) feature.MaxRequestBodySize = limit;

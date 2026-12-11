@@ -1,6 +1,7 @@
 using Banking.Application.Contracts;
 using Banking.IntegrationTests.Fixtures;
 using Moderato.Context;
+using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Flows;
 
@@ -19,7 +20,7 @@ public sealed class RunningTheRecurringJobs(BankingApi api) : IClassFixture<Bank
 
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(1), api.Time.Advance, Cancellation);
 
-        var summaries = await BankingTables.ReadOutboxAsync(api.Database.ConnectionString, BankingMessageTypes.DailyBalanceSummary);
+        var summaries = await api.Database.ReadOutboxAsync("banking", BankingMessageTypes.DailyBalanceSummary, Cancellation);
         var byTenant = summaries.GroupBy(s => s.Headers[ContextHeaders.TenantId]).ToDictionary(g => g.Key, g => g.Last().Body);
         Assert.Equal([BankingApi.Acme, BankingApi.Globex], byTenant.Keys.Order());
         Assert.Equal((1, 40m), (byTenant[BankingApi.Acme].GetProperty("openAccounts").GetInt32(), byTenant[BankingApi.Acme].GetProperty("totalBalance").GetDecimal()));

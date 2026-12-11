@@ -51,6 +51,7 @@ internal sealed class QueryParameterTransformer : IOpenApiOperationTransformer
             return;
 
         parameter.Description ??= doc.Summary;
-        parameter.Example ??= Examples.Parse(doc.Example, parameter.Schema);
+        if (parameter.Example is null && Examples.TryParse(doc.Example, parameter.Schema, out var example) && example is not null)
+            parameter.Example = example;
     }
 }

@@ -8,5 +8,6 @@
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
     <!-- IRequestHeaderMetadata / IResponseHeaderMetadata: headers other packages attach (ETags, Idempotency), without referencing them. -->
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <InternalsVisibleTo Include="Moderato.AspNetCore.OpenApi.Tests" />
   </ItemGroup>
 </Project>

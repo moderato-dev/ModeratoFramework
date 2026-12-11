@@ -26,10 +26,12 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IOptions<M
     {
         var headers = context.Response.Headers;
         headers.TryAdd("X-Content-Type-Options", "nosniff");
-        headers.TryAdd("Content-Security-Policy", _settings.ContentSecurityPolicy);
+        headers.TryAdd("Content-Security-Policy", IsHtml(context.Response.ContentType) ? _settings.HtmlContentSecurityPolicy : _settings.ContentSecurityPolicy);
         headers.TryAdd("Permissions-Policy", _settings.PermissionsPolicy);
         headers.TryAdd("Referrer-Policy", _settings.ReferrerPolicy);
         if (_isHstsSent && context.Request.IsHttps)
             headers.TryAdd("Strict-Transport-Security", $"max-age={(long)_settings.HstsMaxAge.TotalSeconds}; includeSubDomains");
     }
+
+    private static bool IsHtml(string? contentType) => contentType is not null && contentType.StartsWith("text/html", StringComparison.OrdinalIgnoreCase);
 }

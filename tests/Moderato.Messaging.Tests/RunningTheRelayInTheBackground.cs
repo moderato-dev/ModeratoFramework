@@ -119,6 +119,19 @@ public sealed class RunningTheRelayInTheBackground : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Stopping_twice_at_once_and_again_after_the_host_was_disposed_is_clean()
+    {
+        var host = await StartAsync(Builder());
+        var hosted = host.Services.GetServices<IHostedService>().ToList();
+
+        await Task.WhenAll(hosted.Select(service => service.StopAsync(Token)).Concat(hosted.Select(service => service.StopAsync(Token))));
+        host.Dispose();
+        _host = null;
+
+        foreach (var service in hosted) await service.StopAsync(new CancellationToken(canceled: true)).WaitAsync(Bounded, Token);
+    }
+
+    [Fact]
     public async Task Does_not_relay_when_disabled()
     {
         var builder = Builder(settings: new() { ["Moderato:Messaging:Relay:IsEnabled"] = "false" });

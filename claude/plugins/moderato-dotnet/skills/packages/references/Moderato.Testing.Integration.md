@@ -88,7 +88,17 @@ var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page,
 |`WithConnectionString(name, value)`, `WithSetting(key, value)`|Overrides configuration before `Program` reads it|
 |`Time`|`FakeTimeProvider` replacing `TimeProvider`; shared by a class's tests, so `SetUtcNow` in each test that needs it|
 |`ReplaceService<T>(fake)`, `ConfigureServices(...)`|Fakes for ports, after the app's registrations|
+|`RelayAsync(ct)`|One relay pass (`OutboxRelay.RelayOnceAsync`): every module's outbox to its subscribers; returns the count. Run with `Moderato:Messaging:Relay:IsEnabled` = `false`. No messaging → `InvalidOperationException`|
+|`Jobs`|The in-memory job adapter (`InMemoryJobs`): `Jobs.AdvanceAsync(duration, Time.Advance, ct)`, `Scheduled`, `Recurring`, `Dead`. Another adapter → `InvalidOperationException` naming `UseInMemory`|
+|Outbound HTTP (`IHttpClientFactory` clients)|Still on the real network handler: loopback hosts go through, any other host throws `InvalidOperationException` at once (no retry on the fake clock = no hang) naming the client and how to stub it (`AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` or `ReplaceService`). Every fixture of the host needs the stub|
 |`CreateClientAs(...)`, `CreateAnonymousClient()`|Clients (also on any `WebApplicationFactory<T>`)|
+
+`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the host's own command:
+```csharp
+protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
+protected override Task MigrateAsync(string connectionString, CancellationToken ct) =>
+    DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), ct);   // + settings, e.g. { ["Host:JobsAdapter"] = "Hangfire" }
+```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).
 
@@ -101,8 +111,9 @@ Configure before the first client; afterwards `InvalidOperationException`. A tes
 |ETag|`AssertETag()`, `WithIfNoneMatch(etag)`, `WithIfMatch(etag)`|
 |Idempotency|`WithIdempotencyKey(key)`: send twice, compare|
 |Search, paging|`QueryAsJsonAsync(uri, query)` (HTTP `QUERY`), `ReadPageAsync<T>()`; items with typed IDs: `ReadPageAsync<T>(options)` with `options.Converters.AddIds(catalog)`|
+|Outbox|`Database.ReadOutboxAsync(schema, type?, ct)` → `OutboxMessageRow(Type, Source, Headers, Body)` in publish order, plain SQL on `<schema>.OutboxMessages`; read before `RelayAsync` (the relay deletes what it sent)|
 
-Outbox and audit assertions are not here: they need the EF Core packages.
+Audit trail and concurrency interleaving (a repository decorator that saves a concurrent change between load and save) stay in the app's fixture: they depend on the module's tables and aggregates.
 
 ## Configure
 |Setting|Default|Meaning|

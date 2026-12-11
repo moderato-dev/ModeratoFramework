@@ -46,12 +46,12 @@ public static class EndpointRouteBuilderExtensions
     /// </summary>
     /// <param name="app">The app, or a group to put all modules under (<c>app.MapGroup("/api").MapModules()</c>).</param>
     /// <returns>The same builder.</returns>
-    /// <exception cref="InvalidOperationException">No module was added.</exception>
+    /// <remarks>A host without modules yet (a freshly generated app) maps nothing.</remarks>
     public static IEndpointRouteBuilder MapModules(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
-        var registry = app.ServiceProvider.GetService<IModuleRegistry>()
-            ?? throw new InvalidOperationException("No modules are installed. Add them in the host with builder.AddModule<TModule>() before app.MapModules().");
+        if (app.ServiceProvider.GetService<IModuleRegistry>() is not { } registry)
+            return app;
 
         foreach (var module in registry.Modules)
         {

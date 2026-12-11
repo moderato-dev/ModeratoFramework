@@ -24,8 +24,8 @@ internal sealed class XmlDocSchemaTransformer : IOpenApiSchemaTransformer
             return Task.CompletedTask;
 
         schema.Description ??= doc.Summary;
-        if (schema.Examples is not { Count: > 0 } && Examples.Parse(doc.Example, schema) is { } example)
-            schema.Examples = [example];
+        if (schema.Examples is not { Count: > 0 } && Examples.TryParse(doc.Example, schema, out var example))
+            schema.Examples = [example!];   // a null element is the JSON null example
         return Task.CompletedTask;
     }
 }
