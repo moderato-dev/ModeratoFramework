@@ -2,6 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/Ticketing.Host/Ticketing.Host.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/FakePsp/FakePsp.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Ticketing.ConventionTests/Ticketing.ConventionTests.csproj" />
   </Folder>
@@ -12,6 +15,14 @@
   <Project Path="src/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
   <Project Path="src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
   <Project Path="src/Catalog/Catalog.Module/Catalog.Module.csproj" />
+  <Project Path="src/Payments/Payments.Api/Payments.Api.csproj" />
+  <Project Path="src/Payments/Payments.Application.Contracts/Payments.Application.Contracts.csproj" />
+  <Project Path="src/Payments/Payments.Application/Payments.Application.csproj" />
+  <Project Path="src/Payments/Payments.Domain.Shared/Payments.Domain.Shared.csproj" />
+  <Project Path="src/Payments/Payments.Domain/Payments.Domain.csproj" />
+  <Project Path="src/Payments/Payments.Infrastructure.Database/Payments.Infrastructure.Database.csproj" />
+  <Project Path="src/Payments/Payments.Infrastructure.FakePsp/Payments.Infrastructure.FakePsp.csproj" />
+  <Project Path="src/Payments/Payments.Module/Payments.Module.csproj" />
   <Project Path="src/Reservations/Reservations.Api/Reservations.Api.csproj" />
   <Project Path="src/Reservations/Reservations.Application.Contracts/Reservations.Application.Contracts.csproj" />
   <Project Path="src/Reservations/Reservations.Application/Reservations.Application.csproj" />
@@ -21,6 +32,9 @@
   <Project Path="src/Reservations/Reservations.Module/Reservations.Module.csproj" />
   <Project Path="tests/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj" />
   <Project Path="tests/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
+  <Project Path="tests/Payments.Domain.Tests/Payments.Domain.Tests.csproj" />
+  <Project Path="tests/Payments.IntegrationTests/Payments.IntegrationTests.csproj" />
   <Project Path="tests/Reservations.Domain.Tests/Reservations.Domain.Tests.csproj" />
   <Project Path="tests/Reservations.IntegrationTests/Reservations.IntegrationTests.csproj" />
+  <Project Path="tests/Ticketing.FlowTests/Ticketing.FlowTests.csproj" />
 </Solution>

@@ -14,6 +14,6 @@ public sealed class PayableOrders(IOrderRepository orders) : IPayableOrders
     {
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null) return new OrderNotFoundError(orderId);
-        return new PayableOrder(order.Id, order.TotalInCents, OrderConstants.Currency, order.State, order.ExpiresAt);
+        return new PayableOrder(order.Id, order.TotalInCents, OrderConstants.Currency, order.State, order.ExpiresAt, order.CustomerId);
     }
 }

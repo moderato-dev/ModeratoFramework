@@ -1,0 +1,11 @@
+using Payments.Domain.Shared.Payments;
+using Moderato.Contracts;
+
+namespace Payments.Application.Contracts.Payments;
+
+/// <summary><c>payments.payment-failed.v1</c>: the payment for an order was declined or failed at the PSP. Partition key = order ID.</summary>
+/// <param name="OrderId">The order.</param>
+/// <param name="PaymentId">The payment.</param>
+/// <param name="Reason">The PSP's reason, e.g. <c>card-declined</c>.</param>
+/// <param name="FailedAt">When, UTC.</param>
+public sealed record PaymentFailedIntegrationEvent(OrderId OrderId, PaymentId PaymentId, string Reason, DateTimeOffset FailedAt) : IIntegrationEvent;

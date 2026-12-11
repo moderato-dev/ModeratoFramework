@@ -33,9 +33,9 @@ Any-of-permissions policies: `Reservations.Api/ReservationsPolicies.cs`.
 
 Jobs: `reservations.expire-hold` (delayed), `reservations.cancel-order` (enqueued), `reservations.recalculate-price-levels` (every 5 min, per tenant, Europe/Brussels).
 
-## For Payments
-- Read: `IPayableOrders.GetAsync(orderId, ct)` → `PayableOrder(OrderId, AmountInCents, Currency, State, ExpiresAt)` (`Reservations.Application.Contracts/Orders`).
-- Subscribe, in `ReservationsModule.Install` once `Payments.Application.Contracts` exists, with a thin `IIntegrationEventHandler` per event that maps it and calls (both registered scoped, idempotent, tested in `tests/Reservations.IntegrationTests/Payments`):
+## Payments
+- Read by Payments: `IPayableOrders.GetAsync(orderId, ct)` → `PayableOrder(OrderId, AmountInCents, Currency, State, ExpiresAt, CustomerId)` (`Reservations.Application.Contracts/Orders`; `CustomerId` = who may see the payment).
+- Subscribed in `ReservationsModule.Install` (thin `IIntegrationEventHandler`s in `Orders/RecordPayment`: `RecordSucceededPayment`, `RecordFailedPayment`; tested in `tests/Reservations.IntegrationTests/Payments` and `tests/Ticketing.FlowTests`):
 
 |Event|Calls|Effect|
 |-|-|-|

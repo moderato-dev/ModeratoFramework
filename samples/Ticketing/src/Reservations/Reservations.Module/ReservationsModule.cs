@@ -1,5 +1,7 @@
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
+using Payments.Application.Contracts;
+using Payments.Application.Contracts.Payments;
 using Reservations.Api;
 using Reservations.Api.DiscountCodes.CreateDiscountCode;
 using Reservations.Api.DiscountCodes.DeactivateDiscountCode;
@@ -56,7 +58,7 @@ namespace Reservations.Module;
 
 /// <summary>
 /// The Reservations module: seatings, orders and discount codes. Host: <c>builder.AddModule&lt;ReservationsModule&gt;()</c>.
-/// Payments' events are not subscribed yet: see the module README.
+/// Payments' succeeded and failed payments mark the order paid or cancel it (see the module README).
 /// </summary>
 public sealed class ReservationsModule : IModule, IModuleWithEndpoints
 {
@@ -95,8 +97,8 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<CreateDiscountCodeHandler>();
         services.AddScoped<DeactivateDiscountCodeHandler>();
         services.AddScoped<FindDiscountCodesHandler>();
-        services.AddScoped<MarkOrderPaid>();                    // Payments' turn: subscribe payments.payment-succeeded.v1 (README)
-        services.AddScoped<CancelOrderAfterFailedPayment>();    // Payments' turn: subscribe payments.payment-failed.v1 (README)
+        services.AddScoped<MarkOrderPaid>();
+        services.AddScoped<CancelOrderAfterFailedPayment>();
         services.AddScoped<IPayableOrders, PayableOrders>();    // the synchronous contract for Payments
 
         services.AddMessaging(Name, messaging => messaging
@@ -118,6 +120,9 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             .Subscribes<PerformancePutOnSaleIntegrationEvent, OpenSeatingForPerformance>(CatalogMessageTypes.PerformancePutOnSale)
             .Subscribes<PerformanceCancelledIntegrationEvent, CloseSalesForCancelledPerformance>(CatalogMessageTypes.PerformanceCancelled)
             .Subscribes<PerformanceCompletedIntegrationEvent, CloseSalesForCompletedPerformance>(CatalogMessageTypes.PerformanceCompleted)
+            // Payments' payments
+            .Subscribes<PaymentSucceededIntegrationEvent, RecordSucceededPayment>(PaymentsMessageTypes.PaymentSucceeded)
+            .Subscribes<PaymentFailedIntegrationEvent, RecordFailedPayment>(PaymentsMessageTypes.PaymentFailed)
             // Its own events: the effects on the other aggregates, each in its own transaction
             .Subscribes<OrderPlacedIntegrationEvent, ScheduleHoldExpiry>(ReservationsMessageTypes.OrderPlaced)
             .Subscribes<OrderCancelledIntegrationEvent, ReleaseOrderSeats>(ReservationsMessageTypes.OrderCancelled)

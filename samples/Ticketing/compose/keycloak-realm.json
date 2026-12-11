@@ -10,7 +10,7 @@
       },
       {
         "name": "viewer",
-        "description": "Example role: read permissions only"
+        "description": "Example role: a buyer (reads the catalog, places and pays orders)"
       }
     ]
   },
@@ -115,7 +115,7 @@
       "enabled": true,
       "attributes": {
         "tenant_id": [
-          "acme"
+          "acme-events"
         ]
       },
       "realmRoles": [
@@ -138,7 +138,7 @@
       "enabled": true,
       "attributes": {
         "tenant_id": [
-          "globex"
+          "globex-live"
         ]
       },
       "realmRoles": [

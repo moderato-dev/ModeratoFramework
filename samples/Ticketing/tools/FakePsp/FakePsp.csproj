@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    A stand-in payment service provider for local runs: NOT a module, not deployed. In-memory sessions, a payment page per
+    session with Pay/Decline, and the signed webhook to the app (Payments.Infrastructure.FakePsp is the app's side).
+    Run (http://localhost:5280): see the README of the app.
+  -->
+  <PropertyGroup>
+    <RootNamespace>FakePsp</RootNamespace>
+  </PropertyGroup>
+</Project>

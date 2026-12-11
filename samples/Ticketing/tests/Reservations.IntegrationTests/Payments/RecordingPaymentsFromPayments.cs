@@ -151,7 +151,7 @@ public sealed class RecordingPaymentsFromPayments(ReservationsApi api) : IClassF
         await using var globex = api.TenantScope(ReservationsApi.Globex);
         var elsewhere = await globex.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(placed.OrderId, Cancellation);
 
-        Assert.Equal(new PayableOrder(placed.OrderId, 2500, "EUR", OrderState.AwaitingPayment, placed.ExpiresAt), payable.AssertSuccess());
+        Assert.Equal(new PayableOrder(placed.OrderId, 2500, "EUR", OrderState.AwaitingPayment, placed.ExpiresAt, "customer-1"), payable.AssertSuccess());
         elsewhere.AssertFailure();
     }
 }

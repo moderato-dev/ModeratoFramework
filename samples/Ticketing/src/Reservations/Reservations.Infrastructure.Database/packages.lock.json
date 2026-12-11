@@ -235,11 +235,28 @@
           "Moderato.Results": "[0.1.0, )"
         }
       },
+      "payments.application.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Contracts": "[0.1.0, )",
+          "Payments.Domain.Shared": "[1.0.0, )"
+        }
+      },
+      "payments.domain.shared": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Ids": "[0.1.0, )",
+          "Moderato.Ids.Generators": "[0.1.0, )",
+          "Moderato.Localization.Generators": "[0.1.0, )",
+          "Moderato.Results": "[0.1.0, )"
+        }
+      },
       "reservations.application": {
         "type": "Project",
         "dependencies": {
           "Catalog.Application.Contracts": "[1.0.0, )",
           "Moderato.Layer.Application": "[0.1.0, )",
+          "Payments.Application.Contracts": "[1.0.0, )",
           "Reservations.Application.Contracts": "[1.0.0, )",
           "Reservations.Domain": "[1.0.0, )"
         }

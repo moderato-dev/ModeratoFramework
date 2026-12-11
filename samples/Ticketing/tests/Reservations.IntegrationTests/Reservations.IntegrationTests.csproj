@@ -24,6 +24,8 @@
     <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
     <ProjectReference Include="../../src/Reservations/Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
     <ProjectReference Include="../../src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
+    <!-- The host has Payments: a checkout opens a PSP session. The PSP is the in-memory one of Payments' tests, never the network. -->
+    <Compile Include="../Payments.IntegrationTests/Fixtures/FakePspServer.cs" Link="Fixtures/FakePspServer.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

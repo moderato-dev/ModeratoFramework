@@ -1,7 +1,9 @@
 using Ticketing.Host;
 using Ticketing.Host.Migrations;
+using Ticketing.Host.Seeding;
 using Catalog.Module;
 using Reservations.Module;
+using Payments.Module;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
@@ -70,12 +72,19 @@ builder.AddModeratoJobs(jobs =>
 // The audit module needs at least one audited module, so it joins the host with the first module (HostSettings.AuditedModules).
 builder.AddModule<CatalogModule>();
 builder.AddModule<ReservationsModule>();
+builder.AddModule<PaymentsModule>();
 if (HostSettings.HasModules)
     builder.AddAuditModule(audit => audit
         .AuditedModules(HostSettings.AuditedModules)
         .UseSqlServerConnectionString(HostSettings.AuditConnectionStringName));
 
 var app = builder.Build();
+
+if (args is [DemoData.Command, ..])
+{
+    await DemoData.SeedAsync(app.Services, CancellationToken.None);   // after migrate; demo data for a local run
+    return;
+}
 
 app.UseModeratoServiceDefaults();
 // Before the problem middleware: the culture is an AsyncLocal, so a problem written by an outer middleware (404, 401, 500)

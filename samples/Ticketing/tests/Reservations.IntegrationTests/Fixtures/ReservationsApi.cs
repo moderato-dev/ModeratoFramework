@@ -68,7 +68,12 @@ public sealed class ReservationsApi(TestSqlServer sqlServer) : ApiFixture<Progra
             services.AddSingleton<ConcurrentHolds>();
             services.AddScoped<SeatingRepository>();
             services.AddScoped<ISeatingRepository, InterleavingSeatingRepository>();
+            // Payments (same host) opens a PSP session on every checkout: the in-memory PSP, not psp.example.com.
+            services.AddHttpClient("fake-psp").ConfigurePrimaryHttpMessageHandler(() => Psp);
         });
+
+    /// <summary>The PSP Payments talks to when an order is checked out (kept for the fixture's lifetime).</summary>
+    public global::Payments.IntegrationTests.Fixtures.FakePspServer Psp { get; } = new();
 
     /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>

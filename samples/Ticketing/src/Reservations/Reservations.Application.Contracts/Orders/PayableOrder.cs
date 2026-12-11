@@ -8,4 +8,5 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="Currency">ISO 4217, <c>EUR</c>.</param>
 /// <param name="State">The order's state.</param>
 /// <param name="ExpiresAt">When the hold lapses, UTC.</param>
-public sealed record PayableOrder(OrderId OrderId, int AmountInCents, string Currency, OrderState State, DateTimeOffset ExpiresAt);
+/// <param name="CustomerId">The order's customer (user ID): who may see its payment.</param>
+public sealed record PayableOrder(OrderId OrderId, int AmountInCents, string Currency, OrderState State, DateTimeOffset ExpiresAt, string CustomerId);

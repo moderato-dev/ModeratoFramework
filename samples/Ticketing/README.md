@@ -9,6 +9,21 @@ eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker co
 dotnet run --project src/Ticketing.Host -- migrate
 dotnet run --project src/Ticketing.Host
 ```
+
+### Locally with demo data (Docker host): SQL + Keycloak + FakePsp
+```bash
+docker compose --profile keycloak up -d        # 1433 taken? SQL_PORT=14333 docker compose --profile keycloak up -d
+MSYS_NO_PATHCONV=1 docker compose exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Moderato_dev_1 -C -Q "CREATE DATABASE ticketing"
+# other port: export ConnectionStrings__Default="Server=localhost,14333;Database=ticketing;User Id=sa;Password=Moderato_dev_1;TrustServerCertificate=True"
+#             and the same for ConnectionStrings__Audit and ConnectionStrings__Jobs
+dotnet run --project src/Ticketing.Host -- migrate
+dotnet run --project src/Ticketing.Host -- seed   # per tenant: Main Hall (3 zones, 60 seats), 2 performances on sale, WELCOME10 + PREMIERE25
+dotnet run --project tools/FakePsp                # terminal 2: http://localhost:5280, webhook to http://localhost:5180
+dotnet run --project src/Ticketing.Host           # terminal 3: https://localhost:7180
+```
+Then sign in at `https://localhost:7180/bff/login` as `bob`/`bob` (buyer, `globex-live`): hold seats (`POST /reservations/orders`),
+check out, open `redirectUrl` of `GET /payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice`/`alice` is the
+back office of `acme-events` (`QUERY /payments`, refunds, `QUERY /audit/records`). Stop: `docker compose --profile keycloak down`.
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
@@ -34,7 +49,7 @@ The host answers a browser navigation to an unknown path with `index.html`; API 
 
 |Realm `ticketing`|Value|
 |-|-|
-|Users|`alice`/`alice`: role `admin`, tenant `acme` · `bob`/`bob`: role `viewer`, tenant `globex`|
+|Users|`alice`/`alice`: role `admin` (back office), tenant `acme-events` · `bob`/`bob`: role `viewer` (buyer), tenant `globex-live`|
 |Client `ticketing-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
 |Client `ticketing-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
 |ID token|`realm_access.roles` and `tenant_id` (user attribute)|

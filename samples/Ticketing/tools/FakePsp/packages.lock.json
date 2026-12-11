@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "Moderato.Analyzers": {
+        "type": "Direct",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "QI5joA7WcyadizE9v9R10Ftn8Kqt5wLjL1nSIzglYpYAujF90w0nVA/cKMZlVpzHDg4WyWxGF1wOB5EFQPC3Kg=="
+      }
+    }
+  }
+}

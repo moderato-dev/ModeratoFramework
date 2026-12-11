@@ -8,7 +8,7 @@ services:
   sql:
     image: mcr.microsoft.com/mssql/server:2025-latest
     ports:
-      - "1433:1433"
+      - "${SQL_PORT:-1433}:1433"   # another host port when 1433 is taken: SQL_PORT=14333 docker compose up -d
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: Moderato_dev_1   # the password of appsettings.Development.json

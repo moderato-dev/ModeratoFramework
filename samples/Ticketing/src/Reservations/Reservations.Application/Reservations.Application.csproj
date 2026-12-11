@@ -6,6 +6,7 @@
     <ProjectReference Include="../Reservations.Domain/Reservations.Domain.csproj" />
     <ProjectReference Include="../Reservations.Application.Contracts/Reservations.Application.Contracts.csproj" />
     <ProjectReference Include="../../Catalog/Catalog.Application.Contracts/Catalog.Application.Contracts.csproj" />
+    <ProjectReference Include="../../Payments/Payments.Application.Contracts/Payments.Application.Contracts.csproj" />
     <PackageReference Include="Moderato.Layer.Application" />
   </ItemGroup>
 </Project>
