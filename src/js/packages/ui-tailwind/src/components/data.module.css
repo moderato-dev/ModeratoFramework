@@ -1,0 +1,61 @@
+@reference '../styles/theme.css';
+
+.table {
+  @apply w-full border-collapse text-sm;
+}
+.table__column {
+  @apply border-b-2 border-border-subtle px-3 py-2 text-left font-medium text-text-muted outline-none;
+}
+.table__column--end,
+.table__cell--end {
+  @apply text-right;
+}
+.table__column[data-allows-sorting] {
+  @apply cursor-pointer;
+}
+.table__column[data-focus-visible],
+.table__cell[data-focus-visible],
+.table__row[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.table__sort {
+  @apply ml-1 inline-block;
+}
+.table__row {
+  @apply outline-none;
+}
+.table__row[data-hovered] {
+  @apply bg-surface-muted;
+}
+.table__row[data-selected] {
+  @apply bg-primary-subtle;
+}
+.table__row[data-href],
+.table__row--action {
+  @apply cursor-pointer;
+}
+.table__cell {
+  @apply border-b border-border-subtle px-3 py-2 outline-none;
+}
+.table__empty {
+  @apply px-3 py-8 text-center text-text-muted;
+}
+.table__checkbox {
+  @apply inline-flex size-5 items-center justify-center rounded-sm border-2 border-border bg-surface;
+}
+.table__checkbox[data-selected],
+.table__checkbox[data-indeterminate] {
+  @apply border-primary bg-primary text-text-inverse;
+}
+.table__checkbox[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+
+.description-list {
+  @apply grid gap-x-6 gap-y-2;
+  grid-template-columns: max-content 1fr;
+}
+.description-list__term {
+  @apply font-medium text-text-muted;
+}

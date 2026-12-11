@@ -1,0 +1,20 @@
+@reference '../styles/theme.css';
+
+.form {
+  @apply flex flex-col gap-4;
+}
+.summary {
+  @apply flex flex-col gap-2 rounded-md border-2 border-danger bg-danger-subtle p-4;
+}
+.summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+.summary__title {
+  @apply text-base font-bold text-danger;
+}
+.summary__list {
+  @apply list-disc pl-5;
+}
+.summary__link {
+  @apply text-danger underline;
+}

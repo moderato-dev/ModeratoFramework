@@ -1,0 +1,246 @@
+import { ApiProblem } from '@moderato/api';
+import { Button, Text, type UiComponents } from '@moderato/ui-contracts';
+import { createMemoryHistory, createRoute, Link, RouterProvider } from '@tanstack/react-router';
+import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { useState, type ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  appApi,
+  Authorized,
+  configureApi,
+  createAppRouter,
+  createShellQueryClient,
+  defineSearch,
+  searchParam,
+  useRouteParams,
+  useRouteSearch,
+  defineFeature,
+  parseRuntimeConfig,
+  rootRoute,
+  routesOf,
+  shouldRetry,
+  ShellProvider,
+  UnsavedChangesGuard,
+  useNavigation,
+  type BffAuth,
+  type User,
+} from '../src/index.js';
+import { testComponents } from './ui.js';
+
+const ada: User = {
+  id: 'u1',
+  name: 'Ada',
+  email: undefined,
+  tenantId: undefined,
+  permissions: new Set(['accounts.read']),
+  logoutUrl: '/bff/logout?sid=1',
+};
+
+const components = {
+  ...testComponents,
+  Dialog: ({
+    isOpen,
+    title,
+    children,
+    actions,
+  }: {
+    isOpen: boolean;
+    title: string;
+    children: ReactNode;
+    actions?: ReactNode;
+  }) =>
+    isOpen ? (
+      <div role="alertdialog" aria-label={title}>
+        {children}
+        {actions}
+      </div>
+    ) : null,
+  Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
+  Alert: ({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) => (
+    <div role="alert">
+      <strong>{title}</strong>
+      {children}
+      {actions}
+    </div>
+  ),
+  EmptyState: ({ title }: { title: string }) => <h2>{title}</h2>,
+  ToastProvider: ({ children }: { children: ReactNode }) => children,
+} as unknown as UiComponents;
+
+const searchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'search/$kind',
+  validateSearch: defineSearch({ page: searchParam.integer({ default: 1, min: 1 }) }),
+  component: SearchPage,
+});
+
+function SearchPage() {
+  const { page } = useRouteSearch(searchRoute);
+  const { kind } = useRouteParams(searchRoute);
+  const next: number = page + 1;
+  return <p>{`${kind} page ${String(page)}, next ${String(next)}`}</p>;
+}
+
+const accounts = defineFeature({
+  id: 'accounts',
+  routes: [
+    createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => <Link to="/accounts">Accounts</Link> }),
+    createRoute({ getParentRoute: () => rootRoute, path: 'accounts', component: AccountsPage }),
+    searchRoute,
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: 'broken',
+      component: () => {
+        throw ApiProblem.from(503, { status: 503, title: 'Unavailable', traceId: 'trace-9' });
+      },
+    }),
+  ],
+  navigation: [
+    { label: 'Accounts', to: '/accounts', permission: 'accounts.read' },
+    { label: 'Audit', to: '/audit', permission: 'audit.read' },
+  ],
+});
+
+function AccountsPage() {
+  const [dirty, setDirty] = useState(false);
+  return (
+    <>
+      <h1>Accounts</h1>
+      <Button
+        onPress={() => {
+          setDirty(true);
+        }}
+      >
+        Edit
+      </Button>
+      <Link to="/">Home</Link>
+      <Authorized permission="accounts.close" fallback={<Text>Read only</Text>}>
+        <Button>Close account</Button>
+      </Authorized>
+      <UnsavedChangesGuard when={dirty} />
+    </>
+  );
+}
+
+function Layout({ children }: { children: ReactNode }) {
+  const items = useNavigation([accounts]);
+  return (
+    <>
+      <nav aria-label="Main">
+        {items.map((i) => (
+          <a key={i.to} href={i.to}>
+            {i.label}
+          </a>
+        ))}
+      </nav>
+      <main>{children}</main>
+    </>
+  );
+}
+
+function renderApp(path: string, user: User | null = ada) {
+  const queryClient = createShellQueryClient();
+  const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  const login = vi.fn();
+  const auth: BffAuth = { loadUser: () => Promise.resolve(user), login, logout: vi.fn() };
+  render(
+    <ShellProvider
+      config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
+      auth={auth}
+      queryClient={queryClient}
+      components={components}
+      navigate={vi.fn()}
+      layout={Layout}
+      loading={<p>Signing in…</p>}
+      telemetry={vi.fn()}
+    >
+      <RouterProvider router={router} />
+    </ShellProvider>,
+  );
+  return { login, router };
+}
+
+describe('The shell', () => {
+  it('renders a feature page inside the layout once the user is known', async () => {
+    renderApp('/accounts');
+    expect(screen.getByText('Signing in…')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Accounts' })).toBeInTheDocument();
+  });
+
+  it('sends a visitor without a session to login', async () => {
+    const { login } = renderApp('/accounts', null);
+    await waitFor(() => {
+      expect(login).toHaveBeenCalled();
+    });
+  });
+
+  it('shows only the navigation the user is allowed to use', async () => {
+    renderApp('/accounts');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveTextContent('Accounts');
+    expect(nav).not.toHaveTextContent('Audit');
+  });
+
+  it('hides actions without permission', async () => {
+    renderApp('/accounts');
+    expect(await screen.findByText('Read only')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close account' })).not.toBeInTheDocument();
+  });
+
+  it('asks before leaving a page with unsaved changes', async () => {
+    const { router } = renderApp('/accounts');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Leave without saving?' });
+    await userEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(dialog).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/accounts');
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+  });
+
+  it('shows a route error with its trace id and a retry, keeping the layout', async () => {
+    renderApp('/broken');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('The server could not handle the request. Try again later.');
+    expect(alert).toHaveTextContent('Reference: trace-9');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+  });
+
+  it('gives pages their typed search and path params without a registered router', async () => {
+    renderApp('/search/customers?page=3');
+    expect(await screen.findByText('customers page 3, next 4')).toBeInTheDocument();
+  });
+
+  it('shows page not found for an unknown address', async () => {
+    renderApp('/nope');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  });
+});
+
+describe('The app API client', () => {
+  it('can be declared before startup and is created on first use', async () => {
+    const api = appApi<{
+      '/ping': { get: { responses: { 200: { content: { 'application/json': { ok: boolean } } } } } };
+    }>();
+    const fetch = vi.fn<(request: Request) => Promise<Response>>(() => Promise.resolve(Response.json({ ok: true })));
+    configureApi({ baseUrl: 'https://api.example', fetch });
+    await expect(api.get('/ping')).resolves.toEqual({ ok: true });
+    expect(fetch.mock.calls[0]![0].headers.get('X-CSRF')).toBe('1');
+  });
+
+  it('retries only network and server failures, twice', () => {
+    expect(shouldRetry(0, ApiProblem.network(new TypeError('offline')))).toBe(true);
+    expect(shouldRetry(1, ApiProblem.from(503, { status: 503, title: 'x' }))).toBe(true);
+    expect(shouldRetry(2, ApiProblem.from(503, { status: 503, title: 'x' }))).toBe(false);
+    expect(shouldRetry(0, ApiProblem.from(404, { status: 404, title: 'x' }))).toBe(false);
+    expect(shouldRetry(0, new Error('bug'))).toBe(false);
+  });
+});

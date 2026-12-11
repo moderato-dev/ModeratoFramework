@@ -1,0 +1,5 @@
+{
+  "name": "@acme/features-invalid",
+  "private": true,
+  "type": "module"
+}

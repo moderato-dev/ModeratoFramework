@@ -1,0 +1,37 @@
+{
+  "name": "moderato",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=9.15.9 <10"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "size": "turbo run size",
+    "storybook:build": "turbo run storybook:build",
+    "gen:feature": "turbo gen moderato-feature",
+    "format": "prettier --write --ignore-path src/js/.prettierignore \"src/js/**/*.{ts,tsx,js,mjs,json,css,md}\"",
+    "format:check": "prettier --check --ignore-path src/js/.prettierignore \"src/js/**/*.{ts,tsx,js,mjs,json,css,md}\""
+  },
+  "devDependencies": {
+    "@turbo/gen": "2.11.14",
+    "prettier": "3.10.2",
+    "turbo": "2.11.14"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true
+  },
+  "pnpm": {
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "openapi-typescript>typescript": "6"
+      }
+    }
+  }
+}

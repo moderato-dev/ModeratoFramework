@@ -1,0 +1,142 @@
+// @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { generateMessageTypes, namespaceFromPackageName, validateLocales } from '../src/node/index.js';
+import { main } from '../src/node/cli.js';
+
+const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
+const valid = join(fixtures, 'valid');
+const invalid = join(fixtures, 'invalid');
+
+describe('generating message types from the base language', () => {
+  const output = generateMessageTypes({
+    namespace: 'accounts',
+    source: 'en.json',
+    messages: JSON.parse(readFileSync(join(valid, 'src/locales/en.json'), 'utf8')) as Record<string, unknown>,
+  });
+
+  it('emits one typed entry per key, without metadata entries', () => {
+    expect(output).toContain('export interface AccountsMessages {');
+    expect(output).toContain("'accounts.title': NoParameters;");
+    expect(output).not.toContain("'@accounts.title'");
+  });
+
+  it('types plural parameters as numbers', () => {
+    expect(output).toContain("'accounts.count': { count: number };");
+  });
+
+  it('types date parameters as Date or epoch milliseconds and simple ones as any printable value', () => {
+    expect(output).toContain(
+      "'accounts.opened': { name: string | number | boolean | Date | null; date: number | Date | null };",
+    );
+  });
+
+  it('types select parameters with their keys for completion', () => {
+    expect(output).toContain("'accounts.status': { status: 'open' | 'closed' | (string & {}) | null };");
+  });
+
+  it('documents each key with its base text and description', () => {
+    expect(output).toContain('/** Accounts — Page title of the account list */');
+  });
+
+  it('registers the namespace for typed useTranslation', () => {
+    expect(output).toContain("declare module '@moderato/i18n' {");
+    expect(output).toContain('accounts: AccountsMessages;');
+  });
+
+  it('narrows a parameter used as simple text and as a plural to a number', () => {
+    const text = generateMessageTypes({
+      namespace: 'x',
+      source: 'en.json',
+      messages: { k: '{n} {n, plural, one {item} other {items}}' },
+    });
+    expect(text).toContain("'k': { n: number };");
+  });
+
+  it('rejects an invalid base message, naming key and position', () => {
+    expect(() => generateMessageTypes({ namespace: 'x', source: 'en.json', messages: { k: 'Hi {name' } })).toThrow(
+      /en\.json: 'k' at 8: Expected ',' or '}'/,
+    );
+  });
+
+  it('derives the namespace from the package name', () => {
+    expect(namespaceFromPackageName('@acme/features-customer-care')).toBe('customer-care');
+    expect(namespaceFromPackageName('@acme/web')).toBe('web');
+  });
+});
+
+describe('validating other languages against the base', () => {
+  it('accepts complete, valid translations', () => {
+    const result = validateLocales({ dir: join(valid, 'src/locales'), baseLanguage: 'en' });
+    expect(result.errors).toEqual([]);
+  });
+
+  it('reports missing keys, extra keys, invalid ICU, placeholder mismatches, metadata outside the base and broken JSON', () => {
+    const { errors } = validateLocales({ dir: join(invalid, 'src/locales'), baseLanguage: 'en' });
+    const messages = errors.map((e) => `${e.file}: ${e.message}`);
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        "nl.json: missing key 'accounts.greeting'",
+        "nl.json: extra key 'accounts.extra' (not in en.json)",
+        expect.stringMatching(/^nl\.json: 'accounts\.count' is not valid ICU at 0: Plural needs an 'other' case/),
+        "nl.json: metadata '@accounts.title' belongs in en.json only",
+        "fr.json: 'accounts.greeting' has placeholders {nom}; en.json has {name}",
+        expect.stringMatching(/^de\.json: not valid JSON/),
+      ]),
+    );
+  });
+
+  it('reports keys no source file uses', () => {
+    const { warnings } = validateLocales({
+      dir: join(valid, 'src/locales'),
+      baseLanguage: 'en',
+      sources: join(valid, 'src'),
+    });
+    expect(warnings.map((w) => w.message)).toEqual(["unused key 'accounts.balance'"]);
+  });
+});
+
+describe('the moderato-i18n CLI', () => {
+  let work = '';
+  afterEach(() => {
+    if (work) rmSync(work, { recursive: true, force: true });
+  });
+  const copyValid = (): string => {
+    work = mkdtempSync(join(tmpdir(), 'moderato-i18n-'));
+    cpSync(valid, work, { recursive: true });
+    return work;
+  };
+
+  it('generate writes messages.gen.ts next to the locales, namespace from package.json', () => {
+    const dir = copyValid();
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    expect(main(['generate', '--cwd', dir])).toBe(0);
+    expect(readFileSync(join(dir, 'src/locales/messages.gen.ts'), 'utf8')).toContain('accounts: AccountsMessages;');
+  });
+
+  it('check fails when the generated file is out of date, and passes after generate', () => {
+    const dir = copyValid();
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(main(['check', '--cwd', dir])).toBe(1);
+    main(['generate', '--cwd', dir]);
+    expect(main(['check', '--cwd', dir])).toBe(0);
+    writeFileSync(join(dir, 'src/locales/en.json'), JSON.stringify({ 'accounts.title': 'Changed {x}' }));
+    expect(main(['check', '--cwd', dir])).toBe(1);
+  });
+
+  it('validate exits 1 on errors and prints them', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(main(['validate', '--cwd', invalid])).toBe(1);
+    expect(error.mock.calls.flat().join('\n')).toContain("missing key 'accounts.greeting'");
+  });
+
+  it('prints usage for an unknown command', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(main(['nope'])).toBe(2);
+    expect(error.mock.calls.flat().join('\n')).toContain('Usage');
+  });
+});

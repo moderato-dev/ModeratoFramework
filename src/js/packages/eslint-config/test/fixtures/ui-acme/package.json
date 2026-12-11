@@ -1,0 +1,5 @@
+{
+  "name": "@acme/ui-acme",
+  "private": true,
+  "type": "module"
+}

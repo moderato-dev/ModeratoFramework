@@ -1,0 +1,115 @@
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ESLint } from 'eslint';
+import { describe, expect, it } from 'vitest';
+import { moderato, type ModeratoRole } from '../src/index.js';
+
+const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
+
+async function lint(role: ModeratoRole, packageDir: string, relativeFile: string, code: string): Promise<string[]> {
+  const cwd = join(fixtures, packageDir);
+  const eslint = new ESLint({
+    cwd,
+    overrideConfigFile: true,
+    overrideConfig: moderato({ tsconfigRootDir: cwd, role, typeChecked: false }),
+  });
+  const [result] = await eslint.lintText(code, { filePath: join(cwd, relativeFile) });
+  return (result?.messages ?? []).map((m) => m.ruleId ?? m.message);
+}
+
+describe('a feature package', () => {
+  it('may not import another feature', async () => {
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'src/index.ts',
+      "export { X } from '@acme/features-customers';\n",
+    );
+    expect(rules).toContain('moderato/feature-boundaries');
+  });
+
+  it('may not import a UI adapter', async () => {
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'src/index.ts',
+      "export { Button } from '@moderato/ui-tailwind';\n",
+    );
+    expect(rules).toContain('moderato/feature-boundaries');
+  });
+
+  it('may render its tests through a UI adapter', async () => {
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'test/AccountsPage.test.tsx',
+      "export { tailwindComponents } from '@moderato/ui-tailwind';\n",
+    );
+    expect(rules).not.toContain('moderato/feature-boundaries');
+  });
+
+  it('renders no HTML elements in its business components', async () => {
+    const code = 'export const AccountCard = () => <div>x</div>;\n';
+    const rules = await lint('feature', 'features-accounts', 'src/components/AccountCard.tsx', code);
+    expect(rules).toContain('moderato/no-ui-plumbing');
+  });
+
+  it('may use HTML in stories and tests', async () => {
+    const code = 'export const Wrapper = () => <section aria-label="story">x</section>;\n';
+    const rules = await lint('feature', 'features-accounts', 'src/components/AccountCard.stories.tsx', code);
+    expect(rules).not.toContain('moderato/no-ui-plumbing');
+  });
+});
+
+describe('a UI adapter package', () => {
+  it.each([
+    ['@tanstack/react-query', "export { useQuery } from '@tanstack/react-query';\n"],
+    ['@moderato/api', "export { createApiClient } from '@moderato/api';\n"],
+    ['@moderato/shell', "export { useAuth } from '@moderato/shell';\n"],
+    ['a feature', "export { X } from '@acme/features-accounts';\n"],
+  ])('may not import business code: %s', async (_, code) => {
+    expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain('no-restricted-imports');
+  });
+
+  it('may not call the network', async () => {
+    const code = "export const load = () => fetch('/api');\n";
+    expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain('no-restricted-globals');
+  });
+
+  it('may import its own building blocks', async () => {
+    const code = "export { Button } from 'react-aria-components';\n";
+    expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toEqual([]);
+  });
+});
+
+describe('every React package', () => {
+  it('checks accessibility of JSX', async () => {
+    const code = 'export const Logo = () => <img src="/logo.svg" />;\n';
+    expect(await lint('ui-adapter', 'ui-acme', 'src/Logo.tsx', code)).toContain('jsx-a11y/alt-text');
+  });
+
+  it('checks the rules of hooks', async () => {
+    const code =
+      "import { useState } from 'react';\nexport function C(p: { on: boolean }) { if (p.on) { useState(1); } return null; }\n";
+    expect(await lint('ui-adapter', 'ui-acme', 'src/C.tsx', code)).toContain('react-hooks/rules-of-hooks');
+  });
+});
+
+describe('type-checked linting', () => {
+  it('reports floating promises (strict-type-checked)', async () => {
+    const cwd = join(fixtures, 'typed');
+    const eslint = new ESLint({
+      cwd,
+      overrideConfigFile: true,
+      overrideConfig: moderato({ tsconfigRootDir: cwd, role: 'library' }),
+    });
+    const [result] = await eslint.lintFiles(['src/floating.ts']);
+    expect(result?.messages.map((m) => m.ruleId)).toContain('@typescript-eslint/no-floating-promises');
+  });
+
+  it('leaves formatting to Prettier', async () => {
+    const code = 'export const a = 1;;;\nexport const b   =   "x"\n';
+    const rules = await lint('library', 'typed', 'src/format.ts', code);
+    expect(rules.filter((r) => /semi|quotes|indent/.test(r))).toEqual([]);
+  });
+});

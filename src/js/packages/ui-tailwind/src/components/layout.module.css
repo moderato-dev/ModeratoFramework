@@ -1,0 +1,147 @@
+@reference '../styles/theme.css';
+
+.stack {
+  @apply flex flex-col;
+}
+.stack--row {
+  @apply flex-row;
+}
+.stack--wrap {
+  @apply flex-wrap;
+}
+.gap--none {
+  @apply gap-0;
+}
+.gap--xs {
+  @apply gap-1;
+}
+.gap--sm {
+  @apply gap-2;
+}
+.gap--md {
+  @apply gap-4;
+}
+.gap--lg {
+  @apply gap-6;
+}
+.gap--xl {
+  @apply gap-10;
+}
+.align--start {
+  @apply items-start;
+}
+.align--center {
+  @apply items-center;
+}
+.align--end {
+  @apply items-end;
+}
+.align--stretch {
+  @apply items-stretch;
+}
+.align--baseline {
+  @apply items-baseline;
+}
+.justify--start {
+  @apply justify-start;
+}
+.justify--center {
+  @apply justify-center;
+}
+.justify--end {
+  @apply justify-end;
+}
+.justify--between {
+  @apply justify-between;
+}
+
+.grid {
+  @apply grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min), 100%), 1fr));
+}
+.grid--sm {
+  --grid-min: var(--container-sm);
+}
+.grid--md {
+  --grid-min: var(--container-md);
+}
+.grid--lg {
+  --grid-min: var(--container-lg);
+}
+
+.card {
+  @apply flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-raised p-6 shadow-raised;
+}
+.card__header {
+  @apply flex items-start justify-between gap-4;
+}
+.card__title {
+  @apply text-lg font-bold;
+}
+
+.heading--1 {
+  @apply text-2xl font-bold;
+}
+.heading--2 {
+  @apply text-xl font-bold;
+}
+.heading--3 {
+  @apply text-lg font-bold;
+}
+.heading--4,
+.heading--5,
+.heading--6 {
+  @apply text-base font-bold;
+}
+
+.text--muted {
+  @apply text-text-muted;
+}
+.text--success {
+  @apply text-success;
+}
+.text--warning {
+  @apply text-warning;
+}
+.text--danger {
+  @apply text-danger;
+}
+.text--sm {
+  @apply text-sm;
+}
+.text--lg {
+  @apply text-lg;
+}
+.text--bold {
+  @apply font-bold;
+}
+
+.empty-state {
+  @apply flex flex-col items-center gap-2 rounded-lg border border-dashed border-border-subtle px-6 py-10 text-center;
+}
+.empty-state__title {
+  @apply text-lg font-bold;
+}
+.empty-state__description {
+  @apply text-text-muted;
+}
+
+.page-header {
+  @apply flex flex-col gap-2 pb-6;
+}
+.page-header__row {
+  @apply flex flex-wrap items-start justify-between gap-4;
+}
+.page-header__description {
+  @apply text-text-muted;
+}
+.page-header__actions {
+  @apply flex flex-wrap gap-2;
+}
+.breadcrumbs__list {
+  @apply flex flex-wrap items-center gap-1 text-sm text-text-muted;
+}
+.breadcrumbs__item:not(:last-child)::after {
+  @apply px-1;
+  content: '/';
+}

@@ -1,0 +1,47 @@
+/** Texts the adapter's components render themselves. The shell supplies translations; English is the default. */
+export interface UiMessages {
+  button: { pending: string };
+  dialog: { close: string };
+  pagination: {
+    label: string;
+    previous: string;
+    next: string;
+    page: (page: number) => string;
+    range: (from: number, to: number, total: number) => string;
+    pageSize: string;
+  };
+  table: { loading: string };
+  combobox: { showSuggestions: string; loading: string };
+  date: { pickDate: string };
+  toast: { region: string; dismiss: string };
+  breadcrumbs: { label: string };
+}
+
+export const defaultUiMessages: UiMessages = {
+  button: { pending: 'Working…' },
+  dialog: { close: 'Close' },
+  pagination: {
+    label: 'Pagination',
+    previous: 'Previous page',
+    next: 'Next page',
+    page: (page) => `Page ${page}`,
+    range: (from, to, total) => `${from}–${to} of ${total}`,
+    pageSize: 'Rows per page',
+  },
+  table: { loading: 'Loading…' },
+  combobox: { showSuggestions: 'Show suggestions', loading: 'Loading…' },
+  date: { pickDate: 'Pick a date' },
+  toast: { region: 'Notifications', dismiss: 'Dismiss' },
+  breadcrumbs: { label: 'Breadcrumbs' },
+};
+
+export type DeepPartial<T> = { [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : DeepPartial<T[K]> };
+
+export function mergeMessages(overrides: DeepPartial<UiMessages> | undefined): UiMessages {
+  if (!overrides) return defaultUiMessages;
+  const merged: Record<string, unknown> = {};
+  for (const [group, defaults] of Object.entries(defaultUiMessages)) {
+    merged[group] = { ...defaults, ...(overrides as Record<string, object | undefined>)[group] };
+  }
+  return merged as unknown as UiMessages;
+}

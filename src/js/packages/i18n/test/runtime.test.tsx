@@ -1,0 +1,107 @@
+import { renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it } from 'vitest';
+import {
+  createI18n,
+  defineNamespace,
+  getTranslator,
+  I18nProvider,
+  pickLanguage,
+  useTranslation,
+  type NoParameters,
+} from '../src/index.js';
+
+interface DemoMessages {
+  'demo.title': NoParameters;
+  'demo.count': { count: number };
+  'demo.amount': { amount: number | null };
+  'demo.only-in-english': NoParameters;
+}
+
+declare module '../src/index.js' {
+  interface ResourceNamespaceMap {
+    demo: DemoMessages;
+  }
+}
+
+const demo = defineNamespace('demo', {
+  en: () =>
+    Promise.resolve({
+      default: {
+        'demo.title': 'Accounts',
+        '@demo.title': { description: 'metadata, never a translation' },
+        'demo.count': '{count, plural, one {# account} other {# accounts}}',
+        'demo.amount': 'Balance {amount, number}',
+        'demo.only-in-english': 'Only in English',
+      },
+    }),
+  nl: () => ({
+    'demo.title': 'Rekeningen',
+    'demo.count': '{count, plural, one {# rekening} other {# rekeningen}}',
+    'demo.amount': 'Saldo {amount, number}',
+  }),
+});
+
+describe('createI18n', () => {
+  it('formats ICU messages in the requested culture, also when the text comes from the parent language', async () => {
+    const i18n = await createI18n({ language: 'nl-BE', namespaces: [demo] });
+    const t = getTranslator(i18n, 'demo');
+
+    expect(t('demo.count', { count: 1 })).toBe('1 rekening');
+    expect(t('demo.count', { count: 1500 })).toBe('1.500 rekeningen');
+    expect(t('demo.amount', { amount: 1234.5 })).toBe('Saldo 1.234,5');
+  });
+
+  it('falls back to the base language for a missing key', async () => {
+    const i18n = await createI18n({ language: 'nl', namespaces: [demo] });
+    expect(getTranslator(i18n, 'demo')('demo.only-in-english')).toBe('Only in English');
+  });
+
+  it('never returns metadata entries', async () => {
+    const i18n = await createI18n({ language: 'en', namespaces: [demo] });
+    expect(i18n.getResource('en', 'demo', '@demo.title')).toBeUndefined();
+  });
+
+  it('applies a runtime overlay over the baked-in texts', async () => {
+    const i18n = await createI18n({
+      language: 'nl',
+      namespaces: [demo],
+      overlay: (language) =>
+        Promise.resolve(language === 'nl' ? { demo: { 'demo.title': 'Mijn rekeningen' } } : undefined),
+    });
+    expect(getTranslator(i18n, 'demo')('demo.title')).toBe('Mijn rekeningen');
+  });
+
+  it('does not let a parameter named count trigger i18next plural suffixes', async () => {
+    const i18n = await createI18n({ language: 'en', namespaces: [demo] });
+    expect(getTranslator(i18n, 'demo')('demo.count', { count: 2 })).toBe('2 accounts');
+  });
+
+  it('changes language at runtime', async () => {
+    const i18n = await createI18n({ language: 'en', namespaces: [demo] });
+    await i18n.changeLanguage('nl');
+    expect(getTranslator(i18n, 'demo')('demo.title')).toBe('Rekeningen');
+  });
+});
+
+describe('useTranslation', () => {
+  it('gives a typed translator for the namespace and the current language', async () => {
+    const i18n = await createI18n({ language: 'en', namespaces: [demo] });
+    const wrapper = ({ children }: { children: ReactNode }) => <I18nProvider i18n={i18n}>{children}</I18nProvider>;
+    const { result } = renderHook(() => useTranslation('demo'), { wrapper });
+
+    expect(result.current.t('demo.count', { count: 3 })).toBe('3 accounts');
+    expect(result.current.language).toBe('en');
+    // @ts-expect-error: unknown key
+    result.current.t('demo.unknown');
+    // @ts-expect-error: parameters are required and typed
+    result.current.t('demo.count');
+  });
+});
+
+describe('pickLanguage', () => {
+  it('picks the first preferred language that is supported, matching on the language part', () => {
+    expect(pickLanguage(['en', 'nl', 'fr'], ['de-DE', 'nl-BE', 'en'])).toBe('nl-BE');
+    expect(pickLanguage(['en', 'nl'], ['de-DE'])).toBe('en');
+  });
+});

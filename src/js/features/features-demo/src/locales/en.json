@@ -1,0 +1,11 @@
+{
+  "title": "Demo",
+  "@title": "Page title and navigation label.",
+  "description": "All demo you have access to.",
+  "search": "Search",
+  "column.name": "Name",
+  "count": "{count, plural, =0 {No items} one {# item} other {# items}}",
+  "@count": "Number of results; count is the total over all pages.",
+  "empty.title": "Nothing here yet",
+  "detail.title": "Details"
+}
