@@ -20,13 +20,36 @@ public sealed class BuildingTheCatalog
     }
 
     [Fact]
-    public void A_module_overrides_a_framework_text()
+    public void A_module_cannot_redefine_a_framework_text()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Load(
+            Framework("Moderato.Localization", "en", """{ "concurrency.conflict": "Framework text." }"""),
+            Module("Banking", "en", """{ "concurrency.conflict": "Banking text." }""")));
+
+        Assert.Contains("concurrency.conflict", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Moderato.Localization", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Banking", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("overlay", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_same_key_in_two_framework_packages_is_rejected()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Load(
+            Framework("Moderato.Localization", "en", """{ "concurrency.conflict": "A" }"""),
+            Framework("Moderato.AspNetCore.ETags", "en", """{ "concurrency.conflict": "B" }""")));
+
+        Assert.Contains("Moderato.AspNetCore.ETags", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_overlay_overrides_a_framework_text()
     {
         var catalog = Load(
-            new LocaleSource("Moderato.Localization", "en", Open("""{ "concurrency.conflict": "Framework text." }"""), LocaleSourceKind.Framework),
-            Module("Banking", "en", """{ "concurrency.conflict": "Banking text." }"""));
+            Framework("Moderato.Localization", "en", """{ "concurrency.conflict": "Framework text." }"""),
+            new LocaleSource("overlay/en.json", "en", Open("""{ "concurrency.conflict": "App text." }"""), LocaleSourceKind.Overlay));
 
-        Assert.Equal("Banking text.", catalog.Find("concurrency.conflict", CultureInfo.GetCultureInfo("en"))!.Pattern);
+        Assert.Equal("App text.", catalog.Find("concurrency.conflict", CultureInfo.GetCultureInfo("en"))!.Pattern);
     }
 
     [Fact]
@@ -54,6 +77,9 @@ public sealed class BuildingTheCatalog
 
     private static LocaleSource Module(string origin, string language, string json) =>
         new(origin, language, Open(json), LocaleSourceKind.Module);
+
+    private static LocaleSource Framework(string origin, string language, string json) =>
+        new(origin, language, Open(json), LocaleSourceKind.Framework);
 
     private static Func<Stream> Open(string json) => () => new MemoryStream(Encoding.UTF8.GetBytes(json));
 }

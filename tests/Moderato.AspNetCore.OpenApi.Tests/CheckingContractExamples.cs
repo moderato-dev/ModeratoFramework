@@ -26,6 +26,11 @@ public sealed class CheckingContractExamples : IAsyncLifetime
         Assert.Equal([new OpenApiSchemaProperty("TicketResponse", "note", HasExample: false)], _properties.Where(property => !property.HasExample));
 
     [Fact]
+    public void A_list_or_map_of_a_component_has_the_examples_of_that_component() =>
+        Assert.Equal((true, true), (_properties.Single(p => p is { Schema: "TicketResponse", Property: "watchers" }).HasExample,
+            _properties.Single(p => p is { Schema: "TicketResponse", Property: "watchersByRole" }).HasExample));
+
+    [Fact]
     public void Framework_schemas_pass_too() =>
         Assert.All(_properties.Where(property => property.Schema.Contains("Problem", StringComparison.Ordinal) || property.Schema.StartsWith("PagedResult", StringComparison.Ordinal)),
             property => Assert.True(property.HasExample, $"{property.Schema}.{property.Property}"));

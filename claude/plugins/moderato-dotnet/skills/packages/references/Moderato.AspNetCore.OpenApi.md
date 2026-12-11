@@ -73,7 +73,7 @@ Host `.csproj`:
 |`IRequestHeaderMetadata` (`RequireIfMatch`, `RequireIdempotencyKey`, `ProducesETag`)|Header parameter (`required`, description), once per name|
 |`IResponseHeaderMetadata`|Header on the named responses (none: 2xx and 304): `ETag`, `Idempotent-Replayed`, `Retry-After` (409)|
 |`[AsParameters] PageRequest`|`Page`/`PageSize` optional with `default` 1/25; each query parameter gets its property's summary and example|
-|`SchemaProperties`|Every component property, ordered; a `$ref` counts as having an example|
+|`SchemaProperties`|Every component property, ordered; a `$ref`, or a list or map of one, counts as having an example|
 
 ASP.NET Core's own XML comment generator only reads the compilation that calls `AddOpenApi` and its project references; module contracts in packages would be missed, so this package reads the XML files at runtime (cached per assembly).
 

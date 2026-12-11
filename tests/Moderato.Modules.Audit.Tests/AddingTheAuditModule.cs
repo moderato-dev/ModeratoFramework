@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -98,6 +99,32 @@ public sealed class AddingTheAuditModule
         var exception = Assert.Throws<InvalidOperationException>(() => Builder().AddModule<AuditModule>());
 
         Assert.Contains("AddAuditModule", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_database_can_be_named_and_is_read_when_first_used()
+    {
+        var builder = Builder();
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServerConnectionString("Audit"));
+        builder.Configuration["ConnectionStrings:Audit"] = ConnectionString;
+
+        using var services = builder.Services.BuildServiceProvider();
+        using var scope = services.CreateScope();
+        Assert.Contains("Initial Catalog=unused", scope.ServiceProvider.GetRequiredService<AuditDbContext>().Database.GetConnectionString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_named_database_missing_from_configuration_fails_when_first_used_naming_it()
+    {
+        var builder = Builder();
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServerConnectionString("Audit"));
+
+        using var services = builder.Services.BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var exception = Assert.Throws<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<AuditDbContext>());
+
+        Assert.Contains("'Audit'", exception.Message, StringComparison.Ordinal);
     }
 
     private static HostApplicationBuilder Builder() => Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());

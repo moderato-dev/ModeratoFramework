@@ -82,4 +82,4 @@ Client side of PATCH: `[{"op":"test","path":"/name","value":"Checking"},{"op":"r
 ## Rules
 - [API: concurrency](../../dotnet-backend/references/api.md) · [Status codes](../../dotnet-backend/references/results-and-errors.md)
 - `StaleVersionError(Expected, Actual)` lives with the domain errors (Moderato.Results); 412 only on endpoints with `If-Match`.
-- Translated keys (`locales/*.json`): `ETagProblemCodes`, `patch.conflict` (`fields`, joined in the text, an array in `parameters`), `patch.invalid` (`path`, `reason`), `concurrency.stale-version` (`expected`, `actual`).
+- Translated keys (`locales/*.json`): `ETagProblemCodes`, `patch.conflict` (`fields`, joined in the text, an array in `parameters`), `patch.invalid` (`path`, `reason`). `concurrency.stale-version` (`expected`, `actual`) is a `Moderato.Localization` text, next to `concurrency.conflict`.

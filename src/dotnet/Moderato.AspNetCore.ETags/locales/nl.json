@@ -1,7 +1,6 @@
 {
   "precondition.if-match-required": "Deze wijziging vereist If-Match met de ETag van de versie waarop ze gebaseerd is.",
   "precondition.if-match-invalid": "If-Match moet precies één ETag zijn, zoals GET die teruggeeft.",
-  "concurrency.stale-version": "Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie {expected}, de huidige versie is {actual}). Laad ze opnieuw en probeer het nog eens.",
   "patch.conflict": "Iemand anders heeft {fields} intussen gewijzigd. Laad opnieuw en probeer het nog eens.",
   "patch.invalid": "{reason, select, test-missing {Voeg een test van {path} toe voordat u het vervangt.} operation-not-supported {Alleen test en replace worden ondersteund ({path}).} path-not-found {Het veld {path} bestaat niet.} value-invalid {De waarde voor {path} is ongeldig.} other {De patch is ongeldig bij {path}.}}"
 }

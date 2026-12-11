@@ -6,10 +6,10 @@ namespace Moderato.Localization.Catalog;
 /// <summary>Where a locale file comes from; decides who may override whom.</summary>
 internal enum LocaleSourceKind
 {
-    /// <summary>Texts shipped with Moderato (e.g. <c>concurrency.conflict</c>); a module may override them.</summary>
+    /// <summary>Texts shipped with Moderato packages (e.g. <c>concurrency.conflict</c>); a module never redefines them.</summary>
     Framework,
 
-    /// <summary>A registered module assembly; keys must be unique across modules.</summary>
+    /// <summary>A registered module assembly; keys must be unique across modules and framework packages.</summary>
     Module,
 
     /// <summary>The runtime overlay directory; overrides everything.</summary>

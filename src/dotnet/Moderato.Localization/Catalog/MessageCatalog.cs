@@ -27,8 +27,8 @@ internal sealed class MessageEntry(string key, string language, string pattern, 
 
 /// <summary>
 /// All translations, per language, in one global key space. Lookup walks the culture chain (nl-BE → nl → base language).
-/// Framework texts are defaults a module may override; two modules with the same key are a startup error; the overlay
-/// overrides everything.
+/// A key defined twice by the framework packages and the modules, in any combination, is an error at first use; only the
+/// overlay overrides, and it overrides everything.
 /// </summary>
 internal sealed class MessageCatalog
 {
@@ -55,11 +55,11 @@ internal sealed class MessageCatalog
 
             foreach (var (key, pattern) in Read(source))
             {
-                if (entries.TryGetValue(key, out var existing) && !MayOverride(source.Kind, existing.Kind))
+                if (entries.TryGetValue(key, out var existing) && source.Kind != LocaleSourceKind.Overlay)
                 {
                     throw new InvalidOperationException(
                         $"Translation key '{key}' ({source.Language}) is defined twice: in {existing.Origin} and in {source.Origin}. " +
-                        "Keys are global; prefix them with the module area (area.code).");
+                        "Keys are global; prefix them with the module area (area.code). To reword a framework text, use the overlay directory.");
                 }
 
                 entries[key] = new MessageEntry(key, source.Language, pattern, source.Origin, source.Kind);
@@ -119,9 +119,6 @@ internal sealed class MessageCatalog
             }
         }
     }
-
-    private static bool MayOverride(LocaleSourceKind incoming, LocaleSourceKind existing) =>
-        incoming == LocaleSourceKind.Overlay || (incoming == LocaleSourceKind.Module && existing == LocaleSourceKind.Framework);
 
     /// <summary>A flat JSON object of strings; <c>@key</c> metadata entries (any value) are skipped.</summary>
     private static List<(string Key, string Pattern)> Read(LocaleSource source)

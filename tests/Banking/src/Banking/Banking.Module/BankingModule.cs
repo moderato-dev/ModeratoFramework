@@ -1,0 +1,116 @@
+using Banking.Api;
+using Banking.Api.Accounts.ChangeAccountSettings;
+using Banking.Api.Accounts.CloseAccount;
+using Banking.Api.Accounts.CustomerAccounts;
+using Banking.Api.Accounts.Deposit;
+using Banking.Api.Accounts.GetAccount;
+using Banking.Api.Accounts.OpenAccount;
+using Banking.Api.Accounts.RenameAccount;
+using Banking.Api.Accounts.Withdraw;
+using Banking.Api.Customers.BlockCustomer;
+using Banking.Api.Customers.EligibleCustomers;
+using Banking.Api.Customers.GetCustomer;
+using Banking.Api.Customers.RegisterCustomer;
+using Banking.Application.Accounts.ChangeAccountSettings;
+using Banking.Application.Accounts.CloseAccount;
+using Banking.Application.Accounts.CustomerAccounts;
+using Banking.Application.Accounts.Deposit;
+using Banking.Application.Accounts.GetAccount;
+using Banking.Application.Accounts.OpenAccount;
+using Banking.Application.Accounts.PayWelcomeBonus;
+using Banking.Application.Accounts.RenameAccount;
+using Banking.Application.Accounts.Withdraw;
+using Banking.Application.Contracts;
+using Banking.Application.Contracts.Accounts;
+using Banking.Application.Customers.BlockCustomer;
+using Banking.Application.Customers.EligibleCustomers;
+using Banking.Application.Customers.GetCustomer;
+using Banking.Application.Customers.PrimaryAccount;
+using Banking.Application.Customers.RegisterCustomer;
+using Banking.Domain.Accounts;
+using Banking.Domain.Shared;
+using Banking.Infrastructure.Database;
+using Banking.Infrastructure.Database.Accounts;
+using Banking.Infrastructure.Database.Maintenance;
+using Banking.Infrastructure.Sanctions;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Endpoints;
+using Moderato.Auditing;
+using Moderato.Auditing.Abstractions;
+using Moderato.Ids;
+using Moderato.Jobs;
+using Moderato.Jobs.Abstractions;
+using Moderato.Localization;
+using Moderato.Messaging;
+using Moderato.Modularity;
+
+namespace Banking.Module;
+
+/// <summary>The Banking module: customers and their accounts. Host: <c>builder.AddModule&lt;BankingModule&gt;()</c>.</summary>
+public sealed class BankingModule : IModule, IModuleWithEndpoints
+{
+    /// <inheritdoc />
+    public string Name => BankingNames.Module;
+
+    /// <inheritdoc />
+    public void Install(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddIds(BankingIds.Catalog);   // generated ID catalog: route values, JSON, EF Core
+        services.AddPermissions(BankingPermissions.All);
+        services.AddBankingPolicies();
+        services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));
+        services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
+            .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId")));
+
+        services.AddBankingDatabase(configuration);
+        services.AddSanctionsScreening();
+        AddHandlers(services);
+
+        services.AddMessaging(Name, messaging => messaging
+            .Publishes<AccountOpenedIntegrationEvent>(BankingMessageTypes.AccountOpened)
+            .Publishes<DailyBalanceSummaryIntegrationEvent>(BankingMessageTypes.DailyBalanceSummary)
+            .Handles<AccountOpened, PublishAccountOpened>()
+            .Subscribes<AccountOpenedIntegrationEvent, RecordAccountOpened>(BankingMessageTypes.AccountOpened)
+            .UseBankingDatabase());
+
+        services.AddJobs(Name, jobs => jobs
+            .AddJob<PayWelcomeBonusJob, PayWelcomeBonusArgs>(PayWelcomeBonusJob.Name)
+            .AddJob<PublishDailyBalanceSummaryJob, PublishDailyBalanceSummaryArgs>(PublishDailyBalanceSummaryJob.Name)
+            .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
+                JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
+            .AddJob<PurgeExpiredRecordsJob, PurgeExpiredRecordsArgs>(PurgeExpiredRecordsJob.Name)
+            .AddRecurring(PurgeExpiredRecordsJob.Name, new PurgeExpiredRecordsArgs(),
+                JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
+    }
+
+    /// <inheritdoc />
+    public void MapEndpoints(IEndpointRouteBuilder app) => app
+        .Map<RegisterCustomerEndpoint>()
+        .Map<GetCustomerEndpoint>()
+        .Map<BlockCustomerEndpoint>()
+        .Map<EligibleCustomersEndpoint>()
+        .Map<OpenAccountEndpoint>()
+        .Map<CustomerAccountsEndpoint>()
+        .Map<GetAccountEndpoint>()
+        .Map<RenameAccountEndpoint>()
+        .Map<ChangeAccountSettingsEndpoint>()
+        .Map<DepositEndpoint>()
+        .Map<WithdrawEndpoint>()
+        .Map<CloseAccountEndpoint>();
+
+    private static void AddHandlers(IServiceCollection services) => services
+        .AddScoped<RegisterCustomerHandler>()
+        .AddScoped<GetCustomerHandler>()
+        .AddScoped<BlockCustomerHandler>()
+        .AddScoped<EligibleCustomersLookupHandler>()
+        .AddScoped<OpenAccountHandler>()
+        .AddScoped<GetAccountHandler>()
+        .AddScoped<CustomerAccountsHandler>()
+        .AddScoped<RenameAccountHandler>()
+        .AddScoped<ChangeAccountSettingsHandler>()
+        .AddScoped<DepositHandler>()
+        .AddScoped<WithdrawHandler>()
+        .AddScoped<CloseAccountHandler>();
+}

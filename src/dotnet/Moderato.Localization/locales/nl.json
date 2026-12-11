@@ -1,3 +1,4 @@
 {
-  "concurrency.conflict": "Iemand anders heeft deze gegevens intussen gewijzigd. Laad ze opnieuw en probeer het nog eens."
+  "concurrency.conflict": "Iemand anders heeft deze gegevens intussen gewijzigd. Laad ze opnieuw en probeer het nog eens.",
+  "concurrency.stale-version": "Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie {expected}, de huidige versie is {actual}). Laad ze opnieuw en probeer het nog eens."
 }

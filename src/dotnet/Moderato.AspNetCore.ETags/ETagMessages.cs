@@ -10,7 +10,6 @@ internal static class ETagMessages
     {
         PatchConflictError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["fields"] = new FieldList(e.Fields) },
         InvalidPatchError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["path"] = e.Path, ["reason"] = e.Reason },
-        StaleVersionError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["expected"] = e.Expected, ["actual"] = e.Actual },
         _ => null,
     };
 

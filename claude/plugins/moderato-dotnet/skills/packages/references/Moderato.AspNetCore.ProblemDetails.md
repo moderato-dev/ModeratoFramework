@@ -5,7 +5,7 @@ Every error response as RFC 9457 Problem Details: domain errors via `IProblemFac
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.ProblemDetails" />` (or via `Moderato.Layer.Api`)
 2. Host: `services.AddModeratoProblemDetails(o => o.ErrorTypeBaseUri = new("https://docs.example.com/errors/"))` (idempotent; adds `AddModeratoLocalization`, `AddProblemDetails`, `AddValidation`).
-3. Pipeline, first: `app.UseModeratoProblemDetails()` (= `UseExceptionHandler().UseStatusCodePages()`), then `UseAuthentication()`/`UseAuthorization()` explicitly so 401/403 pass through it, then `UseRequestLocalization(...)` (host concern: user → tenant → global culture).
+3. Pipeline: `UseRequestLocalization(...)` first (the culture is an AsyncLocal: problems written by `UseExceptionHandler`/`UseStatusCodePages` only see a culture set outside them; so the request's own signals, e.g. `Accept-Language`), then `app.UseModeratoProblemDetails()` (= `UseExceptionHandler().UseStatusCodePages()`), then `UseAuthentication()`/`UseAuthorization()` explicitly so 401/403 pass through it. Banking: `tests/Banking/src/Banking.Host/Program.cs`.
 
 ## Types
 |Type|Use|

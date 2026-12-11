@@ -96,6 +96,19 @@ public sealed class ReferencingOtherAssemblies
             VerifyAsync("Moderato.Domain", ["Moderato.Messaging"]),
             VerifyAsync("Banking.Infrastructure.Database.Tests", ["Banking.Module"]));
 
+    [Fact]
+    public Task Vendor_packages_named_like_a_layer_are_not_other_modules() =>
+        VerifyAsync(
+            "Banking.Infrastructure.Sanctions",
+            ["Microsoft.Extensions.AmbientMetadata.Application", "OpenTelemetry.Api", "System.Example.Domain", "Azure.Example.Module"]);
+
+    [Fact]
+    public Task A_domain_project_referencing_a_vendor_package_named_like_a_layer_is_reported_as_a_domain_reference() =>
+        VerifyAsync(
+            "Banking.Domain",
+            ["Microsoft.Extensions.AmbientMetadata.Application"],
+            Expected(DiagnosticIds.DomainReference, "Banking.Domain", "Microsoft.Extensions.AmbientMetadata.Application"));
+
     private static DiagnosticResult Expected(string id, params object[] arguments) =>
         TestSetup.Diagnostic(id).WithArguments(arguments);
 

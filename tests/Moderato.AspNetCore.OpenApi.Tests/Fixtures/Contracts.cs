@@ -49,4 +49,9 @@ public sealed record TicketResponse
 
     // No <example> on purpose: the convention test must find it.
     public string? Note { get; init; }
+
+    // Lists and maps of a component: the component's own properties carry the examples.
+    public IReadOnlyList<CustomerLookupItem> Watchers { get; init; } = [];
+
+    public IReadOnlyDictionary<string, CustomerLookupItem> WatchersByRole { get; init; } = new Dictionary<string, CustomerLookupItem>();
 }

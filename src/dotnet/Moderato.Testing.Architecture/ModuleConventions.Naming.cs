@@ -1,3 +1,4 @@
+using System.CodeDom.Compiler;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -12,13 +13,15 @@ public sealed partial class ModuleConventions
     /// <summary>
     /// Rule: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and method or constructor parameters start with <c>Is</c>, <c>Has</c> or <c>Can</c>
     /// (<c>IsBlocked</c>, <c>isBlocked</c>, <c>_isBlocked</c>). Skipped: names a base type or interface chose, record properties (their constructor parameter is checked),
-    /// extension receivers, <c>disposing</c>, compiler-generated members. Locals are not reflected. Also enforced while typing by analyzer MOD0201.
+    /// extension receivers, <c>disposing</c>, compiler-generated members, and code of source generators (<c>[GeneratedCode]</c> types and
+    /// <c>file</c>-local types, e.g. the OpenAPI XML-comment and regex generators). Locals are not reflected. Also enforced while typing by analyzer MOD0201,
+    /// which also sees <c>file</c>-local types the module wrote itself.
     /// </summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions BooleansUseIsHasCanPrefix()
     {
         var offenders = new List<string>();
-        foreach (var type in TypesOf(NeedAny([.. _assemblies.All], BooleansRule)).Where(type => !typeof(Delegate).IsAssignableFrom(type)))
+        foreach (var type in TypesOf(NeedAny([.. _assemblies.All], BooleansRule)).Where(type => !typeof(Delegate).IsAssignableFrom(type) && !IsGenerated(type)))
         {
             CheckFields(type, offenders);
             CheckProperties(type, offenders);
@@ -84,6 +87,18 @@ public sealed partial class ModuleConventions
                     offenders.Add($"{Describe(type)}.{(method.IsConstructor ? ".ctor" : method.Name)}({name})");
             }
         }
+    }
+
+    /// <summary>Generator output: a <c>[GeneratedCode]</c> type (or nested in one), or a <c>file</c>-local type (its metadata name is mangled with <c>&lt;</c>).</summary>
+    private static bool IsGenerated(Type type)
+    {
+        for (var current = type; current is not null; current = current.DeclaringType)
+        {
+            if (current.IsDefined(typeof(GeneratedCodeAttribute), inherit: false) || current.Name.Contains('<', StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool IsBoolean(Type type) => type == typeof(bool) || type == typeof(bool?);

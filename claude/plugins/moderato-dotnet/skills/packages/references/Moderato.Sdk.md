@@ -14,7 +14,7 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off), deterministic|
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
-|Rules|`Moderato.globalconfig`; `Moderato.Tests.globalconfig` for test projects|
+|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
 
 ## Analyzers
 `Moderato.Analyzers` is added to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>`, only with a reason in the project file and human approval.

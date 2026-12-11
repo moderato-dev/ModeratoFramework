@@ -38,9 +38,13 @@ public sealed class JsonStringLocalizerFactory : IStringLocalizerFactory
 
     private static MessageCatalog Load(ModeratoLocalizationOptions options, ILogger logger)
     {
-        var sources = LocaleSources.FromAssembly(typeof(JsonStringLocalizerFactory).Assembly, LocaleSourceKind.Framework)
+        var own = typeof(JsonStringLocalizerFactory).Assembly;
+        var sources = LocaleSources.FromAssembly(own, LocaleSourceKind.Framework)
+            .Concat(options.FrameworkAssemblies
+                .Where(assembly => assembly != own)
+                .SelectMany(assembly => LocaleSources.FromAssembly(assembly, LocaleSourceKind.Framework)))
             .Concat(options.Assemblies
-                .Where(assembly => assembly != typeof(JsonStringLocalizerFactory).Assembly)
+                .Where(assembly => assembly != own)
                 .SelectMany(assembly => LocaleSources.FromAssembly(assembly, LocaleSourceKind.Module)))
             .Concat(LocaleSources.FromDirectory(options.OverlayDirectory));
         return MessageCatalog.Load(sources, options.BaseLanguage, logger);

@@ -13,7 +13,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case|
 |`IModuleWithEndpoints`|`void MapEndpoints(IEndpointRouteBuilder app)`; implemented next to `IModule`|
 |`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`, `Query = "QUERY"`|
-|`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property initializer (MapModules applies it per module)|
+|`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property's initial value: initializers, and the default of any other non-nullable value type (a `bool` filter), which ASP.NET Core would otherwise require (bodiless 400) (MapModules applies it per module)|
 |`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission|
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|

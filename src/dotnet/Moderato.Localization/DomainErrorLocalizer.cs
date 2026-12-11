@@ -37,8 +37,15 @@ public sealed class DomainErrorLocalizer(JsonStringLocalizerFactory factory, IOp
             }
         }
 
-        return NoParameters;
+        return FrameworkParameters(error) ?? NoParameters;
     }
+
+    // The errors of Moderato.Results, translated by this package's own locale files.
+    private static Dictionary<string, object?>? FrameworkParameters(DomainError error) => error switch
+    {
+        StaleVersionError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["expected"] = e.Expected, ["actual"] = e.Actual },
+        _ => null,
+    };
 }
 
 /// <summary>A translated <see cref="DomainError"/>: the ProblemDetails extensions <c>code</c>, <c>messageKey</c>, <c>parameters</c> and <c>detail</c>.</summary>

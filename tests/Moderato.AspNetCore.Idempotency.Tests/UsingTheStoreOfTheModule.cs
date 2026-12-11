@@ -10,7 +10,8 @@ namespace Moderato.AspNetCore.Idempotency.Tests;
 
 /// <summary>
 /// <c>app.MapModules()</c>: the endpoints of a module use the module's store (keyed by module name, its DbContext) without
-/// naming it; an explicit <c>WithIdempotencyStore</c> wins; a module without its own store uses the default store.
+/// naming it; an explicit <c>WithIdempotencyStore</c> wins; a module without its own store uses the default store in
+/// Development and fails the start elsewhere (its keys would not commit with its changes).
 /// </summary>
 public sealed class UsingTheStoreOfTheModule
 {
@@ -45,23 +46,37 @@ public sealed class UsingTheStoreOfTheModule
     }
 
     [Fact]
-    public async Task Uses_the_default_store_when_the_module_has_none()
+    public async Task In_Development_a_module_without_its_own_store_uses_the_default_store()
     {
-        await using var app = await StartAsync();
+        await using var app = await StartAsync(environment: "Development");
 
         await PostAsync(app, "/banking/accounts", "key-1");
 
         Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(app.Services.GetRequiredService<InMemoryIdempotencyStore>(), Endpoint, "key-1"));
     }
 
-    private Task<TestApp> StartAsync(Action<IServiceCollection>? services = null) => TestApp.StartAsync(
+    [Theory]
+    [InlineData("Testing")]
+    [InlineData("Staging")]
+    public async Task Outside_Development_a_module_without_its_own_store_fails_the_start(string environment)
+    {
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(environment: environment));
+
+        Assert.Contains(Endpoint, exception.Message, StringComparison.Ordinal);
+        Assert.Contains("'banking'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("AddEntityFrameworkIdempotency", exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("archived-accounts", exception.Message, StringComparison.Ordinal);
+    }
+
+    private Task<TestApp> StartAsync(Action<IServiceCollection>? services = null, string environment = "Testing") => TestApp.StartAsync(
         app => app.MapModules(),
         collection =>
         {
             collection.AddSingleton(_accounts);
             services?.Invoke(collection);
         },
-        host: builder => builder.AddModule<BankingModule>());
+        host: builder => builder.AddModule<BankingModule>(),
+        environment: environment);
 
     private static async Task PostAsync(TestApp app, string uri, string key)
     {

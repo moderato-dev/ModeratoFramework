@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Domain rules without I/O: aggregates, value objects, errors, events. Fast; no Docker.
+    xUnit v3 test projects are executables on Microsoft.Testing.Platform: OutputType Exe + IsTestProject (the latter also
+    turns on the SDK's test relaxations, Moderato.Tests.globalconfig).
+    App: <PackageReference Include="Moderato.Testing" /> instead of the ProjectReference.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../../src/Banking/Banking.Domain/Banking.Domain.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -36,7 +36,7 @@ public static class OpenApiDocuments
     /// <summary>
     /// Every property of every component schema and whether it has an example: the input of
     /// <c>ApiConventions.EveryContractPropertyHasAnExample</c> (<c>.Select(p =&gt; new SchemaProperty(p.Schema, p.Property, p.HasExample))</c>).
-    /// A property that refers to another component counts as having one; that component's properties are listed themselves.
+    /// A property that refers to another component (or is a list or map of one) counts as having one; that component's properties are listed themselves.
     /// </summary>
     /// <param name="document">The document.</param>
     /// <returns>The properties, ordered by schema and property name.</returns>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Architecture and API conventions of the module (Moderato.Testing.Architecture), and the drift check of the committed
+    OpenAPI document. Fast: the host is built with placeholder connection strings and nothing touches a database.
+    App: <PackageReference Include="Moderato.Layer.Testing" /> instead of the Moderato.Testing* ProjectReferences.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/Banking.Host/Banking.Host.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The translations and the committed OpenAPI document, as the tests read them. -->
+    <None Include="../../src/Banking/Banking.Domain.Shared/locales/*.json" Link="locales/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Banking.Host/openapi/Banking.Host.json" Link="openapi/Banking.Host.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

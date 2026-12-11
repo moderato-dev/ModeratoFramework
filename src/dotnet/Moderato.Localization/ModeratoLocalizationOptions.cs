@@ -11,6 +11,7 @@ namespace Moderato.Localization;
 public sealed class ModeratoLocalizationOptions
 {
     private readonly List<Assembly> _assemblies = [];
+    private readonly List<Assembly> _frameworkAssemblies = [];
     private readonly List<Func<DomainError, IReadOnlyDictionary<string, object?>?>> _errorParameters = [];
 
     /// <summary>
@@ -27,6 +28,9 @@ public sealed class ModeratoLocalizationOptions
 
     /// <summary>Gets the assemblies whose embedded <c>locales/&lt;language&gt;.json</c> files are loaded, in registration order.</summary>
     internal IReadOnlyList<Assembly> Assemblies => _assemblies;
+
+    /// <summary>Gets the Moderato package assemblies whose locale files are framework texts, in registration order.</summary>
+    internal IReadOnlyList<Assembly> FrameworkAssemblies => _frameworkAssemblies;
 
     /// <summary>Gets the generated parameter readers, in registration order.</summary>
     internal IReadOnlyList<Func<DomainError, IReadOnlyDictionary<string, object?>?>> ErrorParameters => _errorParameters;
@@ -51,11 +55,38 @@ public sealed class ModeratoLocalizationOptions
             _assemblies.Add(assembly);
         }
 
+        AddErrorParameters(errorParameters);
+        return this;
+    }
+
+    /// <summary>
+    /// For Moderato packages (ETags, Idempotency, MultiTenancy): loads the locale files embedded in <paramref name="assembly"/>
+    /// as framework texts, like those of <c>Moderato.Localization</c> itself. Keys are global: a module or another package
+    /// that defines the same key fails at first use; an application rewords a framework text in the overlay
+    /// (<see cref="OverlayDirectory"/>). Registering the same assembly or reader twice has no extra effect.
+    /// </summary>
+    /// <param name="assembly">The package assembly with the embedded locale files.</param>
+    /// <param name="errorParameters">Optional: reads the translation parameters of the package's errors.</param>
+    /// <returns>These options, for chaining.</returns>
+    public ModeratoLocalizationOptions AddFrameworkResources(
+        Assembly assembly,
+        Func<DomainError, IReadOnlyDictionary<string, object?>?>? errorParameters = null)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        if (!_frameworkAssemblies.Contains(assembly))
+        {
+            _frameworkAssemblies.Add(assembly);
+        }
+
+        AddErrorParameters(errorParameters);
+        return this;
+    }
+
+    private void AddErrorParameters(Func<DomainError, IReadOnlyDictionary<string, object?>?>? errorParameters)
+    {
         if (errorParameters is not null && !_errorParameters.Contains(errorParameters))
         {
             _errorParameters.Add(errorParameters);
         }
-
-        return this;
     }
 }

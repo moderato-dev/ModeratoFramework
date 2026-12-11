@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Constants, strongly typed IDs, domain errors and their translations (locales/*.json). BCL-only: never Moderato.Domain (MOD0504).
+    App: <PackageReference Include="Moderato.Results" />, "Moderato.Ids", "Moderato.Ids.Generators", "Moderato.Localization.Generators".
+  -->
+  <Import Project="$(ModeratoSource)Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="$(ModeratoSource)Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Ids/Moderato.Ids.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

@@ -16,7 +16,11 @@ public sealed class PagingAListWithQueryParameters : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _app = await BankingApi.StartAsync(map: app => app.MapGet("/plain", ([AsParameters] EligibleCustomersQuery query) => query).WithPageDefaults());
+        _app = await BankingApi.StartAsync(map: app =>
+        {
+            app.MapGet("/plain", ([AsParameters] EligibleCustomersQuery query) => query).WithPageDefaults();
+            app.MapGet("/accounts", ([AsParameters] AccountsQuery query) => query).WithPageDefaults();
+        });
         _client = _app.ClientWith();
     }
 
@@ -51,6 +55,16 @@ public sealed class PagingAListWithQueryParameters : IAsyncLifetime
         Assert.Equal(1, query.Page);
         Assert.Equal(5, query.PageSize);
     }
+
+    [Fact]
+    public async Task An_absent_filter_without_an_initializer_takes_its_default_instead_of_failing_the_binding()
+    {
+        using var response = await _client.GetAsync(new Uri("/accounts?pageSize=5", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        await response.AssertStatusAsync(System.Net.HttpStatusCode.OK);
+        Assert.Equal(new AccountsQuery { PageSize = 5 }, await response.Content.ReadFromJsonAsync<AccountsQuery>(TestContext.Current.CancellationToken));
+    }
+
 
     private async Task<EligibleCustomersQuery> GetAsync(string uri)
     {

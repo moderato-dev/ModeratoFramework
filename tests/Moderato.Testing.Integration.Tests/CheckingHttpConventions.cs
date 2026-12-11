@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Moderato.Testing.Integration.TestApp;
 using Xunit.Sdk;
 
@@ -142,5 +145,19 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
 
         Assert.Equal(["Cid", "Dee"], page.Items);
         Assert.Equal((2, 2, 5L, 3), (page.Page, page.PageSize, page.TotalItems, page.TotalPages));
+    }
+
+    [Fact]
+    public async Task A_page_of_items_that_need_converters_is_read_with_the_apps_JSON_options()
+    {
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"items":["Monday"],"page":1,"pageSize":25,"totalItems":1,"totalPages":1}""", Encoding.UTF8, "application/json"),
+        };
+        var options = new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { new JsonStringEnumConverter() } };
+
+        var page = await response.ReadPageAsync<DayOfWeek>(options, Cancellation);
+
+        Assert.Equal([DayOfWeek.Monday], page.Items);
     }
 }

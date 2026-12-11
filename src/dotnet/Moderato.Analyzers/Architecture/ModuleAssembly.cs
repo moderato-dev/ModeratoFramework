@@ -4,8 +4,10 @@ namespace Moderato.Analyzers.Architecture;
 /// A module project recognised by its assembly name: <c>&lt;Module&gt;.Domain.Shared</c>, <c>.Domain</c>,
 /// <c>.Application.Contracts</c>, <c>.Application</c>, <c>.Infrastructure.&lt;Adapter&gt;</c> (one segment), <c>.Api</c>,
 /// <c>.Module</c>. The module name is everything before the suffix (<c>Banking</c>, <c>Moderato.Modules.Audit</c>).
-/// Framework packages (<c>Moderato</c>, <c>Moderato.*</c> except <c>Moderato.Modules.*</c>) and every other name
-/// (tests, hosts, tools) are not module projects.
+/// Framework packages (<c>Moderato</c>, <c>Moderato.*</c> except <c>Moderato.Modules.*</c>), vendor packages whose names
+/// happen to end in a layer suffix (<c>Microsoft.*</c>, <c>System.*</c>, <c>Azure.*</c>, <c>OpenTelemetry.*</c>, e.g.
+/// <c>Microsoft.Extensions.AmbientMetadata.Application</c>, <c>OpenTelemetry.Api</c>) and every other name (tests, hosts,
+/// tools) are not module projects.
 /// </summary>
 internal sealed class ModuleAssembly
 {
@@ -20,6 +22,8 @@ internal sealed class ModuleAssembly
         (".Api", ModuleLayer.Api),
         (".Module", ModuleLayer.Module),
     ];
+
+    private static readonly string[] VendorPrefixes = ["Microsoft.", "System.", "Azure.", "OpenTelemetry."];
 
     private ModuleAssembly(string name, string module, ModuleLayer layer)
     {
@@ -36,7 +40,7 @@ internal sealed class ModuleAssembly
 
     public static ModuleAssembly? TryParse(string? name)
     {
-        if (string.IsNullOrEmpty(name) || IsFramework(name!))
+        if (string.IsNullOrEmpty(name) || IsFramework(name!) || IsVendor(name!))
             return null;
 
         var infrastructure = name!.IndexOf(InfrastructureSegment, StringComparison.Ordinal);
@@ -55,6 +59,17 @@ internal sealed class ModuleAssembly
         }
 
         return null;
+    }
+
+    private static bool IsVendor(string name)
+    {
+        foreach (var prefix in VendorPrefixes)
+        {
+            if (name.StartsWith(prefix, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool IsFramework(string name) =>

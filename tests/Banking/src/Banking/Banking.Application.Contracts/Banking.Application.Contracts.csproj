@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The module's public face: requests, responses, integration events, permissions. Other modules reference only this.
+    App: <PackageReference Include="Moderato.Layer.Contracts" />.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Contracts/Moderato.Contracts.csproj" />
+  </ItemGroup>
+</Project>

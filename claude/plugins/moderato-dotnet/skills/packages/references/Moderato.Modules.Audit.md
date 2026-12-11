@@ -31,7 +31,8 @@ Content-Type: application/json
 |-|-|
 |`AddAuditModule(this IHostApplicationBuilder, Action<AuditModuleBuilder>)`|Validates, registers `AuditModule` (`IModule` named `audit`)|
 |`AuditModuleBuilder.AuditedModules(params IEnumerable<string>)`|Modules to subscribe to; required; not `audit`, no duplicates|
-|`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database; required|
+|`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database (one of these two is required)|
+|`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?)`|Same, the connection string `name` read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build, `migrate`); missing at use → `InvalidOperationException` naming it|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
 |`AuditTables.Schema` · `RecordsTableName` · `CreateScriptV1()`|`audit` · `AuditRecords` · DDL (no FluentMigrator reference)|
 |Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions.RecordsRead`|

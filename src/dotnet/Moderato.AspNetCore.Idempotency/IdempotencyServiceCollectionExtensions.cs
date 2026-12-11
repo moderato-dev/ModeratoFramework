@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.Localization;
 
@@ -12,6 +13,8 @@ public static class IdempotencyServiceCollectionExtensions
     /// Adds the options (validated on start) and <see cref="TimeProvider.System"/> unless a <see cref="TimeProvider"/> is
     /// registered, and the translations of <see cref="IdempotencyProblemCodes"/> (en, nl, fr, de; used by Moderato
     /// Problem Details). A store is needed too: <see cref="AddInMemoryIdempotencyStore"/> or a module's database store.
+    /// Outside Development, the start fails when an idempotent endpoint of a module (<c>MapModules()</c>) has no store keyed
+    /// by its module name.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configure">Changes the defaults.</param>
@@ -24,7 +27,9 @@ public static class IdempotencyServiceCollectionExtensions
         if (configure is not null) options.Configure(configure);
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<IdempotencyOptions>>(new IdempotencyOptionsValidator()));
         services.TryAddSingleton(TimeProvider.System);
-        services.Configure<ModeratoLocalizationOptions>(o => o.AddResources(typeof(IdempotencyProblemCodes).Assembly));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, IdempotencyStoreCheck>(
+            provider => new IdempotencyStoreCheck(provider, provider.GetRequiredService<IHostEnvironment>())));
+        services.Configure<ModeratoLocalizationOptions>(o => o.AddFrameworkResources(typeof(IdempotencyProblemCodes).Assembly));
         return services;
     }
 

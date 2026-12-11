@@ -89,10 +89,23 @@ public static class HttpResponseAssertions
     /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>
     /// <param name="cancellationToken">Cancels reading.</param>
     /// <returns>The page: items, page, page size, total items, total pages.</returns>
-    public static async Task<PagedResult<T>> ReadPageAsync<T>(this HttpResponseMessage response, CancellationToken cancellationToken = default)
+    public static Task<PagedResult<T>> ReadPageAsync<T>(this HttpResponseMessage response, CancellationToken cancellationToken = default) =>
+        response.ReadPageAsync<T>(JsonSerializerOptions.Web, cancellationToken);
+
+    /// <summary>
+    /// Fails unless the status is 200; reads the page with the app's JSON options: items with typed IDs need their converters
+    /// (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>, <c>Converters.AddIds(catalog)</c>).
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>
+    /// <param name="options">The JSON options the app writes with.</param>
+    /// <param name="cancellationToken">Cancels reading.</param>
+    /// <returns>The page: items, page, page size, total items, total pages.</returns>
+    public static async Task<PagedResult<T>> ReadPageAsync<T>(
+        this HttpResponseMessage response, JsonSerializerOptions options, CancellationToken cancellationToken = default)
     {
         await response.AssertStatusAsync(HttpStatusCode.OK).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<PagedResult<T>>(JsonSerializerOptions.Web, cancellationToken).ConfigureAwait(false)
+        return await response.Content.ReadFromJsonAsync<PagedResult<T>>(options, cancellationToken).ConfigureAwait(false)
             ?? throw Failure("The page body is empty.");
     }
 

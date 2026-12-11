@@ -1,0 +1,53 @@
+using System.Text.Json;
+using Banking.Application.Accounts.Deposit;
+using Banking.Application.Contracts;
+using Banking.Domain.Accounts;
+using Banking.Domain.Shared;
+using Banking.Infrastructure.Database;
+using Banking.Infrastructure.Sanctions;
+using Moderato.Testing.Architecture;
+
+namespace Banking.ConventionTests;
+
+/// <summary>The module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
+public sealed class FollowingTheModuleConventions
+{
+    private static readonly ModuleConventions Banking = ModuleConventions.For(module => module
+        .DomainShared(typeof(BankingNames).Assembly)
+        .Domain(typeof(Account).Assembly)
+        .ApplicationContracts(typeof(BankingPermissions).Assembly)
+        .Application(typeof(DepositHandler).Assembly)
+        .Infrastructure(typeof(BankingDbContext).Assembly, typeof(SanctionsScreeningClient).Assembly)
+        .Api(typeof(Banking.Api.BankingPolicies).Assembly)
+        .Module(typeof(Banking.Module.BankingModule).Assembly));
+
+    [Fact]
+    public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Banking.DomainIsPure();
+
+    [Fact]
+    public void Other_modules_are_reached_only_through_their_contracts() => Banking.ModulesReferenceOnlyContracts();
+
+    [Fact]
+    public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
+
+    [Fact]
+    public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void Booleans_read_as_questions() => Banking.BooleansUseIsHasCanPrefix();
+
+    [Fact]
+    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
+        Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
+        {
+            ["en"] = KeysOf("en"),
+            ["nl"] = KeysOf("nl"),
+        });
+
+    private static IEnumerable<string> KeysOf(string locale)
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "locales", $"{locale}.json"));
+        using var document = JsonDocument.Parse(stream);
+        return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
+    }
+}

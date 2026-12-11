@@ -25,6 +25,14 @@ public sealed record CustomerResponse
     public required string Name { get; init; }
 }
 
+/// <summary>A page query with non-nullable filters left at their defaults: ASP.NET Core requires them unless they are in the query.</summary>
+public sealed record AccountsQuery : PageRequest
+{
+    public bool IsClosedIncluded { get; init; }
+
+    public int MinimumBalance { get; init; }
+}
+
 public sealed record EligibleCustomersQuery : PageRequest
 {
     /// <example>jans</example>

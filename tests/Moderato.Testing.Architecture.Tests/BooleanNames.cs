@@ -105,4 +105,26 @@ public sealed class BooleanNames : IDisposable
         Assert.Contains("Handler.Done", message, StringComparison.Ordinal);
         Assert.Contains("Endpoint.Done", message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Code_of_source_generators_is_not_the_modules_naming()
+    {
+        var api = _sample.Add("Banking.Api", """
+            namespace Banking.Api
+            {
+                file sealed class XmlComment
+                {
+                    public bool Deprecated { get; set; }
+                }
+
+                [System.CodeDom.Compiler.GeneratedCode("RegexGenerator", "11.0")]
+                internal sealed class Utilities
+                {
+                    internal static bool s_hasTimeout;
+                }
+            }
+            """);
+
+        ModuleConventions.For(module => module.Api(api)).BooleansUseIsHasCanPrefix();
+    }
 }

@@ -1,0 +1,64 @@
+using Banking.Domain.Accounts;
+using Banking.Domain.Shared.Accounts;
+using Banking.Domain.Shared.Customers;
+using Microsoft.Extensions.Time.Testing;
+using Moderato.Testing;
+
+namespace Banking.Domain.Tests.Accounts;
+
+public sealed class OpeningAnAccount
+{
+    private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero));
+    private static readonly AccountName Savings = AccountName.Create("Holiday savings").AssertSuccess();
+
+    [Fact]
+    public void A_customer_opens_an_empty_account_with_the_default_withdrawal_limit()
+    {
+        var account = Account.Open(StoredCustomers.Active(), openAccounts: 0, Savings, Time).AssertSuccess();
+
+        Assert.Equal((StoredCustomers.Id, Savings, 0m, AccountConstants.DefaultWithdrawalLimit, false, Time.GetUtcNow()),
+            (account.CustomerId, account.Name, account.Balance, account.WithdrawalLimit.Value, account.IsClosed, account.OpenedAt));
+        Assert.Equal(0, account.Version);
+    }
+
+    [Fact]
+    public void Opening_raises_AccountOpened_marking_the_first_account()
+    {
+        var first = Account.Open(StoredCustomers.Active(), openAccounts: 0, Savings, Time).AssertSuccess();
+        var second = Account.Open(StoredCustomers.Active(), openAccounts: 1, Savings, Time).AssertSuccess();
+
+        var opened = first.AssertRaised<AccountOpened>();
+        Assert.Equal((first.Id, StoredCustomers.Id, Savings, Time.GetUtcNow(), true), (opened.AccountId, opened.CustomerId, opened.Name, opened.OpenedAt, opened.IsFirstAccount));
+        Assert.False(second.AssertRaised<AccountOpened>().IsFirstAccount);
+    }
+
+    [Fact]
+    public void A_blocked_customer_cannot_open_an_account()
+    {
+        var customer = StoredCustomers.Active();
+        customer.Block();
+
+        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerBlockedError>();
+
+        Assert.Equal(StoredCustomers.Id, error.CustomerId);
+    }
+
+    [Fact]
+    public void A_customer_with_the_maximum_of_open_accounts_cannot_open_another()
+    {
+        var error = Account.Open(StoredCustomers.Active(), AccountConstants.MaxAccountsPerCustomer, Savings, Time)
+            .AssertFailure().Is<MaxAccountsReachedError>();
+
+        Assert.Equal((AccountConstants.MaxAccountsPerCustomer + 1, AccountConstants.MaxAccountsPerCustomer), (error.Actual, error.Maximum));
+    }
+
+    [Fact]
+    public void Every_account_gets_a_new_time_ordered_ID()
+    {
+        var first = Account.Open(StoredCustomers.Active(), 0, Savings, Time).AssertSuccess();
+        Time.Advance(TimeSpan.FromMilliseconds(1));
+        var second = Account.Open(StoredCustomers.Active(), 1, Savings, Time).AssertSuccess();
+
+        Assert.True(first.Id.Value.CompareTo(second.Id.Value) < 0);
+    }
+}

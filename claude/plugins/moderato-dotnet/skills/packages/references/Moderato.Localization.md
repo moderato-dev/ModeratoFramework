@@ -35,7 +35,7 @@ Calling `AddModeratoLocalization` again (one call per module) adds resources; se
 
 ## Lookup
 - One global key space (`area.code`) over all registered assemblies, read at first use.
-- Same key in two modules (same language): `InvalidOperationException` at first use. Framework texts (`concurrency.conflict` in en/nl/fr/de) are defaults a module may override; the overlay overrides everything.
+- Same key twice among the framework packages and the modules, in any combination (same language): `InvalidOperationException` at first use. Framework texts (`concurrency.conflict`, `concurrency.stale-version` in en/nl/fr/de, and those of ETags, Idempotency, MultiTenancy) are reworded only in the overlay, which overrides everything.
 - Culture chain: `nl-BE` → `nl` → `BaseLanguage`. Numbers and dates use the requested culture (`nl-BE`), also when the text comes from `nl`.
 - Missing key: value = key, `ResourceNotFound = true`, warning logged once per key.
 - Invalid ICU (only possible via the overlay): text shown unformatted, warning logged once.
@@ -67,6 +67,7 @@ Same parser at build time (generator) and runtime: everything outside this table
 |Setting|Default|Meaning|
 |-|-|-|
 |`AddResources(assembly, errorParameters?)`|—|Locale files of the assembly; optional generated parameter reader. Repeats are ignored.|
+|`AddFrameworkResources(assembly, errorParameters?)`|—|For Moderato packages: locale files loaded as framework texts (packages call it; apps do not)|
 |`BaseLanguage`|`en`|Last fallback; same value as `ModeratoBaseLanguage` of the projects with locale files|
 |`OverlayDirectory`|none|`<language>.json` files (`nl.json`, `nl-BE.json`, …) that override or add keys; read once at first use; a missing directory is ignored|
 

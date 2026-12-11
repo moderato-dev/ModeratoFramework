@@ -43,7 +43,7 @@ public static class RequestContextServiceCollectionExtensions
         services.TryAddScoped<ITenantResolver>(provider =>
             new ClaimTenantResolver(provider.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.ClaimType));
         services.TryAddScoped<TenantSelection>();
-        services.Configure<ModeratoLocalizationOptions>(o => o.AddResources(typeof(TenancyProblemCodes).Assembly));
+        services.Configure<ModeratoLocalizationOptions>(o => o.AddFrameworkResources(typeof(TenancyProblemCodes).Assembly));
         return services;
     }
 

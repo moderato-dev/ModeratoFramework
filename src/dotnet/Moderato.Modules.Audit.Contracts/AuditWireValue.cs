@@ -13,6 +13,14 @@ namespace Moderato.Modules.Audit.Contracts;
 /// </param>
 public sealed record AuditWireValue(string Kind, string Value)
 {
+    /// <summary>The value kind.</summary>
+    /// <example>text</example>
+    public string Kind { get; init; } = Kind;
+
+    /// <summary>The value as invariant text.</summary>
+    /// <example>Holiday savings</example>
+    public string Value { get; init; } = Value;
+
     /// <summary>The wire form of <paramref name="value"/>.</summary>
     /// <param name="value">The typed value.</param>
     /// <returns>Kind and invariant text.</returns>
@@ -61,6 +69,20 @@ public sealed record AuditWireValue(string Kind, string Value)
 /// <param name="IsValueExcluded">Personal data: only the field is recorded, never its values.</param>
 public sealed record AuditWireFieldChange(string Field, AuditWireValue? OldValue, AuditWireValue? NewValue, bool IsValueExcluded)
 {
+    /// <summary>The field key, translated on read.</summary>
+    /// <example>name</example>
+    public string Field { get; init; } = Field;
+
+    /// <summary>The value before (declared to keep the wire order).</summary>
+    public AuditWireValue? OldValue { get; init; } = OldValue;
+
+    /// <summary>The value after (declared to keep the wire order).</summary>
+    public AuditWireValue? NewValue { get; init; } = NewValue;
+
+    /// <summary>Personal data: only the field is recorded, never its values.</summary>
+    /// <example>false</example>
+    public bool IsValueExcluded { get; init; } = IsValueExcluded;
+
     /// <summary>The wire form of <paramref name="change"/>.</summary>
     /// <param name="change">The field change.</param>
     /// <returns>The wire change.</returns>

@@ -69,7 +69,7 @@ ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperti
 ```
 
 ## Limits
-- References: direct assembly references only. Booleans: locals are not reflected.
+- References: direct assembly references only. Booleans: locals are not reflected; source-generator output (`[GeneratedCode]` and `file`-local types, e.g. OpenAPI XML comments, `[GeneratedRegex]`) is skipped.
 - An error's code is read by building the error once with default arguments.
 - A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
 

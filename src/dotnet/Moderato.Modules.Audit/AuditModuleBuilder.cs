@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modularity;
 
 namespace Moderato.Modules.Audit;
@@ -15,7 +17,7 @@ public sealed class AuditModuleBuilder
 
     internal IReadOnlyList<string> Modules => _auditedModules;
 
-    internal Action<DbContextOptionsBuilder>? Database { get; private set; }
+    internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
 
     /// <summary>
     /// Subscribes to the audit records of <paramref name="modules"/> (<c>&lt;module&gt;.audit-recorded.v1</c>), published by
@@ -57,7 +59,24 @@ public sealed class AuditModuleBuilder
     public AuditModuleBuilder UseSqlServer(string connectionString, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-        Database = options => options.UseSqlServer(connectionString, sqlServer);
+        Database = (_, options) => options.UseSqlServer(connectionString, sqlServer);
+        return this;
+    }
+
+    /// <summary>
+    /// The audit module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read when the first
+    /// <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI generation, tools).
+    /// </summary>
+    /// <param name="name">The connection string name, e.g. <c>Audit</c>.</param>
+    /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
+    /// <returns>The same builder.</returns>
+    public AuditModuleBuilder UseSqlServerConnectionString(string name, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Database = (provider, options) => options.UseSqlServer(
+            provider.GetRequiredService<IConfiguration>().GetConnectionString(name)
+                ?? throw new InvalidOperationException($"The audit module's connection string '{name}' is missing."),
+            sqlServer);
         return this;
     }
 
@@ -71,7 +90,8 @@ public sealed class AuditModuleBuilder
 
         if (Database is null)
         {
-            throw new InvalidOperationException("The audit module has no database: add audit.UseSqlServer(connectionString).");
+            throw new InvalidOperationException(
+                "The audit module has no database: add audit.UseSqlServer(connectionString) or audit.UseSqlServerConnectionString(name).");
         }
     }
 }

@@ -100,7 +100,7 @@ Configure before the first client; afterwards `InvalidOperationException`. A tes
 |Business rule, conflict, 412, generic 500|`AssertProblemAsync(status, code?)`; `GetCode()`, `GetParameter<T>(name)`, `GetTraceId()`|
 |ETag|`AssertETag()`, `WithIfNoneMatch(etag)`, `WithIfMatch(etag)`|
 |Idempotency|`WithIdempotencyKey(key)`: send twice, compare|
-|Search, paging|`QueryAsJsonAsync(uri, query)` (HTTP `QUERY`), `ReadPageAsync<T>()`|
+|Search, paging|`QueryAsJsonAsync(uri, query)` (HTTP `QUERY`), `ReadPageAsync<T>()`; items with typed IDs: `ReadPageAsync<T>(options)` with `options.Converters.AddIds(catalog)`|
 
 Outbox and audit assertions are not here: they need the EF Core packages.
 

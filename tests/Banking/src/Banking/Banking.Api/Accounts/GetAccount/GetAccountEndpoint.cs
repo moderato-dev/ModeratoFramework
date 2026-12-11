@@ -1,0 +1,44 @@
+using System.Security.Claims;
+using Banking.Application.Accounts;
+using Banking.Application.Accounts.GetAccount;
+using Banking.Application.Contracts;
+using Banking.Application.Contracts.Accounts;
+using Banking.Domain.Shared.Accounts;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.ETags;
+using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Context;
+
+namespace Banking.Api.Accounts.GetAccount;
+
+/// <summary>
+/// <c>GET</c>/<c>HEAD /banking/accounts/{accountId}</c>: the account with its version as <c>ETag</c>. Object-level
+/// authorization: a holder (read-own) gets 404 for an account that is not theirs, as for one that does not exist.
+/// </summary>
+public sealed class GetAccountEndpoint : IEndpoint
+{
+    /// <inheritdoc />
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapGetAndHead("/accounts/{accountId}", HandleAsync)
+           .WithName("GetAccount")
+           .WithSummary("Reads an account.")
+           .RequireAuthorization(BankingPolicies.AccountsReadOrReadOwn)
+           .Produces<AccountResponse>()
+           .ProducesETag()
+           .ProducesProblem(StatusCodes.Status404NotFound);
+
+    private static async Task<IResult> HandleAsync(
+        AccountId accountId, ClaimsPrincipal user, IAuthorizationService authorization, ICurrentUser currentUser,
+        GetAccountHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken)
+    {
+        var isStaff = (await authorization.AuthorizeAsync(user, BankingPermissions.AccountsRead)).Succeeded;
+        var viewer = isStaff ? AccountViewer.Staff : AccountViewer.Holder(currentUser.UserId ?? string.Empty);
+        return (await handler.HandleAsync(accountId, viewer, cancellationToken)).Match(
+            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
+            error => problems.Create(error, StatusCodes.Status404NotFound));
+    }
+}

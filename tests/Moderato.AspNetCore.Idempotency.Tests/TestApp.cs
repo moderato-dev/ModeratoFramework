@@ -34,10 +34,10 @@ internal sealed class TestApp : IAsyncDisposable
     public IEnumerable<Endpoint> Endpoints => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
 
     public static async Task<TestApp> StartAsync(
-        Action<WebApplication> map, Action<IServiceCollection>? services = null, bool isIdempotencyUsed = true, Action<IHostApplicationBuilder>? host = null)
+        Action<WebApplication> map, Action<IServiceCollection>? services = null, bool isIdempotencyUsed = true, Action<IHostApplicationBuilder>? host = null, string environment = "Testing")
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
-        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environment });
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddProblemDetails();

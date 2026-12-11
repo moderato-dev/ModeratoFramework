@@ -44,7 +44,7 @@ Task AbandonAsync(IdempotencyKey key, CancellationToken cancellationToken);
 // IdempotencyRequest(Key, RequestHash, ExpiresAt) · IdempotencyKey(TenantId?, UserId?, Endpoint, Key).Id = 64 hex (PK)
 // IdempotentResponse(StatusCode, IReadOnlyDictionary<string,string> Headers, ReadOnlyMemory<byte> Body)
 ```
-Resolved per request from `RequestServices`: keyed by `WithIdempotencyStore(key)`; else, on an endpoint of `MapModules()`, keyed by the module name when the module registered one; else unkeyed, so a database store shares the module's scoped DbContext with the handler. Sequence of a database store (EF Core):
+Resolved per request from `RequestServices`: keyed by `WithIdempotencyStore(key)`; else, on an endpoint of `MapModules()`, keyed by the module name when the module registered one; else unkeyed, so a database store shares the module's scoped DbContext with the handler. Outside Development the start fails (`InvalidOperationException`, after the server started) when an idempotent `MapModules()` endpoint's module has no keyed store: the unkeyed fallback would not commit with the module's changes. Sequence of a database store (EF Core):
 
 1. `BeginAsync`: on the module DbContext begin a transaction (read committed); delete the row of `Key.Id` if `ExpiresAt <= now`; INSERT the pending row (`Id`, tenant, user, endpoint, key, `RequestHash`, `ExpiresAt`, no response) with a short lock timeout.
    - Inserted → `Claimed`; the transaction stays open.
