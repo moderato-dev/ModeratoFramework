@@ -53,6 +53,7 @@
   </Folder>
   <Folder Name="/Edges/">
     <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
@@ -68,6 +69,7 @@
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Bff.Tests/Moderato.AspNetCore.Bff.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Endpoints.Tests/Moderato.AspNetCore.Endpoints.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Idempotency.Tests/Moderato.AspNetCore.Idempotency.Tests.csproj" />
@@ -110,6 +112,16 @@
   <Folder Name="/Templates/">
     <Project Path="src/dotnet/Moderato.Templates/Moderato.Templates.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="src/dotnet/Directory.Build.props" />
+    <File Path="src/dotnet/Directory.Build.targets" />
+    <File Path="tests/Directory.Build.props" />
+    <File Path="tests/Directory.Build.targets" />
+    <File Path="version.json" />
+  </Folder>
   <Folder Name="/Samples/Banking/">
     <Project Path="tests/Banking/src/Banking.Host/Banking.Host.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Api/Banking.Api.csproj" />
@@ -125,15 +137,5 @@
     <Project Path="tests/Banking/tests/Banking.IntegrationTests/Banking.IntegrationTests.csproj" />
     <File Path="tests/Banking/Directory.Build.props" />
     <File Path="tests/Banking/Directory.Build.targets" />
-  </Folder>
-  <Folder Name="/Solution Items/">
-    <File Path="Directory.Packages.props" />
-    <File Path="global.json" />
-    <File Path="nuget.config" />
-    <File Path="src/dotnet/Directory.Build.props" />
-    <File Path="src/dotnet/Directory.Build.targets" />
-    <File Path="tests/Directory.Build.props" />
-    <File Path="tests/Directory.Build.targets" />
-    <File Path="version.json" />
   </Folder>
 </Solution>

@@ -12,6 +12,24 @@ dotnet run --project src/ModeratoApp.Host
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
+## Sign-in
+`Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
+- BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
+  `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
+- Locally: `docker compose --profile keycloak up -d`, then `dotnet run --project src/ModeratoApp.Host` and open
+  `https://localhost:7180/bff/login` (Keycloak admin: http://localhost:8080, admin/admin).
+
+|Realm `moderatoapp`|Value|
+|-|-|
+|Users|`alice`/`alice`: role `admin`, tenant `acme` · `bob`/`bob`: role `viewer`, tenant `globex`|
+|Client `moderatoapp-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
+|Client `moderatoapp-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
+|ID token|`realm_access.roles` and `tenant_id` (user attribute)|
+
+The client secret in `appsettings.Development.json` is the local realm's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment at the identity provider.
+
 ## Test
 ```bash
 dotnet test                       # domain, convention and flow tests: nothing needed

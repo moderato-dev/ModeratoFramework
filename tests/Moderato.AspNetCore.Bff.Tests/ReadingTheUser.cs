@@ -1,0 +1,65 @@
+using System.Net;
+using System.Text.Json;
+using Moderato.Testing.Integration;
+
+namespace Moderato.AspNetCore.Bff.Tests;
+
+/// <summary><c>GET /bff/user</c>, as <c>@moderato/shell</c> (<c>auth.ts</c>) reads it.</summary>
+public sealed class ReadingTheUser
+{
+    [Fact]
+    public async Task Without_a_session_the_user_is_401()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var response = await browser.FetchAsync("/bff/user");
+
+        await response.AssertProblemAsync(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task The_user_has_exactly_the_shape_the_shell_expects()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan Janssens", "jan@example.test", "acme", "teller"));
+
+        using var response = await browser.FetchAsync("/bff/user");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var user = json.RootElement;
+        Assert.Equal(["sub", "name", "email", "tenantId", "permissions", "logoutUrl"], user.EnumerateObject().Select(property => property.Name));
+        Assert.Equal("u-1", user.GetProperty("sub").GetString());
+        Assert.Equal("Jan Janssens", user.GetProperty("name").GetString());
+        Assert.Equal("jan@example.test", user.GetProperty("email").GetString());
+        Assert.Equal("acme", user.GetProperty("tenantId").GetString());
+        Assert.Equal([BffApp.OpenAccounts, BffApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.StartsWith("/bff/logout?sid=", user.GetProperty("logoutUrl").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Email_and_tenant_are_left_out_when_the_identity_provider_has_none()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-2", "No Tenant"));
+
+        using var response = await browser.FetchAsync("/bff/user");
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(["sub", "name", "permissions", "logoutUrl"], json.RootElement.EnumerateObject().Select(property => property.Name));
+        Assert.Empty(json.RootElement.GetProperty("permissions").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task With_a_session_a_request_without_the_csrf_header_is_rejected()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan Janssens", TenantId: "acme"));
+
+        using var response = await browser.FetchAsync("/bff/user", hasCsrfHeader: false);
+
+        await response.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.CsrfHeaderRequired);
+    }
+}

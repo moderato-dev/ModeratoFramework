@@ -46,6 +46,7 @@
 - [Integration test scenarios](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/integration-tests.md)
 - [Moderato.Analyzers](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md)
 - [Moderato.AspNetCore.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Auditing.md)
+- [Moderato.AspNetCore.Bff](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.md)
 - [Moderato.AspNetCore.ETags](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.ETags.md)
 - [Moderato.AspNetCore.Endpoints](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Endpoints.md)
 - [Moderato.AspNetCore.Idempotency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Idempotency.md)

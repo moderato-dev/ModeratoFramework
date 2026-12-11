@@ -1,6 +1,7 @@
 using ModeratoApp.Host;
 using ModeratoApp.Host.Migrations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Idempotency;
@@ -31,13 +32,17 @@ builder.AddModeratoServiceDefaults();
 builder.Services.AddModeratoMultiTenancy(builder.Configuration);
 builder.Services.AddModeratoAuditing();
 
-// HTTP edge: problems, endpoints, ETags, idempotency, OpenAPI; user and tenant from the token.
+// HTTP edge: problems, endpoints, ETags, idempotency, OpenAPI; user and tenant from the session cookie or the token.
 builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
 builder.Services.AddModeratoOpenApi();
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
+var isBff = HostSettings.IsBff(builder.Configuration);
+if (isBff)
+    builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
+else
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
 builder.Services.AddAuthorization();
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
@@ -76,13 +81,16 @@ app.UseRequestLocalization(localization => localization
     .AddSupportedUICultures(HostSettings.Cultures));
 app.UseModeratoProblemDetails();
 app.UseAuthentication();
+if (isBff) app.UseModeratoBff();   // requests with the session cookie need X-CSRF: 1 on the module endpoints
 app.UseModeratoCurrentUser();
 app.UseModeratoTenantResolution();
 app.UseAuthorization();
 app.UseModeratoIdempotency();
 
+if (isBff) app.MapModeratoBff();   // /bff/login, /bff/logout, /bff/user
 // MapModules refuses to run without modules.
-if (HostSettings.HasModules) app.MapModules();
+IEndpointRouteBuilder modules = isBff ? app.MapGroup("").RequireBffCsrfHeader() : app;
+if (HostSettings.HasModules) modules.MapModules();
 app.MapModeratoOpenApi();
 app.MapModeratoHealthEndpoints();
 

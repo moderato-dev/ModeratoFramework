@@ -18,6 +18,7 @@
     <PackageReference Include="FluentMigrator.Runner.SqlServer" />
     <PackageReference Include="Moderato.Layer.Host" />
     <PackageReference Include="Moderato.Layer.Api" />
+    <PackageReference Include="Moderato.AspNetCore.Bff" />
     <PackageReference Include="Moderato.Modules.Audit" />
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
     <PackageReference Include="Moderato.Jobs.Hangfire" />

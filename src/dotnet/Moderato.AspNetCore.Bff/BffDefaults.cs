@@ -1,0 +1,38 @@
+namespace Moderato.AspNetCore.Bff;
+
+/// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato/shell</c> (<c>auth.ts</c>).</summary>
+public static class BffDefaults
+{
+    /// <summary>The configuration section of <see cref="BffOptions"/>.</summary>
+    public const string SectionName = "Moderato:Bff";
+
+    /// <summary>The session cookie scheme: default for authenticate, challenge (401) and forbid (403).</summary>
+    public const string CookieScheme = "Moderato.Bff.Cookie";
+
+    /// <summary>The OpenID Connect scheme: only <c>/bff/login</c> challenges it, only <c>/bff/logout</c> signs out of it.</summary>
+    public const string OpenIdConnectScheme = "Moderato.Bff.OpenIdConnect";
+
+    /// <summary>The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.</summary>
+    public const string CsrfHeaderName = "X-CSRF";
+
+    /// <summary>The required value of <see cref="CsrfHeaderName"/>.</summary>
+    public const string CsrfHeaderValue = "1";
+
+    /// <summary>The claim with the BFF's own random session id: <c>logoutUrl</c> carries it, <c>/bff/logout</c> checks it.</summary>
+    public const string SessionIdClaimType = "bff_sid";
+
+    /// <summary><c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.</summary>
+    public const string LoginPath = "/bff/login";
+
+    /// <summary><c>GET /bff/logout?sid=&lt;session id&gt;&amp;returnUrl=&lt;local path&gt;</c>.</summary>
+    public const string LogoutPath = "/bff/logout";
+
+    /// <summary><c>GET /bff/user</c> with <c>X-CSRF: 1</c>: the signed-in user, or 401.</summary>
+    public const string UserPath = "/bff/user";
+
+    /// <summary>Where the identity provider returns the code (<c>redirect_uri</c>; register it at the identity provider).</summary>
+    public const string CallbackPath = "/bff/signin-oidc";
+
+    /// <summary>Where the identity provider returns after logout (<c>post_logout_redirect_uri</c>; register it too).</summary>
+    public const string SignedOutCallbackPath = "/bff/signout-callback-oidc";
+}

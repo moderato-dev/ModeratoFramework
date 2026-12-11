@@ -1,0 +1,77 @@
+using Microsoft.Extensions.Options;
+
+namespace Moderato.AspNetCore.Bff;
+
+/// <summary>
+/// The BFF (section <c>Moderato:Bff</c>): the identity provider (any OpenID Connect provider: Keycloak locally, Entra ID in
+/// Azure), the mapping of its claims to the Moderato claims, and the session lifetime. Validated at start.
+/// </summary>
+public sealed class BffOptions
+{
+    /// <summary>The issuer URL, e.g. <c>http://localhost:8080/realms/app</c> or <c>https://login.microsoftonline.com/{tenant}/v2.0</c>. HTTPS, except on loopback.</summary>
+    public string Authority { get; set; } = "";
+
+    /// <summary>The client id registered at the identity provider.</summary>
+    public string ClientId { get; set; } = "";
+
+    /// <summary>
+    /// The client secret of a confidential client: from configuration only (user secrets locally, a Key Vault reference in
+    /// Azure), never in code. Empty: a public client (PKCE only).
+    /// </summary>
+    public string? ClientSecret { get; set; }
+
+    /// <summary>Scopes requested on top of <c>openid profile email</c>.</summary>
+    public IList<string> AdditionalScopes { get; } = [];
+
+    /// <summary>
+    /// The ID token claim with the user's roles: a claim type (<c>roles</c>, Entra ID app roles), or a path into a JSON claim
+    /// (<c>realm_access.roles</c>, <c>resource_access.{client}.roles</c>: Keycloak). Default <c>roles</c>.
+    /// </summary>
+    public string RoleClaimType { get; set; } = "roles";
+
+    /// <summary>
+    /// Identity provider role → Moderato permissions (<c>"teller": ["accounts.read", "accounts.open"]</c>). Explicit: an unmapped
+    /// role grants nothing, and the roles themselves do not reach the session.
+    /// </summary>
+    public IDictionary<string, IList<string>> RolePermissions { get; } = new Dictionary<string, IList<string>>(StringComparer.Ordinal);
+
+    /// <summary>The ID token claim with the user's tenant id; it becomes the tenant claim of tenant resolution. Default <c>tenant_id</c>.</summary>
+    public string TenantClaimType { get; set; } = "tenant_id";
+
+    /// <summary>The session ends after this long without a request (sliding). Default 30 minutes, the shell's <c>idleTimeoutMinutes</c>.</summary>
+    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromMinutes(30);
+
+    /// <summary>The session ends this long after sign-in, active or not. Default 8 hours. At least <see cref="IdleTimeout"/>.</summary>
+    public TimeSpan AbsoluteLifetime { get; set; } = TimeSpan.FromHours(8);
+
+    /// <summary>
+    /// The session cookie's name; starts with <c>__Host-</c> (Secure, path <c>/</c>, no domain). Cookies ignore the port: give
+    /// apps that share a host name (localhost) their own name.
+    /// </summary>
+    public string CookieName { get; set; } = "__Host-bff";
+}
+
+/// <summary>Start-time validation of <see cref="BffOptions"/>.</summary>
+internal sealed class BffOptionsValidator : IValidateOptions<BffOptions>
+{
+    public ValidateOptionsResult Validate(string? name, BffOptions options)
+    {
+        var failures = new List<string>();
+        if (!Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority)
+            || (authority.Scheme != Uri.UriSchemeHttps && !(authority.Scheme == Uri.UriSchemeHttp && authority.IsLoopback)))
+            failures.Add($"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for a local Keycloak).");
+        if (string.IsNullOrWhiteSpace(options.ClientId))
+            failures.Add($"{BffDefaults.SectionName}:ClientId is required.");
+        if (string.IsNullOrWhiteSpace(options.RoleClaimType))
+            failures.Add($"{BffDefaults.SectionName}:RoleClaimType is required.");
+        if (string.IsNullOrWhiteSpace(options.TenantClaimType))
+            failures.Add($"{BffDefaults.SectionName}:TenantClaimType is required.");
+        if (options.IdleTimeout <= TimeSpan.Zero)
+            failures.Add($"{BffDefaults.SectionName}:IdleTimeout must be positive.");
+        if (options.AbsoluteLifetime < options.IdleTimeout)
+            failures.Add($"{BffDefaults.SectionName}:AbsoluteLifetime must be at least IdleTimeout.");
+        if (!options.CookieName.StartsWith("__Host-", StringComparison.Ordinal))
+            failures.Add($"{BffDefaults.SectionName}:CookieName must start with __Host-.");
+        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
+}
