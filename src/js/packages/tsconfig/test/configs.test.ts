@@ -70,6 +70,10 @@ describe.each(['library', 'app', 'node'] as const)('the %s config', (config) => 
 describe('the library config', () => {
   it('requires file extensions on relative imports so Node can run the output', () => {
     const source = "import { a } from './dependency';\nexport const b = a;\n";
-    expect(diagnosticsFor('library', source, 'export const a = 1;\n')).toContain(2834);
+    // 2834 = extension required; 2835 = the same, with a "did you mean './dependency.js'?" hint when TypeScript can see the file
+    // (differs per environment for these virtual files).
+    expect(diagnosticsFor('library', source, 'export const a = 1;\n')).toSatisfy(
+      (codes: number[]) => codes.includes(2834) || codes.includes(2835),
+    );
   });
 });
