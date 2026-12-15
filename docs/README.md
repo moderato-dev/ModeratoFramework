@@ -31,15 +31,4 @@ Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md)
 |Upgrades|`moderato-engineering/upgrade`|
 
 ## Roadmap
-Order: foundation → templates → Banking sample on templates + packages. TDD throughout; tests are the living documentation.
-
-|Item|Status|
-|-|-|
-|`Moderato.Sdk`, core and edge packages (`src/README.md`)|Built; publish to the feed: next|
-|`dotnet new moderato-app/-module/-feature` (the app includes the web frontend, ADR-0028)|Built (`template-smoke`)|
-|Banking reference (`tests/Banking`, validates the example feature)|Built|
-|`turbo gen` generators, `@moderato/*` packages|Built|
-|Ticketing sample (`samples/Ticketing`, built with the templates and plugins)|Next|
-|Versioned docs site + remote MCP (ADR-0016)|Next|
-|Deterministic outer harness (headless Claude)|Later|
-|Security deep dive (OWASP ASVS 5.0)|Later|
+GitHub milestones are the roadmap: `M1 Baseline green` → `M2 Sync and docs` → `M3 Decisions applied` → `M4 Ready for the first app` (then one PR per issue) → `Later`. What is built: `README.md` (Contents).
