@@ -26,15 +26,15 @@
   },
   "pnpm": {
     "overrides": {
-      "@moderato/api": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-api-0.1.0.tgz",
-      "@moderato/eslint-config": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-eslint-config-0.1.0.tgz",
-      "@moderato/generators": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-generators-0.1.0.tgz",
-      "@moderato/i18n": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-i18n-0.1.0.tgz",
-      "@moderato/shell": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-shell-0.1.0.tgz",
-      "@moderato/size-budget": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-size-budget-0.1.0.tgz",
-      "@moderato/tsconfig": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-tsconfig-0.1.0.tgz",
-      "@moderato/ui-contracts": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-ui-contracts-0.1.0.tgz",
-      "@moderato/ui-tailwind": "file:C:/Source/personal/ModeratoFramework/.npm-local/moderato-ui-tailwind-0.1.0.tgz"
+      "@moderato/api": "file:../../.npm-local/moderato-api-0.1.0.tgz",
+      "@moderato/eslint-config": "file:../../.npm-local/moderato-eslint-config-0.1.0.tgz",
+      "@moderato/generators": "file:../../.npm-local/moderato-generators-0.1.0.tgz",
+      "@moderato/i18n": "file:../../.npm-local/moderato-i18n-0.1.0.tgz",
+      "@moderato/shell": "file:../../.npm-local/moderato-shell-0.1.0.tgz",
+      "@moderato/size-budget": "file:../../.npm-local/moderato-size-budget-0.1.0.tgz",
+      "@moderato/tsconfig": "file:../../.npm-local/moderato-tsconfig-0.1.0.tgz",
+      "@moderato/ui-contracts": "file:../../.npm-local/moderato-ui-contracts-0.1.0.tgz",
+      "@moderato/ui-tailwind": "file:../../.npm-local/moderato-ui-tailwind-0.1.0.tgz"
     },
     "peerDependencyRules": {
       "allowedVersions": {
