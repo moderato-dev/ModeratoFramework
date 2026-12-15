@@ -38,7 +38,7 @@ jobs:
         run: bash scripts/ci/start-sql.sh
       - run: pnpm install --frozen-lockfile
       - run: dotnet restore Moderato.slnx -p:RestoreUseStaticGraphEvaluation=true
-      - name: Test (slow + Service Bus emulator: the runner has Docker)
+      - name: Test (slow + Service Bus emulator, the runner has Docker)
         run: dotnet test --solution Moderato.slnx -c Release --no-restore -p:ModeratoSlowTests=true -p:ModeratoServiceBusTests=true
       - run: node scripts/pack-smoke.mjs
       - run: node scripts/template-smoke.mjs
