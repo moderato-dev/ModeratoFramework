@@ -13,7 +13,8 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing|`template-smoke`; harness change requests (#61)|
 |`version.json`|SDK, `@moderato/*`, plugins|`sync-version --check`|
 |Skills and plugins|`llms.txt`|`build-llms-txt --check`|
-|ADRs|ADR numbers cited in skills, analyzer help links|docs-check (#9), help links (#8)|
+|ADRs|ADR numbers cited anywhere in the framework|docs-check|
+|Analyzers and generators|rule ids named in skills and docs; convention checks named in `convention-tests.md`|docs-check; help-link tests (each diagnostic → its doc row)|
 |OpenAPI document of a host|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
 
 ## Checks: where each runs
