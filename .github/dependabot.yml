@@ -1,0 +1,21 @@
+# Weekly updates, grouped so one PR per ecosystem covers the minor/patch bumps (ADR-0006: every version is a reviewed choice).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      nuget-minor-patch: { update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      npm-minor-patch: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: docker
+    directories: [/.devcontainer, /templates/app/.devcontainer, /samples/Ticketing/.devcontainer]
+    schedule: { interval: weekly, day: monday }

@@ -1,0 +1,80 @@
+# Nightly (and on demand): slow tests against SQL Server, packaging and template gates, the Ticketing sample.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NODE_VERSION: '26'
+
+jobs:
+  slow:
+    name: Slow tests, pack and template smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: SQL Server (random password per run, nothing stored)
+        run: bash scripts/ci/start-sql.sh
+      - run: pnpm install --frozen-lockfile
+      - run: dotnet restore Moderato.slnx -p:RestoreUseStaticGraphEvaluation=true
+      - name: Test (slow)
+        run: dotnet test --solution Moderato.slnx -c Release --no-restore -p:ModeratoSlowTests=true
+      - run: node scripts/pack-smoke.mjs
+      - run: node scripts/template-smoke.mjs
+
+  ticketing:
+    name: Ticketing sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - name: SQL Server (random password per run, nothing stored)
+        run: bash scripts/ci/start-sql.sh
+      - name: Pack the framework into the repo's local feeds
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/pack-local.mjs
+          node scripts/pack-local-js.mjs
+      # Until packages are published (#77) the sample's lockfiles depend on the local pack: no locked/frozen restore.
+      - name: Restore
+        working-directory: samples/Ticketing
+        run: |
+          dotnet restore Ticketing.slnx --force-evaluate
+          pnpm install --no-frozen-lockfile
+      - name: Build and test (.NET, fast + slow)
+        working-directory: samples/Ticketing
+        run: |
+          dotnet build Ticketing.slnx --no-restore
+          dotnet test --solution Ticketing.slnx --no-build -p:ModeratoSlowTests=true
+      - name: Frontend
+        working-directory: samples/Ticketing
+        run: pnpm build && pnpm lint && pnpm typecheck && pnpm test && pnpm size && pnpm api:check
