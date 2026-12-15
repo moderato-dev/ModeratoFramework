@@ -20,6 +20,9 @@ Proposed · framework · 2026-12-10
 |SQL under load (4 DBs × 400k rows, max server memory 768 MB)|≈ 790 MiB container peak|
 |`CREATE` + `DROP DATABASE`|0.6–0.75 s|
 |Small `webapi` + xUnit: restore, build, test|9 s, 695 MiB peak|
+|Re-measured 2026-12-15 (Linux VM, 2 vCPU, classic builder): image with SQL Server|3.34 GB uncompressed (`docker images`)|
+|`Moderato.slnx` (109 projects): build + 1,801 fast tests in the container|286 s, 2.85 GiB peak (cgroup `memory.peak`)|
+|Same + 2,068 tests incl. slow ones on the in-image SQL Server (started in 8–9 s)|383 s, 3.06 GiB peak|
 |Keycloak 26.4 `start-dev`|30 s at 1 vCPU, ≈ 550 MiB idle, 457 MB image (250 MB compressed)|
 |`mssql/server:2025-latest` (sidecar image)|478 MB compressed|
 
@@ -85,6 +88,7 @@ Proposed · framework · 2026-12-10
 - Most agent runs need no SQL: 2 vCPU / 4 GiB, $0.151 per 30 minutes, 50 runs in the free grant.
 - Integration runs add ~8 s and ≤ 0.8 GiB; no extra cost while 2 / 4 suffices. The image is 2.43 GB (≈ 924 MB pull): keep it in an in-region ACR.
 - In-image SQL Server is amd64 only; arm64 hosts use Testcontainers or `MODERATO_TEST_SQL`.
-- Not measured yet: memory of a full Banking build + tests + agent, image pull time in ACA, sidecar completion. Re-measure before fixing the job size.
+- Measured 2026-12-15: the framework's full build and test run peaks at 3.06 GiB with SQL Server, so 2 vCPU / 4 GiB holds without the agent. Not measured yet: the agent's own memory on top, image pull time in ACA, sidecar completion.
+- Service Bus emulator tests need a Docker host: `[Trait("Category", "servicebus")]`, run with `-p:ModeratoServiceBusTests=true` outside the devcontainer.
 - SQL Server and SDK updates = rebuild the image; the SDK version is pinned in the `Dockerfile` (`DOTNET_SDK_VERSION`) next to `global.json`.
 - To update: hosting and local-run docs, testing skill and checklist, `Moderato.Testing.Integration`, observability, templates (`compose.yaml`, devcontainer, no AppHost).
