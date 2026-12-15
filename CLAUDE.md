@@ -20,6 +20,8 @@ dotnet test --project tests/Moderato.Messaging.AzureServiceBus.Tests -p:Moderato
 node scripts/pack-smoke.mjs               # pack locally + build a consumer of the packed SDK; gate for package changes
 node scripts/template-smoke.mjs           # slow: pack, install templates in an isolated hive, generate app + module + feature, build, test; gate for template changes
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
+dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; drop --verify-no-changes to fix
+pnpm format:check                         # Prettier for src/js (pnpm format to fix)
 node scripts/docs-check.mjs               # also runs sync-version --check and build-llms-txt --check
 node --test "scripts/tests/*.test.mjs"    # script tests
 ```

@@ -52,6 +52,8 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
       - name: Restore (once, static graph)
         run: dotnet restore Moderato.slnx -p:RestoreUseStaticGraphEvaluation=true
+      - name: Whitespace as .editorconfig says (code style is already enforced by the build)
+        run: dotnet format whitespace Moderato.slnx --verify-no-changes --no-restore
       - name: Build (warnings are errors; regenerates the OpenAPI documents)
         run: dotnet build Moderato.slnx -c Release --no-restore
       - name: Test (fast)

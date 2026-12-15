@@ -13,7 +13,8 @@ public sealed class TimingOutAndBreaking
     [Fact]
     public async Task An_attempt_that_hangs_is_cancelled_at_the_attempt_timeout_and_retried()
     {
-        await using var outbound = await Outbound.StartAsync(options => {
+        await using var outbound = await Outbound.StartAsync(options =>
+        {
             options.AttemptTimeout = RealAttemptTimeout;
             options.TotalTimeout = TimeSpan.FromHours(1);
         });
@@ -28,7 +29,8 @@ public sealed class TimingOutAndBreaking
     [Fact]
     public async Task A_timed_out_attempt_of_a_call_without_a_key_is_not_retried_and_surfaces_as_a_TimeoutException()
     {
-        await using var outbound = await Outbound.StartAsync(options => {
+        await using var outbound = await Outbound.StartAsync(options =>
+        {
             options.AttemptTimeout = RealAttemptTimeout;
             options.TotalTimeout = TimeSpan.FromHours(1);
         });

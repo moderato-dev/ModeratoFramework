@@ -32,7 +32,7 @@ public sealed class ProtectingResponsesAndRequests
             return TypedResults.Ok();
         });
         routes.MapGet("/index.html", () => TypedResults.Content("<!DOCTYPE html><script type=\"module\" src=\"/assets/index.js\"></script>", "text/html; charset=utf-8"));
-        routes.MapGet("/login-check",() => TypedResults.Ok()).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
+        routes.MapGet("/login-check", () => TypedResults.Ok()).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
     }
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? origin = null)
