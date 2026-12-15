@@ -13,7 +13,7 @@ namespace Moderato.Messaging.AzureServiceBus.Tests.Emulator;
 /// own registry (the contract registers modules per test) after the fixture deleted what an earlier test left.
 /// </summary>
 [Collection(ServiceBusEmulatorGroup.Name)]
-[Trait("Category", "slow")]
+[Trait("Category", "servicebus")]
 public sealed class AzureServiceBusTransport(ServiceBusEmulator emulator) : MessageTransportContract
 {
     protected override TimeSpan DeliveryTimeout => TimeSpan.FromSeconds(60);

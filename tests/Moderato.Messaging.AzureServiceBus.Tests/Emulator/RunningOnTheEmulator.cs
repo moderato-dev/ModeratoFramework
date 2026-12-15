@@ -11,7 +11,7 @@ namespace Moderato.Messaging.AzureServiceBus.Tests.Emulator;
 
 /// <summary>What the contract does not cover: the generated emulator config, broker duplicate detection and the size limit.</summary>
 [Collection(ServiceBusEmulatorGroup.Name)]
-[Trait("Category", "slow")]
+[Trait("Category", "servicebus")]
 public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;

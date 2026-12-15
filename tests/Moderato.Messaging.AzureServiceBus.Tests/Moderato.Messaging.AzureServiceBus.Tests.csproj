@@ -4,11 +4,11 @@
   </PropertyGroup>
 
   <!--
-    Tests against the Service Bus emulator (Docker) carry [Trait("Category", "slow")] and are left out by default,
-    so a run without Docker passes quickly. Include them: dotnet test -p:ModeratoSlowTests=true
+    Tests against the Service Bus emulator need a Docker host (Testcontainers; the devcontainer has no Docker, ADR-0017):
+    [Trait("Category", "servicebus")], left out unless -p:ModeratoServiceBusTests=true (same switch as the apps' flow tests).
   -->
-  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
-    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  <PropertyGroup Condition="'$(ModeratoServiceBusTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=servicebus"</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
   <ItemGroup>
