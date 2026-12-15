@@ -18,8 +18,8 @@ public sealed class UsingTheStoreOfTheModule
     private const string Endpoint = "POST /banking/accounts";
 
     private readonly Accounts _accounts = new();
-    private readonly InMemoryIdempotencyStore _banking = new(TimeProvider.System);
-    private readonly InMemoryIdempotencyStore _explicit = new(TimeProvider.System);
+    private readonly InMemoryIdempotencyStore _banking = new(TestApp.NewClock());
+    private readonly InMemoryIdempotencyStore _explicit = new(TestApp.NewClock());
 
     [Fact]
     public async Task Claims_the_key_in_the_store_keyed_by_the_module_name()

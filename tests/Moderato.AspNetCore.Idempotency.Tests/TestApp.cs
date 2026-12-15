@@ -29,6 +29,12 @@ internal sealed class TestApp : IAsyncDisposable
 
     public FakeTimeProvider Time { get; }
 
+    /// <summary>The app's clock starts here; stores created by a test use a clock from <see cref="NewClock"/> so stored keys expire on the same timeline.</summary>
+    public static readonly DateTimeOffset Start = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
+
+    /// <summary>A clock at <see cref="Start"/>, for stores the test creates itself (never the real clock: keys would expire as the calendar moves on).</summary>
+    public static FakeTimeProvider NewClock() => new(Start);
+
     public IServiceProvider Services => _app.Services;
 
     public IEnumerable<Endpoint> Endpoints => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
@@ -36,7 +42,7 @@ internal sealed class TestApp : IAsyncDisposable
     public static async Task<TestApp> StartAsync(
         Action<WebApplication> map, Action<IServiceCollection>? services = null, bool isIdempotencyUsed = true, Action<IHostApplicationBuilder>? host = null, string environment = "Testing")
     {
-        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+        var time = NewClock();
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environment });
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton<TimeProvider>(time);

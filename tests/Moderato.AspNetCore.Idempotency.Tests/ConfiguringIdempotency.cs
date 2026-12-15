@@ -38,7 +38,7 @@ public sealed class ConfiguringIdempotency
     [Fact]
     public async Task Uses_the_store_named_on_the_endpoint_for_its_module()
     {
-        var banking = new InMemoryIdempotencyStore(TimeProvider.System);
+        var banking = new InMemoryIdempotencyStore(TestApp.NewClock());
         await using var app = await TestApp.StartAsync(
             app => app.MapGroup("/banking").WithIdempotencyStore("banking").MapPost("/accounts", (OpenAccountRequest request) => _accounts.OpenAsync(0, request)).RequireIdempotencyKey(),
             services => services.AddKeyedSingleton<IIdempotencyStore>("banking", banking));
