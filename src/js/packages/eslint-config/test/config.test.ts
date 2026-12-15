@@ -95,8 +95,11 @@ describe('every React package', () => {
   });
 });
 
+// Type-checked rules build a TypeScript program first: seconds on a loaded CI runner, beyond Vitest's 5 s default.
+const typeChecked = { timeout: 30_000 };
+
 describe('type-checked linting', () => {
-  it('reports floating promises (strict-type-checked)', async () => {
+  it('reports floating promises (strict-type-checked)', typeChecked, async () => {
     const cwd = join(fixtures, 'typed');
     const eslint = new ESLint({
       cwd,
@@ -107,7 +110,7 @@ describe('type-checked linting', () => {
     expect(result?.messages.map((m) => m.ruleId)).toContain('@typescript-eslint/no-floating-promises');
   });
 
-  it('leaves formatting to Prettier', async () => {
+  it('leaves formatting to Prettier', typeChecked, async () => {
     const code = 'export const a = 1;;;\nexport const b   =   "x"\n';
     const rules = await lint('library', 'typed', 'src/format.ts', code);
     expect(rules.filter((r) => /semi|quotes|indent/.test(r))).toEqual([]);
