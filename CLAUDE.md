@@ -1,6 +1,6 @@
 # Moderato (framework repository)
 
-Framework for .NET 11 / React / Azure apps. Read `README.md`, `docs/adr/`, `src/README.md`.
+Framework for .NET 11 / React / Azure apps. Goal and what each part is for: `README.md` (Goal). Read it, `docs/adr/`, `src/README.md`.
 Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 
 ## Build order

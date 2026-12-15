@@ -2,6 +2,12 @@
 
 Opinionated framework for business apps on .NET 11, React and Azure. Everything versions together (`version.json`).
 
+## Goal
+- Technical decisions are made once, here: an AI planning a story builds most of it from the skills, templates, generators and packages; only new or special requirements need input. Later: the ModeratoFactory, an AI factory that builds apps from specs on this framework.
+- The main consumer is an AI working from the skills, so skills, templates, packages and examples stay in sync, enforced by checks.
+- Low token cost to maintain, for the framework and for the apps built on it: rules go into generators, analyzers, convention tests and codemods; skills only explain what cannot be enforced.
+- `tests/Banking` is compiled source for skill snippets, not a full app. `samples/Ticketing` is the harness: built from the skills and templates, it proves an app can be generated fast and stays maintainable and extendable; what is missing goes into its gap log.
+
 ## Contents
 |Part|Where|Status|
 |-|-|-|
