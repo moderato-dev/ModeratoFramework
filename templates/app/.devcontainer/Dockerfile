@@ -48,7 +48,12 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && npm cache clean --force
 
 # SQL Server 2025 Developer edition (free for dev/test) + sqlcmd (mssql-tools18); amd64 only.
-RUN if [ "$INSTALL_SQL_SERVER" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
+# TARGETARCH is only set by BuildKit; the classic builder leaves it empty, so fall back to the image's own architecture.
+RUN arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
+    if [ "$INSTALL_SQL_SERVER" = "true" ] && [ "$arch" != "amd64" ]; then \
+      echo "SQL Server skipped: no packages for $arch (use Testcontainers or MODERATO_TEST_SQL)"; \
+    fi; \
+    if [ "$INSTALL_SQL_SERVER" = "true" ] && [ "$arch" = "amd64" ]; then \
       curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
    && curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/mssql-server-2025.list -o /etc/apt/sources.list.d/mssql-server-2025.list \
    && curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/prod.list -o /etc/apt/sources.list.d/microsoft-prod.list \
