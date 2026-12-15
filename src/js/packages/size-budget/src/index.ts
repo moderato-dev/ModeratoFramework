@@ -59,10 +59,21 @@ export function checkBudget(cwd: string): BudgetResult {
   const entries = budget.budgets.map(({ files: glob, maxGzipKb, each = false }) => {
     const matcher = toRegExp(glob);
     const matched = files.filter((f) => matcher.test(f));
-    const sizes = matched.map((f) => ({ file: f, kb: gzipSync(readFileSync(join(cwd, f)), { level: 9 }).length / 1024 }));
+    const sizes = matched.map((f) => ({
+      file: f,
+      kb: gzipSync(readFileSync(join(cwd, f)), { level: 9 }).length / 1024,
+    }));
     const gzipKb = each ? Math.max(0, ...sizes.map((s) => s.kb)) : sizes.reduce((sum, s) => sum + s.kb, 0);
     const over = each ? sizes.filter((s) => s.kb > maxGzipKb).map((s) => s.file) : [];
-    return { files: glob, maxGzipKb, each, gzipKb, over, matched: matched.length, ok: matched.length > 0 && gzipKb <= maxGzipKb };
+    return {
+      files: glob,
+      maxGzipKb,
+      each,
+      gzipKb,
+      over,
+      matched: matched.length,
+      ok: matched.length > 0 && gzipKb <= maxGzipKb,
+    };
   });
   return { ok: entries.every((e) => e.ok), entries };
 }

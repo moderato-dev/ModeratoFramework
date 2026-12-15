@@ -68,10 +68,11 @@ describe('The feature template', () => {
   });
 
   it('ships English and Dutch unless the app configures other languages', () => {
-    expect(Object.keys(template.files).filter((f) => f.startsWith('src/locales/')).sort()).toEqual([
-      'src/locales/en.json',
-      'src/locales/nl.json',
-    ]);
+    expect(
+      Object.keys(template.files)
+        .filter((f) => f.startsWith('src/locales/'))
+        .sort(),
+    ).toEqual(['src/locales/en.json', 'src/locales/nl.json']);
     expect(template.files['src/i18n.ts']).not.toContain("'./locales/fr.json'");
     const french = featureTemplate({ ...options, languages: ['en', 'fr'] });
     expect(french.files['src/locales/fr.json']).toBeDefined();

@@ -287,7 +287,9 @@ export type ${n.pascal}Search = SearchOf<typeof ${n.camel}SearchSchema>;
 }
 
 function i18nModule(n: FeatureNames, languages: readonly string[]) {
-  const loaders = languages.map((l) => `  ${l}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`).join('\n');
+  const loaders = languages
+    .map((l) => `  ${l}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`)
+    .join('\n');
   return `import { defineNamespace } from '@moderato/i18n';
 import './locales/messages.gen.js';
 
@@ -480,9 +482,14 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
   const languages = options.languages ?? ['en', 'nl'];
   const available = locales(n);
   const unknown = languages.filter((language) => !(language in available));
-  if (unknown.length > 0) throw new Error(`No starter translations for: ${unknown.join(', ')} (available: ${Object.keys(available).join(', ')}).`);
+  if (unknown.length > 0)
+    throw new Error(
+      `No starter translations for: ${unknown.join(', ')} (available: ${Object.keys(available).join(', ')}).`,
+    );
   const localeFiles = Object.fromEntries(
-    languages.flatMap((language) => (available[language] ? [[`src/locales/${language}.json`, json(available[language])]] : [])),
+    languages.flatMap((language) =>
+      available[language] ? [[`src/locales/${language}.json`, json(available[language])]] : [],
+    ),
   );
   return {
     directory: `features-${n.kebab}`,

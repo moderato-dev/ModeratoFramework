@@ -39,14 +39,20 @@ describe('The size budget', () => {
   });
 
   it('applies a limit to each matched file when the budget says "each"', () => {
-    const files = { 'dist/assets/APage-1.js': random(1500), 'dist/assets/BPage-2.js': random(1500), 'dist/assets/CPage-3.js': random(1500) };
+    const files = {
+      'dist/assets/APage-1.js': random(1500),
+      'dist/assets/BPage-2.js': random(1500),
+      'dist/assets/CPage-3.js': random(1500),
+    };
     const total = project({ budgets: [{ files: 'dist/assets/*Page-*.js', maxGzipKb: 2 }] }, files);
     const each = project({ budgets: [{ files: 'dist/assets/*Page-*.js', maxGzipKb: 2, each: true }] }, files);
 
     expect(checkBudget(total).ok).toBe(false);
     const result = checkBudget(each);
     expect(result.ok).toBe(true);
-    expect(formatReport(result)).toMatch(/✓ dist\/assets\/\*Page-\*\.js: largest \d+\.\d kB gzip ≤ 2 kB each \(3 files\)/);
+    expect(formatReport(result)).toMatch(
+      /✓ dist\/assets\/\*Page-\*\.js: largest \d+\.\d kB gzip ≤ 2 kB each \(3 files\)/,
+    );
   });
 
   it('names the files over an "each" limit', () => {

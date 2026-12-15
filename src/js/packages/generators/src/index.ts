@@ -42,14 +42,20 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
  */
 export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
   plop.setGenerator('moderato-feature', {
-    description: 'A feature package: lazy routes, typed API client, URL state, locales (the app languages, default en/nl), tests',
+    description:
+      'A feature package: lazy routes, typed API client, URL state, locales (the app languages, default en/nl), tests',
     prompts: questions(fixed),
     actions: [
       async (answers) => {
         const a = { ...(answers as Answers), ...fixed };
         const root = await writeFeature(
           resolve(a.turbo?.paths.root ?? plop.getDestBasePath(), a.directory),
-          { name: a.name, scope: a.scope, moderatoVersion: a.moderatoVersion, ...(a.languages ? { languages: a.languages } : {}) },
+          {
+            name: a.name,
+            scope: a.scope,
+            moderatoVersion: a.moderatoVersion,
+            ...(a.languages ? { languages: a.languages } : {}),
+          },
           existsSync,
         );
         const { camel } = featureNames(a.name);
