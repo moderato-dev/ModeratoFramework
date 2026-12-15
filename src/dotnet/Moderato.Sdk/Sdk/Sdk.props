@@ -14,8 +14,10 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true' or '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <!-- The commit hash in AssemblyInformationalVersion changes every assembly on every commit (full rebuild); CI and release builds keep it for traceability. -->
+    <!-- The commit hash (AssemblyInformationalVersion, SourceLink's *.sourcelink.json) changes every compilation on every commit:
+         a full rebuild each time. Only CI and release builds ask git and embed it, for traceability. -->
     <IncludeSourceRevisionInInformationalVersion Condition="'$(IncludeSourceRevisionInInformationalVersion)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</EnableSourceControlManagerQueries>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>

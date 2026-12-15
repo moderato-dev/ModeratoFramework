@@ -23,4 +23,10 @@ describe('Moderato.Sdk', () => {
   test('keeps the commit hash in CI builds, so released packages and apps stay traceable', () => {
     assert.equal(property('IncludeSourceRevisionInInformationalVersion', { CI: 'true' }), 'true');
   });
+
+  // SourceLink writes the commit into *.sourcelink.json, a compiler input: same full rebuild per commit.
+  test('asks git for source control data only in CI builds', () => {
+    assert.equal(property('EnableSourceControlManagerQueries'), 'false');
+    assert.equal(property('EnableSourceControlManagerQueries', { CI: 'true' }), 'true');
+  });
 });
