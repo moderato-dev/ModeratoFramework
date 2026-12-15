@@ -3,10 +3,13 @@
 Framework for .NET 11 / React / Azure apps. Goal and what each part is for: `README.md` (Goal). Read it, `docs/adr/`, `src/README.md`.
 Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 
-## Build order
-1. Foundation: `Moderato.Sdk`, `Moderato.Analyzers`, `Results`, `Ids` (+generator), `Domain`, `Contracts`, then the other packages (`src/README.md`).
-2. Templates: `dotnet new moderato-app`, `moderato-module`, `moderato-feature`.
-3. Banking sample built with the templates and packages: proves both in practice.
+## Workflow
+- Backlog: GitHub Issues of this repo. Milestones `M1 Baseline green` → `M2 Sync and docs` → `M3 Decisions applied` → `M4 Ready for the first app` → `Later`; labels `area/*`, `type/*`, `adr/NNNN`. Work the lowest open milestone first: `gh issue list --milestone "M1 Baseline green"`.
+- One issue = one closed step. Until the first PR to `main`, work on `feature/framework-build-out`; reference the issue in each commit (`#12`) and close it when done.
+- Issue title = PR title = changelog line (Conventional Commits).
+- Open choice → `type/decision` issue; it closes when the ADR is merged (`write-adr` skill). ADRs live in `docs/adr/`, never only in an issue.
+- Anything found along the way (gap, bug, idea) → new issue from a template (work item, decision, gap). Never hide a framework gap with a workaround in a sample.
+- Report what did not run as "not run"; never reuse results from before a change.
 
 ## Commands
 ```bash
