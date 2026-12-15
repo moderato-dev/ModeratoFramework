@@ -1,0 +1,56 @@
+# Maintaining Moderato
+
+How the framework stays in sync, green and cheap to change. Workflow and commands: `CLAUDE.md`. Work and open decisions: GitHub Issues.
+
+## Sync table
+Everything an AI builds from must agree. Each row: the source of truth, what must match it, and what proves it.
+
+|Source of truth|Must match|Check|
+|-|-|-|
+|Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; snippet sync (#7)|
+|Banking code (compiled, tested)|code blocks in skills and docs|snippet sync `--check` (#7)|
+|Package public API|`<Package>.md`, skills|public API files (#10)|
+|Templates and generators|`new-feature`/`new-module` skills, Ticketing|`template-smoke`; harness change requests (#61)|
+|`version.json`|SDK, `@moderato/*`, plugins|`sync-version --check`|
+|Skills and plugins|`llms.txt`|`build-llms-txt --check`|
+|ADRs|ADR numbers cited in skills, analyzer help links|docs-check (#9), help links (#8)|
+|OpenAPI document of a host|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
+
+## Checks: where each runs
+A rule lives in a skill (prevention in the plan) and in a check (catching). Cheap checks run on every build; expensive ones may run later, as long as something catches them before code lands (#91).
+
+|Where|Runs|
+|-|-|
+|IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
+|CI, every push and PR (`ci.yml`, fresh clone)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
+|Nightly (`nightly.yml`, 02:17 UTC)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend)|
+|Weekly (later)|harness change requests on Ticketing (#61), skill evals with token counts (#12)|
+
+Until the first merge to `main`, the nightly checks out the branch in the repo variable `NIGHTLY_REF`.
+
+## Cadence
+|When|What|
+|-|-|
+|Every issue|test first; `status/implemented` with commits + how it was verified; owner closes|
+|Every milestone|summary on its lead issue, self-review, questions to the owner|
+|Weekly|patch release; Dependabot PRs (Monday); triage new issues and gap entries|
+|Critical CVE|patch release as fast as possible|
+|Feature|ships with the next weekly release once verified|
+|.NET / Node release|bump `global.json`, devcontainer `DOTNET_SDK_VERSION`/`NODE_VERSION`, CI; rebuild the base image|
+
+Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
+
+## Environment
+- Reference environment: the devcontainer (`.devcontainer/`, ADR-0017). Measured: build + all tests with its SQL Server peak at 3.06 GiB on 2 vCPU.
+- SQL Server tests: `MODERATO_TEST_SQL`, else Testcontainers; in the devcontainer `eval "$(bash scripts/dev/start-sql.sh)"`. Service Bus emulator tests need a Docker host (`-p:ModeratoServiceBusTests=true`).
+- Local builds stay incremental across commits: the SDK embeds the commit hash only in CI (`ContinuousIntegrationBuild`).
+- Windows machines: put the repo on a Dev Drive, or exclude the repo, `~/.nuget/packages` and `dotnet`/`VBCSCompiler` from real-time scanning; builds are I/O-bound.
+- A package change that the sample or templates need: `node scripts/pack-local.mjs` (+ `pack-local-js.mjs`), then `dotnet restore --force-evaluate` in `samples/Ticketing`. After changing feeds: `dotnet build-server shutdown`.
+
+## Working with agents
+- One issue per step; commit after each green step, so an interrupted session loses at most one step.
+- Long runs in the background with output to a log file; search the log instead of reading it.
+- An agent's "all green" is not evidence: rerun the gates yourself after the last change.
+- Report what did not run as "not run".
+- Build a small consumer right after a new package; let the harness touch at least two modules and one production adapter before calling templates done.
+- Heavy verification belongs in CI or the devcontainer, not on a machine where an IDE fights for memory.

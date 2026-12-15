@@ -15,6 +15,7 @@ Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md)
 |Breaking change, upgrade steps|`moderato-engineering/skills/upgrade/versions/<version>.md`|
 |Project-specific|Project `CLAUDE.md` and project ADRs|
 |Work to do, open decisions|GitHub Issues (milestones, labels); the decision itself goes in an ADR|
+|How the framework is kept in sync and green|`docs/MAINTAINING.md`|
 
 ## Skills
 |Area|Skill|
