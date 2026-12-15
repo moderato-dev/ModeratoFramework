@@ -17,4 +17,8 @@
       <Output TaskParameter="TargetOutputs" ItemName="ModeratoRoslynPackFile" />
     </MSBuild>
   </Target>
+  <ItemGroup>
+    <!-- Help links of the diagnostics: one base for all Roslyn components. -->
+    <Compile Include="../Shared/HelpLinks.cs" Link="Shared/HelpLinks.cs" />
+  </ItemGroup>
 </Project>

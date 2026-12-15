@@ -19,4 +19,8 @@
     <!-- Consumer wiring: locale files as AdditionalFiles + embedded resources, base language. Also for transitive consumers. -->
     <None Include="build/Moderato.Localization.Generators.props" Pack="true" PackagePath="build;buildTransitive" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Help links of the diagnostics: one base for all Roslyn components. -->
+    <Compile Include="../Shared/HelpLinks.cs" Link="Shared/HelpLinks.cs" />
+  </ItemGroup>
 </Project>

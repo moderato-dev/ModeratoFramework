@@ -1,0 +1,31 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Microsoft.CodeAnalysis;
+
+namespace Moderato.Ids.Generators.Tests;
+
+/// <summary>Every diagnostic links to its row in the package doc, which says why (the reason stays findable where it fires).</summary>
+public sealed class LinkingToTheReason
+{
+    [Fact]
+    public void Every_diagnostic_links_to_its_row_in_the_package_doc()
+    {
+        const string doc = "claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Ids.Generators.md";
+        var descriptors = typeof(IdDiagnostics)
+            .GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Select(field => field.GetValue(null))
+            .OfType<DiagnosticDescriptor>()
+            .ToList();
+        var text = File.ReadAllText(Path.Combine(RepositoryRoot(), doc));
+
+        Assert.NotEmpty(descriptors);
+        Assert.All(descriptors, descriptor =>
+        {
+            Assert.Equal($"https://github.com/Timdl97/ModeratoFramework/blob/main/{doc}#{descriptor.Id}", descriptor.HelpLinkUri);
+            Assert.Contains($"<a id=\"{descriptor.Id}\"></a>", text, StringComparison.Ordinal);
+        });
+    }
+
+    private static string RepositoryRoot([CallerFilePath] string path = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "..", ".."));
+}

@@ -43,16 +43,24 @@ public sealed class AnalyzingAnyCode
         Assert.Empty(exceptions);
     }
 
+    // The reason behind a rule stays findable where the rule fires: its row in the package doc, which cites the ADR.
     [Fact]
-    public void Every_rule_links_to_its_help_page()
+    public void Every_rule_links_to_its_row_in_the_package_doc()
     {
+        const string doc = "claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md";
         var descriptors = AllAnalyzers.Instances.SelectMany(analyzer => analyzer.SupportedDiagnostics).ToList();
+        var text = File.ReadAllText(Path.Combine(RepositoryRoot(), doc));
 
         Assert.NotEmpty(descriptors);
         Assert.All(descriptors, descriptor =>
         {
+            var anchor = descriptor.Id;
             Assert.Equal("Moderato", descriptor.Category);
-            Assert.Equal("https://docs.example.com/analyzers/" + descriptor.Id, descriptor.HelpLinkUri);
+            Assert.Equal($"https://github.com/Timdl97/ModeratoFramework/blob/main/{doc}#{anchor}", descriptor.HelpLinkUri);
+            Assert.Contains($"<a id=\"{anchor}\"></a>", text, StringComparison.Ordinal);
         });
     }
+
+    private static string RepositoryRoot([System.Runtime.CompilerServices.CallerFilePath] string path = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "..", "..", ".."));
 }

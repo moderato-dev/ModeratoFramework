@@ -84,5 +84,6 @@ internal static class LocalizationDiagnostics
 
     private static DiagnosticDescriptor Create(string id, string title, string message, DiagnosticSeverity severity) =>
         new(id, title, message, Category, severity, isEnabledByDefault: true,
-            description: "Locale files: JSON, flat keys, ICU MessageFormat, one file per module/feature per language (locales/<language>.json).");
+            description: "Locale files: JSON, flat keys, ICU MessageFormat, one file per module/feature per language (locales/<language>.json).",
+            helpLinkUri: HelpLinks.For("Moderato.Localization.Generators", id));
 }

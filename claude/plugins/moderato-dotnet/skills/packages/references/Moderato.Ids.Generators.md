@@ -50,11 +50,11 @@ All errors; an invalid ID gets no code and is left out of the catalog.
 
 |Id|When|
 |-|-|
-|`MODID001`|`[Id]` type is not `partial`|
-|`MODID002`|Not a `readonly record struct`|
-|`MODID003`|Underlying type is not `int`, `long`, `Guid` or `string` (also `long?`, `string?`)|
-|`MODID004`|Not exactly one positional parameter named `Value`, or other instance properties/fields|
-|`MODID005`|Nested, generic or `file`-local|
+|<a id="MODID001"></a>`MODID001`|`[Id]` type is not `partial`|
+|<a id="MODID002"></a>`MODID002`|Not a `readonly record struct`|
+|<a id="MODID003"></a>`MODID003`|Underlying type is not `int`, `long`, `Guid` or `string` (also `long?`, `string?`)|
+|<a id="MODID004"></a>`MODID004`|Not exactly one positional parameter named `Value`, or other instance properties/fields|
+|<a id="MODID005"></a>`MODID005`|Nested, generic or `file`-local|
 
 ## Configure
 |Setting|Default|Meaning|

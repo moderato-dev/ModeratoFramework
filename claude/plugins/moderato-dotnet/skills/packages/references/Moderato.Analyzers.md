@@ -9,19 +9,19 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 ## Rules
 |Id|Reports|Why|Fix|
 |-|-|-|-|
-|MOD0101|A `[MustUse]` value (`Result<…>`, `Result.Ok()`, `Result.Fail(e)`), also of a (un)awaited `Task`/`ValueTask`, discarded: statement, `_ =`, local never read|An error must never be ignored silently|Check, `Match` or return it; tests assert on it|
-|MOD0102|`result.Value` without a dominating success check in the method|`Value` throws on a failure|Guard clause `if (r.IsFailure) return …;`|
-|MOD0103|Switch expression over an error union with `_`, `var`, `DomainError`, `{ }` or `not` arm|Defeats CS8509: a new error goes unmapped|One arm per case|
-|MOD0104|Switch statement over an error union|Not checked for exhaustiveness|Switch expression|
-|MOD0105|`TError` of a result is not a `DomainError`-derived type or a union of them (`DomainError` itself included)|Callers must know what to handle|Specific error or union|
-|MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
-|MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can` (`IsBlocked`, `isBlocked`, `_isBlocked`)|Booleans read as a question|Rename|
-|MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
-|MOD0401|`IQueryable` (or `DbSet<T>`, also inside `Task<…>`/`Func<…>`) in a non-private member signature of a `*Repository` type, a `<M>.Domain` interface, or a public `<M>.Application.Contracts` type|Queries stay in the database project (ADR-0003)|Return materialized results; filters as data|
-|MOD0501|Module project references an outer layer of its own module|Dependencies point inwards|Move the code|
-|MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|
-|MOD0503|`Domain`/`Domain.Shared` references a non-BCL-only assembly|Domain never loads EF Core, ASP.NET Core, infrastructure (ADR-0012)|Move the code, or allow an approved package|
-|MOD0504|`Domain.Shared` sees `Moderato.Domain`|ADR-0012|`Moderato.Results` + `Moderato.Ids` instead of `Moderato.Layer.Domain`|
+|<a id="MOD0101"></a>MOD0101|A `[MustUse]` value (`Result<…>`, `Result.Ok()`, `Result.Fail(e)`), also of a (un)awaited `Task`/`ValueTask`, discarded: statement, `_ =`, local never read|An error must never be ignored silently|Check, `Match` or return it; tests assert on it|
+|<a id="MOD0102"></a>MOD0102|`result.Value` without a dominating success check in the method|`Value` throws on a failure|Guard clause `if (r.IsFailure) return …;`|
+|<a id="MOD0103"></a>MOD0103|Switch expression over an error union with `_`, `var`, `DomainError`, `{ }` or `not` arm|Defeats CS8509: a new error goes unmapped|One arm per case|
+|<a id="MOD0104"></a>MOD0104|Switch statement over an error union|Not checked for exhaustiveness|Switch expression|
+|<a id="MOD0105"></a>MOD0105|`TError` of a result is not a `DomainError`-derived type or a union of them (`DomainError` itself included)|Callers must know what to handle|Specific error or union|
+|<a id="MOD0106"></a>MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
+|<a id="MOD0201"></a>MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can` (`IsBlocked`, `isBlocked`, `_isBlocked`)|Booleans read as a question|Rename|
+|<a id="MOD0301"></a>MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
+|<a id="MOD0401"></a>MOD0401|`IQueryable` (or `DbSet<T>`, also inside `Task<…>`/`Func<…>`) in a non-private member signature of a `*Repository` type, a `<M>.Domain` interface, or a public `<M>.Application.Contracts` type|Queries stay in the database project (ADR-0003)|Return materialized results; filters as data|
+|<a id="MOD0501"></a>MOD0501|Module project references an outer layer of its own module|Dependencies point inwards|Move the code|
+|<a id="MOD0502"></a>MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|
+|<a id="MOD0503"></a>MOD0503|`Domain`/`Domain.Shared` references a non-BCL-only assembly|Domain never loads EF Core, ASP.NET Core, infrastructure (ADR-0012)|Move the code, or allow an approved package|
+|<a id="MOD0504"></a>MOD0504|`Domain.Shared` sees `Moderato.Domain`|ADR-0012|`Moderato.Results` + `Moderato.Ids` instead of `Moderato.Layer.Domain`|
 
 Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses CA1815 on a union; MODS0002 suppresses CA2225 on a conversion operator in a union (the widening operator, ADR-0018). No other rule fires on a union under `AnalysisLevel latest-all`.
 

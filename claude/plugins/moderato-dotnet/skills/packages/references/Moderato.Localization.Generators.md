@@ -61,18 +61,18 @@ BankingMessages.Assembly;                                 // for AddResources
 ## Diagnostics
 |Id|Severity|When|
 |-|-|-|
-|`MODL001`|Error|Error code is not a compile-time constant|
-|`MODL002`|Error|Error code has no key in the base-language file (also when the project has no locale files)|
-|`MODL003`|Error|Base message uses a placeholder the error has no property for|
-|`MODL004`|Info|Error parameter not used in its base message (a `plural` may leave one out)|
-|`MODL005`|Error|Invalid ICU or outside the [supported subset](Moderato.Localization.md#icu-subset); line, column and reason|
-|`MODL006`|Error|Key in a translation that is not in the base file|
-|`MODL007`|Warning|Base key without translation in a language (`nl`); regional files (`nl-BE`) only override|
-|`MODL008`|Error|Translation uses a placeholder the base message does not have|
-|`MODL009`|Error|Key defined twice in one language (same file or two feature files)|
-|`MODL010`|Error|Not a flat JSON object of strings (`@key` metadata may hold any JSON; comments and trailing commas allowed)|
-|`MODL011`|Error|Two errors with the same code|
-|`MODL012`|Error|Locale files but none for the base language|
+|<a id="MODL001"></a>`MODL001`|Error|Error code is not a compile-time constant|
+|<a id="MODL002"></a>`MODL002`|Error|Error code has no key in the base-language file (also when the project has no locale files)|
+|<a id="MODL003"></a>`MODL003`|Error|Base message uses a placeholder the error has no property for|
+|<a id="MODL004"></a>`MODL004`|Info|Error parameter not used in its base message (a `plural` may leave one out)|
+|<a id="MODL005"></a>`MODL005`|Error|Invalid ICU or outside the [supported subset](Moderato.Localization.md#icu-subset); line, column and reason|
+|<a id="MODL006"></a>`MODL006`|Error|Key in a translation that is not in the base file|
+|<a id="MODL007"></a>`MODL007`|Warning|Base key without translation in a language (`nl`); regional files (`nl-BE`) only override|
+|<a id="MODL008"></a>`MODL008`|Error|Translation uses a placeholder the base message does not have|
+|<a id="MODL009"></a>`MODL009`|Error|Key defined twice in one language (same file or two feature files)|
+|<a id="MODL010"></a>`MODL010`|Error|Not a flat JSON object of strings (`@key` metadata may hold any JSON; comments and trailing commas allowed)|
+|<a id="MODL011"></a>`MODL011`|Error|Two errors with the same code|
+|<a id="MODL012"></a>`MODL012`|Error|Locale files but none for the base language|
 
 - Warnings fail the build under `Moderato.Sdk` (warnings as errors); change a severity in `.editorconfig` (`dotnet_diagnostic.MODL004.severity = warning`).
 - Build time = the project's own files (keys, placeholders, ICU, all languages). Outside the build (CI): unused keys, and keys used by other projects or the frontend.

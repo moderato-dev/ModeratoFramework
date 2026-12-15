@@ -34,5 +34,6 @@ internal static class IdDiagnostics
 
     private static DiagnosticDescriptor Create(string id, string title, string message) =>
         new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
-            description: "Strongly typed IDs: [Id] public readonly partial record struct CustomerId(long Value);");
+            description: "Strongly typed IDs: [Id] public readonly partial record struct CustomerId(long Value);",
+            helpLinkUri: HelpLinks.For("Moderato.Ids.Generators", id));
 }

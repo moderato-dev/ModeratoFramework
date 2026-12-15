@@ -9,4 +9,8 @@
     <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
     <InternalsVisibleTo Include="Moderato.Ids.Generators.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Help links of the diagnostics: one base for all Roslyn components. -->
+    <Compile Include="../Shared/HelpLinks.cs" Link="Shared/HelpLinks.cs" />
+  </ItemGroup>
 </Project>

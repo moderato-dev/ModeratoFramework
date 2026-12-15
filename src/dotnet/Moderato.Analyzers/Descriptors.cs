@@ -5,8 +5,6 @@ namespace Moderato.Analyzers;
 /// <summary>All Moderato rules. Severity Warning: Moderato builds treat warnings as errors.</summary>
 internal static class Descriptors
 {
-    /// <summary>Placeholder until the docs site exists (ADR-0016); the rule id is appended.</summary>
-    public const string HelpLinkBase = "https://docs.example.com/analyzers/";
 
     private const string Category = "Moderato";
 
@@ -19,7 +17,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "A value of a type marked [MustUse] (Result, Result.Ok, Result.Fail) carries an error that must be handled. "
         + "Discarding it as a statement, with '_ =', or in a local that is never read loses the error.",
-        HelpLinkBase + DiagnosticIds.DiscardedResult);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DiscardedResult));
 
     public static readonly DiagnosticDescriptor UncheckedResultValue = new(
         DiagnosticIds.UncheckedResultValue,
@@ -30,7 +28,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "Value throws on a failure. Return early ('if (x.IsFailure) return ...;'), read it inside 'if (x.IsSuccess)', "
         + "a ternary or after '&&', or use Match. Test projects are exempt.",
-        HelpLinkBase + DiagnosticIds.UncheckedResultValue);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.UncheckedResultValue));
 
     public static readonly DiagnosticDescriptor CatchAllErrorArm = new(
         DiagnosticIds.CatchAllErrorArm,
@@ -41,7 +39,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "A switch expression over an error union is only exhaustiveness-checked (CS8509) when every case has its own arm. "
         + "A discard, var, base-type (DomainError) or negated arm hides errors added later.",
-        HelpLinkBase + DiagnosticIds.CatchAllErrorArm);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.CatchAllErrorArm));
 
     public static readonly DiagnosticDescriptor ErrorUnionSwitchStatement = new(
         DiagnosticIds.ErrorUnionSwitchStatement,
@@ -51,7 +49,7 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Switch statements are not checked for exhaustiveness, so an error added to the union would go unmapped.",
-        HelpLinkBase + DiagnosticIds.ErrorUnionSwitchStatement);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ErrorUnionSwitchStatement));
 
     public static readonly DiagnosticDescriptor InvalidResultErrorType = new(
         DiagnosticIds.InvalidResultErrorType,
@@ -62,7 +60,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "TError of Result<TError> and Result<T, TError> is one specific DomainError or a union of them, so callers know what to handle. "
         + "DomainError itself is too generic. Open type parameters are allowed. Test projects are exempt.",
-        HelpLinkBase + DiagnosticIds.InvalidResultErrorType);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.InvalidResultErrorType));
 
     public static readonly DiagnosticDescriptor DomainErrorNotSealedRecord = new(
         DiagnosticIds.DomainErrorNotSealedRecord,
@@ -72,7 +70,7 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Domain errors are sealed records: value equality for tests, no hierarchies that a union switch could catch at once.",
-        HelpLinkBase + DiagnosticIds.DomainErrorNotSealedRecord);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainErrorNotSealedRecord));
 
     public static readonly DiagnosticDescriptor BooleanName = new(
         DiagnosticIds.BooleanName,
@@ -83,7 +81,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "Booleans read as a question: IsBlocked, HasAccounts, CanOpenAccount. Checked on properties, fields and parameters; "
         + "overrides, interface implementations and 'disposing' are skipped.",
-        HelpLinkBase + DiagnosticIds.BooleanName);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.BooleanName));
 
     public static readonly DiagnosticDescriptor SystemClock = new(
         DiagnosticIds.SystemClock,
@@ -93,7 +91,7 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Time comes from TimeProvider only, so tests control it (FakeTimeProvider).",
-        HelpLinkBase + DiagnosticIds.SystemClock);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.SystemClock));
 
     public static readonly DiagnosticDescriptor QueryableExposed = new(
         DiagnosticIds.QueryableExposed,
@@ -104,7 +102,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "Repositories (types named *Repository), domain ports (interfaces in <Module>.Domain) and public contracts "
         + "(<Module>.Application.Contracts) never take or return IQueryable: queries stay in the database project.",
-        HelpLinkBase + DiagnosticIds.QueryableExposed);
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.QueryableExposed));
 
     public static readonly DiagnosticDescriptor LayerReference = new(
         DiagnosticIds.LayerReference,
@@ -115,7 +113,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "Inside a module, dependencies point inwards: Domain.Shared <- Domain <- Application <- Infrastructure/Api <- Module; "
         + "Application.Contracts sees only Domain.Shared.",
-        HelpLinkBase + DiagnosticIds.LayerReference,
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.LayerReference),
         WellKnownDiagnosticTags.CompilationEnd);
 
     public static readonly DiagnosticDescriptor ModuleReference = new(
@@ -126,7 +124,7 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Modules talk through contracts. Another module's Domain.Shared is allowed only as a dependency of its Application.Contracts.",
-        HelpLinkBase + DiagnosticIds.ModuleReference,
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ModuleReference),
         WellKnownDiagnosticTags.CompilationEnd);
 
     public static readonly DiagnosticDescriptor DomainReference = new(
@@ -138,7 +136,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "Domain and Domain.Shared never load infrastructure, ASP.NET Core or EF Core. Allowed: the BCL and Moderato.Results, "
         + "Ids, Domain and Contracts. An approved BCL-only package goes in 'moderato.domain_allowed_references' (.globalconfig).",
-        HelpLinkBase + DiagnosticIds.DomainReference,
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainReference),
         WellKnownDiagnosticTags.CompilationEnd);
 
     public static readonly DiagnosticDescriptor DomainSharedSeesDomain = new(
@@ -149,6 +147,6 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Domain.Shared holds constants, IDs and errors only; aggregates and domain events (Moderato.Domain) belong in Domain.",
-        HelpLinkBase + DiagnosticIds.DomainSharedSeesDomain,
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainSharedSeesDomain),
         WellKnownDiagnosticTags.CompilationEnd);
 }
