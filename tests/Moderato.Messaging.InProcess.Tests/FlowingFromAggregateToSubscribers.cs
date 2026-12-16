@@ -101,7 +101,8 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         var stopped = new ConcurrentQueue<Activity>();
         using var listener = new ActivityListener
         {
-            ShouldListenTo = source => source.Name == MessagingTelemetry.ActivitySourceName,
+            // Both sources, as an app's telemetry does: whether the context restore exists must not depend on other tests' listeners.
+            ShouldListenTo = source => source.Name is MessagingTelemetry.ActivitySourceName or ContextTelemetry.ActivitySourceName,
             Sample = (ref _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = stopped.Enqueue,
         };
@@ -118,7 +119,11 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         var publish = Assert.Single(trace, activity => activity.OperationName == MessagingTelemetry.PublishActivityName);
         var consumes = trace.Where(activity => activity.OperationName == MessagingTelemetry.ConsumeActivityName).ToList();
         Assert.Equal(2, consumes.Count);
-        Assert.All(consumes, consume => Assert.Equal(publish.SpanId, consume.ParentSpanId));
+        Assert.All(consumes, consume =>
+        {
+            var restore = Assert.Single(trace, activity => activity.SpanId == consume.ParentSpanId);
+            Assert.Equal((ContextTelemetry.RestoreActivityName, publish.SpanId), (restore.OperationName, restore.ParentSpanId));
+        });
         Assert.All(Probe(services).Calls, call => Assert.Equal(request.TraceId, call.TraceId));
     }
 
