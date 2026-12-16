@@ -74,7 +74,7 @@ jobs:
 - Why:
   - $0 and inside ADR-0006, with a real PR gate. Aikido Free lists CI integration for dependency scans but no "CI gating & PR Decorations" (Basic, €300 per month); it scans every 3 days, has no malware detection or SBOM, and covers only the default branch. Higher tiers (Advanced and up) were not compared.
   - What only Aikido adds, DAST, CSPM and Zen, needs a running service or a cloud account. The framework repo is a library: it has neither. Those matter for customer apps, where the opt-in sits.
-  - Reachability and malware detection are the real losses. Renovate's `minimumReleaseAge` and lock files limit the malware risk; Pro would be the first paid step if that is not enough.
+  - Malware detection is the real loss. Reachability is not wanted for the framework (owner, 2026-12-16): its packages are used in many ways, so every CVE is checked. Renovate's `minimumReleaseAge` and lock files limit the malware risk; Pro would be the first paid step if that is not enough.
 
 **Renovate:** config is read from the default branch.
 - `baseBranchPatterns: ["$default", "/^release\\/.*/"]`: a newly cut release branch is covered automatically.
@@ -84,7 +84,7 @@ jobs:
 |-|-|-|-|-|
 |default (`main`)|all types|per ecosystem: .NET, npm, Actions, container|one weekly window before the weekly release (ADR-0038); `minimumReleaseAge` 3 days|patches + devDependency minors; other minors and majors reviewed|
 |`release/*`|patch only|per ecosystem|same window|patch|
-|any|vulnerability fixes (`vulnerabilityAlerts`)|separate PR|immediately (Renovate always ignores the schedule for these)|patch|
+|any|vulnerability fixes (`vulnerabilityAlerts`)|separate PR|immediately: Renovate ignores both the schedule and `minimumReleaseAge` for these, so a critical fix is not held 3 days|patch|
 
 - **Vulnerability PRs on release branches (verified in Renovate's source, `lib/workers/repository/init/vulnerability.ts`, 2026-12-16; not stated in the docs):** Renovate turns the repo's open Dependabot alerts into package rules (package + vulnerable range) once per run and applies them on every base branch, so `release/*` gets a fix PR when it has the vulnerable version. Limit: GitHub raises alerts from the default branch only, so a dependency that is vulnerable only on a release branch (already upgraded or removed on `main`) raises no alert. Covered by Trivy `fs` in `security.yml` on every release-branch PR and before each release (`workflow_call`), and optionally `osvVulnerabilityAlerts: true` (OSV, direct dependencies only, NuGet and npm included).
 - Bot bumps are regenerated per branch by Renovate, never cherry-picked. Code fixes stay upstream-first.
