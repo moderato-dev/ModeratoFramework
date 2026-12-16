@@ -42,25 +42,28 @@ function diagnosticsFor(config: Config, source: string, dependency = ''): number
   return ts.getPreEmitDiagnostics(program).map((d) => d.code);
 }
 
+// Every test builds a TypeScript program: seconds on a loaded CI runner, beyond Vitest's 5 s default.
+const typeChecking = { timeout: 30_000 };
+
 describe.each(['library', 'app', 'node'] as const)('the %s config', (config) => {
-  it('accepts strictly typed code', () => {
+  it('accepts strictly typed code', typeChecking, () => {
     expect(diagnosticsFor(config, 'export const add = (a: number, b: number): number => a + b;\n')).toEqual([]);
   });
 
-  it('rejects implicit any', () => {
+  it('rejects implicit any', typeChecking, () => {
     expect(diagnosticsFor(config, 'export const echo = (value) => value;\n')).toContain(7006);
   });
 
-  it('treats indexed access as possibly undefined', () => {
+  it('treats indexed access as possibly undefined', typeChecking, () => {
     const source = 'const list: string[] = [];\nexport const first: string = list[0];\n';
     expect(diagnosticsFor(config, source)).toContain(2322);
   });
 
-  it('rejects unused locals', () => {
+  it('rejects unused locals', typeChecking, () => {
     expect(diagnosticsFor(config, 'export function f(): void { const unused = 1; }\n')).toContain(6133);
   });
 
-  it('requires type-only imports to be marked as such', () => {
+  it('requires type-only imports to be marked as such', typeChecking, () => {
     const extension = config === 'app' ? '' : '.js';
     const source = `import { Thing } from './dependency${extension}';\nexport type T = Thing;\n`;
     expect(diagnosticsFor(config, source, 'export interface Thing { a: number }\n')).toContain(1484);
@@ -68,7 +71,7 @@ describe.each(['library', 'app', 'node'] as const)('the %s config', (config) => 
 });
 
 describe('the library config', () => {
-  it('requires file extensions on relative imports so Node can run the output', () => {
+  it('requires file extensions on relative imports so Node can run the output', typeChecking, () => {
     const source = "import { a } from './dependency';\nexport const b = a;\n";
     // 2834 = extension required; 2835 = the same, with a "did you mean './dependency.js'?" hint when TypeScript can see the file
     // (differs per environment for these virtual files).
