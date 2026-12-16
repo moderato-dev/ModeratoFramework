@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   packageId, parseNewPackageArgs, solutionFolder, packageCsproj, testCsproj, assemblyMarker,
-  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths,
+  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile,
 } from '../lib/packages.mjs';
 
 describe('packageId', () => {
@@ -52,6 +52,8 @@ describe('packagePaths', () => {
     assert.deepEqual(packagePaths('Moderato.Results'), {
       project: 'src/dotnet/Moderato.Results/Moderato.Results.csproj',
       marker: 'src/dotnet/Moderato.Results/AssemblyMarker.cs',
+      publicApiShipped: 'src/dotnet/Moderato.Results/PublicAPI.Shipped.txt',
+      publicApiUnshipped: 'src/dotnet/Moderato.Results/PublicAPI.Unshipped.txt',
       testProject: 'tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj',
       doc: 'claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md',
     }));
@@ -97,6 +99,15 @@ describe('assemblyMarker', () => {
     assert.match(cs, /^namespace Moderato\.Jobs\.InMemory;$/m);
     assert.match(cs, /internal static class AssemblyMarker/);
   });
+});
+
+describe('public API files', () => {
+  test('a runtime package tracks its public API', () => assert.ok(tracksPublicApi({ analyzer: false, meta: false })));
+  test('an analyzer and a meta-package do not (no assembly anyone compiles against)', () => {
+    assert.ok(!tracksPublicApi({ analyzer: true, meta: false }));
+    assert.ok(!tracksPublicApi({ analyzer: false, meta: true }));
+  });
+  test('a new file is empty apart from nullable tracking', () => assert.equal(publicApiFile, '#nullable enable\n'));
 });
 
 describe('packageDoc', () => {

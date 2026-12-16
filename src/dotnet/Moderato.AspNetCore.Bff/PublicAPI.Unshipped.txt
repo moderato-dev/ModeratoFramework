@@ -1,0 +1,68 @@
+#nullable enable
+const Moderato.AspNetCore.Bff.BffDefaults.CallbackPath = "/bff/signin-oidc" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.CookieScheme = "Moderato.Bff.Cookie" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.CsrfHeaderName = "X-CSRF" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.CsrfHeaderValue = "1" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.LoginPath = "/bff/login" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.LogoutPath = "/bff/logout" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.OpenIdConnectScheme = "Moderato.Bff.OpenIdConnect" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SectionName = "Moderato:Bff" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SessionIdClaimType = "bff_sid" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SignedOutCallbackPath = "/bff/signout-callback-oidc" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.UserPath = "/bff/user" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.CsrfHeaderRequired = "bff.csrf-header-required" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.LogoutSessionMismatch = "bff.logout-session-mismatch" -> string!
+Moderato.AspNetCore.Bff.BffApplicationBuilderExtensions
+Moderato.AspNetCore.Bff.BffCsrfHeaderMetadata
+Moderato.AspNetCore.Bff.BffDefaults
+Moderato.AspNetCore.Bff.BffEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Bff.BffEndpointRouteBuilderExtensions
+Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions
+Moderato.AspNetCore.Bff.BffOptions
+Moderato.AspNetCore.Bff.BffOptions.AbsoluteLifetime.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffOptions.AbsoluteLifetime.set -> void
+Moderato.AspNetCore.Bff.BffOptions.AdditionalScopes.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.Bff.BffOptions.Authority.get -> string!
+Moderato.AspNetCore.Bff.BffOptions.Authority.set -> void
+Moderato.AspNetCore.Bff.BffOptions.BffOptions() -> void
+Moderato.AspNetCore.Bff.BffOptions.ClientId.get -> string!
+Moderato.AspNetCore.Bff.BffOptions.ClientId.set -> void
+Moderato.AspNetCore.Bff.BffOptions.ClientSecret.get -> string?
+Moderato.AspNetCore.Bff.BffOptions.ClientSecret.set -> void
+Moderato.AspNetCore.Bff.BffOptions.CookieName.get -> string!
+Moderato.AspNetCore.Bff.BffOptions.CookieName.set -> void
+Moderato.AspNetCore.Bff.BffOptions.IdleTimeout.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffOptions.IdleTimeout.set -> void
+Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.get -> string!
+Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.set -> void
+Moderato.AspNetCore.Bff.BffOptions.RolePermissions.get -> System.Collections.Generic.IDictionary<string!, System.Collections.Generic.IList<string!>!>!
+Moderato.AspNetCore.Bff.BffOptions.TenantClaimType.get -> string!
+Moderato.AspNetCore.Bff.BffOptions.TenantClaimType.set -> void
+Moderato.AspNetCore.Bff.BffProblemCodes
+Moderato.AspNetCore.Bff.BffUserResponse
+Moderato.AspNetCore.Bff.BffUserResponse.<Clone>$() -> Moderato.AspNetCore.Bff.BffUserResponse!
+Moderato.AspNetCore.Bff.BffUserResponse.BffUserResponse(string! Sub, string! Name, string? Email, string? TenantId, System.Collections.Generic.IReadOnlyList<string!>! Permissions, System.Uri! LogoutUrl) -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Deconstruct(out string! Sub, out string! Name, out string? Email, out string? TenantId, out System.Collections.Generic.IReadOnlyList<string!>! Permissions, out System.Uri! LogoutUrl) -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Email.get -> string?
+Moderato.AspNetCore.Bff.BffUserResponse.Email.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Equals(Moderato.AspNetCore.Bff.BffUserResponse? other) -> bool
+Moderato.AspNetCore.Bff.BffUserResponse.LogoutUrl.get -> System.Uri!
+Moderato.AspNetCore.Bff.BffUserResponse.LogoutUrl.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Name.get -> string!
+Moderato.AspNetCore.Bff.BffUserResponse.Name.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Bff.BffUserResponse.Permissions.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Sub.get -> string!
+Moderato.AspNetCore.Bff.BffUserResponse.Sub.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.TenantId.get -> string?
+Moderato.AspNetCore.Bff.BffUserResponse.TenantId.init -> void
+override Moderato.AspNetCore.Bff.BffUserResponse.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.BffUserResponse.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.BffUserResponse.ToString() -> string!
+static Moderato.AspNetCore.Bff.BffApplicationBuilderExtensions.UseModeratoBff(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.Bff.BffCsrfHeaderMetadata.Instance.get -> Moderato.AspNetCore.Bff.BffCsrfHeaderMetadata!
+static Moderato.AspNetCore.Bff.BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader<TBuilder>(this TBuilder builder) -> TBuilder
+static Moderato.AspNetCore.Bff.BffEndpointRouteBuilderExtensions.MapModeratoBff(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBff(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Bff.BffOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.AspNetCore.Bff.BffUserResponse.operator !=(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool
+static Moderato.AspNetCore.Bff.BffUserResponse.operator ==(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool

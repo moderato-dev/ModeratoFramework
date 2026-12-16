@@ -1,0 +1,29 @@
+#nullable enable
+const Moderato.Context.ContextHeaders.AuditScopeId = "audit-scope-id" -> string!
+const Moderato.Context.ContextHeaders.AuditScopeKey = "audit-scope-key" -> string!
+const Moderato.Context.ContextHeaders.Culture = "culture" -> string!
+const Moderato.Context.ContextHeaders.TenantId = "tenant-id" -> string!
+const Moderato.Context.ContextHeaders.TraceParent = "traceparent" -> string!
+const Moderato.Context.ContextHeaders.TraceState = "tracestate" -> string!
+const Moderato.Context.ContextHeaders.UICulture = "ui-culture" -> string!
+const Moderato.Context.ContextHeaders.UserId = "user-id" -> string!
+const Moderato.Context.ContextTelemetry.ActivitySourceName = "Moderato.Context" -> string!
+const Moderato.Context.ContextTelemetry.RestoreActivityName = "context.restore" -> string!
+Moderato.Context.ContextHeaders
+Moderato.Context.ContextServiceCollectionExtensions
+Moderato.Context.ContextTelemetry
+Moderato.Context.CurrentUserAccessor
+Moderato.Context.CurrentUserAccessor.CurrentUserAccessor() -> void
+Moderato.Context.CurrentUserAccessor.Set(string! userId) -> void
+Moderato.Context.CurrentUserAccessor.UserId.get -> string?
+Moderato.Context.IContextCarrier
+Moderato.Context.IContextCarrier.Capture(System.Collections.Generic.IDictionary<string!, string!>! headers) -> void
+Moderato.Context.IContextCarrier.Restore(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.IServiceProvider! scope) -> System.IDisposable!
+Moderato.Context.IContextPropagator
+Moderato.Context.IContextPropagator.Capture() -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Context.IContextPropagator.Restore(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.IServiceProvider! scope) -> System.IDisposable!
+Moderato.Context.ICurrentUser
+Moderato.Context.ICurrentUser.UserId.get -> string?
+static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TCarrier!>! factory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Context.ContextServiceCollectionExtensions.AddModeratoContext(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

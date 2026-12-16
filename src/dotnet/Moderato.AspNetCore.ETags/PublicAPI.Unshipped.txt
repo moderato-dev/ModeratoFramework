@@ -1,0 +1,75 @@
+#nullable enable
+const Moderato.AspNetCore.ETags.ETagProblemCodes.IfMatchInvalid = "precondition.if-match-invalid" -> string!
+const Moderato.AspNetCore.ETags.ETagProblemCodes.IfMatchRequired = "precondition.if-match-required" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.OperationNotSupported = "operation-not-supported" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.PathNotFound = "path-not-found" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.TestMissing = "test-missing" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.ValueInvalid = "value-invalid" -> string!
+Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions
+Moderato.AspNetCore.ETags.ETagMetadata
+Moderato.AspNetCore.ETags.ETagMetadata.ConditionalDescription.get -> string!
+Moderato.AspNetCore.ETags.ETagMetadata.ConditionalHeaderName.get -> string!
+Moderato.AspNetCore.ETags.ETagMetadata.Description.get -> string!
+Moderato.AspNetCore.ETags.ETagMetadata.ResponseHeaderName.get -> string!
+Moderato.AspNetCore.ETags.ETagProblemCodes
+Moderato.AspNetCore.ETags.ETagResultExtensions
+Moderato.AspNetCore.ETags.ETagsServiceCollectionExtensions
+Moderato.AspNetCore.ETags.IfMatchMetadata
+Moderato.AspNetCore.ETags.IfMatchMetadata.Description.get -> string!
+Moderato.AspNetCore.ETags.IfMatchMetadata.HeaderName.get -> string!
+Moderato.AspNetCore.ETags.IfMatchMetadata.IsRequired.get -> bool
+Moderato.AspNetCore.ETags.IfMatchVersion
+Moderato.AspNetCore.ETags.IfMatchVersion.<Clone>$() -> Moderato.AspNetCore.ETags.IfMatchVersion!
+Moderato.AspNetCore.ETags.IfMatchVersion.Equals(Moderato.AspNetCore.ETags.IfMatchVersion? other) -> bool
+Moderato.AspNetCore.ETags.IfMatchVersion.Version.get -> long
+Moderato.AspNetCore.ETags.InvalidPatchError
+Moderato.AspNetCore.ETags.InvalidPatchError.Deconstruct(out string! Path, out string! Reason) -> void
+Moderato.AspNetCore.ETags.InvalidPatchError.Equals(Moderato.AspNetCore.ETags.InvalidPatchError? other) -> bool
+Moderato.AspNetCore.ETags.InvalidPatchError.InvalidPatchError(string! Path, string! Reason) -> void
+Moderato.AspNetCore.ETags.InvalidPatchError.Path.get -> string!
+Moderato.AspNetCore.ETags.InvalidPatchError.Path.init -> void
+Moderato.AspNetCore.ETags.InvalidPatchError.Reason.get -> string!
+Moderato.AspNetCore.ETags.InvalidPatchError.Reason.init -> void
+Moderato.AspNetCore.ETags.JsonPatchDocumentExtensions
+Moderato.AspNetCore.ETags.PatchConflictError
+Moderato.AspNetCore.ETags.PatchConflictError.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Fields) -> void
+Moderato.AspNetCore.ETags.PatchConflictError.Equals(Moderato.AspNetCore.ETags.PatchConflictError? other) -> bool
+Moderato.AspNetCore.ETags.PatchConflictError.Fields.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.ETags.PatchConflictError.Fields.init -> void
+Moderato.AspNetCore.ETags.PatchConflictError.PatchConflictError(System.Collections.Generic.IReadOnlyList<string!>! Fields) -> void
+Moderato.AspNetCore.ETags.PatchError
+Moderato.AspNetCore.ETags.PatchError.PatchError() -> void
+Moderato.AspNetCore.ETags.PatchError.PatchError(Moderato.AspNetCore.ETags.InvalidPatchError! value) -> void
+Moderato.AspNetCore.ETags.PatchError.PatchError(Moderato.AspNetCore.ETags.PatchConflictError! value) -> void
+Moderato.AspNetCore.ETags.PatchError.Value.get -> object?
+Moderato.AspNetCore.ETags.VersionETag
+override Moderato.AspNetCore.ETags.IfMatchVersion.Equals(object? obj) -> bool
+override Moderato.AspNetCore.ETags.IfMatchVersion.GetHashCode() -> int
+override Moderato.AspNetCore.ETags.IfMatchVersion.ToString() -> string!
+override Moderato.AspNetCore.ETags.InvalidPatchError.<Clone>$() -> Moderato.AspNetCore.ETags.InvalidPatchError!
+override Moderato.AspNetCore.ETags.InvalidPatchError.Equals(object? obj) -> bool
+override Moderato.AspNetCore.ETags.InvalidPatchError.GetHashCode() -> int
+override Moderato.AspNetCore.ETags.InvalidPatchError.ToString() -> string!
+override Moderato.AspNetCore.ETags.PatchConflictError.<Clone>$() -> Moderato.AspNetCore.ETags.PatchConflictError!
+override Moderato.AspNetCore.ETags.PatchConflictError.Equals(object? obj) -> bool
+override Moderato.AspNetCore.ETags.PatchConflictError.GetHashCode() -> int
+override Moderato.AspNetCore.ETags.PatchConflictError.ToString() -> string!
+override sealed Moderato.AspNetCore.ETags.InvalidPatchError.Equals(Moderato.Results.DomainError? other) -> bool
+override sealed Moderato.AspNetCore.ETags.PatchConflictError.Equals(Moderato.Results.DomainError? other) -> bool
+static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.MapGetAndHead(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern, System.Delegate! handler) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.ProducesETag(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.RequireIfMatch(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static Moderato.AspNetCore.ETags.ETagMetadata.Instance.get -> Moderato.AspNetCore.ETags.ETagMetadata!
+static Moderato.AspNetCore.ETags.ETagResultExtensions.WithETag(this Microsoft.AspNetCore.Http.IResult! result, long version, Microsoft.AspNetCore.Http.HttpContext! context) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ETags.ETagsServiceCollectionExtensions.AddModeratoETags(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.ETags.IfMatchMetadata.Instance.get -> Moderato.AspNetCore.ETags.IfMatchMetadata!
+static Moderato.AspNetCore.ETags.IfMatchVersion.BindAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Reflection.ParameterInfo! parameter) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.ETags.IfMatchVersion?>
+static Moderato.AspNetCore.ETags.IfMatchVersion.operator !=(Moderato.AspNetCore.ETags.IfMatchVersion? left, Moderato.AspNetCore.ETags.IfMatchVersion? right) -> bool
+static Moderato.AspNetCore.ETags.IfMatchVersion.operator ==(Moderato.AspNetCore.ETags.IfMatchVersion? left, Moderato.AspNetCore.ETags.IfMatchVersion? right) -> bool
+static Moderato.AspNetCore.ETags.InvalidPatchError.operator !=(Moderato.AspNetCore.ETags.InvalidPatchError? left, Moderato.AspNetCore.ETags.InvalidPatchError? right) -> bool
+static Moderato.AspNetCore.ETags.InvalidPatchError.operator ==(Moderato.AspNetCore.ETags.InvalidPatchError? left, Moderato.AspNetCore.ETags.InvalidPatchError? right) -> bool
+static Moderato.AspNetCore.ETags.JsonPatchDocumentExtensions.ApplyWithTests<TModel>(this Microsoft.AspNetCore.JsonPatch.SystemTextJson.JsonPatchDocument<TModel!>! patch, TModel! current) -> Moderato.Results.Result<TModel!, Moderato.AspNetCore.ETags.PatchError>
+static Moderato.AspNetCore.ETags.PatchConflictError.operator !=(Moderato.AspNetCore.ETags.PatchConflictError? left, Moderato.AspNetCore.ETags.PatchConflictError? right) -> bool
+static Moderato.AspNetCore.ETags.PatchConflictError.operator ==(Moderato.AspNetCore.ETags.PatchConflictError? left, Moderato.AspNetCore.ETags.PatchConflictError? right) -> bool
+static Moderato.AspNetCore.ETags.VersionETag.From(long version) -> Microsoft.Net.Http.Headers.EntityTagHeaderValue!
+static Moderato.AspNetCore.ETags.VersionETag.TryParse(string? value, out long version) -> bool

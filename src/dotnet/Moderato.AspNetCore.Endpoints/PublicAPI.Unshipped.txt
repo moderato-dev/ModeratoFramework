@@ -1,0 +1,83 @@
+#nullable enable
+const Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.Query = "QUERY" -> string!
+Moderato.AspNetCore.Endpoints.AnyPermissionEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Endpoints.EndpointCatalog
+Moderato.AspNetCore.Endpoints.EndpointInfo
+Moderato.AspNetCore.Endpoints.EndpointInfo.<Clone>$() -> Moderato.AspNetCore.Endpoints.EndpointInfo!
+Moderato.AspNetCore.Endpoints.EndpointInfo.Deconstruct(out string! Name, out string! HttpMethod, out string! Route, out System.Type? ResponseType, out bool IsList, out string? Module) -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.EndpointInfo(string! Name, string! HttpMethod, string! Route, System.Type? ResponseType, bool IsList, string? Module) -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.Equals(Moderato.AspNetCore.Endpoints.EndpointInfo? other) -> bool
+Moderato.AspNetCore.Endpoints.EndpointInfo.HttpMethod.get -> string!
+Moderato.AspNetCore.Endpoints.EndpointInfo.HttpMethod.init -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.IsList.get -> bool
+Moderato.AspNetCore.Endpoints.EndpointInfo.IsList.init -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.Module.get -> string?
+Moderato.AspNetCore.Endpoints.EndpointInfo.Module.init -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.Name.get -> string!
+Moderato.AspNetCore.Endpoints.EndpointInfo.Name.init -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.ResponseType.get -> System.Type?
+Moderato.AspNetCore.Endpoints.EndpointInfo.ResponseType.init -> void
+Moderato.AspNetCore.Endpoints.EndpointInfo.Route.get -> string!
+Moderato.AspNetCore.Endpoints.EndpointInfo.Route.init -> void
+Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions
+Moderato.AspNetCore.Endpoints.EndpointsServiceCollectionExtensions
+Moderato.AspNetCore.Endpoints.IEndpoint
+Moderato.AspNetCore.Endpoints.IEndpoint.Map(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+Moderato.AspNetCore.Endpoints.IModuleWithEndpoints
+Moderato.AspNetCore.Endpoints.IModuleWithEndpoints.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+Moderato.AspNetCore.Endpoints.IRequestHeaderMetadata
+Moderato.AspNetCore.Endpoints.IRequestHeaderMetadata.Description.get -> string!
+Moderato.AspNetCore.Endpoints.IRequestHeaderMetadata.HeaderName.get -> string!
+Moderato.AspNetCore.Endpoints.IRequestHeaderMetadata.IsRequired.get -> bool
+Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata
+Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata.Description.get -> string!
+Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata.HeaderName.get -> string!
+Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.<Clone>$() -> Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata!
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.Deconstruct(out string! ModuleName) -> void
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.Equals(Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? other) -> bool
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleEndpointMetadata(string! ModuleName) -> void
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleName.get -> string!
+Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleName.init -> void
+Moderato.AspNetCore.Endpoints.PageDefaults
+Moderato.AspNetCore.Endpoints.PermissionOptions
+Moderato.AspNetCore.Endpoints.PermissionOptions.ClaimType.get -> string!
+Moderato.AspNetCore.Endpoints.PermissionOptions.ClaimType.set -> void
+Moderato.AspNetCore.Endpoints.PermissionOptions.PermissionOptions() -> void
+Moderato.AspNetCore.Endpoints.PermissionOptions.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Endpoints.PermissionServiceCollectionExtensions
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.<Clone>$() -> Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata!
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Deconstruct(out string! HeaderName, out string! Description, out System.Collections.Generic.IReadOnlyList<int>! StatusCodes) -> void
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Description.get -> string!
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Description.init -> void
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Equals(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? other) -> bool
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.HeaderName.get -> string!
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.HeaderName.init -> void
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.ResponseHeaderMetadata(string! HeaderName, string! Description, params System.Collections.Generic.IReadOnlyList<int>! StatusCodes) -> void
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.StatusCodes.init -> void
+override Moderato.AspNetCore.Endpoints.EndpointInfo.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Endpoints.EndpointInfo.GetHashCode() -> int
+override Moderato.AspNetCore.Endpoints.EndpointInfo.ToString() -> string!
+override Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.GetHashCode() -> int
+override Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ToString() -> string!
+override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.GetHashCode() -> int
+override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.ToString() -> string!
+static Moderato.AspNetCore.Endpoints.AnyPermissionEndpointConventionBuilderExtensions.RequireAnyPermission<TBuilder>(this TBuilder builder, params string![]! permissions) -> TBuilder
+static Moderato.AspNetCore.Endpoints.EndpointCatalog.Describe(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Endpoints.EndpointInfo!>!
+static Moderato.AspNetCore.Endpoints.EndpointInfo.operator !=(Moderato.AspNetCore.Endpoints.EndpointInfo? left, Moderato.AspNetCore.Endpoints.EndpointInfo? right) -> bool
+static Moderato.AspNetCore.Endpoints.EndpointInfo.operator ==(Moderato.AspNetCore.Endpoints.EndpointInfo? left, Moderato.AspNetCore.Endpoints.EndpointInfo? right) -> bool
+static Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.Map<TEndpoint>(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
+static Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.MapModules(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
+static Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.MapQuery(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app, string! pattern, System.Delegate! handler) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static Moderato.AspNetCore.Endpoints.EndpointsServiceCollectionExtensions.AddModeratoEndpoints(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.operator !=(Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? left, Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? right) -> bool
+static Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.operator ==(Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? left, Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? right) -> bool
+static Moderato.AspNetCore.Endpoints.PageDefaults.WithPageDefaults<TBuilder>(this TBuilder builder) -> TBuilder
+static Moderato.AspNetCore.Endpoints.PermissionServiceCollectionExtensions.AddPermissions(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.operator !=(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? left, Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? right) -> bool
+static Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.operator ==(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? left, Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? right) -> bool

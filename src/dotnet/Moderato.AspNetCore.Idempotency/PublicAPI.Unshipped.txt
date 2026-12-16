@@ -1,0 +1,106 @@
+#nullable enable
+const Moderato.AspNetCore.Idempotency.IdempotencyHeaders.Key = "Idempotency-Key" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyHeaders.Replayed = "Idempotent-Replayed" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.InFlight = "idempotency.in-flight" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.KeyInvalid = "idempotency.key-invalid" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.KeyMissing = "idempotency.key-missing" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.KeyReused = "idempotency.key-reused" -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyApplicationBuilderExtensions
+Moderato.AspNetCore.Idempotency.IdempotencyClaim
+Moderato.AspNetCore.Idempotency.IdempotencyClaim.<Clone>$() -> Moderato.AspNetCore.Idempotency.IdempotencyClaim!
+Moderato.AspNetCore.Idempotency.IdempotencyClaim.Equals(Moderato.AspNetCore.Idempotency.IdempotencyClaim? other) -> bool
+Moderato.AspNetCore.Idempotency.IdempotencyClaim.Response.get -> Moderato.AspNetCore.Idempotency.IdempotentResponse?
+Moderato.AspNetCore.Idempotency.IdempotencyClaim.Status.get -> Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus
+Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus
+Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus.Claimed = 0 -> Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus
+Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus.Completed = 1 -> Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus
+Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus.InFlight = 2 -> Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus
+Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus.KeyReused = 3 -> Moderato.AspNetCore.Idempotency.IdempotencyClaimStatus
+Moderato.AspNetCore.Idempotency.IdempotencyEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Idempotency.IdempotencyHeaders
+Moderato.AspNetCore.Idempotency.IdempotencyKey
+Moderato.AspNetCore.Idempotency.IdempotencyKey.<Clone>$() -> Moderato.AspNetCore.Idempotency.IdempotencyKey!
+Moderato.AspNetCore.Idempotency.IdempotencyKey.Endpoint.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKey.Equals(Moderato.AspNetCore.Idempotency.IdempotencyKey? other) -> bool
+Moderato.AspNetCore.Idempotency.IdempotencyKey.Id.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKey.IdempotencyKey(string? tenantId, string? userId, string! endpoint, string! key) -> void
+Moderato.AspNetCore.Idempotency.IdempotencyKey.Key.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKey.TenantId.get -> string?
+Moderato.AspNetCore.Idempotency.IdempotencyKey.UserId.get -> string?
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.Description.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.HeaderName.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.IsRequired.get -> bool
+Moderato.AspNetCore.Idempotency.IdempotencyOptions
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.IdempotencyOptions() -> void
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.InFlightRetryAfter.get -> System.TimeSpan
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.InFlightRetryAfter.set -> void
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.ReplayedHeaders.get -> System.Collections.Generic.ISet<string!>!
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.Retention.get -> System.TimeSpan
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.Retention.set -> void
+Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes
+Moderato.AspNetCore.Idempotency.IdempotencyRequest
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.<Clone>$() -> Moderato.AspNetCore.Idempotency.IdempotencyRequest!
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.Deconstruct(out Moderato.AspNetCore.Idempotency.IdempotencyKey! Key, out string! RequestHash, out System.DateTimeOffset ExpiresAt) -> void
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.Equals(Moderato.AspNetCore.Idempotency.IdempotencyRequest? other) -> bool
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.ExpiresAt.get -> System.DateTimeOffset
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.ExpiresAt.init -> void
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.IdempotencyRequest(Moderato.AspNetCore.Idempotency.IdempotencyKey! Key, string! RequestHash, System.DateTimeOffset ExpiresAt) -> void
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.Key.get -> Moderato.AspNetCore.Idempotency.IdempotencyKey!
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.Key.init -> void
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.RequestHash.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyRequest.RequestHash.init -> void
+Moderato.AspNetCore.Idempotency.IdempotencyServiceCollectionExtensions
+Moderato.AspNetCore.Idempotency.IdempotencyStoreMetadata
+Moderato.AspNetCore.Idempotency.IdempotencyStoreMetadata.IdempotencyStoreMetadata(object! serviceKey) -> void
+Moderato.AspNetCore.Idempotency.IdempotencyStoreMetadata.ServiceKey.get -> object!
+Moderato.AspNetCore.Idempotency.IdempotentResponse
+Moderato.AspNetCore.Idempotency.IdempotentResponse.<Clone>$() -> Moderato.AspNetCore.Idempotency.IdempotentResponse!
+Moderato.AspNetCore.Idempotency.IdempotentResponse.Body.get -> System.ReadOnlyMemory<byte>
+Moderato.AspNetCore.Idempotency.IdempotentResponse.Body.init -> void
+Moderato.AspNetCore.Idempotency.IdempotentResponse.Deconstruct(out int StatusCode, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers, out System.ReadOnlyMemory<byte> Body) -> void
+Moderato.AspNetCore.Idempotency.IdempotentResponse.Equals(Moderato.AspNetCore.Idempotency.IdempotentResponse? other) -> bool
+Moderato.AspNetCore.Idempotency.IdempotentResponse.Headers.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.AspNetCore.Idempotency.IdempotentResponse.Headers.init -> void
+Moderato.AspNetCore.Idempotency.IdempotentResponse.IdempotentResponse(int StatusCode, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers, System.ReadOnlyMemory<byte> Body) -> void
+Moderato.AspNetCore.Idempotency.IdempotentResponse.StatusCode.get -> int
+Moderato.AspNetCore.Idempotency.IdempotentResponse.StatusCode.init -> void
+Moderato.AspNetCore.Idempotency.IIdempotencyStore
+Moderato.AspNetCore.Idempotency.IIdempotencyStore.AbandonAsync(Moderato.AspNetCore.Idempotency.IdempotencyKey! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Idempotency.IIdempotencyStore.BeginAsync(Moderato.AspNetCore.Idempotency.IdempotencyRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.AspNetCore.Idempotency.IdempotencyClaim!>!
+Moderato.AspNetCore.Idempotency.IIdempotencyStore.CompleteAsync(Moderato.AspNetCore.Idempotency.IdempotencyKey! key, Moderato.AspNetCore.Idempotency.IdempotentResponse! response, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.AbandonAsync(Moderato.AspNetCore.Idempotency.IdempotencyKey! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.BeginAsync(Moderato.AspNetCore.Idempotency.IdempotencyRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.AspNetCore.Idempotency.IdempotencyClaim!>!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.CompleteAsync(Moderato.AspNetCore.Idempotency.IdempotencyKey! key, Moderato.AspNetCore.Idempotency.IdempotentResponse! response, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.InMemoryIdempotencyStore(System.TimeProvider! time) -> void
+override Moderato.AspNetCore.Idempotency.IdempotencyClaim.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Idempotency.IdempotencyClaim.GetHashCode() -> int
+override Moderato.AspNetCore.Idempotency.IdempotencyClaim.ToString() -> string!
+override Moderato.AspNetCore.Idempotency.IdempotencyKey.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Idempotency.IdempotencyKey.GetHashCode() -> int
+override Moderato.AspNetCore.Idempotency.IdempotencyKey.ToString() -> string!
+override Moderato.AspNetCore.Idempotency.IdempotencyRequest.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Idempotency.IdempotencyRequest.GetHashCode() -> int
+override Moderato.AspNetCore.Idempotency.IdempotencyRequest.ToString() -> string!
+override Moderato.AspNetCore.Idempotency.IdempotentResponse.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Idempotency.IdempotentResponse.GetHashCode() -> int
+override Moderato.AspNetCore.Idempotency.IdempotentResponse.ToString() -> string!
+static Moderato.AspNetCore.Idempotency.IdempotencyApplicationBuilderExtensions.UseModeratoIdempotency(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.Idempotency.IdempotencyClaim.Claimed.get -> Moderato.AspNetCore.Idempotency.IdempotencyClaim!
+static Moderato.AspNetCore.Idempotency.IdempotencyClaim.Completed(Moderato.AspNetCore.Idempotency.IdempotentResponse! response) -> Moderato.AspNetCore.Idempotency.IdempotencyClaim!
+static Moderato.AspNetCore.Idempotency.IdempotencyClaim.InFlight.get -> Moderato.AspNetCore.Idempotency.IdempotencyClaim!
+static Moderato.AspNetCore.Idempotency.IdempotencyClaim.KeyReused.get -> Moderato.AspNetCore.Idempotency.IdempotencyClaim!
+static Moderato.AspNetCore.Idempotency.IdempotencyClaim.operator !=(Moderato.AspNetCore.Idempotency.IdempotencyClaim? left, Moderato.AspNetCore.Idempotency.IdempotencyClaim? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotencyClaim.operator ==(Moderato.AspNetCore.Idempotency.IdempotencyClaim? left, Moderato.AspNetCore.Idempotency.IdempotencyClaim? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotencyEndpointConventionBuilderExtensions.RequireIdempotencyKey(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static Moderato.AspNetCore.Idempotency.IdempotencyEndpointConventionBuilderExtensions.WithIdempotencyStore<TBuilder>(this TBuilder builder, object! serviceKey) -> TBuilder
+static Moderato.AspNetCore.Idempotency.IdempotencyKey.operator !=(Moderato.AspNetCore.Idempotency.IdempotencyKey? left, Moderato.AspNetCore.Idempotency.IdempotencyKey? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotencyKey.operator ==(Moderato.AspNetCore.Idempotency.IdempotencyKey? left, Moderato.AspNetCore.Idempotency.IdempotencyKey? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.Instance.get -> Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata!
+static Moderato.AspNetCore.Idempotency.IdempotencyRequest.operator !=(Moderato.AspNetCore.Idempotency.IdempotencyRequest? left, Moderato.AspNetCore.Idempotency.IdempotencyRequest? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotencyRequest.operator ==(Moderato.AspNetCore.Idempotency.IdempotencyRequest? left, Moderato.AspNetCore.Idempotency.IdempotencyRequest? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotencyServiceCollectionExtensions.AddInMemoryIdempotencyStore(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Idempotency.IdempotencyServiceCollectionExtensions.AddModeratoIdempotency(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.Idempotency.IdempotencyOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Idempotency.IdempotentResponse.operator !=(Moderato.AspNetCore.Idempotency.IdempotentResponse? left, Moderato.AspNetCore.Idempotency.IdempotentResponse? right) -> bool
+static Moderato.AspNetCore.Idempotency.IdempotentResponse.operator ==(Moderato.AspNetCore.Idempotency.IdempotentResponse? left, Moderato.AspNetCore.Idempotency.IdempotentResponse? right) -> bool

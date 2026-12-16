@@ -32,6 +32,26 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    Public API tracking (#10): every packed library assembly lists its public API in PublicAPI.Shipped.txt (released) and
+    PublicAPI.Unshipped.txt (since the last release); a change that is not in the files fails the build (RS0016/RS0017).
+    Not for: tests (not packable), packages without an assembly (SDK, templates, Layer.* meta-packages) and Roslyn
+    components (their public types are compiler plug-ins, not API anyone compiles against). Repo-only: apps do not get it.
+    Package validation against the previous release (EnablePackageValidation + baseline) is added at the first release.
+  -->
+  <PropertyGroup>
+    <ModeratoPublicApi Condition="'$(ModeratoPublicApi)' == '' and '$(IsPackable)' != 'false' and '$(IncludeBuildOutput)' != 'false' and '$(IsRoslynComponent)' != 'true'">true</ModeratoPublicApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ModeratoPublicApi)' == 'true'">
+    <!-- The package adds both files as AdditionalFiles itself. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Without the files the analyzer stays silent; a package must have both (node scripts/new-package.mjs creates them). -->
+  <Target Name="ModeratoRequirePublicApiFiles" BeforeTargets="CoreCompile" Condition="'$(ModeratoPublicApi)' == 'true'">
+    <Error Condition="!Exists('PublicAPI.Shipped.txt') or !Exists('PublicAPI.Unshipped.txt')"
+           Text="$(MSBuildProjectName) has no PublicAPI.Shipped.txt / PublicAPI.Unshipped.txt. Create both with the line #nullable enable, then add the API with: dotnet format analyzers $(MSBuildProjectFile) --diagnostics RS0016." />
+  </Target>
+
   <!-- Package README = the package doc in the packages skill (docs/README.md: one home per fact). -->
   <PropertyGroup Condition="'$(IsPackable)' != 'false'">
     <!-- PackageId gets its default only after this file; the project name is the package id unless set. -->

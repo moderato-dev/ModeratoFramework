@@ -1,0 +1,12 @@
+#nullable enable
+const Moderato.Modularity.ModuleName.Pattern = "^[a-z][a-zA-Z0-9]*$" -> string!
+Moderato.Modularity.IModule
+Moderato.Modularity.IModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modularity.IModule.Name.get -> string!
+Moderato.Modularity.IModuleRegistry
+Moderato.Modularity.IModuleRegistry.Modules.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modularity.IModule!>!
+Moderato.Modularity.ModuleHostApplicationBuilderExtensions
+Moderato.Modularity.ModuleName
+static Moderato.Modularity.ModuleHostApplicationBuilderExtensions.AddModule<TModule>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Modularity.ModuleHostApplicationBuilderExtensions.GetModuleRegistry(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Moderato.Modularity.IModuleRegistry!
+static Moderato.Modularity.ModuleName.IsValid(string? name) -> bool

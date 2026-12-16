@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds a package skeleton: project + AssemblyMarker, test project, package doc, solution entries, Sdk.props version.
+// Adds a package skeleton: project + AssemblyMarker + PublicAPI.*.txt, test project, package doc, solution entries, Sdk.props version.
 // Usage: node scripts/new-package.mjs <Name> [--analyzer | --meta] [--no-tests] [--ref <Name>[,<Name>]]...
 //   --analyzer  netstandard2.0 Roslyn component (analyzer or source generator), packed under analyzers/
 //   --meta      meta-package (Moderato.Layer.*): no code, no tests, only dependencies
@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { repoRoot } from './lib/paths.mjs';
 import { matchEol } from './lib/frontmatter.mjs';
 import {
-  parseNewPackageArgs, packagePaths, packageCsproj, testCsproj, assemblyMarker, packageDoc,
+  parseNewPackageArgs, packagePaths, packageCsproj, testCsproj, assemblyMarker, packageDoc, tracksPublicApi, publicApiFile,
   solutionFolder, addProjectsToSlnx, addPackageVersion,
 } from './lib/packages.mjs';
 
@@ -42,6 +42,7 @@ for (const ref of args.refs)
 
 create(paths.project, packageCsproj(args));
 if (!args.meta) create(paths.marker, assemblyMarker(args.id));
+if (tracksPublicApi(args)) for (const file of [paths.publicApiShipped, paths.publicApiUnshipped]) create(file, publicApiFile);
 if (args.tests) create(paths.testProject, testCsproj(args));
 create(paths.doc, packageDoc(readFileSync(join(root, 'claude/plugins/moderato-dotnet/skills/packages/references/_template.md'), 'utf8'), args.id));
 edit('Moderato.slnx', (t) => addProjectsToSlnx(t, solutionFolder(args.id), [paths.project, ...(args.tests ? [paths.testProject] : [])]));

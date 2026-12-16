@@ -1,0 +1,17 @@
+#nullable enable
+const Moderato.EntityFrameworkCore.Auditing.AuditColumns.ChangedAt = "ChangedAt" -> string!
+const Moderato.EntityFrameworkCore.Auditing.AuditColumns.ChangedBy = "ChangedBy" -> string!
+const Moderato.EntityFrameworkCore.Auditing.AuditColumns.CreatedAt = "CreatedAt" -> string!
+const Moderato.EntityFrameworkCore.Auditing.AuditColumns.CreatedBy = "CreatedBy" -> string!
+const Moderato.EntityFrameworkCore.Auditing.AuditColumns.UserIdMaxLength = 128 -> int
+const Moderato.EntityFrameworkCore.Auditing.EntityFrameworkAuditing.UnscopedKey = "audit.unscoped" -> string!
+Moderato.EntityFrameworkCore.Auditing.AuditColumns
+Moderato.EntityFrameworkCore.Auditing.AuditedEntitiesBuilder
+Moderato.EntityFrameworkCore.Auditing.AuditedEntitiesBuilder.AuditedEntitiesBuilder() -> void
+Moderato.EntityFrameworkCore.Auditing.AuditedEntitiesBuilder.Entity<TRow>(string! entityType, System.Func<TRow!, object!>! id, System.Action<Moderato.EntityFrameworkCore.Auditing.AuditedEntityBuilder<TRow!>!>? configure = null) -> Moderato.EntityFrameworkCore.Auditing.AuditedEntitiesBuilder!
+Moderato.EntityFrameworkCore.Auditing.AuditedEntityBuilder<TRow>
+Moderato.EntityFrameworkCore.Auditing.AuditedEntityBuilder<TRow>.AuditedEntityBuilder() -> void
+Moderato.EntityFrameworkCore.Auditing.AuditedEntityBuilder<TRow>.Field(string! property, string! field) -> Moderato.EntityFrameworkCore.Auditing.AuditedEntityBuilder<TRow!>!
+Moderato.EntityFrameworkCore.Auditing.EntityFrameworkAuditing
+static Moderato.EntityFrameworkCore.Auditing.AuditColumns.HasAuditColumns<TRow>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>!
+static Moderato.EntityFrameworkCore.Auditing.EntityFrameworkAuditing.UseEntityFrameworkAuditing<TDbContext>(this Moderato.Messaging.ModuleMessagingBuilder! builder, System.Action<Moderato.EntityFrameworkCore.Auditing.AuditedEntitiesBuilder!>! configure) -> Moderato.Messaging.ModuleMessagingBuilder!

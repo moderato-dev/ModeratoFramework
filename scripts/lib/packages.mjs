@@ -54,6 +54,8 @@ export function solutionFolder(id) {
 export const packagePaths = (id) => ({
   project: `src/dotnet/${id}/${id}.csproj`,
   marker: `src/dotnet/${id}/AssemblyMarker.cs`,
+  publicApiShipped: `src/dotnet/${id}/PublicAPI.Shipped.txt`,
+  publicApiUnshipped: `src/dotnet/${id}/PublicAPI.Unshipped.txt`,
   testProject: `tests/${id}.Tests/${id}.Tests.csproj`,
   doc: `claude/plugins/moderato-dotnet/skills/packages/references/${id}.md`,
 });
@@ -91,6 +93,10 @@ export const assemblyMarker = (id) => [
   '}',
   '',
 ].join('\n');
+
+/** PublicApiAnalyzers files (src/dotnet/Directory.Build.targets): only packages that ship an assembly to compile against. */
+export const tracksPublicApi = ({ analyzer, meta }) => !analyzer && !meta;
+export const publicApiFile = '#nullable enable\n';
 
 /** Package doc from `_template.md`: name filled in, other placeholders kept, skeleton status under the title. */
 export function packageDoc(template, id) {

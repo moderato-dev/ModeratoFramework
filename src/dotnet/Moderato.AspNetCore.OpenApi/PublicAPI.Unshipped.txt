@@ -1,0 +1,27 @@
+#nullable enable
+Moderato.AspNetCore.OpenApi.BuildTimeDocument
+Moderato.AspNetCore.OpenApi.ModeratoOpenApiEndpointRouteBuilderExtensions
+Moderato.AspNetCore.OpenApi.ModeratoOpenApiServiceCollectionExtensions
+Moderato.AspNetCore.OpenApi.OpenApiDocuments
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.<Clone>$() -> Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty!
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Deconstruct(out string! Schema, out string! Property, out bool HasExample) -> void
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Equals(Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? other) -> bool
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.HasExample.get -> bool
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.HasExample.init -> void
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.OpenApiSchemaProperty(string! Schema, string! Property, bool HasExample) -> void
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Property.get -> string!
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Property.init -> void
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Schema.get -> string!
+Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Schema.init -> void
+override Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.Equals(object? obj) -> bool
+override Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.GetHashCode() -> int
+override Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.ToString() -> string!
+static Moderato.AspNetCore.OpenApi.BuildTimeDocument.IsGenerating.get -> bool
+static Moderato.AspNetCore.OpenApi.ModeratoOpenApiEndpointRouteBuilderExtensions.MapModeratoOpenApi(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
+static Moderato.AspNetCore.OpenApi.ModeratoOpenApiServiceCollectionExtensions.AddModeratoOpenApi(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! documentName = "v1", System.Action<Microsoft.AspNetCore.OpenApi.OpenApiOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.OpenApi.OpenApiDocuments.GetAsync(System.IServiceProvider! services, string! documentName = "v1", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.OpenApi.OpenApiDocument!>!
+static Moderato.AspNetCore.OpenApi.OpenApiDocuments.GetJsonAsync(System.IServiceProvider! services, string! documentName = "v1", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static Moderato.AspNetCore.OpenApi.OpenApiDocuments.SchemaProperties(Microsoft.OpenApi.OpenApiDocument! document) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty!>!
+static Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.operator !=(Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? left, Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? right) -> bool
+static Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.operator ==(Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? left, Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? right) -> bool

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -89,6 +90,7 @@ public static class HttpResponseAssertions
     /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>
     /// <param name="cancellationToken">Cancels reading.</param>
     /// <returns>The page: items, page, page size, total items, total pages.</returns>
+    [SuppressMessage("ApiDesign", "RS0026", Justification = "Mirrors ReadFromJsonAsync (with and without options); both overloads ship together, so no binary break.")]
     public static Task<PagedResult<T>> ReadPageAsync<T>(this HttpResponseMessage response, CancellationToken cancellationToken = default) =>
         response.ReadPageAsync<T>(JsonSerializerOptions.Web, cancellationToken);
 
@@ -101,6 +103,7 @@ public static class HttpResponseAssertions
     /// <param name="options">The JSON options the app writes with.</param>
     /// <param name="cancellationToken">Cancels reading.</param>
     /// <returns>The page: items, page, page size, total items, total pages.</returns>
+    [SuppressMessage("ApiDesign", "RS0026", Justification = "Mirrors ReadFromJsonAsync (with and without options); both overloads ship together, so no binary break.")]
     public static async Task<PagedResult<T>> ReadPageAsync<T>(
         this HttpResponseMessage response, JsonSerializerOptions options, CancellationToken cancellationToken = default)
     {

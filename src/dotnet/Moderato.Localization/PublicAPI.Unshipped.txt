@@ -1,0 +1,38 @@
+#nullable enable
+Moderato.Localization.DomainErrorLocalizer
+Moderato.Localization.DomainErrorLocalizer.DomainErrorLocalizer(Moderato.Localization.JsonStringLocalizerFactory! factory, Microsoft.Extensions.Options.IOptions<Moderato.Localization.ModeratoLocalizationOptions!>! options) -> void
+Moderato.Localization.DomainErrorLocalizer.Localize(Moderato.Results.DomainError! error, System.Globalization.CultureInfo? culture = null) -> Moderato.Localization.LocalizedDomainError!
+Moderato.Localization.JsonStringLocalizerFactory
+Moderato.Localization.JsonStringLocalizerFactory.Create(string! baseName, string! location) -> Microsoft.Extensions.Localization.IStringLocalizer!
+Moderato.Localization.JsonStringLocalizerFactory.Create(System.Type! resourceSource) -> Microsoft.Extensions.Localization.IStringLocalizer!
+Moderato.Localization.JsonStringLocalizerFactory.JsonStringLocalizerFactory(Microsoft.Extensions.Options.IOptions<Moderato.Localization.ModeratoLocalizationOptions!>! options, Microsoft.Extensions.Logging.ILogger<Moderato.Localization.JsonStringLocalizerFactory!>? logger = null) -> void
+Moderato.Localization.LocalizationServiceCollectionExtensions
+Moderato.Localization.LocalizedDomainError
+Moderato.Localization.LocalizedDomainError.<Clone>$() -> Moderato.Localization.LocalizedDomainError!
+Moderato.Localization.LocalizedDomainError.Code.get -> string!
+Moderato.Localization.LocalizedDomainError.Code.init -> void
+Moderato.Localization.LocalizedDomainError.Deconstruct(out string! Code, out string! MessageKey, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Parameters, out string! Detail, out bool IsResourceNotFound) -> void
+Moderato.Localization.LocalizedDomainError.Detail.get -> string!
+Moderato.Localization.LocalizedDomainError.Detail.init -> void
+Moderato.Localization.LocalizedDomainError.Equals(Moderato.Localization.LocalizedDomainError? other) -> bool
+Moderato.Localization.LocalizedDomainError.IsResourceNotFound.get -> bool
+Moderato.Localization.LocalizedDomainError.IsResourceNotFound.init -> void
+Moderato.Localization.LocalizedDomainError.LocalizedDomainError(string! Code, string! MessageKey, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Parameters, string! Detail, bool IsResourceNotFound) -> void
+Moderato.Localization.LocalizedDomainError.MessageKey.get -> string!
+Moderato.Localization.LocalizedDomainError.MessageKey.init -> void
+Moderato.Localization.LocalizedDomainError.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+Moderato.Localization.LocalizedDomainError.Parameters.init -> void
+Moderato.Localization.ModeratoLocalizationOptions
+Moderato.Localization.ModeratoLocalizationOptions.AddFrameworkResources(System.Reflection.Assembly! assembly, System.Func<Moderato.Results.DomainError!, System.Collections.Generic.IReadOnlyDictionary<string!, object?>?>? errorParameters = null) -> Moderato.Localization.ModeratoLocalizationOptions!
+Moderato.Localization.ModeratoLocalizationOptions.AddResources(System.Reflection.Assembly! assembly, System.Func<Moderato.Results.DomainError!, System.Collections.Generic.IReadOnlyDictionary<string!, object?>?>? errorParameters = null) -> Moderato.Localization.ModeratoLocalizationOptions!
+Moderato.Localization.ModeratoLocalizationOptions.BaseLanguage.get -> string!
+Moderato.Localization.ModeratoLocalizationOptions.BaseLanguage.set -> void
+Moderato.Localization.ModeratoLocalizationOptions.ModeratoLocalizationOptions() -> void
+Moderato.Localization.ModeratoLocalizationOptions.OverlayDirectory.get -> string?
+Moderato.Localization.ModeratoLocalizationOptions.OverlayDirectory.set -> void
+override Moderato.Localization.LocalizedDomainError.Equals(object? obj) -> bool
+override Moderato.Localization.LocalizedDomainError.GetHashCode() -> int
+override Moderato.Localization.LocalizedDomainError.ToString() -> string!
+static Moderato.Localization.LocalizationServiceCollectionExtensions.AddModeratoLocalization(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Localization.ModeratoLocalizationOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Localization.LocalizedDomainError.operator !=(Moderato.Localization.LocalizedDomainError? left, Moderato.Localization.LocalizedDomainError? right) -> bool
+static Moderato.Localization.LocalizedDomainError.operator ==(Moderato.Localization.LocalizedDomainError? left, Moderato.Localization.LocalizedDomainError? right) -> bool

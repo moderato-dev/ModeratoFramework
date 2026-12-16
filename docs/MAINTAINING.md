@@ -9,7 +9,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |-|-|-|
 |Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`|
 |Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
-|Package public API|`<Package>.md`, skills|public API files (#10)|
+|Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing|`template-smoke`; harness change requests (#61)|
 |`version.json`|SDK, `@moderato/*`, plugins|`sync-version --check`|
 |Skills and plugins|`llms.txt`|`build-llms-txt --check`|

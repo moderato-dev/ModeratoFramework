@@ -36,7 +36,10 @@ describe('entry points run on this platform', () => {
         cpSync(join(real, file), join(repo, file));
       }
       const create = () => execFileSync(process.execPath, [join(scripts, 'new-package.mjs'), 'Results'], { encoding: 'utf8', env: { ...process.env, MODERATO_REPO_ROOT: repo } });
-      assert.match(create(), /Written:/);
+      const written = create();
+      assert.match(written, /Written:/);
+      for (const file of ['PublicAPI.Shipped.txt', 'PublicAPI.Unshipped.txt'])
+        assert.equal(readFileSync(join(repo, 'src/dotnet/Moderato.Results', file), 'utf8'), '#nullable enable\n', file);
       assert.match(create(), /Moderato\.Results: nothing to do/);
     } finally { rmSync(repo, { recursive: true, force: true }); }
   });

@@ -18,10 +18,11 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 - `Moderato.Analyzers` is a project reference (analyzer only) here, instead of the package the SDK adds for consumers.
 - Roslyn components (`IsRoslynComponent`): netstandard2.0, packed under `analyzers/dotnet/cs`, development dependency.
 - Output in `artifacts/` (or `$MODERATO_ARTIFACTS_PATH`). No lock files in this repo (reason in `src/dotnet/Directory.Build.props`); `tests/PackSmoke` keeps the consumer default.
+- Public API (#10): every package with an assembly (not Roslyn components, not meta-packages, SDK or templates) tracks its API in `PublicAPI.Shipped.txt` (released) and `PublicAPI.Unshipped.txt` (since then) with PublicApiAnalyzers; a change missing from the files fails the build (RS0016/RS0017). Update: `dotnet format analyzers src/dotnet/<Package>/<Package>.csproj --diagnostics RS0016 --severity info`, or the IDE code fix. At a release, Unshipped moves to Shipped; package validation (`EnablePackageValidation` + baseline) is added at the first release.
 - A test project without source files passes with zero tests; once it has a `.cs` file, zero tests fails.
 
 ## New package
 ```bash
 node scripts/new-package.mjs Jobs.InMemory --ref Jobs.Abstractions   # --analyzer | --meta, --no-tests
 ```
-Creates the project, test project and doc, adds it to `Moderato.slnx` and `Sdk.props`. Then: row in `overview.md`, `node scripts/build-llms-txt.mjs`.
+Creates the project, public API files, test project and doc, adds it to `Moderato.slnx` and `Sdk.props`. Then: row in `overview.md`, `node scripts/build-llms-txt.mjs`.

@@ -1,0 +1,41 @@
+#nullable enable
+Moderato.Messaging.InProcess.InMemoryInboxStore
+Moderato.Messaging.InProcess.InMemoryInboxStore.CompleteAsync(string! subscription, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.InProcess.InMemoryInboxStore.HasCompleted(string! subscription, System.Guid messageId) -> bool
+Moderato.Messaging.InProcess.InMemoryInboxStore.InMemoryInboxStore() -> void
+Moderato.Messaging.InProcess.InMemoryInboxStore.TryBeginAsync(string! subscription, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Messaging.InProcess.InMemoryOutboxEntry
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.<Clone>$() -> Moderato.Messaging.InProcess.InMemoryOutboxEntry!
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.Deconstruct(out Moderato.Messaging.Abstractions.MessageEnvelope! Envelope, out Moderato.Messaging.InProcess.OutboxEntryState State, out int FailedAttempts, out string? LastError, out System.DateTimeOffset? RetryAt) -> void
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.Envelope.get -> Moderato.Messaging.Abstractions.MessageEnvelope!
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.Envelope.init -> void
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.Equals(Moderato.Messaging.InProcess.InMemoryOutboxEntry? other) -> bool
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.FailedAttempts.get -> int
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.FailedAttempts.init -> void
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.InMemoryOutboxEntry(Moderato.Messaging.Abstractions.MessageEnvelope! Envelope, Moderato.Messaging.InProcess.OutboxEntryState State, int FailedAttempts, string? LastError, System.DateTimeOffset? RetryAt) -> void
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.LastError.get -> string?
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.LastError.init -> void
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.RetryAt.get -> System.DateTimeOffset?
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.RetryAt.init -> void
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.State.get -> Moderato.Messaging.InProcess.OutboxEntryState
+Moderato.Messaging.InProcess.InMemoryOutboxEntry.State.init -> void
+Moderato.Messaging.InProcess.InMemoryOutboxStore
+Moderato.Messaging.InProcess.InMemoryOutboxStore.Append(Moderato.Messaging.Abstractions.MessageEnvelope! envelope) -> void
+Moderato.Messaging.InProcess.InMemoryOutboxStore.Entries.get -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.InProcess.InMemoryOutboxEntry!>!
+Moderato.Messaging.InProcess.InMemoryOutboxStore.GetBacklogAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Messaging.Abstractions.OutboxBacklog>!
+Moderato.Messaging.InProcess.InMemoryOutboxStore.InMemoryOutboxStore(System.TimeProvider! time, Moderato.Messaging.Abstractions.IOutboxSignal? signal = null) -> void
+Moderato.Messaging.InProcess.InMemoryOutboxStore.LeaseBatchAsync(int maxCount, System.TimeSpan leaseDuration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.Abstractions.OutboxMessage!>!>!
+Moderato.Messaging.InProcess.InMemoryOutboxStore.MarkFailedAsync(System.Guid messageId, string! lastError, System.DateTimeOffset? retryAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.InProcess.InMemoryOutboxStore.MarkSentAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! messageIds, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.InProcess.InProcessMessagingExtensions
+Moderato.Messaging.InProcess.OutboxEntryState
+Moderato.Messaging.InProcess.OutboxEntryState.DeadLettered = 2 -> Moderato.Messaging.InProcess.OutboxEntryState
+Moderato.Messaging.InProcess.OutboxEntryState.Pending = 0 -> Moderato.Messaging.InProcess.OutboxEntryState
+Moderato.Messaging.InProcess.OutboxEntryState.Sent = 1 -> Moderato.Messaging.InProcess.OutboxEntryState
+override Moderato.Messaging.InProcess.InMemoryOutboxEntry.Equals(object? obj) -> bool
+override Moderato.Messaging.InProcess.InMemoryOutboxEntry.GetHashCode() -> int
+override Moderato.Messaging.InProcess.InMemoryOutboxEntry.ToString() -> string!
+static Moderato.Messaging.InProcess.InMemoryOutboxEntry.operator !=(Moderato.Messaging.InProcess.InMemoryOutboxEntry? left, Moderato.Messaging.InProcess.InMemoryOutboxEntry? right) -> bool
+static Moderato.Messaging.InProcess.InMemoryOutboxEntry.operator ==(Moderato.Messaging.InProcess.InMemoryOutboxEntry? left, Moderato.Messaging.InProcess.InMemoryOutboxEntry? right) -> bool
+static Moderato.Messaging.InProcess.InProcessMessagingExtensions.UseInMemoryStores(this Moderato.Messaging.ModuleMessagingBuilder! builder) -> Moderato.Messaging.ModuleMessagingBuilder!
+static Moderato.Messaging.InProcess.InProcessMessagingExtensions.UseInProcess(this Moderato.Messaging.ModeratoMessagingBuilder! builder) -> Moderato.Messaging.ModeratoMessagingBuilder!

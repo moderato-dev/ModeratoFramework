@@ -20,7 +20,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 |-|-|-|
 |Convention (rule)|skill reference, checklist, Banking snippet, analyzer or convention test (help link → ADR)|tests, docs-check|
 |Banking code inside a snippet region|`node scripts/snippets.mjs` (rewrites the skill blocks)|Banking tests, docs-check|
-|Package public API|`<Package>.md`, skills that use it, Banking snippet; breaking → `!` + upgrade guide|build, `pack-smoke`|
+|Package public API|`PublicAPI.Unshipped.txt` (RS0016/RS0017 fail the build until it matches), `<Package>.md`, skills that use it, Banking snippet; breaking → `!` + upgrade guide|build, `pack-smoke`|
 |Template or generator|`new-feature`/`new-module` skill|`template-smoke`|
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|

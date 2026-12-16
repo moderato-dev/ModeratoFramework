@@ -1,0 +1,67 @@
+#nullable enable
+Moderato.Jobs.InMemory.DeadJob
+Moderato.Jobs.InMemory.DeadJob.<Clone>$() -> Moderato.Jobs.InMemory.DeadJob!
+Moderato.Jobs.InMemory.DeadJob.Attempts.get -> int
+Moderato.Jobs.InMemory.DeadJob.Attempts.init -> void
+Moderato.Jobs.InMemory.DeadJob.DeadJob(string! Id, Moderato.Jobs.JobEnvelope! Envelope, int Attempts, string! Error, System.DateTimeOffset DiedAt) -> void
+Moderato.Jobs.InMemory.DeadJob.Deconstruct(out string! Id, out Moderato.Jobs.JobEnvelope! Envelope, out int Attempts, out string! Error, out System.DateTimeOffset DiedAt) -> void
+Moderato.Jobs.InMemory.DeadJob.DiedAt.get -> System.DateTimeOffset
+Moderato.Jobs.InMemory.DeadJob.DiedAt.init -> void
+Moderato.Jobs.InMemory.DeadJob.Envelope.get -> Moderato.Jobs.JobEnvelope!
+Moderato.Jobs.InMemory.DeadJob.Envelope.init -> void
+Moderato.Jobs.InMemory.DeadJob.Equals(Moderato.Jobs.InMemory.DeadJob? other) -> bool
+Moderato.Jobs.InMemory.DeadJob.Error.get -> string!
+Moderato.Jobs.InMemory.DeadJob.Error.init -> void
+Moderato.Jobs.InMemory.DeadJob.Id.get -> string!
+Moderato.Jobs.InMemory.DeadJob.Id.init -> void
+Moderato.Jobs.InMemory.DeadJob.Name.get -> string!
+Moderato.Jobs.InMemory.InMemoryJobs
+Moderato.Jobs.InMemory.InMemoryJobs.AddOrUpdateAsync(Moderato.Jobs.RecurringJobDefinition! definition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.InMemory.InMemoryJobs.AdvanceAsync(System.TimeSpan duration, System.Action<System.TimeSpan>! advanceClock, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Moderato.Jobs.InMemory.InMemoryJobs.CancelAsync(string! jobId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Jobs.InMemory.InMemoryJobs.Dead.get -> System.Collections.Generic.IReadOnlyList<Moderato.Jobs.InMemory.DeadJob!>!
+Moderato.Jobs.InMemory.InMemoryJobs.EnqueueAsync(Moderato.Jobs.JobEnvelope! envelope, System.DateTimeOffset? runAt, string? deduplicationKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+Moderato.Jobs.InMemory.InMemoryJobs.GetIdsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyCollection<string!>!>!
+Moderato.Jobs.InMemory.InMemoryJobs.NextDueAt.get -> System.DateTimeOffset?
+Moderato.Jobs.InMemory.InMemoryJobs.Recurring.get -> System.Collections.Generic.IReadOnlyList<Moderato.Jobs.RecurringJobDefinition!>!
+Moderato.Jobs.InMemory.InMemoryJobs.RemoveAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.InMemory.InMemoryJobs.RunDueAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Moderato.Jobs.InMemory.InMemoryJobs.Scheduled.get -> System.Collections.Generic.IReadOnlyList<Moderato.Jobs.InMemory.ScheduledJob!>!
+Moderato.Jobs.InMemory.InMemoryJobsBuilderExtensions
+Moderato.Jobs.InMemory.InMemoryJobsOptions
+Moderato.Jobs.InMemory.InMemoryJobsOptions.InMemoryJobsOptions() -> void
+Moderato.Jobs.InMemory.InMemoryJobsOptions.IsWorkerEnabled.get -> bool
+Moderato.Jobs.InMemory.InMemoryJobsOptions.IsWorkerEnabled.set -> void
+Moderato.Jobs.InMemory.InMemoryJobsOptions.PollInterval.get -> System.TimeSpan
+Moderato.Jobs.InMemory.InMemoryJobsOptions.PollInterval.set -> void
+Moderato.Jobs.InMemory.ScheduledJob
+Moderato.Jobs.InMemory.ScheduledJob.<Clone>$() -> Moderato.Jobs.InMemory.ScheduledJob!
+Moderato.Jobs.InMemory.ScheduledJob.Attempt.get -> int
+Moderato.Jobs.InMemory.ScheduledJob.Attempt.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.Deconstruct(out string! Id, out Moderato.Jobs.JobEnvelope! Envelope, out System.DateTimeOffset DueAt, out int Attempt, out string? DeduplicationKey, out bool IsRunning, out string? LastError) -> void
+Moderato.Jobs.InMemory.ScheduledJob.DeduplicationKey.get -> string?
+Moderato.Jobs.InMemory.ScheduledJob.DeduplicationKey.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.DueAt.get -> System.DateTimeOffset
+Moderato.Jobs.InMemory.ScheduledJob.DueAt.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.Envelope.get -> Moderato.Jobs.JobEnvelope!
+Moderato.Jobs.InMemory.ScheduledJob.Envelope.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.Equals(Moderato.Jobs.InMemory.ScheduledJob? other) -> bool
+Moderato.Jobs.InMemory.ScheduledJob.Id.get -> string!
+Moderato.Jobs.InMemory.ScheduledJob.Id.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.IsRunning.get -> bool
+Moderato.Jobs.InMemory.ScheduledJob.IsRunning.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.LastError.get -> string?
+Moderato.Jobs.InMemory.ScheduledJob.LastError.init -> void
+Moderato.Jobs.InMemory.ScheduledJob.Name.get -> string!
+Moderato.Jobs.InMemory.ScheduledJob.ScheduledJob(string! Id, Moderato.Jobs.JobEnvelope! Envelope, System.DateTimeOffset DueAt, int Attempt, string? DeduplicationKey, bool IsRunning, string? LastError) -> void
+override Moderato.Jobs.InMemory.DeadJob.Equals(object? obj) -> bool
+override Moderato.Jobs.InMemory.DeadJob.GetHashCode() -> int
+override Moderato.Jobs.InMemory.DeadJob.ToString() -> string!
+override Moderato.Jobs.InMemory.ScheduledJob.Equals(object? obj) -> bool
+override Moderato.Jobs.InMemory.ScheduledJob.GetHashCode() -> int
+override Moderato.Jobs.InMemory.ScheduledJob.ToString() -> string!
+static Moderato.Jobs.InMemory.DeadJob.operator !=(Moderato.Jobs.InMemory.DeadJob? left, Moderato.Jobs.InMemory.DeadJob? right) -> bool
+static Moderato.Jobs.InMemory.DeadJob.operator ==(Moderato.Jobs.InMemory.DeadJob? left, Moderato.Jobs.InMemory.DeadJob? right) -> bool
+static Moderato.Jobs.InMemory.InMemoryJobsBuilderExtensions.UseInMemory(this Moderato.Jobs.ModeratoJobsBuilder! jobs, System.Action<Moderato.Jobs.InMemory.InMemoryJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!
+static Moderato.Jobs.InMemory.ScheduledJob.operator !=(Moderato.Jobs.InMemory.ScheduledJob? left, Moderato.Jobs.InMemory.ScheduledJob? right) -> bool
+static Moderato.Jobs.InMemory.ScheduledJob.operator ==(Moderato.Jobs.InMemory.ScheduledJob? left, Moderato.Jobs.InMemory.ScheduledJob? right) -> bool

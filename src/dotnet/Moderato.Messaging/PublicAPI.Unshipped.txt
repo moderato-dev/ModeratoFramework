@@ -1,0 +1,69 @@
+#nullable enable
+const Moderato.Messaging.MessagePumpOptions.SectionName = "Moderato:Messaging:Pump" -> string!
+const Moderato.Messaging.MessageTypeName.Pattern = "^[a-z][a-zA-Z0-9]*(\\.[a-z0-9]+(-[a-z0-9]+)*)+\\.v[1-9][0-9]*$" -> string!
+const Moderato.Messaging.MessagingTelemetry.ActivitySourceName = "Moderato.Messaging" -> string!
+const Moderato.Messaging.MessagingTelemetry.BacklogInstrument = "moderato.messaging.outbox.backlog" -> string!
+const Moderato.Messaging.MessagingTelemetry.ConsumeActivityName = "message.consume" -> string!
+const Moderato.Messaging.MessagingTelemetry.DeadLetteredInstrument = "moderato.messaging.outbox.dead_lettered" -> string!
+const Moderato.Messaging.MessagingTelemetry.DeadLettersInstrument = "moderato.messaging.outbox.dead_letters" -> string!
+const Moderato.Messaging.MessagingTelemetry.DeliveriesInstrument = "moderato.messaging.consumer.deliveries" -> string!
+const Moderato.Messaging.MessagingTelemetry.FailedInstrument = "moderato.messaging.outbox.failed" -> string!
+const Moderato.Messaging.MessagingTelemetry.HandlerRetriesInstrument = "moderato.messaging.consumer.retries" -> string!
+const Moderato.Messaging.MessagingTelemetry.MeterName = "Moderato.Messaging" -> string!
+const Moderato.Messaging.MessagingTelemetry.ModuleTag = "moderato.module" -> string!
+const Moderato.Messaging.MessagingTelemetry.OldestAgeInstrument = "moderato.messaging.outbox.oldest_age" -> string!
+const Moderato.Messaging.MessagingTelemetry.OutcomeTag = "moderato.outcome" -> string!
+const Moderato.Messaging.MessagingTelemetry.PublishActivityName = "message.publish" -> string!
+const Moderato.Messaging.MessagingTelemetry.PublishedInstrument = "moderato.messaging.outbox.published" -> string!
+const Moderato.Messaging.MessagingTelemetry.SubscriptionTag = "moderato.subscription" -> string!
+const Moderato.Messaging.OutboxRelayOptions.SectionName = "Moderato:Messaging:Relay" -> string!
+Moderato.Messaging.MessageHandlingException
+Moderato.Messaging.MessageHandlingException.MessageHandlingException() -> void
+Moderato.Messaging.MessageHandlingException.MessageHandlingException(string! message) -> void
+Moderato.Messaging.MessageHandlingException.MessageHandlingException(string! message, System.Exception! innerException) -> void
+Moderato.Messaging.MessagePumpOptions
+Moderato.Messaging.MessagePumpOptions.MaxHandlerAttempts.get -> int
+Moderato.Messaging.MessagePumpOptions.MaxHandlerAttempts.set -> void
+Moderato.Messaging.MessagePumpOptions.MessagePumpOptions() -> void
+Moderato.Messaging.MessageTypeName
+Moderato.Messaging.MessagingHostApplicationBuilderExtensions
+Moderato.Messaging.MessagingServiceCollectionExtensions
+Moderato.Messaging.MessagingTelemetry
+Moderato.Messaging.ModeratoMessagingBuilder
+Moderato.Messaging.ModeratoMessagingBuilder.ConfigurePump(System.Action<Moderato.Messaging.MessagePumpOptions!>! configure) -> Moderato.Messaging.ModeratoMessagingBuilder!
+Moderato.Messaging.ModeratoMessagingBuilder.ConfigureRelay(System.Action<Moderato.Messaging.OutboxRelayOptions!>! configure) -> Moderato.Messaging.ModeratoMessagingBuilder!
+Moderato.Messaging.ModeratoMessagingBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Messaging.ModeratoMessagingBuilder.UseTransport(System.Func<System.IServiceProvider!, Moderato.Messaging.Abstractions.IMessageTransport!>! factory) -> Moderato.Messaging.ModeratoMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder
+Moderato.Messaging.ModuleMessagingBuilder.Handles<TEvent, THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder.Module.get -> string!
+Moderato.Messaging.ModuleMessagingBuilder.Publishes<TEvent>(string! messageType) -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Messaging.ModuleMessagingBuilder.Subscribes<TEvent, THandler>(string! messageType) -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.OutboxRelay
+Moderato.Messaging.OutboxRelay.RelayOnceAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Messaging.OutboxRelayOptions
+Moderato.Messaging.OutboxRelayOptions.BatchSize.get -> int
+Moderato.Messaging.OutboxRelayOptions.BatchSize.set -> void
+Moderato.Messaging.OutboxRelayOptions.IsEnabled.get -> bool
+Moderato.Messaging.OutboxRelayOptions.IsEnabled.set -> void
+Moderato.Messaging.OutboxRelayOptions.LeaseDuration.get -> System.TimeSpan
+Moderato.Messaging.OutboxRelayOptions.LeaseDuration.set -> void
+Moderato.Messaging.OutboxRelayOptions.MaxAttempts.get -> int
+Moderato.Messaging.OutboxRelayOptions.MaxAttempts.set -> void
+Moderato.Messaging.OutboxRelayOptions.OutboxRelayOptions() -> void
+Moderato.Messaging.OutboxRelayOptions.PollingInterval.get -> System.TimeSpan
+Moderato.Messaging.OutboxRelayOptions.PollingInterval.set -> void
+Moderato.Messaging.OutboxRelayOptions.RetryBackoffFactor.get -> double
+Moderato.Messaging.OutboxRelayOptions.RetryBackoffFactor.set -> void
+Moderato.Messaging.OutboxRelayOptions.RetryBaseDelay.get -> System.TimeSpan
+Moderato.Messaging.OutboxRelayOptions.RetryBaseDelay.set -> void
+Moderato.Messaging.OutboxRelayOptions.RetryJitterRatio.get -> double
+Moderato.Messaging.OutboxRelayOptions.RetryJitterRatio.set -> void
+Moderato.Messaging.OutboxRelayOptions.RetryMaxDelay.get -> System.TimeSpan
+Moderato.Messaging.OutboxRelayOptions.RetryMaxDelay.set -> void
+Moderato.Messaging.OutboxRelayOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
+static Moderato.Messaging.MessageTypeName.IsValid(string? messageType) -> bool
+static Moderato.Messaging.MessagingHostApplicationBuilderExtensions.AddModeratoMessaging(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Messaging.MessagingServiceCollectionExtensions.AddMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! module, System.Action<Moderato.Messaging.ModuleMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Messaging.MessagingServiceCollectionExtensions.AddModeratoMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

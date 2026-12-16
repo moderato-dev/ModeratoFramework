@@ -1,0 +1,9 @@
+#nullable enable
+Moderato.Auditing.AuditEntityBuilder
+Moderato.Auditing.AuditEntityBuilder.ExcludeValue(string! field) -> Moderato.Auditing.AuditEntityBuilder!
+Moderato.Auditing.AuditEntityBuilder.Ignore(string! field) -> Moderato.Auditing.AuditEntityBuilder!
+Moderato.Auditing.AuditingServiceCollectionExtensions
+Moderato.Auditing.AuditModuleBuilder
+Moderato.Auditing.AuditModuleBuilder.Entity(string! entityType, Moderato.Auditing.Abstractions.AuditLevel level, System.Action<Moderato.Auditing.AuditEntityBuilder!>? configure = null) -> Moderato.Auditing.AuditModuleBuilder!
+static Moderato.Auditing.AuditingServiceCollectionExtensions.AddAuditPolicy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! moduleName, Moderato.Auditing.Abstractions.AuditLevel level, System.Action<Moderato.Auditing.AuditModuleBuilder!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Auditing.AuditingServiceCollectionExtensions.AddModeratoAuditing(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

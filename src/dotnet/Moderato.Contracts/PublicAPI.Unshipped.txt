@@ -1,0 +1,38 @@
+#nullable enable
+const Moderato.Contracts.PageRequest.DefaultPage = 1 -> int
+const Moderato.Contracts.PageRequest.DefaultPageSize = 25 -> int
+const Moderato.Contracts.PageRequest.MaxPageSize = 100 -> int
+Moderato.Contracts.IIntegrationEvent
+Moderato.Contracts.PagedResult
+Moderato.Contracts.PagedResult<T>
+Moderato.Contracts.PagedResult<T>.<Clone>$() -> Moderato.Contracts.PagedResult<T>!
+Moderato.Contracts.PagedResult<T>.Equals(Moderato.Contracts.PagedResult<T>? other) -> bool
+Moderato.Contracts.PagedResult<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Moderato.Contracts.PagedResult<T>.Page.get -> int
+Moderato.Contracts.PagedResult<T>.PagedResult(System.Collections.Generic.IReadOnlyList<T>! items, int page, int pageSize, long totalItems) -> void
+Moderato.Contracts.PagedResult<T>.PageSize.get -> int
+Moderato.Contracts.PagedResult<T>.TotalItems.get -> long
+Moderato.Contracts.PagedResult<T>.TotalPages.get -> int
+Moderato.Contracts.PageRequest
+Moderato.Contracts.PageRequest.Page.get -> int
+Moderato.Contracts.PageRequest.Page.init -> void
+Moderato.Contracts.PageRequest.PageRequest() -> void
+Moderato.Contracts.PageRequest.PageRequest(Moderato.Contracts.PageRequest! original) -> void
+Moderato.Contracts.PageRequest.PageSize.get -> int
+Moderato.Contracts.PageRequest.PageSize.init -> void
+override Moderato.Contracts.PagedResult<T>.Equals(object? obj) -> bool
+override Moderato.Contracts.PagedResult<T>.GetHashCode() -> int
+override Moderato.Contracts.PagedResult<T>.ToString() -> string!
+override Moderato.Contracts.PageRequest.Equals(object? obj) -> bool
+override Moderato.Contracts.PageRequest.GetHashCode() -> int
+override Moderato.Contracts.PageRequest.ToString() -> string!
+static Moderato.Contracts.PagedResult.Create<T>(System.Collections.Generic.IReadOnlyList<T>! items, int page, int pageSize, long totalItems) -> Moderato.Contracts.PagedResult<T>!
+static Moderato.Contracts.PagedResult.Create<T>(System.Collections.Generic.IReadOnlyList<T>! items, Moderato.Contracts.PageRequest! request, long totalItems) -> Moderato.Contracts.PagedResult<T>!
+static Moderato.Contracts.PagedResult<T>.operator !=(Moderato.Contracts.PagedResult<T>? left, Moderato.Contracts.PagedResult<T>? right) -> bool
+static Moderato.Contracts.PagedResult<T>.operator ==(Moderato.Contracts.PagedResult<T>? left, Moderato.Contracts.PagedResult<T>? right) -> bool
+static Moderato.Contracts.PageRequest.operator !=(Moderato.Contracts.PageRequest? left, Moderato.Contracts.PageRequest? right) -> bool
+static Moderato.Contracts.PageRequest.operator ==(Moderato.Contracts.PageRequest? left, Moderato.Contracts.PageRequest? right) -> bool
+virtual Moderato.Contracts.PageRequest.<Clone>$() -> Moderato.Contracts.PageRequest!
+virtual Moderato.Contracts.PageRequest.EqualityContract.get -> System.Type!
+virtual Moderato.Contracts.PageRequest.Equals(Moderato.Contracts.PageRequest? other) -> bool
+virtual Moderato.Contracts.PageRequest.PrintMembers(System.Text.StringBuilder! builder) -> bool
