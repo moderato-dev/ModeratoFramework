@@ -1,9 +1,9 @@
-import { useAuth, useNavigation } from '@moderato/shell';
+import { ColorSchemeSelect, useAuth, useNavigation } from '@moderato/shell';
 import { Button, Link, Stack, Text } from '@moderato/ui-contracts';
 import type { ReactNode } from 'react';
 import { features } from './router.js';
 
-/** The app frame: landmarks, navigation from the features the user may use, and sign-out. */
+/** The app frame: landmarks, navigation from the features the user may use, colour scheme and sign-out. */
 export function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigation = useNavigation(features);
@@ -21,6 +21,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </Stack>
           </nav>
           <Stack direction="row" align="center">
+            <ColorSchemeSelect />
             <Text tone="muted">{user.name}</Text>
             <Button size="sm" onPress={logout}>
               Sign out

@@ -2,36 +2,38 @@
  * Moderato design tokens: the only source of colour, spacing, typography and radius.
  * Tailwind v4 `@theme static` emits every token as a CSS custom property on :root and derives the
  * utilities that component CSS modules use with @apply. Default Tailwind tokens are cleared.
+ * Colours are light-dark(light, dark): the system scheme by default; the shell's switch sets
+ * data-color-scheme='light' | 'dark' on <html> to override it.
  */
 @theme static {
   --*: initial;
 
   --spacing: 0.25rem;
 
-  --color-surface: #ffffff;
-  --color-surface-muted: #f3f4f6;
-  --color-surface-raised: #ffffff;
-  --color-text: #111827;
-  --color-text-muted: #4b5563;
-  --color-text-inverse: #ffffff;
-  --color-border: #6b7280;
-  --color-border-subtle: #d1d5db;
-  --color-focus: #1d4ed8;
+  --color-surface: light-dark(#ffffff, #111827);
+  --color-surface-muted: light-dark(#f3f4f6, #1f2937);
+  --color-surface-raised: light-dark(#ffffff, #1f2937);
+  --color-text: light-dark(#111827, #f9fafb);
+  --color-text-muted: light-dark(#4b5563, #d1d5db);
+  --color-text-inverse: light-dark(#ffffff, #111827);
+  --color-border: light-dark(#6b7280, #9ca3af);
+  --color-border-subtle: light-dark(#d1d5db, #374151);
+  --color-focus: light-dark(#1d4ed8, #93c5fd);
 
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-subtle: #dbeafe;
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
-  --color-danger-subtle: #fee2e2;
-  --color-success: #15803d;
-  --color-success-subtle: #dcfce7;
-  --color-warning: #92400e;
-  --color-warning-subtle: #fef3c7;
-  --color-info: #1d4ed8;
-  --color-info-subtle: #dbeafe;
-  --color-neutral-subtle: #e5e7eb;
-  --color-backdrop: rgb(17 24 39 / 0.5);
+  --color-primary: light-dark(#1d4ed8, #93c5fd);
+  --color-primary-hover: light-dark(#1e40af, #bfdbfe);
+  --color-primary-subtle: light-dark(#dbeafe, #1e3a8a);
+  --color-danger: light-dark(#b91c1c, #fca5a5);
+  --color-danger-hover: light-dark(#991b1b, #fecaca);
+  --color-danger-subtle: light-dark(#fee2e2, #450a0a);
+  --color-success: light-dark(#15803d, #86efac);
+  --color-success-subtle: light-dark(#dcfce7, #052e16);
+  --color-warning: light-dark(#92400e, #fcd34d);
+  --color-warning-subtle: light-dark(#fef3c7, #451a03);
+  --color-info: light-dark(#1d4ed8, #93c5fd);
+  --color-info-subtle: light-dark(#dbeafe, #1e3a8a);
+  --color-neutral-subtle: light-dark(#e5e7eb, #374151);
+  --color-backdrop: light-dark(rgb(17 24 39 / 0.5), rgb(0 0 0 / 0.6));
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --text-sm: 0.875rem;
@@ -62,4 +64,14 @@
   --container-sm: 12rem;
   --container-md: 18rem;
   --container-lg: 24rem;
+}
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-color-scheme='light'] {
+  color-scheme: light;
+}
+:root[data-color-scheme='dark'] {
+  color-scheme: dark;
 }

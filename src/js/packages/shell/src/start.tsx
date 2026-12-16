@@ -6,6 +6,7 @@ import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 import { StrictMode, useMemo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { configureApi } from './api.js';
+import { applyColorScheme } from './color-scheme.js';
 import { AuthProvider } from './auth-react.js';
 import { createBffAuth, type BffAuth } from './auth.js';
 import { loadRuntimeConfig, type RuntimeConfig } from './config.js';
@@ -43,6 +44,7 @@ const mergeShell = (overrides: DeepPartial<ShellMessages> | undefined): ShellMes
   error: { ...defaultShellMessages.error, ...overrides?.error },
   unsavedChanges: { ...defaultShellMessages.unsavedChanges, ...overrides?.unsavedChanges },
   pageNotFound: { ...defaultShellMessages.pageNotFound, ...overrides?.pageNotFound },
+  colorScheme: { ...defaultShellMessages.colorScheme, ...overrides?.colorScheme },
 });
 
 /** Every provider in its order; `startApp` uses it, tests and Storybook can too. */
@@ -95,10 +97,11 @@ export interface StartAppOptions extends Pick<
 }
 
 /**
- * Boots an app: loads `/config.json`, wires the API client (CSRF header, `traceparent`,
+ * Boots an app: applies the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
  * 401 → login, problem logging), reports Core Web Vitals and renders the providers and router.
  */
 export async function startApp({ router, queryClient, container, configUrl, ...rest }: StartAppOptions): Promise<void> {
+  applyColorScheme();
   const config = await loadRuntimeConfig(configUrl);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
   const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl });

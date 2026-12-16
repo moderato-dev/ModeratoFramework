@@ -17,7 +17,7 @@ Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); comp
 // actions.tsx
 className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styles['button--sm'])}
 ```
-- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. App CSS: `import '@moderato/ui-tailwind/styles.css'` once in `main.tsx`.
+- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato/ui-tailwind/styles.css'` once in `main.tsx`.
 - Enforced by tests in `ui-tailwind/test/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
 - Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
 

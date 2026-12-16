@@ -5,7 +5,7 @@ Source: `src/js/packages/shell/src`. `startApp({ router, queryClient, components
 // templates/app/src/js/apps/web/src/main.tsx
 await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n: await createAppI18n() });
 ```
-It loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
+It applies the remembered colour scheme, loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
 ## Runtime config (`public/config.json`)
 |Key|Meaning|
@@ -33,6 +33,7 @@ The API host serves `apps/web/dist` (`FrontendHosting`). Its `index.html` gets `
 |Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`, `defineSearch`, `listSearch`, `searchParam`|
 |API client|`appApi<paths>()`, `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
 |Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`|
+|Colour scheme (light, dark, system)|`<ColorSchemeSelect />` in the layout; `useColorScheme()`; remembered per browser, synced across tabs, applied by `startApp` before the first render|
 |Unsaved changes|`<UnsavedChangesGuard when={form dirty} />` (dialog for in-app navigation, browser prompt on close)|
 |Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|

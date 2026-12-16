@@ -58,6 +58,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Frozen script|Framework table DDL that never changes once shipped (`OutboxTableScripts.CreateV1`); a new layout is a new `V2` script|-|ADR-0005|
 |Expand → contract|Schema change in two releases: add first (old and new code both work), drop or rename only after the code stopped using it|-|ADR-0005|
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
+|Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
 
 ## Framework work
 |Term|Meaning|Native .NET term / API|Where|

@@ -66,6 +66,14 @@ describe('The playground app', () => {
     expect(screen.getByRole('searchbox', { name: 'Zoeken' })).toBeInTheDocument();
   });
 
+  it('switches between the system, light and dark colour scheme from the layout', async () => {
+    await renderApp('/demo');
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Theme' }), 'Dark');
+    expect(document.documentElement.dataset.colorScheme).toBe('dark');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'System');
+    expect(document.documentElement.dataset.colorScheme).toBeUndefined();
+  });
+
   it('signs out through the session-bound logout url', async () => {
     const { assign } = await renderApp('/demo');
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));

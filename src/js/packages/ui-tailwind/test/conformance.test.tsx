@@ -13,6 +13,23 @@ describe('The Tailwind adapter', () => {
     expect(Object.keys(tailwindComponents).sort()).toEqual([...contractNames].sort());
   });
 
+  describe('design tokens', () => {
+    const theme = withoutComments(readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8'));
+
+    it('give every colour a light and a dark value', () => {
+      const colours = [...theme.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
+      expect(colours.length).toBeGreaterThan(0);
+      for (const value of colours) expect(value).toMatch(/^light-dark\(/);
+    });
+
+    it('follow the system colour scheme unless the shell picked light or dark', () => {
+      const flat = theme.replace(/\s+/g, ' ');
+      expect(flat).toContain(':root { color-scheme: light dark; }');
+      expect(flat).toContain(":root[data-color-scheme='light'] { color-scheme: light; }");
+      expect(flat).toContain(":root[data-color-scheme='dark'] { color-scheme: dark; }");
+    });
+  });
+
   describe.each(stylesheets)('stylesheet %s', (file) => {
     const css = withoutComments(readFileSync(new URL(file, componentsDir), 'utf8'));
 
