@@ -188,6 +188,7 @@ static Moderato.Messaging.Abstractions.MessageContext.operator !=(Moderato.Messa
 static Moderato.Messaging.Abstractions.MessageContext.operator ==(Moderato.Messaging.Abstractions.MessageContext? left, Moderato.Messaging.Abstractions.MessageContext? right) -> bool
 static Moderato.Messaging.Abstractions.MessageEnvelope.operator !=(Moderato.Messaging.Abstractions.MessageEnvelope? left, Moderato.Messaging.Abstractions.MessageEnvelope? right) -> bool
 static Moderato.Messaging.Abstractions.MessageEnvelope.operator ==(Moderato.Messaging.Abstractions.MessageEnvelope? left, Moderato.Messaging.Abstractions.MessageEnvelope? right) -> bool
+static Moderato.Messaging.Abstractions.MessageOutcome.From<TError>(TError error) -> Moderato.Messaging.Abstractions.MessageOutcome
 static Moderato.Messaging.Abstractions.MessageOutcome.Handled.get -> Moderato.Messaging.Abstractions.MessageOutcome
 static Moderato.Messaging.Abstractions.MessageOutcome.operator !=(Moderato.Messaging.Abstractions.MessageOutcome left, Moderato.Messaging.Abstractions.MessageOutcome right) -> bool
 static Moderato.Messaging.Abstractions.MessageOutcome.operator ==(Moderato.Messaging.Abstractions.MessageOutcome left, Moderato.Messaging.Abstractions.MessageOutcome right) -> bool

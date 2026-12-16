@@ -5,8 +5,8 @@ namespace Moderato.Messaging.Abstractions;
 
 /// <summary>
 /// The result of an <see cref="IIntegrationEventHandler{TEvent}"/>: explicit and never ignorable (<see cref="MustUseAttribute"/>),
-/// so a business failure is never dropped silently. Build it from a save with
-/// <c>saved.Match(() =&gt; MessageOutcome.Handled, MessageOutcome.Retry)</c>.
+/// so a business failure is never dropped silently. Build it from a result with
+/// <c>result.Match(() =&gt; MessageOutcome.Handled, MessageOutcome.From)</c> (by error kind), or override single errors in a switch.
 /// </summary>
 [MustUse]
 public readonly record struct MessageOutcome
@@ -25,6 +25,28 @@ public readonly record struct MessageOutcome
 
     /// <summary>The error of <see cref="MessageOutcomeKind.Retry"/> and <see cref="MessageOutcomeKind.Rejected"/>; otherwise <see langword="null"/>.</summary>
     public DomainError? Error { get; }
+
+    /// <summary>
+    /// The outcome of an error by its kind: <c>Concurrency</c> retries (fresh scope, reload), every other kind is rejected
+    /// (dead-lettered): it would fail the same way again.
+    /// </summary>
+    /// <typeparam name="TError">A <see cref="DomainError"/> or a union of them.</typeparam>
+    /// <param name="error">The error.</param>
+    /// <returns>The outcome.</returns>
+    /// <exception cref="ArgumentException">The error derives from no error kind (MOD0107), or is not a domain error.</exception>
+    public static MessageOutcome From<TError>(TError error)
+        where TError : notnull
+    {
+        var domainError = DomainError.From(error);
+        return domainError switch
+        {
+            Concurrency => new(MessageOutcomeKind.Retry, domainError),
+            NotFound or InvalidReference or StateConflict or RuleViolation or Invalid => new(MessageOutcomeKind.Rejected, domainError),
+            _ => throw new ArgumentException(
+                $"{domainError.GetType().Name} derives from no error kind (NotFound, InvalidReference, StateConflict, RuleViolation, Invalid, Concurrency).",
+                nameof(error)),
+        };
+    }
 
     /// <summary>A retryable business outcome, e.g. <see cref="ConcurrencyConflictError"/>: the handler runs again in a fresh scope (reload).</summary>
     /// <typeparam name="TError">A <see cref="DomainError"/> or a union of them.</typeparam>

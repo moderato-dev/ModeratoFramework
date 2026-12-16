@@ -10,12 +10,11 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Banking.Api.Accounts.ChangeAccountSettings;
 
 // <snippet:change-account-settings-endpoint>
-// PATCH (application/json-patch+json), test + replace only: a failed test is 409, a rule 422.
+// PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflict), a refused value 422.
 /// <summary>
 /// <c>PATCH /banking/accounts/{accountId}</c>, <c>application/json-patch+json</c>: changes name and withdrawal limit. Every
 /// <c>replace</c> needs a <c>test</c> of the value the client saw; a failing test is 409, a patched value the domain refuses 422.
@@ -40,25 +39,21 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
         HttpContext context, CancellationToken cancellationToken)
     {
         var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
-        if (current.IsFailure) return problems.Create(current.Error, StatusCodes.Status404NotFound);
+        if (current.IsFailure)
+            return problems.From(current.Error);
 
         var patched = patch.ApplyWithTests(current.Value.Model);
         if (patched.IsFailure)
-            return patched.Error switch
-            {
-                PatchConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-                InvalidPatchError e => problems.Create(e, StatusCodes.Status400BadRequest),
-            };
+            return problems.From(patched.Error);
 
         return (await handler.HandleAsync(accountId, patched.Value, current.Value.Version, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
             error => error switch
             {
+                // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
                 InvalidAccountNameError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
                 InvalidWithdrawalLimitError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                AccountNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                AccountClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
     }
 }

@@ -13,6 +13,8 @@ internal sealed class ResultSymbols
         ErrorOnlyResult = compilation.GetTypeByMetadataName(ResultTypeNames.ErrorOnlyResult);
         ValueResult = compilation.GetTypeByMetadataName(ResultTypeNames.ValueResult);
         DomainError = compilation.GetTypeByMetadataName(ResultTypeNames.DomainError);
+        ErrorKinds = [.. ResultTypeNames.ErrorKinds.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()];
+        ErrorKindMappers = [.. ResultTypeNames.ErrorKindMappers.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()];
         Task = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task`1");
         ValueTask = compilation.GetTypeByMetadataName("System.Threading.Tasks.ValueTask`1");
     }
@@ -24,6 +26,10 @@ internal sealed class ResultSymbols
     public INamedTypeSymbol? ValueResult { get; }
 
     public INamedTypeSymbol? DomainError { get; }
+
+    private INamedTypeSymbol[] ErrorKinds { get; }
+
+    private INamedTypeSymbol[] ErrorKindMappers { get; }
 
     private INamedTypeSymbol? Task { get; }
 
@@ -74,6 +80,36 @@ internal sealed class ResultSymbols
         for (var current = type.BaseType; current is not null; current = current.BaseType)
         {
             if (Equal(current, DomainError))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Derives (directly or not) from one of the error kinds <c>NotFound</c>, <c>InvalidReference</c>, ….</summary>
+    public bool DerivesFromErrorKind(ITypeSymbol type)
+    {
+        for (var current = type.BaseType; current is not null; current = current.BaseType)
+        {
+            foreach (var kind in ErrorKinds)
+            {
+                if (Equal(current, kind))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary><c>IProblemFactory.From</c> or <c>MessageOutcome.From</c>: maps any error by its kind.</summary>
+    public bool IsErrorKindMapper(IMethodSymbol method)
+    {
+        if (!string.Equals(method.Name, ResultTypeNames.ErrorKindMapperMethod, StringComparison.Ordinal))
+            return false;
+
+        foreach (var mapper in ErrorKindMappers)
+        {
+            if (Equal(method.ContainingType?.OriginalDefinition, mapper))
                 return true;
         }
 

@@ -11,6 +11,7 @@ MOD0103 | Moderato | Warning | ErrorUnionSwitchAnalyzer
 MOD0104 | Moderato | Warning | ErrorUnionSwitchAnalyzer
 MOD0105 | Moderato | Warning | ResultErrorTypeAnalyzer
 MOD0106 | Moderato | Warning | DomainErrorShapeAnalyzer
+MOD0107 | Moderato | Warning | DomainErrorShapeAnalyzer
 MOD0201 | Moderato | Warning | BooleanNameAnalyzer
 MOD0301 | Moderato | Warning | SystemClockAnalyzer
 MOD0302 | Moderato | Warning | TestSystemClockAnalyzer

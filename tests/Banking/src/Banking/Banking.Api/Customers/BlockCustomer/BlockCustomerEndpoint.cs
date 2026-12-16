@@ -9,7 +9,6 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Banking.Api.Customers.BlockCustomer;
 
@@ -31,9 +30,5 @@ public sealed class BlockCustomerEndpoint : IEndpoint
         CustomerId customerId, BlockCustomerHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(customerId, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => error switch
-            {
-                CustomerNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }

@@ -6,6 +6,7 @@ const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Parameters = "parameters
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.TraceId = "traceId" -> string!
 Moderato.AspNetCore.ProblemDetails.IProblemFactory
 Moderato.AspNetCore.ProblemDetails.IProblemFactory.Create<TError>(TError domainError, int statusCode) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.From<TError>(TError domainError) -> Microsoft.AspNetCore.Http.IResult!
 Moderato.AspNetCore.ProblemDetails.IProblemFactory.Validation<TError>(TError domainError, string! field) -> Microsoft.AspNetCore.Http.IResult!
 Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions
 Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.ErrorTypeBaseUri.get -> System.Uri?

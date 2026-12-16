@@ -113,6 +113,59 @@ public sealed class SwitchingOverAnErrorUnion
         """);
 
     [Fact]
+    public Task With_a_discard_arm_that_maps_the_error_kind_is_not_reported() => Verify.VerifyAsync(Errors + """
+        namespace Moderato.AspNetCore.ProblemDetails
+        {
+            public interface IProblemFactory
+            {
+                int From<TError>(TError error) where TError : notnull;
+                int Validation<TError>(TError error, string field) where TError : notnull;
+            }
+        }
+
+        namespace Moderato.Messaging.Abstractions
+        {
+            public readonly record struct MessageOutcome(int Kind)
+            {
+                public static MessageOutcome Handled => new(1);
+                public static MessageOutcome From<TError>(TError error) where TError : notnull => new(2);
+            }
+        }
+
+        public static class Map
+        {
+            public static int Status(OpenError error, Moderato.AspNetCore.ProblemDetails.IProblemFactory problems) => error switch
+            {
+                NameError e => problems.Validation(e, "Name"),
+                _ => problems.From(error),
+            };
+
+            public static Moderato.Messaging.Abstractions.MessageOutcome Outcome(OpenError error) => error switch
+            {
+                BlockedError => Moderato.Messaging.Abstractions.MessageOutcome.Handled,
+                var other => Moderato.Messaging.Abstractions.MessageOutcome.From(other),
+            };
+        }
+        """);
+
+    [Fact]
+    public Task With_a_discard_arm_that_calls_another_From_is_reported() => Verify.VerifyAsync(Errors + """
+        public static class Kinds
+        {
+            public static int From<TError>(TError error) where TError : notnull => 422;
+        }
+
+        public static class Map
+        {
+            public static int Status(OpenError error) => error switch
+            {
+                NameError => 400,
+                {|MOD0103:_|} => Kinds.From(error),
+            };
+        }
+        """);
+
+    [Fact]
     public Task Is_not_reported_in_the_documented_Banking_sample() =>
         Verify.VerifyAsync(BankingSample.All);
 }

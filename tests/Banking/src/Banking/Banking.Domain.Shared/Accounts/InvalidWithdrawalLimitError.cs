@@ -2,6 +2,6 @@ using Moderato.Results;
 
 namespace Banking.Domain.Shared.Accounts;
 
-/// <summary>The withdrawal limit is not between one cent and <paramref name="Maximum"/> (422).</summary>
+/// <summary>The withdrawal limit is not between one cent and <paramref name="Maximum"/>.</summary>
 /// <param name="Maximum">The highest limit, <see cref="AccountConstants.MaxWithdrawalLimit"/>.</param>
-public sealed record InvalidWithdrawalLimitError(decimal Maximum) : DomainError("accounts.withdrawal-limit-invalid");
+public sealed record InvalidWithdrawalLimitError(decimal Maximum) : Invalid("accounts.withdrawal-limit-invalid");

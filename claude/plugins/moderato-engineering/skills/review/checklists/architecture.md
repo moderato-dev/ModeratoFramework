@@ -2,7 +2,7 @@
 - [ ] Cross-module references only to `Application.Contracts`.
 - [ ] Code in the right project; one folder per use case; one class per file.
 - [ ] One action changes one aggregate; rule lives there; aggregate stays valid.
-- [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error mapped in the endpoint, no `_` arm.
+- [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint maps by kind (`problems.From(error)`), overrides above `_ => problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
 - [ ] Integrations behind a domain port; adapter in its own project.

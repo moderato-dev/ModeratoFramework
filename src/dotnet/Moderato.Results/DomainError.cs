@@ -3,8 +3,10 @@ using System.Runtime.CompilerServices;
 namespace Moderato.Results;
 
 /// <summary>
-/// An expected business failure. Derive a sealed record per error, with typed parameters:
-/// <c>public sealed record MaxAccountsReachedError(int Actual, int Maximum) : DomainError("accounts.max-reached");</c>
+/// An expected business failure. Derive a sealed record per error from one error kind (<see cref="NotFound"/>,
+/// <see cref="InvalidReference"/>, <see cref="StateConflict"/>, <see cref="RuleViolation"/>, <see cref="Invalid"/>,
+/// <see cref="Concurrency"/>), with typed parameters:
+/// <c>public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolation("accounts.max-reached");</c>
 /// </summary>
 /// <param name="Code">Stable code <c>area.code</c>; also the translation key.</param>
 public abstract record DomainError(string Code)
@@ -40,7 +42,7 @@ public abstract record DomainError(string Code)
 }
 
 /// <summary>The aggregate changed since it was read (optimistic concurrency); HTTP 409.</summary>
-public sealed record ConcurrencyConflictError() : DomainError("concurrency.conflict");
+public sealed record ConcurrencyConflictError() : Concurrency("concurrency.conflict");
 
 /// <summary>
 /// The client's expected version (<c>If-Match</c>) is not the aggregate's current version; HTTP 412 on endpoints with
@@ -48,4 +50,4 @@ public sealed record ConcurrencyConflictError() : DomainError("concurrency.confl
 /// </summary>
 /// <param name="Expected">The version the client read.</param>
 /// <param name="Actual">The aggregate's current version.</param>
-public sealed record StaleVersionError(long Expected, long Actual) : DomainError("concurrency.stale-version");
+public sealed record StaleVersionError(long Expected, long Actual) : Concurrency("concurrency.stale-version");

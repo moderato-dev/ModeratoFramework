@@ -33,6 +33,6 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
             error => error switch
             {
                 InvalidCustomerNameError e => problems.Validation(e, nameof(RegisterCustomerRequest.Name)),
-                CustomerSanctionedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                _ => problems.From(error),
             });
 }

@@ -9,7 +9,6 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Banking.Api.Accounts.RenameAccount;
 
@@ -29,8 +28,7 @@ public sealed class RenameAccountEndpoint : IEndpoint
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
-           .ProducesProblem(StatusCodes.Status409Conflict)
-           .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+           .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<IResult> HandleAsync(
         AccountId accountId, RenameAccountRequest request, IfMatchVersion expected, RenameAccountHandler handler,
@@ -40,10 +38,7 @@ public sealed class RenameAccountEndpoint : IEndpoint
             error => error switch
             {
                 InvalidAccountNameError e => problems.Validation(e, nameof(RenameAccountRequest.Name)),
-                AccountNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                AccountClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                StaleVersionError e => problems.Create(e, StatusCodes.Status412PreconditionFailed),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountClosedError 409
             });
 }
 // </snippet:rename-account-endpoint>

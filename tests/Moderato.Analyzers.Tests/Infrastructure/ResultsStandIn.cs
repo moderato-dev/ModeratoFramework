@@ -18,7 +18,14 @@ internal static class ResultsStandIn
 
         public abstract record DomainError(string Code);
 
-        public sealed record ConcurrencyConflictError() : DomainError("concurrency.conflict");
+        public abstract record NotFound : DomainError { protected NotFound(string code) : base(code) { } }
+        public abstract record InvalidReference : DomainError { protected InvalidReference(string code) : base(code) { } }
+        public abstract record StateConflict : DomainError { protected StateConflict(string code) : base(code) { } }
+        public abstract record RuleViolation : DomainError { protected RuleViolation(string code) : base(code) { } }
+        public abstract record Invalid : DomainError { protected Invalid(string code) : base(code) { } }
+        public abstract record Concurrency : DomainError { protected Concurrency(string code) : base(code) { } }
+
+        public sealed record ConcurrencyConflictError() : Concurrency("concurrency.conflict");
 
         public static class Result
         {

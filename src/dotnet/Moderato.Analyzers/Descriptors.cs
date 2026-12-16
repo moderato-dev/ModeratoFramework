@@ -38,7 +38,8 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "A switch expression over an error union is only exhaustiveness-checked (CS8509) when every case has its own arm. "
-        + "A discard, var, base-type (DomainError) or negated arm hides errors added later.",
+        + "A discard, var, base-type (DomainError, an error kind) or negated arm hides errors added later. "
+        + "Exempt: a catch-all arm that only calls problems.From or MessageOutcome.From, which map every error by its kind.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.CatchAllErrorArm));
 
     public static readonly DiagnosticDescriptor ErrorUnionSwitchStatement = new(
@@ -71,6 +72,17 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "Domain errors are sealed records: value equality for tests, no hierarchies that a union switch could catch at once.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainErrorNotSealedRecord));
+
+    public static readonly DiagnosticDescriptor DomainErrorWithoutKind = new(
+        DiagnosticIds.DomainErrorWithoutKind,
+        "Domain error has no error kind",
+        "'{0}' derives from DomainError directly: derive from one error kind (NotFound, InvalidReference, StateConflict, RuleViolation, Invalid, Concurrency)",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "The kind says what went wrong in domain terms; a boundary maps it (problems.From: kind to status, MessageOutcome.From: "
+        + "kind to retry or reject) without knowing the specific error. Test projects are exempt.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainErrorWithoutKind));
 
     public static readonly DiagnosticDescriptor BooleanName = new(
         DiagnosticIds.BooleanName,

@@ -2,5 +2,5 @@ using Moderato.Results;
 
 namespace ModeratoModule.Domain.Shared.ModeratoArea;
 
-/// <summary>ModeratoFeature is not allowed (422). A placeholder: replace it with the real rule errors of the ModeratoAggregate.</summary>
-public sealed record ModeratoFeatureNotAllowedError() : DomainError("moderato-area.moderato-feature-not-allowed");
+/// <summary>ModeratoFeature is not allowed. A placeholder: replace it with the real rule errors of the ModeratoAggregate, each derived from its error kind.</summary>
+public sealed record ModeratoFeatureNotAllowedError() : RuleViolation("moderato-area.moderato-feature-not-allowed");

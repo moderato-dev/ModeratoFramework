@@ -11,10 +11,11 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |-|-|-|-|
 |<a id="MOD0101"></a>MOD0101|A `[MustUse]` value (`Result<…>`, `Result.Ok()`, `Result.Fail(e)`), also of a (un)awaited `Task`/`ValueTask`, discarded: statement, `_ =`, local never read|An error must never be ignored silently|Check, `Match` or return it; tests assert on it|
 |<a id="MOD0102"></a>MOD0102|`result.Value` without a dominating success check in the method|`Value` throws on a failure|Guard clause `if (r.IsFailure) return …;`|
-|<a id="MOD0103"></a>MOD0103|Switch expression over an error union with `_`, `var`, `DomainError`, `{ }` or `not` arm|Defeats CS8509: a new error goes unmapped|One arm per case|
+|<a id="MOD0103"></a>MOD0103|Switch expression over an error union with `_`, `var`, `DomainError` (or an error kind), `{ }` or `not` arm; not when the arm only calls `problems.From(error)` / `MessageOutcome.From(error)` (maps every error by its kind)|Defeats CS8509: a new error goes unmapped|One arm per case, or override a few and `_ => problems.From(error)`|
 |<a id="MOD0104"></a>MOD0104|Switch statement over an error union|Not checked for exhaustiveness|Switch expression|
 |<a id="MOD0105"></a>MOD0105|`TError` of a result is not a `DomainError`-derived type or a union of them (`DomainError` itself included)|Callers must know what to handle|Specific error or union|
 |<a id="MOD0106"></a>MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
+|<a id="MOD0107"></a>MOD0107|Domain error derives from no error kind (`NotFound`, `InvalidReference`, `StateConflict`, `RuleViolation`, `Invalid`, `Concurrency`)|A boundary maps the kind (ADR-0018)|`sealed record X(…) : RuleViolation("area.code")`|
 |<a id="MOD0201"></a>MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can` (`IsBlocked`, `isBlocked`, `_isBlocked`)|Booleans read as a question|Rename|
 |<a id="MOD0301"></a>MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
 |<a id="MOD0302"></a>MOD0302|`TimeProvider.System` in a test project (production code not checked: the host registers it)|A real clock next to a fixture's fixed fake clock breaks once the calendar passes the fake date|The fixture's `FakeTimeProvider`; real time on purpose → suppress with a justification|
@@ -29,8 +30,8 @@ Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses
 Code fix MOD0301: `DateTimeOffset.UtcNow` → `time.GetUtcNow()`, `DateTimeOffset.Now` → `time.GetLocalNow()`, `DateTime.UtcNow` → `time.GetUtcNow().UtcDateTime`, using a `TimeProvider` local, parameter, primary constructor parameter, field or property in scope. `DateTime.Now`/`Today`: no fix (`Kind` would change). Batch: `dotnet format analyzers --diagnostics MOD0301`.
 
 ## Recognition
-- Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, `MustUseAttribute`); error union = `union` whose cases all derive from `DomainError` (or are such unions).
-- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102 and MOD0105. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105.
+- Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, the error kinds, `MustUseAttribute`; `IProblemFactory`, `MessageOutcome` for the MOD0103 exemption); error union = `union` whose cases all derive from `DomainError` (or are such unions).
+- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102, MOD0105 and MOD0107. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105, MOD0106, MOD0107.
 - Module project = assembly name `<M>.Domain.Shared`, `<M>.Domain`, `<M>.Application.Contracts`, `<M>.Application`, `<M>.Infrastructure.<Adapter>` (one segment), `<M>.Api`, `<M>.Module`; `<M>` is everything before the suffix (`Banking`, `Moderato.Modules.Audit`). `Moderato.*` framework packages, vendor assemblies (`Microsoft.*`, `System.*`, `Azure.*`, `OpenTelemetry.*`, e.g. `Microsoft.Extensions.AmbientMetadata.Application`), tests, hosts: not module projects (so a module cannot start with those prefixes), so name a host `<App>.Host`, never `*.Api`/`*.Module`.
 - Layer rules run on all references the compiler sees, transitive ones included; they are reported at build (compilation end), not while typing.
 

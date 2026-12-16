@@ -10,13 +10,13 @@ Every error response as RFC 9457 Problem Details: domain errors via `IProblemFac
 ## Types
 |Type|Use|
 |-|-|
-|`IProblemFactory`|`IResult Create<TError>(TError domainError, int statusCode)` (400–599); `IResult Validation<TError>(TError domainError, string field)` (400, `errors[field]`). `TError`: a `DomainError` or a union of them (`DomainError.From`)|
+|`IProblemFactory`|`IResult From<TError>(TError domainError)` (status by error kind); `IResult Create<TError>(TError domainError, int statusCode)` (400–599, an override); `IResult Validation<TError>(TError domainError, string field)` (400, `errors[field]`). `TError`: a `DomainError` or a union of them (`DomainError.From`)|
 |`ModeratoProblemDetailsOptions`|`ErrorTypeBaseUri`, `IsExceptionDetailIncluded`|
 |`ProblemMembers`|Extension member names: `code`, `messageKey`, `parameters`, `traceId`, `exception`|
 
 ## Use
 ```csharp
-// Every error mapped explicitly: a missing arm is CS8509, a build error.
+// The boundary names the field; every other error by its kind (MOD0103 allows this one catch-all arm).
 private static async Task<IResult> HandleAsync(long customerId, OpenAccountRequest request,
     OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken)
 {
@@ -26,15 +26,12 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
         error => error switch
         {
             InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-            CustomerNotFoundError e => problems.Create(e, 404),
-            MaxAccountsReachedError e => problems.Create(e, 422),
-            CustomerBlockedError e => problems.Create(e, 422),
-            ConcurrencyConflictError e => problems.Create(e, 409),
+            _ => problems.From(error),
         });
 }
 ```
 
-`problems.Create(new MaxAccountsReachedError(Actual: 5, Maximum: 5), 422)` with `Accept-Language: nl`:
+`problems.From(new MaxAccountsReachedError(Actual: 5, Maximum: 5))` (a `RuleViolation`) with `Accept-Language: nl`:
 ```json
 {
   "type": "https://docs.example.com/errors/accounts.max-reached",
@@ -51,6 +48,7 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 ## Behaviour
 |Case|Response|
 |-|-|
+|`From(error)`|`NotFound` 404, `InvalidReference` 422, `StateConflict` 409, `RuleViolation` 422, `Invalid` 400, `Concurrency` 409, `StaleVersionError` 412 (only `If-Match` causes it); otherwise as `Create`. An error without a kind: `ArgumentException` (500)|
 |`Create(error, status)`|`status`; `type` = base URI + code (no base URI: RFC 9110 section link); `detail` in `CurrentUICulture`|
 |`Validation(error, field)`|400; `errors[field]` = translated detail; same extension members|
 |Data annotations fail (body, `[AsParameters]`, parameters)|400, `errors` keyed by CLR path (`Name`, `Holders[1].Email`); contracts in other assemblies too|

@@ -21,6 +21,9 @@ public static class DiagnosticIds
     /// <summary>A domain error is not a sealed record.</summary>
     public const string DomainErrorNotSealedRecord = "MOD0106";
 
+    /// <summary>A domain error derives from no error kind.</summary>
+    public const string DomainErrorWithoutKind = "MOD0107";
+
     /// <summary>A boolean does not start with Is, Has or Can.</summary>
     public const string BooleanName = "MOD0201";
 

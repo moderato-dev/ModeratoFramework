@@ -3,7 +3,7 @@
 ## Result (ADR-0002, ADR-0018)
 - `Result<T, TError>` (with value) and `Result<TError>` (without); `TError` = C# 15 `union` of the operation's errors → compiler-checked exhaustive `switch`. No untyped `Result`.
 - Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerNotFoundError(id);`.
-- Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms). Check `IsFailure`, return early; `Match` for the final mapping.
+- Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms, except `_ => problems.From(error)` / `MessageOutcome.From(error)`). Check `IsFailure`, return early; `Match` for the final mapping.
 - Expected failure (rule, external 404) → result. Unexpected (bug, unreachable after retries) → exception → generic 500.
 
 ## Unions: rule union and use-case union
@@ -28,15 +28,25 @@ public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, Cu
 - Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none).
 
 ## Domain errors
-- `sealed record X(...) : DomainError("<area>.<kebab-code>")`; code = translation key (`customers.blocked`); extra typed parameters (`Actual`, `Maximum`). A reason parameter is an enum.
+- `sealed record X(...) : <Kind>("<area>.<kebab-code>")`; code = translation key (`customers.blocked`); extra typed parameters (`Actual`, `Maximum`). A reason parameter is an enum.
+- Every error derives from one error kind (MOD0107). The kind says what went wrong in domain terms; the boundary decides the answer. Parameters carry domain identity (`AccountId`), never request field names.
+
+|Kind|When|`problems.From`|`MessageOutcome.From`|
+|-|-|-|-|
+|`NotFound`|The object of the operation is missing, or the caller may not know it (authorization, other tenant)|404|Reject|
+|`InvalidReference`|An object the input refers to is missing or hidden|422|Reject|
+|`StateConflict`|The object's state does not allow it (closed, not pending)|409|Reject|
+|`RuleViolation`|A business rule forbids it (limit, policy)|422|Reject|
+|`Invalid`|A value is not valid (the boundary names the field)|400|Reject|
+|`Concurrency`|Changed since read: `ConcurrencyConflictError`, `StaleVersionError`|409 (`StaleVersionError` 412)|Retry|
 - The localization generator derives keys and placeholders; `MODL0xx` build diagnostics fail on a missing key, wrong placeholder or invalid ICU ([localization skill](../../../../moderato-engineering/skills/localization/SKILL.md)); convention test: every error translated in every language.
 
 ## Framework errors
-|Error|Code|Status|Use|
-|-|-|-|-|
-|`ConcurrencyConflictError`|`concurrency.conflict`|409|Repository `SaveAsync`: changed or deleted since loaded|
-|`StaleVersionError(Expected, Actual)`|`concurrency.stale-version`|412|Handler, before changing anything: `If-Match` is not the current version|
-|`PatchConflictError` / `InvalidPatchError`|`patch.conflict` / `patch.invalid`|409 / 400|`ApplyWithTests`|
+|Error|Kind|Code|Status|Use|
+|-|-|-|-|-|
+|`ConcurrencyConflictError`|`Concurrency`|`concurrency.conflict`|409|Repository `SaveAsync`: changed or deleted since loaded|
+|`StaleVersionError(Expected, Actual)`|`Concurrency`|`concurrency.stale-version`|412|Handler, before changing anything: `If-Match` is not the current version|
+|`PatchConflictError` / `InvalidPatchError`|`StateConflict` / `Invalid`|`patch.conflict` / `patch.invalid`|409 / 400|`ApplyWithTests`|
 
 Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`, `patch.*`) are translated by `Moderato.AspNetCore.ProblemDetails` (en, nl, fr, de) when registered.
 
@@ -55,7 +65,15 @@ Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`
 403 vs 404: existence sensitive → 404; otherwise 403.
 
 ## Problem Details (RFC 9457)
-- Endpoint maps every error: `problems.Create(error, 422)` or `problems.Validation(error, nameof(Request.Name))` (`IProblemFactory`); `switch` over the union without `_` arm, `StatusCodes.*` constants.
+- Endpoint maps by kind: `error => problems.From(error)` (`IProblemFactory`). Override single errors in a switch, the rest by kind; the boundary names the field:
+```csharp
+error => error switch
+{
+    InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // 400 on the field
+    _ => problems.From(error),
+}
+```
+- Other overrides: `problems.Create(e, StatusCodes.Status422UnprocessableEntity)` (e.g. a PATCH value the domain refuses). Keep `.ProducesProblem(...)` in step with the kinds the union holds.
 - Business error adds `code`, `parameters`, `messageKey`, translated `detail` (`Accept-Language`), `traceId`.
 ```json
 {"type":"https://docs.example.com/errors/accounts.max-reached","status":422,

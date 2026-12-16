@@ -1,6 +1,6 @@
 # Moderato.Results
 
-Results for business operations: a value or a typed error, never ignored. `DomainError` base, `ConcurrencyConflictError` and `StaleVersionError`. BCL only.
+Results for business operations: a value or a typed error, never ignored. `DomainError` base, the error kinds, `ConcurrencyConflictError` and `StaleVersionError`. BCL only.
 
 ## Install
 1. `<PackageReference Include="Moderato.Results" />` (or via `Moderato.Layer.Domain` / `.Contracts` / `.Application`)
@@ -13,8 +13,9 @@ Results for business operations: a value or a typed error, never ignored. `Domai
 |`Result<TError>`|Operation without a value (`SaveAsync`)|
 |`Result.Ok()` · `Result.Ok(value)` · `Result.Fail(error)`|Markers `Success`, `Success<T>`, `Failure<TError>`; convert implicitly|
 |`DomainError(string Code)`|Base record of every business error; code = translation key, not empty|
-|`ConcurrencyConflictError`|`concurrency.conflict` (409), returned by repositories|
-|`StaleVersionError(Expected, Actual)`|`concurrency.stale-version` (412), returned by a handler before it changes anything when the client's `If-Match` (`IfMatchVersion`) is not the current version|
+|`NotFound` · `InvalidReference` · `StateConflict` · `RuleViolation` · `Invalid` · `Concurrency`|Error kinds (abstract records, `protected Kind(string code)`): every specific error derives from one (MOD0107); a boundary maps the kind ([results-and-errors.md](../../dotnet-backend/references/results-and-errors.md#domain-errors))|
+|`ConcurrencyConflictError`|`Concurrency`, `concurrency.conflict`, returned by repositories|
+|`StaleVersionError(Expected, Actual)`|`Concurrency`, `concurrency.stale-version`, returned by a handler before it changes anything when the client's `If-Match` (`IfMatchVersion`) is not the current version|
 |`DomainError.From(error)`|Any error or (nested) union case as `DomainError`: ProblemDetails, logging|
 |`MustUseAttribute`|Marks the result types: the analyzer reports a discarded result|
 
@@ -22,8 +23,8 @@ Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match`, `Map`, `MapError`.
 
 ## Use
 ```csharp
-// Errors: records; TError is a union of them (ADR-0002)
-public sealed record InvalidAccountNameError(string Reason) : DomainError("accounts.name-invalid");
+// Errors: records of one kind each; TError is a union of them (ADR-0002, ADR-0018)
+public sealed record InvalidAccountNameError(string Reason) : Invalid("accounts.name-invalid");
 public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
 public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
     MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
@@ -68,17 +69,13 @@ if (saved.IsFailure) return (OpenAccountError)saved.Error;
 
 return new OpenAccountResponse(opened.Value.Id);
 
-// Endpoint: exhaustive switch; a missing arm is CS8509 = build error
-result.Match(
-    ok => $"201 {ok.AccountId}",
-    error => error switch
-    {
-        InvalidAccountNameError e => $"400 {e.Code}",
-        CustomerNotFoundError e => $"404 {e.Code}",
-        MaxAccountsReachedError e => $"422 {e.Code} {e.Actual}/{e.Maximum}",
-        CustomerBlockedError e => $"422 {e.Code}",
-        ConcurrencyConflictError e => $"409 {e.Code}",
-    });
+// Generic code reads the kind through DomainError.From (Moderato.AspNetCore.ProblemDetails: problems.From(error))
+var kind = DomainError.From(error) switch
+{
+    NotFound => "missing",
+    Concurrency => "retry",
+    _ => "refused",
+};
 ```
 
 ## Behaviour
@@ -92,6 +89,9 @@ result.Match(
 |JSON serialisation|Throws (getters throw); ProblemDetails is the only wire shape|
 |`ToString()`|`Ok(5)`, `Ok`, `Fail(CustomerNotFoundError { … })` (union unwrapped), `default`|
 |Equality|By branch, value and error; `default == default`|
+
+## Upgrade
+- Error kinds (#15, breaking): an error deriving from `DomainError` directly fails the build (MOD0107). Replace `: DomainError("x.y")` by the kind (`: RuleViolation("x.y")`); then endpoint switches may shrink to `problems.From(error)` and subscriber outcomes to `MessageOutcome.From`. Check the status: `StateConflict` answers 409 where an explicit 422 was written before.
 
 ## Rules
 - [Results and errors](../../dotnet-backend/references/results-and-errors.md)

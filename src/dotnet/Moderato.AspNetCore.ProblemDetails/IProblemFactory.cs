@@ -5,11 +5,23 @@ namespace Moderato.AspNetCore.ProblemDetails;
 /// <summary>
 /// Turns a business error into Problem Details (RFC 9457), the only wire shape of an error: the translated <c>detail</c>
 /// plus the extensions <c>code</c>, <c>messageKey</c>, <c>parameters</c> and, when written, <c>traceId</c>.
-/// Use it in the exhaustive switch of an endpoint: <c>MaxAccountsReachedError e =&gt; problems.Create(e, 422)</c>.
+/// Map by kind with <c>error =&gt; problems.From(error)</c>; override single errors in a switch, e.g. to name the field:
+/// <c>InvalidAccountNameError e =&gt; problems.Validation(e, nameof(OpenAccountRequest.Name)), _ =&gt; problems.From(error)</c>.
 /// </summary>
 public interface IProblemFactory
 {
-    /// <summary>A problem with <paramref name="statusCode"/> for a business error (404, 409, 422, ...).</summary>
+    /// <summary>
+    /// A problem whose status follows the error kind: <c>NotFound</c> 404, <c>InvalidReference</c> 422, <c>StateConflict</c> 409,
+    /// <c>RuleViolation</c> 422, <c>Invalid</c> 400, <c>Concurrency</c> 409 (<c>StaleVersionError</c> 412: only <c>If-Match</c> causes it).
+    /// </summary>
+    /// <typeparam name="TError">A <c>DomainError</c> or a <c>union</c> of them (read through <c>DomainError.From</c>).</typeparam>
+    /// <param name="domainError">The error.</param>
+    /// <returns>The result that writes the problem.</returns>
+    /// <exception cref="ArgumentException">The error derives from no error kind (MOD0107), or is not a domain error.</exception>
+    IResult From<TError>(TError domainError)
+        where TError : notnull;
+
+    /// <summary>A problem with <paramref name="statusCode"/> for a business error: an override of <see cref="From{TError}"/>.</summary>
     /// <typeparam name="TError">A <c>DomainError</c> or a <c>union</c> of them (read through <c>DomainError.From</c>).</typeparam>
     /// <param name="domainError">The error.</param>
     /// <param name="statusCode">A client or server error status, 400 to 599.</param>

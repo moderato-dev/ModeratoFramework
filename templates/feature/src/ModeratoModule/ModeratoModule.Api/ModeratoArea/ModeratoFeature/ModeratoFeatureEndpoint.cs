@@ -20,9 +20,6 @@ using ModeratoModule.Application.ModeratoArea.ModeratoFeature;
 //#if (isQuery)
 using Moderato.Contracts;
 //#endif
-//#if (isCommand)
-using ModeratoModule.Domain.Shared.ModeratoArea;
-//#endif
 
 namespace ModeratoModule.Api.ModeratoArea.ModeratoFeature;
 
@@ -44,10 +41,7 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
         ModeratoFeatureRequest request, ModeratoFeatureHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(request, cancellationToken)).Match(
             ok => TypedResults.Ok(ok),
-            error => error switch   // exhaustive: an unmapped error is a build error
-            {
-                ModeratoFeatureNotAllowedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-            });
+            error => problems.From(error));   // by error kind; override single errors in a switch (results-and-errors.md)
 }
 //#else
 /// <summary><c>GET /moderato-module/moderato-area?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>

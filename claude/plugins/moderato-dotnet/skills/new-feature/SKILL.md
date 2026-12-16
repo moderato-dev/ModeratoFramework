@@ -14,7 +14,7 @@ argument-hint: "<Module> <UseCase> <Aggregate> command|query"
 3. **Clarify**: list rules, errors and the one aggregate that changes. Ask if unclear.
 4. **TDD**: replace the failing `<UseCase>Rules` by one failing domain test per rule → code → green (`FakeTimeProvider`, `AssertFailure().Is<T>()`); then make `<UseCase>OverHttp` pass.
 5. **Complete**, as a checklist:
-   - [ ] errors in the use-case `union`, each mapped in the endpoint (no `_` arm), one cast per return
+   - [ ] each error a `sealed record` of its kind (`NotFound`, `InvalidReference`, `StateConflict`, `RuleViolation`, `Invalid`, `Concurrency`), in the use-case `union`, one cast per return; endpoint `problems.From(error)`, overrides (field names) in a switch above `_ => problems.From(error)`
    - [ ] data annotations + `/// <example>` on contracts; `[StronglyTypedId]` types, not primitives, in routes and contracts
    - [ ] translations for new error and audit keys, all languages
    - [ ] `.Audited(key, lambda)`, `RequireAuthorization(...)`, `.RequireIdempotencyKey()` (create), `.RequireIfMatch()` (PUT) or JSON Patch (`test` + `replace`)

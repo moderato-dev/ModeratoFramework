@@ -32,6 +32,19 @@ public sealed class CheckingErrorsAgainstTheBaseFile
     }
 
     [Fact]
+    public void MODL002_also_for_an_error_that_takes_its_code_through_an_error_kind()
+    {
+        var run = GeneratorHarness.Run(
+            """
+            using Moderato.Results;
+            public sealed record AccountClosedError(long AccountId) : StateConflict("accounts.closed");
+            """,
+            (Samples.EnglishPath, """{ "accounts.other": "Other." }"""));
+
+        Assert.Contains("'accounts.closed'", run.Single("MODL002").GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MODL002_error_code_without_a_key_in_the_base_file()
     {
         var run = Samples.Run(english: """{ "accounts.max-reached": "At most {maximum}; you have {actual}." }""", dutch: "{}");

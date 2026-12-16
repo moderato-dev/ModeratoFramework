@@ -9,7 +9,6 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Banking.Api.Accounts.Deposit;
 
@@ -27,8 +26,7 @@ public sealed class DepositEndpoint : IEndpoint
            .Produces<BalanceResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
-           .ProducesProblem(StatusCodes.Status409Conflict)
-           .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+           .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<IResult> HandleAsync(
         AccountId accountId, MoneyRequest request, DepositHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
@@ -37,8 +35,6 @@ public sealed class DepositEndpoint : IEndpoint
             error => error switch
             {
                 InvalidAmountError e => problems.Validation(e, nameof(MoneyRequest.Amount)),
-                AccountNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                AccountClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
 }

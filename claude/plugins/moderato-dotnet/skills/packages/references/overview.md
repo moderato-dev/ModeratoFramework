@@ -12,7 +12,7 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 ## Core (BCL only)
 |Package|Contents|
 |-|-|
-|`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, `ConcurrencyConflictError`, `StaleVersionError`|
+|`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFound`, `RuleViolation`, …), `ConcurrencyConflictError`, `StaleVersionError`|
 |`Moderato.Ids`|`[StronglyTypedId]`, `IId<TSelf, TValue>`, `IIdCatalog`, `IIdVisitor`, `AddStronglyTypedIds`|
 |`Moderato.Ids.Generators`|Per ID: `IParsable`, `IId` implementation; per assembly: `<Module>StronglyTypedIds.Catalog`|
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|

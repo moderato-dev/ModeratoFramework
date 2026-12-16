@@ -9,6 +9,13 @@ namespace Moderato.AspNetCore.ProblemDetails;
 /// <summary>Builds the problems; ASP.NET Core writes them (<c>IProblemDetailsService</c> adds <c>traceId</c>).</summary>
 internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<ModeratoProblemDetailsOptions> options) : IProblemFactory
 {
+    public IResult From<TError>(TError domainError)
+        where TError : notnull
+    {
+        var error = DomainError.From(domainError);
+        return Create(error, StatusOf(error));
+    }
+
     public IResult Create<TError>(TError domainError, int statusCode)
         where TError : notnull
     {
@@ -37,6 +44,20 @@ internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<Mo
             type: TypeOf(error),
             extensions: Extensions(localized));
     }
+
+    private static int StatusOf(DomainError error) => error switch
+    {
+        StaleVersionError => StatusCodes.Status412PreconditionFailed,
+        NotFound => StatusCodes.Status404NotFound,
+        InvalidReference => StatusCodes.Status422UnprocessableEntity,
+        StateConflict => StatusCodes.Status409Conflict,
+        RuleViolation => StatusCodes.Status422UnprocessableEntity,
+        Invalid => StatusCodes.Status400BadRequest,
+        Concurrency => StatusCodes.Status409Conflict,
+        _ => throw new ArgumentException(
+            $"{error.GetType().Name} derives from no error kind (NotFound, InvalidReference, StateConflict, RuleViolation, Invalid, Concurrency).",
+            nameof(error)),
+    };
 
     private string? TypeOf(DomainError error) =>
         options.Value.ErrorTypeBaseUri is { } baseUri ? ProblemTypes.Of(baseUri, error.Code) : null;

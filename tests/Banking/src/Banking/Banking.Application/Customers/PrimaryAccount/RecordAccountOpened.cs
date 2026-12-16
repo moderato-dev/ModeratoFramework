@@ -23,7 +23,8 @@ public sealed class RecordAccountOpened(ICustomerRepository customers, IJobSched
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
-        if (customer is null) return MessageOutcome.Reject(new CustomerNotFoundError(integrationEvent.CustomerId)); // permanent
+        if (customer is null)
+            return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFound: rejected (dead letter)
 
         if (integrationEvent.IsFirstAccount)
         {
@@ -37,7 +38,7 @@ public sealed class RecordAccountOpened(ICustomerRepository customers, IJobSched
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);   // conflict: reload and run again
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // Concurrency: retried (reload, run again)
     }
 }
 // </snippet:record-account-opened>

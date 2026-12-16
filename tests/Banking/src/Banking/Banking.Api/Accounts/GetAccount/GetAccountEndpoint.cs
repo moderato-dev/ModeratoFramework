@@ -41,7 +41,7 @@ public sealed class GetAccountEndpoint : IEndpoint
         var viewer = isStaff ? AccountViewer.Staff : AccountViewer.Holder(currentUser.UserId ?? string.Empty);
         return (await handler.HandleAsync(accountId, viewer, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
     }
 }
 // </snippet:get-account-endpoint>

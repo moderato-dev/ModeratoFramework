@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Moderato.Results;
 
 namespace Moderato.AspNetCore.ProblemDetails.Tests.Fixtures;
 
-// As example-application-api.md writes it: every error mapped explicitly; a missing arm is CS8509, a build error.
+// As example-application-api.md writes it: the boundary names the field, every other error maps by its kind.
 public static class OpenAccountEndpoint
 {
     public static RouteHandlerBuilder Map(IEndpointRouteBuilder app) =>
@@ -24,10 +23,7 @@ public static class OpenAccountEndpoint
             error => error switch
             {
                 InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-                CustomerNotFoundError e => problems.Create(e, 404),
-                MaxAccountsReachedError e => problems.Create(e, 422),
-                CustomerBlockedError e => problems.Create(e, 422),
-                ConcurrencyConflictError e => problems.Create(e, 409),
+                _ => problems.From(error),
             });
     }
 }

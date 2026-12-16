@@ -24,7 +24,7 @@ public sealed class GetAccountEndpoint : IEndpoint
         var viewer = isStaff ? AccountViewer.Staff : AccountViewer.Holder(currentUser.UserId ?? string.Empty);
         return (await handler.HandleAsync(accountId, viewer, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
     }
 }
 ```
@@ -44,8 +44,7 @@ public sealed class RenameAccountEndpoint : IEndpoint
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
-           .ProducesProblem(StatusCodes.Status409Conflict)
-           .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+           .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<IResult> HandleAsync(
         AccountId accountId, RenameAccountRequest request, IfMatchVersion expected, RenameAccountHandler handler,
@@ -55,10 +54,7 @@ public sealed class RenameAccountEndpoint : IEndpoint
             error => error switch
             {
                 InvalidAccountNameError e => problems.Validation(e, nameof(RenameAccountRequest.Name)),
-                AccountNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                AccountClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                StaleVersionError e => problems.Create(e, StatusCodes.Status412PreconditionFailed),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountClosedError 409
             });
 }
 ```
@@ -66,7 +62,7 @@ The handler gets `expected.Version` and returns `StaleVersionError` when the sto
 
 <!-- snippet: change-account-settings-endpoint -->
 ```csharp
-// Banking.Api/Accounts/ChangeAccountSettings/ChangeAccountSettingsEndpoint.cs — PATCH (application/json-patch+json), test + replace only: a failed test is 409, a rule 422.
+// Banking.Api/Accounts/ChangeAccountSettings/ChangeAccountSettingsEndpoint.cs — PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflict), a refused value 422.
 public sealed class ChangeAccountSettingsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
@@ -86,25 +82,21 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
         HttpContext context, CancellationToken cancellationToken)
     {
         var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
-        if (current.IsFailure) return problems.Create(current.Error, StatusCodes.Status404NotFound);
+        if (current.IsFailure)
+            return problems.From(current.Error);
 
         var patched = patch.ApplyWithTests(current.Value.Model);
         if (patched.IsFailure)
-            return patched.Error switch
-            {
-                PatchConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-                InvalidPatchError e => problems.Create(e, StatusCodes.Status400BadRequest),
-            };
+            return problems.From(patched.Error);
 
         return (await handler.HandleAsync(accountId, patched.Value, current.Value.Version, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
             error => error switch
             {
+                // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
                 InvalidAccountNameError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
                 InvalidWithdrawalLimitError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                AccountNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                AccountClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
     }
 }

@@ -11,6 +11,49 @@ public sealed class TheProblemFactory
 {
     private readonly IProblemFactory _problems = CreateFactory(options => options.ErrorTypeBaseUri = new Uri(BankingApi.ErrorDocs));
 
+    public static TheoryData<DomainError, int> ErrorsByKind => new()
+    {
+        { new CustomerNotFoundError(7), 404 },
+        { new UnknownBranchError("XYZ"), 422 },
+        { new AccountClosedError(3), 409 },
+        { new MaxAccountsReachedError(Actual: 6, Maximum: 5), 422 },
+        { new InvalidAccountNameError(AccountNameProblem.Empty), 400 },
+        { new ConcurrencyConflictError(), 409 },
+    };
+
+    [Theory]
+    [MemberData(nameof(ErrorsByKind))]
+    public void From_maps_the_error_kind_to_its_status(DomainError error, int status)
+    {
+        var problem = Assert.IsType<ProblemHttpResult>(_problems.From(error)).ProblemDetails;
+
+        Assert.Equal(status, problem.Status);
+        Assert.Equal(error.Code, problem.Extensions["code"]);
+    }
+
+    [Fact]
+    public void From_maps_a_stale_version_to_412_because_only_If_Match_causes_it()
+    {
+        var problem = Assert.IsType<ProblemHttpResult>(_problems.From(new StaleVersionError(Expected: 3, Actual: 5))).ProblemDetails;
+
+        Assert.Equal(412, problem.Status);
+    }
+
+    [Fact]
+    public void From_reads_the_case_a_union_holds()
+    {
+        OpenAccountError error = new CustomerNotFoundError(7);
+
+        var problem = Assert.IsType<ProblemHttpResult>(_problems.From(error)).ProblemDetails;
+
+        Assert.Equal(404, problem.Status);
+        Assert.Equal("Customer 7 does not exist.", problem.Detail);
+    }
+
+    [Fact]
+    public void From_refuses_an_error_without_a_kind() =>
+        Assert.Throws<ArgumentException>(() => _problems.From(new KindlessError()));
+
     [Fact]
     public void Reads_the_case_a_union_holds()
     {

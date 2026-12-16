@@ -21,4 +21,4 @@ Accepted · backend · 2026-12-07
 |Result libraries (OneOf, ...)|Native `union` suffices|
 
 ## Consequences
-- Exhaustive `switch` in endpoints: an unmapped error fails the build.
+- Exhaustive `switch` over a union: an unmapped error fails the build. Endpoints map by error kind (`problems.From`, ADR-0018 amendment).

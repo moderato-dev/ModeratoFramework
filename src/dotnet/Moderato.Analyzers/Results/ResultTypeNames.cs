@@ -18,6 +18,28 @@ internal static class ResultTypeNames
 
     public const string DomainError = "Moderato.Results.DomainError";
 
+    /// <summary>The error kinds: every specific error derives from one (MOD0107).</summary>
+    public static readonly string[] ErrorKinds =
+    [
+        "Moderato.Results.NotFound",
+        "Moderato.Results.InvalidReference",
+        "Moderato.Results.StateConflict",
+        "Moderato.Results.RuleViolation",
+        "Moderato.Results.Invalid",
+        "Moderato.Results.Concurrency",
+    ];
+
+    /// <summary>
+    /// Types whose <c>From(error)</c> maps every error by its kind; a catch-all arm that only calls it hides no error (MOD0103).
+    /// </summary>
+    public static readonly string[] ErrorKindMappers =
+    [
+        "Moderato.AspNetCore.ProblemDetails.IProblemFactory",
+        "Moderato.Messaging.Abstractions.MessageOutcome",
+    ];
+
+    public const string ErrorKindMapperMethod = "From";
+
     public const string IsSuccess = "IsSuccess";
     public const string IsFailure = "IsFailure";
     public const string Value = "Value";

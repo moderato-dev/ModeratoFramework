@@ -28,5 +28,5 @@ public sealed class GetCustomerEndpoint : IEndpoint
         CustomerId customerId, GetCustomerHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(customerId, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
 }

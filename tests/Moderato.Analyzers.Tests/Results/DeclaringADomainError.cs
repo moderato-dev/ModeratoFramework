@@ -6,17 +6,40 @@ public sealed class DeclaringADomainError
 {
     [Fact]
     public Task As_an_unsealed_or_abstract_record_is_reported() => Verify.VerifyAsync("""
-        public record {|MOD0106:NameError|}() : DomainError("x.name");
-        public abstract record {|MOD0106:NotFoundError|}(string Code) : DomainError(Code);
-        public sealed record CustomerNotFoundError() : NotFoundError("customers.not-found");
+        public record {|MOD0106:NameError|}() : Invalid("x.name");
+        public abstract record {|MOD0106:CustomerError|} : NotFound
+        {
+            protected CustomerError(string code) : base(code) { }
+        }
+        public sealed record CustomerNotFoundError() : CustomerError("customers.not-found");
         """);
 
     [Fact]
     public Task As_a_sealed_record_is_not_reported() => Verify.VerifyAsync("""
-        public sealed record NameError(string Reason) : DomainError("x.name");
+        public sealed record NameError(string Reason) : Invalid("x.name");
         public sealed record Unrelated(string Reason);
         public record OpenUnrelated(string Reason);
         """);
+
+    [Fact]
+    public Task Deriving_from_DomainError_without_an_error_kind_is_reported() => Verify.VerifyAsync("""
+        public sealed record {|MOD0107:NameError|}(string Reason) : DomainError("x.name");
+        """);
+
+    [Fact]
+    public Task Deriving_from_each_error_kind_is_not_reported() => Verify.VerifyAsync("""
+        public sealed record AccountNotFoundError() : NotFound("accounts.not-found");
+        public sealed record UnknownBranchError() : InvalidReference("branches.unknown");
+        public sealed record AccountClosedError() : StateConflict("accounts.closed");
+        public sealed record MaxAccountsReachedError() : RuleViolation("accounts.max-reached");
+        public sealed record InvalidAmountError() : Invalid("accounts.amount-invalid");
+        public sealed record LockLostError() : Concurrency("accounts.lock-lost");
+        """);
+
+    [Fact]
+    public Task Without_an_error_kind_in_a_test_project_is_not_reported() => Verify.VerifyAsync("""
+        public sealed record NameError(string Reason) : DomainError("x.name");
+        """, "Banking.Domain.Tests");
 
     [Fact]
     public Task Is_not_reported_in_the_documented_Banking_sample() =>

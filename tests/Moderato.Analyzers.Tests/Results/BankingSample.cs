@@ -24,10 +24,10 @@ internal static class BankingSample
             public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));
         }
 
-        public sealed record InvalidAccountNameError(string Reason) : DomainError("accounts.name-invalid");
-        public sealed record MaxAccountsReachedError(int Actual, int Maximum) : DomainError("accounts.max-reached");
-        public sealed record CustomerBlockedError(CustomerId CustomerId) : DomainError("accounts.customer-blocked");
-        public sealed record CustomerNotFoundError(CustomerId CustomerId) : DomainError("customers.not-found");
+        public sealed record InvalidAccountNameError(string Reason) : Invalid("accounts.name-invalid");
+        public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolation("accounts.max-reached");
+        public sealed record CustomerBlockedError(CustomerId CustomerId) : RuleViolation("accounts.customer-blocked");
+        public sealed record CustomerNotFoundError(CustomerId CustomerId) : NotFound("customers.not-found");
 
         public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
         public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
@@ -155,10 +155,14 @@ internal static class BankingSample
         public interface IResult;
         public sealed record HttpResult(int Status, object? Body) : IResult;
 
-        public interface IProblemFactory
+        namespace Moderato.AspNetCore.ProblemDetails
         {
-            IResult Validation(DomainError error, string field);
-            IResult Create<TError>(TError error, int status) where TError : notnull;
+            public interface IProblemFactory
+            {
+                IResult From<TError>(TError error) where TError : notnull;
+                IResult Validation<TError>(TError error, string field) where TError : notnull;
+                IResult Create<TError>(TError error, int status) where TError : notnull;
+            }
         }
 
         public static class Results
@@ -170,7 +174,7 @@ internal static class BankingSample
         public static class OpenAccountEndpoint
         {
             public static async Task<IResult> HandleAsync(long customerId, OpenAccountRequest request,
-                OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken)
+                OpenAccountHandler handler, Moderato.AspNetCore.ProblemDetails.IProblemFactory problems, CancellationToken cancellationToken)
             {
                 var result = await handler.HandleAsync(new CustomerId(customerId), request, cancellationToken);
                 return result.Match(
@@ -178,10 +182,7 @@ internal static class BankingSample
                     error => error switch
                     {
                         InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-                        CustomerNotFoundError e => problems.Create(e, 404),
-                        MaxAccountsReachedError e => problems.Create(e, 422),
-                        CustomerBlockedError e => problems.Create(e, 422),
-                        ConcurrencyConflictError e => problems.Create(e, 409),
+                        _ => problems.From(error),
                     });
             }
         }
@@ -197,10 +198,10 @@ internal static class BankingSample
         public static class GetAccountEndpoint
         {
             public static async Task<IResult> HandleAsync(Guid accountId, GetAccountHandler handler,
-                IProblemFactory problems, CancellationToken cancellationToken) =>
+                Moderato.AspNetCore.ProblemDetails.IProblemFactory problems, CancellationToken cancellationToken) =>
                 (await handler.HandleAsync(new AccountId(accountId), cancellationToken)).Match(
                     ok => Results.Ok(ok),
-                    error => problems.Create(error, 404));
+                    error => problems.From(error));
         }
         """;
 

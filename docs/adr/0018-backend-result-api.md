@@ -9,6 +9,7 @@ Amendment decided 2026-12-16: error kinds + `problems.From`, guard-clause return
 - Owner requirement: an error must be impossible to ignore.
 - Verified on SDK 11.0.101 (C# 15): `union U(A, B)` is a struct implementing `System.Runtime.CompilerServices.IUnion` (`object? Value`); `default(U).Value` is null; case → union is implicit.
 - A missing switch-expression arm over a union is CS8509 (a warning); `_`/`var` arms and switch statements defeat it.
+- Endpoints repeated the same error → status switch, and the status leaked into the domain (error summaries said "(422)"). The domain must not decide how a boundary (REST, GraphQL, import, messaging) answers (#15).
 - C# allows one user-defined conversion per implicit conversion: case → union → `Result` does not chain (CS0029).
 - A union body may declare an implicit operator from another union; its switch is checked for exhaustiveness.
 
@@ -64,7 +65,31 @@ if (opened.IsFailure) return (OpenAccountError)opened.Error;
 |`null` or `default(SomeUnion)` as error|`ArgumentNullException` / `ArgumentException` at creation|
 
 - `DomainError(string Code)` (abstract record, code required) and `ConcurrencyConflictError` (`concurrency.conflict`) live in `Moderato.Results`.
-- `DomainError.From(error)` reads any error, union case or nested union as `DomainError` (via `IUnion.Value`) for generic code: ProblemDetails, logging. Mapping to status codes stays an exhaustive switch.
+- `DomainError.From(error)` reads any error, union case or nested union as `DomainError` (via `IUnion.Value`) for generic code: ProblemDetails, logging.
+
+### Error kinds (amendment 2026-12-16, #15)
+- Six boundary-free abstract records in `Moderato.Results` derive from `DomainError`; every specific error derives from exactly one (MOD0107, test projects exempt):
+
+|Kind|Meaning|`problems.From`|`MessageOutcome.From`|
+|-|-|-|-|
+|`NotFound`|The object of the operation is missing, or hidden by authorization (other tenant, not the caller's)|404|Reject|
+|`InvalidReference`|An object the input refers to is missing or hidden|422|Reject|
+|`StateConflict`|The object's current state does not allow the operation|409|Reject|
+|`RuleViolation`|A business rule forbids the operation|422|Reject|
+|`Invalid`|A value is not valid|400|Reject|
+|`Concurrency`|Changed since read (`ConcurrencyConflictError`, `StaleVersionError`)|409 (`StaleVersionError` 412)|Retry|
+
+- Specific errors stay named records with domain identity (`AccountClosedError(AccountId)`), never request field names; the boundary maps fields (`problems.Validation(e, nameof(Request.Name))`, a GraphQL path, an import column).
+- `IProblemFactory.From(error)` maps kind → status; `MessageOutcome.From(error)` maps kind → retry or reject. An error without a kind throws `ArgumentException`.
+- An endpoint overrides single errors in a switch and maps the rest by kind; MOD0103 allows a catch-all arm only when it calls one of the two `From` methods:
+```csharp
+error => error switch
+{
+    InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
+    _ => problems.From(error),
+}
+```
+- Scope: kinds only (A). Module-level overrides of the kind → status map (C) come later, per-error boundary maps (B) only if a real case needs them.
 - Results and unions are never serialised. ProblemDetails is the only wire shape of an error; serialising a result throws (its getters throw).
 
 ## Rejected
@@ -79,10 +104,16 @@ if (opened.IsFailure) return (OpenAccountError)opened.Error;
 |`Bind`, `Ensure`, async `Match`/`Map`|Not needed by the handler style; lambda chains hide the early return|
 |Inline switch per handler to widen|Repeated per handler; the operator is one exhaustive place; after `x is { } y` on a nullable union CA1508 flags every arm (#32)|
 |`TryGetValue`-style API|Easy to ignore the `false` branch|
+|Status per error in every endpoint (exhaustive switch, the original decision)|Repeats the same mapping per endpoint; the domain's status hints leak; a new error kind is mapped once in `From`|
+|Status or HTTP knowledge on the error (attribute, property)|The domain would decide how a boundary answers; GraphQL, imports and messaging answer differently|
+|Kinds enforced by a `private protected` `DomainError` constructor|Compile error "inaccessible constructor" explains nothing; the analyzer names the kinds and links here|
+|Per-error boundary maps (B) and module overrides (C) now|Not needed yet; kinds cover Banking, the template and Ticketing|
 
 ## Consequences
 - Authors write one cast per union case; the compiler error (CS0029) points at the missing cast.
 - Every `union` trips CA1815 (equality) and CA2225 (named alternate for the widening operator) under `AnalysisLevel latest-all`: Moderato.Analyzers suppress both for unions (DiagnosticSuppressor).
 - Tests read a union error with `result.Error.Value` and `Assert.IsType<TCase>`.
+- Choosing the kind is a domain decision per error (`AccountClosedError` is a `StateConflict`: 409, not 422); a wrong kind shows as a wrong status in the endpoint's integration test.
+- A catch-all `_ => problems.From(error)` gives up exhaustiveness for the overrides: a new error that needs a field mapping falls back to its kind (400 without a field) until the endpoint adds an arm.
 - A test that calls an operation for its side effects asserts on the result instead of discarding it.
 - Skills and ADR-0002 drop `Result` / `Result<T>`; handler example uses the widening operator.

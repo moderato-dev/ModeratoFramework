@@ -29,5 +29,5 @@ public sealed class CustomerAccountsEndpoint : IEndpoint
         CancellationToken cancellationToken) =>
         (await handler.HandleAsync(customerId, query, cancellationToken)).Match(
             ok => TypedResults.Ok(ok),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
 }

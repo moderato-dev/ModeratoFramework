@@ -1,7 +1,7 @@
 # Example: domain (Banking: customers and accounts)
 
 Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports.
-Framework types: `DomainError`, `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.Ids`).
+Framework types: the error kinds (`NotFound`, `RuleViolation`, `Invalid`, …), `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.Ids`).
 
 <!-- snippet: banking-names customer-id account-id -->
 ```csharp
@@ -32,14 +32,14 @@ public enum AccountNameProblem
     InvalidCharacters,
 }
 
-// Banking.Domain.Shared/Accounts/InvalidAccountNameError.cs — one sealed record per error; code = translation key (`<area>.<kebab>`), parameters typed.
-public sealed record InvalidAccountNameError(AccountNameProblem Reason) : DomainError("accounts.name-invalid");
+// Banking.Domain.Shared/Accounts/InvalidAccountNameError.cs — one sealed record per error, derived from its kind; code = translation key (`<area>.<kebab>`), parameters typed.
+public sealed record InvalidAccountNameError(AccountNameProblem Reason) : Invalid("accounts.name-invalid");
 
 // Banking.Domain.Shared/Accounts/MaxAccountsReachedError.cs
-public sealed record MaxAccountsReachedError(int Actual, int Maximum) : DomainError("accounts.max-reached");
+public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolation("accounts.max-reached");
 
 // Banking.Domain.Shared/Customers/CustomerBlockedError.cs
-public sealed record CustomerBlockedError(CustomerId CustomerId) : DomainError("customers.blocked");
+public sealed record CustomerBlockedError(CustomerId CustomerId) : RuleViolation("customers.blocked");
 
 // Banking.Domain.Shared/Accounts/OpenAccountRuleError.cs — the aggregate's rules.
 public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);

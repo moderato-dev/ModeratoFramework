@@ -71,12 +71,10 @@ public sealed class OpenAccountEndpoint : IEndpoint
         CustomerId customerId, OpenAccountRequest request, OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(customerId, request, cancellationToken)).Match(
             ok => TypedResults.Created($"/banking/accounts/{ok.AccountId}", ok),
-            error => error switch   // exhaustive: an unmapped error is a build error
+            error => error switch
             {
-                InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-                CustomerNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                CustomerBlockedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                MaxAccountsReachedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
+                _ => problems.From(error),   // every other error by its kind: NotFound 404, RuleViolation 422
             });
 }
 ```

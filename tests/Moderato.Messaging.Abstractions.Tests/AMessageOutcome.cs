@@ -4,7 +4,13 @@ namespace Moderato.Messaging.Abstractions.Tests;
 
 public sealed class AMessageOutcome
 {
-    private sealed record OrderNotFoundError(long OrderId) : DomainError("orders.not-found");
+    private sealed record OrderNotFoundError(long OrderId) : NotFound("orders.not-found");
+
+    private sealed record OrderNotPendingError(long OrderId) : StateConflict("orders.not-pending");
+
+    private sealed record KindlessError() : DomainError("tests.kindless");
+
+    private union RecordPaymentError(OrderNotFoundError, OrderNotPendingError, ConcurrencyConflictError);
 
     [Fact]
     public void Handled_carries_no_error()
@@ -32,6 +38,28 @@ public sealed class AMessageOutcome
         Assert.Equal(MessageOutcomeKind.Rejected, outcome.Kind);
         Assert.Equal(new OrderNotFoundError(42), outcome.Error);
     }
+
+    [Fact]
+    public void From_retries_a_Concurrency_error()
+    {
+        RecordPaymentError error = new ConcurrencyConflictError();
+
+        var outcome = MessageOutcome.From(error);
+
+        Assert.Equal(MessageOutcomeKind.Retry, outcome.Kind);
+        Assert.IsType<ConcurrencyConflictError>(outcome.Error);
+    }
+
+    [Fact]
+    public void From_rejects_every_other_kind()
+    {
+        Assert.Equal(MessageOutcomeKind.Rejected, MessageOutcome.From(new OrderNotFoundError(42)).Kind);
+        Assert.Equal(MessageOutcomeKind.Rejected, MessageOutcome.From((RecordPaymentError)new OrderNotPendingError(42)).Kind);
+    }
+
+    [Fact]
+    public void From_refuses_an_error_without_a_kind() =>
+        Assert.Throws<ArgumentException>(() => MessageOutcome.From(new KindlessError()));
 
     [Fact]
     public void Default_is_no_valid_outcome()

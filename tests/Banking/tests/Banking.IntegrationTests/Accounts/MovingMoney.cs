@@ -63,4 +63,16 @@ public sealed class MovingMoney(BankingApi api) : IClassFixture<BankingApi>
         await closed.AssertStatusAsync(HttpStatusCode.OK);
         Assert.True((await closed.ReadJsonAsync()).GetProperty("isClosed").GetBoolean());
     }
+
+    [Fact]
+    public async Task A_deposit_into_a_closed_account_is_a_conflict_with_its_state()
+    {
+        using var teller = api.Teller();
+        var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Jean Sammet"));
+        using (var closed = await teller.PostAsync($"/banking/accounts/{accountId}/close", new { })) await closed.AssertStatusAsync(HttpStatusCode.OK);
+
+        using var response = await teller.PostAsync($"/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 10m });
+
+        await response.AssertProblemAsync(HttpStatusCode.Conflict, "accounts.closed");
+    }
 }

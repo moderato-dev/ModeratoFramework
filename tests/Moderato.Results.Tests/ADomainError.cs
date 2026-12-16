@@ -5,7 +5,7 @@ namespace Moderato.Results.Tests;
 
 public sealed class ADomainError
 {
-    private sealed record EmptyCodeError() : DomainError(" ");
+    private sealed record EmptyCodeError() : RuleViolation(" ");
 
     [Fact]
     public void Carries_its_code_and_typed_parameters()

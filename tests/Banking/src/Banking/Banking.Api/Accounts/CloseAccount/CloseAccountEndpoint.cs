@@ -9,7 +9,6 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Banking.Api.Accounts.CloseAccount;
 
@@ -32,10 +31,5 @@ public sealed class CloseAccountEndpoint : IEndpoint
         AccountId accountId, CloseAccountHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(accountId, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => error switch
-            {
-                AccountNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                AccountNotEmptyError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }
