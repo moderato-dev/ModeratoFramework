@@ -7,18 +7,24 @@ Incremental source generator: per `[Id]` type `IId<TSelf, TValue>`, `IParsable`/
 2. No registration. Declare IDs in `Domain.Shared`.
 
 ## Use
+<!-- snippet: customer-id account-id -->
 ```csharp
-// Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity
+// Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.
 [Id]
 public readonly partial record struct CustomerId(long Value);
 
-// Banking.Domain.Shared/Accounts/AccountId.cs — Guid v7: ID needed before save
+// Banking.Domain.Shared/Accounts/AccountId.cs — Guid v7: needed before the insert (Location, event, idempotent replay).
 [Id]
 public readonly partial record struct AccountId(Guid Value)
 {
-    public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));
+    public static AccountId New(TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        return new(Guid.CreateVersion7(time.GetUtcNow()));
+    }
 }
-
+```
+```csharp
 // Generated, usable everywhere
 CustomerId.From(42);                                       // IId<CustomerId, long>
 CustomerId.TryParse("42", CultureInfo.InvariantCulture, out var id);   // route binding: /customers/{customerId}

@@ -23,7 +23,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 
 ## Use
 ```csharp
-// Banking.Api/Customers/GetCustomer/GetCustomerEndpoint.cs: route value is the typed ID (IParsable)
+// Route value is the typed ID (IParsable)
 public sealed class GetCustomerEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
@@ -46,7 +46,7 @@ public sealed class EligibleCustomersEndpoint : IEndpoint
         TypedResults.Ok(PagedResult.Create<string>([query.Search ?? "all"], query, totalItems: 1));
 }
 
-// Banking.Api/BankingModule.cs: the framework makes the group, the module lists its endpoints
+// The module: the framework makes the group, the module lists its endpoints
 public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
     public string Name => "banking";

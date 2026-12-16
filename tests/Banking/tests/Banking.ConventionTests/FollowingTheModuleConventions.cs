@@ -9,6 +9,7 @@ using Moderato.Testing.Architecture;
 
 namespace Banking.ConventionTests;
 
+// <snippet:module-conventions>
 /// <summary>The module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
 public sealed class FollowingTheModuleConventions
 {
@@ -44,10 +45,13 @@ public sealed class FollowingTheModuleConventions
             ["nl"] = KeysOf("nl"),
         });
 
+    // <snippet-hide> KeysOf(locale): the keys of locales/<locale>.json
     private static IEnumerable<string> KeysOf(string locale)
     {
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "locales", $"{locale}.json"));
         using var document = JsonDocument.Parse(stream);
         return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
     }
+    // </snippet-hide>
 }
+// </snippet:module-conventions>

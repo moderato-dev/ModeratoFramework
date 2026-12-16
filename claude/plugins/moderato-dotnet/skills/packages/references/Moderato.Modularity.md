@@ -8,7 +8,7 @@
 
 ## Use
 ```csharp
-// Banking.Module/BankingModule.cs
+// The smallest module (Banking's full one: example-module.md)
 public sealed class BankingModule : IModule
 {
     public string Name => "banking";   // one source: schema, messaging, jobs, audit policy

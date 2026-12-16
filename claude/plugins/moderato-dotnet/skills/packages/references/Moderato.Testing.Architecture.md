@@ -7,26 +7,44 @@ Convention tests for a module's test project: reflection over the module's assem
 2. `using Moderato.Testing.Architecture;`
 
 ## Use
+<!-- snippet: module-conventions -->
 ```csharp
-// Banking.ConventionTests/BankingConventions.cs
-public sealed class BankingConventions
+// Banking.ConventionTests/FollowingTheModuleConventions.cs
+public sealed class FollowingTheModuleConventions
 {
-    private readonly ModuleConventions _banking = ModuleConventions.For(module => module
-        .DomainShared(typeof(AccountConstants).Assembly)
+    private static readonly ModuleConventions Banking = ModuleConventions.For(module => module
+        .DomainShared(typeof(BankingNames).Assembly)
         .Domain(typeof(Account).Assembly)
-        .ApplicationContracts(typeof(OpenAccountRequest).Assembly)
-        .Application(typeof(OpenAccountHandler).Assembly)
-        .Infrastructure(typeof(AccountRepository).Assembly));
+        .ApplicationContracts(typeof(BankingPermissions).Assembly)
+        .Application(typeof(DepositHandler).Assembly)
+        .Infrastructure(typeof(BankingDbContext).Assembly, typeof(SanctionsScreeningClient).Assembly)
+        .Api(typeof(Banking.Api.BankingPolicies).Assembly)
+        .Module(typeof(Banking.Module.BankingModule).Assembly));
 
     [Fact]
-    public void The_domain_is_pure() => _banking.DomainIsPure();
+    public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Banking.DomainIsPure();
 
     [Fact]
-    public void Handlers_take_a_cancellation_token() => _banking.HandlersTakeCancellationToken();
+    public void Other_modules_are_reached_only_through_their_contracts() => Banking.ModulesReferenceOnlyContracts();
 
     [Fact]
-    public void Every_integration_event_is_in_AsyncAPI() =>
-        _banking.EveryIntegrationEventIsDocumented(asyncApi.MessageNames);   // names from the generated document
+    public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
+
+    [Fact]
+    public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void Booleans_read_as_questions() => Banking.BooleansUseIsHasCanPrefix();
+
+    [Fact]
+    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
+        Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
+        {
+            ["en"] = KeysOf("en"),
+            ["nl"] = KeysOf("nl"),
+        });
+
+    // … KeysOf(locale): the keys of locales/<locale>.json
 }
 ```
 
@@ -58,14 +76,26 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 
 Analyzer-owned only (not repeated): `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), `CancellationToken` forwarding (CA2016), own-module layer direction (MOD0501).
 
-API rules take plain values, so this package stays free of ASP.NET Core; map the app's own descriptions in the test (`factory` = the module's `WebApplicationFactory`):
+API rules take plain values, so this package stays free of ASP.NET Core; map the app's own descriptions in the test (`host` = the app's test host):
+<!-- snippet: api-conventions -->
 ```csharp
-ApiConventions.ListEndpointsReturnPagedResult(EndpointCatalog.Describe(factory.Services)   // Moderato.AspNetCore.Endpoints
-    .Select(e => new EndpointDescriptor(e.Name, e.HttpMethod, e.Route, e.ResponseType, e.IsList)));
+// Banking.ConventionTests/FollowingTheApiConventions.cs — endpoints from Moderato.AspNetCore.Endpoints, the document from Moderato.AspNetCore.OpenApi.
+public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture<BankingHost>
+{
+    [Fact]
+    public void Every_list_endpoint_answers_a_page() =>
+        ApiConventions.ListEndpointsReturnPagedResult(EndpointCatalog.Describe(host.Services)
+            .Select(endpoint => new EndpointDescriptor(endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.ResponseType, endpoint.IsList)));
 
-var document = await OpenApiDocuments.GetAsync(factory.Services, cancellationToken: ct);   // Moderato.AspNetCore.OpenApi
-ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
-    .Select(p => new SchemaProperty(p.Schema, p.Property, p.HasExample)));
+    [Fact]
+    public async Task Every_contract_property_has_an_example()
+    {
+        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+
+        ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
+            .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
+    }
+}
 ```
 
 ## Limits
