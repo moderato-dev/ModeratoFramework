@@ -61,6 +61,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
+      - name: SQL Server for the stories' slow tests (random password per run)
+        run: bash scripts/ci/start-sql.sh
       - name: Pack the framework into the repo's local feeds
         run: |
           pnpm install --frozen-lockfile
