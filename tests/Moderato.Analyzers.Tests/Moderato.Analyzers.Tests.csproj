@@ -12,5 +12,7 @@
     <ProjectReference Include="../../src/dotnet/Moderato.Analyzers.CodeFixes/Moderato.Analyzers.CodeFixes.csproj" />
     <!-- The help-link test reads the package doc from the output: [CallerFilePath] is /_/ in CI (deterministic paths). -->
     <None Include="../../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md" Link="claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The SDK's .NET analyzers (the build's CA rules), loaded by tests that pin how a real CA rule meets union code. -->
+    <None Include="$(MSBuildSDKsPath)/Microsoft.NET.Sdk/analyzers/Microsoft.CodeAnalysis.NetAnalyzers.dll;$(MSBuildSDKsPath)/Microsoft.NET.Sdk/analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll" Link="NetAnalyzers/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

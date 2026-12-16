@@ -75,7 +75,7 @@ if (opened.IsFailure) return (OpenAccountError)opened.Error;
 |Chained implicit conversions (case → Result)|Not expressible in C#: one user-defined conversion per conversion|
 |Per-case conversion operators on `Result`|Generic types cannot enumerate union cases|
 |`Bind`, `Ensure`, async `Match`/`Map`|Not needed by the handler style; lambda chains hide the early return|
-|Inline switch per handler to widen|Repeated per handler; the operator is one exhaustive place|
+|Inline switch per handler to widen|Repeated per handler; the operator is one exhaustive place; after `x is { } y` on a nullable union CA1508 flags every arm (#32)|
 |`TryGetValue`-style API|Easy to ignore the `false` branch|
 
 ## Consequences
