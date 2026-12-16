@@ -156,7 +156,7 @@
 - [ADR-0040: UI contract binding: build time by default, one shareable binding module for micro frontends](docs/adr/0040-frontend-ui-contract-binding-and-micro-frontends.md)
 - [ADR-0041: Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps as documented tools](docs/adr/0041-backend-long-running-processes.md)
 - [ADR-0042: Package tiers (atoms, molecules, integrations, modules), value objects as atoms, no error shortcuts](docs/adr/0042-framework-package-tiers-and-value-objects.md)
-- [ADR-0043: IDs assigned elsewhere: own local type, `Assigned`, no `New`](docs/adr/0043-backend-ids-assigned-elsewhere.md)
+- [ADR-0043: IDs assigned elsewhere: own local type naming its owner, no `New`](docs/adr/0043-backend-ids-assigned-elsewhere.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

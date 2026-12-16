@@ -47,4 +47,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0040](0040-frontend-ui-contract-binding-and-micro-frontends.md)|UI contract binding: build time, one shareable binding module for micro frontends|frontend|Proposed|
 |[0041](0041-backend-long-running-processes.md)|Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps documented|backend|Proposed|
 |[0042](0042-framework-package-tiers-and-value-objects.md)|Package tiers (atoms, molecules, integrations, modules), value objects as atoms, no error shortcuts|framework|Proposed|
-|[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type, `Assigned`, no `New`|backend|Proposed|
+|[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type naming its owner, no `New`|backend|Proposed|

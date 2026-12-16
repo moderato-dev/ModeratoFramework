@@ -46,7 +46,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |SQL Server sequential Guid|Guid with the millisecond timestamp in the last 6 bytes, which SQL Server compares first: insert order in a clustered key (`SqlServerSequentialGuid`)|`SqlGuid` comparison order|ADR-0023|
 |Value object|Immutable typed value; `Create` validates, `FromStorage` skips. Proposed: single-value ones generated from `[ValueObject]` with own `Validate` → error kind; `Create` → `Result`, `TryParse`, `From` (trusted)|`IParsable`/`ISpanParsable` (`TryParse` binding)|`dotnet-backend`, ADR-0042 (proposed)|
 |Strongly typed value|Umbrella for strongly typed IDs and generated value objects: a `readonly partial record struct` wrapping one primitive; one catalog and visitor per assembly (proposed `IStronglyTypedValue`, `AddStronglyTypedValues`)|-|ADR-0042 (proposed)|
-|Assigned ID|A module's own ID type for an ID another module or external system assigns (`[StronglyTypedId(Assigned = true)]`): no `New`, never value-generated, converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043 (proposed)|
+|ID owned elsewhere|A module's own ID type for an ID another module or external system assigns (proposed `[StronglyTypedId(Owner = "reservations")]`): no `New`, never value-generated, converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043 (proposed)|
 
 ## Framework work
 |Term|Meaning|Native .NET term / API|Where|
