@@ -6,7 +6,7 @@ Amends ADR-0023 (typed IDs) when accepted. Follows #26.
 
 ## In short
 - **Case:** a module stores an ID another module or system assigns (Payments keeps Reservations' order ID, Reservations keeps Catalog's performance ID, Payments keeps the PSP's reference). With #26 every `Guid` ID states a `GuidKind` and gets `New`, so Payments could invent an order ID.
-- **Decision:** the module declares its **own local type** in its `Domain.Shared` and names the owner in the attribute: **`[StronglyTypedId(Owner = "reservations")]`** (recommended marker; options below for the owner to pick). That means no `GuidKind`, **no `New`**, never value-generated in the database (also `int`/`long`), for every value type. `From` stays (conversion and storage).
+- **Decision:** the module declares its **own local type** in its `Domain.Shared` and names the owner in the attribute: **`[StronglyTypedId(Owner = "reservations")]`** (marker decided by the owner, 2026-12-16). That means no `GuidKind`, **no `New`**, never value-generated in the database (also `int`/`long`), for every value type. `From` stays (conversion and storage).
 - **Crossing modules:** the wire is the primitive (ADR-0023), so contracts stay independent; a handler converts at the module edge (`OrderId.From(e.OrderId.Value)`); the owner's type never enters the consumer's `Domain`.
 - **External systems:** same marker with the system as owner (`Owner = "psp"`); a `string` ID when it is opaque, a value object (ADR-0042) when its format must be checked; uniqueness includes the tenant and provider when they scope it.
 - **Deleted owners:** no database foreign keys across modules (own schema each); the consumer reacts to the owner's integration event when it must, otherwise it accepts a dangling reference and treats it as "unknown".
@@ -40,6 +40,11 @@ Amends ADR-0023 (typed IDs) when accepted. Follows #26.
 |Referenced record deleted or retired by its owner|No cross-module foreign key; the consumer must know whether to react|
 
 ## Decision
+
+### Owner decisions (2026-12-16)
+- Marker: `[StronglyTypedId(Owner = "<module>")]` (the owner's module name, or a short system name for external systems).
+
+### Rules
 - **Own type per module.** A module that stores, queries or publishes another party's ID declares its own `readonly partial record struct` in its `Domain.Shared`, same value type as the owner's.
 - **Name the owner.** `[StronglyTypedId(Owner = "reservations")]` (named argument, any value type; the value is the owner's module name, `<M>Names.Module` written as a literal because the consumer's `Domain.Shared` cannot see the owner's constant, or a short system name such as `"psp"`):
   - generator: no `New`; MODID006 (Guid needs a kind) is satisfied by `Owner`; `GuidKind` together with `Owner` is a new generator error;
@@ -47,18 +52,18 @@ Amends ADR-0023 (typed IDs) when accepted. Follows #26.
   - catalog entry, JSON, OpenAPI, `IParsable`: as every ID; the catalog exposes the owner, so a generated overview or a later check can list cross-module references;
   - the XML summary still says what it is ("Reservations' order ID, as Payments knows it").
 - **Convert at the module edge.** Integration-event handlers and outbound adapters convert with `From(other.Value)`; the owner's type stays in the consumer's `Application` (next to the owner's contracts) and never reaches its `Domain`. No implicit conversions between modules' types.
-- **External systems.** `[StronglyTypedId(Owner = "psp")] public readonly partial record struct PspPaymentReference(string Value);` when opaque; a `[ValueObject<string>]` (ADR-0042) when the format must be checked at the edge (an ERP number pattern). `string` IDs state their column length in the module's constants. The unique index includes `TenantId` and the provider when they scope the ID.
+- **External systems.** `[StronglyTypedId(Owner = "psp")] public readonly partial record struct PspPaymentReference(string Value);` when opaque; a `[ValueObject<string>]` (ADR-0042, package `Moderato.StronglyTypedValues`) when the format must be checked at the edge (an ERP number pattern). `string` IDs state their column length in the module's constants. The unique index includes `TenantId` and the provider when they scope the ID.
 - **When the owner deletes or retires the record.** No database foreign key crosses modules. Guidance:
   - The owner prefers a state (`Cancelled`, `Archived`) over a hard delete for anything other modules reference, and publishes an integration event for it (`OrderCancelled`, `PerformanceCancelled`).
   - A consumer whose own state depends on it subscribes and reacts in its own transaction (Payments cancels or refunds on `OrderCancelled`; Reservations closes sales on `PerformanceCancelled`).
   - Otherwise the reference may dangle: the consumer never joins across modules, and shows a missing owner record as "unknown" (a sync call to the owner's contracts that returns not found).
   - Personal-data erasure follows the same path: the owner publishes the event, each module erases its copies.
 - **No fresh-value analyzer for now.** Without `New`, the only way to invent a value is `From(Guid.NewGuid())` or similar, which is explicit and visible in review. An analyzer follows (gap issue) only if Ticketing or an app shows it happens.
-- **Marker options** (owner's choice; recommended first):
+### Marker options considered (owner chose `Owner`)
 
 |Option|For|Against|
 |-|-|-|
-|**`Owner = "reservations"`**|States who assigns as data: readable, the catalog can list cross-module references, works for modules and external systems, every value type|A string literal nobody checks (a later test could compare it with known module names)|
+|**`Owner = "reservations"`** (chosen)|States who assigns as data: readable, the catalog can list cross-module references, works for modules and external systems, every value type|A string literal nobody checks (a later test could compare it with known module names)|
 |`AssignedElsewhere = true`|Says exactly what it means; boolean, no data to keep right|The owner lives only in the XML comment|
 |`Assigned = true` (first draft)|Short; echoes ORM wording|Ambiguous: NHibernate's "assigned" means the application supplies the ID, which our own `New()` IDs also do|
 |`Generated = false` / `NotGenerated`|Close to EF `ValueGeneratedNever`|Reads as a database setting; our own Guid IDs are not database-generated either|
