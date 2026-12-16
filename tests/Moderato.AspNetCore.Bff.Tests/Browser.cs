@@ -1,11 +1,12 @@
-using System.Net;
+using System.Globalization;
 using Microsoft.AspNetCore.TestHost;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>
 /// A browser against the app on https://app.test: keeps cookies (Secure ones too), never follows redirects, sends
-/// <c>X-CSRF: 1</c> only when asked, as the shell does on fetches and never on navigations.
+/// <c>X-CSRF: 1</c> only when asked, as the shell does on fetches and never on navigations. Cookies expire on the test's clock
+/// (not the real one), so the whole test runs on the fixture's fake time.
 /// </summary>
 internal sealed class Browser : IDisposable
 {
@@ -13,14 +14,19 @@ internal sealed class Browser : IDisposable
 
     private readonly HttpClient _client;
 
-    public Browser(TestServer server)
+    private readonly Dictionary<string, BrowserCookie> _cookies = new(StringComparer.Ordinal);
+    private readonly TimeProvider _time;
+
+    public Browser(TestServer server, TimeProvider time)
     {
+        _time = time;
 #pragma warning disable CA2000 // The client owns the handler chain and disposes it (disposeHandler: true).
-        _client = new HttpClient(new CookieJar(Cookies) { InnerHandler = server.CreateHandler() }, disposeHandler: true) { BaseAddress = Origin };
+        _client = new HttpClient(new CookieJar(this) { InnerHandler = server.CreateHandler() }, disposeHandler: true) { BaseAddress = Origin };
 #pragma warning restore CA2000
     }
 
-    public CookieContainer Cookies { get; } = new();
+    /// <summary>The cookies the browser still holds at the test clock's current time.</summary>
+    public IReadOnlyList<BrowserCookie> Cookies => [.. _cookies.Values.Where(cookie => !IsExpired(cookie))];
 
     /// <summary>A full-page navigation: no custom headers.</summary>
     public Task<HttpResponseMessage> NavigateAsync(string pathOrUrl) => SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false);
@@ -45,16 +51,56 @@ internal sealed class Browser : IDisposable
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
-    private sealed class CookieJar(CookieContainer cookies) : DelegatingHandler
+    private bool IsExpired(BrowserCookie cookie) => cookie.Expires is { } expires && expires <= _time.GetUtcNow();
+
+    private string CookieHeader(Uri uri) => string.Join("; ",
+        Cookies.Where(cookie => uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal)).Select(cookie => $"{cookie.Name}={cookie.Value}"));
+
+    // Name=value; Path=…; Expires=…; Max-Age=…; other attributes are kept by the server's rules (Secure, HttpOnly, SameSite).
+    private void Store(string setCookie)
+    {
+        var parts = setCookie.Split(';', StringSplitOptions.TrimEntries);
+        var separator = parts[0].IndexOf('=', StringComparison.Ordinal);
+        var name = parts[0][..separator];
+        var value = parts[0][(separator + 1)..];
+        var path = "/";
+        DateTimeOffset? expires = null;
+        foreach (var attribute in parts.Skip(1))
+        {
+            var (key, attributeValue) = attribute.IndexOf('=', StringComparison.Ordinal) is var i and >= 0
+                ? (attribute[..i], attribute[(i + 1)..])
+                : (attribute, "");
+            if (key.Equals("path", StringComparison.OrdinalIgnoreCase))
+                path = attributeValue;
+            else if (key.Equals("max-age", StringComparison.OrdinalIgnoreCase))
+                expires = _time.GetUtcNow().AddSeconds(int.Parse(attributeValue, CultureInfo.InvariantCulture));
+            else if (key.Equals("expires", StringComparison.OrdinalIgnoreCase) && expires is null)
+                expires = DateTimeOffset.Parse(attributeValue, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+        }
+
+        _cookies[name] = new BrowserCookie(name, value, path, expires);
+        if (IsExpired(_cookies[name]))
+            _cookies.Remove(name);
+    }
+
+    private sealed class CookieJar(Browser browser) : DelegatingHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var header = cookies.GetCookieHeader(request.RequestUri!);
-            if (header.Length > 0) request.Headers.Add("Cookie", header);
+            var header = browser.CookieHeader(request.RequestUri!);
+            if (header.Length > 0)
+                request.Headers.Add("Cookie", header);
             var response = await base.SendAsync(request, cancellationToken);
             if (response.Headers.TryGetValues("Set-Cookie", out var setCookies))
-                foreach (var setCookie in setCookies) cookies.SetCookies(request.RequestUri!, setCookie);
+            {
+                foreach (var setCookie in setCookies)
+                    browser.Store(setCookie);
+            }
+
             return response;
         }
     }
 }
+
+/// <summary>A cookie the browser holds.</summary>
+internal sealed record BrowserCookie(string Name, string Value, string Path, DateTimeOffset? Expires);

@@ -27,6 +27,8 @@ public static class DiagnosticIds
     /// <summary>The system clock is read instead of a <c>TimeProvider</c>.</summary>
     public const string SystemClock = "MOD0301";
 
+    public const string TestSystemClock = "MOD0302";
+
     /// <summary>A repository, domain port or public contract exposes <c>IQueryable</c>.</summary>
     public const string QueryableExposed = "MOD0401";
 

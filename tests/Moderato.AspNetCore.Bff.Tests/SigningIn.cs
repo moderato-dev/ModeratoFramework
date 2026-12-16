@@ -72,7 +72,7 @@ public sealed class SigningIn
 
         using var callback = await app.SignInAsync(browser, Jan);
 
-        var cookie = Assert.Single(browser.Cookies.GetAllCookies(), cookie => cookie.Name == "__Host-bff");
+        var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
         Assert.True(cookie.Value.Length < 4000, $"The session cookie is {cookie.Value.Length} characters: it would be split into chunks.");
         var ticket = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme)
             .TicketDataFormat.Unprotect(cookie.Value)!;

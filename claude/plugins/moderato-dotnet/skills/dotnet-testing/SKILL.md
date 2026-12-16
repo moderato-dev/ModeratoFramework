@@ -17,6 +17,7 @@ Reference: `tests/Banking/tests`; examples in [example-tests.md](../dotnet-backe
 
 ## Unit tests (`<M>.Domain.Tests`)
 - xUnit v3 (`OutputType` Exe + `IsTestProject`), domain first. `FakeTimeProvider`; data passed in. No SQL, no host.
+- One clock per test: the fixture's `FakeTimeProvider`, never `TimeProvider.System` next to it (MOD0302: date bombs). Real time only where infrastructure decides it (e.g. Hangfire on SQL Server's clock): suppress with the reason.
 - Names describe behaviour; class + method read as a spec: `OpeningAnAccount.A_blocked_customer_cannot_open_an_account`.
 - `Moderato.Testing`: `AssertSuccess()`, `AssertFailure().Is<TError>()`, `AssertRaised<TEvent>()`, `AssertNoEventsRaised()`. xUnit `Assert`; no FluentAssertions. No domain mocks; fakes for ports.
 - Build aggregates with `FromStorage` factories (`StoredCustomers.Active()`) or a builder with functional methods (`AtAccountLimit()`); default valid; `WithX()` only for one specific value.

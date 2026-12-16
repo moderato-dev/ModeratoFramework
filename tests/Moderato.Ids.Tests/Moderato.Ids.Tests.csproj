@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.Ids/Moderato.Ids.csproj" />
     <!-- End-to-end: this project is a real consumer of the generator (sample IDs in Fixtures/), under the repo's strict settings. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"

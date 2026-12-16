@@ -1,6 +1,6 @@
 # Moderato.Analyzers
 
-Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`, `TimeProvider`, no `IQueryable` from repositories, layer and module references. Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
+Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`, `TimeProvider` (no real clock in tests), no `IQueryable` from repositories, layer and module references. Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
 
 ## Install
 1. Nothing: `Moderato.Sdk` adds it to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
@@ -17,6 +17,7 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |<a id="MOD0106"></a>MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
 |<a id="MOD0201"></a>MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can` (`IsBlocked`, `isBlocked`, `_isBlocked`)|Booleans read as a question|Rename|
 |<a id="MOD0301"></a>MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
+|<a id="MOD0302"></a>MOD0302|`TimeProvider.System` in a test project (production code not checked: the host registers it)|A real clock next to a fixture's fixed fake clock breaks once the calendar passes the fake date|The fixture's `FakeTimeProvider`; real time on purpose → suppress with a justification|
 |<a id="MOD0401"></a>MOD0401|`IQueryable` (or `DbSet<T>`, also inside `Task<…>`/`Func<…>`) in a non-private member signature of a `*Repository` type, a `<M>.Domain` interface, or a public `<M>.Application.Contracts` type|Queries stay in the database project (ADR-0003)|Return materialized results; filters as data|
 |<a id="MOD0501"></a>MOD0501|Module project references an outer layer of its own module|Dependencies point inwards|Move the code|
 |<a id="MOD0502"></a>MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|

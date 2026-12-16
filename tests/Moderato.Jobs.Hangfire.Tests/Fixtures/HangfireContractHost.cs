@@ -28,6 +28,7 @@ public sealed class HangfireContractHost : IJobsContractHost
     public const string ConnectionStringName = "Jobs";
 
     /// <summary>A year ahead, at hh:mm:30 (the contract expects occurrences on whole minutes between steps).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Moderato", "MOD0302", Justification = "Relative to SQL Server's real clock, which Hangfire uses and nothing can fake: a year ahead keeps Hangfire's own scheduler away from these jobs.")]
     public static readonly DateTimeOffset Start = new(TimeProvider.System.GetUtcNow().UtcDateTime.Date.AddYears(1).AddHours(10).AddSeconds(30), TimeSpan.Zero);
 
     private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(60);

@@ -13,6 +13,7 @@ MOD0105 | Moderato | Warning | ResultErrorTypeAnalyzer
 MOD0106 | Moderato | Warning | DomainErrorShapeAnalyzer
 MOD0201 | Moderato | Warning | BooleanNameAnalyzer
 MOD0301 | Moderato | Warning | SystemClockAnalyzer
+MOD0302 | Moderato | Warning | TestSystemClockAnalyzer
 MOD0401 | Moderato | Warning | QueryableExposureAnalyzer
 MOD0501 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0502 | Moderato | Warning | LayerReferenceAnalyzer

@@ -42,7 +42,7 @@ internal sealed class BffApp : IAsyncDisposable
 
     public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null)
     {
-        var time = new FakeTimeProvider(TimeProvider.System.GetUtcNow());
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeIdentityProvider(time);
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
@@ -68,7 +68,18 @@ internal sealed class BffApp : IAsyncDisposable
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddPermissions(ReadAccounts, OpenAccounts);
         builder.AddModeratoBff(configure);
-        builder.Services.Configure<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme, options => options.BackchannelHttpHandler = identityProvider);
+        builder.Services.Configure<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme, options =>
+        {
+            options.BackchannelHttpHandler = identityProvider;
+            // IdentityModel checks token lifetimes against the real clock; this isolated test runs on the fixture's clock.
+            options.TokenValidationParameters.LifetimeValidator = (notBefore, expires, _, parameters) =>
+            {
+                var now = time.GetUtcNow().UtcDateTime;
+                return expires is { } until
+                    && (notBefore is null || notBefore.Value - parameters.ClockSkew <= now)
+                    && now < until + parameters.ClockSkew;
+            };
+        });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddModeratoTenantResolution();
@@ -94,7 +105,7 @@ internal sealed class BffApp : IAsyncDisposable
         return new BffApp(app, identityProvider, time);
     }
 
-    public Browser CreateBrowser() => new(_app.GetTestServer());
+    public Browser CreateBrowser() => new(_app.GetTestServer(), Time);
 
     /// <summary>The whole sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's response.</summary>
     public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeUser user, string returnUrl = "/")

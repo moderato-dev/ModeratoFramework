@@ -31,6 +31,7 @@ public sealed class RunningTheHost
     }
 
     [Fact]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Moderato", "MOD0302", Justification = "The real clock is the subject: the host must register it.")]
     public async Task The_system_clock_is_registered()
     {
         await using var host = await TestHost.StartAsync();

@@ -20,6 +20,7 @@ public sealed class RunningJobsOnHangfire(HangfireDatabase database) : JobsContr
     private HangfireContractHost Hangfire => (HangfireContractHost)Host;
 
     [Fact]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Moderato", "MOD0302", Justification = "Proves Hangfire's own delayed-job scheduler, which decides 'due' on SQL Server's real clock.")]
     public async Task Runs_a_scheduled_job_through_Hangfires_own_delayed_scheduler_on_the_system_clock()
     {
         _clock = TimeProvider.System;

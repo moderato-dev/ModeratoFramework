@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Time.Testing;
 using System.Globalization;
 using Moderato.Ids.Tests.Fixtures;
 
@@ -46,7 +47,7 @@ public sealed class AnId
     [Fact]
     public void Parses_what_it_formats()
     {
-        var account = AccountId.New(TimeProvider.System);
+        var account = AccountId.New(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)));
 
         Assert.Equal(new CustomerId(long.MaxValue), CustomerId.Parse(new CustomerId(long.MaxValue).ToString(), null));
         Assert.Equal(new BranchId(-1), BranchId.Parse(new BranchId(-1).ToString(), null));
@@ -89,5 +90,5 @@ public sealed class AnId
         Assert.Throws<FormatException>(() => CustomerId.Parse("abc", null));
 
     [Fact]
-    public void Keeps_the_members_its_author_wrote() => Assert.Equal(7, AccountId.New(TimeProvider.System).Value.Version);
+    public void Keeps_the_members_its_author_wrote() => Assert.Equal(7, AccountId.New(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero))).Value.Version);
 }

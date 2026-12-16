@@ -93,6 +93,18 @@ internal static class Descriptors
         "Time comes from TimeProvider only, so tests control it (FakeTimeProvider).",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.SystemClock));
 
+    public static readonly DiagnosticDescriptor TestSystemClock = new(
+        DiagnosticIds.TestSystemClock,
+        "Real clock in a test",
+        "'TimeProvider.System' in a test: use the fixture's fake clock, or suppress with the reason this test needs real time",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "A store, token or schedule on the real clock next to a fixture's fixed fake clock breaks once the calendar passes the "
+        + "fake date. Tests take the fixture's FakeTimeProvider; a test that really needs real time (a background processor "
+        + "polling on wall-clock time) says so with a suppression and its justification.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.TestSystemClock));
+
     public static readonly DiagnosticDescriptor QueryableExposed = new(
         DiagnosticIds.QueryableExposed,
         "IQueryable is exposed",
