@@ -2,14 +2,16 @@
 # Repos build FROM the version tag; Dependabot bumps it.
 name: Devcontainer image
 
+# Ready pull requests that change the image (build only), release tags (publish), or on demand (owner, 2026-12-16).
 on:
-  push:
-    branches: [main, 'feature/**']
-    tags: ['v*']
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - src/devcontainer/**
       - version.json
       - .github/workflows/devcontainer-image.yml
+  push:
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +27,7 @@ env:
 
 jobs:
   publish:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Build and push
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -43,7 +46,7 @@ jobs:
         with:
           context: src/devcontainer
           platforms: linux/amd64
-          push: true
+          push: ${{ github.event_name != 'pull_request' }} # pull requests only prove the image builds
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
             ${{ env.IMAGE }}:${{ github.sha }}

@@ -30,13 +30,13 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
-|CI, every push and PR (`ci.yml`, fresh clone)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
+|CI, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; no push trigger: Actions minutes, 2,000/month free while private)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
 |CI, ready (non-draft) pull requests touching the frontend, a module API, the sign-in or the templates, or on demand (`e2e-fast.yml`, `paths`; no push trigger: Actions minutes)|E2E-fast: Ticketing's Playwright flows against the real host + fake OIDC provider (`scripts/e2e/run.mjs`)|
-|Nightly (`nightly.yml`, 02:17 UTC)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
+|On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
-|Weekly (later)|harness change requests on Ticketing (#61)|
+|On demand|harness change requests on Ticketing (#61)|
 
-Until the first merge to `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`.
+Until the first merge to `main` (no pull requests yet), the heavy workflows are dispatched by hand at the end of each milestone; dispatched from `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`. Devcontainer image: built on ready pull requests, published on release tags or on demand.
 
 ## Cadence
 |When|What|

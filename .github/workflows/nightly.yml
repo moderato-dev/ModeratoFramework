@@ -1,9 +1,8 @@
 # Nightly (and on demand): slow tests against SQL Server, packaging and template gates, the Ticketing sample, E2E-full.
 name: Nightly
 
+# On demand only (owner, 2026-12-16: no schedule, Actions minutes are limited): before a milestone ends or a release.
 on:
-  schedule:
-    - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:

@@ -1,10 +1,10 @@
 # Every push and pull request: fast feedback from a fresh clone (no cached build output, only the NuGet/pnpm stores).
 name: CI
 
+# Actions minutes are limited (owner, 2026-12-16): ready (non-draft) pull requests and on demand only, no push trigger.
 on:
   pull_request:
-  push:
-    branches: [main, 'feature/**', 'release/**']
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,7 @@ env:
 
 jobs:
   checks:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     name: Version, docs, scripts
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,6 +38,7 @@ jobs:
       - run: node --test "scripts/tests/*.test.mjs"
 
   dotnet:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     name: .NET build and fast tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -62,6 +64,7 @@ jobs:
         run: git diff --exit-code -- 'tests/Banking/src/Banking.Host/openapi/*.json'
 
   frontend:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     name: Frontend (pnpm, turbo)
     runs-on: ubuntu-latest
     timeout-minutes: 20
