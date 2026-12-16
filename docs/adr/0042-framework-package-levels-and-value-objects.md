@@ -2,7 +2,7 @@
 
 Proposed · framework · 2026-12-16
 
-Amends ADR-0012 (package structure) and ADR-0023 (typed IDs) when accepted. Settles #27.
+Amends ADR-0012 (package structure), ADR-0019 (where the messaging adapter ports live) and ADR-0023 (typed IDs) when accepted. Settles #27.
 
 ## In short
 - **Four package levels by reusability**, each package on exactly one: **level 0** (no dependencies beyond the BCL and other level-0 packages: reusable in every project of every app, incl. `Domain.Shared`, contracts, messages: `Results`, `StronglyTypedValues` + its generator, `Contracts`), **level 1** (framework building blocks without third-party or host technology: `Domain`, `Context`, `Modularity`, `Localization`, `MultiTenancy`, `Auditing`, `Idempotency`, `Jobs`, `Messaging` and their in-memory adapters), **level 2** (integrations that bind a technology: `AspNetCore.*`, `EntityFrameworkCore.*`, `Http`, `ServiceDefaults`, `Jobs.Hangfire`, `Messaging.AzureServiceBus`, `Testing.*`), **level 3** (reusable business modules `Modules.*`). Build tooling (`Sdk`, `Analyzers`, `Templates`) and bundles (`Layer.*`, no code) stand outside.
@@ -11,6 +11,7 @@ Amends ADR-0012 (package structure) and ADR-0023 (typed IDs) when accepted. Sett
 - **Value objects (#27):** `[ValueObject<string>] readonly partial record struct EmailAddress;` (no positional `Value`: the generator owns the private constructor, so neither `new` nor `with` bypasses validation) with an own `Validate` returning a specific error (an error-kind record, usually `InvalidError`); the generator adds `Create` → `Result<TSelf, TError>`, native `IParsable`/`ISpanParsable` (`TryParse` = the bool/out variant minimal APIs bind), `From` (trusted, no validation) and catalog entry. Validated at the edge: the JSON converter, generated as `[JsonConverter]` on the type (invalid → 400 Problem Details naming the field; contract members of a value-object type are required) and `TryParse` binding (400 naming the parameter, generic message). Declared in `Domain.Shared`, so contracts, API and messages use them.
 - **One catalog for IDs and value objects:** umbrella word **strongly typed value**: `IStronglyTypedValue<TSelf, TValue>`, `<Module>StronglyTypedValues.Catalog`, a visitor with `VisitId` / `VisitValueObject`, `AddStronglyTypedValues`; package `Moderato.Ids` → `Moderato.StronglyTypedValues` (+ `.Generators`, `EntityFrameworkCore.StronglyTypedValues`).
 - **`TenantId`** stays in the multitenancy family, in its lowest package `MultiTenancy.Abstractions` (level 1, depends only on level 0), generated with `[ValueObject<string>]`. That package is allowed in `Domain.Shared` and contracts, so a multi-tenant app's contracts carry `TenantId`; an app without multitenancy never references it.
+- **Audiences of the `.Abstractions` packages:** `MultiTenancy` and `Jobs` serve one audience; `Messaging` (15 of 23 types) and `Auditing` (4 of 13) also hold adapter or runtime ports that no app production project uses. Recommended: those ports move into the family's runtime package (`Moderato.Messaging`, `Moderato.Auditing`), as `Jobs` already does with `IJobBackend` (ADR-0020); no new packages (owner question in the section).
 - **No `CommonErrors.NotFound(...)` shortcuts:** concrete module errors stay one-line specific records (`OrderNotFoundError(OrderId Id) : NotFoundError`) so union switches, translation keys and typed parameters keep working.
 
 ## Context
@@ -76,6 +77,51 @@ Amends ADR-0012 (package structure) and ADR-0023 (typed IDs) when accepted. Sett
 - A script test (`scripts/tests/package-levels.test.mjs`, run by CI with the other script tests) reads every `src/dotnet/*/*.csproj` and `src/js/packages/*/package.json` and fails on a dependency on a higher level, a same-level dependency that breaks the rule above, a contract-safe package that depends on more than level 0, or a package without a level; each message names both packages and the rule. Not in `Moderato.Testing.Architecture`: that package checks apps, this is a rule of the framework repository.
 - Apps keep their module layering rules (`ModuleConventions`, MOD05xx), but the allowed-package lists come from the level table: `BclOnlyReferences` (`Moderato.Analyzers/Architecture/BclOnlyReferences.cs`, MOD0503/MOD0504) and `ModuleConventions.References` (`BclOnlyNames`) hard-code `Moderato.Results`, `Moderato.Ids`, `Moderato.Domain`, `Moderato.Contracts` and the two bundles. They cannot read the script at run time, so the level test asserts that both lists equal "level 0 + contract-safe packages + `Moderato.Domain` + `Layer.Domain`/`Layer.Contracts`"; a new level-0 or contract-safe package fails the test until both lists have it.
 
+### Audiences of the `.Abstractions` packages
+Owner, 2026-12-16: "Is everything in the abstractions for the same audience? Will they use things together, or is it multiple things in one?" Text search over `src/dotnet`, `tests/Banking`, `samples/Ticketing/src`, `templates`, `claude/plugins` (type names and `ProjectReference`s; test projects counted apart). `Layer.Application` bundles all four packages into every module's `Application` project, so whatever they hold is part of the app's surface.
+
+|Package · group|Types|Used by (outside the package's own tests)|App layer|
+|-|-|-|-|
+|**MultiTenancy** · one group|`TenantId`, `ITenantContext` (+ `IsHostScope`/`RequiredTenantId`), `ITenantCatalog`, `TenantInfo`|`MultiTenancy` (implements both interfaces), `AspNetCore.MultiTenancy`, `EntityFrameworkCore.MultiTenancy`/`.Auditing`, `AspNetCore.Idempotency`, `Jobs` (per-tenant recurring), `Modules.Audit(.Contracts)`; apps: `Infrastructure.Database` (Banking, Ticketing, template), `Ticketing.Host` (seeding over `ITenantCatalog`), `Payments.Infrastructure.FakePsp`|Infrastructure, Host; contracts (`TenantId`)|
+|**Jobs** · app API|`IJob<TArgs>`, `JobContext`, `IJobScheduler` (+ extensions), `JobOptions`, `JobRetryPolicy`, `PermanentJobFailureException`|`Jobs` (implements); apps: `Application` (Banking, Ticketing), one Banking `Infrastructure.Database` job|Application|
+|Jobs · app declarations|`JobSchedule`, `RecurringScope`|apps: `Module` (`AddRecurring`); `Jobs`, `Jobs.Hangfire`|Module|
+|Jobs · runtime port|`IRecurringJobs`|`Jobs` only (implements it and calls it at host start; its doc: app code does not call it)|-|
+|Jobs · adapter ports|-|already in `Moderato.Jobs`: `IJobBackend`, `IRecurringJobBackend` (`Jobs.Hangfire`, `Jobs.InMemory` reference `Moderato.Jobs` only)|-|
+|**Auditing** · app API|`AuditLevel`, `IAuditScopeFactory`, `IAuditScope`, `AuditValue`|apps: `Module` (`AddAuditPolicy(..., AuditLevel.Full)`: Banking, Ticketing, template), `Api` (`.Audited(...)` parameters; `AuditValue` through implicit conversions), handlers (`IAuditScopeFactory.Begin`, skill only); `Auditing`, `AspNetCore.Auditing`|Module, Api, Application|
+|Auditing · record model (travels)|`AuditRecord`, `AuditFieldChange`, `AuditAction`, `AuditValueKind`, `AuditScopeId` (+ `AuditValue`); the wire contract joins (What moves)|`EntityFrameworkCore.Auditing` (produces), `Modules.Audit.Contracts` (consumes); no app project|-|
+|Auditing · runtime ports|`IAuditContext`, `IAuditPolicy`, `AuditFieldMode`, `IAuditRecordSink`|`Auditing` (implements the first two), `EntityFrameworkCore.Auditing` (reads them; only implementer and caller of the sink), `AspNetCore.Auditing` (one `IAuditPolicy.GetLevel` call); no app project|-|
+|**Messaging** · app API|`IOutbox` (+ `Publish` extension), `IDomainEventHandler<T>`, `IIntegrationEventHandler<T>`, `MessageContext`, `MessageOutcome`, `MessageOutcomeKind` (`MessageOutcome.Kind`), `IDomainEventDispatcher`|apps: `Application` (handlers, outbox), `Infrastructure.Database` (repositories: `IOutbox`, `IDomainEventDispatcher`); `Messaging`, `EntityFrameworkCore.Auditing`, `Modules.Audit`, `Analyzers` (by name)|Application, Infrastructure|
+|Messaging · transport adapter ports|`IMessageTransport`, `SendFailure`, `IMessagePump`, `DeliveryResult`, `DeliveryStatus`, `MessageEnvelope`|`Messaging.InProcess`, `Messaging.AzureServiceBus`, `Messaging`; app flow tests call `IMessagePump.DeliverAsync` (through `Testing.Integration`, which references `Moderato.Messaging`)|tests only|
+|Messaging · store adapter ports|`IOutboxStore`, `OutboxMessage`, `OutboxBacklog`, `IInboxStore`, `IOutboxSignal`|`EntityFrameworkCore.Outbox`, `Messaging.InProcess` (in-memory stores), `Messaging`|-|
+|Messaging · runtime model|`IMessagingRegistry`, `MessagePublication`, `MessageSubscription`, `DomainEventHandlerRegistration`|`Messaging` (implements), both transports; the app template's Service Bus convention test (host level)|tests only|
+
+Co-usage:
+- **MultiTenancy**: one thing. Every consumer uses `TenantId` with `ITenantContext` or `ITenantCatalog`; `TenantInfo` only comes back from the catalog. Small (41 API lines), contract-safe already.
+- **Jobs**: one thing. Apps use the API and the declarations together (a job, its scheduling, its schedule in the module); the adapter ports already live in the runtime package. Only `IRecurringJobs` has no app consumer.
+- **Auditing**: three things. App code touches 4 types; the record model is a producer ↔ audit-module contract (types that travel, no app code); the runtime ports are used only by packages that reference, or may reference, `Moderato.Auditing`.
+- **Messaging**: two things in one. 162 of 212 public API lines are adapter ports and runtime model; no app production project uses any of them, and every package that does (`Messaging.InProcess`, `Messaging.AzureServiceBus`, `EntityFrameworkCore.Outbox`, `Testing.Integration`) already references `Moderato.Messaging`. ADR-0019 put these ports in `.Abstractions`, ADR-0020 put the jobs adapter ports in the runtime: the two families disagree today.
+
+Native precedent (verified on learn.microsoft.com, 2026-12-16):
+- `Microsoft.Extensions.Logging.Abstractions` holds `ILogger` (callers) and `ILoggerProvider` (providers); `Configuration.Abstractions` holds `IConfiguration` and `IConfigurationProvider`; `Caching.Abstractions` holds `IMemoryCache`, `IDistributedCache` and the abstract `HybridCache` (implementation in `Microsoft.Extensions.Caching.Hybrid`). Callers and providers share one package there because a third-party provider (Serilog, a Redis cache) implements the port **without** referencing the default implementation.
+- Split precedent: the HTTP feature interfaces (`IHttpRequestFeature`, implemented by Kestrel, HTTP.sys, IIS) live apart from `HttpContext`; in .NET 6 the feature collection moved to `Microsoft.Extensions.Features` to share it more broadly. That split follows a dependency need (servers below `HttpContext`), not audience alone.
+- Here: no Moderato adapter implements a port without the runtime (every transport, store and job backend references `Moderato.Messaging`/`Moderato.Jobs` for the relay, pump or registry). The native reason to keep provider ports in `.Abstractions` does not apply; the Jobs pattern costs nothing and shrinks the app surface.
+
+Weighing:
+- Package count (ADR-0006): moving ports into the existing runtime package adds none; a port package per family (`Moderato.Messaging.Transport`-style) adds up to three with no consumer that needs it.
+- AI token surface: the `Moderato.Messaging.Abstractions` package doc lists 14 ports for app and adapter authors together; after the move the app-facing doc keeps 5 and the adapter rows move to `Moderato.Messaging`. `Layer.Application` no longer offers `IOutboxStore` or `IMessageTransport` to handler code.
+- Versioning: adapter ports (`IOutboxStore.LeaseBatchAsync`, `IMessageTransport.SendAsync`) change with the runtime; there they stop showing up in the API diff of the package every `Application` project references. Lockstep versioning (ADR-0007) keeps one version either way.
+- Levels: unchanged, all level 1. `AspNetCore.Auditing` gains a reference to `Moderato.Auditing` (level 2 → 1, allowed). `MultiTenancy.Abstractions` stays the only contract-safe package; `Auditing.Abstractions` keeps the record model and wire contract, depends on nothing and is referenced by `Modules.Audit.Contracts` (level 3), not by app contracts.
+
+|Family|Verdict|Recommendation|
+|-|-|-|
+|`MultiTenancy`|one audience|keep as is|
+|`Jobs`|one audience|keep; `IRecurringJobs` → `Moderato.Jobs`, next to its adapter ports|
+|`Auditing`|app API + record model + runtime ports|keep app API and record model (+ wire contract) in `.Abstractions`; `IAuditContext`, `IAuditPolicy`, `AuditFieldMode`, `IAuditRecordSink` → `Moderato.Auditing`|
+|`Messaging`|app API + adapter ports|`.Abstractions` keeps the 8 app-facing types; the 15 transport/store ports and registry types → `Moderato.Messaging`, namespace `Moderato.Messaging` (amends ADR-0019 to the ADR-0020 rule)|
+
+- Rule for every family (into the `packages` overview and the `new-package` guidance): `.Abstractions` = what app code and contracts reference (interfaces it calls or implements, primitive types); ports that only adapters implement live in the family's runtime package. An own port package only when an adapter must exist without the runtime.
+- **Owner question:** move the adapter and runtime ports into the runtime packages as above (recommended), keep everything in `.Abstractions` like `Logging.Abstractions` (no break, larger app surface), or give the ports own packages (three more)?
+
 ### What moves
 |Move|Why|Break|
 |-|-|-|
@@ -85,6 +131,9 @@ Amends ADR-0012 (package structure) and ADR-0023 (typed IDs) when accepted. Sett
 |`Localization` and `Modularity` rows in the overview|Overview groups = levels|docs only|
 |`BclOnlyReferences` (MOD0503/MOD0504) and `ModuleConventions` allowed lists: `Moderato.Ids` → `Moderato.StronglyTypedValues`, add `Moderato.MultiTenancy.Abstractions`|Package rename; contract-safe packages; lists checked against the level table|a multi-tenant module's `Domain.Shared`/contracts may reference `MultiTenancy.Abstractions`|
 |`MultiTenancy.Abstractions` references `StronglyTypedValues` and `Results` (+ the generator)|Generated `TenantId` (`Create` → `Result`); stays contract-safe (level 0 only)|`TenantId` constructor (below)|
+|If the owner accepts the audience split (below): `IMessageTransport`, `SendFailure`, `IMessagePump`, `DeliveryResult`, `DeliveryStatus`, `MessageEnvelope`, `IOutboxStore`, `OutboxMessage`, `OutboxBacklog`, `IInboxStore`, `IOutboxSignal`, `IMessagingRegistry`, `MessagePublication`, `MessageSubscription`, `DomainEventHandlerRegistration` → `Moderato.Messaging` (namespace `Moderato.Messaging`)|Adapter ports and runtime model; no app production project uses them; every user already references `Moderato.Messaging`|namespace change for adapters, the template's Service Bus convention test and flow tests (`IMessagePump`)|
+|Same condition: `IAuditContext`, `IAuditPolicy`, `AuditFieldMode`, `IAuditRecordSink` → `Moderato.Auditing`|Runtime ports between `Auditing`, `EntityFrameworkCore.Auditing`, `AspNetCore.Auditing`|namespace change; `AspNetCore.Auditing` references `Moderato.Auditing`|
+|Same condition: `IRecurringJobs` → `Moderato.Jobs`|Called only by the runtime at host start, next to `IJobBackend`/`IRecurringJobBackend`|namespace change (no app user)|
 
 ### Value objects (#27)
 ```csharp
@@ -142,10 +191,12 @@ public sealed record InvalidEmailAddressError() : InvalidError("email-address.in
 |`TenantId` in a new `Moderato.MultiTenancy.Primitives` or in `Moderato.StronglyTypedValues`|One more package for one type; a tenancy concept in a generic package|
 |Separate catalogs for IDs and value objects|Every layer registers and walks two; the owner asked to share|
 |`CommonErrors` static shortcuts|See above|
+|Adapter ports stay in `.Abstractions` (today's messaging; `Logging.Abstractions` style)|The native reason (providers without the default implementation) does not hold: every Moderato adapter references the runtime; costs app surface and tokens|
+|Own port package per family (`Moderato.Messaging.Transport`, …)|Up to three packages with no consumer that needs them (ADR-0006)|
 
 ## Consequences
 - A new package gets a level at creation; a wrong reference fails a fast script test with a message naming the rule.
-- Breaking (pre-1.0, `!` + upgrade guide): `Moderato.Ids` rename, catalog and registration names (right after #25/#26, before a release ships them), `TenantId` constructor, audit wire contract and idempotency store namespaces, ID JSON registration (`Converters.AddStronglyTypedIds`) replaced by the generated attribute.
+- Breaking (pre-1.0, `!` + upgrade guide): `Moderato.Ids` rename, catalog and registration names (right after #25/#26, before a release ships them), `TenantId` constructor, audit wire contract and idempotency store namespaces, adapter/runtime ports out of `.Abstractions` (if accepted), ID JSON registration (`Converters.AddStronglyTypedIds`) replaced by the generated attribute.
 - Generators now cover translations, strongly typed IDs and value objects: ADR-0012's list grows by one.
 - MOD0503/MOD0504 and `ModuleConventions` admit `MultiTenancy.Abstractions` in `Domain.Shared`, `Domain` and contracts.
 - To do after acceptance (issues): level table + test (`scripts/lib/packages.mjs`, `package-levels.test.mjs`), overview regrouping; `Idempotency.Abstractions`; audit wire contract move; package rename + catalog rework (#25 follow-up); #27 generator; generated `TenantId` + allowed lists; Banking `CustomerName` snippet; serializer options (`RespectRequiredConstructorParameters`) + required-member analyzer; skills (`packages`, `dotnet-backend` domain modelling and data access: no LINQ over `.Value`), glossary.
