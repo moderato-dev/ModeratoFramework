@@ -31,7 +31,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |CI, every push and PR (`ci.yml`, fresh clone)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
 |Nightly (`nightly.yml`, 02:17 UTC)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend)|
-|Weekly (`evals.yml`, Sunday 04:23 UTC, capped)|skill evals with token counts per story (`claude/EVALS.md`)|
+|On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |Weekly (later)|harness change requests on Ticketing (#61)|
 
 Until the first merge to `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`.

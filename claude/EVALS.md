@@ -13,7 +13,7 @@ Token cost per story is the maintainability metric of the framework (#12). Each 
 The checks are a cheap proxy, not the review: read the diffs in the artifact before acting on a pass.
 
 ## Running
-- CI: `.github/workflows/evals.yml`, Sunday 04:23 UTC and on dispatch (`only`, `compare`, `max_runs`), on the owner's subscription (`CLAUDE_CODE_OAUTH_TOKEN`). Optional repo variable `EVALS_MODEL`.
+- CI: `.github/workflows/evals.yml`, on dispatch only (`only`, `compare`, `max_runs`): once after a batch of skill/template changes (the affected evals), all evals before a release, and when trying another model (`EVALS_MODEL`); never on a schedule (a story costs ~5.8M tokens). Runs on the owner's subscription (`CLAUDE_CODE_OAUTH_TOKEN`). Optional repo variable `EVALS_MODEL`.
 - Locally (uses your login): `node scripts/evals.mjs --only <id>`; `--dry-run` lists the runs without calling Claude.
 - Cap: a run refuses a selection above `max_runs` (default 12, hard maximum 24); the workflow refuses to start after `EVALS_RUNS_PER_WEEK` (default 2) successful runs in 7 days. Subscription limits are shared with the owner's own work.
 
