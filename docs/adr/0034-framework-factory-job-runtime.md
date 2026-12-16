@@ -14,31 +14,36 @@ Cost per week, West Europe retail prices (Azure retail price API and GitHub pric
 |Option|Docker|Isolation|Egress control|Secrets|Startup|Ops|Cost A / B|
 |-|-|-|-|-|-|-|-|
 |ACA Job (4 vCPU / 8 GiB, $0.605/h)|No (docs)|Container, shared kernel|VNet + firewall, per environment|`secretRef` env: process and job starter can read them|Image pull (≈ 924 MB) on every run, not measured|Low|$15 / $181|
-|ACA Sandbox XL (4 / 8, same Consumption rates)|Not verified (`azure-dev` lists Docker)|microVM|Per sandbox: host rules, `Default Deny` opt-in, audit log|Proxy injects headers from group secret or managed identity; process never sees them|"Sub-second" from cached image (claim, not measured)|Low; CLI is `1.0.0-preview.5`|$15 / $181 + image storage (hot $0.14/GiB-month)|
+|ACA Sandbox XL (4 / 8, same Consumption rates)|Yes (measured: `dockerd` runs in `azure-dev`)|microVM|Per sandbox: host rules, `Default Deny`, decision log (measured)|Proxy injects headers from group secret (measured) or managed identity; process never sees them|1.2–2.2 s create to first exec (measured)|Low; CLI is `1.0.0-preview.5`|$15 / $181 + image storage (hot $0.14/GiB-month)|
 |Ephemeral VM per run (D4ads_v6, 4 / 16, $0.276/h, +5 min boot)|Yes|VM|NSG + firewall|Managed identity + Key Vault; process can read them|1–3 min (estimate)|Medium: image, create/delete, leak cleanup|$8 / $87 (Spot: $2 / $18, can be evicted)|
 |AKS + Kata (system node 24/7 + autoscaled Kata nodes)|Yes, privileged inside the Kata VM|microVM|Network policy + firewall|Workload identity; process can read them|Seconds when a node is warm, minutes to scale|High: a cluster|≈ $31 / ≈ $110 (estimate)|
 |GitHub larger runner (4-core, $0.012/min)|Yes|VM|None on hosted runners|Actions secrets; process can read them|Queue, seconds to minutes|Low; Factory tied to Actions|$18 / $216|
 
 ### Spike 2026-12-16 (#97)
+First run blocked (Contributor could not assign the data-plane role). Second run: personal Visual Studio subscription, `westeurope`, `azure-dev` disk, 2 vCPU / 4 GiB, `aca` `1.0.0-preview.5`.
+
 |Step|Result|
 |-|-|
-|`aca` CLI installed (`1.0.0-preview.5`)|Fact|
-|`aca sandboxgroup create` in westeurope|Fact: ARM created it in 7 s, although the CLI warns westeurope is "not a known supported region"|
-|Public disk images|Fact: `azure-dev`, `claude`, `copilot`, `ubuntu`, `dotnet-10`, `node-22/24`, `python-3.11–3.14`, `nginx` are Ready|
-|Data plane (create sandbox, exec)|**Blocked**: needs the role `Container Apps SandboxGroup Data Owner`; the CLI's automatic assignment got 403 because Contributor lacks `Microsoft.Authorization/roleAssignments/write`|
-|(a) `dockerd`, (b) SQL Server container, (c) Service Bus emulator|Not verified|
-|(d) startup, egress|Not measured. Docs: no policy = unrestricted egress; `--egress-default Deny` + `--egress-rule host:Allow`; `Transform` rules inject `Authorization` from a group secret or managed identity; built-in credential type `anthropic-claude` for the `claude` disk|
-|(e) own image|Docs: `aca sandboxgroup disk create --image <registry>/<image>` converts any OCI image; registry auth by token or managed identity. Size limit and whether full inspection needs a proxy CA in the image: not documented|
-|(f) billing|Nothing billable ran (sandbox group only). Meters: Consumption vCPU/GiB-seconds ("same pay-per-second pricing"); `Sandboxes Hot Storage` $0.1428 and `Cold Storage` $0.024 per GiB-month|
-|Cleanup|Resource group deleted|
+|Region|Fact: control and data plane work in `westeurope`, although the CLI warns it is "not a known supported region"|
+|Sandbox group + `Data Owner` role|Fact: 5 s; the CLI assigns the role itself when the caller has `roleAssignments/write`|
+|(a) Docker|Fact: Docker 29.10 daemon already running (runc, cgroup v2, overlayfs, kernel 6.12, root); `docker run hello-world` ≈ 1.5 s|
+|(b) SQL Server container|Fact: `mssql/server:2022-latest` pull 9 s, accepting queries 5 s later, port 1433 reachable from the sandbox; 620 MiB RAM|
+|(c) Service Bus emulator|Fact: next to that SQL Server, healthy (`:5300/health`) 7 s after start, AMQP 5672 open; 150 MiB|
+|(d) Startup|Fact: create 1.2 s, create + first exec 1.9 s (`azure-dev`), 2.2 s (own 1.9 GB image); stop 5.7 s, resume 1.3 s (cold boot)|
+|(d) Egress|Fact: open by default. `--egress-default Deny` + `host:Allow` rules: allowed hosts 200, others 403 (also `docker pull` from `mcr.microsoft.com`); `egress apply` changes a running sandbox in 0.6 s; TLS inspection `Full` with the proxy CA trusted in the VM|
+|(d) Secrets|Fact: a `Transform` rule with `secretRef` set the header on the outgoing request; the value was in neither the environment nor files in the sandbox|
+|(e) Own image|Fact: `az acr import` of `dotnet/sdk:10.0` into a Basic ACR, `aca sandboxgroup disk create --image <acr>/… --identity system` (AcrPull for the group identity): 1.9 GB disk in 22 s. The proxy CA is injected into the own image; `dotnet add package` restored through `Deny` + `api.nuget.org:Allow`|
+|(f) Billing|Meters: `Standard vCPU/Memory Active Usage` ($0.000034/vCPU-s, $0.000004/GiB-s, westeurope), `Sandboxes Hot/Cold Storage`. Spike ≈ 10 sandbox-minutes + ACR for 15 min: < $0.10|
+|Not verified|Our 3.3 GB image (size limit undocumented); compose + Keycloak; Testcontainers from .NET; whether the sandbox process can get a token for the group's managed identity (`IDENTITY_HEADER` is set in the VM); concurrency quota|
+|Cleanup|Resource group deleted, `az group exists` false|
 
 ## Decision
-- To be confirmed by a second spike once the data-plane role exists.
-- Default runtime: **ACA Sandboxes**, Docker-free. Disk image built from the repo's `.devcontainer/Dockerfile` (SQL Server in the image, ADR-0017), pulled from an in-region ACR by managed identity.
-- Egress: `Default Deny` per sandbox; allow `api.nuget.org`, `*.nuget.org`, `registry.npmjs.org`, `github.com`, `*.githubusercontent.com`, `api.anthropic.com`, `mcr.microsoft.com`. The Anthropic key and GitHub token are injected by `Transform` rules, never as environment variables.
-- Docker-free test tier: SQL Server in the image; a real Service Bus namespace per run instead of the emulator; a fake OIDC provider instead of Keycloak; image builds by ACR Tasks.
-- Docker tier (E2E with compose, Playwright against Keycloak): one ephemeral VM per run (D4ads_v6) until a spike shows `dockerd` runs inside a sandbox; then fold it into the sandbox.
-- ACA Jobs are not used for the Factory.
+- Runtime: **ACA Sandboxes** for every tier, Docker included. One sandbox per run (4 vCPU / 8 GiB), deleted at the end.
+- Disk image built from the repo's `.devcontainer/Dockerfile` (ADR-0017), pulled from an in-region ACR by the group's managed identity. That identity gets `AcrPull` only until the token question is settled.
+- Tests run as on a developer machine: Testcontainers SQL Server, the Service Bus emulator, Keycloak and compose in the sandbox's Docker.
+- Egress: `Default Deny` per sandbox; allow `api.nuget.org`, `*.nuget.org`, `registry.npmjs.org`, `github.com`, `*.githubusercontent.com`, `api.anthropic.com`, `mcr.microsoft.com`, `*.data.mcr.microsoft.com`. The Anthropic key and GitHub token are injected by `Transform` rules from group secrets, never as environment variables.
+- Region `westeurope`; fallback `swedencentral` (on the CLI's list).
+- ACA Jobs are not used for the Factory. VM per run is the fallback only if a Docker workload fails in a sandbox.
 
 ## Rejected
 |Alternative|Why|
@@ -46,11 +51,11 @@ Cost per week, West Europe retail prices (Azure retail price API and GitHub pric
 |ACA Jobs|No Docker, no own kernel for AI-generated code, secrets readable by the process and anyone who can start a job|
 |AKS + Kata|Same isolation as Sandboxes, but a cluster to run and a 24/7 system node|
 |GitHub larger runners|No egress control on hosted runners, secrets visible to the agent, most expensive at B|
-|VM per run as default|Slower start, more to operate, secrets readable by the process; kept only for the Docker tier|
+|VM per run|Slower start, more to operate, secrets readable by the process; Docker works in a sandbox (spike)|
 
 ## Consequences
-- To re-run the spike, someone with Owner or User Access Administrator assigns `Container Apps SandboxGroup Data Owner` on the spike resource group, then (a)–(f) from #97.
-- West Europe availability for the data plane is not confirmed (CLI region list); fallback region: `northeurope` or `swedencentral`.
-- New work: Service Bus namespace per run, fake OIDC provider, ACR Tasks image build, egress allowlist kept with the image.
+- The Factory needs Owner or User Access Administrator once per sandbox group (data-plane role).
+- No Docker-free test tier, no real Service Bus namespace per run, no fake OIDC provider: the Factory runs the same tests as a developer.
+- Image size and Docker pull time count per run; pre-pull test images into the disk image, or snapshot a warm sandbox.
 - Costs are the same as ACA Jobs per vCPU-second; custom image storage is the only extra.
-- ADR-0017's job sizing and "no Docker" premise stay valid for the default tier.
+- ADR-0017's job sizing stays valid; its "no Docker in ACA" premise does not apply to Sandboxes.

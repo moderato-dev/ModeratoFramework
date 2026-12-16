@@ -38,4 +38,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0031](0031-backend-schema-name-collisions-fail-the-document.md)|Schema name collisions fail the OpenAPI document|backend|Proposed|
 |[0032](0032-security-csp-chosen-by-response-content-type.md)|Content Security Policy chosen by response content type|security|Proposed|
 |[0033](0033-framework-a-host-with-zero-modules-is-valid.md)|A host with zero modules is valid|framework|Proposed|
-|[0034](0034-framework-factory-job-runtime.md)|Factory job runtime: ACA Sandboxes, VM per run for Docker|framework|Proposed|
+|[0034](0034-framework-factory-job-runtime.md)|Factory job runtime: ACA Sandboxes, Docker inside the sandbox|framework|Proposed|
