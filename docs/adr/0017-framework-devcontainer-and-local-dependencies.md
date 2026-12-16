@@ -85,6 +85,7 @@ Proposed · framework · 2026-12-10
 |`devcontainers/dotnet:2-11.0` image or features|Ships SDK 11.0.100 and PowerShell (2.05 GB); its Ubuntu 26.04 has no SQL Server packages; features need the devcontainer CLI|
 
 ## Consequences
+- Factory runtime: see ADR-0034 (ACA Jobs no longer assumed).
 - Most agent runs need no SQL: 2 vCPU / 4 GiB, $0.151 per 30 minutes, 50 runs in the free grant.
 - Integration runs add ~8 s and ≤ 0.8 GiB; no extra cost while 2 / 4 suffices. The image is 2.43 GB (≈ 924 MB pull): keep it in an in-region ACR.
 - In-image SQL Server is amd64 only; arm64 hosts use Testcontainers or `MODERATO_TEST_SQL`.
