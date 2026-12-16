@@ -1,6 +1,8 @@
 # ADR-0005: Migrations: FluentMigrator per module
 
-Proposed · backend · 2026-12-07
+Accepted · backend · 2026-12-07
+
+Amendment decided 2026-12-16: separate migrator + migrations projects, schema-vs-model test, expand/contract, runner-agnostic (#14)
 
 ## Context
 - Migrations per module. EF designer files duplicate the model; many migrations → slow builds.

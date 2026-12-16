@@ -1,6 +1,8 @@
 # ADR-0017: Devcontainer and local dependencies
 
-Proposed · framework · 2026-12-10
+Accepted · framework · 2026-12-10
+
+Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtime: see ADR-0034
 
 ## Context
 - Every project needs one reproducible dev environment. A future AI harness runs it as an Azure Container Apps (ACA) Job: no privileged mode, so no Docker daemon; `linux/amd64`; Consumption max 4 vCPU / 8 GiB (2 / 4 in a Consumption-only environment); images ≤ 8 GB.

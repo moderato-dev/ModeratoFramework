@@ -1,6 +1,8 @@
 # ADR-0019: Messaging abstraction: own ports, outbox, explicit registration
 
-Proposed · backend · 2026-12-10
+Accepted · backend · 2026-12-10
+
+Amendment decided 2026-12-16: `MessageType` on the contract, `.On<T>().HandleWith<THandler>()`, module edges/worker (#17, #18)
 
 ## Context
 - Modules react to each other through integration events (ADR-0001); audit records travel the same way (ADR-0004).

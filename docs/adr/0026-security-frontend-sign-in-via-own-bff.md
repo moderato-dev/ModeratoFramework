@@ -1,6 +1,8 @@
 # ADR-0026: Frontend sign-in through the host's own BFF
 
-Proposed · security · 2026-12-11
+Accepted · security · 2026-12-11
+
+Amendment decided 2026-12-16: several schemes, see ADR-0036 (#96)
 
 ## Context
 - Tokens in JavaScript are stealable (XSS). The default app is one host: API and static frontend on the same origin.

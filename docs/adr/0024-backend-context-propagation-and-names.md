@@ -1,6 +1,8 @@
 # ADR-0024: Context propagation, module names, tenant id
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
+
+Amendment decided 2026-12-16: split into multi-tenancy and modularity ADRs (#29)
 
 ## Context
 - Work crosses hops where the DI scope ends: outbox messages, jobs, outbound calls. Trace, culture, user, tenant and audit scope must survive.

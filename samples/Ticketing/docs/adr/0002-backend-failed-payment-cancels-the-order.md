@@ -1,6 +1,6 @@
 # ADR-0002: A failed payment cancels the order
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
 
 ## Context
 - Payments reports `payments.payment-failed.v1` when the PSP declines. Seats stay held until the order lapses.

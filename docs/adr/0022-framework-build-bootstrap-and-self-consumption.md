@@ -1,6 +1,8 @@
 # ADR-0022: Build bootstrap, self-consumption and lock files
 
-Proposed · framework · 2026-12-11
+Accepted · framework · 2026-12-11
+
+Amendment decided 2026-12-16: Banking = snippet source (done)
 
 ## Context
 - Moderato.Sdk is an MSBuild SDK delivered by NuGet, but the repo that builds it must build before it is packed.

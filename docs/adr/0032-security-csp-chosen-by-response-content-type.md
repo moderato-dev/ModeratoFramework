@@ -1,6 +1,8 @@
 # ADR-0032: Content Security Policy chosen by response content type
 
-Proposed · security · 2026-12-11
+Accepted · security · 2026-12-11
+
+Amendment decided 2026-12-16: tighter CSP + reporting to a configurable URL (#87)
 
 ## Context
 - The host serves the built SPA next to the API. One strict policy (`default-src 'none'`) blocked every script and style of the page: blank page, invisible in fast tests. A single permissive policy would weaken the API.

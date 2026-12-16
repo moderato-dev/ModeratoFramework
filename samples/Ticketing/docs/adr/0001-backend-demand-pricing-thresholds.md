@@ -1,6 +1,6 @@
 # ADR-0001: Demand pricing thresholds
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
 
 ## Context
 - Ticket prices follow demand: the price level of a performance comes from its occupancy (sold + held seats) and the time until it starts.

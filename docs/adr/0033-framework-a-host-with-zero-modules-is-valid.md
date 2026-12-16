@@ -1,6 +1,8 @@
 # ADR-0033: A host with zero modules is valid
 
-Proposed · framework · 2026-12-11
+Accepted · framework · 2026-12-11
+
+Amendment decided 2026-12-16: the starter installs default modules (#88)
 
 ## Context
 - The generated app starts without modules; `MapModules()` threw, so the first build, the convention tests and the template smoke needed a special case.

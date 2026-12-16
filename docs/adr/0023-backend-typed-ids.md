@@ -1,6 +1,8 @@
 # ADR-0023: Typed IDs: attribute, catalog, JSON
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
+
+Amendment decided 2026-12-16: `AddStronglyTypedIds`, `[StronglyTypedId]`, Guid kinds, value objects (#25, #26, #27)
 
 ## Context
 - Primitive IDs (`long customerId, Guid accountId`) swap silently; every layer needs routes, JSON, OpenAPI and EF converters per ID.

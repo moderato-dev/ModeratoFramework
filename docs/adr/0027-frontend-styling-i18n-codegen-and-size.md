@@ -1,6 +1,8 @@
 # ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget
 
-Proposed · frontend · 2026-12-11
+Accepted · frontend · 2026-12-11
+
+Amendment decided 2026-12-16: split into five ADRs, ICU via libraries, API client generator replacement, build-time UI binding (#38, #42, #44, #40)
 
 ## Context
 - UI components must be themeable and accessible without business code, and the bundle must not grow unnoticed.

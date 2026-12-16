@@ -1,6 +1,8 @@
 # ADR-0030: Start-up validation is skipped during the build-time OpenAPI run
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
+
+Amendment decided 2026-12-16: check native XML comments (#86)
 
 ## Context
 - `dotnet build` starts the host (mock server) to write `openapi/<Host>.json`, without secrets or deployed settings. `ValidateOnStart` of a required secret or of `Moderato:Http:Clients:<name>:BaseAddress` broke the build.

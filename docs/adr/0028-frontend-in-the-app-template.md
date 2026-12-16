@@ -1,6 +1,8 @@
 # ADR-0028: Frontend in the app template: local tarballs, host-served build
 
-Proposed · frontend · 2026-12-11
+Accepted · frontend · 2026-12-11
+
+Amendment decided 2026-12-16: API under `/api/<module>` (#34)
 
 ## Context
 - `dotnet new moderato-app` must give a working full-stack app. `@moderato/*` are not published yet, as `Moderato.*` is not either (ADR-0013); the .NET side has `--local-feed`.

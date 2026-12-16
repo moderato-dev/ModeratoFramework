@@ -1,6 +1,6 @@
 # ADR-0003: Buyers list only their own orders
 
-Proposed · security · 2026-12-11
+Accepted · security · 2026-12-11
 
 ## Context
 - `FindOrders` serves the back office (all orders of the tenant) and customers.

@@ -1,6 +1,8 @@
 # ADR-0020: Background jobs behind ports
 
-Proposed · backend · 2026-12-10
+Accepted · backend · 2026-12-10
+
+Amendment decided 2026-12-16: job name as static member, jobs return an outcome (#22)
 
 ## Context
 - Modules need delayed, recurring and per-tenant background work. Hosting differs: Hangfire in App Service/Container Apps, triggers on Functions (`architecture.md`); later perhaps Quartz.NET or TickerQ.

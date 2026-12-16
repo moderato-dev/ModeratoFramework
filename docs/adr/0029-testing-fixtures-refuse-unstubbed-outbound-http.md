@@ -1,6 +1,6 @@
 # ADR-0029: Test fixtures refuse outbound HTTP unless stubbed
 
-Proposed · testing · 2026-12-11
+Accepted · testing · 2026-12-11
 
 ## Context
 - A module fixture boots the whole host, so a new module with an outbound integration made every other module's tests call the real endpoint (`psp.example.com`). The failing call retried on a fake clock nobody advanced: the relay never returned, the test process sat at 0 % CPU.

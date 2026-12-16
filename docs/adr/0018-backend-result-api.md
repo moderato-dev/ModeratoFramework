@@ -1,6 +1,8 @@
 # ADR-0018: Result API
 
-Proposed · backend · 2026-12-10 · amends ADR-0002
+Accepted · backend · 2026-12-10 · amends ADR-0002
+
+Amendment decided 2026-12-16: error kinds + `problems.From`, guard-clause return on its own line (#15, #16)
 
 ## Context
 - ADR-0002 names `Result`, `Result<T>`, `Result<T, TError>` and union errors, not the API.

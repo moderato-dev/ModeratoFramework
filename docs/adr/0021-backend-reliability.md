@@ -1,6 +1,8 @@
 # ADR-0021: Reliability: transactions, idempotency, retry and backoff
 
-Proposed · backend · 2026-12-10
+Accepted · backend · 2026-12-10
+
+Amendment decided 2026-12-16: one-SaveChanges analyzer (#24)
 
 ## Context
 - Every hop can fail or repeat: HTTP clients retry, relays crash between send and mark, brokers redeliver, jobs rerun.

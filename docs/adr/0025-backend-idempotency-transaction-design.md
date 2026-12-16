@@ -1,6 +1,8 @@
 # ADR-0025: Idempotency: one transaction, stored answers
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
+
+Amendment decided 2026-12-16: Idempotency-Key per draft-09 (#30)
 
 ## Context
 - Clients retry (timeouts, double clicks); a create must have one effect and the same answer (ADR-0021).

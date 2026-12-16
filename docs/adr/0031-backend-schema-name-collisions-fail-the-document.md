@@ -1,6 +1,8 @@
 # ADR-0031: Schema name collisions fail the OpenAPI document
 
-Proposed · backend · 2026-12-11
+Accepted · backend · 2026-12-11
+
+Amendment decided 2026-12-16: one OpenAPI document per module + combined (#85)
 
 ## Context
 - Schema names are the simple type name: Catalog's and Reservations' `TicketType` became one schema silently; with different values one module would describe the other's enum.
