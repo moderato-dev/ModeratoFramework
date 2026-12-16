@@ -11,7 +11,10 @@ namespace Moderato.Messaging.InProcess.Tests;
 public sealed record OrderPaid(long OrderId, decimal Amount) : IDomainEvent;
 
 /// <summary>Integration event of the orders module.</summary>
-public sealed record OrderPaidIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent;
+public sealed record OrderPaidIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent<OrderPaidIntegrationEvent>
+{
+    public static string MessageType => "orders.order-paid.v1";
+}
 
 /// <summary>An aggregate that raises the domain event.</summary>
 public sealed class Order(long id) : AggregateRoot

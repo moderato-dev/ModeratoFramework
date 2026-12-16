@@ -17,7 +17,7 @@ modelBuilder.ApplyModeratoOutbox();
 // OrdersModule.Install
 services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString));
 services.AddMessaging("orders", m => m
-    .Publishes<OrderPlacedIntegrationEvent>("orders.order-placed.v1")
+    .Publishes<OrderPlacedIntegrationEvent>()
     .UseEntityFrameworkOutbox<OrdersDbContext>());
 
 // Repository (one use case = one SaveChanges): row + message commit together, or neither

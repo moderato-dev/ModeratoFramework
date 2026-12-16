@@ -37,7 +37,7 @@ public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
         // Handlers: one AddScoped per use case.
 
         services.AddMessaging(Name, messaging => messaging
-            // .Publishes<SomethingHappenedIntegrationEvent>(ModeratoModuleMessageTypes.SomethingHappened)
+            // .Publishes<SomethingHappenedIntegrationEvent>()
             // .Handles<SomethingHappened, PublishSomethingHappened>()
             .UseModeratoModuleDatabase());
     }

@@ -21,7 +21,7 @@ public sealed class ValidatingTheTopologyOnStart
     {
         var error = await StartFailsAsync(builder =>
         {
-            builder.Services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType).UseInMemoryStores());
+            builder.Services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>().UseInMemoryStores());
             builder.AddModeratoMessaging(_ => { });
         });
 
@@ -39,7 +39,7 @@ public sealed class ValidatingTheTopologyOnStart
     {
         var error = await StartFailsAsync(builder =>
         {
-            builder.Services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType));
+            builder.Services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>());
             builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
         });
 
@@ -52,24 +52,11 @@ public sealed class ValidatingTheTopologyOnStart
     {
         var error = await StartFailsAsync(builder =>
         {
-            builder.Services.AddMessaging("shipping", m => m.Subscribes<OrderPaidIntegrationEvent, ShipOrder>(MessagingTestHost.OrderPaidType));
+            builder.Services.AddMessaging("shipping", m => m.On<OrderPaidIntegrationEvent>().HandleWith<ShipOrder>());
             builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
         });
 
         Assert.Contains("shipping", error.Message, StringComparison.Ordinal);
         Assert.Contains("IInboxStore", error.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Fails_when_two_modules_publish_the_same_event_type()
-    {
-        var error = await StartFailsAsync(builder =>
-        {
-            builder.Services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType).UseInMemoryStores());
-            builder.Services.AddMessaging("archive", m => m.Publishes<OrderPaidIntegrationEvent>("archive.order-paid.v1").UseInMemoryStores());
-            builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
-        });
-
-        Assert.Contains(nameof(OrderPaidIntegrationEvent), error.Message, StringComparison.Ordinal);
     }
 }

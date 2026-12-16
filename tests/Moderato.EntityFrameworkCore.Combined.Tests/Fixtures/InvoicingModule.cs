@@ -80,11 +80,11 @@ public static class InvoicingModule
     {
         services.AddDbContext<InvoicingDbContext>(options => options.UseSqlServer(connectionString).UseTenantIsolation());
         services.AddMessaging("invoicing", m => m
-            .Subscribes<OrderPlacedIntegrationEvent, CreateInvoice>(OrdersModule.OrderPlaced)
+            .On<OrderPlacedIntegrationEvent>().HandleWith<CreateInvoice>()
             .UseEntityFrameworkOutbox<InvoicingDbContext>());
         services.AddSingleton(new AuditProbe());
         services.AddMessaging("auditProbe", m => m
-            .Subscribes<AuditRecordedIntegrationEvent, ProbeAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf(OrdersModule.Name))
+            .SubscribesAs<AuditRecordedIntegrationEvent, ProbeAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf(OrdersModule.Name))
             .UseInMemoryStores());
         return services;
     }

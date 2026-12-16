@@ -37,7 +37,7 @@ public static class EntityFrameworkAuditing
         var entities = audited.Entities;
         var module = builder.Module;
 
-        builder.Publishes<ModuleAuditRecorded<TDbContext>>(AuditRecordedIntegrationEvent.MessageTypeOf(module));
+        builder.PublishesAs<ModuleAuditRecorded<TDbContext>>(AuditRecordedIntegrationEvent.MessageTypeOf(module));
         builder.Services.AddModeratoAuditing();
         builder.Services.AddKeyedScoped<IAuditRecordSink>(module, (provider, _) =>
             new OutboxAuditRecordSink<TDbContext>(provider.GetRequiredKeyedService<IOutbox>(module)));

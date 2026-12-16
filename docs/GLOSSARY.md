@@ -32,7 +32,9 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
-|Message type (wire name)|`<module>.<kebab-name>.v<n>`; new version on breaking change|-|ADR-0019|
+|Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
+|Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()`, named `<module>.<message type>`|-|ADR-0019|
+|Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
 |Handler|Use-case handler (one command/query) or integration-event handler (one message type)|-|`dotnet-backend`|
 |Job|Queued or recurring background work, name `<module>.<kebab-name>`, args = ids only|-|ADR-0020 (`IJob<TArgs>`)|
 |Long-running process|Business flow over several steps and transactions, waiting minutes to months (order → payment → seats); never one transaction|-|ADR-0041|

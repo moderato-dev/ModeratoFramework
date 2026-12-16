@@ -173,4 +173,15 @@ internal static class Descriptors
         "Domain.Shared holds constants, IDs and errors only; aggregates and domain events (Moderato.Domain) belong in Domain.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainSharedSeesDomain),
         WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor MessageTypeName = new(
+        DiagnosticIds.MessageTypeName,
+        "Message type is not <module>.<kebab-name>.v<n>",
+        "'{0}' (the MessageType of {1}) is not <module>.<kebab-name>.v<n> (banking.account-opened.v1)",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "The wire name of an integration event starts with the publishing module's name, then one or more kebab-case segments "
+        + "and a version (ADR-0019). It is stored with every message: never rename it; a breaking body change is a new type with the next version.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.MessageTypeName));
 }

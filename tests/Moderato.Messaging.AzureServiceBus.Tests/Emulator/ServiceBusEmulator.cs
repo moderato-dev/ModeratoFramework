@@ -11,7 +11,10 @@ using Testcontainers.MsSql;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests.Emulator;
 
-public sealed record LedgerEntryPosted(int EntryId) : IIntegrationEvent;
+public sealed record LedgerEntryPosted(int EntryId) : IIntegrationEvent<LedgerEntryPosted>
+{
+    public static string MessageType => ServiceBusEmulator.LedgerType;
+}
 
 /// <summary>The tests that share one emulator: they run one after another (the emulator is meant for sequential tests).</summary>
 [CollectionDefinition(Name)]
@@ -41,8 +44,8 @@ public sealed class ServiceBusEmulator : IAsyncLifetime
 
     /// <summary>ledger publishes LedgerEntryPosted; reporting consumes it. Declared through Config.json, not provisioned.</summary>
     public static IMessagingRegistry StaticRegistry() => Registries.Of(services => services
-        .AddMessaging("ledger", m => m.Publishes<LedgerEntryPosted>(LedgerType))
-        .AddMessaging("reporting", m => m.Subscribes<LedgerEntryPosted, LedgerHandler>(LedgerType)));
+        .AddMessaging("ledger", m => m.Publishes<LedgerEntryPosted>())
+        .AddMessaging("reporting", m => m.On<LedgerEntryPosted>().HandleWith<LedgerHandler>()));
 
     public static ServiceBusTopology StaticTopology { get; } = ServiceBusTopology.FromRegistry(StaticRegistry(), new ServiceBusTopologySettings { MessageTimeToLive = TimeSpan.FromHours(1), DuplicateDetectionWindow = TimeSpan.FromMinutes(5) });
 

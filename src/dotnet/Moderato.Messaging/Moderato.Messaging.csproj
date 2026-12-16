@@ -5,4 +5,11 @@
     <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Module-dependent wire names of the audit message family (<module>.audit-recorded.v1, ADR-0004); same lockstep version. -->
+    <InternalsVisibleTo Include="Moderato.EntityFrameworkCore.Auditing" />
+    <InternalsVisibleTo Include="Moderato.Modules.Audit" />
+    <InternalsVisibleTo Include="Moderato.EntityFrameworkCore.Auditing.Tests" />
+    <InternalsVisibleTo Include="Moderato.EntityFrameworkCore.Combined.Tests" />
+  </ItemGroup>
 </Project>

@@ -12,7 +12,6 @@ public sealed class ObservingTheRelay : IDisposable
 {
     // Meters and listeners are process-wide: a module name of its own keeps parallel tests apart.
     private const string Module = "observedOrders";
-    private const string MessageType = "observedOrders.order-paid.v1";
 
     private readonly FakeTimeProvider _time = new(MessagingTestHost.Start);
     private readonly RecordingTransport _transport = new();
@@ -25,7 +24,7 @@ public sealed class ObservingTheRelay : IDisposable
     {
         var services = MessagingTestHost.Services(_time, new HandlerScript());
         services.AddLogging(logging => logging.AddProvider(_logs));
-        services.AddMessaging(Module, m => m.Publishes<OrderPaidIntegrationEvent>(MessageType).UseInMemoryStores());
+        services.AddMessaging(Module, m => m.Publishes<ObservedOrderPaidIntegrationEvent>().UseInMemoryStores());
         services.AddModeratoMessaging(m => m.UseTransport(_ => _transport).ConfigureRelay(o =>
         {
             o.MaxAttempts = 2;
@@ -49,7 +48,7 @@ public sealed class ObservingTheRelay : IDisposable
         var envelope = new MessageEnvelope
         {
             MessageId = Guid.CreateVersion7(_time.GetUtcNow()),
-            Type = MessageType,
+            Type = ObservedOrderPaidIntegrationEvent.MessageType,
             Source = Module,
             OccurredAt = _time.GetUtcNow(),
             Body = Encoding.UTF8.GetBytes("{}"),
@@ -121,6 +120,6 @@ public sealed class ObservingTheRelay : IDisposable
 
         var entry = Assert.Single(_logs.Entries, e => e.Level == LogLevel.Error && Equals(e.Values.GetValueOrDefault("MessageId"), message.MessageId));
         Assert.Equal("shipping: orders.not-found", entry.Values["Error"]);
-        Assert.Equal(MessageType, entry.Values["MessageType"]);
+        Assert.Equal(ObservedOrderPaidIntegrationEvent.MessageType, entry.Values["MessageType"]);
     }
 }

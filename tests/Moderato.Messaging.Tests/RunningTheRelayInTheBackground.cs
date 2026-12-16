@@ -37,7 +37,7 @@ public sealed class RunningTheRelayInTheBackground : IAsyncDisposable
         builder.Services.AddSingleton<TimeProvider>(_time);
         builder.Services.AddMessaging("orders", m =>
         {
-            m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType);
+            m.Publishes<OrderPaidIntegrationEvent>();
             (stores ?? (module => module.UseInMemoryStores())).Invoke(m);
         });
         builder.AddModeratoMessaging(m => m.UseTransport(_ => _transport));

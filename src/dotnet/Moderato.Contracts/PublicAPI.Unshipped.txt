@@ -3,6 +3,8 @@ const Moderato.Contracts.PageRequest.DefaultPage = 1 -> int
 const Moderato.Contracts.PageRequest.DefaultPageSize = 25 -> int
 const Moderato.Contracts.PageRequest.MaxPageSize = 100 -> int
 Moderato.Contracts.IIntegrationEvent
+Moderato.Contracts.IIntegrationEvent<TSelf>
+Moderato.Contracts.IIntegrationEvent<TSelf>.MessageType.get -> string!
 Moderato.Contracts.PagedResult
 Moderato.Contracts.PagedResult<T>
 Moderato.Contracts.PagedResult<T>.<Clone>$() -> Moderato.Contracts.PagedResult<T>!

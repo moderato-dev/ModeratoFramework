@@ -58,22 +58,61 @@ public sealed class RegisteringModuleMessaging
     [InlineData("orders.order-paid.v0")]
     [InlineData("orders.order--paid.v1")]
     [InlineData("Orders.order-paid.v1")]
-    public void Rejects_a_message_type_that_is_not_module_dot_kebab_name_dot_version(string messageType) =>
-        Assert.Throws<ArgumentException>(() => MessagingTestHost.Services(_time, _script)
-            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>(messageType)));
+    [InlineData("orders.order-paid.v1\n")]
+    public void A_message_type_is_module_dot_kebab_name_dot_version(string messageType) =>
+        Assert.False(MessageTypeName.IsValid(messageType));
+
+    [Theory]
+    [InlineData("orders.order-paid.v1")]
+    [InlineData("orders.billing.order-paid.v12")]
+    [InlineData("moderatoAudit.audit-recorded.v1")]
+    public void Accepts_versioned_names_with_one_or_more_segments(string messageType) =>
+        Assert.True(MessageTypeName.IsValid(messageType));
 
     [Fact]
-    public void Rejects_a_published_message_type_of_another_module()
+    public void Reads_the_wire_name_from_the_published_event()
     {
-        var error = Assert.Throws<ArgumentException>(() => MessagingTestHost.Services(_time, _script)
-            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>("payments.order-paid.v1")));
+        var registry = Registry(services => services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>()));
 
-        Assert.Contains("orders.", error.Message, StringComparison.Ordinal);
+        Assert.Equal(OrderPaidIntegrationEvent.MessageType, Assert.Single(registry.Publications).MessageType);
     }
 
     [Fact]
-    public void Accepts_a_versioned_name_with_several_segments() =>
-        Registry(services => services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>("orders.billing.order-paid.v12")));
+    public void Reads_the_wire_name_from_the_subscribed_event()
+    {
+        var registry = Registry(services => services.AddMessaging("orders", m => m.On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()));
+
+        Assert.Equal(PaymentSucceededIntegrationEvent.MessageType, Assert.Single(registry.Subscriptions).MessageType);
+    }
+
+    [Fact]
+    public void Rejects_a_published_event_whose_wire_name_breaks_the_pattern() =>
+        Assert.Throws<ArgumentException>(() => MessagingTestHost.Services(_time, _script)
+            .AddMessaging("orders", m => m.Publishes<BadlyNamedIntegrationEvent>()));
+
+    [Fact]
+    public void Rejects_a_subscribed_event_whose_wire_name_breaks_the_pattern() =>
+        Assert.Throws<ArgumentException>(() => MessagingTestHost.Services(_time, _script)
+            .AddMessaging("orders", m => m.On<BadlyNamedIntegrationEvent>().HandleWith<IgnoreBadlyNamed>()));
+
+    [Fact]
+    public void Rejects_publishing_an_event_of_another_module()
+    {
+        var error = Assert.Throws<ArgumentException>(() => MessagingTestHost.Services(_time, _script)
+            .AddMessaging("archive", m => m.Publishes<OrderPaidIntegrationEvent>()));
+
+        Assert.Contains("archive.", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Rejects_a_subscription_without_a_handler()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script)
+            .AddMessaging("orders", m => m.On<PaymentSucceededIntegrationEvent>()));
+
+        Assert.Contains(nameof(PaymentSucceededIntegrationEvent), error.Message, StringComparison.Ordinal);
+        Assert.Contains("HandleWith", error.Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Rejects_a_module_name_that_is_not_camel_case() =>
@@ -88,8 +127,8 @@ public sealed class RegisteringModuleMessaging
     [Fact]
     public void Rejects_the_same_subscription_twice_in_a_module() =>
         Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script).AddMessaging("orders", m => m
-            .Subscribes<PaymentSucceededIntegrationEvent, MarkOrderPaid>(MessagingTestHost.PaymentSucceededType)
-            .Subscribes<PaymentSucceededIntegrationEvent, MarkOrderPaid>(MessagingTestHost.PaymentSucceededType)));
+            .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()
+            .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()));
 
     [Fact]
     public void Rejects_the_same_domain_event_handler_twice() =>
@@ -98,22 +137,16 @@ public sealed class RegisteringModuleMessaging
             .Handles<OrderPaid, PublishOrderPaid>()));
 
     [Fact]
-    public void Rejects_one_message_type_published_by_two_registrations()
+    public void Rejects_two_event_types_with_the_same_wire_name()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => Registry(services => services
-            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType))
-            .AddMessaging("archive", m => m.Publishes<UnregisteredIntegrationEvent>("archive.order-paid.v1").Publishes<PaymentSucceededIntegrationEvent>("archive.order-paid.v1"))));
+        var error = Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script)
+            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidCopyIntegrationEvent>()));
 
-        Assert.Contains("archive.order-paid.v1", error.Message, StringComparison.Ordinal);
+        Assert.Contains(OrderPaidIntegrationEvent.MessageType, error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Rejects_one_event_type_published_under_two_names()
-    {
-        var error = Assert.Throws<InvalidOperationException>(() => Registry(services => services
-            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType))
-            .AddMessaging("payments", m => m.Publishes<OrderPaidIntegrationEvent>("payments.order-paid.v1"))));
-
-        Assert.Contains(nameof(OrderPaidIntegrationEvent), error.Message, StringComparison.Ordinal);
-    }
+    public void Rejects_the_same_event_type_published_twice() =>
+        Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script)
+            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidIntegrationEvent>()));
 }

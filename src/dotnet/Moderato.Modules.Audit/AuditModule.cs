@@ -39,7 +39,7 @@ public sealed class AuditModule : IModule, IModuleWithEndpoints
         {
             foreach (var module in settings.Modules)
             {
-                m.Subscribes<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf(module));
+                m.SubscribesAs<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf(module));
             }
 
             m.UseEntityFrameworkOutbox<AuditDbContext>();

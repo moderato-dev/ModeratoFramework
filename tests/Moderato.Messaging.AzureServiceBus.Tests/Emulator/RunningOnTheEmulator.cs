@@ -83,8 +83,8 @@ public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:servicebus"] = emulator.ConnectionString });
         builder.Services.AddSingleton(new LedgerProbe());
-        builder.Services.AddMessaging("ledger", m => m.Publishes<LedgerEntryPosted>(ServiceBusEmulator.LedgerType).UseInMemoryStores());
-        builder.Services.AddMessaging("reporting", m => m.Subscribes<LedgerEntryPosted, LedgerHandler>(ServiceBusEmulator.LedgerType).UseInMemoryStores());
+        builder.Services.AddMessaging("ledger", m => m.Publishes<LedgerEntryPosted>().UseInMemoryStores());
+        builder.Services.AddMessaging("reporting", m => m.On<LedgerEntryPosted>().HandleWith<LedgerHandler>().UseInMemoryStores());
         builder.AddModeratoMessaging(m => m
             .UseAzureServiceBus(options =>
             {

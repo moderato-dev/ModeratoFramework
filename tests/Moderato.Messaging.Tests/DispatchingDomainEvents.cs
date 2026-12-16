@@ -16,7 +16,7 @@ public sealed class DispatchingDomainEvents : IDisposable
     public DispatchingDomainEvents() =>
         _provider = MessagingTestHost.Services(_time, _script)
             .AddMessaging("orders", m => m
-                .Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType)
+                .Publishes<OrderPaidIntegrationEvent>()
                 .Handles<OrderPaid, PublishOrderPaid>()
                 .Handles<OrderPaid, CountOrderPaid>()
                 .UseInMemoryStores())
@@ -74,7 +74,7 @@ public sealed class DispatchingDomainEvents : IDisposable
     {
         using var provider = MessagingTestHost.Services(_time, _script)
             .AddMessaging("orders", m => m
-                .Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType)
+                .Publishes<OrderPaidIntegrationEvent>()
                 .Handles<OrderPaid, RefuseOrderPaid>()
                 .Handles<OrderPaid, CountOrderPaid>()
                 .UseInMemoryStores())

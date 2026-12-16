@@ -118,10 +118,10 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         builder.Services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(database.ConnectionString));
         builder.Services.AddDbContext<ShippingDbContext>(options => options.UseSqlServer(database.ConnectionString));
         builder.Services.AddMessaging("orders", m => m
-            .Publishes<OrderPlacedIntegrationEvent>(OrderPlaced)
+            .Publishes<OrderPlacedIntegrationEvent>()
             .UseEntityFrameworkOutbox<OrdersDbContext>());
         builder.Services.AddMessaging("shipping", m => m
-            .Subscribes<OrderPlacedIntegrationEvent, ShipOrder>(OrderPlaced)
+            .On<OrderPlacedIntegrationEvent>().HandleWith<ShipOrder>()
             .UseEntityFrameworkOutbox<ShippingDbContext>());
         if (isCrashingOnFirstMarkSent) CrashOnFirstMarkSent(builder.Services, "orders");
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options =>

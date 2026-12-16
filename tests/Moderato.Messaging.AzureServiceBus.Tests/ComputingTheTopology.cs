@@ -19,7 +19,7 @@ public sealed class ComputingTheTopology
     [Fact]
     public void Creates_the_topic_of_a_subscribed_message_type_even_when_its_publisher_runs_in_another_host()
     {
-        var registry = Registries.Of(services => services.AddMessaging("shipping", m => m.Subscribes<OrderPaid, IgnoreHandler>(Registries.OrderPaidType)));
+        var registry = Registries.Of(services => services.AddMessaging("shipping", m => m.On<OrderPaid>().HandleWith<IgnoreHandler>()));
 
         var topology = ServiceBusTopology.FromRegistry(registry, Settings);
 
@@ -42,8 +42,8 @@ public sealed class ComputingTheTopology
     [Fact]
     public void Shortens_a_subscription_name_beyond_the_service_bus_limit_and_keeps_the_registry_name()
     {
-        const string longType = "payments.payment-succeeded-with-strong-customer-authentication.v1";
-        var registry = Registries.Of(services => services.AddMessaging("notifications", m => m.Subscribes<PaymentSucceeded, IgnoreHandler>(longType)));
+        var longType = StrongPaymentSucceeded.MessageType;
+        var registry = Registries.Of(services => services.AddMessaging("notifications", m => m.On<StrongPaymentSucceeded>().HandleWith<IgnoreHandler>()));
 
         var subscription = Assert.Single(ServiceBusTopology.FromRegistry(registry, Settings).Subscriptions);
 
@@ -73,8 +73,8 @@ public sealed class ComputingTheTopology
     public void Rejects_topics_that_differ_only_in_case_because_service_bus_names_ignore_case()
     {
         var registry = Registries.Of(services => services
-            .AddMessaging("orderLines", m => m.Publishes<OrderPaid>("orderLines.order-paid.v1"))
-            .AddMessaging("orderlines", m => m.Publishes<PaymentSucceeded>("orderlines.payment-succeeded.v1")));
+            .AddMessaging("orderLines", m => m.Publishes<OrderLinePaid>())
+            .AddMessaging("orderlines", m => m.Publishes<LowerCaseOrderLinePaid>()));
 
         var exception = Assert.Throws<InvalidOperationException>(() => ServiceBusTopology.FromRegistry(registry, Settings));
 
@@ -85,11 +85,11 @@ public sealed class ComputingTheTopology
     public void Lists_entities_in_name_order_whatever_the_registration_order()
     {
         var reversed = Registries.Of(services => services
-            .AddMessaging("shipping", m => m.Subscribes<OrderPaid, IgnoreHandler>(Registries.OrderPaidType))
+            .AddMessaging("shipping", m => m.On<OrderPaid>().HandleWith<IgnoreHandler>())
             .AddMessaging("orders", m => m
-                .Subscribes<PaymentSucceeded, IgnoreHandler>(Registries.PaymentSucceededType)
-                .Publishes<OrderPaid>(Registries.OrderPaidType))
-            .AddMessaging("payments", m => m.Publishes<PaymentSucceeded>(Registries.PaymentSucceededType)));
+                .On<PaymentSucceeded>().HandleWith<IgnoreHandler>()
+                .Publishes<OrderPaid>())
+            .AddMessaging("payments", m => m.Publishes<PaymentSucceeded>()));
 
         Assert.Equal(ServiceBusTopology.FromRegistry(Registries.Shop(), Settings).ToJson(), ServiceBusTopology.FromRegistry(reversed, Settings).ToJson());
     }

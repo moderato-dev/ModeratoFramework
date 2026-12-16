@@ -23,7 +23,7 @@ public sealed class RelayingTheOutbox : IDisposable
         var services = MessagingTestHost.Services(_time, _script);
         services.AddMessaging("orders", m =>
         {
-            m.Publishes<OrderPaidIntegrationEvent>(MessagingTestHost.OrderPaidType);
+            m.Publishes<OrderPaidIntegrationEvent>();
             m.Services.AddKeyedSingleton("orders", store ?? _store);
         });
         services.AddModeratoMessaging(m => m

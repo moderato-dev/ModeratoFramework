@@ -13,8 +13,8 @@ The messaging runtime: explicit registration per module, the outbox writer, the 
 ```csharp
 // OrdersModule.Install: explicit, no scanning, typed closures (no reflection at dispatch)
 services.AddMessaging("orders", m => m
-    .Publishes<OrderPaidIntegrationEvent>("orders.order-paid.v1")
-    .Subscribes<PaymentSucceededIntegrationEvent, MarkOrderPaid>("payments.payment-succeeded.v1")
+    .Publishes<OrderPaidIntegrationEvent>()                                  // wire name from OrderPaidIntegrationEvent.MessageType
+    .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()      // THandler : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
     .Handles<OrderPaid, PublishOrderPaid>()
     .UseInMemoryStores());
 
@@ -28,13 +28,13 @@ await services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToke
 |Registration|Lifetime|
 |-|-|
 |`IOutbox` keyed by module (`[FromKeyedServices("orders")]`)|Scoped|
-|`IDomainEventDispatcher`; handlers of `Subscribes`/`Handles`|Scoped|
+|`IDomainEventDispatcher`; handlers of `HandleWith`/`Handles`|Scoped|
 |`IMessagingRegistry`, `IMessagePump`, `OutboxRelay`, `IOutboxSignal`, relay hosted service|Singleton|
 
 ## Names
 |What|Rule|Example|
 |-|-|-|
-|Message type|`MessageTypeName.Pattern`: `<module>.<kebab>[.<kebab>].v<n>`; published names start with the module|`payments.payment-succeeded.v1`|
+|Message type|`static MessageType` on the contract (`IIntegrationEvent<TSelf>`); `MessageTypeName.Pattern`: `<module>.<kebab>[.<kebab>].v<n>` (MOD0601 at build, again at registration); `Publishes<T>()` requires the module prefix|`payments.payment-succeeded.v1`|
 |Subscription|`<consuming module>.<message type>`; one per module and type|`orders.payments.payment-succeeded.v1`|
 |Envelope|`MessageId` Guid v7 (`TimeProvider`), `Source` = module, body = System.Text.Json web defaults + ID converters|`{"orderId":7,"amount":12.5}`|
 

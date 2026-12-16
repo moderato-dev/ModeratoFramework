@@ -61,3 +61,6 @@ static Moderato.Testing.Architecture.FrameworkConventions.VersionsMatch(string! 
 static Moderato.Testing.Architecture.ModuleConventions.For(System.Action<Moderato.Testing.Architecture.ModuleAssemblies!>! configure) -> Moderato.Testing.Architecture.ModuleConventions!
 static Moderato.Testing.Architecture.SchemaProperty.operator !=(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
 static Moderato.Testing.Architecture.SchemaProperty.operator ==(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
+Moderato.Testing.Architecture.MessagingConventions
+static Moderato.Testing.Architecture.MessagingConventions.EveryHandlerIsRegistered(Moderato.Messaging.Abstractions.IMessagingRegistry! registry, System.Collections.Generic.IEnumerable<System.Reflection.Assembly!>! assemblies) -> void
+static Moderato.Testing.Architecture.MessagingConventions.EverySubscribedEventIsPublished(Moderato.Messaging.Abstractions.IMessagingRegistry! registry, params System.Type![]! publishedElsewhere) -> void

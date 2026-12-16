@@ -12,7 +12,6 @@ namespace Moderato.Messaging.InProcess.Tests;
 
 public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
 {
-    private const string OrderPaidType = "orders.order-paid.v1";
     private static readonly TimeSpan Bounded = TimeSpan.FromSeconds(10);
 
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
@@ -40,15 +39,15 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         builder.Services.AddScoped<OrderRepository>();
         builder.Services.AddMessaging("orders", m =>
         {
-            m.Publishes<OrderPaidIntegrationEvent>(OrderPaidType).Handles<OrderPaid, PublishOrderPaid>();
+            m.Publishes<OrderPaidIntegrationEvent>().Handles<OrderPaid, PublishOrderPaid>();
             m.Services.AddKeyedSingleton<IOutboxStore>("orders", (provider, _) =>
             {
                 _outbox = new InMemoryOutboxStore(_time, provider.GetRequiredService<IOutboxSignal>());
                 return isCrashingOnFirstMarkSent ? new CrashingOutboxStore(_outbox) : _outbox;
             });
         });
-        builder.Services.AddMessaging("shipping", m => m.Subscribes<OrderPaidIntegrationEvent, ShipOrder>(OrderPaidType).UseInMemoryStores());
-        builder.Services.AddMessaging("invoicing", m => m.Subscribes<OrderPaidIntegrationEvent, InvoiceOrder>(OrderPaidType).UseInMemoryStores());
+        builder.Services.AddMessaging("shipping", m => m.On<OrderPaidIntegrationEvent>().HandleWith<ShipOrder>().UseInMemoryStores());
+        builder.Services.AddMessaging("invoicing", m => m.On<OrderPaidIntegrationEvent>().HandleWith<InvoiceOrder>().UseInMemoryStores());
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options =>
         {
             options.IsEnabled = isRelayInBackground;

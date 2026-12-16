@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Banking.Application.Contracts;
+using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +15,7 @@ namespace Banking.IntegrationTests.Flows;
 [Trait("Category", "slow")]
 public sealed class WelcomingANewCustomer(BankingApi api) : IClassFixture<BankingApi>
 {
-    private const string Subscription = "banking." + BankingMessageTypes.AccountOpened;
+    private static readonly string Subscription = "banking." + AccountOpenedIntegrationEvent.MessageType;
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -86,7 +86,7 @@ public sealed class WelcomingANewCustomer(BankingApi api) : IClassFixture<Bankin
     private MessageEnvelope Envelope(long customerId) => new()
     {
         MessageId = Guid.CreateVersion7(api.Time.GetUtcNow()),
-        Type = BankingMessageTypes.AccountOpened,
+        Type = AccountOpenedIntegrationEvent.MessageType,
         Source = "banking",
         OccurredAt = api.Time.GetUtcNow(),
         Body = JsonSerializer.SerializeToUtf8Bytes(

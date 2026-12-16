@@ -23,20 +23,27 @@ public sealed class ModuleMessagingBuilder
     /// <summary>The host's services, for store adapters (<c>m.UseInMemoryStores()</c>, the EF Core outbox).</summary>
     public IServiceCollection Services { get; }
 
-    /// <summary>The module publishes <typeparamref name="TEvent"/> under <paramref name="messageType"/>.</summary>
+    /// <summary>The module publishes <typeparamref name="TEvent"/> under its wire name (<see cref="IIntegrationEvent{TSelf}.MessageType"/>).</summary>
     /// <typeparam name="TEvent">The integration event, in the module's <c>Application.Contracts</c>.</typeparam>
-    /// <param name="messageType">The stable wire name, starting with the module name (<c>orders.order-paid.v1</c>); see <see cref="MessageTypeName"/>.</param>
     /// <returns>The same builder.</returns>
-    /// <exception cref="ArgumentException">The name breaks <see cref="MessageTypeName.Pattern"/> or does not start with the module.</exception>
-    /// <exception cref="InvalidOperationException">The event type or the name is already published by this module.</exception>
-    public ModuleMessagingBuilder Publishes<TEvent>(string messageType)
+    /// <exception cref="ArgumentException">The wire name breaks <see cref="MessageTypeName.Pattern"/> or does not start with the module.</exception>
+    /// <exception cref="InvalidOperationException">The event type or its wire name is already published by this module.</exception>
+    public ModuleMessagingBuilder Publishes<TEvent>()
+        where TEvent : class, IIntegrationEvent<TEvent> =>
+        PublishesAs<TEvent>(TEvent.MessageType);
+
+    /// <summary>
+    /// Publishes an event whose wire name depends on the module (<c>&lt;module&gt;.audit-recorded.v1</c>): only for framework message
+    /// families (auditing, ADR-0004); application events carry their name (<see cref="Publishes{TEvent}"/>).
+    /// </summary>
+    internal ModuleMessagingBuilder PublishesAs<TEvent>(string messageType)
         where TEvent : class, IIntegrationEvent
     {
-        MessageTypeName.ThrowIfInvalid(messageType, nameof(messageType));
+        MessageTypeName.ThrowIfInvalid(messageType, typeof(TEvent));
         if (!messageType.StartsWith(Module + ".", StringComparison.Ordinal))
         {
             throw new ArgumentException(
-                $"Module '{Module}' can only publish message types that start with '{Module}.', not '{messageType}'.", nameof(messageType));
+                $"Module '{Module}' can only publish message types that start with '{Module}.', not {typeof(TEvent).Name} as '{messageType}'.");
         }
 
         _registration.Add(new MessagePublication(Module, messageType, typeof(TEvent)));
@@ -44,19 +51,32 @@ public sealed class ModuleMessagingBuilder
     }
 
     /// <summary>
-    /// The module consumes <paramref name="messageType"/> with <typeparamref name="THandler"/> (registered scoped). The subscription is named
-    /// <c>&lt;module&gt;.&lt;messageType&gt;</c>; the module needs an <see cref="IInboxStore"/>.
+    /// Starts the module's subscription to <typeparamref name="TEvent"/> (its wire name: <see cref="IIntegrationEvent{TSelf}.MessageType"/>);
+    /// finish it with <see cref="IntegrationEventSubscriptionBuilder{TEvent}.HandleWith{THandler}"/>:
+    /// <c>m.On&lt;PaymentSucceededIntegrationEvent&gt;().HandleWith&lt;MarkOrderPaid&gt;()</c>. One subscription per module and event.
     /// </summary>
     /// <typeparam name="TEvent">The integration event, from the publisher's contracts.</typeparam>
-    /// <typeparam name="THandler">The handler.</typeparam>
-    /// <param name="messageType">The publisher's wire name.</param>
-    /// <returns>The same builder.</returns>
-    /// <exception cref="InvalidOperationException">The module already subscribes to this message type.</exception>
-    public ModuleMessagingBuilder Subscribes<TEvent, THandler>(string messageType)
+    /// <returns>The subscription to finish.</returns>
+    /// <exception cref="ArgumentException">The wire name breaks <see cref="MessageTypeName.Pattern"/>.</exception>
+    public IntegrationEventSubscriptionBuilder<TEvent> On<TEvent>()
+        where TEvent : class, IIntegrationEvent<TEvent>
+    {
+        MessageTypeName.ThrowIfInvalid(TEvent.MessageType, typeof(TEvent));
+        _registration.StartSubscription(typeof(TEvent));
+        return new IntegrationEventSubscriptionBuilder<TEvent>(this);
+    }
+
+    internal ModuleMessagingBuilder Subscribe<TEvent, THandler>()
+        where TEvent : class, IIntegrationEvent<TEvent>
+        where THandler : class, IIntegrationEventHandler<TEvent> =>
+        SubscribesAs<TEvent, THandler>(TEvent.MessageType);
+
+    /// <summary>Subscribes to a module-dependent wire name of a framework message family; see <see cref="PublishesAs{TEvent}"/>.</summary>
+    internal ModuleMessagingBuilder SubscribesAs<TEvent, THandler>(string messageType)
         where TEvent : class, IIntegrationEvent
         where THandler : class, IIntegrationEventHandler<TEvent>
     {
-        MessageTypeName.ThrowIfInvalid(messageType, nameof(messageType));
+        MessageTypeName.ThrowIfInvalid(messageType, typeof(TEvent));
         var subscription = new MessageSubscription($"{Module}.{messageType}", Module, messageType, typeof(TEvent), typeof(THandler));
         _registration.Add(new SubscriptionEntry<TEvent, THandler>(subscription));
         Services.TryAddScoped<THandler>();

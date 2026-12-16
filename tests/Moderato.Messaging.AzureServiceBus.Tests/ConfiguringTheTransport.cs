@@ -137,7 +137,7 @@ public sealed class ConfiguringTheTransport : IDisposable
         var services = Services(
             new Dictionary<string, string?> { ["Moderato:Messaging:AzureServiceBus:Topology:MaxDeliveryCount"] = "3" },
             options => options.ConnectionStringName = "servicebus",
-            services => services.AddMessaging("shipping", m => m.Subscribes<OrderPaid, IgnoreHandler>(Registries.OrderPaidType)));
+            services => services.AddMessaging("shipping", m => m.On<OrderPaid>().HandleWith<IgnoreHandler>()));
 
         var topology = services.GetRequiredService<ServiceBusTopology>();
 

@@ -50,7 +50,10 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
 }
 
 /// <summary>Integration event of the orders module.</summary>
-public sealed record OrderPlacedIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent;
+public sealed record OrderPlacedIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent<OrderPlacedIntegrationEvent>
+{
+    public static string MessageType => "orders.order-placed.v1";
+}
 
 /// <summary>The module tables as the module's FluentMigrator migration would create them: the packages' DDL plus its own.</summary>
 internal static class TestMigrations

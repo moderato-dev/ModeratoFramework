@@ -16,7 +16,10 @@ public sealed record EligibleCustomersQuery : PageRequest
 var page = PagedResult.Create<string>(["a"], page: 2, pageSize: 1, totalItems: 3);   // TotalPages = 3
 var answered = PagedResult.Create<string>(["a"], new PageRequest { Page = 3, PageSize = 1 }, totalItems: 3);
 
-public sealed record AccountOpenedIntegrationEvent(Guid AccountId) : IIntegrationEvent;
+public sealed record AccountOpenedIntegrationEvent(Guid AccountId) : IIntegrationEvent<AccountOpenedIntegrationEvent>
+{
+    public static string MessageType => "banking.account-opened.v1";   // wire name: <module>.<kebab-name>.v<n> (MOD0601)
+}
 ```
 
 ## Configure

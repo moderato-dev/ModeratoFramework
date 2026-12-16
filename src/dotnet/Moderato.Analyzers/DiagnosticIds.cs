@@ -47,6 +47,9 @@ public static class DiagnosticIds
     /// <summary>Domain.Shared references Moderato.Domain.</summary>
     public const string DomainSharedSeesDomain = "MOD0504";
 
+    /// <summary>The <c>MessageType</c> of an integration event is not <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>.</summary>
+    public const string MessageTypeName = "MOD0601";
+
     /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
     public const string UnionEqualitySuppression = "MODS0001";
 

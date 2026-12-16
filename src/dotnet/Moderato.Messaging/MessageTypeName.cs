@@ -16,12 +16,12 @@ public static partial class MessageTypeName
     /// <returns><see langword="true"/> when it matches <see cref="Pattern"/>.</returns>
     public static bool IsValid(string? messageType) => messageType is not null && PatternRegex().IsMatch(messageType);
 
-    internal static void ThrowIfInvalid(string? messageType, string parameterName)
+    internal static void ThrowIfInvalid(string? messageType, Type eventType)
     {
         if (!IsValid(messageType))
         {
             throw new ArgumentException(
-                $"'{messageType}' is not a message type: use <module>.<kebab-name>.v<n> (payments.payment-succeeded.v1).", parameterName);
+                $"{eventType.Name}.MessageType '{messageType}' is not a message type: use <module>.<kebab-name>.v<n> (payments.payment-succeeded.v1).");
         }
     }
 

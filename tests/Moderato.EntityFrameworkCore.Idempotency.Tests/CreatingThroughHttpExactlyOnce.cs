@@ -41,7 +41,7 @@ public sealed class CreatingThroughHttpExactlyOnce(IdempotencyDatabase database)
         builder.Services.AddProblemDetails();
         builder.Services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(database.ConnectionString));
         builder.Services.AddMessaging(OrdersDbContext.Module, m => m
-            .Publishes<OrderPlacedIntegrationEvent>("orders.order-placed.v1")
+            .Publishes<OrderPlacedIntegrationEvent>()
             .UseEntityFrameworkOutbox<OrdersDbContext>());
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
         builder.Services.AddSingleton<IOutboxSignal>(_signal);

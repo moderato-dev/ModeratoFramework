@@ -22,7 +22,7 @@ public sealed class RegisteringTheEntityFrameworkOutbox
     {
         var services = new ServiceCollection();
 
-        services.AddMessaging("orders", m => m.Publishes<OrderPlacedIntegrationEvent>("orders.order-placed.v1").UseEntityFrameworkOutbox<OrdersDbContext>());
+        services.AddMessaging("orders", m => m.Publishes<OrderPlacedIntegrationEvent>().UseEntityFrameworkOutbox<OrdersDbContext>());
 
         Assert.Single(services, d => d.ServiceType == typeof(IOutboxStore) && Equals(d.ServiceKey, "orders"));
         Assert.Single(services, d => d.ServiceType == typeof(IInboxStore) && Equals(d.ServiceKey, "orders"));

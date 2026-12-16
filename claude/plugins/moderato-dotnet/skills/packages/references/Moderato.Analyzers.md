@@ -24,6 +24,7 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |<a id="MOD0502"></a>MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|
 |<a id="MOD0503"></a>MOD0503|`Domain`/`Domain.Shared` references a non-BCL-only assembly|Domain never loads EF Core, ASP.NET Core, infrastructure (ADR-0012)|Move the code, or allow an approved package|
 |<a id="MOD0504"></a>MOD0504|`Domain.Shared` sees `Moderato.Domain`|ADR-0012|`Moderato.Results` + `Moderato.Ids` instead of `Moderato.Layer.Domain`|
+|<a id="MOD0601"></a>MOD0601|The constant `static MessageType` of an integration event (`IIntegrationEvent<TSelf>`) is not `<module>.<kebab-name>.v<n>`|The wire name is stored with every message and must stay stable (ADR-0019); the module prefix is checked by `Publishes<T>()` on start|Fix the name before the first publish; a published name never changes: a new type with the next version|
 
 Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses CA1815 on a union; MODS0002 suppresses CA2225 on a conversion operator in a union (the widening operator, ADR-0018). No other rule fires on a union under `AnalysisLevel latest-all`.
 

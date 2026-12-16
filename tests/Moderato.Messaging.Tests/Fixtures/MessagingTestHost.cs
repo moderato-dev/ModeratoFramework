@@ -11,8 +11,8 @@ namespace Moderato.Messaging.Tests.Fixtures;
 /// <summary>Builds a service provider with the orders/payments/shipping sample, fake time and a recording transport.</summary>
 public static class MessagingTestHost
 {
-    public const string OrderPaidType = "orders.order-paid.v1";
-    public const string PaymentSucceededType = "payments.payment-succeeded.v1";
+    public static readonly string OrderPaidType = OrderPaidIntegrationEvent.MessageType;
+    public static readonly string PaymentSucceededType = PaymentSucceededIntegrationEvent.MessageType;
     public static readonly DateTimeOffset Start = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
     public static ServiceCollection Services(FakeTimeProvider time, HandlerScript script)
@@ -30,12 +30,12 @@ public static class MessagingTestHost
     public static IServiceCollection AddSample(this IServiceCollection services) =>
         services
             .AddMessaging("orders", m => m
-                .Publishes<OrderPaidIntegrationEvent>(OrderPaidType)
-                .Subscribes<PaymentSucceededIntegrationEvent, MarkOrderPaid>(PaymentSucceededType)
+                .Publishes<OrderPaidIntegrationEvent>()
+                .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()
                 .Handles<OrderPaid, PublishOrderPaid>()
                 .UseInMemoryStores())
             .AddMessaging("shipping", m => m
-                .Subscribes<OrderPaidIntegrationEvent, ShipOrder>(OrderPaidType)
+                .On<OrderPaidIntegrationEvent>().HandleWith<ShipOrder>()
                 .UseInMemoryStores());
 
     public static ServiceProvider Build(this IServiceCollection services) =>

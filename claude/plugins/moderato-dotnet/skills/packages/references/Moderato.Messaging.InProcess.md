@@ -11,10 +11,10 @@ The in-process transport (modular monolith: the relay hands each message to the 
 ```csharp
 // "No infrastructure" flow test: aggregate → domain event → outbox → relay → subscribers
 builder.Services.AddMessaging("orders", m => m
-    .Publishes<OrderPaidIntegrationEvent>("orders.order-paid.v1")
+    .Publishes<OrderPaidIntegrationEvent>()
     .Handles<OrderPaid, PublishOrderPaid>()
     .UseInMemoryStores());
-builder.Services.AddMessaging("shipping", m => m.Subscribes<OrderPaidIntegrationEvent, ShipOrder>("orders.order-paid.v1").UseInMemoryStores());
+builder.Services.AddMessaging("shipping", m => m.On<OrderPaidIntegrationEvent>().HandleWith<ShipOrder>().UseInMemoryStores());
 builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
 
 await PayAsync(services, orderId: 1, amount: 25m);                                // repository dispatches, "commits"

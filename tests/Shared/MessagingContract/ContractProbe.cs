@@ -8,10 +8,16 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging.Contract;
 
 /// <summary>The event every transport contract test sends.</summary>
-public sealed record ContractHappened(string Text, int Sequence) : IIntegrationEvent;
+public sealed record ContractHappened(string Text, int Sequence) : IIntegrationEvent<ContractHappened>
+{
+    public static string MessageType => MessageTransportContract.HappenedType;
+}
 
 /// <summary>A second event type, to prove routing by type.</summary>
-public sealed record ContractOtherHappened(string Text) : IIntegrationEvent;
+public sealed record ContractOtherHappened(string Text) : IIntegrationEvent<ContractOtherHappened>
+{
+    public static string MessageType => MessageTransportContract.OtherHappenedType;
+}
 
 /// <summary>One handler call as the contract sees it.</summary>
 public sealed record ProbeCall(string Module, object Message, MessageContext Context, string? UserId, ActivityTraceId? TraceId);

@@ -10,7 +10,7 @@ namespace Moderato.Messaging.Abstractions;
 public interface IOutbox
 {
     /// <summary>
-    /// Stages <paramref name="integrationEvent"/>. Its type must be registered with <c>Publishes&lt;TEvent&gt;(messageType)</c>
+    /// Stages <paramref name="integrationEvent"/>. Its type must be registered with <c>m.Publishes&lt;TEvent&gt;()</c>
     /// by this module; otherwise <see cref="InvalidOperationException"/>. Nothing is sent before the caller commits.
     /// </summary>
     /// <typeparam name="TEvent">The integration event type.</typeparam>

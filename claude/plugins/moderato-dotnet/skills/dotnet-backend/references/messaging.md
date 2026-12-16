@@ -6,21 +6,18 @@ Integration events leave the module through its outbox; other modules (or the mo
 `aggregate.Raise(domainEvent)` → repository `dispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)` → `IDomainEventHandler<T>` calls `outbox.Publish(integrationEvent, partitionKey)` → one `SaveChanges` commits row + outbox row + audit records → relay → transport → subscribers (new scope, context restored, inbox, handler).
 
 ## Contracts (in `<M>.Application.Contracts`)
-<!-- snippet: banking-message-types account-opened-integration-event -->
+<!-- snippet: account-opened-integration-event -->
 ```csharp
-// Banking.Application.Contracts/BankingMessageTypes.cs — <module>.<kebab>.v<n>; a module publishes only names starting with its own.
-public static class BankingMessageTypes
-{
-    public const string AccountOpened = "banking.account-opened.v1";
-    public const string DailyBalanceSummary = "banking.daily-balance-summary.v1";
-}
-
 // Banking.Application.Contracts/Accounts/AccountOpenedIntegrationEvent.cs
 public sealed record AccountOpenedIntegrationEvent(AccountId AccountId, CustomerId CustomerId, DateTimeOffset OpenedAt, bool IsFirstAccount)
-    : IIntegrationEvent;
+    : IIntegrationEvent<AccountOpenedIntegrationEvent>
+{
+    public static string MessageType => "banking.account-opened.v1";
+}
 ```
+- Wire name on the contract: `static string MessageType` from `IIntegrationEvent<TSelf>`, `<module>.<kebab-name>.v<n>` (MOD0601 checks the shape, `Publishes<T>()` the module prefix on start). Publisher and subscribers never repeat it as a string.
 - Body: IDs and facts only (typed IDs serialise as primitives); never tokens. The envelope carries tenant, trace, user ID, audit scope, culture.
-- Breaking body change → new type name (`.v2`); consumers of v1 keep working until removed.
+- Breaking body change → new type (`AccountOpenedV2IntegrationEvent`, `.v2`); consumers of v1 keep working until removed. Never rename a published `MessageType`.
 
 ## Publish: domain event → integration event
 <!-- snippet: publish-account-opened -->
@@ -85,15 +82,16 @@ Never discard a `MessageOutcome` (MOD0101). Handlers tolerate repeats and out-of
 ```csharp
 // Banking.Module/BankingModule.cs
 services.AddMessaging(Name, messaging => messaging
-    .Publishes<AccountOpenedIntegrationEvent>(BankingMessageTypes.AccountOpened)
-    .Publishes<DailyBalanceSummaryIntegrationEvent>(BankingMessageTypes.DailyBalanceSummary)
+    .Publishes<AccountOpenedIntegrationEvent>()
+    .Publishes<DailyBalanceSummaryIntegrationEvent>()
     .Handles<AccountOpened, PublishAccountOpened>()
-    .Subscribes<AccountOpenedIntegrationEvent, RecordAccountOpened>(BankingMessageTypes.AccountOpened)
+    .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
     .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
 ```
-- A module may subscribe to its own integration events (`Publishes` and `Subscribes` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
+- `Publishes<TEvent>()` and `On<TEvent>().HandleWith<THandler>()` read the wire name from the contract; `THandler : IIntegrationEventHandler<TEvent>` is checked by the compiler. `On<T>()` without `HandleWith` fails at registration. No lambda handlers: the handler class translates the event into the use case, errors included.
+- A module may subscribe to its own integration events (`Publishes<T>()` and `On<T>()` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
 - The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
-- One subscription per module per message type (`<module>.<type>`). Another module subscribes to a published type by its contract constant, with its own handler.
+- One subscription per module per message type (`<module>.<type>`). Another module subscribes to the publisher's contract type with its own handler.
 - Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (default) or `m.UseAzureServiceBus()`, chosen by configuration (`Host:MessagingTransport`). Exactly one transport.
 - Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
 
@@ -101,4 +99,5 @@ services.AddMessaging(Name, messaging => messaging
 `UseEntityFrameworkAuditing` publishes `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Modules.Audit.Contracts`); the host's `AddAuditModule` subscribes. See [audit.md](audit.md).
 
 ## Tests
+Convention tests over the app's registry (`factory.Services.GetRequiredService<IMessagingRegistry>()`, `Moderato.Testing.Architecture`): `MessagingConventions.EveryHandlerIsRegistered(registry, applicationAssemblies)` and `MessagingConventions.EverySubscribedEventIsPublished(registry, typeof(<EventPublishedOutsideTheApp>))`.
 Flow tests run the relay and the handlers by hand: `await api.RelayAsync(ct)`; duplicate and reject paths through `IMessagePump.DeliverAsync("<module>.<messageType>", ...)` (the subscription name, not the module: a module name returns `NoHandler`) ([example-tests.md](example-tests.md)).

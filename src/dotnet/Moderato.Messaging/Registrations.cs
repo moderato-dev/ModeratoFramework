@@ -46,6 +46,8 @@ internal sealed class DomainEventHandlerEntry<TEvent, THandler>(DomainEventHandl
 /// <summary>What one module registered; a singleton per module, combined by <see cref="MessagingRegistry"/>.</summary>
 internal sealed class ModuleMessagingRegistration(string module)
 {
+    private readonly List<Type> _unfinishedSubscriptions = [];
+
     public string Module { get; } = module;
 
     public List<MessagePublication> Publications { get; } = [];
@@ -53,6 +55,18 @@ internal sealed class ModuleMessagingRegistration(string module)
     public List<SubscriptionEntry> Subscriptions { get; } = [];
 
     public List<DomainEventHandlerEntry> DomainEventHandlers { get; } = [];
+
+    public void StartSubscription(Type eventType) => _unfinishedSubscriptions.Add(eventType);
+
+    /// <summary>Throws when <c>On&lt;T&gt;()</c> was called without <c>HandleWith</c>: nothing would react to the event.</summary>
+    public void ThrowIfSubscriptionUnfinished()
+    {
+        if (_unfinishedSubscriptions.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Module '{Module}' starts a subscription to {string.Join(", ", _unfinishedSubscriptions.Select(type => type.Name))} without a handler: finish it with m.On<TEvent>().HandleWith<THandler>().");
+        }
+    }
 
     public void Add(MessagePublication publication)
     {
@@ -70,6 +84,7 @@ internal sealed class ModuleMessagingRegistration(string module)
 
     public void Add(SubscriptionEntry subscription)
     {
+        _unfinishedSubscriptions.Remove(subscription.Descriptor.EventType);
         if (Subscriptions.Exists(existing => existing.Descriptor.Name == subscription.Descriptor.Name))
         {
             throw new InvalidOperationException(

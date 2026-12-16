@@ -71,7 +71,7 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase datab
             .UseEntityFrameworkOutbox<BankingDbContext>()
             .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit.Entity<NoteRow>("note", note => note.Id)));
         builder.Services.AddMessaging("audit", m => m
-            .Subscribes<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf("banking"))
+            .SubscribesAs<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf("banking"))
             .UseInMemoryStores());
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
         _host = builder.Build();

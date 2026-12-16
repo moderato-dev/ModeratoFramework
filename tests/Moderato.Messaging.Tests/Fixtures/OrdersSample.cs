@@ -16,13 +16,42 @@ public sealed record OrderPaid(OrderId OrderId, decimal Amount) : IDomainEvent;
 public sealed record OrderViewed(OrderId OrderId) : IDomainEvent;
 
 /// <summary>Integration event published by orders.</summary>
-public sealed record OrderPaidIntegrationEvent(OrderId OrderId, decimal Amount) : IIntegrationEvent;
+public sealed record OrderPaidIntegrationEvent(OrderId OrderId, decimal Amount) : IIntegrationEvent<OrderPaidIntegrationEvent>
+{
+    public static string MessageType => "orders.order-paid.v1";
+}
 
 /// <summary>Integration event published by payments, consumed by orders.</summary>
-public sealed record PaymentSucceededIntegrationEvent(OrderId OrderId) : IIntegrationEvent;
+public sealed record PaymentSucceededIntegrationEvent(OrderId OrderId) : IIntegrationEvent<PaymentSucceededIntegrationEvent>
+{
+    public static string MessageType => "payments.payment-succeeded.v1";
+}
 
 /// <summary>Not registered anywhere.</summary>
-public sealed record UnregisteredIntegrationEvent(int Value) : IIntegrationEvent;
+public sealed record UnregisteredIntegrationEvent(int Value) : IIntegrationEvent<UnregisteredIntegrationEvent>
+{
+    public static string MessageType => "orders.unregistered.v1";
+}
+
+/// <summary>A copy-paste mistake: the wire name of <see cref="OrderPaidIntegrationEvent"/>.</summary>
+public sealed record OrderPaidCopyIntegrationEvent(OrderId OrderId) : IIntegrationEvent<OrderPaidCopyIntegrationEvent>
+{
+    public static string MessageType => "orders.order-paid.v1";
+}
+
+/// <summary>A wire name without a version.</summary>
+public sealed record BadlyNamedIntegrationEvent(int Value) : IIntegrationEvent<BadlyNamedIntegrationEvent>
+{
+#pragma warning disable MOD0601 // The registration must refuse it at run time too.
+    public static string MessageType => "orders.badly-named";
+#pragma warning restore MOD0601
+}
+
+/// <summary>Published by a module of its own (process-wide meters and listeners).</summary>
+public sealed record ObservedOrderPaidIntegrationEvent(OrderId OrderId, decimal Amount) : IIntegrationEvent<ObservedOrderPaidIntegrationEvent>
+{
+    public static string MessageType => "observedOrders.order-paid.v1";
+}
 
 /// <summary>Translates the domain event into the integration event.</summary>
 public sealed class PublishOrderPaid(HandlerScript script) : IDomainEventHandler<OrderPaid>
@@ -57,6 +86,13 @@ public sealed class ShipOrder(HandlerScript script, IServiceProvider scope) : II
 {
     public Task<MessageOutcome> HandleAsync(OrderPaidIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
         script.RunAsync(nameof(ShipOrder), integrationEvent, context, scope);
+}
+
+/// <summary>Handles <see cref="BadlyNamedIntegrationEvent"/>.</summary>
+public sealed class IgnoreBadlyNamed : IIntegrationEventHandler<BadlyNamedIntegrationEvent>
+{
+    public Task<MessageOutcome> HandleAsync(BadlyNamedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+        Task.FromResult(MessageOutcome.Handled);
 }
 
 /// <summary>A domain event handler that fails: the save must fail with it.</summary>

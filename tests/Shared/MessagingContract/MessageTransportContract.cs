@@ -250,18 +250,18 @@ public abstract class MessageTransportContract
                 services.AddSingleton(new ContractProbe());
                 services.AddMessaging(Alpha, m =>
                 {
-                    m.Subscribes<ContractHappened, AlphaHandler>(HappenedType);
+                    m.On<ContractHappened>().HandleWith<AlphaHandler>();
                     UseStores(m);
                 });
                 services.AddMessaging(Beta, m =>
                 {
                     if (isBetaSubscribedToHappened)
                     {
-                        m.Subscribes<ContractHappened, BetaHandler>(HappenedType);
+                        m.On<ContractHappened>().HandleWith<BetaHandler>();
                     }
                     else
                     {
-                        m.Subscribes<ContractOtherHappened, BetaHandler>(OtherHappenedType);
+                        m.On<ContractOtherHappened>().HandleWith<BetaHandler>();
                     }
 
                     UseStores(m);

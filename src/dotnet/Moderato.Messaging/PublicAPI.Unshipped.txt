@@ -25,6 +25,8 @@ Moderato.Messaging.MessagePumpOptions
 Moderato.Messaging.MessagePumpOptions.MaxHandlerAttempts.get -> int
 Moderato.Messaging.MessagePumpOptions.MaxHandlerAttempts.set -> void
 Moderato.Messaging.MessagePumpOptions.MessagePumpOptions() -> void
+Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>
+Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>.HandleWith<THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.MessageTypeName
 Moderato.Messaging.MessagingHostApplicationBuilderExtensions
 Moderato.Messaging.MessagingServiceCollectionExtensions
@@ -37,9 +39,9 @@ Moderato.Messaging.ModeratoMessagingBuilder.UseTransport(System.Func<System.ISer
 Moderato.Messaging.ModuleMessagingBuilder
 Moderato.Messaging.ModuleMessagingBuilder.Handles<TEvent, THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.ModuleMessagingBuilder.Module.get -> string!
-Moderato.Messaging.ModuleMessagingBuilder.Publishes<TEvent>(string! messageType) -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder.Publishes<TEvent>() -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder.On<TEvent>() -> Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent!>!
 Moderato.Messaging.ModuleMessagingBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-Moderato.Messaging.ModuleMessagingBuilder.Subscribes<TEvent, THandler>(string! messageType) -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.OutboxRelay
 Moderato.Messaging.OutboxRelay.RelayOnceAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Moderato.Messaging.OutboxRelayOptions

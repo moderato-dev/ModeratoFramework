@@ -73,10 +73,10 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         // <snippet:module-messaging>
         services.AddMessaging(Name, messaging => messaging
             // <snippet-hide:banking-module> messaging.md
-            .Publishes<AccountOpenedIntegrationEvent>(BankingMessageTypes.AccountOpened)
-            .Publishes<DailyBalanceSummaryIntegrationEvent>(BankingMessageTypes.DailyBalanceSummary)
+            .Publishes<AccountOpenedIntegrationEvent>()
+            .Publishes<DailyBalanceSummaryIntegrationEvent>()
             .Handles<AccountOpened, PublishAccountOpened>()
-            .Subscribes<AccountOpenedIntegrationEvent, RecordAccountOpened>(BankingMessageTypes.AccountOpened)
+            .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
             // </snippet-hide:banking-module>
             .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
         // </snippet:module-messaging>

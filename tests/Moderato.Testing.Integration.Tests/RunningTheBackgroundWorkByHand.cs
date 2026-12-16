@@ -25,7 +25,7 @@ public sealed class RunningTheBackgroundWorkByHand
         await using var app = new ModeratoWebApplicationFactory<Program>();
         app.ConfigureServices(services =>
         {
-            services.AddMessaging("orders", m => m.Publishes<OrderPaid>(OrderPaidType).UseInMemoryStores());
+            services.AddMessaging("orders", m => m.Publishes<OrderPaid>().UseInMemoryStores());
             services.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(relay => relay.IsEnabled = false));
         });
         app.StartServer();
@@ -78,5 +78,8 @@ public sealed class RunningTheBackgroundWorkByHand
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Declared for the registry; the test appends its envelope directly.")]
-    private sealed record OrderPaid(int OrderId) : IIntegrationEvent;
+    private sealed record OrderPaid(int OrderId) : IIntegrationEvent<OrderPaid>
+    {
+        public static string MessageType => OrderPaidType;
+    }
 }

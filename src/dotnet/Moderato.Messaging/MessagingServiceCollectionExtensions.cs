@@ -23,7 +23,7 @@ public static class MessagingServiceCollectionExtensions
     /// <param name="configure">Registers publications, subscriptions, domain event handlers and stores.</param>
     /// <returns>The same services.</returns>
     /// <exception cref="ArgumentException">The module name is not camelCase.</exception>
-    /// <exception cref="InvalidOperationException">The module is registered twice.</exception>
+    /// <exception cref="InvalidOperationException">The module is registered twice, or <c>On&lt;T&gt;()</c> has no <c>HandleWith</c>.</exception>
     public static IServiceCollection AddMessaging(this IServiceCollection services, string module, Action<ModuleMessagingBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -41,6 +41,7 @@ public static class MessagingServiceCollectionExtensions
         AddCore(services);
         var registration = new ModuleMessagingRegistration(module);
         configure(new ModuleMessagingBuilder(services, registration));
+        registration.ThrowIfSubscriptionUnfinished();
         services.AddSingleton(registration);
         services.AddKeyedScoped<IOutbox>(module, (provider, _) => new Outbox(
             module,

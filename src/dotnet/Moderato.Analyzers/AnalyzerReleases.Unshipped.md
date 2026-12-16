@@ -20,3 +20,4 @@ MOD0501 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0502 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0503 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0504 | Moderato | Warning | LayerReferenceAnalyzer
+MOD0601 | Moderato | Warning | MessageTypeNameAnalyzer

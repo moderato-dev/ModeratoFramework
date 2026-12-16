@@ -27,7 +27,10 @@ public readonly partial record struct OrderLineId(long Value);
 public sealed class Order(long version = 0) : AggregateRoot(version);
 
 /// <summary>Published when an order is placed.</summary>
-public sealed record OrderPlacedIntegrationEvent(string Customer) : IIntegrationEvent;
+public sealed record OrderPlacedIntegrationEvent(string Customer) : IIntegrationEvent<OrderPlacedIntegrationEvent>
+{
+    public static string MessageType => OrdersModule.OrderPlaced;
+}
 
 /// <summary>Root row: typed identity key, version, tenant-owned, audit columns.</summary>
 public sealed class OrderRow
@@ -140,7 +143,7 @@ public static class OrdersModule
         services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString).UseTenantIsolation());
 
     private static ModuleMessagingBuilder Messaging(ModuleMessagingBuilder m) => m
-        .Publishes<OrderPlacedIntegrationEvent>(OrderPlaced)
+        .Publishes<OrderPlacedIntegrationEvent>()
         .UseEntityFrameworkAuditing<OrdersDbContext>(audit => audit
             .Entity<OrderRow>("order", order => order.Id)
             .Entity<OrderLineRow>("orderLine", line => line.Id));

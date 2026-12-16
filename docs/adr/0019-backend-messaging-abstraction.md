@@ -28,12 +28,22 @@ Amendment decided 2026-12-16: `MessageType` on the contract, `.On<T>().HandleWit
 - Registration, explicit per module in `IModule.Install`; typed closures, no reflection at dispatch:
 
 ```csharp
+public sealed record OrderPaidIntegrationEvent(OrderId OrderId) : IIntegrationEvent<OrderPaidIntegrationEvent>
+{
+    public static string MessageType => "orders.order-paid.v1";   // the wire name is part of the contract
+}
+
 services.AddMessaging(Name, m => m
-    .Publishes<OrderPaidIntegrationEvent>("orders.order-paid.v1")
-    .Subscribes<PaymentSucceededIntegrationEvent, MarkOrderPaid>("payments.payment-succeeded.v1")
+    .Publishes<OrderPaidIntegrationEvent>()
+    .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()   // THandler : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
     .Handles<OrderPaid, PublishOrderPaid>());
 builder.AddModeratoMessaging(m => m.UseInProcess());   // exactly one transport
 ```
+
+- Wire name on the contract (amendment, #17): `static abstract string MessageType` through `IIntegrationEvent<TSelf>`; the non-generic marker `IIntegrationEvent` stays for constraints, because an interface with a static abstract member cannot be a type argument (CS8920). Publisher and subscribers never repeat the name as a string; analyzer MOD0601 checks the shape at build time when the value is a constant, registration checks it again plus the module prefix.
+- `.On<T>()` names the event, the next call names what reacts: `.HandleWith<THandler>()` (compiler-checked `THandler : IIntegrationEventHandler<T>`; `On<T>()` alone fails at registration). The handler class translates the event into the module's use case, errors included. No lambda form until a real case needs it. Later reactions attach to the same `On<T>()` (the timeout helper of ADR-0041).
+- Framework message families whose wire name depends on the module (`<module>.audit-recorded.v1`, ADR-0004) register through internal `PublishesAs`/`SubscribesAs`, visible only to the auditing packages.
+- Convention tests (`Moderato.Testing.Architecture`, `MessagingConventions`) over the app's registry: every handler class is registered; every subscribed event has a publisher in the app, unless listed as published elsewhere (another service or system).
 
 - Wire names: `<module>.<kebab-name>.v<n>`; a module publishes only names that start with its own name (global uniqueness without coordination); a breaking body change is a new version. Subscription = `<consuming module>.<message type>`, one per module and type.
 - Envelope, CloudEvents-shaped: `MessageId` (Guid v7, the consumer's idempotency key), `Type`, `Source` (module), `OccurredAt`, `Body` (UTF-8 JSON), `Headers` (`IContextPropagator.Capture()`: trace, tenant, user ID, audit scope, culture; never tokens), `PartitionKey` (aggregate ID).
@@ -47,6 +57,9 @@ builder.AddModeratoMessaging(m => m.UseInProcess());   // exactly one transport
 |Alternative|Why|
 |-|-|
 |MassTransit|Commercial licence from v9; large surface, own conventions and scanning; hides the outbox and retry choices we must explain|
+|CAP (DotNetCore.CAP)|Outbox plus bus in one, but subscribers are discovered by attribute (`[CapSubscribe("name")]`: the magic string again) and scanning; no handler outcome, failures are exceptions and retries; its own dashboard and storage schema|
+|Rebus|Free and small, but brings its own handler activation, retries (incl. second-level), outbox and transports: it would replace relay, pump and inbox rather than sit behind our ports; Rebus Fleet Manager is paid|
+|Brighter (Paramore)|Command processor with its own outbox/inbox, pipeline attributes and message mappers per type; mediator style and optional assembly scanning; more surface than a modular monolith needs|
 |Wolverine|Brings its own runtime, code generation and handler discovery; conflicts with explicit wiring and our Result pattern|
 |NServiceBus|Paid; heavy for a modular monolith|
 |Azure Service Bus SDK in application code|Locks modules to a broker, no in-process mode, no outbox transaction|
