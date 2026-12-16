@@ -8,7 +8,7 @@ public static class IdempotencyModelBuilderExtensions
     /// <summary>
     /// Maps <see cref="IdempotencyTables.TableName"/> into the model's default schema (the module's:
     /// <c>modelBuilder.HasDefaultSchema("banking")</c>). Call it in <c>OnModelCreating</c>; the table comes from the module's
-    /// migration (<see cref="IdempotencyTables.CreateScriptV1"/>).
+    /// migration (<c>IdempotencyTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
     /// </summary>
     /// <param name="modelBuilder">The module's model builder.</param>
     /// <returns>The same builder.</returns>

@@ -8,7 +8,7 @@ public static class OutboxModelBuilderExtensions
     /// <summary>
     /// Maps <see cref="OutboxTables.OutboxTableName"/>, <see cref="OutboxTables.InboxTableName"/> and
     /// <see cref="OutboxTables.SequenceName"/> into the model's default schema (the module's: <c>modelBuilder.HasDefaultSchema("banking")</c>).
-    /// Call it in <c>OnModelCreating</c>; the tables come from the module's migration (<see cref="OutboxTables.CreateScriptV1"/>).
+    /// Call it in <c>OnModelCreating</c>; the tables come from the module's migration (<c>OutboxTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
     /// </summary>
     /// <param name="modelBuilder">The module's model builder.</param>
     /// <returns>The same builder.</returns>

@@ -1,0 +1,16 @@
+using Moderato.Migrations;
+using ModeratoModule.Domain.Shared;
+
+namespace ModeratoModule.Database.Migrations;
+
+/// <summary>
+/// Runs the module's migrations, with its own history <c>moderatoModule.VersionInfo</c>: from the app's Migrator (the deploy
+/// step) and from the integration tests (which run the Migrator's own code), never at app start (ADR-0005).
+/// </summary>
+public static class ModeratoModuleMigrations
+{
+    /// <summary>Applies the module's pending migrations.</summary>
+    /// <param name="connectionString">The module's database, with rights to run DDL.</param>
+    public static void MigrateUp(string connectionString) =>
+        ModuleMigrations.MigrateUp(connectionString, ModeratoModuleNames.Schema, typeof(ModeratoModuleMigrations).Assembly);
+}

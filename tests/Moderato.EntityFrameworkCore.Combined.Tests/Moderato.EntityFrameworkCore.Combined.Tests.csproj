@@ -29,6 +29,8 @@
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The frozen DDL of the framework tables, as a module's migration runs it. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <!-- The IDs in Fixtures/ are real generator output, as in a module's Domain.Shared. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

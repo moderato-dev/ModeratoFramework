@@ -17,6 +17,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The frozen DDL of the framework tables, as a module's migration runs it. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <ProjectReference Include="TestApp/Moderato.Testing.Integration.TestApp.csproj" />
     <!-- The in-process transport for the relay pass; the outbox DDL for reading the outbox. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />

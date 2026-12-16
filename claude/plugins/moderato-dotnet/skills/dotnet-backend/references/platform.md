@@ -28,7 +28,7 @@
 
 ## Configuration and DI
 - Options pattern + data annotations + `ValidateOnStart`. App Configuration per environment, Key Vault, user secrets locally.
-- Connection strings are read lazily (when the DbContext is built): build-time OpenAPI generation and `migrate` start `Program` without them.
+- Connection strings are read lazily (when the DbContext is built): build-time OpenAPI generation starts `Program` without them.
 - Handlers, repositories scoped; singleton only if stateless and thread-safe. `ValidateScopes` + `ValidateOnBuild` always (`AddModeratoServiceDefaults`).
 - Adapters (messaging transport, jobs adapter) are chosen by configuration in the host ([messaging.md](messaging.md), [jobs.md](jobs.md)).
 

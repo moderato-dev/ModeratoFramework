@@ -1,0 +1,17 @@
+#nullable enable
+Moderato.Migrations.IdempotencyTableScripts
+Moderato.Migrations.ModuleMigrations
+Moderato.Migrations.ModuleVersionTable
+Moderato.Migrations.ModuleVersionTable.AppliedOnColumnName.get -> string!
+Moderato.Migrations.ModuleVersionTable.ColumnName.get -> string!
+Moderato.Migrations.ModuleVersionTable.CreateWithPrimaryKey.get -> bool
+Moderato.Migrations.ModuleVersionTable.DescriptionColumnName.get -> string!
+Moderato.Migrations.ModuleVersionTable.ModuleVersionTable(string! schema) -> void
+Moderato.Migrations.ModuleVersionTable.OwnsSchema.get -> bool
+Moderato.Migrations.ModuleVersionTable.SchemaName.get -> string!
+Moderato.Migrations.ModuleVersionTable.TableName.get -> string!
+Moderato.Migrations.ModuleVersionTable.UniqueIndexName.get -> string!
+Moderato.Migrations.OutboxTableScripts
+static Moderato.Migrations.IdempotencyTableScripts.CreateV1(string! schema) -> string!
+static Moderato.Migrations.ModuleMigrations.MigrateUp(string! connectionString, string! schema, System.Reflection.Assembly! migrationsAssembly) -> void
+static Moderato.Migrations.OutboxTableScripts.CreateV1(string! schema) -> string!

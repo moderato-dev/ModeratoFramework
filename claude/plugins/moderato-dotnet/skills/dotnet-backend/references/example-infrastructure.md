@@ -1,6 +1,6 @@
 # Example: repository, DbContext, registration, migration
 
-Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database`. Contents: repository · DbContext · registration · migration.
+Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking.Database.Migrations`. Contents: repository · DbContext · registration · migration.
 
 <!-- snippet: account-repository -->
 ```csharp
@@ -95,7 +95,7 @@ public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuil
 
 <!-- snippet: create-banking-tables -->
 ```csharp
-// Banking.Infrastructure.Database/Migrations/CreateBankingTables.cs — FluentMigrator; framework tables from their frozen V1 scripts.
+// Banking.Database.Migrations/CreateBankingTables.cs — FluentMigrator; framework tables from their frozen V1 scripts.
 [Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
 public sealed class CreateBankingTables : Migration
 {
@@ -103,7 +103,7 @@ public sealed class CreateBankingTables : Migration
 
     public override void Up()
     {
-        // The schema itself is created with the version table (BankingVersionTable.OwnsSchema).
+        // The schema itself is created with the module's history table (ModuleVersionTable owns it).
         // … Customers: the same shape
 
         Create.Table("Accounts").InSchema(SchemaName)
@@ -119,13 +119,13 @@ public sealed class CreateBankingTables : Migration
         Create.Index("IX_Accounts_TenantId_CustomerId").OnTable("Accounts").InSchema(SchemaName)
             .OnColumn("TenantId").Ascending().OnColumn("CustomerId").Ascending();
 
-        Execute.Sql(OutboxTables.CreateScriptV1(SchemaName));
-        Execute.Sql(IdempotencyTables.CreateScriptV1(SchemaName));
+        Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
+        Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
     }
 
     public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }
 ```
-`BankingMigrations.MigrateUp(connectionString)` runs it; the host's `migrate` command calls it (never at app start).
+`BankingMigrations.MigrateUp(connectionString)` (`ModuleMigrations.MigrateUp` with the module's schema) runs it; `Banking.Migrator` calls it before the host starts, the integration tests through the same code (never at app start).
 
 Module wiring: [example-module.md](example-module.md).

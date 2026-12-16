@@ -1,14 +1,13 @@
 using FluentMigrator;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Migrations;
 using ModeratoModule.Domain.Shared;
 
-namespace ModeratoModule.Infrastructure.Database.Migrations;
+namespace ModeratoModule.Database.Migrations;
 
 /// <summary>
 /// Version 1 of the module's tables: the framework's outbox, inbox and idempotency tables from their frozen V1 scripts. An
 /// aggregate's table is added by a migration of its own (tenant column first in every index, audit columns). Never edit an
-/// applied migration: add one.
+/// applied migration: add one. Expand → contract: drop or rename only in a later release than the code that stops using it.
 /// </summary>
 [Migration(2026_01_01_0001, "moderato-module: outbox, inbox, idempotency")]
 public sealed class CreateModeratoModuleTables : Migration
@@ -18,9 +17,9 @@ public sealed class CreateModeratoModuleTables : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        // The schema itself is created with the version table (ModeratoModuleVersionTable.OwnsSchema).
-        Execute.Sql(OutboxTables.CreateScriptV1(SchemaName));
-        Execute.Sql(IdempotencyTables.CreateScriptV1(SchemaName));
+        // The schema itself is created with the module's history table (ModuleVersionTable owns it).
+        Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
+        Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
     }
 
     /// <inheritdoc />

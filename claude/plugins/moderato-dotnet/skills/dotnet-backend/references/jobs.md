@@ -64,7 +64,7 @@ services.AddJobs(Name, jobs => jobs
 - Declarations are applied at start; recurring IDs of this module no longer declared are removed. No run-time recurring jobs.
 
 ## Host adapter (a configuration choice)
-`builder.AddModeratoJobs(jobs => …)`: `UseInMemory()` (default: tests, local, non-durable; `Host:IsJobsWorkerEnabled=false` stops the worker) or `UseHangfire("Jobs")` (durable; `HangfireJobsSchema.InstallAsync` in the `migrate` command). Exactly one.
+`builder.AddModeratoJobs(jobs => …)`: `UseInMemory()` (default: tests, local, non-durable; `Host:IsJobsWorkerEnabled=false` stops the worker) or `UseHangfire("Jobs")` (durable; `HangfireJobsSchema.InstallAsync` in the app's Migrator). Exactly one.
 
 ## Tests
 `BankingApi.Jobs` (`InMemoryJobs`) + `api.Time` (fake clock): `await api.Jobs.AdvanceAsync(TimeSpan.FromDays(7), api.Time.Advance, ct)` runs due jobs ([example-tests.md](example-tests.md)).

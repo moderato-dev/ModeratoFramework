@@ -33,7 +33,7 @@ public static partial class OutboxReader
         if (schema is null || !IdentifierRegex().IsMatch(schema))
             throw new ArgumentException($"'{schema}' is not a plain schema name (letters, digits, underscores).", nameof(schema));
 
-        // Same table as Moderato.EntityFrameworkCore.Outbox's OutboxTables.OutboxTableName; this package does not reference EF Core.
+        // Same table as Moderato.EntityFrameworkCore.Outbox's OutboxTables.OutboxTableName, read without the module's DbContext.
         var sql = $"SELECT [Type], [Source], [Headers], [Body] FROM [{schema}].[OutboxMessages]"
             + (type is null ? string.Empty : " WHERE [Type] = @type") + " ORDER BY [Sequence]";
         var rows = new List<OutboxMessageRow>();

@@ -11,4 +11,3 @@ static Moderato.EntityFrameworkCore.Outbox.EntityFrameworkOutboxServiceCollectio
 static Moderato.EntityFrameworkCore.Outbox.EntityFrameworkOutboxServiceCollectionExtensions.UseEntityFrameworkOutbox<TDbContext>(this Moderato.Messaging.ModuleMessagingBuilder! builder) -> Moderato.Messaging.ModuleMessagingBuilder!
 static Moderato.EntityFrameworkCore.Outbox.InboxRetentionExtensions.DeleteInboxMessagesProcessedBeforeAsync(this Microsoft.EntityFrameworkCore.DbContext! db, System.DateTimeOffset processedBefore, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 static Moderato.EntityFrameworkCore.Outbox.OutboxModelBuilderExtensions.ApplyModeratoOutbox(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> Microsoft.EntityFrameworkCore.ModelBuilder!
-static Moderato.EntityFrameworkCore.Outbox.OutboxTables.CreateScriptV1(string! schema) -> string!

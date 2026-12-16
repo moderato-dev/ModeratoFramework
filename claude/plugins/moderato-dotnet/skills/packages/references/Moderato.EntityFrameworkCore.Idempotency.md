@@ -6,7 +6,7 @@ The durable `IIdempotencyStore` of a module, over its own DbContext on SQL Serve
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Idempotency" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
 2. DbContext: `modelBuilder.ApplyModeratoIdempotency()` in `OnModelCreating`, after `HasDefaultSchema("<module>")`. No `EnableRetryOnFailure` on this DbContext.
 3. Module: `services.AddEntityFrameworkIdempotency<TDbContext>(Name)`; host: `services.AddModeratoIdempotency()` and `app.UseModeratoIdempotency()` ([Moderato.AspNetCore.Idempotency](Moderato.AspNetCore.Idempotency.md)).
-4. Migration: the table below, e.g. FluentMigrator `Execute.Sql(IdempotencyTables.CreateScriptV1("banking"))` after creating the schema.
+4. Migration: the table below, from the module's migration: `Execute.Sql(IdempotencyTableScripts.CreateV1("banking"))` ([Moderato.Migrations](Moderato.Migrations.md)).
 
 ## Use
 ```csharp
@@ -34,7 +34,7 @@ await db.DeleteExpiredIdempotencyRecordsAsync(time.GetUtcNow(), batchSize: 1000,
 |-|-|
 |`ApplyModeratoIdempotency()`|`ModelBuilder` extension: maps the table into the default schema|
 |`AddEntityFrameworkIdempotency<TDbContext>(module)`|Keyed scoped `IIdempotencyStore` over the scope's DbContext; once per module|
-|`IdempotencyTables`|`TableName`; `CreateScriptV1(schema)`: the DDL (never changes; a v2 ships separately)|
+|`IdempotencyTables`|`TableName` the model maps (the DDL: `IdempotencyTableScripts` in `Moderato.Migrations`)|
 |`DeleteExpiredIdempotencyRecordsAsync(now, batchSize, ct)`|`DbContext` extension for the retention job; returns the rows deleted|
 |`EntityFrameworkIdempotencyOptions`|`LockTimeout`|
 

@@ -1,13 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Storage model, repositories, read stores, database jobs and the module's migrations (FluentMigrator, ADR-0005).
-    App: <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />, "Microsoft.EntityFrameworkCore.SqlServer",
-    "FluentMigrator", "FluentMigrator.Runner.SqlServer".
+    Storage model, repositories, read stores and database jobs. The DbContext maps the tables the module's migrations
+    create (Banking.Database.Migrations, ADR-0005); it never creates them.
+    App: <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />, "Microsoft.EntityFrameworkCore.SqlServer".
   -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <PackageReference Include="FluentMigrator" />
-    <PackageReference Include="FluentMigrator.Runner.SqlServer" />
     <ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Infrastructure.EfCore/Moderato.Layer.Infrastructure.EfCore.csproj" />
   </ItemGroup>

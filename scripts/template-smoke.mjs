@@ -35,7 +35,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query' },
 ];
 
-const APP_TESTS = 3 + 1 + 1 + 5 + 1 + 1 + 2;   // app conventions: 3; ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2
+const APP_TESTS = 4 + 1 + 1 + 5 + 1 + 1 + 2;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2
 const FRONTEND_FEATURE = 'products';
 const step = (text) => console.log(`\n== ${text}`);
 function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = consumer } = {}) {
@@ -112,11 +112,11 @@ try {
   const wiredHost = wireModuleIntoHost({ module: MODULE }, {
     program: read(...hostDir, 'Program.cs'),
     settings: read(...hostDir, 'HostSettings.cs'),
-    migrations: read(...hostDir, 'Migrations', 'DatabaseMigrations.cs'),
+    migrations: read('src', `${APP}.Migrator`, 'DatabaseMigrations.cs'),
   });
   write([...hostDir, 'Program.cs'], wiredHost.program);
   write([...hostDir, 'HostSettings.cs'], wiredHost.settings);
-  write([...hostDir, 'Migrations', 'DatabaseMigrations.cs'], wiredHost.migrations);
+  write(['src', `${APP}.Migrator`, 'DatabaseMigrations.cs'], wiredHost.migrations);
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
   // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
@@ -187,6 +187,7 @@ try {
   if (hasSqlServer()) {
     step('slow tests of the generated module (SQL Server available)');
     passes('the host is ready on the migrated database', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
+    passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
     passes('the placeholder flow of the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 1);
     isRed('integration tests', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');

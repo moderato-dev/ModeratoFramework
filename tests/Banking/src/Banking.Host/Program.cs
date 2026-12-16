@@ -1,6 +1,5 @@
 using Banking.Domain.Shared;
 using Banking.Host;
-using Banking.Host.Migrations;
 using Banking.Module;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Endpoints;
@@ -22,12 +21,6 @@ using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
-
-if (args is [DatabaseMigrations.Command, ..])
-{
-    await DatabaseMigrations.RunAsync(builder.Configuration, CancellationToken.None);
-    return;
-}
 
 // Platform: telemetry, health, limits, container validation; context, tenants from configuration, auditing.
 builder.AddModeratoServiceDefaults();

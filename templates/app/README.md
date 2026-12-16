@@ -6,7 +6,7 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 ```bash
 dotnet build                      # also writes src/ModeratoApp.Host/openapi/ModeratoApp.Host.json: commit it
 eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker compose up -d
-dotnet run --project src/ModeratoApp.Host -- migrate
+dotnet run --project src/ModeratoApp.Migrator
 dotnet run --project src/ModeratoApp.Host
 ```
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
@@ -52,9 +52,9 @@ dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/Mo
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 
 ## Migrate
-`dotnet ModeratoApp.Host.dll migrate` is the deploy pipeline's step before the new version starts. Each module has its own version table. In Development (`dotnet run ... -- migrate`) it creates a database that is missing; elsewhere the database is the infrastructure's.
+`src/ModeratoApp.Migrator` migrates every database before the new version of the host starts, with an identity that may run DDL (the host needs data rights only). Each module has its own version table. In Development (`dotnet run --project src/ModeratoApp.Migrator`) it creates a database that is missing; elsewhere the database is the infrastructure's. Any runner that starts a process or a container runs it: a pipeline step (`dotnet ModeratoApp.Migrator.dll`) or a container job (e.g. an Azure Container Apps job) before the host's new revision. Schema changes go expand → contract: add first, drop or rename only in a later release than the code that stops using it.
 
-`dotnet run --project src/ModeratoApp.Host -- seed` (after `migrate`) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
+`dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
 
 ## Add
 ```bash

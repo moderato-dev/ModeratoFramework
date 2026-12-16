@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Data.SqlClient;
-using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Migrations;
+using Moderato.Modules.Audit.Migrations;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
@@ -15,17 +16,16 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
     public const string Name = "SqlServer";
 }
 
-/// <summary>One database for the audit module and the audited notes module, migrated as their FluentMigrator migrations would.</summary>
+/// <summary>One database for the audit module (its own migrations, as the app's Migrator runs them) and the audited notes module.</summary>
 public sealed class AuditDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
 {
     public string ConnectionString => Database.ConnectionString;
 
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
-        await ExecuteAsync(connectionString, "CREATE SCHEMA audit;", cancellationToken);
-        await ExecuteAsync(connectionString, AuditTables.CreateScriptV1(), cancellationToken);
+        AuditMigrations.MigrateUp(connectionString);
         await ExecuteAsync(connectionString, "CREATE SCHEMA notes;", cancellationToken);
-        await ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(NotesModule.ModuleName), cancellationToken);
+        await ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(NotesModule.ModuleName), cancellationToken);
         await ExecuteAsync(connectionString, NotesModule.CreateScript, cancellationToken);
     }
 

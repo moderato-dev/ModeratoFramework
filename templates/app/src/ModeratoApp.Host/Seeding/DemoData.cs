@@ -1,7 +1,7 @@
 namespace ModeratoApp.Host.Seeding;
 
 /// <summary>
-/// <c>dotnet ModeratoApp.Host.dll seed</c>: demo data for a local run, after <c>migrate</c>. Empty on purpose: fill it as the
+/// <c>dotnet ModeratoApp.Host.dll seed</c>: demo data for a local run, after the Migrator (<c>dotnet run --project src/ModeratoApp.Migrator</c>). Empty on purpose: fill it as the
 /// modules appear. Rules: seed code lives in the host (modules do not know each other), goes through the modules' own use cases
 /// (handlers resolved in a tenant scope, never SQL), is idempotent (a tenant that is already seeded is left alone), and relays the
 /// outbox at the end so subscribers (other modules) catch up.

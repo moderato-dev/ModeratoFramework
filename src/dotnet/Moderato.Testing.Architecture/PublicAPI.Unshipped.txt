@@ -16,6 +16,7 @@ Moderato.Testing.Architecture.EndpointDescriptor.ResponseType.init -> void
 Moderato.Testing.Architecture.EndpointDescriptor.Route.get -> string!
 Moderato.Testing.Architecture.EndpointDescriptor.Route.init -> void
 Moderato.Testing.Architecture.FrameworkConventions
+Moderato.Testing.Architecture.HostConventions
 Moderato.Testing.Architecture.ModuleAssemblies
 Moderato.Testing.Architecture.ModuleAssemblies.AllowDomainReferences(params string![]! names) -> Moderato.Testing.Architecture.ModuleAssemblies!
 Moderato.Testing.Architecture.ModuleAssemblies.Api(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
@@ -58,6 +59,7 @@ static Moderato.Testing.Architecture.ApiConventions.ListEndpointsReturnPagedResu
 static Moderato.Testing.Architecture.EndpointDescriptor.operator !=(Moderato.Testing.Architecture.EndpointDescriptor? left, Moderato.Testing.Architecture.EndpointDescriptor? right) -> bool
 static Moderato.Testing.Architecture.EndpointDescriptor.operator ==(Moderato.Testing.Architecture.EndpointDescriptor? left, Moderato.Testing.Architecture.EndpointDescriptor? right) -> bool
 static Moderato.Testing.Architecture.FrameworkConventions.VersionsMatch(string! repositoryRoot) -> void
+static Moderato.Testing.Architecture.HostConventions.HostLoadsNoMigrations(System.Reflection.Assembly! hostAssembly) -> void
 static Moderato.Testing.Architecture.ModuleConventions.For(System.Action<Moderato.Testing.Architecture.ModuleAssemblies!>! configure) -> Moderato.Testing.Architecture.ModuleConventions!
 static Moderato.Testing.Architecture.SchemaProperty.operator !=(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
 static Moderato.Testing.Architecture.SchemaProperty.operator ==(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool

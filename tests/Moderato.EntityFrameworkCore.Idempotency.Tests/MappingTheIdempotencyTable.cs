@@ -48,24 +48,3 @@ public sealed class MappingTheIdempotencyTable : IDisposable
     private ITable Table() =>
         Assert.Single(_db.Model.GetRelationalModel().Tables, table => table.Name == IdempotencyTables.TableName);
 }
-
-/// <summary>The DDL for the module's migration.</summary>
-public sealed class ScriptingTheIdempotencyTable
-{
-    [Fact]
-    public void Creates_the_table_and_its_expiry_index_in_the_schema()
-    {
-        var script = IdempotencyTables.CreateScriptV1("banking");
-
-        Assert.Contains("CREATE TABLE [banking].[IdempotencyRecords]", script, StringComparison.Ordinal);
-        Assert.Contains("CONSTRAINT [PK_IdempotencyRecords] PRIMARY KEY CLUSTERED ([Id])", script, StringComparison.Ordinal);
-        Assert.Contains("CREATE INDEX [IX_IdempotencyRecords_ExpiresAt] ON [banking].[IdempotencyRecords] ([ExpiresAt])", script, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("banking]; DROP TABLE x; --")]
-    [InlineData("1banking")]
-    public void Refuses_a_schema_that_is_not_a_plain_identifier(string schema) =>
-        Assert.Throws<ArgumentException>(() => IdempotencyTables.CreateScriptV1(schema));
-}

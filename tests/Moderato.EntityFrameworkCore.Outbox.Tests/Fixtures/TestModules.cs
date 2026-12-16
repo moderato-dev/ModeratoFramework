@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
+using Moderato.Migrations;
 
 namespace Moderato.EntityFrameworkCore.Outbox.Tests.Fixtures;
 
@@ -76,8 +77,8 @@ internal static class TestMigrations
     {
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA orders;", cancellationToken);
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA shipping;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(OrdersDbContext.Schema), cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(ShippingDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(ShippingDbContext.Schema), cancellationToken);
         await Sql.ExecuteAsync(connectionString, """
             CREATE TABLE orders.Orders (Id bigint NOT NULL PRIMARY KEY, Amount decimal(18, 2) NOT NULL);
             CREATE TABLE shipping.Shipments (Id bigint IDENTITY NOT NULL PRIMARY KEY, OrderId bigint NOT NULL, Amount decimal(18, 2) NOT NULL);

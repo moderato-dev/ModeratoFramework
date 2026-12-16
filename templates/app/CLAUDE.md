@@ -9,7 +9,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |-|-|
 |Hosting|<App Service / Container Apps / Functions>|
 |Database|Azure SQL; one database, one schema per module|
-|Migrations|FluentMigrator, run by `dotnet run --project src/ModeratoApp.Host -- migrate` (never at app start)|
+|Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
 |Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|base en; nl (`locales/*.json` per module)|
@@ -26,7 +26,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 dotnet build                          # 0 warnings: warnings are errors
 dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
 eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
-dotnet run --project src/ModeratoApp.Host -- migrate   # deploy step: migrates every database
+dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every database (creates them in Development)
 dotnet new moderato-module -n <Module> --app ModeratoApp
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json

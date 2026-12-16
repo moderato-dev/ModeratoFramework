@@ -6,6 +6,7 @@ using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
+using Moderato.Migrations;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
@@ -110,7 +111,7 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA banking;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(BankingDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(BankingDbContext.Schema), cancellationToken);
         await Sql.ExecuteAsync(connectionString, $"""
             CREATE TABLE banking.Customers (
                 Id bigint IDENTITY NOT NULL PRIMARY KEY, Name nvarchar(100) NOT NULL, Iban nvarchar(34) NULL, LastSeenAt datetimeoffset NULL,

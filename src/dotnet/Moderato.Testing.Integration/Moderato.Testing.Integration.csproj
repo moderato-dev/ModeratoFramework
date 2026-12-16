@@ -6,6 +6,8 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <!-- Not pinned centrally yet: same version as Microsoft.EntityFrameworkCore.SqlServer 11.0.1 brings in. Move to Directory.Packages.props. -->
     <PackageReference Include="Microsoft.Data.SqlClient" />
+    <!-- SchemaAssert reads the DbContext's relational model; the provider comes with the module's DbContext. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="xunit.v3.assert" />
     <PackageReference Include="xunit.v3.extensibility.core" />

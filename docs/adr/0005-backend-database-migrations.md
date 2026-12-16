@@ -2,7 +2,7 @@
 
 Accepted · backend · 2026-12-07
 
-Amendment decided 2026-12-16: separate migrator + migrations projects, schema-vs-model test, expand/contract, runner-agnostic (#14)
+Amended 2026-12-16 (#14): separate `<App>.Migrator` and `<M>.Database.Migrations` projects, framework scripts out of the EF packages, schema-vs-model test, expand → contract, runner-agnostic.
 
 ## Context
 - Migrations per module. EF designer files duplicate the model; many migrations → slow builds.
@@ -15,18 +15,23 @@ Amendment decided 2026-12-16: separate migrator + migrations projects, schema-vs
 |FluentMigrator / DbUp|Independent of the model|Database tests that verify schema vs storage model|
 
 ## Decision
-- FluentMigrator, one runner and one version table per module (`<schema>.VersionInfo`, `OwnsSchema`), `Infrastructure.Database/Migrations/`; migrations are `[Migration(yyyy_MM_dd_nnnn)]` classes, forward only (`Down` throws).
-- Framework tables come from frozen scripts: `OutboxTables.CreateScriptV1(schema)`, `IdempotencyTables.CreateScriptV1(schema)`, `AuditTables.CreateScriptV1()`; a changed layout ships as a V2 script.
-- Migrations never run at app start. The host has a `migrate` command (`dotnet Host.dll migrate`: every module, the audit module, Hangfire's schema) that the deploy pipeline runs before the new version starts, with an identity that may run DDL; the running app needs data rights only. Integration tests run the same command once per test database.
-- Why: the storage model differs from the domain model (ADR-0003), so EF-generated migrations would describe the wrong thing; DbContexts only map tables and never create them.
+- FluentMigrator, one runner and one version table per module (`<schema>.VersionInfo`, owns the schema). Migrations live in their own project per module, `<M>.Database.Migrations` (sees `<M>.Domain.Shared`, never the DbContext); they are `[Migration(yyyy_MM_dd_nnnn)]` classes, forward only (`Down` throws). `Moderato.Migrations` holds the runner (`ModuleMigrations.MigrateUp`, `ModuleVersionTable`) and the frozen framework scripts.
+- Framework tables come from frozen scripts in `Moderato.Migrations`, not from the EF Core packages: `OutboxTableScripts.CreateV1(schema)`, `IdempotencyTableScripts.CreateV1(schema)`; the audit module ships its own migrations (`Moderato.Modules.Audit.Migrations`: `AuditMigrations.MigrateUp`). A changed layout ships as a V2 script. The EF packages keep only the names they map.
+- Migrations never run at app start. A separate console app `<App>.Migrator` migrates every database (each module, the audit module, Hangfire's schema) with an identity that may run DDL, before the new version starts; the host needs data rights only and loads no migrations (`HostConventions.HostLoadsNoMigrations`). Same code everywhere: `dotnet run --project src/<App>.Migrator` locally (creates a missing database in Development), the integration-test fixture calls its `DatabaseMigrations.RunAsync` once per test database.
+- Runner-agnostic: the Migrator is a plain executable/container image, exit code 0 = up to date. A pipeline step (`dotnet <App>.Migrator.dll`) and a container job (e.g. an Azure Container Apps job started before the new revision) are two documented ways to run it; neither is baked into the framework.
+- Expand → contract: a release only adds (tables, nullable or defaulted columns, indexes); a drop or rename ships in a later release than the code that stops using the old shape, so the running version keeps working during and after the migration. Enforcement check: open (#14).
+- Schema-vs-model test: per DbContext, `SchemaAssert.MatchesModelAsync<TDbContext>(api.Services)` (`Moderato.Testing.Integration`) compares the migrated test database with the EF Core model: tables, columns (store type, nullability), sequences, and NOT NULL columns the model does not map. The module template generates it.
+- Why: the storage model differs from the domain model (ADR-0003), so EF-generated migrations would describe the wrong thing; DbContexts only map tables and never create them. A separate executable keeps FluentMigrator and DDL rights out of the production host.
 
 ## Rejected
 |Alternative|Why|
 |-|-|
 |EF Core code-first migrations|Designer files duplicate the model; many migrations slow builds; periodic migration zero; the DbContext is not the schema owner (storage rows, shadow columns, framework tables)|
 |DbUp|Not trialled; FluentMigrator covers the need with a typed builder and per-module version tables|
-|Migrate at app start|Needs DDL rights at runtime; races between instances; the OpenAPI build and `migrate` start `Program` without connection strings|
+|Migrate at app start|Needs DDL rights at runtime; races between instances; the OpenAPI build starts `Program` without connection strings|
+|`migrate` command in the host|FluentMigrator and DDL code ship in the production assembly; one image needs both rights|
 
 ## Consequences
 - Per module, run in CI against a real database (the integration fixture), combined with tenant data migrations.
-- Database tests (integration) verify schema vs storage model; a wrong column fails the first test that touches it.
+- Drift between migrations and EF model fails the schema-vs-model test, before the first query that touches it.
+- One more project per module and one per app; module wiring adds one `MigrateUp` line in the Migrator.

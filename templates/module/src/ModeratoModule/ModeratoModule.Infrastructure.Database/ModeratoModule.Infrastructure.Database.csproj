@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Storage model, repositories, read stores, database jobs and the module's migrations (FluentMigrator, ADR-0005).
+    Storage model, repositories, read stores and database jobs. The DbContext maps the tables the module's migrations
+    create (ModeratoModule.Database.Migrations, ADR-0005); it never creates them.
   -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <PackageReference Include="FluentMigrator" />
-    <PackageReference Include="FluentMigrator.Runner.SqlServer" />
     <ProjectReference Include="../ModeratoModule.Application/ModeratoModule.Application.csproj" />
     <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />
   </ItemGroup>

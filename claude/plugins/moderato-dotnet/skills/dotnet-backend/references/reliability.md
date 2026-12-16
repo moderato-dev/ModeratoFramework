@@ -9,7 +9,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 
 ## Idempotency of HTTP requests
 - `.RequireIdempotencyKey()`: the store claims the key in the request's transaction (`BeginAsync`), the handler's `SaveChanges` joins it, `CompleteAsync` stores the response and commits. Same key + same request → stored response, `Idempotent-Replayed: true`; other body → 422; in flight → 409.
-- Store: `services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module)`, keyed per module; `IdempotencyTables.CreateScriptV1` in the first migration; a recurring job deletes expired rows (`DeleteExpiredIdempotencyRecordsAsync`).
+- Store: `services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module)`, keyed per module; `IdempotencyTableScripts.CreateV1` in the first migration; a recurring job deletes expired rows (`DeleteExpiredIdempotencyRecordsAsync`).
 - The DbContext must not use `EnableRetryOnFailure`; the client's retry with the same key is the retry. Outside Development the host fails to start when an idempotent endpoint's module has no store.
 - Which answers are stored: [api.md](api.md#idempotency).
 

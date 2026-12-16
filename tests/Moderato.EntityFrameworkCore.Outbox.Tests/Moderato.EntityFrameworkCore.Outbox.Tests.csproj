@@ -19,6 +19,8 @@
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The frozen DDL of the framework tables, as a module's migration runs it. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <!-- The adapter contract tests, shared with every transport and store adapter. -->
     <Compile Include="../Shared/MessagingContract/**/*.cs" LinkBase="Contract" />
     <Using Include="Xunit" />

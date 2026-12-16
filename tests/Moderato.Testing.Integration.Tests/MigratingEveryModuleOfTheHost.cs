@@ -5,7 +5,7 @@ using Moderato.Testing.Integration.Tests.Fixtures;
 namespace Moderato.Testing.Integration.Tests;
 
 /// <summary>
-/// The host installs every module, so every fixture migrates every module: through the host's own <c>migrate</c> command
+/// The host installs every module, so every fixture migrates every module: through the app's Migrator code
 /// (<c>DatabaseMigrations.RunAsync(configuration)</c>), fed the configuration the fixture builds for the test database.
 /// </summary>
 [Collection(SqlServerTests.Name)]
@@ -22,7 +22,7 @@ public sealed class MigratingEveryModuleOfTheHost(WholeHostApi api) : IClassFixt
     }
 
     [Fact]
-    public void The_migration_configuration_carries_the_settings_the_migrate_command_reads()
+    public void The_migration_configuration_carries_the_settings_the_Migrator_reads()
     {
         Assert.Equal("Hangfire", api.MigratedWith!["Host:JobsAdapter"]);
     }
@@ -49,7 +49,7 @@ public sealed class WholeHostApi(TestSqlServer sqlServer) : ApiFixture<Program>(
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [AuditConnectionStringName];
 
-    /// <summary>What the host's <c>DatabaseMigrations.RunAsync(configuration, ct)</c> gets.</summary>
+    /// <summary>What the Migrator's <c>DatabaseMigrations.RunAsync(configuration, ct)</c> gets.</summary>
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         MigratedWith = MigrationConfiguration(connectionString, new Dictionary<string, string?> { ["Host:JobsAdapter"] = "Hangfire" });

@@ -14,4 +14,3 @@ Moderato.Modules.Audit.AuditModuleBuilder.UseSqlServerConnectionString(string! n
 Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions
 Moderato.Modules.Audit.AuditTables
 static Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions.AddAuditModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Audit.AuditModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
-static Moderato.Modules.Audit.AuditTables.CreateScriptV1() -> string!

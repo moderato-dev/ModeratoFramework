@@ -67,6 +67,7 @@
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
+    <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Bff.Tests/Moderato.AspNetCore.Bff.Tests.csproj" />
@@ -84,10 +85,12 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
+    <Project Path="tests/Moderato.Migrations.Tests/Moderato.Migrations.Tests.csproj" />
     <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
   </Folder>
   <Folder Name="/Modules/">
     <Project Path="src/dotnet/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
+    <Project Path="src/dotnet/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
     <Project Path="tests/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj" />
     <Project Path="tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
@@ -124,9 +127,11 @@
   </Folder>
   <Folder Name="/Samples/Banking/">
     <Project Path="tests/Banking/src/Banking.Host/Banking.Host.csproj" />
+    <Project Path="tests/Banking/src/Banking.Migrator/Banking.Migrator.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Api/Banking.Api.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Application.Contracts/Banking.Application.Contracts.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Application/Banking.Application.csproj" />
+    <Project Path="tests/Banking/src/Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Domain/Banking.Domain.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Infrastructure.Database/Banking.Infrastructure.Database.csproj" />

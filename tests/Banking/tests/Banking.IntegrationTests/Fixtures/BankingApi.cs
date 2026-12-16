@@ -2,9 +2,9 @@ using Banking.Application.Contracts;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
 using Banking.Host;
-using Banking.Host.Migrations;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Sanctions;
+using Banking.Migrator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.MultiTenancy;
@@ -32,7 +32,7 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
 
-    /// <summary>The host's own <c>migrate</c> command, against the test database: every module, and the deploy step is tested too.</summary>
+    /// <summary>The Migrator's own code, against the test database: every module, and the deploy step is tested too.</summary>
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
 

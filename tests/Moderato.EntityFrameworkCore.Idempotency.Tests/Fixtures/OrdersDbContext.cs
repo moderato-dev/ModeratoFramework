@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Migrations;
 
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests.Fixtures;
 
@@ -61,8 +62,8 @@ internal static class TestMigrations
     public static async Task RunAsync(string connectionString, CancellationToken cancellationToken)
     {
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA orders;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, IdempotencyTables.CreateScriptV1(OrdersDbContext.Schema), cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(OrdersDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(connectionString, IdempotencyTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
         await Sql.ExecuteAsync(connectionString, """
             CREATE TABLE orders.Orders (Id bigint NOT NULL PRIMARY KEY, Amount decimal(18, 2) NOT NULL);
             CREATE TABLE orders.Notes (Marker nvarchar(100) NOT NULL PRIMARY KEY);

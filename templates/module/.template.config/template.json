@@ -10,7 +10,7 @@
   ],
   "identity": "Moderato.Template.Module",
   "name": "Moderato module",
-  "description": "A module of a Moderato app: Domain.Shared, Domain, Application.Contracts, Application, Infrastructure.Database, Api, Module, Domain.Tests, IntegrationTests and its convention tests, without features. Run it in the app root.",
+  "description": "A module of a Moderato app: Domain.Shared, Domain, Application.Contracts, Application, Infrastructure.Database, Database.Migrations, Api, Module, Domain.Tests, IntegrationTests and its convention tests, without features. Run it in the app root.",
   "shortName": "moderato-module",
   "tags": {
     "language": "C#",
@@ -115,6 +115,9 @@
     },
     {
       "path": "src/ModeratoModule/ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj"
+    },
+    {
+      "path": "src/ModeratoModule/ModeratoModule.Database.Migrations/ModeratoModule.Database.Migrations.csproj"
     },
     {
       "path": "src/ModeratoModule/ModeratoModule.Api/ModeratoModule.Api.csproj"

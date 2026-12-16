@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
-using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Migrations;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Testing.Integration;
 
@@ -28,7 +28,7 @@ public sealed class OrdersDatabase(TestSqlServer sqlServer) : DatabaseFixture(sq
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         await ExecuteAsync(connectionString, "CREATE SCHEMA orders;", cancellationToken);
-        await ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(OrdersDbContext.Schema), cancellationToken);
+        await ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
         await ExecuteAsync(connectionString, $"""
             CREATE TABLE orders.Orders (
                 Id bigint IDENTITY NOT NULL PRIMARY KEY, Customer nvarchar(100) NOT NULL, Version bigint NOT NULL,
@@ -38,7 +38,7 @@ public sealed class OrdersDatabase(TestSqlServer sqlServer) : DatabaseFixture(sq
                 Product nvarchar(100) NOT NULL, Quantity int NOT NULL, TenantId varchar(63) NOT NULL, {AuditColumns});
             """, cancellationToken);
         await ExecuteAsync(connectionString, "CREATE SCHEMA invoicing;", cancellationToken);
-        await ExecuteAsync(connectionString, OutboxTables.CreateScriptV1(InvoicingDbContext.Schema), cancellationToken);
+        await ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(InvoicingDbContext.Schema), cancellationToken);
         await ExecuteAsync(connectionString,
             "CREATE TABLE invoicing.Invoices (Id bigint IDENTITY NOT NULL PRIMARY KEY, Customer nvarchar(100) NOT NULL, TenantId varchar(63) NOT NULL);",
             cancellationToken);

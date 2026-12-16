@@ -6,7 +6,7 @@
 |Small, ~€0/month|Container Apps, scale to zero (Functions later via `Moderato.Functions`)|Table Storage / Cosmos serverless|Static Web App(s)|
 
 - Container Apps run the same minimal APIs as App Service. Jobs: Hangfire adapter (`Host:JobsAdapter=Hangfire`) in the app; triggers once on Functions. Messaging: in-process while it is one app, Azure Service Bus (`Host:MessagingTransport=AzureServiceBus`) when modules split.
-- The app migrates with the host command `migrate` as a pipeline step before the new version starts, with an identity that may run DDL; the running app needs data rights only.
+- The app's Migrator (`<App>.Migrator`, ADR-0005) runs before the new version starts, with an identity that may run DDL; the running app needs data rights only. Either a pipeline step (`dotnet <App>.Migrator.dll`) or a Container Apps job (manual trigger, same image registry, started and awaited before the new revision); the framework bakes in neither.
 - Central micro-frontend hosting: later.
 
 ## Local (ADR-0017)

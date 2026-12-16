@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ModeratoApp.Migrator": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

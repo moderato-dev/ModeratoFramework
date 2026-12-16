@@ -1,6 +1,6 @@
 using Moderato.Testing.Integration;
 using ModeratoApp.Host;
-using ModeratoApp.Host.Migrations;
+using ModeratoApp.Migrator;
 using ModeratoModule.Domain.Shared;
 
 namespace ModeratoModule.IntegrationTests.Fixtures;
@@ -20,8 +20,8 @@ public sealed class ModeratoModuleApi(TestSqlServer sqlServer) : ApiFixture<Prog
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     /// <summary>
-    /// The host's own migrate command: every module the host installs (the host boots them all, so their jobs and subscribers
-    /// need their tables), the audit module, and Hangfire's schema when a test sets <c>Host:JobsAdapter</c>.
+    /// The Migrator's own code: every module the host installs (the host boots them all, so their jobs and subscribers need
+    /// their tables), the audit module, and Hangfire's schema when a test sets <c>Host:JobsAdapter</c>.
     /// </summary>
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);

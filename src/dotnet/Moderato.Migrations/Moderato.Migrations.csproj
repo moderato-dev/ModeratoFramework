@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    For <M>.Database.Migrations and the app's Migrator only (ADR-0005): FluentMigrator never reaches the host or another
+    production assembly. No reference to EF Core: the scripts are frozen DDL, the schema-vs-model test compares them with
+    the EF Core model.
+  -->
+  <ItemGroup>
+    <PackageReference Include="FluentMigrator.Runner.SqlServer" />
+  </ItemGroup>
+</Project>

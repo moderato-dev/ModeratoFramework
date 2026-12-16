@@ -10,7 +10,7 @@ const insertAfter = (text, marker, line) => {
 const prependUsings = (text, usings) =>
   usings.filter((u) => !new RegExp(`^using ${u.replaceAll(".", "\\.")};`, "m").test(text)).map((u) => `using ${u};`).join('\n').replace(/(.+)/s, '$1\n') + text;
 
-/** Host edits for a new module (README of the module template). `app` and `module` are PascalCase names. */
+/** Host and Migrator edits for a new module (README of the module template). `app` and `module` are PascalCase names. */
 export function wireModuleIntoHost({ module }, files) {
   const program = files.program
     .replace(/^if \(HostSettings\.HasModules\)$/m, `builder.AddModule<${module}Module>();\nif (HostSettings.HasModules)`);
@@ -19,10 +19,10 @@ export function wireModuleIntoHost({ module }, files) {
     `AuditedModules { get; } = [${[current, `${module}.Domain.Shared.${module}Names.Module`].filter(Boolean).join(', ')}];`);
   if (settings === files.settings) throw new Error('HostSettings.cs: AuditedModules not found');
   const migrate =
-    `        ${module}.Infrastructure.Database.Migrations.${module}Migrations.MigrateUp(` +
-    `HostSettings.ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName));`;
-  const migrations = files.migrations.replace(/^(\s*)MigrateAudit\(/m, `${migrate}\n$1MigrateAudit(`);
-  if (migrations === files.migrations) throw new Error('DatabaseMigrations.cs: MigrateAudit call not found');
+    `        ${module}.Database.Migrations.${module}Migrations.MigrateUp(` +
+    `ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName));`;
+  const migrations = files.migrations.replace(/^(\s*)AuditMigrations\.MigrateUp\(/m, `${migrate}\n$1AuditMigrations.MigrateUp(`);
+  if (migrations === files.migrations) throw new Error('Migrator DatabaseMigrations.cs: AuditMigrations.MigrateUp call not found');
   return { program: prependUsings(program, ['Moderato.Modularity', `${module}.Module`]), settings, migrations };
 }
 

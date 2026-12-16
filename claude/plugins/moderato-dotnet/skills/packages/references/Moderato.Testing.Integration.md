@@ -112,7 +112,7 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 |Outbound HTTP (`IHttpClientFactory` clients)|Still on the real network handler: loopback hosts go through, any other host throws `InvalidOperationException` at once (no retry on the fake clock = no hang) naming the client and how to stub it (`AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` or `ReplaceService`). Every fixture of the host needs the stub|
 |`CreateClientAs(...)`, `CreateAnonymousClient()`|Clients (also on any `WebApplicationFactory<T>`)|
 
-`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the host's own command:
+`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the app's Migrator code (`<App>.Migrator`, referenced by the test project):
 ```csharp
 protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
 protected override Task MigrateAsync(string connectionString, CancellationToken ct) =>
@@ -120,6 +120,7 @@ protected override Task MigrateAsync(string connectionString, CancellationToken 
 ```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).
+Schema-vs-model test (ADR-0005), one per DbContext, on the migrated test database: `await SchemaAssert.MatchesModelAsync<BankingDbContext>(api.Services)` (or `MatchesModelAsync(dbContext)`). Fails, listing every difference, when a mapped table, column or sequence is missing, a column's store type or nullability differs (a model type without length/precision accepts the database's), or a NOT NULL column the model does not map has no default (identity, computed, rowversion or default constraint), so inserts through the model would fail. Unmapped tables (`VersionInfo`) and unmapped nullable columns (an expand step ahead of the code) pass. SQL Server.
 
 ## HTTP helpers
 |Scenario|Helper|

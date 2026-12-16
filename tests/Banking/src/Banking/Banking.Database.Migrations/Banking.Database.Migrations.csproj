@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The module's migrations (FluentMigrator, ADR-0005): they own the schema, BankingDbContext only maps it (the
+    schema-vs-model test checks both agree). Only the Migrator and the tests reference this project, so FluentMigrator never
+    reaches the host. Sees Domain.Shared for the schema name and column lengths, never the DbContext.
+    App: <PackageReference Include="Moderato.Migrations" />.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Migrations/Moderato.Migrations.csproj" />
+  </ItemGroup>
+</Project>

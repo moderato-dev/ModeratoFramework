@@ -43,6 +43,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.Ids` · `.Idempotency`|One concern each|EF Core (SQL Server)|
+|`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Functions`|Explicit HTTP triggers calling handlers (later)|Azure Functions worker|
@@ -50,13 +51,13 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 ## Modules
 |Package|Contents|
 |-|-|
-|`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit`|Reusable audit module (ADR-0004): wire contract `<module>.audit-recorded.v1` and `QUERY /audit/records` types · the module|
+|`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): wire contract `<module>.audit-recorded.v1` and `QUERY /audit/records` types · the module · its migrations (for the app's Migrator)|
 
 ## Testing
 |Package|Contents|Depends on|
 |-|-|-|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
-|`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
+|`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions, `SchemaAssert` (schema vs EF model)|Testcontainers, ASP.NET Core testing, EF Core relational|
 |`Moderato.Testing.Architecture`|Reflection-based layer, module and API rules (no external library)|—|
 
 ## Layer packages

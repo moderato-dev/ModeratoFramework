@@ -78,6 +78,7 @@
     <PackageVersion Include="Moderato.Functions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Audit.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
@@ -88,5 +89,6 @@
     <PackageVersion Include="Moderato.Layer.Infrastructure.EfCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Host" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Testing" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Migrations" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

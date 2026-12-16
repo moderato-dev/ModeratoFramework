@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Migrations;
 using Moderato.Testing.Integration.Tests.Fixtures;
 
 namespace Moderato.Testing.Integration.Tests;
@@ -52,6 +53,6 @@ public sealed class OutboxDatabase(TestSqlServer sqlServer) : DatabaseFixture(sq
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         await Sql.ExecuteAsync(connectionString, "EXEC('CREATE SCHEMA orders')");
-        await Sql.ExecuteAsync(connectionString, OutboxTables.CreateScriptV1("orders"));
+        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1("orders"));
     }
 }

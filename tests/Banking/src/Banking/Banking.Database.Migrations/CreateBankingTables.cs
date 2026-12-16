@@ -2,10 +2,9 @@ using Banking.Domain.Shared;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Customers;
 using FluentMigrator;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Migrations;
 
-namespace Banking.Infrastructure.Database.Migrations;
+namespace Banking.Database.Migrations;
 
 // <snippet:create-banking-tables>
 // FluentMigrator; framework tables from their frozen V1 scripts.
@@ -21,7 +20,7 @@ public sealed class CreateBankingTables : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        // The schema itself is created with the version table (BankingVersionTable.OwnsSchema).
+        // The schema itself is created with the module's history table (ModuleVersionTable owns it).
         // <snippet-hide> Customers: the same shape
         Create.Table("Customers").InSchema(SchemaName)
             .WithColumn("Id").AsInt64().NotNullable().PrimaryKey("PK_Customers").Identity()
@@ -60,8 +59,8 @@ public sealed class CreateBankingTables : Migration
         Create.Index("IX_Accounts_TenantId_CustomerId").OnTable("Accounts").InSchema(SchemaName)
             .OnColumn("TenantId").Ascending().OnColumn("CustomerId").Ascending();
 
-        Execute.Sql(OutboxTables.CreateScriptV1(SchemaName));
-        Execute.Sql(IdempotencyTables.CreateScriptV1(SchemaName));
+        Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
+        Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
     }
 
     /// <inheritdoc />

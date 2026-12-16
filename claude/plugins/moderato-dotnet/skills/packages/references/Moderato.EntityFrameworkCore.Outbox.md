@@ -6,7 +6,7 @@ The durable `IOutboxStore` and `IInboxStore` of a module, over its own DbContext
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Outbox" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
 2. DbContext: `modelBuilder.ApplyModeratoOutbox()` in `OnModelCreating`, after `HasDefaultSchema("<module>")`.
 3. Module: `services.AddMessaging(Name, m => m....UseEntityFrameworkOutbox<TDbContext>())` (or `services.AddEntityFrameworkOutbox<TDbContext>(Name)`). The DbContext is registered with `AddDbContext`.
-4. Migration: the tables below, e.g. FluentMigrator `Execute.Sql(OutboxTables.CreateScriptV1("banking"))` after creating the schema.
+4. Migration: the tables below, from the module's migration: `Execute.Sql(OutboxTableScripts.CreateV1("banking"))` ([Moderato.Migrations](Moderato.Migrations.md)).
 
 ## Use
 ```csharp
@@ -35,7 +35,7 @@ return MessageOutcome.Handled;
 |-|-|
 |`ApplyModeratoOutbox()`|`ModelBuilder` extension: maps the tables and the sequence into the default schema|
 |`UseEntityFrameworkOutbox<TDbContext>()` · `AddEntityFrameworkOutbox<TDbContext>(module)`|Keyed scoped `IOutboxStore` + `IInboxStore` over the scope's DbContext; a save interceptor nudges the relay|
-|`OutboxTables`|Table and sequence names; `CreateScriptV1(schema)`: the DDL (never changes; a v2 ships separately)|
+|`OutboxTables`|Table and sequence names the model maps (the DDL: `OutboxTableScripts` in `Moderato.Migrations`)|
 |`DeleteInboxMessagesProcessedBeforeAsync(cutoff, ct)`|`DbContext` extension for the module's retention job|
 
 ## Tables (schema = module, e.g. `banking`)

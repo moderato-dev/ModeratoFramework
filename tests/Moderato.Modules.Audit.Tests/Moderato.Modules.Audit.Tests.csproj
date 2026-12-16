@@ -16,6 +16,8 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <!-- The module's migrations, as the app's Migrator runs them; the notes module's outbox from the frozen script. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <!-- The host around the module: in-process transport, tenant and user from the request, Problem Details for validation. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />

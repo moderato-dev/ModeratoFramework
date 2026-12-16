@@ -44,7 +44,7 @@ public abstract class ApiFixture<TEntryPoint>(TestSqlServer sqlServer) : Databas
     public Task<int> RelayAsync(CancellationToken cancellationToken) => Factory.RelayAsync(cancellationToken);
 
     /// <summary>
-    /// The configuration for the host's own <c>migrate</c> command (<c>DatabaseMigrations.RunAsync(configuration, ct)</c>), so the fixture
+    /// The configuration for the app's Migrator code (<c>DatabaseMigrations.RunAsync(configuration, ct)</c>), so the fixture
     /// migrates every module the host installs, not only its own: <see cref="ConnectionStringName"/> and every
     /// <see cref="OtherConnectionStringNames"/> point at <paramref name="connectionString"/>, plus <paramref name="settings"/>
     /// (e.g. the jobs adapter the command installs a schema for).

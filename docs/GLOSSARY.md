@@ -50,6 +50,11 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Value object|Immutable typed value; `Create` validates, `FromStorage` skips. Proposed: single-value ones generated from `[ValueObject]` with own `Validate` → error kind; `Create` → `Result`, `TryParse`, `From` (trusted)|`IParsable`/`ISpanParsable` (`TryParse` binding)|`dotnet-backend`, ADR-0042 (proposed)|
 |Strongly typed value|Umbrella for strongly typed IDs and generated value objects: a `readonly partial record struct` wrapping one primitive; one catalog and visitor per assembly (proposed `IStronglyTypedValue`, `AddStronglyTypedValues`, package `Moderato.StronglyTypedValues`)|-|ADR-0042 (proposed)|
 |ID owned elsewhere|A module's own ID type for an ID another module or external system assigns, marked `[StronglyTypedId(Owner = "reservations")]` (marker decided, ADR proposed): no `New`, never value-generated, converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043 (proposed)|
+|Migration|Forward-only schema change of one module, `[Migration(yyyy_MM_dd_nnnn)]` class in `<M>.Database.Migrations`; history in `<schema>.VersionInfo`|FluentMigrator `Migration` (not EF Core migrations)|ADR-0005|
+|Migrator|The app's console app `<App>.Migrator`: runs every module's migrations before the new version starts, with DDL rights; any runner (pipeline step, container job) starts it|`Host.CreateApplicationBuilder`|ADR-0005|
+|Frozen script|Framework table DDL that never changes once shipped (`OutboxTableScripts.CreateV1`); a new layout is a new `V2` script|-|ADR-0005|
+|Expand → contract|Schema change in two releases: add first (old and new code both work), drop or rename only after the code stopped using it|-|ADR-0005|
+|Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
 
 ## Framework work
 |Term|Meaning|Native .NET term / API|Where|

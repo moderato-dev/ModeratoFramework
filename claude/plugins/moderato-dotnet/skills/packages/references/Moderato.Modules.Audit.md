@@ -6,7 +6,7 @@ The central audit module (ADR-0004), reusable as a package: subscribes to `<modu
 1. `<PackageReference Include="Moderato.Modules.Audit" />` in the host.
 2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` maps the endpoint under `/audit`.
 3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
-4. Migration: `CREATE SCHEMA audit;` then `AuditTables.CreateScriptV1()` (records + the module's outbox/inbox).
+4. Migration: `AuditMigrations.MigrateUp(connectionString)` in the app's Migrator ([Moderato.Modules.Audit.Migrations](Moderato.Modules.Audit.Migrations.md)).
 
 ## Use
 ```csharp
@@ -15,9 +15,8 @@ builder.AddModule<NotesModule>();   // NotesModule: UseEntityFrameworkOutbox + U
 builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
 app.MapModules();
 
-// Migration (FluentMigrator in the app: Execute.Sql(...))
-await ExecuteAsync(connectionString, "CREATE SCHEMA audit;", cancellationToken);
-await ExecuteAsync(connectionString, AuditTables.CreateScriptV1(), cancellationToken);
+// The app's Migrator (tests: the fixture's MigrateAsync)
+AuditMigrations.MigrateUp(connectionString);
 ```
 
 ```http
@@ -32,9 +31,9 @@ Content-Type: application/json
 |`AddAuditModule(this IHostApplicationBuilder, Action<AuditModuleBuilder>)`|Validates, registers `AuditModule` (`IModule` named `audit`)|
 |`AuditModuleBuilder.AuditedModules(params IEnumerable<string>)`|Modules to subscribe to; not `audit`, no duplicates; none (a host without modules yet) = audits nothing|
 |`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database (one of these two is required)|
-|`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?)`|Same, the connection string `name` read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build, `migrate`); missing at use → `InvalidOperationException` naming it|
+|`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?)`|Same, the connection string `name` read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build); missing at use → `InvalidOperationException` naming it|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
-|`AuditTables.Schema` · `RecordsTableName` · `CreateScriptV1()`|`audit` · `AuditRecords` · DDL (no FluentMigrator reference)|
+|`AuditTables.Schema` · `RecordsTableName`|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
 |Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions.RecordsRead`|
 
 ## Table `audit.AuditRecords`
