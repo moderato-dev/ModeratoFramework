@@ -3,6 +3,35 @@
 /** No workflow run may exceed this many Claude runs, whatever cap is asked for (subscription limits are shared). */
 export const HARD_MAX_RUNS = 24;
 
+import { join } from 'node:path';
+
+/** Appended to the system prompt: a headless run has nobody to answer a question, and a question instead of code is a fail. */
+export const HEADLESS_INSTRUCTION = [
+  'You run headless in an automated evaluation: nobody reads or answers questions until you are done.',
+  'Do not ask questions or wait for confirmation. Where the story leaves a choice open, make reasonable assumptions that follow the conventions, and list them in your final answer.',
+  'Implement the story end to end in this repository (tests included), then build and run the tests; if a build or test cannot run, say so in your final answer.',
+].join(' ');
+
+/** The `claude` arguments of one run: the story as is, headless, with every plugin for the `plugins` variant. */
+export function claudeArgs(evalDef, { variant, plugins, maxTurns, model }) {
+  return ['-p', evalDef.prompt, '--output-format', 'json', '--max-turns', String(evalDef.maxTurns ?? maxTurns),
+    '--append-system-prompt', HEADLESS_INSTRUCTION,
+    '--dangerously-skip-permissions', '--no-session-persistence',
+    ...(variant === 'plugins' ? plugins.flatMap((p) => ['--plugin-dir', p]) : []),
+    ...(model ? ['--model', model] : [])];
+}
+
+/**
+ * Where the sample goes in a scratch folder: at samples/Ticketing, as in the repo, with the repo's local feeds linked
+ * next to it, so its `../../.nuget-local` and `../../.npm-local` paths resolve without the framework's CLAUDE.md above it.
+ */
+export function sampleCopy(scratch, root) {
+  return {
+    work: join(scratch, 'samples/Ticketing'),
+    links: ['.nuget-local', '.npm-local'].map((feed) => ({ target: join(root, feed), path: join(scratch, feed) })),
+  };
+}
+
 const zeroTokens = () => ({ input: 0, output: 0, cacheCreation: 0, cacheRead: 0, total: 0 });
 
 const findResult = (text) => {
@@ -45,12 +74,16 @@ export function parseRun(text) {
 /** The `+` lines of a unified diff (new file paths included as `+++ b/...`). */
 export const addedLines = (diff) => diff.split(/\r?\n/).filter((l) => l.startsWith('+')).join('\n');
 
-/** Deterministic checks: each is a regex that must (or with `absent`, must not) match the added lines or the final answer. */
-export function judge(evalDef, { diff, result }) {
+/**
+ * Deterministic checks: each is a regex that must (or with `absent`, must not) match the added lines or the final answer.
+ * A run that stopped early (turn limit, error) fails on its stop reason; its diff is still checked, to show how far it got.
+ */
+export function judge(evalDef, { diff, result, status, isError = false }) {
   const subjects = { added: addedLines(diff), result };
   const failed = evalDef.checks
     .filter((c) => new RegExp(c.match, c.flags ?? '').test(subjects[c.in]) === Boolean(c.absent))
     .map((c) => c.why);
+  if (isError) failed.unshift(`run stopped: ${status}`);
   return { pass: failed.length === 0, failed };
 }
 

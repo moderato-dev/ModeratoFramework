@@ -52,9 +52,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ vars.NIGHTLY_REF || github.ref }} # until the first merge to main: the feature branch (repo variable)
+      # The agent builds and tests the sample: the pinned .NET SDK, pnpm and the framework packed into the local feeds.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - name: Pack the framework into the repo's local feeds
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/pack-local.mjs
+          node scripts/pack-local-js.mjs
       - run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
       - name: Evals
         env:

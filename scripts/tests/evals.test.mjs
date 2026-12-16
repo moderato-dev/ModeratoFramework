@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseRun, addedLines, judge, selectRuns, validateEvals, renderSummary, HARD_MAX_RUNS } from '../lib/evals.mjs';
+import { parseRun, addedLines, judge, selectRuns, validateEvals, renderSummary, claudeArgs, sampleCopy, HEADLESS_INSTRUCTION, HARD_MAX_RUNS } from '../lib/evals.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const recorded = readFileSync(join(here, 'fixtures/claude-result.json'), 'utf8');
@@ -80,6 +80,14 @@ describe('judge applies the deterministic checks of an eval', () => {
     assert.equal(verdict.pass, false);
     assert.deepEqual(verdict.failed, ['endpoint requires authorization', 'no IQueryable', 'gives a verdict']);
   });
+  test('a run stopped early (turn limit) fails with its stop reason, and still reports the checks its diff missed', () => {
+    const verdict = judge(evalDef, { diff: '+IQueryable', result: '', status: 'error_max_turns', isError: true });
+    assert.equal(verdict.pass, false);
+    assert.deepEqual(verdict.failed, ['run stopped: error_max_turns', 'endpoint requires authorization', 'no IQueryable', 'gives a verdict']);
+  });
+  test('a stopped run whose diff meets every check still fails, on the stop reason only', () => {
+    assert.deepEqual(judge(evalDef, { diff: '+RequireAuthorization', result: 'verdict', status: 'error_max_turns', isError: true }), { pass: false, failed: ['run stopped: error_max_turns'] });
+  });
   test('a removed line does not count as added', () => {
     assert.equal(judge(evalDef, { diff: '-IQueryable\n+RequireAuthorization', result: 'verdict' }).pass, true);
   });
@@ -137,6 +145,50 @@ describe('renderSummary writes the job summary', () => {
   test('a totals line and the versions measured', () => {
     assert.match(md, /1\/2 passed, 10 tokens, \$0\.50/);
     assert.match(md, /Claude Code 2\.1\.348, commit abc1234/);
+  });
+});
+
+describe('claudeArgs runs one eval headless, so it acts instead of asking', () => {
+  const evalDef = { id: 'a', prompt: 'Add an endpoint to archive a hall.' };
+  const args = (over = {}) => claudeArgs(evalDef, { variant: 'plugins', plugins: ['/p/one', '/p/two'], maxTurns: 40, model: '', ...over });
+  const valueOf = (list, flag) => list[list.indexOf(flag) + 1];
+  test('the story prompt is passed as is, with JSON output and no permission prompts', () => {
+    const list = args();
+    assert.equal(valueOf(list, '-p'), evalDef.prompt);
+    assert.equal(valueOf(list, '--output-format'), 'json');
+    assert.ok(list.includes('--dangerously-skip-permissions'));
+  });
+  test('the system prompt says nobody answers: assume, implement, build and test', () => {
+    assert.equal(valueOf(args(), '--append-system-prompt'), HEADLESS_INSTRUCTION);
+    assert.match(HEADLESS_INSTRUCTION, /do not ask/i);
+    assert.match(HEADLESS_INSTRUCTION, /assumptions/i);
+    assert.match(HEADLESS_INSTRUCTION, /build/i);
+  });
+  test('the plugins variant loads every plugin; the none variant loads none', () => {
+    assert.deepEqual(args().filter((a, i, l) => l[i - 1] === '--plugin-dir'), ['/p/one', '/p/two']);
+    assert.ok(!args({ variant: 'none' }).includes('--plugin-dir'));
+  });
+  test('the eval turn limit wins over the default; a model only when given', () => {
+    assert.equal(valueOf(claudeArgs({ ...evalDef, maxTurns: 7 }, { variant: 'none', plugins: [], maxTurns: 40, model: '' }), '--max-turns'), '7');
+    assert.equal(valueOf(args(), '--max-turns'), '40');
+    assert.ok(!args().includes('--model'));
+    assert.equal(valueOf(args({ model: 'opus' }), '--model'), 'opus');
+  });
+});
+
+describe('sampleCopy keeps the sample at its repo depth, so its relative feed paths resolve', () => {
+  test('the sample sits at samples/Ticketing under the scratch folder', () => {
+    assert.equal(sampleCopy('/tmp/x', '/repo').work, join('/tmp/x', 'samples/Ticketing'));
+  });
+  test('the local NuGet and npm feeds are linked from the repo (../../.nuget-local, ../../.npm-local)', () => {
+    assert.deepEqual(sampleCopy('/tmp/x', '/repo').links, [
+      { target: join('/repo', '.nuget-local'), path: join('/tmp/x', '.nuget-local') },
+      { target: join('/repo', '.npm-local'), path: join('/tmp/x', '.npm-local') },
+    ]);
+  });
+  test('the committed sample still reaches its feeds two levels up', () => {
+    assert.match(readFileSync(join(here, '../../samples/Ticketing/nuget.config'), 'utf8'), /value="\.\.\/\.\.\/\.nuget-local"/);
+    assert.match(readFileSync(join(here, '../../samples/Ticketing/package.json'), 'utf8'), /file:\.\.\/\.\.\/\.npm-local\//);
   });
 });
 

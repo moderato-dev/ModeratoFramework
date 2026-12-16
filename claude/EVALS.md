@@ -1,6 +1,6 @@
 # Skill evaluations
 
-Token cost per story is the maintainability metric of the framework (#12). Each eval in [`evals.json`](evals.json) is one story prompt for one skill, run headless in a fresh copy of `samples/Ticketing` with the plugins (and without them for `--compare`). Extend it when a skill changes.
+Token cost per story is the maintainability metric of the framework (#12). Each eval in [`evals.json`](evals.json) is one story prompt for one skill, run headless in a fresh copy of `samples/Ticketing` with the plugins (and without them for `--compare`). An appended system prompt tells the agent nobody answers: assume, implement, build and test (a question instead of code fails). The copy links the repo's local feeds, so pack first (`node scripts/pack-local.mjs`, `pack-local-js.mjs`); CI does. Extend it when a skill changes.
 
 ## An eval
 |Field|What|
@@ -8,7 +8,7 @@ Token cost per story is the maintainability metric of the framework (#12). Each 
 |`id`, `skill`, `prompt`|The story; a prompt may be a slash command|
 |`expect`|What a reviewer looks for (human judgment)|
 |`checks`|Deterministic verdict: each regex must match (`absent`: must not match) the `added` diff lines (new file paths as `+++ b/...`) or the final `result` text; `why` is the failure text|
-|`maxTurns`|Optional; default 40|
+|`maxTurns`|Optional; default 80 (a story with tests and a build needs more than 40). A run that hits it fails on `run stopped`, its diff still checked|
 
 The checks are a cheap proxy, not the review: read the diffs in the artifact before acting on a pass.
 
