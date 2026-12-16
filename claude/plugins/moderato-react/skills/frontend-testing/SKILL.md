@@ -41,7 +41,7 @@ render(testApp({ features: [ordersFeature], components: tailwindComponents, fetc
 ## End-to-end tiers
 |Tier|Stack|When|
 |-|-|-|
-|E2E-fast|host (in-process messaging, in-memory jobs, built frontend) + FakeOidc + FakePsp, one fresh database migrated + seeded|after every ticket (affected tags); CI on pushes touching the frontend, a module API or the templates|
+|E2E-fast|host (in-process messaging, in-memory jobs, built frontend) + FakeOidc + FakePsp, one fresh database migrated + seeded|after every ticket (affected tags); CI on ready pull requests touching the frontend, a module API or the templates|
 |E2E-full|the same on the Service Bus emulator + Hangfire|nightly, before a release|
 
 - Tag every `test.describe` with its area: `test.describe('Booking tickets', { tag: '@booking' }, …)`. `src/js/apps/e2e/areas.json` maps paths to tags (`"areas": { "@booking": ["src/Reservations/", …] }`, `"all"`: paths every flow depends on); a new module or feature package gets its entry.

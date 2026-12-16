@@ -1,11 +1,12 @@
 # E2E-fast (#95): the Ticketing sample's Playwright flows against the real host, signed in through the fake OpenID Connect
-# provider, on pushes that touch the frontend, a module's API, the sign-in or the templates. E2E-full runs in the nightly.
+# provider, on pull requests that touch the frontend, a module's API, the sign-in or the templates. E2E-full runs in the nightly.
 name: E2E-fast
 
 on:
-  push:
-    branches: [main, 'feature/**', 'release/**']
-    paths: &paths
+  # Actions minutes are limited: no push trigger. Ready (non-draft) pull requests that touch these paths, or on demand.
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
       - 'src/js/**'
       - 'src/dotnet/Moderato.AspNetCore.Bff/**'
       - 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**'
@@ -17,8 +18,6 @@ on:
       - 'samples/Ticketing/scripts/e2e/**'
       - 'samples/Ticketing/personas.json'
       - '.github/workflows/e2e-fast.yml'
-  pull_request:
-    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -36,6 +35,7 @@ env:
 jobs:
   e2e-fast:
     name: E2E-fast (Ticketing)
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     # Playwright 1.60 (the sample's lockfile) has no browsers or system deps for ubuntu-latest = 26.04 yet: stay on 24.04
     # until a Playwright release supports it.
     runs-on: ubuntu-24.04
