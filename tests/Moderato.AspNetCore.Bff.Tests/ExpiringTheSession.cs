@@ -5,7 +5,7 @@ namespace Moderato.AspNetCore.Bff.Tests;
 /// <summary>Idle timeout (sliding, default 30 minutes like the shell's <c>idleTimeoutMinutes</c>) and absolute lifetime (default 8 hours).</summary>
 public sealed class ExpiringTheSession
 {
-    private static readonly FakeUser Jan = new("u-1", "Jan", TenantId: "acme", RealmRoles: ["auditor"]);
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
 
     [Fact]
     public async Task The_session_ends_after_the_idle_timeout_without_requests()

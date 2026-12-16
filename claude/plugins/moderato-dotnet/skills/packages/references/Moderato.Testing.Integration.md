@@ -1,6 +1,6 @@
 # Moderato.Testing.Integration
 
-Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resolved per ADR-0017, a database per test class, the app in memory on fake time with a test sign-in, and assertions for the HTTP conventions.
+Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resolved per ADR-0017, a database per test class, the app in memory on fake time with a test sign-in, assertions for the HTTP conventions, and a fake OpenID Connect provider.
 
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration" />` in the `<M>.IntegrationTests` project (xUnit v3).
@@ -81,6 +81,25 @@ var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page,
 - No user header = anonymous: `CreateAnonymousClient()` gets 401 on protected endpoints.
 - Values with commas, control characters or surrounding spaces are rejected (`ArgumentException`).
 - Policies that name their own authentication scheme keep it: name none, use the default.
+
+## Fake OpenID Connect provider (ADR-0036)
+`FakeOidcProvider`: discovery, JWKS, code flow with PKCE (S256 only), logout; RS256 ID tokens with a key made at start. Checks client, secret, exact redirect URIs and the PKCE verifier; codes are single-use. No passwords: anyone picks any user, so `AddFakeOidcProvider` refuses any environment but `Development`/`Testing`.
+```csharp
+// Its own process (tools/FakeOidc: local runs, E2E-fast); section FakeOidc
+builder.AddFakeOidcProvider();   // on WebApplication.CreateSlimBuilder(args)
+app.MapFakeOidcProvider();       // GET /authorize: a button per user (data-testid="sign-in-<id>"), POST: form post to the app
+// In-process (BFF tests): back channel + the browser's part as a method
+oidc.BackchannelHttpHandler = provider.CreateBackchannelHandler();
+var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["teller"] });
+```
+
+|`FakeOidc:`|Meaning|
+|-|-|
+|`Issuer`|Default `http://localhost:5290`; endpoints under its path (`/authorize`, `/token`, `/jwks`, `/logout`)|
+|`ClientId`, `ClientSecret`|The one client (`client_secret_post`); no secret: public client|
+|`RedirectUris`, `PostLogoutRedirectUris`|Exact matches; others are refused (400)|
+|`PersonasPath`|`personas.json`: `[{ "id", "name", "tenant", "roles": [], "email" }]`; `id` → `sub`|
+|`RoleClaimType`, `TenantClaimType`|Default `roles`, `tenant_id`; a dotted path nests (`realm_access.roles`)|
 
 ## Host
 |`ModeratoWebApplicationFactory<TEntryPoint>`|Meaning|

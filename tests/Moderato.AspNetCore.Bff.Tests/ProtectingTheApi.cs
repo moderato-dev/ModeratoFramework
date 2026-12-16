@@ -1,12 +1,11 @@
 using System.Net;
-using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>Module endpoints on the same host, authenticated by the session cookie; the shell's fetches carry <c>X-CSRF: 1</c>.</summary>
 public sealed class ProtectingTheApi
 {
-    private static readonly FakeUser Auditor = new("u-1", "Jan", TenantId: "acme", RealmRoles: ["auditor"]);
+    private static readonly FakeOidcUser Auditor = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
 
     [Fact]
     public async Task Without_a_session_the_api_answers_401_problem_details_not_a_redirect()

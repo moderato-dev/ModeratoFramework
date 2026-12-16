@@ -1,14 +1,13 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
-using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>Logout through the <c>logoutUrl</c> of <c>/bff/user</c> plus <c>&amp;returnUrl=</c>, as the shell navigates to it.</summary>
 public sealed class SigningOut
 {
-    private static readonly FakeUser Jan = new("u-1", "Jan", TenantId: "acme", RealmRoles: ["auditor"]);
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
 
     [Fact]
     public async Task Logout_without_the_session_id_is_rejected_and_keeps_the_session()
@@ -45,10 +44,10 @@ public sealed class SigningOut
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var location = response.Headers.Location!;
-        Assert.Equal(FakeIdentityProvider.EndSessionEndpoint.GetLeftPart(UriPartial.Path), location.GetLeftPart(UriPartial.Path));
+        Assert.Equal(app.IdentityProvider.EndSessionEndpoint.GetLeftPart(UriPartial.Path), location.GetLeftPart(UriPartial.Path));
         var query = QueryHelpers.ParseQuery(location.Query);
         Assert.NotEmpty(query["id_token_hint"].ToString());
-        Assert.Equal(FakeIdentityProvider.ClientId, query["client_id"].ToString());
+        Assert.Equal(BffApp.ClientId, query["client_id"].ToString());
         Assert.Equal("https://app.test/bff/signout-callback-oidc", query["post_logout_redirect_uri"].ToString());
         Assert.Contains(response.Headers.GetValues("Set-Cookie"), header => header.StartsWith("__Host-bff=;", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.Unauthorized, user.StatusCode);
@@ -60,9 +59,9 @@ public sealed class SigningOut
         await using var app = await BffApp.StartAsync();
         using var browser = await app.SignedInBrowserAsync(Jan);
         using var logout = await browser.NavigateAsync(await LogoutUrlAsync(browser) + "&returnUrl=%2Fbye");
-        var state = QueryHelpers.ParseQuery(logout.Headers.Location!.Query)["state"].ToString();
+        var back = app.IdentityProvider.EndSession(logout.Headers.Location!);
 
-        using var response = await browser.NavigateAsync("/bff/signout-callback-oidc?state=" + Uri.EscapeDataString(state));
+        using var response = await browser.NavigateAsync(back.ToString());
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/bye", response.Headers.Location!.OriginalString);

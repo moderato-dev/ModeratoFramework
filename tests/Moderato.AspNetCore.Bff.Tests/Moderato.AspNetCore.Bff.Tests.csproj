@@ -15,5 +15,6 @@
     <!-- AssertProblemAsync. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Using Include="Xunit" />
+    <Using Include="Moderato.Testing.Integration" />
   </ItemGroup>
 </Project>

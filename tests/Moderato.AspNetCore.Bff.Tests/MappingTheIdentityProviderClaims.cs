@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -10,7 +11,7 @@ public sealed class MappingTheIdentityProviderClaims
     public async Task Roles_become_the_permissions_configured_for_them_and_nothing_else()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan", TenantId: "acme", RealmRoles: ["auditor", "teller", "offline_access"]));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["auditor", "teller", "offline_access"] });
 
         Assert.Equal([BffApp.OpenAccounts, BffApp.ReadAccounts], await PermissionsAsync(browser));
     }
@@ -19,7 +20,7 @@ public sealed class MappingTheIdentityProviderClaims
     public async Task A_user_without_a_mapped_role_has_no_permissions()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan", TenantId: "acme", RealmRoles: ["default-roles-test"]));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["default-roles-test"] });
 
         Assert.Empty(await PermissionsAsync(browser));
     }
@@ -28,7 +29,7 @@ public sealed class MappingTheIdentityProviderClaims
     public async Task Roles_can_come_from_a_top_level_claim_as_Entra_ID_app_roles_do()
     {
         await using var app = await BffApp.StartAsync(new Dictionary<string, string?> { ["Moderato:Bff:RoleClaimType"] = "roles" });
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan", TenantId: "acme", RealmRoles: ["teller"]) { Roles = ["auditor"] });
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["teller"], Claims = new JsonObject { ["roles"] = new JsonArray("auditor") } });
 
         Assert.Equal([BffApp.ReadAccounts], await PermissionsAsync(browser));
     }
@@ -37,7 +38,7 @@ public sealed class MappingTheIdentityProviderClaims
     public async Task The_tenant_claim_reaches_the_tenant_context_and_the_subject_the_current_user()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-7", "Jan", TenantId: "globex", RealmRoles: ["auditor"]));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-7", "Jan") { Tenant = "globex", Roles = ["auditor"] });
 
         using var response = await browser.FetchAsync("/accounts");
 
@@ -50,7 +51,7 @@ public sealed class MappingTheIdentityProviderClaims
     public async Task The_identity_provider_claim_that_names_the_tenant_is_configurable()
     {
         await using var app = await BffApp.StartAsync(configure: options => options.TenantClaimType = "preferred_username");
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("acme", "Jan", TenantId: "globex", RealmRoles: ["auditor"]));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("acme", "Jan") { Tenant = "globex", Roles = ["auditor"] });
 
         using var response = await browser.FetchAsync("/accounts");
 

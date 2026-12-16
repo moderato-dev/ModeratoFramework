@@ -9,7 +9,7 @@ namespace Moderato.AspNetCore.Bff.Tests;
 
 public sealed class SigningIn
 {
-    private static readonly FakeUser Jan = new("u-1", "Jan Janssens", "jan@example.test", "acme", "teller");
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan Janssens") { Email = "jan@example.test", Tenant = "acme", Roles = ["teller"] };
 
     [Fact]
     public async Task Login_redirects_to_the_identity_provider_with_the_code_flow_PKCE_state_and_nonce()
@@ -21,7 +21,7 @@ public sealed class SigningIn
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var location = response.Headers.Location!;
-        Assert.Equal(FakeIdentityProvider.AuthorizeEndpoint.GetLeftPart(UriPartial.Path), location.GetLeftPart(UriPartial.Path));
+        Assert.Equal(app.IdentityProvider.AuthorizationEndpoint.GetLeftPart(UriPartial.Path), location.GetLeftPart(UriPartial.Path));
         var query = QueryHelpers.ParseQuery(location.Query);
         Assert.Equal("code", query["response_type"].ToString());
         Assert.Equal("S256", query["code_challenge_method"].ToString());
@@ -42,7 +42,7 @@ public sealed class SigningIn
 
         Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
         Assert.NotEmpty(app.IdentityProvider.LastTokenRequest["code_verifier"]);
-        Assert.Equal(FakeIdentityProvider.ClientSecret, app.IdentityProvider.LastTokenRequest["client_secret"]);
+        Assert.Equal(BffApp.ClientSecret, app.IdentityProvider.LastTokenRequest["client_secret"]);
     }
 
     [Fact]

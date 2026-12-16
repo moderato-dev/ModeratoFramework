@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -22,7 +21,7 @@ public sealed class ReadingTheUser
     public async Task The_user_has_exactly_the_shape_the_shell_expects()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan Janssens", "jan@example.test", "acme", "teller"));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan Janssens") { Email = "jan@example.test", Tenant = "acme", Roles = ["teller"] });
 
         using var response = await browser.FetchAsync("/bff/user");
 
@@ -43,7 +42,7 @@ public sealed class ReadingTheUser
     public async Task Email_and_tenant_are_left_out_when_the_identity_provider_has_none()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-2", "No Tenant"));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-2", "No Tenant"));
 
         using var response = await browser.FetchAsync("/bff/user");
 
@@ -56,7 +55,7 @@ public sealed class ReadingTheUser
     public async Task With_a_session_a_request_without_the_csrf_header_is_rejected()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeUser("u-1", "Jan Janssens", TenantId: "acme"));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan Janssens") { Tenant = "acme" });
 
         using var response = await browser.FetchAsync("/bff/user", hasCsrfHeader: false);
 
