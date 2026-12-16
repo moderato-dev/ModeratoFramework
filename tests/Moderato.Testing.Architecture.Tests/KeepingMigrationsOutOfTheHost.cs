@@ -37,4 +37,19 @@ public sealed class KeepingMigrationsOutOfTheHost : IDisposable
         Assert.Contains("Shop.Host -> Shop.Orders.Infrastructure.Database -> Shop.Orders.Database.Migrations", message, StringComparison.Ordinal);
         Assert.Contains("Shop.Orders.Database.Migrations -> FluentMigrator.Abstractions", message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_host_whose_deps_file_lists_a_migrations_package_fails()
+    {
+        var directory = Directory.CreateTempSubdirectory("moderato-host-").FullName;
+        File.WriteAllText(Path.Combine(directory, "Shop.Host.deps.json"), """
+            { "libraries": { "Shop.Host/1.0.0": { "type": "project" }, "FluentMigrator.Runner/8.0.1": { "type": "package" }, "Shop.Orders.Database.Migrations/1.0.0": { "type": "project" } } }
+            """);
+        var host = _sample.Add("Shop.Host", "namespace Shop.Host { public sealed class Wiring { } }", directory);
+
+        var message = Violations.Of(() => HostConventions.HostLoadsNoMigrations(host));
+
+        Assert.Contains("Shop.Host.deps.json lists FluentMigrator.Runner", message, StringComparison.Ordinal);
+        Assert.Contains("Shop.Host.deps.json lists Shop.Orders.Database.Migrations", message, StringComparison.Ordinal);
+    }
 }

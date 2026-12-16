@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 using ModeratoModule.Domain.Shared;
 
@@ -11,6 +12,7 @@ public static class ModeratoModuleMigrations
 {
     /// <summary>Applies the module's pending migrations.</summary>
     /// <param name="connectionString">The module's database, with rights to run DDL.</param>
-    public static void MigrateUp(string connectionString) =>
-        ModuleMigrations.MigrateUp(connectionString, ModeratoModuleNames.Schema, typeof(ModeratoModuleMigrations).Assembly);
+    /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none: silent.</param>
+    public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
+        ModuleMigrations.MigrateUp(connectionString, ModeratoModuleNames.Schema, typeof(ModeratoModuleMigrations).Assembly, loggerFactory);
 }

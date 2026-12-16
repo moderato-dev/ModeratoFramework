@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Text.Json;
 
 namespace Moderato.Testing.Architecture;
 
@@ -12,7 +13,8 @@ public static class HostConventions
     /// <summary>
     /// Rule: no assembly the host loads, directly or through a module, is FluentMigrator (<c>FluentMigrator*</c>) or a migrations
     /// assembly (<c>*.Migrations</c>: <c>&lt;M&gt;.Database.Migrations</c>, <c>Moderato.Migrations</c>). Each offender shows the
-    /// reference path from the host.
+    /// reference path from the host. The host's <c>&lt;Host&gt;.deps.json</c> next to it, when present, may not list such a library
+    /// either (a package the host deploys without referencing it in code).
     /// </summary>
     /// <param name="hostAssembly">The host (<c>typeof(Program).Assembly</c>).</param>
     public static void HostLoadsNoMigrations(Assembly hostAssembly)
@@ -42,7 +44,25 @@ public static class HostConventions
             }
         }
 
+        offenders.AddRange(DepsFileOffenders(hostAssembly));
         Convention.Require(MigrationsRule, offenders);
+    }
+
+    private static IEnumerable<string> DepsFileOffenders(Assembly hostAssembly)
+    {
+        if (string.IsNullOrEmpty(hostAssembly.Location)) yield break;
+
+        var depsFile = Path.ChangeExtension(hostAssembly.Location, ".deps.json");
+        if (!File.Exists(depsFile)) yield break;
+
+        using var document = JsonDocument.Parse(File.ReadAllText(depsFile));
+        if (!document.RootElement.TryGetProperty("libraries", out var libraries)) yield break;
+
+        foreach (var library in libraries.EnumerateObject())
+        {
+            var name = library.Name.Split('/')[0];
+            if (IsMigrations(name)) yield return $"{Path.GetFileName(depsFile)} lists {name}";
+        }
     }
 
     private static bool IsMigrations(string name) =>

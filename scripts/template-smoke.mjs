@@ -103,7 +103,7 @@ try {
   dotnetNew(['moderato-app', '-n', APP, '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
-  passes('app', [], APP_TESTS);
+  passes('app', [], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)
 
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
@@ -122,7 +122,7 @@ try {
   // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
   isRed('stale emulator config', ['--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date']);
   run('dotnet', ['test', ...lockFree, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
-  passes('app + module', [], APP_TESTS + 6 + 2);   // module conventions: 6; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 1 + 6 + 2);   // + the fast flow test; module conventions: 6; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.Ids.StronglyTypedId(Moderato.Ids.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -188,7 +188,7 @@ try {
     step('slow tests of the generated module (SQL Server available)');
     passes('the host is ready on the migrated database', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
-    passes('the placeholder flow of the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 1);
+    passes('the placeholder flow of the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 2);   // + the settings check
     isRed('integration tests', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 

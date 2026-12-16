@@ -36,7 +36,7 @@ export function parseNewPackageArgs(argv) {
 export const FOLDERS = ['/Build/', '/Core/', '/Application/', '/Edges/', '/Modules/', '/Testing/', '/Layers/', '/Templates/', '/Other/', '/Solution Items/'];
 const CORE = ['Results', 'Ids', 'Domain', 'Contracts', 'Localization'];
 const APPLICATION = ['Context', 'MultiTenancy', 'Auditing', 'Jobs', 'Messaging', 'Modularity'];
-const EDGES = ['AspNetCore', 'EntityFrameworkCore', 'Http', 'ServiceDefaults', 'Functions'];
+const EDGES = ['AspNetCore', 'EntityFrameworkCore', 'Http', 'Migrations', 'ServiceDefaults', 'Functions'];
 
 export function solutionFolder(id) {
   const first = id.split('.')[1];

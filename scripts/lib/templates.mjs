@@ -19,9 +19,10 @@ export function wireModuleIntoHost({ module }, files) {
     `AuditedModules { get; } = [${[current, `${module}.Domain.Shared.${module}Names.Module`].filter(Boolean).join(', ')}];`);
   if (settings === files.settings) throw new Error('HostSettings.cs: AuditedModules not found');
   const migrate =
+    `        cancellationToken.ThrowIfCancellationRequested();\n` +
     `        ${module}.Database.Migrations.${module}Migrations.MigrateUp(` +
-    `ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName));`;
-  const migrations = files.migrations.replace(/^(\s*)AuditMigrations\.MigrateUp\(/m, `${migrate}\n$1AuditMigrations.MigrateUp(`);
+    `ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName), loggerFactory);`;
+  const migrations = files.migrations.replace(/^(\s*)cancellationToken\.ThrowIfCancellationRequested\(\);\n(\s*)AuditMigrations\.MigrateUp\(/m, `${migrate}\n$1cancellationToken.ThrowIfCancellationRequested();\n$2AuditMigrations.MigrateUp(`);
   if (migrations === files.migrations) throw new Error('Migrator DatabaseMigrations.cs: AuditMigrations.MigrateUp call not found');
   return { program: prependUsings(program, ['Moderato.Modularity', `${module}.Module`]), settings, migrations };
 }

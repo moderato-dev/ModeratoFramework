@@ -57,7 +57,8 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|Depends on|
 |-|-|-|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
-|`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions, `SchemaAssert` (schema vs EF model)|Testcontainers, ASP.NET Core testing, EF Core relational|
+|`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
+|`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005)|EF Core (SQL Server)|
 |`Moderato.Testing.Architecture`|Reflection-based layer, module and API rules (no external library)|—|
 
 ## Layer packages

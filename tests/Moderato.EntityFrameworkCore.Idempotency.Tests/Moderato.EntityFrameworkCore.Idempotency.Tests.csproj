@@ -20,6 +20,7 @@
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <!-- The frozen DDL of the framework tables, as a module's migration runs it. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <!-- The store contract, shared with the in-memory store (Moderato.AspNetCore.Idempotency.Tests). -->

@@ -1,6 +1,6 @@
 using Moderato.Modules.Audit.Migrations;
 using Moderato.Modules.Audit.Tests.Fixtures;
-using Moderato.Testing.Integration;
+using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Audit.Tests;
 

@@ -1,4 +1,4 @@
-using Moderato.Testing.Integration;
+using Moderato.Testing.Integration.EntityFrameworkCore;
 using ModeratoModule.Infrastructure.Database;
 using ModeratoModule.IntegrationTests.Fixtures;
 

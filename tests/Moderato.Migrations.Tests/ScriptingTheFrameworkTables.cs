@@ -14,6 +14,38 @@ public sealed class ScriptingTheOutboxTables
         Assert.Contains("WHERE [RetryAt] IS NOT NULL", script, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_version_1_script_is_frozen() => Assert.Equal(
+        """
+        CREATE SEQUENCE [banking].[OutboxMessageSequence] AS bigint START WITH 1 INCREMENT BY 100;
+        CREATE TABLE [banking].[OutboxMessages] (
+            [Sequence] bigint NOT NULL,
+            [MessageId] uniqueidentifier NOT NULL,
+            [Type] nvarchar(200) NOT NULL,
+            [Source] nvarchar(100) NOT NULL,
+            [OccurredAt] datetimeoffset NOT NULL,
+            [Body] varbinary(max) NOT NULL,
+            [Headers] nvarchar(max) NOT NULL,
+            [PartitionKey] nvarchar(200) NULL,
+            [FailedAttempts] int NOT NULL,
+            [LastError] nvarchar(2000) NULL,
+            [RetryAt] datetimeoffset NULL,
+            [LeasedUntil] datetimeoffset NULL,
+            CONSTRAINT [PK_OutboxMessages] PRIMARY KEY CLUSTERED ([Sequence])
+        );
+        CREATE UNIQUE INDEX [IX_OutboxMessages_MessageId] ON [banking].[OutboxMessages] ([MessageId]);
+        CREATE INDEX [IX_OutboxMessages_Pending] ON [banking].[OutboxMessages] ([OccurredAt], [Sequence])
+            INCLUDE ([RetryAt], [LeasedUntil]) WHERE [RetryAt] IS NOT NULL;
+        CREATE TABLE [banking].[InboxMessages] (
+            [Subscription] nvarchar(300) NOT NULL,
+            [MessageId] uniqueidentifier NOT NULL,
+            [ProcessedAt] datetimeoffset NOT NULL,
+            CONSTRAINT [PK_InboxMessages] PRIMARY KEY NONCLUSTERED ([Subscription], [MessageId])
+        );
+        CREATE CLUSTERED INDEX [IX_InboxMessages_ProcessedAt] ON [banking].[InboxMessages] ([ProcessedAt]);
+        """,
+        OutboxTableScripts.CreateV1("banking"));
+
     [Theory]
     [InlineData("bank]ing")]
     [InlineData("1banking")]
@@ -34,6 +66,26 @@ public sealed class ScriptingTheIdempotencyTable
         Assert.Contains("CONSTRAINT [PK_IdempotencyRecords] PRIMARY KEY CLUSTERED ([Id])", script, StringComparison.Ordinal);
         Assert.Contains("CREATE INDEX [IX_IdempotencyRecords_ExpiresAt] ON [banking].[IdempotencyRecords] ([ExpiresAt])", script, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void The_version_1_script_is_frozen() => Assert.Equal(
+        """
+        CREATE TABLE [banking].[IdempotencyRecords] (
+            [Id] char(64) NOT NULL,
+            [TenantId] nvarchar(64) NULL,
+            [UserId] nvarchar(256) NULL,
+            [Endpoint] nvarchar(450) NOT NULL,
+            [IdempotencyKey] nvarchar(255) NOT NULL,
+            [RequestHash] varchar(64) NOT NULL,
+            [ExpiresAt] datetimeoffset NOT NULL,
+            [StatusCode] int NULL,
+            [ResponseHeaders] nvarchar(max) NULL,
+            [ResponseBody] varbinary(max) NULL,
+            CONSTRAINT [PK_IdempotencyRecords] PRIMARY KEY CLUSTERED ([Id])
+        );
+        CREATE INDEX [IX_IdempotencyRecords_ExpiresAt] ON [banking].[IdempotencyRecords] ([ExpiresAt]);
+        """,
+        IdempotencyTableScripts.CreateV1("banking"));
 
     [Theory]
     [InlineData("")]

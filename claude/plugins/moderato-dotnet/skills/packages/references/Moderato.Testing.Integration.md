@@ -120,7 +120,7 @@ protected override Task MigrateAsync(string connectionString, CancellationToken 
 ```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).
-Schema-vs-model test (ADR-0005), one per DbContext, on the migrated test database: `await SchemaAssert.MatchesModelAsync<BankingDbContext>(api.Services)` (or `MatchesModelAsync(dbContext)`). Fails, listing every difference, when a mapped table, column or sequence is missing, a column's store type or nullability differs (a model type without length/precision accepts the database's), or a NOT NULL column the model does not map has no default (identity, computed, rowversion or default constraint), so inserts through the model would fail. Unmapped tables (`VersionInfo`) and unmapped nullable columns (an expand step ahead of the code) pass. SQL Server.
+Schema-vs-model test (ADR-0005): [Moderato.Testing.Integration.EntityFrameworkCore](Moderato.Testing.Integration.EntityFrameworkCore.md).
 
 ## HTTP helpers
 |Scenario|Helper|

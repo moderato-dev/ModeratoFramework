@@ -1,6 +1,6 @@
-using Banking.IntegrationTests.Fixtures;
 using Banking.Infrastructure.Database;
-using Moderato.Testing.Integration;
+using Banking.IntegrationTests.Fixtures;
+using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Banking.IntegrationTests;
 

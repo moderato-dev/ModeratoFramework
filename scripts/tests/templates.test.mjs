@@ -5,7 +5,7 @@ import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTr
 const host = {
   program: 'var x = 1;\nif (HostSettings.HasModules)\n    builder.AddAuditModule(a);\n',
   settings: 'public static IReadOnlyList<string> AuditedModules { get; } = [];',
-  migrations: 'x();\n        AuditMigrations.MigrateUp(ConnectionString());',
+  migrations: 'x();\n        cancellationToken.ThrowIfCancellationRequested();\n        AuditMigrations.MigrateUp(ConnectionString(), loggerFactory);',
 };
 
 describe('wireModuleIntoHost', () => {
@@ -14,7 +14,7 @@ describe('wireModuleIntoHost', () => {
     assert.match(wired.program, /^using Moderato.Modularity;\nusing Catalog.Module;\n/);
     assert.match(wired.program, /builder.AddModule<CatalogModule>\(\);\nif \(HostSettings.HasModules\)/);
     assert.match(wired.settings, /AuditedModules \{ get; \} = \[Catalog.Domain.Shared.CatalogNames.Module\];/);
-    assert.match(wired.migrations, /Catalog\.Database\.Migrations\.CatalogMigrations\.MigrateUp\(.*\);\n        AuditMigrations\.MigrateUp\(/);
+    assert.match(wired.migrations, /cancellationToken\.ThrowIfCancellationRequested\(\);\n        Catalog\.Database\.Migrations\.CatalogMigrations\.MigrateUp\(.*, loggerFactory\);\n        cancellationToken\.ThrowIfCancellationRequested\(\);\n        AuditMigrations\.MigrateUp\(/);
   });
   test('a second module is appended to the audited modules', () => {
     const first = wireModuleIntoHost({ module: 'Catalog' }, host);

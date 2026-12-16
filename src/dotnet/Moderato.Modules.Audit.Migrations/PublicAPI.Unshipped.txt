@@ -5,4 +5,4 @@ Moderato.Modules.Audit.Migrations.CreateAuditRecords
 Moderato.Modules.Audit.Migrations.CreateAuditRecords.CreateAuditRecords() -> void
 override Moderato.Modules.Audit.Migrations.CreateAuditRecords.Down() -> void
 override Moderato.Modules.Audit.Migrations.CreateAuditRecords.Up() -> void
-static Moderato.Modules.Audit.Migrations.AuditMigrations.MigrateUp(string! connectionString) -> void
+static Moderato.Modules.Audit.Migrations.AuditMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

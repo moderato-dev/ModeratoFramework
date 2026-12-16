@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Idempotency.Tests.Fixtures;
-using Moderato.Testing.Integration;
+using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 

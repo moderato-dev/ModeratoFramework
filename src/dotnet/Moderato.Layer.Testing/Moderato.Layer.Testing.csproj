@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="../Moderato.Testing/Moderato.Testing.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" PrivateAssets="none" />
     <PackageReference Include="xunit.v3" PrivateAssets="none" />
   </ItemGroup>

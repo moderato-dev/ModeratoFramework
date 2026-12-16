@@ -26,6 +26,7 @@
     <ProjectReference Include="../../src/Banking.Migrator/Banking.Migrator.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

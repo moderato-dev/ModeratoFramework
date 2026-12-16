@@ -118,7 +118,6 @@ Moderato.Testing.Integration.OutboxMessageRow.Type.get -> string!
 Moderato.Testing.Integration.OutboxMessageRow.Type.init -> void
 Moderato.Testing.Integration.OutboxReader
 Moderato.Testing.Integration.ProblemDetailsExtensions
-Moderato.Testing.Integration.SchemaAssert
 Moderato.Testing.Integration.SqlServerSource
 Moderato.Testing.Integration.SqlServerSource.EnvironmentVariable = 1 -> Moderato.Testing.Integration.SqlServerSource
 Moderato.Testing.Integration.SqlServerSource.None = 0 -> Moderato.Testing.Integration.SqlServerSource
@@ -216,8 +215,6 @@ static Moderato.Testing.Integration.OutboxReader.ReadOutboxAsync(this Moderato.T
 static Moderato.Testing.Integration.ProblemDetailsExtensions.GetCode(this Microsoft.AspNetCore.Mvc.ProblemDetails! problem) -> string?
 static Moderato.Testing.Integration.ProblemDetailsExtensions.GetParameter<T>(this Microsoft.AspNetCore.Mvc.ProblemDetails! problem, string! name) -> T?
 static Moderato.Testing.Integration.ProblemDetailsExtensions.GetTraceId(this Microsoft.AspNetCore.Mvc.ProblemDetails! problem) -> string?
-static Moderato.Testing.Integration.SchemaAssert.MatchesModelAsync(Microsoft.EntityFrameworkCore.DbContext! context) -> System.Threading.Tasks.Task!
-static Moderato.Testing.Integration.SchemaAssert.MatchesModelAsync<TDbContext>(System.IServiceProvider! services) -> System.Threading.Tasks.Task!
 static Moderato.Testing.Integration.TestAuthentication.AddModeratoTestAuthentication(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Testing.Integration.TestAuthenticationOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Testing.Integration.TestClientExtensions.CreateAnonymousClient<TEntryPoint>(this Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<TEntryPoint!>! factory) -> System.Net.Http.HttpClient!
 static Moderato.Testing.Integration.TestClientExtensions.CreateClientAs<TEntryPoint>(this Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<TEntryPoint!>! factory, Moderato.Testing.Integration.TestUser! user) -> System.Net.Http.HttpClient!

@@ -20,7 +20,7 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 
 |Type|Meaning|
 |-|-|
-|`ModuleMigrations.MigrateUp(connectionString, schema, assembly)`|Applies every pending `[Migration]` of the assembly, with the history `<schema>.VersionInfo`; idempotent|
+|`ModuleMigrations.MigrateUp(connectionString, schema, assembly, loggerFactory?)`|Applies every pending `[Migration]` of the assembly, with the history `<schema>.VersionInfo`; idempotent; logs the module and each applied migration. Runs of one module take turns: `sp_getapplock` on `Moderato.Migrations:<schema>` (session, own connection, `LockTimeout` 10 min, then `TimeoutException`)|
 |`ModuleVersionTable(schema)`|FluentMigrator's `IVersionTableMetaData` for that history; owns the schema (creates it before the first migration)|
 |`OutboxTableScripts.CreateV1(schema)`|Outbox, inbox and their HiLo sequence (`Moderato.EntityFrameworkCore.Outbox`); frozen|
 |`IdempotencyTableScripts.CreateV1(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen|

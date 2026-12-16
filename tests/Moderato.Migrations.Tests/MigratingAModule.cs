@@ -48,4 +48,10 @@ public sealed class KeepingAHistoryPerModule
 
         Assert.Equal(("orders", "VersionInfo", true), (table.SchemaName, table.TableName, table.OwnsSchema));
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("orders]; DROP TABLE x; --")]
+    public void A_schema_that_is_not_a_plain_identifier_is_refused(string schema) =>
+        Assert.Throws<ArgumentException>(() => new ModuleVersionTable(schema));
 }

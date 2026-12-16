@@ -13,8 +13,13 @@ internal static class OrdersMigrations
 [Migration(OrdersMigrations.Version, "orders: orders")]
 public sealed class CreateOrders : Migration
 {
-    public override void Up() => Create.Table("Orders").InSchema(OrdersMigrations.Schema)
-        .WithColumn("Id").AsInt64().NotNullable().PrimaryKey("PK_Orders");
+    public override void Up()
+    {
+        // Slow on purpose: two parallel runs overlap here without the lock.
+        Execute.Sql("WAITFOR DELAY '00:00:01'");
+        Create.Table("Orders").InSchema(OrdersMigrations.Schema)
+            .WithColumn("Id").AsInt64().NotNullable().PrimaryKey("PK_Orders");
+    }
 
     public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

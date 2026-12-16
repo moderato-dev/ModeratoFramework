@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 
 namespace Moderato.Modules.Audit.Migrations;
@@ -13,6 +14,7 @@ public static class AuditMigrations
 
     /// <summary>Applies the audit module's pending migrations.</summary>
     /// <param name="connectionString">The audit database, with rights to run DDL.</param>
-    public static void MigrateUp(string connectionString) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(AuditMigrations).Assembly);
+    /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none: silent.</param>
+    public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
+        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(AuditMigrations).Assembly, loggerFactory);
 }

@@ -1,4 +1,5 @@
 using Banking.Domain.Shared;
+using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 
 namespace Banking.Database.Migrations;
@@ -11,6 +12,7 @@ public static class BankingMigrations
 {
     /// <summary>Applies the module's pending migrations.</summary>
     /// <param name="connectionString">The module's database, with rights to run DDL.</param>
-    public static void MigrateUp(string connectionString) =>
-        ModuleMigrations.MigrateUp(connectionString, BankingNames.Schema, typeof(BankingMigrations).Assembly);
+    /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none: silent.</param>
+    public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
+        ModuleMigrations.MigrateUp(connectionString, BankingNames.Schema, typeof(BankingMigrations).Assembly, loggerFactory);
 }

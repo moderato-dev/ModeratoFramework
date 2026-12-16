@@ -1,6 +1,7 @@
 using Banking.Database.Migrations;
 using Banking.Domain.Shared;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Moderato.Jobs.Hangfire;
 using Moderato.Modules.Audit.Migrations;
 
@@ -23,13 +24,17 @@ public static class DatabaseMigrations
 
     /// <summary>Migrates the modules, the audit module, and Hangfire's schema when Hangfire runs the jobs.</summary>
     /// <param name="configuration">Connection strings with the same names as the host's, and <see cref="JobsAdapter"/>.</param>
-    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <param name="cancellationToken">Cancels the run between modules (each migration is its own transaction).</param>
+    /// <param name="loggerFactory">Logs each module and every applied migration (the Migrator's console); none: silent (tests).</param>
     /// <returns>A task that completes when every database is up to date.</returns>
-    public static async Task RunAsync(IConfiguration configuration, CancellationToken cancellationToken)
+    public static async Task RunAsync(IConfiguration configuration, CancellationToken cancellationToken, ILoggerFactory? loggerFactory = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        BankingMigrations.MigrateUp(Required(configuration, BankingNames.ConnectionStringName));
-        AuditMigrations.MigrateUp(Required(configuration, AuditConnectionStringName));
+        cancellationToken.ThrowIfCancellationRequested();
+        BankingMigrations.MigrateUp(Required(configuration, BankingNames.ConnectionStringName), loggerFactory);
+        cancellationToken.ThrowIfCancellationRequested();
+        AuditMigrations.MigrateUp(Required(configuration, AuditConnectionStringName), loggerFactory);
+        cancellationToken.ThrowIfCancellationRequested();
         if (string.Equals(configuration[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
             await HangfireJobsSchema.InstallAsync(Required(configuration, JobsConnectionStringName), cancellationToken: cancellationToken);
     }

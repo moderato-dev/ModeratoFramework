@@ -7,13 +7,14 @@ namespace Moderato.Migrations;
 /// FluentMigrator creates the schema with the table, before the module's first migration.
 /// </summary>
 /// <param name="schema">The module's schema (<c>banking</c>).</param>
+/// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier.</exception>
 public sealed class ModuleVersionTable(string schema) : IVersionTableMetaData
 {
     /// <inheritdoc />
     public bool OwnsSchema => true;
 
     /// <inheritdoc />
-    public string SchemaName { get; } = schema;
+    public string SchemaName { get; } = Validated(schema);
 
     /// <inheritdoc />
     public string TableName => "VersionInfo";
@@ -32,4 +33,10 @@ public sealed class ModuleVersionTable(string schema) : IVersionTableMetaData
 
     /// <inheritdoc />
     public bool CreateWithPrimaryKey => false;
+
+    private static string Validated(string schema)
+    {
+        Migrations.SchemaName.ThrowIfNotPlain(schema, nameof(schema));
+        return schema;
+    }
 }

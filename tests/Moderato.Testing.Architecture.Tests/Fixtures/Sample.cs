@@ -23,8 +23,11 @@ internal sealed class Sample : IDisposable
 
     public Sample() => _context.Resolving += (_, name) => name.Name is { } n && _assemblies.TryGetValue(n, out var found) ? found.Assembly : null;
 
-    /// <summary>Emits an assembly named <paramref name="name"/> from <paramref name="source"/>; it may use every assembly added before.</summary>
-    public Assembly Add(string name, string source)
+    /// <summary>
+    /// Emits an assembly named <paramref name="name"/> from <paramref name="source"/>; it may use every assembly added before.
+    /// With <paramref name="directory"/>: written there as <c>name.dll</c> and loaded from that path (it has a location).
+    /// </summary>
+    public Assembly Add(string name, string source, string? directory = null)
     {
         var references = new List<MetadataReference>(FrameworkReferences.Value)
         {
@@ -48,7 +51,18 @@ internal sealed class Sample : IDisposable
 
         var bytes = image.ToArray();
         image.Position = 0;
-        var assembly = _context.LoadFromStream(image);
+        Assembly assembly;
+        if (directory is null)
+        {
+            assembly = _context.LoadFromStream(image);
+        }
+        else
+        {
+            var path = Path.Combine(directory, $"{name}.dll");
+            File.WriteAllBytes(path, bytes);
+            assembly = _context.LoadFromAssemblyPath(path);
+        }
+
         _assemblies[name] = (MetadataReference.CreateFromImage(bytes), assembly);
         return assembly;
     }
