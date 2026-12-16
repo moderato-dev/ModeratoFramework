@@ -36,6 +36,7 @@ await services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToke
 |-|-|-|
 |Message type|`static MessageType` on the contract (`IIntegrationEvent<TSelf>`); `MessageTypeName.Pattern`: `<module>.<kebab>[.<kebab>].v<n>` (MOD0601 at build, again at registration); `Publishes<T>()` requires the module prefix|`payments.payment-succeeded.v1`|
 |Subscription|`<consuming module>.<message type>`; one per module and type|`orders.payments.payment-succeeded.v1`|
+|Framework message family|`PublishesAs<T>(name)` / `SubscribesAs<T, THandler>(name)` (`[EditorBrowsable(Never)]`): framework message families only (`<module>.audit-recorded.v1`); never in application modules|`banking.audit-recorded.v1`|
 |Envelope|`MessageId` Guid v7 (`TimeProvider`), `Source` = module, body = System.Text.Json web defaults + ID converters|`{"orderId":7,"amount":12.5}`|
 
 ## Configure

@@ -18,7 +18,7 @@ Amendment decided 2026-12-16: job name as static member, jobs return an outcome 
 - Arguments: a small record with IDs only, System.Text.Json web defaults plus a converter per DI-registered `IIdCatalog`. Stored while pending: add properties, never rename.
 
 ### Registration
-- Per module in `IModule.Install`: `services.AddJobs(Name, j => j.AddJob<TJob>(retryPolicy?).AddRecurring(TJob.Name, args, schedule, ianaZone, scope))`. One job per args type in the host. No scanning; typed closures, no reflection at execution.
+- Per module in `IModule.Install`: `services.AddJobs(Name, j => j.AddJob<TJob>(retryPolicy?).AddRecurring(id, args, schedule, ianaZone, scope))`. One job per args type in the host. No scanning; typed closures, no reflection at execution.
 - Job name as a forced static member (amendment, #22): `static abstract string Name` (`<module>.<kebab-name>`) on the non-generic base `IJob`; `IJob<TArgs> : IJob` implements a hidden static `Accept<TSelf>(IJobTypeVisitor)` that hands the job and its args type to the registration, so `AddJob<TJob>()` needs one type argument and no reflection. No magic string at registration, the same rule as `MessageType` on integration events (ADR-0019).
 - Per host: `builder.AddModeratoJobs(j => j.UseInMemory())` (or `UseHangfire(…)`); exactly one adapter.
 

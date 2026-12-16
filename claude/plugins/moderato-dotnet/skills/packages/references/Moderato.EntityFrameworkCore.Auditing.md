@@ -65,7 +65,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAuditModule(a => a.AuditedModules("banking"))`).
 
 - Message type `<module>.audit-recorded.v1` per audited module (`AuditRecordedIntegrationEvent.MessageTypeOf("banking")`); one message per record; partition key `<entityType>:<entityId>`; envelope headers carry user, tenant, trace and audit scope.
-- The audit module subscribes once per audited module (framework-internal `SubscribesAs`: the only module-dependent wire name; application events carry a static `MessageType`); store idempotently on `recordId` (at least once); `ToAuditRecord()` gives the `AuditRecord`.
+- The audit module subscribes once per audited module (`SubscribesAs`, hidden from IntelliSense and for framework message families only: the one module-dependent wire name; application events carry a static `MessageType`); store idempotently on `recordId` (at least once); `ToAuditRecord()` gives the `AuditRecord`.
 - Body (System.Text.Json web defaults):
 
 ```json

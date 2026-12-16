@@ -35,6 +35,21 @@ public sealed class RegisteringJobs
         Assert.Contains(nameof(BadlyNamedJob), exception.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(typeof(SilentJob))]
+    [InlineData(typeof(ImpostorJob))]
+    [InlineData(typeof(EchoJob))]
+    public void Rejects_a_job_that_does_not_hand_exactly_itself_to_the_registration_once(Type job)
+    {
+        Action<ModuleJobsBuilder> add = job == typeof(SilentJob) ? jobs => jobs.AddJob<SilentJob>()
+            : job == typeof(ImpostorJob) ? jobs => jobs.AddJob<ImpostorJob>()
+            : jobs => jobs.AddJob<EchoJob>();
+
+        var exception = Assert.Throws<InvalidOperationException>(() => JobsTestHost.Services(add));
+
+        Assert.Contains(job.Name, exception.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Rejects_a_job_named_for_another_module() =>
         Assert.Throws<ArgumentException>(() => new ServiceCollection().AddJobs("orders", jobs => jobs.AddJob<SendReceiptJob>()));

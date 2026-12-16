@@ -56,7 +56,16 @@ internal sealed class ModuleMessagingRegistration(string module)
 
     public List<DomainEventHandlerEntry> DomainEventHandlers { get; } = [];
 
-    public void StartSubscription(Type eventType) => _unfinishedSubscriptions.Add(eventType);
+    private bool _isSealed;
+
+    public void StartSubscription(Type eventType)
+    {
+        ThrowIfSealed();
+        _unfinishedSubscriptions.Add(eventType);
+    }
+
+    /// <summary>After <c>AddMessaging</c> returns: a builder kept and used later would register nothing the registry ever reads.</summary>
+    public void Seal() => _isSealed = true;
 
     /// <summary>Throws when <c>On&lt;T&gt;()</c> was called without <c>HandleWith</c>: nothing would react to the event.</summary>
     public void ThrowIfSubscriptionUnfinished()
@@ -70,6 +79,7 @@ internal sealed class ModuleMessagingRegistration(string module)
 
     public void Add(MessagePublication publication)
     {
+        ThrowIfSealed();
         foreach (var existing in Publications)
         {
             if (existing.EventType == publication.EventType || existing.MessageType == publication.MessageType)
@@ -84,6 +94,7 @@ internal sealed class ModuleMessagingRegistration(string module)
 
     public void Add(SubscriptionEntry subscription)
     {
+        ThrowIfSealed();
         _unfinishedSubscriptions.Remove(subscription.Descriptor.EventType);
         if (Subscriptions.Exists(existing => existing.Descriptor.Name == subscription.Descriptor.Name))
         {
@@ -96,6 +107,7 @@ internal sealed class ModuleMessagingRegistration(string module)
 
     public void Add(DomainEventHandlerEntry handler)
     {
+        ThrowIfSealed();
         if (DomainEventHandlers.Exists(existing => existing.Descriptor == handler.Descriptor))
         {
             throw new InvalidOperationException(
@@ -103,5 +115,14 @@ internal sealed class ModuleMessagingRegistration(string module)
         }
 
         DomainEventHandlers.Add(handler);
+    }
+
+    private void ThrowIfSealed()
+    {
+        if (_isSealed)
+        {
+            throw new InvalidOperationException(
+                $"Messaging of module '{Module}' is complete: register publications, subscriptions and handlers inside services.AddMessaging(\"{Module}\", m => ...), not after services.AddMessaging returned.");
+        }
     }
 }

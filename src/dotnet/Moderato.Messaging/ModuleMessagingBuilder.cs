@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.Contracts;
@@ -33,10 +34,15 @@ public sealed class ModuleMessagingBuilder
         PublishesAs<TEvent>(TEvent.MessageType);
 
     /// <summary>
-    /// Publishes an event whose wire name depends on the module (<c>&lt;module&gt;.audit-recorded.v1</c>): only for framework message
-    /// families (auditing, ADR-0004); application events carry their name (<see cref="Publishes{TEvent}"/>).
+    /// Framework message families only: publishes an event whose wire name depends on the module (<c>&lt;module&gt;.audit-recorded.v1</c>,
+    /// ADR-0004). Application events carry their name: use <see cref="Publishes{TEvent}"/>.
     /// </summary>
-    internal ModuleMessagingBuilder PublishesAs<TEvent>(string messageType)
+    /// <typeparam name="TEvent">The family's event type.</typeparam>
+    /// <param name="messageType">The module's wire name of the family.</param>
+    /// <returns>The same builder.</returns>
+    /// <exception cref="ArgumentException">The name breaks <see cref="MessageTypeName.Pattern"/> or does not start with the module.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public ModuleMessagingBuilder PublishesAs<TEvent>(string messageType)
         where TEvent : class, IIntegrationEvent
     {
         MessageTypeName.ThrowIfInvalid(messageType, typeof(TEvent));
@@ -71,8 +77,17 @@ public sealed class ModuleMessagingBuilder
         where THandler : class, IIntegrationEventHandler<TEvent> =>
         SubscribesAs<TEvent, THandler>(TEvent.MessageType);
 
-    /// <summary>Subscribes to a module-dependent wire name of a framework message family; see <see cref="PublishesAs{TEvent}"/>.</summary>
-    internal ModuleMessagingBuilder SubscribesAs<TEvent, THandler>(string messageType)
+    /// <summary>
+    /// Framework message families only: subscribes to a module-dependent wire name (<see cref="PublishesAs{TEvent}"/>). Application
+    /// subscriptions use <see cref="On{TEvent}"/>.
+    /// </summary>
+    /// <typeparam name="TEvent">The family's event type.</typeparam>
+    /// <typeparam name="THandler">The handler.</typeparam>
+    /// <param name="messageType">The publisher's wire name of the family.</param>
+    /// <returns>The same builder.</returns>
+    /// <exception cref="ArgumentException">The name breaks <see cref="MessageTypeName.Pattern"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public ModuleMessagingBuilder SubscribesAs<TEvent, THandler>(string messageType)
         where TEvent : class, IIntegrationEvent
         where THandler : class, IIntegrationEventHandler<TEvent>
     {

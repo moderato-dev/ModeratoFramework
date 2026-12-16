@@ -4,7 +4,7 @@ Proposed · backend · 2026-12-16
 
 ## In short
 - **No single answer:** an app picks per process with the decision guide below; the framework supports several options at different depths: helpers it builds, pattern docs, or only docs for an existing tool.
-- **Recommended now (built or written by us):** (A) **choreography** as Ticketing's order flow does it (aggregate state machine + integration events + jobs as timeouts), documented as the default, with a **generated flow overview**; (B) a **timeout helper** `.SubscribesTimeout<TEvent, TJob, TArgs>(wireName, …)` next to `.Subscribes` that replaces the subscriber class per timeout; (C) the **process-manager aggregate** pattern for flows that no single aggregate owns.
+- **Recommended now (built or written by us):** (A) **choreography** as Ticketing's order flow does it (aggregate state machine + integration events + jobs as timeouts), documented as the default, with a **generated flow overview**; (B) a **timeout helper** `.On<TEvent>().ScheduleTimeout<TJob>(…)` next to `.On<TEvent>().HandleWith<THandler>()` that replaces the subscriber class per timeout; (C) the **process-manager aggregate** pattern for flows that no single aggregate owns.
 - **Documented, not wrapped:** (E) durable workflows: **Durable Task SDK + Durable Task Scheduler** by default on Azure, Durable Functions when the app already runs on Functions; (F) **Azure Logic Apps** for connector-heavy and approval flows at the edge. Stateless may be used inside an aggregate with many states.
 - **How to choose:** the [decision guide](#decision-guide-for-app-builders) below (five questions).
 - **Not supported:** library sagas that bring their own bus (MassTransit, NServiceBus, Rebus, Wolverine) and an own declarative state-machine type: they replace or duplicate Moderato.Messaging and the aggregate.
@@ -69,7 +69,7 @@ Proposed · backend · 2026-12-16
 |#|Provided as|Content|
 |-|-|-|
 |A|Pattern doc + tool (ours)|Skill reference "long-running processes" (rules: aggregate method per step, idempotent, guards; timeout = job; compensation = event + handler in the owning module), Banking snippet; **flow overview** generated from `IMessagingRegistry` + job registrations (Mermaid in the module docs, as the issue proposed)|
-|B|Helper (ours)|`SubscribesTimeout` on the module messaging builder (and `CancelsTimeout`), tests, `PublicAPI`, `Moderato.Messaging.md` / `Moderato.Jobs.md`; Ticketing's `ScheduleHoldExpiry` becomes one line|
+|B|Helper (ours)|`.On<TEvent>().ScheduleTimeout<TJob>(…)` on the module messaging builder (and `.On<TEvent>().CancelTimeout<TJob>(…)`), tests, `PublicAPI`, `Moderato.Messaging.md` / `Moderato.Jobs.md`; Ticketing's `ScheduleHoldExpiry` becomes one line|
 |C|Pattern doc (ours)|Reference + Banking snippet: correlation ID as typed ID, lookup by correlation, one method per incoming event, status endpoint, timeout via B; no base class (an aggregate is an aggregate)|
 |D2|Documentation of an existing tool|When Stateless helps inside an aggregate; transitions return domain errors (ADR-0002), never exceptions|
 |E1/E2|Documentation of an existing tool|Guide: worker host next to modules, activity = use-case call, start and external events from subscribers, explicit context, idempotent activities, emulator for tests; no Moderato package until an app needs one (then an issue for an adapter)|

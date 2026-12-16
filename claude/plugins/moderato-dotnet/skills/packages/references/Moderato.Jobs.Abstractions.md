@@ -38,6 +38,7 @@ var next = schedule.GetNextOccurrence(after, TimeZoneInfo.FindSystemTimeZoneById
 |-|-|
 |`IJob<TArgs>`|`static Name` (`<module>.<kebab-name>`, from the base `IJob`) and `Task<JobOutcome> ExecuteAsync(args, JobContext, ct)`: in a new DI scope with the scheduling scope's tenant, user, culture, trace and audit scope|
 |`JobOutcome` (`[MustUse]`)|`Succeeded`; `From(error)` by kind (`ConcurrencyError` → `Retry`, every other kind and `StaleVersionError` → `Reject`), as `MessageOutcome.From`; `Retry(error)`: attempt failed, retried after the backoff, dead after `MaxAttempts`; `Reject(error)`: dead at once. `default` = no outcome: a bug, retried|
+|One job, one args type|A class implementing `IJob<A>` and `IJob<B>` does not compile (CS8705: two `Accept` implementations); a hand-written `IJob.Accept` that hands over another job, none or twice fails `AddJob`|
 |`IJobTypeVisitor`|Plumbing: `IJob.Accept<TSelf>` hands job and args type to `AddJob<TJob>()` without reflection; implemented by the runtime|
 |`JobContext`|`JobId` (same for every attempt), `Name`, `Attempt` (from 1), `ScheduledFor`|
 |`IJobScheduler`|`EnqueueAsync`, `ScheduleAsync(runAt)`, both with optional `JobOptions`, returning the job ID; `CancelAsync(jobId)` → `bool`|

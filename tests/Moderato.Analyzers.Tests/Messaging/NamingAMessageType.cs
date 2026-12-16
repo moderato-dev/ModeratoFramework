@@ -75,6 +75,47 @@ public sealed class NamingAMessageType
         """ + Contracts);
 
     [Fact]
+    public Task Implemented_explicitly_or_as_a_constant_interpolated_string_is_checked_too() => Verify.VerifyAsync("""
+        using Moderato.Contracts;
+
+        public sealed record AccountOpened(long AccountId) : IIntegrationEvent<AccountOpened>
+        {
+            static string IIntegrationEvent<AccountOpened>.MessageType => {|MOD0601:"banking.account_opened.v1"|};
+        }
+
+        public sealed record AccountClosed(long AccountId) : IIntegrationEvent<AccountClosed>
+        {
+            private const string Module = "banking";
+
+            public static string MessageType => {|MOD0601:$"{Module}.account-closed"|};
+        }
+
+        public sealed record AccountMoved(long AccountId) : IIntegrationEvent<AccountMoved>
+        {
+            private const string Module = "banking";
+
+            public static string MessageType => $"{Module}.account-moved.v1";
+        }
+
+        public sealed record AccountFrozen(long AccountId) : IIntegrationEvent<AccountFrozen>
+        {
+            static string IIntegrationEvent<AccountFrozen>.MessageType => "banking.account-frozen.v1";
+        }
+        """ + Contracts);
+
+    [Fact]
+    public Task Inherited_from_a_base_type_is_not_checked_at_build_time() => Verify.VerifyAsync("""
+        using Moderato.Contracts;
+
+        public abstract record BankingEvent
+        {
+            public static string MessageType => "not checked here: the registration checks it on start";
+        }
+
+        public sealed record AccountOpened(long AccountId) : BankingEvent, IIntegrationEvent<AccountOpened>;
+        """ + Contracts);
+
+    [Fact]
     public Task Computed_at_run_time_or_outside_an_integration_event_is_not_checked() => Verify.VerifyAsync("""
         using Moderato.Contracts;
 

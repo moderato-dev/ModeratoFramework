@@ -95,6 +95,13 @@ public sealed class IgnoreBadlyNamed : IIntegrationEventHandler<BadlyNamedIntegr
         Task.FromResult(MessageOutcome.Handled);
 }
 
+/// <summary>Handles <see cref="UnregisteredIntegrationEvent"/>.</summary>
+public sealed class IgnoreUnregistered : IIntegrationEventHandler<UnregisteredIntegrationEvent>
+{
+    public Task<MessageOutcome> HandleAsync(UnregisteredIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+        Task.FromResult(MessageOutcome.Handled);
+}
+
 /// <summary>A domain event handler that fails: the save must fail with it.</summary>
 public sealed class RefuseOrderPaid : IDomainEventHandler<OrderPaid>
 {

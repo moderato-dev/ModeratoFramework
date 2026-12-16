@@ -65,6 +65,46 @@ public sealed class BadlyNamedJob : IJob<RecalculatePricesArgs>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
+/// <summary>Implements <see cref="IJob"/> by hand and never hands its arguments type to the registration.</summary>
+public sealed class SilentJob : IJob
+{
+    public static string Name => "shop.silent";
+
+    public static void Accept<TSelf>(IJobTypeVisitor visitor)
+        where TSelf : class, IJob
+    {
+    }
+}
+
+/// <summary>Implements <see cref="IJob"/> by hand and hands another job to the registration.</summary>
+public sealed class ImpostorJob : IJob
+{
+    public static string Name => "shop.impostor";
+
+    public static void Accept<TSelf>(IJobTypeVisitor visitor)
+        where TSelf : class, IJob
+    {
+        ArgumentNullException.ThrowIfNull(visitor);
+        visitor.Visit<SendReceiptJob, SendReceiptArgs>();
+    }
+}
+
+/// <summary>Re-implements <see cref="IJob.Accept{TSelf}"/> and hands itself over twice.</summary>
+public sealed class EchoJob : IJob<RecalculatePricesArgs>
+{
+    public static string Name => "shop.echo";
+
+    static void IJob.Accept<TSelf>(IJobTypeVisitor visitor)
+    {
+        ArgumentNullException.ThrowIfNull(visitor);
+        visitor.Visit<EchoJob, RecalculatePricesArgs>();
+        visitor.Visit<EchoJob, RecalculatePricesArgs>();
+    }
+
+    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+        Task.FromResult(JobOutcome.Succeeded);
+}
+
 /// <summary>An order changed while the job ran: retried.</summary>
 public sealed record OrderChangedError(OrderId OrderId) : ConcurrencyError("shop.order-changed");
 

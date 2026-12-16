@@ -34,7 +34,7 @@ Amends ADR-0012 (package structure), ADR-0019 (where the messaging adapter ports
 |`Localization`|`Results`|`Microsoft.Extensions.Localization.Abstractions`|1|ok|
 |`MultiTenancy.Abstractions` · `MultiTenancy`|- · `.Abstractions`, `Context`|-|1|ok (`TenantId` moves to a level-0 `MultiTenancy.Primitives` that gets `StronglyTypedValues`, `Results` for the generated `TenantId`)|
 |`Auditing.Abstractions` · `Auditing`|- · `.Abstractions`, `Context`|-|1|ok (record model moves to a level-0 `Auditing.Primitives`)|
-|`Jobs.Abstractions` · `Jobs` · `Jobs.InMemory`|- · `.Abstractions`, `Context`, `MultiTenancy.Abstractions`, `Modularity`, `Ids`, `Results` · `Jobs`|-|1|ok|
+|`Jobs.Abstractions` · `Jobs` · `Jobs.InMemory`|`Results` (`JobOutcome`, #22) · `.Abstractions`, `Context`, `MultiTenancy.Abstractions`, `Modularity`, `Ids`, `Results` · `Jobs`|-|1|ok|
 |`Messaging.Abstractions` · `Messaging` · `Messaging.InProcess`|`Results`, `Domain`, `Contracts` · `.Abstractions`, `Context`, `Ids`, `Modularity` · `Messaging`|-|1|ok|
 |`AspNetCore.Endpoints`|`Modularity`, `Ids`, `Contracts`|ASP.NET Core|2|ok|
 |`AspNetCore.ProblemDetails` · `.Auditing` · `.MultiTenancy`|lower levels only (`Results`, `Localization`, `Auditing.Abstractions`, `Context`, `MultiTenancy`)|ASP.NET Core|2|ok|
@@ -45,7 +45,7 @@ Amends ADR-0012 (package structure), ADR-0019 (where the messaging adapter ports
 |`Http`|`Context`|Http.Resilience|2|ok|
 |`ServiceDefaults`|`Context`, `Messaging`, `Jobs`|ASP.NET Core, OpenTelemetry|2|ok|
 |`Jobs.Hangfire` · `Messaging.AzureServiceBus`|`Jobs` · `Messaging`|Hangfire · Service Bus|2|ok|
-|`Testing` · `Testing.Architecture` · `Testing.Integration`|`Domain`, `Results`, `Contracts` · same · `Contracts`, `Messaging`, `Jobs.InMemory`|xUnit, Testcontainers, ASP.NET Core testing|2|ok|
+|`Testing` · `Testing.Architecture` · `Testing.Integration`|`Domain`, `Results`, `Contracts` · same + `Messaging.Abstractions` (`MessagingConventions`, #17) · `Contracts`, `Messaging`, `Jobs.InMemory`|xUnit, Testcontainers, ASP.NET Core testing|2|ok|
 |`Modules.Audit.Contracts` · `Modules.Audit`|`Contracts`, `Auditing.Abstractions` · `.Contracts`, `Modularity`, `Messaging`, `EntityFrameworkCore.Outbox`, `AspNetCore.Endpoints`, `MultiTenancy.Abstractions`|ASP.NET Core, EF Core|3|ok|
 |`Layer.*`|across levels|-|bundle|exempt (no code)|
 |`Sdk`, `Analyzers(.CodeFixes)`, `Templates`|-|Roslyn|build tooling|exempt|

@@ -33,7 +33,14 @@ public sealed class ModuleJobsBuilder
     {
         var name = TJob.Name;
         JobNames.EnsureInModule(name, ModuleName, $"{typeof(TJob).Name}.Name");
-        TJob.Accept<TJob>(new Registrar(this, name, retryPolicy));
+        var registrar = new Registrar<TJob>(this, name, retryPolicy);
+        TJob.Accept<TJob>(registrar);
+        if (!registrar.HasVisited)
+        {
+            throw new InvalidOperationException(
+                $"{typeof(TJob).Name} handed no arguments type to the registration: implement IJob<TArgs> instead of IJob.Accept.");
+        }
+
         return this;
     }
 
@@ -117,12 +124,33 @@ public sealed class ModuleJobsBuilder
         _services.Add(services => services.TryAddScoped<TJob>());
     }
 
-    /// <summary>Receives the job's arguments type from <see cref="IJob.Accept{TSelf}"/>: typed closures, no reflection.</summary>
-    private sealed class Registrar(ModuleJobsBuilder builder, string name, JobRetryPolicy? retryPolicy) : IJobTypeVisitor
+    /// <summary>
+    /// Receives the job's arguments type from <see cref="IJob.Accept{TSelf}"/>: typed closures, no reflection. Accepts exactly one visit
+    /// with exactly <typeparamref name="TExpected"/>: a hand-written <c>Accept</c> could hand over another job or none.
+    /// </summary>
+    private sealed class Registrar<TExpected>(ModuleJobsBuilder builder, string name, JobRetryPolicy? retryPolicy) : IJobTypeVisitor
+        where TExpected : class, IJob
     {
+        public bool HasVisited { get; private set; }
+
         public void Visit<TJob, TArgs>()
             where TJob : class, IJob
-            where TArgs : notnull =>
+            where TArgs : notnull
+        {
+            if (typeof(TJob) != typeof(TExpected))
+            {
+                throw new InvalidOperationException(
+                    $"{typeof(TExpected).Name} handed {typeof(TJob).Name} to the registration: a job registers only itself; implement IJob<TArgs> instead of IJob.Accept.");
+            }
+
+            if (HasVisited)
+            {
+                throw new InvalidOperationException(
+                    $"{typeof(TExpected).Name} handed itself to the registration more than once: one job has one arguments type.");
+            }
+
+            HasVisited = true;
             builder.Add<TJob, TArgs>(name, retryPolicy);
+        }
     }
 }

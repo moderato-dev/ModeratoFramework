@@ -149,4 +149,30 @@ public sealed class RegisteringModuleMessaging
     public void Rejects_the_same_event_type_published_twice() =>
         Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script)
             .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidIntegrationEvent>()));
+
+    [Fact]
+    public void Refuses_a_handler_added_after_the_module_registration_is_sealed()
+    {
+        IntegrationEventSubscriptionBuilder<PaymentSucceededIntegrationEvent>? kept = null;
+        MessagingTestHost.Services(_time, _script).AddMessaging("orders", m =>
+        {
+            kept = m.On<PaymentSucceededIntegrationEvent>();
+            kept.HandleWith<MarkOrderPaid>();
+        });
+
+        var error = Assert.Throws<InvalidOperationException>(() => kept!.HandleWith<MarkOrderPaid>());
+
+        Assert.Contains("after services.AddMessaging", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Registers_a_framework_message_family_under_a_module_dependent_name()
+    {
+        var registry = Registry(services => services
+            .AddMessaging("orders", m => m.PublishesAs<UnregisteredIntegrationEvent>("orders.family-member.v1"))
+            .AddMessaging("archive", m => m.SubscribesAs<UnregisteredIntegrationEvent, IgnoreUnregistered>("orders.family-member.v1")));
+
+        Assert.Equal("orders.family-member.v1", Assert.Single(registry.Publications).MessageType);
+        Assert.Equal("archive.orders.family-member.v1", Assert.Single(registry.Subscriptions).Name);
+    }
 }

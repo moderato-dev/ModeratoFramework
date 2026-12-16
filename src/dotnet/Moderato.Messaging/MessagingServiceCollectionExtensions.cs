@@ -42,6 +42,7 @@ public static class MessagingServiceCollectionExtensions
         var registration = new ModuleMessagingRegistration(module);
         configure(new ModuleMessagingBuilder(services, registration));
         registration.ThrowIfSubscriptionUnfinished();
+        registration.Seal();
         services.AddSingleton(registration);
         services.AddKeyedScoped<IOutbox>(module, (provider, _) => new Outbox(
             module,

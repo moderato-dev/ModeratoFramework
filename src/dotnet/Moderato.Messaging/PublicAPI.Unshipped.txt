@@ -40,6 +40,8 @@ Moderato.Messaging.ModuleMessagingBuilder
 Moderato.Messaging.ModuleMessagingBuilder.Handles<TEvent, THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.ModuleMessagingBuilder.Module.get -> string!
 Moderato.Messaging.ModuleMessagingBuilder.Publishes<TEvent>() -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder.PublishesAs<TEvent>(string! messageType) -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.ModuleMessagingBuilder.SubscribesAs<TEvent, THandler>(string! messageType) -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.ModuleMessagingBuilder.On<TEvent>() -> Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent!>!
 Moderato.Messaging.ModuleMessagingBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Moderato.Messaging.OutboxRelay

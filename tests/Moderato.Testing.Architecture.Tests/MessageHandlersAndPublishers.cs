@@ -41,6 +41,13 @@ public sealed class MessageHandlersAndPublishers : IDisposable
                 public Task<MessageOutcome> HandleAsync(PaymentReceivedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
                     Task.FromResult(MessageOutcome.Handled);
             }
+            public sealed class AccountAndPaymentHandler : IIntegrationEventHandler<AccountOpenedIntegrationEvent>, IIntegrationEventHandler<PaymentReceivedIntegrationEvent>
+            {
+                public Task<MessageOutcome> HandleAsync(AccountOpenedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+                    Task.FromResult(MessageOutcome.Handled);
+                public Task<MessageOutcome> HandleAsync(PaymentReceivedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+                    Task.FromResult(MessageOutcome.Handled);
+            }
             public abstract class HandlerBase : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
             {
                 public abstract Task<MessageOutcome> HandleAsync(AccountOpenedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken);
@@ -60,6 +67,8 @@ public sealed class MessageHandlersAndPublishers : IDisposable
         [
             Subscription("AccountOpenedIntegrationEvent", "banking.account-opened.v1", "RecordAccountOpened"),
             Subscription("PaymentReceivedIntegrationEvent", "psp.payment-received.v1", "BookPayment"),
+            new("ledger.banking.account-opened.v1", "ledger", "banking.account-opened.v1", Type("AccountOpenedIntegrationEvent"), Type("AccountAndPaymentHandler")),
+            new("ledger.psp.payment-received.v1", "ledger", "psp.payment-received.v1", Type("PaymentReceivedIntegrationEvent"), Type("AccountAndPaymentHandler")),
         ],
         [new DomainEventHandlerRegistration("banking", Type("AccountOpened"), Type("PublishAccountOpened"))]);
 
@@ -92,6 +101,24 @@ public sealed class MessageHandlersAndPublishers : IDisposable
         Assert.Contains("banking.psp.payment-received.v1 (PaymentReceivedIntegrationEvent)", message, StringComparison.Ordinal);
         Assert.DoesNotContain("account-opened", message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_handler_of_two_events_registered_for_only_one_is_listed_with_the_missing_event()
+    {
+        var registry = new StubRegistry(
+            [],
+            [new("ledger.banking.account-opened.v1", "ledger", "banking.account-opened.v1", Type("AccountOpenedIntegrationEvent"), Type("AccountAndPaymentHandler"))],
+            []);
+
+        var message = Violations.Of(() => MessagingConventions.EveryHandlerIsRegistered(registry, [_application]));
+
+        Assert.Contains("AccountAndPaymentHandler for PaymentReceivedIntegrationEvent", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("AccountAndPaymentHandler for AccountOpenedIntegrationEvent", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Refuses_a_type_listed_as_published_elsewhere_that_is_no_integration_event() =>
+        Assert.Throws<ArgumentException>(() => MessagingConventions.EverySubscribedEventIsPublished(Wired(), typeof(string)));
 
     private sealed class StubRegistry(
         IReadOnlyList<MessagePublication> publications,
