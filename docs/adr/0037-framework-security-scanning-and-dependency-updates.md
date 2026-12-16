@@ -7,7 +7,7 @@ Proposed · framework · 2026-12-16
 - **Renovate** opens all update PRs, on `main` and `release/*`; automerges patches and devDependency minors on green CI. Dependabot alerts stay on only as Renovate's CVE feed, never triaged.
 - **Customer apps** get a free OSS `security.yml` from the template: gitleaks, Trivy, PSRule for Azure; Semgrep and ZAP optional. It fails on high/critical and runs on ready PRs, on demand and before a release.
 - Paid opt-ins per customer replace it: Aikido Basic/Pro, or GitHub Code Security + Secret Protection. ADR-0006 stays: nothing paid by default.
-- **Framework repo:** runs the same `security.yml` until public; then GitHub native free (CodeQL, secret scanning, Dependabot alerts, dependency review as required checks, plus Trivy `image` for the devcontainer image) is recommended. Open: the owner decides.
+- **Framework repo:** runs the same `security.yml` until public; then GitHub native free (CodeQL, secret scanning, Dependabot alerts, dependency review as required checks, plus Trivy `image` for the devcontainer image) (owner, 2026-12-16). Paid or extra tools come later, when needed.
 - Why: GitHub native is $0 with a real PR gate on a public repo; what only Aikido adds (DAST, CSPM, Zen) needs a running service, which a library lacks.
 
 ## Context
@@ -27,6 +27,7 @@ Proposed · framework · 2026-12-16
 - **Customer apps:** the app template ships a free `.github/workflows/security.yml` by default (below).
 - **Both paid opt-ins are documented** per customer, replacing `security.yml` (one scanner per repo):
   - Aikido Basic (PR gate, EU region) or Pro (multibranch, malware, release gating), optionally Zen for runtime protection.
+    - Aikido watches hand-picked branches only (no patterns; Free and Basic: default branch only). Release checklist (owner, 2026-12-16): add a new `release/*` branch in Aikido when cutting it, remove it when dropped (automate through Aikido's API if it allows; *unverified*). `security.yml` still runs on every branch through workflow patterns, so a branch missing in Aikido stays covered.
   - GitHub Team + Code Security + Secret Protection (CodeQL, Copilot Autofix, validity checks, everything in the Security tab).
 - **ADR-0006 stays:** nothing paid by default; paid tools are per-customer opt-ins.
 - Release tags and changelog: ADR-0038.
@@ -69,12 +70,11 @@ jobs:
   # secrets, iac, image: same shape; sast, dast: behind repository variables
 ```
 
-**Open: the framework repo (A).** Recommendation: **GitHub native, free** once public: CodeQL (C#, JS/TS, Actions) + Copilot Autofix, secret scanning + push protection, Dependabot alerts, dependency review, all as required checks through rulesets. Add only Trivy `image` for the devcontainer image with SARIF upload (dependency CVEs stay with Dependabot alerts here, one triage place), so all findings sit in one Security tab.
+**Framework repo (A): GitHub native, free** once public (owner, 2026-12-16; extra tools later, when needed): CodeQL (C#, JS/TS, Actions) + Copilot Autofix, secret scanning + push protection, Dependabot alerts, dependency review, all as required checks through rulesets. Add only Trivy `image` for the devcontainer image with SARIF upload (dependency CVEs stay with Dependabot alerts here, one triage place), so all findings sit in one Security tab.
 - Why:
   - $0 and inside ADR-0006, with a real PR gate. Aikido Free lists CI integration for dependency scans but no "CI gating & PR Decorations" (Basic, €300 per month); it scans every 3 days, has no malware detection or SBOM, and covers only the default branch. Higher tiers (Advanced and up) were not compared.
   - What only Aikido adds, DAST, CSPM and Zen, needs a running service or a cloud account. The framework repo is a library: it has neither. Those matter for customer apps, where the opt-in sits.
   - Reachability and malware detection are the real losses. Renovate's `minimumReleaseAge` and lock files limit the malware risk; Pro would be the first paid step if that is not enough.
-- Owner decides: GitHub native free (recommended) or Aikido (Free without a gate, or Basic).
 
 **Renovate:** config is read from the default branch.
 - `baseBranchPatterns: ["$default", "/^release\\/.*/"]`: a newly cut release branch is covered automatically.
@@ -108,7 +108,6 @@ jobs:
 - ADR-0006 amended: devDependency minors automerge on green CI. ADR-0013/ADR-0015 amended: GitHub (public framework repo) instead of Azure DevOps.
 - Customer apps get a free baseline; DAST, CSPM and runtime protection are only available through the Aikido opt-in or self-run ZAP.
 - To do:
-  - Owner: decide the framework-repo scanner (see Decision).
   - Replace `.github/dependabot.yml` with alerts only: remove the `updates` entries, keep the dependency graph and alerts on.
   - Add `renovate.json` to the framework repo and the template (#80); install the Renovate app.
   - Template: add `security.yml` (SHA-pinned) and a security page in the skills describing both paid opt-ins.
