@@ -58,4 +58,5 @@ First run blocked (Contributor could not assign the data-plane role). Second run
 - No Docker-free test tier, no real Service Bus namespace per run, no fake OIDC provider: the Factory runs the same tests as a developer.
 - Image size and Docker pull time count per run; pre-pull test images into the disk image, or snapshot a warm sandbox.
 - Costs are the same as ACA Jobs per vCPU-second; custom image storage is the only extra.
+- Pricing and scaling: ADR-0035.
 - ADR-0017's job sizing stays valid; its "no Docker in ACA" premise does not apply to Sandboxes.

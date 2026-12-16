@@ -147,6 +147,7 @@
 - [ADR-0032: Content Security Policy chosen by response content type](docs/adr/0032-security-csp-chosen-by-response-content-type.md)
 - [ADR-0033: A host with zero modules is valid](docs/adr/0033-framework-a-host-with-zero-modules-is-valid.md)
 - [ADR-0034: Factory job runtime](docs/adr/0034-framework-factory-job-runtime.md)
+- [ADR-0035: Factory pricing and scaling](docs/adr/0035-framework-factory-pricing-and-scaling.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)
