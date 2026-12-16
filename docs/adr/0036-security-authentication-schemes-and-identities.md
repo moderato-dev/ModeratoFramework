@@ -90,7 +90,7 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 |`EveryRequest`|On every request, for apps that need it|
 
 - **Claim roles refresh at the next sign-in only:** the BFF keeps no access or refresh token (ADR-0026), so there is nothing to re-ask the IdP with. An app that needs faster revocation uses directory sync or a database source, or a shorter session lifetime.
-- A change to database roles invalidates the user's cached roles: it takes effect at the next validation (the next request with `EveryRequest`, within the interval otherwise). Roles → permissions through the role providers of #71 (Code/Configuration/Database); ADR-0026's `RolePermissions` becomes the Configuration provider.
+- A change to database roles invalidates the user's cached roles: it takes effect at the next validation (the next request with `EveryRequest`, within the interval otherwise). Roles → permissions through the role providers of ADR-0039 (#71; Code/Configuration/Database); ADR-0026's `RolePermissions` becomes the Configuration provider.
 
 **Who may sign in: a sign-in policy per sign-in scheme (`Schemes:<name>:SignIn`), checked when the login is unknown and on every sign-in (disabled user → refused):**
 

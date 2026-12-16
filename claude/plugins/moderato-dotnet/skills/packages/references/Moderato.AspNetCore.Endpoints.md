@@ -69,7 +69,7 @@ app.UseAuthorization();
 app.MapModules();
 ```
 
-Permissions are plain constants (`public const string AccountsOpen = "accounts.open"`) plus `All`; nested classes (`BankingPermissions.Accounts.Open`) trip CA1034.
+Permissions are plain constants (`public const string AccountsOpen = "banking.accounts.open"`, `<module>.<area>.<action>`, ADR-0039) plus `All`; nested classes (`BankingPermissions.Accounts.Open`) trip CA1034.
 
 ## Behaviour
 |Case|Result|
@@ -78,7 +78,7 @@ Permissions are plain constants (`public const string AccountsOpen = "accounts.o
 |`MapModules()` without `AddModule` (no modules yet)|Maps nothing|
 |`MapQuery`|`QUERY` only (other verbs 405); body bound like POST; empty body with nullable parameter → `null`|
 |`[AsParameters] PageRequest`, `page`/`pageSize` absent|`1` / `25` (initializers), not `0`|
-|`RequireAuthorization("accounts.open")`|Unauthenticated 401; no `permission` claim with that value 403|
+|`RequireAuthorization("banking.accounts.open")`|Unauthenticated 401; no `permission` claim with that value 403|
 |`AddPermissions` for an existing policy name|Existing policy kept|
 |Typed ID in route/query|Bound via `IParsable`; invalid → 400|
 |Typed ID in JSON|Primitive (`42`, `"0193…"`), not `{ "value": … }`|

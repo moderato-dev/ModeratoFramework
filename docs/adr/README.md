@@ -43,3 +43,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0036](0036-security-authentication-schemes-and-identities.md)|Authentication schemes, logins, one leading role source|security|Proposed|
 |[0037](0037-framework-security-scanning-and-dependency-updates.md)|Security scanning and dependency updates: GitHub vs Aikido vs OSS, Renovate, Dependabot alerts|framework|Proposed|
 |[0038](0038-framework-branching-and-release-strategy.md)|Branching and release: trunk, release branches, upstream-first backports|framework|Proposed|
+|[0039](0039-security-permission-granularity.md)|Permission granularity: the module decides, framework modules go fine-grained|security|Accepted|
