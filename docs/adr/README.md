@@ -40,4 +40,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0033](0033-framework-a-host-with-zero-modules-is-valid.md)|A host with zero modules is valid|framework|Proposed|
 |[0034](0034-framework-factory-job-runtime.md)|Factory job runtime: ACA Sandboxes, Docker inside the sandbox|framework|Proposed|
 |[0035](0035-framework-factory-pricing-and-scaling.md)|Factory pricing and scaling: Consumption, dispatcher with global and per-tenant caps|framework|Proposed|
-|[0036](0036-security-authentication-schemes-and-identities.md)|Authentication schemes, linked identities, one leading role source|security|Proposed|
+|[0036](0036-security-authentication-schemes-and-identities.md)|Authentication schemes, logins, one leading role source|security|Proposed|

@@ -57,6 +57,7 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 - Follow the plugins' conventions; this repo eats its own cooking.
 - One version for everything: `version.json` + `node scripts/sync-version.mjs`.
 - Docs: one home per fact (`docs/README.md`), same commit as the code, short. Run `node scripts/docs-check.mjs` before committing.
+- Terms: `docs/GLOSSARY.md`; native .NET terms and APIs first.
 - Long builds/tests: in the background, output to a log file, then search it.
 
 ## Pitfalls
