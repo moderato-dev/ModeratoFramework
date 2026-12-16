@@ -53,7 +53,10 @@ if (existsSync(global)) {
       seeded++;
     }
   } catch (error) {
-    console.warn(`Seeding ${packages} stopped (${error.code ?? error.message}): restores download the rest.`);
+    // EXDEV: the global packages folder is on another file system (devcontainer volume, another Windows drive). Copying every
+    // package is slower than the downloads, so the seed is skipped.
+    if (error.code === 'EXDEV') console.log(`${global} is on another file system: no seed, restores download into ${packages}.`);
+    else console.warn(`Seeding ${packages} stopped (${error.code ?? error.message}): restores download the rest.`);
   }
 }
 
