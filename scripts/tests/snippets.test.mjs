@@ -8,16 +8,20 @@ describe('extractRegions', () => {
   test('finds a named region between its start and end markers', () => {
     const { regions, errors } = extractRegions(lines('using X;', '// <snippet:open>', 'class A {}', '// </snippet:open>', 'tail'));
     assert.deepEqual(errors, []);
-    assert.deepEqual(regions.get('open'), ['class A {}']);
+    assert.deepEqual(regions.get('open').lines, ['class A {}']);
   });
   test('accepts indented markers and XML comment markers', () => {
     const { regions } = extractRegions(lines('  <!-- <snippet:refs> -->', '  <A />', '  <!-- </snippet:refs> -->'));
-    assert.deepEqual(regions.get('refs'), ['  <A />']);
+    assert.deepEqual(regions.get('refs').lines, ['  <A />']);
   });
   test('keeps the markers of a nested region inside the outer one', () => {
     const { regions } = extractRegions(lines('// <snippet:outer>', 'a', '// <snippet:inner>', 'b', '// </snippet:inner>', '// </snippet:outer>'));
-    assert.deepEqual(regions.get('inner'), ['b']);
-    assert.deepEqual(regions.get('outer'), ['a', '// <snippet:inner>', 'b', '// </snippet:inner>']);
+    assert.deepEqual(regions.get('inner').lines, ['b']);
+    assert.deepEqual(regions.get('outer').lines, ['a', '// <snippet:inner>', 'b', '// </snippet:inner>']);
+  });
+  test('reads the flags after the region name', () => {
+    const { regions } = extractRegions(lines('// <snippet:a keep-docs>', 'x', '// </snippet:a>'));
+    assert.deepEqual([...regions.get('a').flags], ['keep-docs']);
   });
   test('reports a region that is never closed', () => {
     assert.deepEqual(extractRegions(lines('// <snippet:open>', 'a')).errors, ['region open is not closed']);
@@ -30,7 +34,7 @@ describe('extractRegions', () => {
     assert.deepEqual(extractRegions(text).errors, ['region a is defined twice']);
   });
   test('reads CRLF files like LF files', () => {
-    assert.deepEqual(extractRegions('// <snippet:a>\r\nx\r\n// </snippet:a>\r\n').regions.get('a'), ['x']);
+    assert.deepEqual(extractRegions('// <snippet:a>\r\nx\r\n// </snippet:a>\r\n').regions.get('a').lines, ['x']);
   });
 });
 
@@ -41,8 +45,16 @@ describe('renderSnippet', () => {
   test('joins a leading line comment onto the label', () => {
     assert.equal(renderSnippet(['  // one place, no literals', '  class A {}'], 'P/A.cs'), lines('// P/A.cs — one place, no literals', 'class A {}'));
   });
-  test('does not join an XML doc comment onto the label', () => {
-    assert.equal(renderSnippet(['/// <summary>A</summary>', 'class A {}'], 'P/A.cs'), lines('// P/A.cs', '/// <summary>A</summary>', 'class A {}'));
+  test('drops XML doc comments: the code is the example', () => {
+    assert.equal(renderSnippet(['/// <summary>A</summary>', 'class A {}'], 'P/A.cs'), lines('// P/A.cs', 'class A {}'));
+  });
+  test('one-line members that lose their XML docs lose the blank line between them too', () => {
+    const region = ['enum E', '{', '    /// <summary>A</summary>', '    A,', '', '    /// <summary>B</summary>', '    B,', '}', '', '/// <summary>C</summary>', 'class C {}'];
+    assert.equal(renderSnippet(region, 'f.cs'), lines('// f.cs', 'enum E', '{', '    A,', '    B,', '}', '', 'class C {}'));
+  });
+  test('keeps XML doc comments with keep-docs, without joining them onto the label', () => {
+    const region = ['/// <summary>A</summary>', 'class A {}'];
+    assert.equal(renderSnippet(region, 'P/A.cs', new Set(['keep-docs'])), lines('// P/A.cs', '/// <summary>A</summary>', 'class A {}'));
   });
   test('uses an XML comment for the label of project files', () => {
     assert.equal(renderSnippet(['<A />'], 'P/P.csproj'), lines('<!-- P/P.csproj -->', '<A />'));
@@ -53,6 +65,14 @@ describe('renderSnippet', () => {
   test('replaces a hidden part by one ellipsis line that keeps the text after the marker', () => {
     const region = ['f(', '    // <snippet-hide> other fields', '    x,', '    y,', '    // </snippet-hide>', ');'];
     assert.equal(renderSnippet(region, 'f.cs'), lines('// f.cs', 'f(', '    // … other fields', ');'));
+  });
+  test('a hidden part named after a region hides only in that region', () => {
+    const region = ['a', '// <snippet-hide:outer> rest', 'b', '// </snippet-hide:outer>'];
+    assert.equal(renderSnippet(region, 'f.cs', new Set(), 'outer'), lines('// f.cs', 'a', '// … rest'));
+    assert.equal(renderSnippet(region, 'f.cs', new Set(), 'inner'), lines('// f.cs', 'a', 'b'));
+  });
+  test('trims blank lines around the region', () => {
+    assert.equal(renderSnippet(['', 'a', ''], 'f.cs'), lines('// f.cs', 'a'));
   });
   test('ignores blank lines when dedenting and keeps them empty', () => {
     assert.equal(renderSnippet(['    a', '', '    b'], 'f.cs'), lines('// f.cs', 'a', '', 'b'));

@@ -19,9 +19,9 @@ const snippets = new Map();
 for (const file of sources.filter((f) => /\.(cs|csproj|props|targets)$/.test(f))) {
   const { regions, errors: fileErrors } = extractRegions(readFileSync(join(root, file), 'utf8'));
   errors.push(...fileErrors.map((e) => `${file}: ${e}`));
-  for (const [name, lines] of regions) {
+  for (const [name, { lines, flags }] of regions) {
     if (snippets.has(name)) errors.push(`${file}: region ${name} is also defined in ${snippets.get(name).file}`);
-    else snippets.set(name, { file, text: renderSnippet(lines, projectLabel(file, projectDirs)) });
+    else snippets.set(name, { file, text: renderSnippet(lines, projectLabel(file, projectDirs), flags, name) });
   }
 }
 
