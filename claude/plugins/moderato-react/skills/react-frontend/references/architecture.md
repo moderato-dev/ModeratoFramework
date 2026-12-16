@@ -78,7 +78,7 @@ export const demoFeature = defineFeature({
 export const routeTree = rootRoute.addChildren(routesOf(features));
 export const router = createAppRouter(routeTree, queryClient);
 ```
-- Pages are lazy: one chunk per page (size budget: `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }`; without `each` the limit is for the sum of the matching chunks). `pnpm test` in `apps/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
+- Pages are lazy (`lazyRouteComponent` in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `apps/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router).
 
 ## Micro-frontends
