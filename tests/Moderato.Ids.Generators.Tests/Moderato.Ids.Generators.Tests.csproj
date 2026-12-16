@@ -10,5 +10,7 @@
     <!-- Generated code is compiled against the real contracts. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Ids/Moderato.Ids.csproj" />
     <Using Include="Xunit" />
+    <!-- The help-link test reads the package doc from the output: [CallerFilePath] is /_/ in CI (deterministic paths). -->
+    <None Include="../../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Ids.Generators.md" Link="claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Ids.Generators.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

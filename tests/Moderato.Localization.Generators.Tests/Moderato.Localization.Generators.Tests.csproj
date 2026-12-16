@@ -11,5 +11,7 @@
     <ProjectReference Include="../../src/dotnet/Moderato.Results/Moderato.Results.csproj" />
     <Using Include="Xunit" />
     <Using Include="System.Globalization" />
+    <!-- The help-link test reads the package doc from the output: [CallerFilePath] is /_/ in CI (deterministic paths). -->
+    <None Include="../../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Localization.Generators.md" Link="claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Localization.Generators.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

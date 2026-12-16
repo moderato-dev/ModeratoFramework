@@ -49,7 +49,7 @@ public sealed class AnalyzingAnyCode
     {
         const string doc = "claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md";
         var descriptors = AllAnalyzers.Instances.SelectMany(analyzer => analyzer.SupportedDiagnostics).ToList();
-        var text = File.ReadAllText(Path.Combine(RepositoryRoot(), doc));
+        var text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, doc));
 
         Assert.NotEmpty(descriptors);
         Assert.All(descriptors, descriptor =>
@@ -60,7 +60,4 @@ public sealed class AnalyzingAnyCode
             Assert.Contains($"<a id=\"{anchor}\"></a>", text, StringComparison.Ordinal);
         });
     }
-
-    private static string RepositoryRoot([System.Runtime.CompilerServices.CallerFilePath] string path = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "..", "..", ".."));
 }

@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 
 namespace Moderato.Localization.Generators.Tests;
@@ -16,7 +15,7 @@ public sealed class LinkingToTheReason
             .Select(field => field.GetValue(null))
             .OfType<DiagnosticDescriptor>()
             .ToList();
-        var text = File.ReadAllText(Path.Combine(RepositoryRoot(), doc));
+        var text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, doc));
 
         Assert.NotEmpty(descriptors);
         Assert.All(descriptors, descriptor =>
@@ -25,7 +24,4 @@ public sealed class LinkingToTheReason
             Assert.Contains($"<a id=\"{descriptor.Id}\"></a>", text, StringComparison.Ordinal);
         });
     }
-
-    private static string RepositoryRoot([CallerFilePath] string path = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "..", ".."));
 }

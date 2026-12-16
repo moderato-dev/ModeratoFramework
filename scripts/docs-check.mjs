@@ -12,7 +12,7 @@ import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, 
 
 const root = repoRoot(import.meta.url);
 const errors = [];
-const md = walk(root, { skip: ['.git', 'node_modules'] }).filter((f) => f.endsWith('.md'));
+const md = walk(root, { skip: ['.git', 'node_modules', 'artifacts'] }).filter((f) => f.endsWith('.md'));
 
 for (const file of md) {
   const text = readFileSync(join(root, file), 'utf8');

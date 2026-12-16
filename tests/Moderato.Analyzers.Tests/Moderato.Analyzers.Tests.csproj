@@ -10,5 +10,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
     <ProjectReference Include="../../src/dotnet/Moderato.Analyzers/Moderato.Analyzers.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Analyzers.CodeFixes/Moderato.Analyzers.CodeFixes.csproj" />
+    <!-- The help-link test reads the package doc from the output: [CallerFilePath] is /_/ in CI (deterministic paths). -->
+    <None Include="../../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md" Link="claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
