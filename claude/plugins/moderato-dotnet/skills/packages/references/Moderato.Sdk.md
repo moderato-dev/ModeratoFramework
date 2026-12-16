@@ -15,7 +15,8 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |Versions|Commit hash (`AssemblyInformationalVersion`, SourceLink) only in CI (`CI`/`TF_BUILD` → `ContinuousIntegrationBuild`): local builds stay incremental across commits, released builds stay traceable|
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
-|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
+|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
+|Gate rules|`ModeratoStrictAnalysis` (default `ContinuousIntegrationBuild`) adds `Moderato.Strict.globalconfig`: expensive rules a skill already prevents run in CI and in a local verify (`dotnet build -p:ModeratoStrictAnalysis=true`), not every build. None yet|
 
 ## Analyzers
 `Moderato.Analyzers` is added to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>`, only with a reason in the project file and human approval.

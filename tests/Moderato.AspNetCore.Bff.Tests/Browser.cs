@@ -20,9 +20,7 @@ internal sealed class Browser : IDisposable
     public Browser(TestServer server, TimeProvider time)
     {
         _time = time;
-#pragma warning disable CA2000 // The client owns the handler chain and disposes it (disposeHandler: true).
         _client = new HttpClient(new CookieJar(this) { InnerHandler = server.CreateHandler() }, disposeHandler: true) { BaseAddress = Origin };
-#pragma warning restore CA2000
     }
 
     /// <summary>The cookies the browser still holds at the test clock's current time.</summary>

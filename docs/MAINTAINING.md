@@ -29,6 +29,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |Where|Runs|
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
+|Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
 |CI, every push and PR (`ci.yml`, fresh clone)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
 |Nightly (`nightly.yml`, 02:17 UTC)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|

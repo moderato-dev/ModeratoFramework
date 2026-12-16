@@ -18,12 +18,15 @@
          a full rebuild each time. Only CI and release builds ask git and embed it, for traceability. -->
     <IncludeSourceRevisionInInformationalVersion Condition="'$(IncludeSourceRevisionInInformationalVersion)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</IncludeSourceRevisionInInformationalVersion>
     <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</EnableSourceControlManagerQueries>
+    <!-- Gate-only analyzer rules (Moderato.Strict.globalconfig): on in CI, locally with -p:ModeratoStrictAnalysis=true (verify). -->
+    <ModeratoStrictAnalysis Condition="'$(ModeratoStrictAnalysis)' == ''">$([MSBuild]::ValueOrDefault('$(ContinuousIntegrationBuild)', 'false'))</ModeratoStrictAnalysis>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup>
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.globalconfig" />
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.Strict.globalconfig" Condition="'$(ModeratoStrictAnalysis)' == 'true'" />
   </ItemGroup>
 
   <!-- Settings that must see project-file values (opt-outs) are imported after the project body. -->

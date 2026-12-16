@@ -1,0 +1,6 @@
+is_global = true
+global_level = 102
+
+# Gate-only rules: imported when ModeratoStrictAnalysis is true (CI, or locally: dotnet build -p:ModeratoStrictAnalysis=true).
+# For rules that are expensive and that a skill already prevents in the plan (#91). A rule here is `none` in
+# Moderato.globalconfig and raised here. None yet.

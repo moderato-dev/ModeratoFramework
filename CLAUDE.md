@@ -38,6 +38,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 ## Commands
 ```bash
 dotnet build Moderato.slnx                # 0 warnings: warnings are errors
+dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true   # verify: + gate-only analyzer rules (as CI)
 dotnet test --solution Moderato.slnx      # fast tests; one project: dotnet test --project tests/<Name>
 dotnet test --solution Moderato.slnx -p:ModeratoSlowTests=true   # + SQL Server tests (MODERATO_TEST_SQL, else Testcontainers)
 dotnet test --project tests/Moderato.Messaging.AzureServiceBus.Tests -p:ModeratoServiceBusTests=true   # + Service Bus emulator (Docker host only)
