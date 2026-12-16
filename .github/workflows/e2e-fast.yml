@@ -36,7 +36,9 @@ env:
 jobs:
   e2e-fast:
     name: E2E-fast (Ticketing)
-    runs-on: ubuntu-latest
+    # Playwright 1.60 (the sample's lockfile) has no browsers or system deps for ubuntu-latest = 26.04 yet: stay on 24.04
+    # until a Playwright release supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
