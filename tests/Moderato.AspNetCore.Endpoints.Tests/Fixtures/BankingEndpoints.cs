@@ -18,6 +18,18 @@ public sealed class GetCustomerEndpoint : IEndpoint
         TypedResults.Ok(new CustomerResponse { CustomerId = customerId, Name = "Jan Janssens" });
 }
 
+// The Location comes from the route name: the module does not know the prefix the host mounts it at.
+public sealed class RegisterCustomerEndpoint : IEndpoint
+{
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapPost("/customers", Handle)
+           .WithName("RegisterCustomer")
+           .RequireAuthorization(BankingPermissions.AccountsOpen);
+
+    private static CreatedAtRoute<CustomerResponse> Handle() =>
+        TypedResults.CreatedAtRoute(new CustomerResponse { CustomerId = new CustomerId(42), Name = "Jan Janssens" }, "GetCustomer", new { customerId = new CustomerId(42) });
+}
+
 public sealed class RenameCustomerEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>

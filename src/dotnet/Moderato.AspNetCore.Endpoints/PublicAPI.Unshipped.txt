@@ -81,3 +81,9 @@ static Moderato.AspNetCore.Endpoints.PageDefaults.WithPageDefaults<TBuilder>(thi
 static Moderato.AspNetCore.Endpoints.PermissionServiceCollectionExtensions.AddPermissions(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.operator !=(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? left, Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? right) -> bool
 static Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.operator ==(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? left, Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? right) -> bool
+const Moderato.AspNetCore.Endpoints.ModuleRoutes.ApiPrefix = "/api" -> string!
+const Moderato.AspNetCore.Endpoints.ModuleRoutes.FrameworkPrefix = "/api/moderato" -> string!
+Moderato.AspNetCore.Endpoints.ModuleRoutes
+static Moderato.AspNetCore.Endpoints.ModuleRoutes.ConfigurationKey(string! moduleName) -> string!
+static Moderato.AspNetCore.Endpoints.ModuleRoutes.DefaultPrefix(string! moduleName) -> string!
+static Moderato.AspNetCore.Endpoints.ModuleRoutes.Prefix(string! moduleName, Microsoft.Extensions.Configuration.IConfiguration? configuration) -> string!

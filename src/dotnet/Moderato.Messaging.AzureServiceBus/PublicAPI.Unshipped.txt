@@ -18,6 +18,8 @@ Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.FullyQualifiedNamespac
 Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.FullyQualifiedNamespace.set -> void
 Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsProvisioningEnabled.get -> bool
 Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsProvisioningEnabled.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsReceivingEnabled.get -> bool
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsReceivingEnabled.set -> void
 Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxAutoLockRenewalDuration.get -> System.TimeSpan
 Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxAutoLockRenewalDuration.set -> void
 Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxConcurrentSessions.get -> int

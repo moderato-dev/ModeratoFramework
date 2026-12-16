@@ -68,7 +68,7 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(customerId, $"Account {i}");
         teller.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
 
-        using var response = await teller.PostAsync($"/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Sixth" });
+        using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Sixth" });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
         Assert.Equal((5, 6), (problem.GetParameter<int>("maximum"), problem.GetParameter<int>("actual")));
@@ -100,7 +100,7 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
 // Banking.IntegrationTests/Flows/WelcomingANewCustomer.cs
 await api.RelayAsync(Cancellation); // every module's outbox to its subscribers
 await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
-var beforeTheWeek = await teller.GetJsonAsync($"/banking/accounts/{accountId}");
+var beforeTheWeek = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
 await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
 ```
 `RelayAsync`, `Jobs`, `Services` come from `ApiFixture`. Flows across modules: `tests/<App>.FlowTests`. `WelcomingANewCustomer`: account opened → outbox → `RecordAccountOpened` → welcome-bonus job a week later; the same event twice is `Duplicate` (`IMessagePump.DeliverAsync`); an event about an unknown customer is rejected to the dead letters. `RunningTheRecurringJobs`: one summary per tenant.

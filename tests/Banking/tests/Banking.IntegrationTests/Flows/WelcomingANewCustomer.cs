@@ -29,12 +29,12 @@ public sealed class WelcomingANewCustomer(BankingApi api) : IClassFixture<Bankin
         // <snippet:relay-and-jobs>
         await api.RelayAsync(Cancellation); // every module's outbox to its subscribers
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
-        var beforeTheWeek = await teller.GetJsonAsync($"/banking/accounts/{accountId}");
+        var beforeTheWeek = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
         await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
         // </snippet:relay-and-jobs>
 
-        var customer = await teller.GetJsonAsync($"/banking/customers/{customerId}");
-        var account = await teller.GetJsonAsync($"/banking/accounts/{accountId}");
+        var customer = await teller.GetJsonAsync($"/api/banking/customers/{customerId}");
+        var account = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
         Assert.Equal(accountId.Value, customer.GetProperty("primaryAccountId").GetGuid());
         Assert.Equal((0m, AccountConstants.WelcomeBonus), (beforeTheWeek.GetProperty("balance").GetDecimal(), account.GetProperty("balance").GetDecimal()));
     }
@@ -50,8 +50,8 @@ public sealed class WelcomingANewCustomer(BankingApi api) : IClassFixture<Bankin
         await api.RelayAsync(Cancellation);
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays + 1), api.Time.Advance, Cancellation);
 
-        Assert.Equal(first.Value, (await teller.GetJsonAsync($"/banking/customers/{customerId}")).GetProperty("primaryAccountId").GetGuid());
-        Assert.Equal(0m, (await teller.GetJsonAsync($"/banking/accounts/{second}")).GetProperty("balance").GetDecimal());
+        Assert.Equal(first.Value, (await teller.GetJsonAsync($"/api/banking/customers/{customerId}")).GetProperty("primaryAccountId").GetGuid());
+        Assert.Equal(0m, (await teller.GetJsonAsync($"/api/banking/accounts/{second}")).GetProperty("balance").GetDecimal());
     }
 
     [Fact]

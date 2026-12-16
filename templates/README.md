@@ -19,7 +19,7 @@
 
 |Command|Creates|
 |-|-|
-|`dotnet new moderato-app -n <App>`|Solution: host (serves the built web app), convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
+|`dotnet new moderato-app -n <App>`|Solution: composition (modules + adapters for every host), web host (serves the built web app; modules at `/api/<module>`), `--worker`: worker host, convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
 |`dotnet new moderato-module -n <M> --app <App>`|All module projects and tests|
 |`dotnet new moderato-feature -n <UseCase> --module <M> --aggregate <A> --kind command\|query`|Contract, errors, handler, endpoint, failing-first tests|
 |`pnpm gen:feature --args <name>` (`turbo gen moderato-feature`)|Frontend feature package in `src/js/features` (`@moderato/generators`)|

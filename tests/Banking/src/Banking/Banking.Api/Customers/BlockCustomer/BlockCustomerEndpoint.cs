@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers.BlockCustomer;
 
-/// <summary><c>POST /banking/customers/{customerId}/block</c>: blocks a customer (no new accounts). Repeating it changes nothing.</summary>
+/// <summary><c>POST /api/banking/customers/{customerId}/block</c>: blocks a customer (no new accounts). Repeating it changes nothing.</summary>
 public sealed class BlockCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />

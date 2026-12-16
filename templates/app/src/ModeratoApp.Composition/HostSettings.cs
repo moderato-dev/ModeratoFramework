@@ -1,6 +1,11 @@
-namespace ModeratoApp.Host;
+using Microsoft.Extensions.Configuration;
 
-/// <summary>The host's own settings (section <c>Host</c>): which adapters run. The adapters' settings live in their own sections.</summary>
+namespace ModeratoApp.Composition;
+
+/// <summary>
+/// The settings of the app's hosts (section <c>Host</c>): which adapters run and where the background work runs. The adapters'
+/// settings live in their own sections.
+/// </summary>
 public static class HostSettings
 {
     /// <summary>
@@ -17,7 +22,7 @@ public static class HostSettings
         !string.Equals(configuration?[Authentication], "JwtBearer", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see <see cref="FrontendHosting"/>);
+    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see the web host's <c>FrontendHosting</c>);
     /// no build there: the host serves the API only.
     /// </summary>
     public const string FrontendPath = "Host:FrontendPath";
@@ -27,6 +32,32 @@ public static class HostSettings
 
     /// <summary><c>InMemory</c> (default) or <c>Hangfire</c> (connection string <see cref="JobsConnectionStringName"/>).</summary>
     public const string JobsAdapter = "Host:JobsAdapter";
+
+    /// <summary>
+    /// Where the web host's subscriptions and jobs run. <c>InProcess</c> (default): in the web host. <c>Worker</c>: in the worker host
+    /// (<c>dotnet new moderato-app --worker</c>), from the same modules; the web host only sends and enqueues. Needs
+    /// <see cref="MessagingTransport"/> <c>AzureServiceBus</c> and <see cref="JobsAdapter"/> <c>Hangfire</c>: the in-process adapters
+    /// cannot cross processes.
+    /// </summary>
+    public const string BackgroundWork = "Host:BackgroundWork";
+
+    /// <summary>Whether <see cref="MessagingTransport"/> is Azure Service Bus.</summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns><see langword="true"/> for <c>AzureServiceBus</c>.</returns>
+    public static bool IsAzureServiceBus(IConfiguration configuration) =>
+        string.Equals(configuration?[MessagingTransport], "AzureServiceBus", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether <see cref="JobsAdapter"/> is Hangfire.</summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns><see langword="true"/> for <c>Hangfire</c>.</returns>
+    public static bool IsHangfire(IConfiguration configuration) =>
+        string.Equals(configuration?[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether <see cref="BackgroundWork"/> is <c>Worker</c>: the worker host runs the subscriptions and jobs.</summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns><see langword="true"/> for <c>Worker</c>.</returns>
+    public static bool HasWorker(IConfiguration configuration) =>
+        string.Equals(configuration?[BackgroundWork], "Worker", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// In-memory jobs only: <c>false</c> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
@@ -60,7 +91,7 @@ public static class HostSettings
     /// </summary>
     public static IReadOnlyList<string> AuditedModules { get; } = [];
 
-    /// <summary>Whether the host has a module yet: <c>MapModules</c> and the audit module refuse to run without one.</summary>
+    /// <summary>Whether the app has a module yet: the audit module refuses to run without one.</summary>
     public static bool HasModules => AuditedModules.Count > 0;
 
     /// <summary>The cultures of the app: English (default) and Dutch.</summary>

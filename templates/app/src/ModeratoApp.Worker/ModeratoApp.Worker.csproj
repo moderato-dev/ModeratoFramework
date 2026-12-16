@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <!--
+    The optional worker host (moderato-app template, worker option): the modules' subscriptions and jobs, outside the web process, from
+    the same modules (ModeratoApp.Composition). No HTTP. Needs Azure Service Bus and Hangfire; the web host runs with
+    Host:BackgroundWork = Worker. Scale it on its own (e.g. KEDA on the Service Bus subscriptions).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../ModeratoApp.Composition/ModeratoApp.Composition.csproj" />
+  </ItemGroup>
+</Project>

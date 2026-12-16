@@ -15,7 +15,7 @@ namespace Moderato.AspNetCore.Idempotency.Tests;
 /// </summary>
 public sealed class UsingTheStoreOfTheModule
 {
-    private const string Endpoint = "POST /banking/accounts";
+    private const string Endpoint = "POST /api/banking/accounts";
 
     private readonly Accounts _accounts = new();
     private readonly InMemoryIdempotencyStore _banking = new(TestApp.NewClock());
@@ -26,7 +26,7 @@ public sealed class UsingTheStoreOfTheModule
     {
         await using var app = await StartAsync(services => services.AddKeyedSingleton<IIdempotencyStore>("banking", _banking));
 
-        await PostAsync(app, "/banking/accounts", "key-1");
+        await PostAsync(app, "/api/banking/accounts", "key-1");
 
         Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(_banking, Endpoint, "key-1"));
         Assert.Equal(IdempotencyClaimStatus.Claimed, await ClaimAsync(app.Services.GetRequiredService<InMemoryIdempotencyStore>(), Endpoint, "key-1"));
@@ -39,10 +39,10 @@ public sealed class UsingTheStoreOfTheModule
             .AddKeyedSingleton<IIdempotencyStore>("banking", _banking)
             .AddKeyedSingleton<IIdempotencyStore>("archive", _explicit));
 
-        await PostAsync(app, "/banking/archived-accounts", "key-1");
+        await PostAsync(app, "/api/banking/archived-accounts", "key-1");
 
-        Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(_explicit, "POST /banking/archived-accounts", "key-1"));
-        Assert.Equal(IdempotencyClaimStatus.Claimed, await ClaimAsync(_banking, "POST /banking/archived-accounts", "key-1"));
+        Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(_explicit, "POST /api/banking/archived-accounts", "key-1"));
+        Assert.Equal(IdempotencyClaimStatus.Claimed, await ClaimAsync(_banking, "POST /api/banking/archived-accounts", "key-1"));
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class UsingTheStoreOfTheModule
     {
         await using var app = await StartAsync(environment: "Development");
 
-        await PostAsync(app, "/banking/accounts", "key-1");
+        await PostAsync(app, "/api/banking/accounts", "key-1");
 
         Assert.Equal(IdempotencyClaimStatus.KeyReused, await ClaimAsync(app.Services.GetRequiredService<InMemoryIdempotencyStore>(), Endpoint, "key-1"));
     }

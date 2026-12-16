@@ -1,10 +1,10 @@
 # Moderato.AspNetCore.Endpoints
 
-Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints per module under the module's route group (`MapModules`), the HTTP `QUERY` verb, paging defaults for `[AsParameters]`, permission policies, typed IDs in JSON, and an endpoint catalog for convention tests.
+Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints per module under the route prefix the host mounts it at (`MapModules`, `ModuleRoutes`), the HTTP `QUERY` verb, paging defaults for `[AsParameters]`, permission policies, typed IDs in JSON, and an endpoint catalog for convention tests.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Endpoints" />` (or via `Moderato.Layer.Api`)
-2. Host: `services.AddModeratoEndpoints()` (typed-ID JSON converters from every registered `IIdCatalog`), then after the pipeline: `app.MapModules()`.
+2. Web host: `services.AddModeratoEndpoints()` (typed-ID JSON converters from every registered `IIdCatalog`, `AddAuthorization`), then after the pipeline: `app.MapModules()`.
 3. Module `Install`: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog).AddPermissions(BankingPermissions.All)`.
 
 ## Types
@@ -14,10 +14,11 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`IModuleWithEndpoints`|`void MapEndpoints(IEndpointRouteBuilder app)`; implemented next to `IModule`|
 |`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`, `Query = "QUERY"`|
 |`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property's initial value: initializers, and the default of any other non-nullable value type (a `bool` filter), which ASP.NET Core would otherwise require (bodiless 400) (MapModules applies it per module)|
-|`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission|
+|`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission; `AddAuthorizationCore` only, so a worker host installs the module too|
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`AnyPermissionEndpointConventionBuilderExtensions`|`RequireAnyPermission(params string[])`: authenticated user with at least one of them (claim `ClaimType`); anonymous 401, none 403. Two `RequireAuthorization(p)` calls require both|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
+|`ModuleRoutes`|`DefaultPrefix(name)` (`/api/<kebab>`, `moderatoX` → `/api/moderato/<x>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(name, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
 |`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|
 |`EndpointCatalog.Describe(IServiceProvider)`|`IReadOnlyList<EndpointInfo>`: `Name`, `HttpMethod`, `Route`, `ResponseType`, `IsList`, `Module`|
 
@@ -74,7 +75,9 @@ Permissions are plain constants (`public const string AccountsOpen = "banking.ac
 ## Behaviour
 |Case|Result|
 |-|-|
-|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group `/{kebab-name}` (`customerCare` → `/customer-care`), tag `CustomerCare`, `ModuleEndpointMetadata` (also picks the module's idempotency store), page defaults|
+|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group at `ModuleRoutes.Prefix` (`customerCare` → `/api/customer-care`, `moderatoPlatform` → `/api/moderato/platform`), tag `CustomerCare`, `ModuleEndpointMetadata` (also picks the module's idempotency store), page defaults|
+|`Moderato:Modules:banking:RoutePrefix` = `/back-office/banking` · `""`|Mounted there · at the root (a service behind a gateway); not a literal absolute path → `InvalidOperationException` at `MapModules`|
+|A location to the module's own endpoint|`TypedResults.CreatedAtRoute(value, "GetCustomer", new { customerId })`: absolute URL with the mounted prefix; never a written path|
 |`MapModules()` without `AddModule` (no modules yet)|Maps nothing|
 |`MapQuery`|`QUERY` only (other verbs 405); body bound like POST; empty body with nullable parameter → `null`|
 |`[AsParameters] PageRequest`, `page`/`pageSize` absent|`1` / `25` (initializers), not `0`|
@@ -82,7 +85,7 @@ Permissions are plain constants (`public const string AccountsOpen = "banking.ac
 |`AddPermissions` for an existing policy name|Existing policy kept|
 |Typed ID in route/query|Bound via `IParsable`; invalid → 400|
 |Typed ID in JSON|Primitive (`42`, `"0193…"`), not `{ "value": … }`|
-|`EndpointCatalog.Describe`|Route `/banking/customers/{customerId}`; `ResponseType` = lowest 2xx typed response; `IsList` = paged parameter; excluded-from-description endpoints skipped|
+|`EndpointCatalog.Describe`|Route `/api/banking/customers/{customerId}`; `ResponseType` = lowest 2xx typed response; `IsList` = paged parameter; excluded-from-description endpoints skipped|
 
 Convention test input (`Moderato.Testing.Architecture`): `EndpointCatalog.Describe(factory.Services).Select(e => new EndpointDescriptor(e.Name, e.HttpMethod, e.Route, e.ResponseType, e.IsList))`.
 
@@ -90,10 +93,11 @@ Convention test input (`Moderato.Testing.Architecture`): `EndpointCatalog.Descri
 |Setting|Default|Meaning|
 |-|-|-|
 |`PermissionOptions.ClaimType`|`permission`|Claim checked by permission policies; matches `Moderato.Testing.Integration` test users|
+|`Moderato:Modules:<moduleName>:RoutePrefix`|`/api/<module>`|Where the host mounts that module (ADR-0044)|
 
 ## Rules
 - [API](../../dotnet-backend/references/api.md)
 - [Platform: authorization](../../dotnet-backend/references/platform.md)
 - [Example: endpoints](../../dotnet-backend/references/example-application-api.md)
 - [Convention tests](../../dotnet-testing/references/convention-tests.md)
-- ADR-0001 (explicit module wiring)
+- ADR-0001 (explicit module wiring), ADR-0044 (route prefixes)

@@ -52,5 +52,5 @@ public sealed class QueryingWithTheQueryMethod : IAsyncLifetime
         await response.AssertStatusAsync(HttpStatusCode.MethodNotAllowed);
     }
 
-    private static Uri Eligible { get; } = new("/banking/customers/eligible-for-account", UriKind.Relative);
+    private static Uri Eligible { get; } = new("/api/banking/customers/eligible-for-account", UriKind.Relative);
 }

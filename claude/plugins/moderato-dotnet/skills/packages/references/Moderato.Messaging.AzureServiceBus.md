@@ -87,6 +87,7 @@ resource rules 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-
 |`ConnectionStringName` · `FullyQualifiedNamespace`|—|Exactly one: connection string by name (dev) or namespace + `TokenCredential` (Azure)|
 |`AdministrationConnectionStringName`|connection string|For provisioning (emulator management port 5300)|
 |`IsProvisioningEnabled`|`false`|Dev only, see above|
+|`IsReceivingEnabled`|`true`|`false`: the host only sends (a web host whose worker host handles the subscriptions, `Host:BackgroundWork` = `Worker`, ADR-0044); provisioning still runs|
 |`Topology:MaxDeliveryCount`|`10`|1–2000|
 |`Topology:LockDuration`|`00:01:00`|5 s–5 min, renewed while handling|
 |`Topology:DuplicateDetectionWindow`|`00:10:00`|20 s–7 d (emulator ≤ 5 min)|

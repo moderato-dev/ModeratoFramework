@@ -72,6 +72,7 @@ public static class AzureServiceBusMessagingExtensions
         Read(section, nameof(options.FullyQualifiedNamespace), (text, _) => text, value => options.FullyQualifiedNamespace = value);
         Read(section, nameof(options.AdministrationConnectionStringName), (text, _) => text, value => options.AdministrationConnectionStringName = value);
         Read(section, nameof(options.IsProvisioningEnabled), (text, _) => bool.Parse(text), value => options.IsProvisioningEnabled = value);
+        Read(section, nameof(options.IsReceivingEnabled), (text, _) => bool.Parse(text), value => options.IsReceivingEnabled = value);
         Read(section, nameof(options.MaxConcurrentSessions), int.Parse, value => options.MaxConcurrentSessions = value);
         Read(section, nameof(options.PrefetchCount), int.Parse, value => options.PrefetchCount = value);
         Read(section, nameof(options.SessionIdleTimeout), TimeSpan.Parse, value => options.SessionIdleTimeout = value);

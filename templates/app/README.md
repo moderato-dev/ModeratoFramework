@@ -56,9 +56,16 @@ dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/Mo
 
 `dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
 
+## Hosts
+`src/ModeratoApp.Composition` adds what every host runs (platform, messaging, jobs, modules): `AppComposition.cs` and `HostSettings.cs`.
+`src/ModeratoApp.Host` is the web host; modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
+Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with `--worker` (`src/ModeratoApp.Worker`,
+the same modules, no HTTP), set `Host:BackgroundWork=Worker`, `Host:MessagingTransport=AzureServiceBus` and `Host:JobsAdapter=Hangfire`
+in the web host, and run the worker as its own process (`dotnet run --project src/ModeratoApp.Worker`; emulator: `docker compose --profile servicebus up -d`).
+
 ## Add
 ```bash
-dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; prints the lines to add to the host
+dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; prints the lines to add to the composition
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013); with a local feed, also remove its `globalPackagesFolder`.

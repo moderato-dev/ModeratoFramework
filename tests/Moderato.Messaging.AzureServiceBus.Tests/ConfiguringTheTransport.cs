@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.Messaging.Abstractions;
+using Moderato.Messaging.InProcess;
 using Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests;
@@ -32,6 +33,7 @@ public sealed class ConfiguringTheTransport : IDisposable
             ["Moderato:Messaging:AzureServiceBus:RetryBaseDelay"] = "00:00:00.500",
             ["Moderato:Messaging:AzureServiceBus:RetryMaxDelay"] = "00:00:30",
             ["Moderato:Messaging:AzureServiceBus:IsProvisioningEnabled"] = "true",
+            ["Moderato:Messaging:AzureServiceBus:IsReceivingEnabled"] = "false",
             ["Moderato:Messaging:AzureServiceBus:Topology:MaxDeliveryCount"] = "5",
             ["Moderato:Messaging:AzureServiceBus:Topology:LockDuration"] = "00:00:30",
             ["Moderato:Messaging:AzureServiceBus:Topology:DuplicateDetectionWindow"] = "01:00:00",
@@ -42,6 +44,7 @@ public sealed class ConfiguringTheTransport : IDisposable
             ("servicebus", "servicebus-admin", 4, 10, TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(10), TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(30), true),
             (options.ConnectionStringName, options.AdministrationConnectionStringName, options.MaxConcurrentSessions, options.PrefetchCount, options.SessionIdleTimeout,
                 options.MaxAutoLockRenewalDuration, options.RetryBaseDelay, options.RetryMaxDelay, options.IsProvisioningEnabled));
+        Assert.False(options.IsReceivingEnabled);
         Assert.Equal(
             (5, TimeSpan.FromSeconds(30), TimeSpan.FromHours(1), TimeSpan.FromDays(7)),
             (options.Topology.MaxDeliveryCount, options.Topology.LockDuration, options.Topology.DuplicateDetectionWindow, options.Topology.MessageTimeToLive));
@@ -159,6 +162,24 @@ public sealed class ConfiguringTheTransport : IDisposable
 
         foreach (var service in hosted) await service.StopAsync(new CancellationToken(canceled: true));
         Assert.Contains(hosted, service => service is ServiceBusProcessorHost);
+    }
+
+    [Fact]
+    public void Receives_by_default() => Assert.True(new AzureServiceBusOptions().IsReceivingEnabled);
+
+    [Fact]
+    public async Task A_host_that_only_sends_starts_no_processor_for_the_subscriptions_of_its_modules()
+    {
+        // A web host whose worker host receives: it publishes through the outbox, the worker handles the subscriptions.
+        var host = Build(
+            new() { ["ConnectionStrings:servicebus"] = EmulatorConnectionString },
+            options => (options.ConnectionStringName, options.IsReceivingEnabled) = ("servicebus", false),
+            services => services.AddMessaging("shipping", m => m.On<OrderPaid>().HandleWith<IgnoreHandler>().UseInMemoryStores()));
+
+        await host.StartAsync(Token);
+
+        Assert.Equal(0, host.Services.GetServices<IHostedService>().OfType<ServiceBusProcessorHost>().Single().ProcessorCount);
+        await host.StopAsync(Token);
     }
 
     private AzureServiceBusOptions Options(Dictionary<string, string?> settings, Action<AzureServiceBusOptions>? configure = null) =>

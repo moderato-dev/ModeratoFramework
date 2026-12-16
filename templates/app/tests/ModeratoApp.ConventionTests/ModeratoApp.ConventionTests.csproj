@@ -13,6 +13,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Moderato.Layer.Testing" />
     <ProjectReference Include="../../src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
+    <!--#if (worker) -->
+    <ProjectReference Include="../../src/ModeratoApp.Worker/ModeratoApp.Worker.csproj" />
+    <!--#endif -->
     <ProjectReference Include="../../src/*/*/*.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>

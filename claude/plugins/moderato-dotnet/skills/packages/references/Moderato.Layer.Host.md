@@ -24,6 +24,7 @@ Everything the host needs to wire the implementations once: modules, service def
 |[Moderato.Jobs](Moderato.Jobs.md) + [Moderato.Jobs.InMemory](Moderato.Jobs.InMemory.md)|Job runtime, in-memory provider|
 
 ## Rules
+- Worker host (`<App>.Worker`): the same package and modules on `Host.CreateApplicationBuilder`, no HTTP parts (ADR-0044).
 - The HTTP parts (`MapModules`, problem details, tenant resolution) reach the host through the modules' `Moderato.Layer.Api`.
 - Reusable modules (e.g. [Moderato.Modules.Audit](Moderato.Modules.Audit.md)) are referenced separately.
 - [Platform](../../dotnet-backend/references/platform.md)

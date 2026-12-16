@@ -21,7 +21,7 @@ public sealed class DescribingEndpoints : IAsyncLifetime
 
     [Fact]
     public void Describes_name_method_route_response_and_module() =>
-        Assert.Equal(new EndpointInfo("GetCustomer", "GET", "/banking/customers/{customerId}", typeof(CustomerResponse), IsList: false, Module: "banking"), Describe("GetCustomer").Single());
+        Assert.Equal(new EndpointInfo("GetCustomer", "GET", "/api/banking/customers/{customerId}", typeof(CustomerResponse), IsList: false, Module: "banking"), Describe("GetCustomer").Single());
 
     [Fact]
     public void An_endpoint_that_takes_a_page_request_is_a_list()

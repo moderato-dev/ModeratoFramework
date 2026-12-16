@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Accounts.CloseAccount;
 
-/// <summary><c>POST /banking/accounts/{accountId}/close</c>: closes an empty account. Repeating it changes nothing.</summary>
+/// <summary><c>POST /api/banking/accounts/{accountId}/close</c>: closes an empty account. Repeating it changes nothing.</summary>
 public sealed class CloseAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />

@@ -26,6 +26,18 @@ internal sealed partial class ServiceBusProcessorHost(
     private bool _isAbortReleased;
     private readonly ILogger _logger = loggers.CreateLogger<ServiceBusProcessorHost>();
 
+    /// <summary>The processors started; zero when <see cref="AzureServiceBusOptions.IsReceivingEnabled"/> is off.</summary>
+    internal int ProcessorCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _processors.Count;
+            }
+        }
+    }
+
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
@@ -34,6 +46,12 @@ internal sealed partial class ServiceBusProcessorHost(
         {
             var provisioner = new ServiceBusTopologyProvisioner(connection.CreateAdministrationClient(), _logger);
             await provisioner.ApplyAsync(topology, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!settings.IsReceivingEnabled)
+        {
+            LogReceivingDisabled(topology.Subscriptions.Count);
+            return;
         }
 
         var retry = new ConsumerRetry(settings.RetryBaseDelay, settings.RetryMaxDelay, topology.Settings.MaxDeliveryCount);
@@ -129,6 +147,9 @@ internal sealed partial class ServiceBusProcessorHost(
 
     [LoggerMessage(1, LogLevel.Information, "Started {Count} Service Bus session processors")]
     private partial void LogStarted(int count);
+
+    [LoggerMessage(3, LogLevel.Information, "Service Bus receiving is off: this host only sends; another host handles the {Count} subscriptions")]
+    private partial void LogReceivingDisabled(int count);
 
     [LoggerMessage(2, LogLevel.Error, "Service Bus processor of subscription {Subscription} failed ({ErrorSource}); it keeps running")]
     private partial void LogProcessorError(Exception exception, string subscription, ServiceBusErrorSource errorSource);

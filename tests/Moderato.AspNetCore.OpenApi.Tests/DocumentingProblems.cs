@@ -27,7 +27,7 @@ public sealed class DocumentingProblems : IAsyncLifetime
     [InlineData("422")]
     public void Each_declared_problem_is_a_problem_json_response(string status)
     {
-        var responses = _document.Operation("/banking/customers/{customerId}/accounts", "POST").Responses!;
+        var responses = _document.Operation("/api/banking/customers/{customerId}/accounts", "POST").Responses!;
 
         Assert.Contains(ProblemJson, responses[status].Content!.Keys);
     }

@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers.RegisterCustomer;
 
-/// <summary><c>POST /banking/customers</c>: registers a customer after the sanctions screening.</summary>
+/// <summary><c>POST /api/banking/customers</c>: registers a customer after the sanctions screening.</summary>
 public sealed class RegisterCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -29,7 +29,7 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         RegisterCustomerRequest request, RegisterCustomerHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.Created($"/banking/customers/{ok.CustomerId}", ok),
+            ok => TypedResults.CreatedAtRoute(ok, "GetCustomer", new { customerId = ok.CustomerId }),
             error => error switch
             {
                 InvalidCustomerNameError e => problems.Validation(e, nameof(RegisterCustomerRequest.Name)),

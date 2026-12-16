@@ -33,7 +33,7 @@ public sealed class PagingAListWithQueryParameters : IAsyncLifetime
     [Fact]
     public async Task Absent_page_and_page_size_take_the_contract_defaults()
     {
-        var query = await GetAsync("/banking/customers");
+        var query = await GetAsync("/api/banking/customers");
 
         Assert.Equal(1, query.Page);
         Assert.Equal(25, query.PageSize);
@@ -42,7 +42,7 @@ public sealed class PagingAListWithQueryParameters : IAsyncLifetime
     [Fact]
     public async Task Given_values_are_kept()
     {
-        var query = await GetAsync("/banking/customers?page=3&pageSize=10&search=jans");
+        var query = await GetAsync("/api/banking/customers?page=3&pageSize=10&search=jans");
 
         Assert.Equal(new EligibleCustomersQuery { Page = 3, PageSize = 10, Search = "jans" }, query);
     }

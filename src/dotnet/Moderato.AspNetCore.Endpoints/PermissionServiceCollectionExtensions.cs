@@ -25,7 +25,7 @@ public static class PermissionServiceCollectionExtensions
         foreach (var permission in declared)
             ArgumentException.ThrowIfNullOrWhiteSpace(permission, nameof(permissions));
 
-        services.AddAuthorization();
+        services.AddAuthorizationCore();   // not AddAuthorization: a worker host has no endpoints; the web host adds the policy evaluator
         services.AddAnyPermissionHandler();
         services.Configure<PermissionOptions>(options => options.Add(declared));
         if (services.All(service => service.ServiceType != typeof(PermissionPolicies)))

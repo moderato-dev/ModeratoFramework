@@ -14,7 +14,7 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Banking.Api.Accounts.OpenAccount;
 
 // <snippet:open-account-endpoint>
-/// <summary><c>POST /banking/customers/{customerId}/accounts</c>: opens an account. Idempotent with an <c>Idempotency-Key</c>.</summary>
+/// <summary><c>POST /api/banking/customers/{customerId}/accounts</c>: opens an account. Idempotent with an <c>Idempotency-Key</c>.</summary>
 public sealed class OpenAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -32,7 +32,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         CustomerId customerId, OpenAccountRequest request, OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(customerId, request, cancellationToken)).Match(
-            ok => TypedResults.Created($"/banking/accounts/{ok.AccountId}", ok),
+            ok => TypedResults.CreatedAtRoute(ok, "GetAccount", new { accountId = ok.AccountId }),
             error => error switch
             {
                 InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field

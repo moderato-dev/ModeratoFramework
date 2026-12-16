@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Accounts.Withdraw;
 
-/// <summary><c>POST /banking/accounts/{accountId}/withdrawals</c>: withdraws money. Idempotent with an <c>Idempotency-Key</c>.</summary>
+/// <summary><c>POST /api/banking/accounts/{accountId}/withdrawals</c>: withdraws money. Idempotent with an <c>Idempotency-Key</c>.</summary>
 public sealed class WithdrawEndpoint : IEndpoint
 {
     /// <inheritdoc />

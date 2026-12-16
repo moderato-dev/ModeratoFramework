@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modularity;
 
@@ -39,12 +40,13 @@ public static class EndpointRouteBuilderExtensions
         app.MapMethods(pattern, QueryMethod, handler);
 
     /// <summary>
-    /// Maps every installed module (<c>builder.AddModule&lt;T&gt;()</c>) that implements <see cref="IModuleWithEndpoints"/>, in the
-    /// order added, each under its own group: route <c>/{name in kebab-case}</c>, tag = name in PascalCase,
-    /// <see cref="ModuleEndpointMetadata"/>, and <see cref="PageDefaults.WithPageDefaults{TBuilder}"/>.
-    /// <c>banking</c> → <c>/banking</c>, tag <c>Banking</c>; <c>customerCare</c> → <c>/customer-care</c>, tag <c>CustomerCare</c>.
+    /// Mounts every installed module (<c>builder.AddModule&lt;T&gt;()</c>) that implements <see cref="IModuleWithEndpoints"/>, in the
+    /// order added, each in its own group: route prefix <see cref="ModuleRoutes.Prefix"/> (default <c>/api/{name in kebab-case}</c>,
+    /// a framework module <c>/api/moderato/{name}</c>, overridden by <c>Moderato:Modules:{name}:RoutePrefix</c>), tag = name in
+    /// PascalCase, <see cref="ModuleEndpointMetadata"/>, and <see cref="PageDefaults.WithPageDefaults{TBuilder}"/>.
+    /// <c>banking</c> → <c>/api/banking</c>, tag <c>Banking</c>; <c>customerCare</c> → <c>/api/customer-care</c>, tag <c>CustomerCare</c>.
     /// </summary>
-    /// <param name="app">The app, or a group to put all modules under (<c>app.MapGroup("/api").MapModules()</c>).</param>
+    /// <param name="app">The app, or a group with conventions for all modules (<c>app.MapGroup("").RequireBffCsrfHeader().MapModules()</c>).</param>
     /// <returns>The same builder.</returns>
     /// <remarks>A host without modules yet (a freshly generated app) maps nothing.</remarks>
     public static IEndpointRouteBuilder MapModules(this IEndpointRouteBuilder app)
@@ -53,12 +55,13 @@ public static class EndpointRouteBuilderExtensions
         if (app.ServiceProvider.GetService<IModuleRegistry>() is not { } registry)
             return app;
 
+        var configuration = app.ServiceProvider.GetService<IConfiguration>();
         foreach (var module in registry.Modules)
         {
             if (module is not IModuleWithEndpoints withEndpoints)
                 continue;
 
-            var group = app.MapGroup("/" + ModuleNames.ToKebabCase(module.Name))
+            var group = app.MapGroup(ModuleRoutes.Prefix(module.Name, configuration))
                 .WithTags(ModuleNames.ToPascalCase(module.Name))
                 .WithMetadata(new ModuleEndpointMetadata(module.Name))
                 .WithPageDefaults();

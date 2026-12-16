@@ -22,7 +22,7 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 {
     var result = await handler.HandleAsync(customerId, request, cancellationToken);
     return result.Match(
-        ok => TypedResults.Created($"/banking/accounts/{ok.AccountId}", ok),
+        ok => TypedResults.CreatedAtRoute(ok, "GetAccount", new { accountId = ok.AccountId }),
         error => error switch
         {
             InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),

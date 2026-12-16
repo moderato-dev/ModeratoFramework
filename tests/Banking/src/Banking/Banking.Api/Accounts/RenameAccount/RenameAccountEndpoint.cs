@@ -14,7 +14,7 @@ namespace Banking.Api.Accounts.RenameAccount;
 
 // <snippet:rename-account-endpoint>
 // PUT with If-Match: stale version 412, missing If-Match 428, conflict on save 409.
-/// <summary><c>PUT /banking/accounts/{accountId}</c> with <c>If-Match</c>: renames an account the client read at that version.</summary>
+/// <summary><c>PUT /api/banking/accounts/{accountId}</c> with <c>If-Match</c>: renames an account the client read at that version.</summary>
 public sealed class RenameAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />

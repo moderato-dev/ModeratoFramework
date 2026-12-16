@@ -15,10 +15,10 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
     {
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Ada Lovelace"));
-        using var first = await teller.GetAsync(new Uri($"/banking/accounts/{accountId}", UriKind.Relative), Cancellation);
+        using var first = await teller.GetAsync(new Uri($"/api/banking/accounts/{accountId}", UriKind.Relative), Cancellation);
         var etag = first.AssertETag();
 
-        using var second = await teller.SendAsync(HttpMethod.Get, $"/banking/accounts/{accountId}", configure: request => request.WithIfNoneMatch(etag));
+        using var second = await teller.SendAsync(HttpMethod.Get, $"/api/banking/accounts/{accountId}", configure: request => request.WithIfNoneMatch(etag));
 
         Assert.Equal(("\"1\"", HttpStatusCode.NotModified, string.Empty), (etag.Tag, second.StatusCode, await second.Content.ReadAsStringAsync(Cancellation)));
     }
@@ -29,7 +29,7 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Grace Hopper"));
 
-        using var response = await teller.SendAsync(HttpMethod.Head, $"/banking/accounts/{accountId}");
+        using var response = await teller.SendAsync(HttpMethod.Head, $"/api/banking/accounts/{accountId}");
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal(("\"1\"", 0), (response.AssertETag().Tag, (await response.Content.ReadAsByteArrayAsync(Cancellation)).Length));
@@ -43,8 +43,8 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
         var other = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Alan Turing", onlineBankingUserId: "alan"));
         using var joan = api.Client(BankingApi.Acme, "joan", BankingPermissions.AccountsReadOwn);
 
-        using var mine = await joan.GetAsync(new Uri($"/banking/accounts/{own}", UriKind.Relative), Cancellation);
-        using var theirs = await joan.GetAsync(new Uri($"/banking/accounts/{other}", UriKind.Relative), Cancellation);
+        using var mine = await joan.GetAsync(new Uri($"/api/banking/accounts/{own}", UriKind.Relative), Cancellation);
+        using var theirs = await joan.GetAsync(new Uri($"/api/banking/accounts/{other}", UriKind.Relative), Cancellation);
 
         await mine.AssertStatusAsync(HttpStatusCode.OK);
         await theirs.AssertProblemAsync(HttpStatusCode.NotFound, "accounts.not-found");   // existence is not revealed
@@ -57,7 +57,7 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
         using var globex = api.Teller(BankingApi.Globex);
         var accountId = await acme.OpenAccountAsync(await acme.RegisterCustomerAsync("Frances Allen"));
 
-        using var response = await globex.GetAsync(new Uri($"/banking/accounts/{accountId}", UriKind.Relative), Cancellation);
+        using var response = await globex.GetAsync(new Uri($"/api/banking/accounts/{accountId}", UriKind.Relative), Cancellation);
 
         await response.AssertProblemAsync(HttpStatusCode.NotFound, "accounts.not-found");
     }
@@ -69,7 +69,7 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
         var customerId = await teller.RegisterCustomerAsync("Radia Perlman");
         for (var i = 1; i <= 3; i++) { await teller.OpenAccountAsync(customerId, $"Account {i}"); api.Time.Advance(TimeSpan.FromSeconds(1)); }
 
-        using var response = await teller.GetAsync(new Uri($"/banking/customers/{customerId}/accounts?page=2&pageSize=2", UriKind.Relative), Cancellation);
+        using var response = await teller.GetAsync(new Uri($"/api/banking/customers/{customerId}/accounts?page=2&pageSize=2", UriKind.Relative), Cancellation);
 
         var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(BankingJson.Options, Cancellation);
         Assert.Equal((3L, 2, "Account 3"), (page.TotalItems, page.TotalPages, Assert.Single(page.Items).Name));

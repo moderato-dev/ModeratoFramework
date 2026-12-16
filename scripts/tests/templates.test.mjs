@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 const host = {
-  program: 'var x = 1;\nif (HostSettings.HasModules)\n    builder.AddAuditModule(a);\n',
+  composition: 'var x = 1;\n        if (HostSettings.HasModules)\n            builder.AddAuditModule(a);\n',
   settings: 'public static IReadOnlyList<string> AuditedModules { get; } = [];',
   migrations: 'x();\n        cancellationToken.ThrowIfCancellationRequested();\n        AuditMigrations.MigrateUp(ConnectionString(), loggerFactory);',
 };
@@ -11,8 +11,8 @@ const host = {
 describe('wireModuleIntoHost', () => {
   test('adds the module, its audit entry and its migration, with the usings', () => {
     const wired = wireModuleIntoHost({ module: 'Catalog' }, host);
-    assert.match(wired.program, /^using Moderato.Modularity;\nusing Catalog.Module;\n/);
-    assert.match(wired.program, /builder.AddModule<CatalogModule>\(\);\nif \(HostSettings.HasModules\)/);
+    assert.match(wired.composition, /^using Moderato.Modularity;\nusing Catalog.Module;\n/);
+    assert.match(wired.composition, /\n        builder.AddModule<CatalogModule>\(\);\n        if \(HostSettings.HasModules\)/);
     assert.match(wired.settings, /AuditedModules \{ get; \} = \[Catalog.Domain.Shared.CatalogNames.Module\];/);
     assert.match(wired.migrations, /cancellationToken\.ThrowIfCancellationRequested\(\);\n        Catalog\.Database\.Migrations\.CatalogMigrations\.MigrateUp\(.*, loggerFactory\);\n        cancellationToken\.ThrowIfCancellationRequested\(\);\n        AuditMigrations\.MigrateUp\(/);
   });
@@ -22,7 +22,7 @@ describe('wireModuleIntoHost', () => {
     assert.match(second.settings, /= \[Catalog.Domain.Shared.CatalogNames.Module, Orders.Domain.Shared.OrdersNames.Module\];/);
   });
   test('fails loudly when the host no longer has the lines the instructions name', () =>
-    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { ...host, program: 'nothing' }), /Program.cs/));
+    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { ...host, composition: 'nothing' }), /AppComposition.cs/));
 });
 
 describe('wireFeatureIntoModule', () => {

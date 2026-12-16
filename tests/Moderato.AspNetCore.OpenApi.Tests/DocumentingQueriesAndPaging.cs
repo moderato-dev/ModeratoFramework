@@ -32,7 +32,7 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
     {
         using var json = JsonDocument.Parse(await OpenApiDocuments.GetJsonAsync(_app.Services, cancellationToken: TestContext.Current.CancellationToken));
 
-        var query = json.RootElement.GetProperty("paths").GetProperty("/banking/customers/eligible-for-account").GetProperty("query");
+        var query = json.RootElement.GetProperty("paths").GetProperty("/api/banking/customers/eligible-for-account").GetProperty("query");
         Assert.Equal("#/components/schemas/EligibleCustomersQuery",
             query.GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
     }
@@ -42,7 +42,7 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
     [InlineData("PageSize", 25)]
     public void A_paging_query_parameter_is_optional_with_the_contract_default(string name, int expected)
     {
-        var parameter = _document.Operation("/banking/customers", "GET").Parameter(name);
+        var parameter = _document.Operation("/api/banking/customers", "GET").Parameter(name);
 
         Assert.False(parameter.Required);
         Assert.Equal(expected, parameter.Schema!.Default?.GetValue<int>());
@@ -51,7 +51,7 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
     [Fact]
     public void A_query_parameter_gets_the_example_and_description_of_its_property()
     {
-        var search = _document.Operation("/banking/customers", "GET").Parameter("Search");
+        var search = _document.Operation("/api/banking/customers", "GET").Parameter("Search");
 
         Assert.Equal("jans", search.Example?.GetValue<string>());
         Assert.Equal("Part of the customer name.", search.Description);

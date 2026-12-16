@@ -38,27 +38,27 @@ internal static class BankingRequests
 
     public static async Task<CustomerId> RegisterCustomerAsync(this HttpClient client, string name, string? onlineBankingUserId = null)
     {
-        using var response = await client.PostAsync("/banking/customers", new RegisterCustomerRequest { Name = name, OnlineBankingUserId = onlineBankingUserId });
+        using var response = await client.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = name, OnlineBankingUserId = onlineBankingUserId });
         await response.AssertStatusAsync(HttpStatusCode.Created);
         return new CustomerId((await response.ReadJsonAsync()).GetProperty("customerId").GetInt64());
     }
 
     public static async Task<AccountId> OpenAccountAsync(this HttpClient client, CustomerId customerId, string name = "Daily")
     {
-        using var response = await client.PostAsync($"/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = name });
+        using var response = await client.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = name });
         await response.AssertStatusAsync(HttpStatusCode.Created);
         return new AccountId((await response.ReadJsonAsync()).GetProperty("accountId").GetGuid());
     }
 
     public static async Task DepositAsync(this HttpClient client, AccountId accountId, decimal amount)
     {
-        using var response = await client.PostAsync($"/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = amount });
+        using var response = await client.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = amount });
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
 
     public static async Task<JsonElement> GetJsonAsync(this HttpClient client, string uri)
     {
-        using var response = await client.GetAsync(new Uri(uri, UriKind.Relative), Cancellation);
+        using var response = await client.GetAsync(new Uri(uri, UriKind.RelativeOrAbsolute), Cancellation);   // a Location is absolute
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadJsonAsync();
     }

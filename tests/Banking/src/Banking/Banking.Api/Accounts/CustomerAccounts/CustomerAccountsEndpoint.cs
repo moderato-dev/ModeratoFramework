@@ -11,7 +11,7 @@ using Moderato.Contracts;
 
 namespace Banking.Api.Accounts.CustomerAccounts;
 
-/// <summary><c>GET /banking/customers/{customerId}/accounts?page=1&amp;pageSize=25</c>: a page of the customer's accounts.</summary>
+/// <summary><c>GET /api/banking/customers/{customerId}/accounts?page=1&amp;pageSize=25</c>: a page of the customer's accounts.</summary>
 public sealed class CustomerAccountsEndpoint : IEndpoint
 {
     /// <inheritdoc />

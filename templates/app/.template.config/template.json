@@ -11,7 +11,7 @@
   ],
   "identity": "Moderato.Template.App",
   "name": "Moderato application",
-  "description": "A Moderato solution: the host (pipeline, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose. Add modules with moderato-module.",
+  "description": "A Moderato solution: the composition (modules and adapters for every host), the web host (pipeline, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --worker adds the worker host. Add modules with moderato-module.",
   "shortName": "moderato-app",
   "tags": {
     "language": "C#",
@@ -51,6 +51,12 @@
       "defaultValue": "",
       "replaces": "LOCAL_JS_PATH"
     },
+    "worker": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Adds the worker host (src/ModeratoApp.Worker): the same modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
+      "defaultValue": "false"
+    },
     "hasLocalJs": {
       "type": "computed",
       "value": "localJs != \"\""
@@ -66,6 +72,13 @@
             "**/artifacts/**",
             "**/.vs/**"
           ]
+        },
+        {
+          "condition": "(!worker)",
+          "exclude": [
+            "src/ModeratoApp.Worker/**",
+            "tests/ModeratoApp.ConventionTests/RunningTheWorker.cs"
+          ]
         }
       ]
     }
@@ -76,6 +89,32 @@
     }
   ],
   "specialCustomOperations": {
+    "**/*.slnx": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "<!--#if"
+            ],
+            "actionableElse": [
+              "#else",
+              "<!--#else"
+            ],
+            "actionableElseif": [
+              "#elseif",
+              "<!--#elseif"
+            ],
+            "endif": [
+              "#endif",
+              "<!--#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
+          }
+        }
+      ]
+    },
     "**/.npmrc": {
       "operations": [
         {

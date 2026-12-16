@@ -11,7 +11,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers.GetCustomer;
 
-/// <summary><c>GET</c>/<c>HEAD /banking/customers/{customerId}</c>: the customer, with its version as <c>ETag</c>.</summary>
+/// <summary><c>GET</c>/<c>HEAD /api/banking/customers/{customerId}</c>: the customer, with its version as <c>ETag</c>.</summary>
 public sealed class GetCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />

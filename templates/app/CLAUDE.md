@@ -7,7 +7,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 ## Choices
 |Choice|Value|
 |-|-|
-|Hosting|<App Service / Container Apps / Functions>|
+|Hosting|<App Service / Container Apps / Functions>; background work in the web host (`Host:BackgroundWork`) or the worker host|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
 |Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|

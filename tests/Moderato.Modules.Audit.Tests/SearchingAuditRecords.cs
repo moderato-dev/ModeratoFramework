@@ -10,14 +10,14 @@ using Moderato.Testing.Integration;
 namespace Moderato.Modules.Audit.Tests;
 
 /// <summary>
-/// <c>QUERY /audit/records</c>: the caller's tenant's records, by object, user, scope, trace, time range or action; newest first in
+/// <c>QUERY /api/audit/records</c>: the caller's tenant's records, by object, user, scope, trace, time range or action; newest first in
 /// a stable order; keys and typed values, never translated text.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class SearchingAuditRecords(AuditDatabase database) : IClassFixture<AuditDatabase>, IAsyncLifetime
 {
-    private static readonly Uri AuditRecords = new("/audit/records", UriKind.Relative);
+    private static readonly Uri AuditRecords = new("/api/audit/records", UriKind.Relative);
 
     private AuditApp _app = null!;
 

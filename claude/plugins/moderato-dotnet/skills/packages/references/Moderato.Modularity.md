@@ -41,9 +41,16 @@ var modules = builder.GetModuleRegistry().Modules;                          // w
 |Two modules with the same `Name`|`InvalidOperationException`, nothing installed|
 |`Name` not camelCase (`Banking`, `customer-care`)|`InvalidOperationException`|
 
-`IModuleWithEndpoints` lives in `Moderato.AspNetCore.Endpoints`: a module implements both when it has endpoints.
+## Core and edges (ADR-0044)
+|Part|What|Who calls it|
+|-|-|-|
+|Core: `IModule.Install`|Handlers, database, messaging and job declarations|Every host (`AddModule`)|
+|Web edge: `IModuleWithEndpoints` (`Moderato.AspNetCore.Endpoints`)|Relative routes|Web host: `MapModules()` mounts it at `/api/<module>`|
+|Worker edge|The subscriptions and jobs the core declares|The host whose adapters receive (worker host, or the web host when `Host:BackgroundWork` = `InProcess`)|
+
+A new edge (functions, gRPC) comes as an `IModuleWith<Edge>` interface in its edge package plus the host that calls it; `IModule` stays as it is.
 
 ## Rules
 - [Architecture: wiring](../../dotnet-backend/references/architecture.md)
 - [Example: module wiring](../../dotnet-backend/references/example-module.md)
-- ADR-0001 (explicit wiring), ADR-0012 (package structure)
+- ADR-0001 (explicit wiring), ADR-0012 (package structure), ADR-0044 (edges and hosts)

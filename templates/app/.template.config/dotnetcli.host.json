@@ -12,6 +12,10 @@
     "localJs": {
       "longName": "local-js",
       "shortName": ""
+    },
+    "worker": {
+      "longName": "worker",
+      "shortName": ""
     }
   }
 }

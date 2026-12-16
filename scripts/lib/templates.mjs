@@ -10,11 +10,11 @@ const insertAfter = (text, marker, line) => {
 const prependUsings = (text, usings) =>
   usings.filter((u) => !new RegExp(`^using ${u.replaceAll(".", "\\.")};`, "m").test(text)).map((u) => `using ${u};`).join('\n').replace(/(.+)/s, '$1\n') + text;
 
-/** Host and Migrator edits for a new module (README of the module template). `app` and `module` are PascalCase names. */
+/** Composition and Migrator edits for a new module (README of the module template). `module` is PascalCase. */
 export function wireModuleIntoHost({ module }, files) {
-  const program = files.program
-    .replace(/^if \(HostSettings\.HasModules\)$/m, `builder.AddModule<${module}Module>();\nif (HostSettings.HasModules)`);
-  if (program === files.program) throw new Error('Program.cs: "if (HostSettings.HasModules)" not found');
+  const composition = files.composition
+    .replace(/^([ \t]*)if \(HostSettings\.HasModules\)$/m, `$1builder.AddModule<${module}Module>();\n$1if (HostSettings.HasModules)`);
+  if (composition === files.composition) throw new Error('AppComposition.cs: "if (HostSettings.HasModules)" not found');
   const settings = files.settings.replace(/AuditedModules \{ get; \} = \[(.*?)\];/, (_, current) =>
     `AuditedModules { get; } = [${[current, `${module}.Domain.Shared.${module}Names.Module`].filter(Boolean).join(', ')}];`);
   if (settings === files.settings) throw new Error('HostSettings.cs: AuditedModules not found');
@@ -24,7 +24,7 @@ export function wireModuleIntoHost({ module }, files) {
     `ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName), loggerFactory);`;
   const migrations = files.migrations.replace(/^(\s*)cancellationToken\.ThrowIfCancellationRequested\(\);\n(\s*)AuditMigrations\.MigrateUp\(/m, `${migrate}\n$1cancellationToken.ThrowIfCancellationRequested();\n$2AuditMigrations.MigrateUp(`);
   if (migrations === files.migrations) throw new Error('Migrator DatabaseMigrations.cs: AuditMigrations.MigrateUp call not found');
-  return { program: prependUsings(program, ['Moderato.Modularity', `${module}.Module`]), settings, migrations };
+  return { composition: prependUsings(composition, ['Moderato.Modularity', `${module}.Module`]), settings, migrations };
 }
 
 /** `Moderato:Http:Clients:<kebab>` entry the host needs when the module was generated with --integration. */

@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Accounts.Deposit;
 
-/// <summary><c>POST /banking/accounts/{accountId}/deposits</c>: deposits money. Idempotent with an <c>Idempotency-Key</c>.</summary>
+/// <summary><c>POST /api/banking/accounts/{accountId}/deposits</c>: deposits money. Idempotent with an <c>Idempotency-Key</c>.</summary>
 public sealed class DepositEndpoint : IEndpoint
 {
     /// <inheritdoc />

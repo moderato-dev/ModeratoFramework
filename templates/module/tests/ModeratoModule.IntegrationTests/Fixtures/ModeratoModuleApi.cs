@@ -1,5 +1,5 @@
 using Moderato.Testing.Integration;
-using ModeratoApp.Host;
+using ModeratoApp.Composition;
 using ModeratoApp.Migrator;
 using ModeratoModule.Domain.Shared;
 

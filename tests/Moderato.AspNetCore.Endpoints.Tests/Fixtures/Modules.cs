@@ -18,6 +18,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<GetCustomerEndpoint>()
+        .Map<RegisterCustomerEndpoint>()
         .Map<RenameCustomerEndpoint>()
         .Map<EligibleCustomersEndpoint>()
         .Map<ListCustomersEndpoint>()
@@ -34,6 +35,18 @@ public sealed class CustomerCareModule : IModule, IModuleWithEndpoints
 
     public void MapEndpoints(IEndpointRouteBuilder app) =>
         app.MapGet("/tickets", () => TypedResults.Ok()).WithName("ListTickets");
+}
+
+public sealed class PlatformModule : IModule, IModuleWithEndpoints
+{
+    public string Name => "moderatoPlatform";
+
+    public void Install(IServiceCollection services, IConfiguration configuration)
+    {
+    }
+
+    public void MapEndpoints(IEndpointRouteBuilder app) =>
+        app.MapGet("/dead-letters", () => TypedResults.Ok()).WithName("ListDeadLetters");
 }
 
 public sealed class ReportingModule : IModule

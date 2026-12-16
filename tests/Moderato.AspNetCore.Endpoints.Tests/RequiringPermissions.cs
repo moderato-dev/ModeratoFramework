@@ -13,7 +13,7 @@ namespace Moderato.AspNetCore.Endpoints.Tests;
 /// <summary>Permission = policy: a module declares its permissions, each becomes a policy requiring a <c>permission</c> claim.</summary>
 public sealed class RequiringPermissions
 {
-    private static readonly Uri Customer = new("/banking/customers/42", UriKind.Relative);
+    private static readonly Uri Customer = new("/api/banking/customers/42", UriKind.Relative);
 
     [Fact]
     public async Task Each_declared_permission_is_a_policy()
@@ -22,6 +22,19 @@ public sealed class RequiringPermissions
         var authorization = app.Services.GetRequiredService<IOptions<AuthorizationOptions>>().Value;
 
         Assert.All(BankingPermissions.All, permission => Assert.NotNull(authorization.GetPolicy(permission)));
+    }
+
+    [Fact]
+    public void A_worker_host_without_http_installs_a_module_with_permissions()
+    {
+        // The module's core runs in every host (ADR-0044): its permissions must not need the HTTP edge's services.
+        var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new());
+        builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
+        builder.Services.AddPermissions(BankingPermissions.All);
+
+        using var host = builder.Build();
+
+        Assert.NotNull(host.Services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(BankingPermissions.AccountsRead));
     }
 
     [Fact]

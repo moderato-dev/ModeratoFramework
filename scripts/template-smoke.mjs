@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Slow gate for the dotnet new templates: packs everything locally, installs Moderato.Templates into an isolated template hive,
-// generates app -> module -> features in a temp folder OUTSIDE the repo (no parent Directory.Build.props leaks in), applies the
+// generates app (with the worker host) -> module -> features in a temp folder OUTSIDE the repo (no parent Directory.Build.props leaks in), applies the
 // manual wiring the templates print, and builds and tests the result against the packed packages.
 // Usage: node scripts/template-smoke.mjs [--no-pack] [--keep]
 //   --no-pack  reuse the current .nuget-local/
@@ -35,7 +35,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 5 + 1 + 1 + 2;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2
+const APP_TESTS = 4 + 1 + 1 + 5 + 1 + 1 + 2 + 1 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2; background work: 1; worker (--worker): 1
 const FRONTEND_FEATURE = 'products';
 const step = (text) => console.log(`\n== ${text}`);
 function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = consumer } = {}) {
@@ -99,8 +99,8 @@ try {
     if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
   }
 
-  step(`moderato-app -n ${APP}`);
-  dotnetNew(['moderato-app', '-n', APP, '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  step(`moderato-app -n ${APP} --worker`);
+  dotnetNew(['moderato-app', '-n', APP, '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
   passes('app', [], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)
@@ -109,13 +109,14 @@ try {
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
   if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
   const hostDir = ['src', `${APP}.Host`];
+  const compositionDir = ['src', `${APP}.Composition`];
   const wiredHost = wireModuleIntoHost({ module: MODULE }, {
-    program: read(...hostDir, 'Program.cs'),
-    settings: read(...hostDir, 'HostSettings.cs'),
+    composition: read(...compositionDir, 'AppComposition.cs'),
+    settings: read(...compositionDir, 'HostSettings.cs'),
     migrations: read('src', `${APP}.Migrator`, 'DatabaseMigrations.cs'),
   });
-  write([...hostDir, 'Program.cs'], wiredHost.program);
-  write([...hostDir, 'HostSettings.cs'], wiredHost.settings);
+  write([...compositionDir, 'AppComposition.cs'], wiredHost.composition);
+  write([...compositionDir, 'HostSettings.cs'], wiredHost.settings);
   write(['src', `${APP}.Migrator`, 'DatabaseMigrations.cs'], wiredHost.migrations);
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');

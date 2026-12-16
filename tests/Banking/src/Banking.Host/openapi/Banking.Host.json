@@ -5,7 +5,7 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/banking/customers": {
+    "/api/banking/customers": {
       "post": {
         "tags": [
           "Banking"
@@ -75,7 +75,7 @@
         }
       }
     },
-    "/banking/customers/{customerId}": {
+    "/api/banking/customers/{customerId}": {
       "get": {
         "tags": [
           "Banking"
@@ -211,7 +211,7 @@
         }
       }
     },
-    "/banking/customers/{customerId}/block": {
+    "/api/banking/customers/{customerId}/block": {
       "post": {
         "tags": [
           "Banking"
@@ -263,7 +263,7 @@
         }
       }
     },
-    "/banking/customers/eligible-for-account": {
+    "/api/banking/customers/eligible-for-account": {
       "query": {
         "tags": [
           "Banking"
@@ -304,7 +304,7 @@
         }
       }
     },
-    "/banking/customers/{customerId}/accounts": {
+    "/api/banking/customers/{customerId}/accounts": {
       "post": {
         "tags": [
           "Banking"
@@ -479,7 +479,7 @@
         }
       }
     },
-    "/banking/accounts/{accountId}": {
+    "/api/banking/accounts/{accountId}": {
       "get": {
         "tags": [
           "Banking"
@@ -794,7 +794,7 @@
         }
       }
     },
-    "/banking/accounts/{accountId}/deposits": {
+    "/api/banking/accounts/{accountId}/deposits": {
       "post": {
         "tags": [
           "Banking"
@@ -901,7 +901,7 @@
         }
       }
     },
-    "/banking/accounts/{accountId}/withdrawals": {
+    "/api/banking/accounts/{accountId}/withdrawals": {
       "post": {
         "tags": [
           "Banking"
@@ -1008,7 +1008,7 @@
         }
       }
     },
-    "/banking/accounts/{accountId}/close": {
+    "/api/banking/accounts/{accountId}/close": {
       "post": {
         "tags": [
           "Banking"
@@ -1070,7 +1070,7 @@
         }
       }
     },
-    "/audit/records": {
+    "/api/audit/records": {
       "query": {
         "tags": [
           "Audit"

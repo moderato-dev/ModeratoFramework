@@ -24,7 +24,7 @@ using Moderato.Contracts;
 namespace ModeratoModule.Api.ModeratoArea.ModeratoFeature;
 
 //#if (isCommand)
-/// <summary><c>POST /moderato-module/moderato-area</c>: ModeratoFeature (the resource route; an action on one resource is <c>POST /moderato-area/{id}/moderato-feature</c>).</summary>
+/// <summary><c>POST /api/moderato-module/moderato-area</c>: ModeratoFeature (the resource route; an action on one resource is <c>POST /moderato-area/{id}/moderato-feature</c>).</summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -44,7 +44,7 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
             error => problems.From(error));   // by error kind; override single errors in a switch (results-and-errors.md)
 }
 //#else
-/// <summary><c>GET /moderato-module/moderato-area?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>
+/// <summary><c>GET /api/moderato-module/moderato-area?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />

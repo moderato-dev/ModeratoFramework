@@ -31,7 +31,7 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
         await teller.DepositAsync(accountId, 10m);   // version 2
 
         using var stale = await RenameAsync(teller, accountId.ToString(), "Stale", version: 1);
-        using var missing = await teller.SendAsync(HttpMethod.Put, $"/banking/accounts/{accountId}", new RenameAccountRequest { Name = "No version" });
+        using var missing = await teller.SendAsync(HttpMethod.Put, $"/api/banking/accounts/{accountId}", new RenameAccountRequest { Name = "No version" });
 
         var problem = await stale.AssertProblemAsync(HttpStatusCode.PreconditionFailed, "concurrency.stale-version");
         Assert.Equal((1L, 2L), (problem.GetParameter<long>("expected"), problem.GetParameter<long>("actual")));
@@ -45,10 +45,10 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Barbara Liskov"));
         api.ConcurrentWrites.Before(accountId);
 
-        using var response = await teller.PostAsync($"/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 5m });
+        using var response = await teller.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 5m });
 
         await response.AssertProblemAsync(HttpStatusCode.Conflict, "concurrency.conflict");
-        var account = await teller.GetJsonAsync($"/banking/accounts/{accountId}");
+        var account = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
         Assert.Equal(0.01m, account.GetProperty("balance").GetDecimal());   // only the other writer's change
     }
 
@@ -58,7 +58,7 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Frances Allen"), "Checking");
 
-        using var response = await teller.PatchAsync($"/banking/accounts/{accountId}", """
+        using var response = await teller.PatchAsync($"/api/banking/accounts/{accountId}", """
             [{"op":"test","path":"/name","value":"Checking"},{"op":"replace","path":"/name","value":"Savings"},
              {"op":"test","path":"/withdrawalLimit","value":1000},{"op":"replace","path":"/withdrawalLimit","value":250}]
             """);
@@ -74,12 +74,12 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Annie Easley"), "Checking");
 
-        using var response = await teller.PatchAsync($"/banking/accounts/{accountId}", """
+        using var response = await teller.PatchAsync($"/api/banking/accounts/{accountId}", """
             [{"op":"test","path":"/name","value":"Something else"},{"op":"replace","path":"/name","value":"Savings"}]
             """);
 
         await response.AssertProblemAsync(HttpStatusCode.Conflict, "patch.conflict");
-        Assert.Equal("Checking", (await teller.GetJsonAsync($"/banking/accounts/{accountId}")).GetProperty("name").GetString());
+        Assert.Equal("Checking", (await teller.GetJsonAsync($"/api/banking/accounts/{accountId}")).GetProperty("name").GetString());
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Hedy Lamarr"));
 
-        using var response = await teller.PatchAsync($"/banking/accounts/{accountId}", """
+        using var response = await teller.PatchAsync($"/api/banking/accounts/{accountId}", """
             [{"op":"test","path":"/withdrawalLimit","value":1000},{"op":"replace","path":"/withdrawalLimit","value":50000}]
             """);
 
@@ -116,6 +116,6 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
     }
 
     private static Task<HttpResponseMessage> RenameAsync(HttpClient client, string accountId, string name, long version) =>
-        client.SendAsync(HttpMethod.Put, $"/banking/accounts/{accountId}", new RenameAccountRequest { Name = name },
+        client.SendAsync(HttpMethod.Put, $"/api/banking/accounts/{accountId}", new RenameAccountRequest { Name = name },
             request => request.WithIfMatch(new EntityTagHeaderValue($"\"{version}\"")));
 }

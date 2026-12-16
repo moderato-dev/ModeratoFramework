@@ -41,10 +41,10 @@ public sealed class DescribingTypedIds : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("/banking/customers/{customerId}/accounts", "POST", "customerId", JsonSchemaType.Integer, "int64")]
-    [InlineData("/banking/branches/{branch}/tickets/{code}", "GET", "branch", JsonSchemaType.Integer, "int32")]
-    [InlineData("/banking/branches/{branch}/tickets/{code}", "GET", "code", JsonSchemaType.String, null)]
-    [InlineData("/banking/branches/{branch}/tickets/{code}", "GET", "account", JsonSchemaType.String, "uuid")]
+    [InlineData("/api/banking/customers/{customerId}/accounts", "POST", "customerId", JsonSchemaType.Integer, "int64")]
+    [InlineData("/api/banking/branches/{branch}/tickets/{code}", "GET", "branch", JsonSchemaType.Integer, "int32")]
+    [InlineData("/api/banking/branches/{branch}/tickets/{code}", "GET", "code", JsonSchemaType.String, null)]
+    [InlineData("/api/banking/branches/{branch}/tickets/{code}", "GET", "account", JsonSchemaType.String, "uuid")]
     public void An_id_in_the_route_or_query_is_its_primitive(string path, string method, string parameter, JsonSchemaType type, string? format)
     {
         var schema = _document.Operation(path, method).Parameter(parameter).Schema!;

@@ -18,7 +18,7 @@ namespace Banking.Api.Accounts.GetAccount;
 // <snippet:get-account-endpoint>
 // GET + HEAD, ETag = version; 304 on If-None-Match, no body for HEAD; not the holder's account is 404 too.
 /// <summary>
-/// <c>GET</c>/<c>HEAD /banking/accounts/{accountId}</c>: the account with its version as <c>ETag</c>. Object-level
+/// <c>GET</c>/<c>HEAD /api/banking/accounts/{accountId}</c>: the account with its version as <c>ETag</c>. Object-level
 /// authorization: a holder (read-own) gets 404 for an account that is not theirs, as for one that does not exist.
 /// </summary>
 public sealed class GetAccountEndpoint : IEndpoint

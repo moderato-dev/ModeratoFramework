@@ -35,6 +35,12 @@ public sealed class AzureServiceBusOptions : IValidatableObject
     /// </summary>
     public bool IsProvisioningEnabled { get; set; }
 
+    /// <summary>
+    /// Whether the host runs a session processor per subscription of its modules (default). Off: the host only sends, e.g. a web
+    /// host whose worker host handles the subscriptions of the same modules.
+    /// </summary>
+    public bool IsReceivingEnabled { get; set; } = true;
+
     /// <summary>The entity settings (max delivery count, lock duration, duplicate detection window, time to live).</summary>
     [ValidateObjectMembers]
     public ServiceBusTopologySettings Topology { get; set; } = new();

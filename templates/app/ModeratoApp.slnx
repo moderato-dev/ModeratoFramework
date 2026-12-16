@@ -1,7 +1,11 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ModeratoApp.Composition/ModeratoApp.Composition.csproj" />
     <Project Path="src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
     <Project Path="src/ModeratoApp.Migrator/ModeratoApp.Migrator.csproj" />
+    <!--#if (worker) -->
+    <Project Path="src/ModeratoApp.Worker/ModeratoApp.Worker.csproj" />
+    <!--#endif -->
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ModeratoApp.ConventionTests/ModeratoApp.ConventionTests.csproj" />

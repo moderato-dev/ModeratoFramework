@@ -16,7 +16,7 @@ public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<Banking
         using var teller = api.Teller();
         var before = api.Sanctions.Requests;
 
-        using var response = await teller.PostAsync("/banking/customers", new RegisterCustomerRequest { Name = "Ada Lovelace" });
+        using var response = await teller.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = "Ada Lovelace" });
 
         var location = await response.AssertCreatedAsync();
         var customer = await teller.GetJsonAsync(location.ToString());
@@ -30,7 +30,7 @@ public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<Banking
     {
         using var teller = api.Teller();
 
-        using var response = await teller.PostAsync("/banking/customers", new RegisterCustomerRequest { Name = $"{FakeSanctionsService.ListedMarker} Person" });
+        using var response = await teller.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = $"{FakeSanctionsService.ListedMarker} Person" });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "customers.sanctioned");
         Assert.Equal("This customer cannot be registered.", problem.Detail);
@@ -43,7 +43,7 @@ public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<Banking
         api.Sanctions.IsDown = true;
         try
         {
-            using var response = await teller.PostAsync("/banking/customers", new RegisterCustomerRequest { Name = "Grace Hopper" });
+            using var response = await teller.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = "Grace Hopper" });
 
             var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
             Assert.False(string.IsNullOrEmpty(problem.GetTraceId()));
@@ -76,11 +76,11 @@ public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<Banking
         var full = await teller.RegisterCustomerAsync("Lookup Ceres");
         for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(full, $"Account {i}");
         var blocked = await teller.RegisterCustomerAsync("Lookup Pallas");
-        using (var block = await teller.PostAsync($"/banking/customers/{blocked}/block", new { })) await block.AssertStatusAsync(HttpStatusCode.OK);
+        using (var block = await teller.PostAsync($"/api/banking/customers/{blocked}/block", new { })) await block.AssertStatusAsync(HttpStatusCode.OK);
         foreach (var name in new[] { "Lookup Vesta", "Lookup Juno", "Lookup Hygiea" }) await teller.RegisterCustomerAsync(name);
 
         using var response = await teller.QueryAsJsonAsync(
-            new Uri("/banking/customers/eligible-for-account", UriKind.Relative), new EligibleCustomersQuery { Search = "Lookup", Page = 1, PageSize = 2 }, Cancellation);
+            new Uri("/api/banking/customers/eligible-for-account", UriKind.Relative), new EligibleCustomersQuery { Search = "Lookup", Page = 1, PageSize = 2 }, Cancellation);
 
         var page = await response.ReadPageAsync<CustomerLookupItem>(BankingJson.Options, Cancellation);
         Assert.Equal((3L, 2), (page.TotalItems, page.TotalPages));

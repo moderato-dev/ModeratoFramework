@@ -22,8 +22,9 @@
 Keep projects small (cacheable builds); a change should touch few projects. Layer direction and module isolation are enforced by analyzers MOD05xx and the module's convention tests ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
 
 ## Wiring
-- `IModule.Install(services, configuration)` (`Moderato.Modularity`) + `IModuleWithEndpoints.MapEndpoints(app)` chaining `.Map<XEndpoint>()` (`Moderato.AspNetCore.Endpoints`); `MapModules()` creates the module's route group (`/banking`) and tag.
-- Host: `builder.AddModule<BankingModule>()`; host pipeline: [api.md](api.md#host-pipeline).
+- `IModule.Install(services, configuration)` (`Moderato.Modularity`) + `IModuleWithEndpoints.MapEndpoints(app)` chaining `.Map<XEndpoint>()` (`Moderato.AspNetCore.Endpoints`); `MapModules()` mounts the module's relative routes at `/api/banking` (framework modules `/api/moderato/<x>`, `Moderato:Modules:<module>:RoutePrefix` overrides) with its tag.
+- Core + edges (ADR-0044): `Install` is the core every host runs (also the messaging and job declarations); the web edge is `MapEndpoints`; the worker edge is the subscriptions and jobs, run by whichever host receives (`Host:BackgroundWork`).
+- Host: `builder.AddModule<BankingModule>()` (template: in `<App>.Composition/AppComposition.cs`, shared by the web and the optional worker host); host pipeline: [api.md](api.md#host-pipeline).
 - `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedIds` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
 - Explicit extension methods; no scanning, no generated registration, no mediator.
 
