@@ -44,6 +44,7 @@ dotnet test --solution Moderato.slnx -p:ModeratoSlowTests=true   # + SQL Server 
 dotnet test --project tests/Moderato.Messaging.AzureServiceBus.Tests -p:ModeratoServiceBusTests=true   # + Service Bus emulator (Docker host only)
 node scripts/pack-smoke.mjs               # gate for package changes: pack + build a consumer of the packed SDK
 node scripts/template-smoke.mjs           # gate for template changes (slow): generate app + module + feature, build, test
+(cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
 pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/js

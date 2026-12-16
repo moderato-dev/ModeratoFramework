@@ -1,0 +1,82 @@
+# E2E-fast (#95): the Ticketing sample's Playwright flows against the real host, signed in through the fake OpenID Connect
+# provider, on pushes that touch the frontend, a module's API, the sign-in or the templates. E2E-full runs in the nightly.
+name: E2E-fast
+
+on:
+  push:
+    branches: [main, 'feature/**', 'release/**']
+    paths: &paths
+      - 'src/js/**'
+      - 'src/dotnet/Moderato.AspNetCore.Bff/**'
+      - 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**'
+      - 'templates/**'
+      - 'samples/Ticketing/src/js/**'
+      - 'samples/Ticketing/src/*/*.Api/**'
+      - 'samples/Ticketing/src/Ticketing.Host/**'
+      - 'samples/Ticketing/tools/**'
+      - 'samples/Ticketing/scripts/e2e/**'
+      - 'samples/Ticketing/personas.json'
+      - '.github/workflows/e2e-fast.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-fast-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NODE_VERSION: '26'
+
+jobs:
+  e2e-fast:
+    name: E2E-fast (Ticketing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: SQL Server (random password per run, nothing stored)
+        run: bash scripts/ci/start-sql.sh
+      - name: Pack the framework into the repo's local feeds
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/pack-local.mjs
+          node scripts/pack-local-js.mjs
+      # Until packages are published (#77) the sample's lockfiles depend on the local pack: no locked/frozen restore.
+      - name: Restore, development certificate, Chromium
+        working-directory: samples/Ticketing
+        run: |
+          dotnet restore Ticketing.slnx --force-evaluate
+          pnpm install --no-frozen-lockfile
+          dotnet dev-certs https
+          pnpm --filter @ticketing/e2e exec playwright install --with-deps chromium
+      - name: E2E-fast, every area
+        working-directory: samples/Ticketing
+        run: node scripts/e2e/run.mjs
+      - name: Logs and traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-fast
+          path: |
+            samples/Ticketing/artifacts/e2e/
+            samples/Ticketing/src/js/apps/e2e/test-results/
+          retention-days: 7

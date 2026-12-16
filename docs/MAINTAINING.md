@@ -31,7 +31,8 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
 |CI, every push and PR (`ci.yml`, fresh clone)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
-|Nightly (`nightly.yml`, 02:17 UTC)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend)|
+|CI, pushes touching the frontend, a module API, the sign-in or the templates (`e2e-fast.yml`, `paths`)|E2E-fast: Ticketing's Playwright flows against the real host + fake OIDC provider (`scripts/e2e/run.mjs`)|
+|Nightly (`nightly.yml`, 02:17 UTC)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |Weekly (later)|harness change requests on Ticketing (#61)|
 
