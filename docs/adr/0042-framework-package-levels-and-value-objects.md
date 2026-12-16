@@ -1,6 +1,6 @@
 # ADR-0042: Package dependency levels, generated value objects, no error shortcuts
 
-Proposed · framework · 2026-12-16
+Accepted · framework · 2026-12-16
 
 Amends ADR-0012 (package structure), ADR-0019 (where the messaging adapter ports live) and ADR-0023 (typed IDs) when accepted. Settles #27.
 

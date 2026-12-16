@@ -1,6 +1,6 @@
 # ADR-0043: IDs assigned elsewhere: own local type naming its owner, no `New`
 
-Proposed · backend · 2026-12-16
+Accepted · backend · 2026-12-16
 
 Amends ADR-0023 (typed IDs) when accepted. Follows #26.
 
