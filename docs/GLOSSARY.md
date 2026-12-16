@@ -52,6 +52,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
 |Package level|Reusability rank of a framework package, numbered: 0 = no dependencies beyond the BCL (every app, incl. `Domain.Shared` and contracts), 1 = building blocks without third-party technology, 2 = integrations binding a technology (ASP.NET Core, EF Core, Azure, test frameworks), 3 = modules; a package depends only on lower levels. Not "layer" (module project layers, `Moderato.Layer.*`)|-|ADR-0042 (proposed)|
+|Abstractions package (`.Abstractions`)|What consumers of a package family reference: its interfaces (ports) and primitive types (as `Microsoft.Extensions.*.Abstractions` hold `LogLevel`, `EventId`), e.g. `MultiTenancy.Abstractions` with `ITenantContext` and `TenantId`. Not interfaces only|-|ADR-0042 (owner, 2026-12-16)|
 |Contract-safe package|Level-1 package of an opt-in family that depends only on level 0 and is allowed in `Domain.Shared` and contracts (`MultiTenancy.Abstractions` with `TenantId`)|-|ADR-0042 (proposed)|
 |Bundle (layer package)|`Moderato.Layer.*` meta-package: no code, bundles packages per module project layer|NuGet meta-package|ADR-0012, ADR-0042|
 |Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|
