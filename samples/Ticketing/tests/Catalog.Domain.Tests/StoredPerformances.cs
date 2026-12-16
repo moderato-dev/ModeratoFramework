@@ -1,6 +1,7 @@
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
+using Moderato.Ids;
 
 namespace Catalog.Domain.Tests;
 
@@ -47,7 +48,7 @@ internal static class StoredPerformances
 
     /// <summary>Another performance of the hall.</summary>
     public static ScheduledSlot Slot(DateTimeOffset start, DateTimeOffset end) =>
-        new(new PerformanceId(Guid.CreateVersion7()), PerformanceTimes.FromStorage(start, end));
+        new(new PerformanceId(SqlServerSequentialGuid.Create(Now)), PerformanceTimes.FromStorage(start, end));
 
     public static Hall Hall() => StoredHalls.Small();
 }

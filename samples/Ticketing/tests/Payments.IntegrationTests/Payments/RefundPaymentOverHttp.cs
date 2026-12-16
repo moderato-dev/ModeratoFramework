@@ -73,7 +73,7 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
         using var globexOffice = api.BackOffice(PaymentsApi.Globex);
         using var reader = api.Client(PaymentsApi.Acme, "reader@acme", PaymentsPermissions.Read);
 
-        using var unknown = await RefundAsync(api.BackOffice(), new PaymentId(Guid.CreateVersion7()), Guid.NewGuid().ToString());
+        using var unknown = await RefundAsync(api.BackOffice(), PaymentId.New(api.Time), Guid.NewGuid().ToString());
         using var elsewhere = await RefundAsync(globexOffice, payment.Id, Guid.NewGuid().ToString());
         using var forbidden = await RefundAsync(reader, payment.Id, Guid.NewGuid().ToString());
 

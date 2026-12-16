@@ -5,6 +5,7 @@ namespace Moderato.Ids;
 /// <summary>
 /// How a <see cref="Guid"/> ID makes new values. A <see cref="Guid"/> ID states it in
 /// <see cref="StronglyTypedIdAttribute(GuidKind)"/> (there is no default); the generator adds the matching <c>New</c>.
+/// Copied as <c>IdGuidKind</c> in Moderato.Ids.Generators (same names and values): change both.
 /// </summary>
 [SuppressMessage("Design", "CA1008:Enums should have zero value", Justification = "No default kind on purpose: a Guid ID states one (ADR-0023); 0 is reported by MODID006.")]
 public enum GuidKind

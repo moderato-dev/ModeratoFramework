@@ -67,15 +67,8 @@ static TId Create<TId, TValue>(TValue value)
 |Other `TValue` (hand-written `IId`)|JSON string via `ToString()` / `TryParse`|
 |`Accept(null)`|`ArgumentNullException`|
 
-## Upgrade from 0.1.0 (breaking)
-|Was|Now|
-|-|-|
-|`[Id]`|`[StronglyTypedId]`; a `Guid` ID adds its kind: `[StronglyTypedId(GuidKind.SqlServerSequential)]` (SQL Server key), `GuidKind.V7` or `GuidKind.V4`; drop a hand-written `New` that the generator now adds|
-|`services.AddIds(BankingIds.Catalog)`|`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`|
-|`options.Converters.AddIds(catalog)`|`options.Converters.AddStronglyTypedIds(catalog)`|
-|`configurationBuilder.UseIds(idCatalogs)`|`configurationBuilder.UseStronglyTypedIds(idCatalogs)`|
-
 ## Rules
 - [Domain modelling: IDs](../../dotnet-backend/references/domain-modelling.md)
 - [Example: domain](../../dotnet-backend/references/example-domain.md)
 - ADR-0012 (package structure: catalog and visitor) · ADR-0023 (typed IDs)
+- Breaking renames (`[Id]`, `AddIds`, `UseIds`, Guid kinds): [upgrade guide 0.1.0](../../../../moderato-engineering/skills/upgrade/versions/0.1.0.md)

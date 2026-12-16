@@ -51,7 +51,7 @@ public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<Reserv
         var globexOrder = await globexCustomer.PlaceAsync(globexShow, "S1");
         using var backOffice = api.BackOffice();
 
-        using var unknown = await backOffice.SendAsync(HttpMethod.Get, Route(new OrderId(Guid.CreateVersion7())));
+        using var unknown = await backOffice.SendAsync(HttpMethod.Get, Route(OrderId.New(api.Time)));
         using var otherTenant = await backOffice.SendAsync(HttpMethod.Get, Route(globexOrder.OrderId));
 
         await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "orders.not-found");

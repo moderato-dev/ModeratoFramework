@@ -34,8 +34,8 @@ internal static class IdDiagnostics
 
     public static readonly DiagnosticDescriptor MissingGuidKind = Create(
         "MODID006",
-        "Guid ID must state its GuidKind",
-        "Guid ID '{0}' must state how new values are made: [StronglyTypedId(GuidKind.V4)], (GuidKind.V7) or (GuidKind.SqlServerSequential)");
+        "Guid ID must state a defined GuidKind",
+        "Guid ID '{0}' must state a defined GuidKind: [StronglyTypedId(GuidKind.V4)], (GuidKind.V7) or (GuidKind.SqlServerSequential)");
 
     public static readonly DiagnosticDescriptor GuidKindWithoutGuid = Create(
         "MODID007",

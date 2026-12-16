@@ -97,6 +97,29 @@ public sealed class GeneratingAnId
         Assert.DoesNotContain(" New(", run.Source("Banking.Accounts.AccountId.g.cs"), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("V7", "public static AccountId New(string seed) => new(Guid.Parse(seed));", "New(global::System.TimeProvider time)")]
+    [InlineData("V4", "public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));", "New()")]
+    [InlineData("V7", "public static AccountId New() => new(Guid.NewGuid());", "New(global::System.TimeProvider time)")]
+    public void Author_written_New_with_another_signature_does_not_replace_the_generated_one(string kind, string authorNew, string generated)
+    {
+        var run = GeneratorHarness.Run($$"""
+            using System;
+            using Moderato.Ids;
+
+            namespace Banking.Accounts;
+
+            [StronglyTypedId(GuidKind.{{kind}})]
+            public readonly partial record struct AccountId(Guid Value)
+            {
+                {{authorNew}}
+            }
+            """);
+
+        Assert.Empty(run.CompilationProblems);
+        Assert.Contains($"public static global::Banking.Accounts.AccountId {generated}", run.Source("Banking.Accounts.AccountId.g.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Id_that_does_not_wrap_a_guid_gets_no_New()
     {

@@ -106,6 +106,7 @@
 - [Definition of Done](claude/plugins/moderato-engineering/skills/review/checklists/definition-of-done.md)
 - [Security](claude/plugins/moderato-engineering/skills/review/checklists/security.md)
 - [Test quality](claude/plugins/moderato-engineering/skills/review/checklists/test-quality.md)
+- [Upgrade to 0.1.0](claude/plugins/moderato-engineering/skills/upgrade/versions/0.1.0.md)
 - [Frontend architecture](claude/plugins/moderato-react/skills/react-frontend/references/architecture.md)
 - [Forms and errors](claude/plugins/moderato-react/skills/react-frontend/references/forms-and-errors.md)
 - [Shell (`@moderato/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)

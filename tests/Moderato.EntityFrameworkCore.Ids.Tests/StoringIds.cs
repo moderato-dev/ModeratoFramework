@@ -37,7 +37,7 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
     }
 
     [Fact]
-    public async Task Stores_the_guid_v7_key_the_domain_assigned()
+    public async Task Stores_the_guid_key_the_domain_assigned()
     {
         var orderId = OrderId.New(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)));
         await using (var db = database.CreateContext())
@@ -51,6 +51,30 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
 
         Assert.Equal(new CustomerId(7), order.CustomerId);
         Assert.Equal(new CurrencyCode("EUR"), order.Currency);
+    }
+
+    [Fact]
+    public async Task SqlServerSequential_keys_come_back_in_creation_order_from_ORDER_BY()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 9, 0, 0, TimeSpan.Zero));
+        var created = new List<OrderId>();
+        for (var i = 0; i < 50; i++)
+        {
+            created.Add(OrderId.New(time));
+            time.Advance(TimeSpan.FromMilliseconds(1));
+        }
+
+        await using (var db = database.CreateContext())
+        {
+            // Inserted in reverse: the order can only come from SQL Server's uniqueidentifier comparison.
+            db.Orders.AddRange(created.AsEnumerable().Reverse().Select(id => new OrderRow { Id = id, CustomerId = new CustomerId(7), Currency = new CurrencyCode("EUR") }));
+            await db.SaveChangesAsync(Cancellation);
+        }
+
+        await using var reader = database.CreateContext();
+        var ordered = await reader.Orders.Where(o => created.Contains(o.Id)).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(Cancellation);
+
+        Assert.Equal(created, ordered);
     }
 
     [Fact]

@@ -30,7 +30,7 @@ BankingStronglyTypedIds.Catalog.Accept(visitor);           // Banking.Domain.Sha
 |Per|Members|
 |-|-|
 |ID|`From(TValue)`; `Parse`/`TryParse` for `string` and `ReadOnlySpan<char>`; `ToString()`|
-|`Guid` ID|`New` per `GuidKind`: `V4` → `New()` (`Guid.NewGuid()`); `V7` → `New(TimeProvider)` (`Guid.CreateVersion7`); `SqlServerSequential` → `New(TimeProvider)` (`SqlServerSequentialGuid.Create`). Not generated when the author wrote a member named `New`|
+|`Guid` ID|`New` per `GuidKind`: `V4` → `New()` (`Guid.NewGuid()`); `V7` → `New(TimeProvider)` (`Guid.CreateVersion7`); `SqlServerSequential` → `New(TimeProvider)` (`SqlServerSequentialGuid.Create`). Not generated when the author wrote a `static New` with the same parameters; another overload does not count|
 |Assembly with ≥ 1 valid ID|`public sealed class <Module>StronglyTypedIds : IIdCatalog` with `static IIdCatalog Catalog`|
 
 - Parsing and formatting always use the invariant culture (the `provider` argument is ignored): `long`/`int` with `NumberStyles.Integer`, `Guid` as `D`, `string` as is.
@@ -56,7 +56,7 @@ All errors; an invalid ID gets no code and is left out of the catalog.
 |<a id="MODID003"></a>`MODID003`|Underlying type is not `int`, `long`, `Guid` or `string` (also `long?`, `string?`)|
 |<a id="MODID004"></a>`MODID004`|Not exactly one positional parameter named `Value`, or other instance properties/fields|
 |<a id="MODID005"></a>`MODID005`|Nested, generic or `file`-local|
-|<a id="MODID006"></a>`MODID006`|`Guid` ID without a defined `GuidKind`: there is no default, say `V4`, `V7` or `SqlServerSequential` (ADR-0023)|
+|<a id="MODID006"></a>`MODID006`|`Guid` ID must state a defined `GuidKind`: there is no default, say `V4`, `V7` or `SqlServerSequential` (ADR-0023)|
 |<a id="MODID007"></a>`MODID007`|`GuidKind` on an `int`, `long` or `string` ID|
 
 ## Configure

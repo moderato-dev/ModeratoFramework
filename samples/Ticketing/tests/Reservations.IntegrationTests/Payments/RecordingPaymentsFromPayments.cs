@@ -132,8 +132,8 @@ public sealed class RecordingPaymentsFromPayments(ReservationsApi api) : IClassF
     [Fact]
     public async Task A_payment_for_an_unknown_order_is_rejected_to_the_dead_letters()
     {
-        var paid = await PaidAsync(new OrderId(Guid.CreateVersion7()), Guid.CreateVersion7(), 2500);
-        var failed = await FailedAsync(new OrderId(Guid.CreateVersion7()));
+        var paid = await PaidAsync(OrderId.New(api.Time), Guid.CreateVersion7(), 2500);
+        var failed = await FailedAsync(OrderId.New(api.Time));
 
         Assert.Equal((MessageOutcomeKind.Rejected, MessageOutcomeKind.Rejected), (paid.Kind, failed.Kind));
     }

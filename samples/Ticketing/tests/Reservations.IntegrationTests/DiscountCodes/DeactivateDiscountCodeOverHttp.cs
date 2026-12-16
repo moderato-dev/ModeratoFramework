@@ -34,7 +34,7 @@ public sealed class DeactivateDiscountCodeOverHttp(ReservationsApi api) : IClass
         var globexCode = await api.CreateCodeAsync(ReservationsCalls.UniqueCode("GLOBEX"), tenant: ReservationsApi.Globex);
         using var marketing = api.Marketing();
 
-        using var unknown = await marketing.SendAsync(HttpMethod.Post, Route(new DiscountCodeId(Guid.CreateVersion7())));
+        using var unknown = await marketing.SendAsync(HttpMethod.Post, Route(DiscountCodeId.New(api.Time)));
         using var otherTenant = await marketing.SendAsync(HttpMethod.Post, Route(globexCode.DiscountCodeId));
 
         await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "discount-codes.not-found");

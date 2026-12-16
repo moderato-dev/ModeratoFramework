@@ -12,7 +12,10 @@ internal enum IdValueKind
     String,
 }
 
-/// <summary>How a Guid ID makes new values; mirrors <c>Moderato.Ids.GuidKind</c> (<see cref="None"/> for other IDs).</summary>
+/// <summary>
+/// How a Guid ID makes new values: a copy of <c>Moderato.Ids.GuidKind</c> (same names and values; the generator cannot reference
+/// the runtime package), plus <see cref="None"/> for other IDs. Kept in sync by the test <c>MirroringTheGuidKind</c>.
+/// </summary>
 internal enum IdGuidKind
 {
     None = 0,

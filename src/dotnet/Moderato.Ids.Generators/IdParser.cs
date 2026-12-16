@@ -69,9 +69,20 @@ internal static class IdParser
             type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             kind.Value,
             guidKind ?? IdGuidKind.None,
-            GeneratesNew: kind == IdValueKind.Guid && type.GetMembers(NewName).IsEmpty);
+            GeneratesNew: kind == IdValueKind.Guid && !HasAuthorNew(type, guidKind ?? IdGuidKind.None));
         return new IdCandidate(model, EquatableArray<DiagnosticInfo>.Empty);
     }
+
+    /// <summary>
+    /// Whether the author wrote a <c>static New</c> with the parameters the generator would emit for <paramref name="guidKind"/>
+    /// (none for V4, one <c>System.TimeProvider</c> otherwise). Another overload does not count: the generated one is added.
+    /// </summary>
+    private static bool HasAuthorNew(INamedTypeSymbol type, IdGuidKind guidKind) =>
+        type.GetMembers(NewName).OfType<IMethodSymbol>().Any(method =>
+            method.IsStatic && (guidKind == IdGuidKind.V4
+                ? method.Parameters.Length == 0
+                : method.Parameters is { Length: 1 } parameters && parameters[0].Type is
+                { Name: "TimeProvider", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } }));
 
     /// <summary>The single parameter of the primary (positional) constructor, when it is named <c>Value</c>.</summary>
     private static IParameterSymbol? FindValueParameter(INamedTypeSymbol type, CancellationToken cancellationToken)
