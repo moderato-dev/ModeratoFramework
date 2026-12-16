@@ -37,6 +37,17 @@ internal sealed class ScriptedHandler : HttpMessageHandler
         return this;
     }
 
+    /// <summary>Every attempt after the script never answers; only its cancellation ends it.</summary>
+    public ScriptedHandler OtherwiseHang()
+    {
+        _fallback = async (_, token) =>
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        };
+        return this;
+    }
+
     public ScriptedHandler Otherwise(HttpStatusCode status)
     {
         _fallback = (_, _) => Task.FromResult(new HttpResponseMessage(status));

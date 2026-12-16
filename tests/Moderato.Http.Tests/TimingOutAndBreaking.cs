@@ -4,7 +4,8 @@ namespace Moderato.Http.Tests;
 
 /// <summary>
 /// Fake time drives the total timeout, the backoff and the circuit. The pinned resilience package runs the ATTEMPT timeout on the real clock
-/// (observed: it fires in real time, not on the registered <see cref="TimeProvider"/>), so those tests use a 200 ms attempt timeout and a long total timeout.
+/// (observed: it fires in real time, not on the registered <see cref="TimeProvider"/>), so those tests use a 200 ms attempt timeout and a long total timeout,
+/// and the total-timeout test must not depend on which timeout fires first (#111: a 4.5 s real attempt timeout raced a 5 s fake total timeout).
 /// </summary>
 public sealed class TimingOutAndBreaking
 {
@@ -43,19 +44,21 @@ public sealed class TimingOutAndBreaking
     }
 
     [Fact]
-    public async Task The_total_timeout_ends_a_call_whose_attempt_never_answers()
+    public async Task The_total_timeout_ends_a_call_whose_attempts_never_answer_before_its_retries_run_out()
     {
         await using var outbound = await Outbound.StartAsync(options =>
         {
-            options.AttemptTimeout = TimeSpan.FromSeconds(4.5);
+            options.AttemptTimeout = TimeSpan.FromSeconds(2);
             options.TotalTimeout = TimeSpan.FromSeconds(5);
+            options.MaxRetryAttempts = 10;
         });
-        outbound.Network.ThenHang();
+        outbound.Network.OtherwiseHang();
 
         await Assert.ThrowsAsync<TimeoutException>(() =>
             outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken)));
 
-        Assert.Equal(1, outbound.Network.Attempts);
+        // Without the total timeout all 11 attempts run. Holds whichever clock the attempt timeout runs on (see the class summary).
+        Assert.InRange(outbound.Network.Attempts, 1, 10);
     }
 
     [Fact]
