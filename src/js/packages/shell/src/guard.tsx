@@ -1,14 +1,31 @@
 import { Button, Dialog, Text } from '@moderato/ui-contracts';
+import type { AnyFormApi } from '@tanstack/react-form';
 import { useBlocker } from '@tanstack/react-router';
 import { useShell } from './context.js';
 
+interface SaveState {
+  isDefaultValue: boolean;
+  isSubmitting: boolean;
+}
+
+/** Unsaved: differs from its original values and is not being saved (a submit that navigates is not blocked). */
+const unsaved = (state: SaveState): boolean => !state.isDefaultValue && !state.isSubmitting;
+
+export type UnsavedChangesGuardProps =
+  /** A TanStack form: guarded while it differs from its original values (the same test as `canSave`). */
+  | { form: AnyFormApi; when?: never }
+  /** Any other unsaved state. */
+  | { when: boolean; form?: never };
+
 /**
- * While `when` is true, leaving the page asks for confirmation: in-app navigation shows a dialog,
+ * While there are unsaved changes, leaving the page asks for confirmation: in-app navigation shows a dialog,
  * closing or reloading the tab the browser's own prompt.
  */
-export function UnsavedChangesGuard({ when }: { when: boolean }) {
+export function UnsavedChangesGuard({ form, when }: UnsavedChangesGuardProps) {
+  // Read when navigation starts, so a form needs no re-render to be guarded.
+  const isBlocked = () => (form ? unsaved(form.state as SaveState) : when);
   const { messages } = useShell();
-  const blocker = useBlocker({ shouldBlockFn: () => when, enableBeforeUnload: () => when, withResolver: true });
+  const blocker = useBlocker({ shouldBlockFn: isBlocked, enableBeforeUnload: isBlocked, withResolver: true });
   const text = messages.unsavedChanges;
   return (
     <Dialog

@@ -1,6 +1,15 @@
 import { ApiProblem } from '@moderato/api';
-import { Button, Text, type UiComponents } from '@moderato/ui-contracts';
-import { createMemoryHistory, createRoute, Link, RouterProvider } from '@tanstack/react-router';
+import { Button, Form, Text, TextField, type UiComponents } from '@moderato/ui-contracts';
+import { useForm } from '@tanstack/react-form';
+import {
+  createBrowserHistory,
+  createMemoryHistory,
+  createRoute,
+  Link,
+  RouterProvider,
+  useNavigate,
+  type RouterHistory,
+} from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
@@ -8,6 +17,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   appApi,
   Authorized,
+  bindField,
   configureApi,
   createAppRouter,
   createShellQueryClient,
@@ -87,6 +97,7 @@ const accounts = defineFeature({
   routes: [
     createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => <Link to="/accounts">Accounts</Link> }),
     createRoute({ getParentRoute: () => rootRoute, path: 'accounts', component: AccountsPage }),
+    createRoute({ getParentRoute: () => rootRoute, path: 'rename', component: RenamePage }),
     searchRoute,
     createRoute({
       getParentRoute: () => rootRoute,
@@ -123,6 +134,25 @@ function AccountsPage() {
   );
 }
 
+function RenamePage() {
+  const navigate = useNavigate();
+  const form = useForm({
+    defaultValues: { name: 'Daily' },
+    onSubmit: async () => {
+      await Promise.resolve();
+      await navigate({ to: '/' });
+    },
+  });
+  return (
+    <Form aria-label="Rename" onSubmit={() => void form.handleSubmit()}>
+      <form.Field name="name">{(field) => <TextField label="Name" {...bindField<string>(field)} />}</form.Field>
+      <Button type="submit">Save</Button>
+      <Link to="/">Home</Link>
+      <UnsavedChangesGuard form={form} />
+    </Form>
+  );
+}
+
 function Layout({ children }: { children: ReactNode }) {
   const items = useNavigation([accounts]);
   return (
@@ -139,11 +169,13 @@ function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-function renderApp(path: string, user: User | null = ada) {
+function renderApp(
+  path: string,
+  user: User | null = ada,
+  history: RouterHistory = createMemoryHistory({ initialEntries: [path] }),
+) {
   const queryClient = createShellQueryClient();
-  const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
-    history: createMemoryHistory({ initialEntries: [path] }),
-  });
+  const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, { history });
   const login = vi.fn();
   const auth: BffAuth = { loadUser: () => Promise.resolve(user), login, logout: vi.fn() };
   render(
@@ -203,6 +235,44 @@ describe('The shell', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/');
     });
+  });
+
+  it('asks before leaving a form that differs from its original values', async () => {
+    const { router } = renderApp('/rename');
+    const name = await screen.findByLabelText('Name');
+    await userEvent.type(name, 'x');
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+    await userEvent.type(name, '{Backspace}');
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('lets a form navigate away once it is saved', async () => {
+    const { router } = renderApp('/rename');
+    await userEvent.type(await screen.findByLabelText('Name'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('asks the browser before closing the tab with unsaved changes', async () => {
+    window.history.replaceState(null, '', '/rename');
+    renderApp('/rename', ada, createBrowserHistory());
+    const close = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const name = await screen.findByLabelText('Name');
+    expect(close()).toBe(false);
+    await userEvent.type(name, 'x');
+    expect(close()).toBe(true);
   });
 
   it('shows a route error with its trace id and a retry, keeping the layout', async () => {

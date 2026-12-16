@@ -34,7 +34,7 @@ The API host serves `apps/web/dist` (`FrontendHosting`). Its `index.html` gets `
 |API client|`appApi<paths>()`, `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
 |Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`|
 |Colour scheme (light, dark, system)|`<ColorSchemeSelect />` in the layout; `useColorScheme()`; remembered per browser, synced across tabs, applied by `startApp` before the first render|
-|Unsaved changes|`<UnsavedChangesGuard when={form dirty} />` (dialog for in-app navigation, browser prompt on close)|
+|Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
 |Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
 |Texts of the shell|`messages: { shell, ui }` of `ShellProvider`: translate them from the app's namespace|
