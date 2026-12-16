@@ -19,6 +19,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 |You change|Also update|Gate|
 |-|-|-|
 |Convention (rule)|skill reference, checklist, Banking snippet, analyzer or convention test (help link → ADR)|tests, docs-check|
+|Banking code inside a snippet region|`node scripts/snippets.mjs` (rewrites the skill blocks)|Banking tests, docs-check|
 |Package public API|`<Package>.md`, skills that use it, Banking snippet; breaking → `!` + upgrade guide|build, `pack-smoke`|
 |Template or generator|`new-feature`/`new-module` skill|`template-smoke`|
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
@@ -45,7 +46,8 @@ node scripts/template-smoke.mjs           # gate for template changes (slow): ge
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
 pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/js
-node scripts/docs-check.mjs               # also sync-version --check and build-llms-txt --check
+node scripts/docs-check.mjs               # also sync-version, build-llms-txt and snippets --check
+node scripts/snippets.mjs                 # inject Banking regions into skill code blocks (docs/MAINTAINING.md, Snippets)
 node --test "scripts/tests/*.test.mjs"    # script tests
 ```
 

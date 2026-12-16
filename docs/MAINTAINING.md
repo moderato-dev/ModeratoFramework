@@ -7,8 +7,8 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 
 |Source of truth|Must match|Check|
 |-|-|-|
-|Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; snippet sync (#7)|
-|Banking code (compiled, tested)|code blocks in skills and docs|snippet sync `--check` (#7)|
+|Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`|
+|Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
 |Package public API|`<Package>.md`, skills|public API files (#10)|
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing|`template-smoke`; harness change requests (#61)|
 |`version.json`|SDK, `@moderato/*`, plugins|`sync-version --check`|
@@ -16,6 +16,12 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |ADRs|ADR numbers cited anywhere in the framework|docs-check|
 |Analyzers and generators|rule ids named in skills and docs; convention checks named in `convention-tests.md`|docs-check; help-link tests (each diagnostic → its doc row)|
 |OpenAPI document of a host|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
+
+## Snippets
+Code in skills comes from `tests/Banking`, never typed by hand. Banking holds only what a skill shows and the tests that prove it.
+- Banking: `// <snippet:name>` … `// </snippet:name>` around the code (`<!-- … -->` in project files). Inside: `// <snippet-hide> text` … `// </snippet-hide>` shows one `// … text` line (`<snippet-hide:name>`: only in region `name`). XML doc comments are left out unless the start marker says `keep-docs`; a first `//` line becomes the caption after the file path.
+- Doc: `<!-- snippet: name [name…] -->` on the line before a fenced block; `node scripts/snippets.mjs` rewrites the block. `--check` (docs-check) fails on drift, an unknown name or a region no doc uses.
+- JSON (locales) cannot hold markers: those blocks stay hand-written.
 
 ## Checks: where each runs
 A rule lives in a skill (prevention in the plan) and in a check (catching). Cheap checks run on every build; expensive ones may run later, as long as something catches them before code lands (#91).

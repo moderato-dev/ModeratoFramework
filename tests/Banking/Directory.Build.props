@@ -1,7 +1,7 @@
 <Project>
   <!--
-    Banking: the reference application. Built as an application built on the packages would be (templates/project), inside
-    the framework repo, so it compiles against the current source. The dotnet new templates are derived from this tree.
+    Banking: the compiled, tested source of the skill snippets (docs/MAINTAINING.md, Snippets). Built as an application on
+    the packages would be (templates/project), inside the framework repo, so it compiles against the current source.
 
     Differences from an application repo (what moderato-app generates instead):
     - Moderato.Sdk: imported by path through src/dotnet/Directory.Build.props; an app has <Sdk Name="Moderato.Sdk" /> in its

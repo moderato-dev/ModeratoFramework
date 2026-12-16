@@ -14,7 +14,7 @@ Proposed · framework · 2026-12-11
 - Lock files are off inside this repo (`ModeratoLockFiles=false`, reason in `src/dotnet/Directory.Build.props`): Moderato.* are project references, third-party versions are exact central pins, and a lock file would list the packages of every referenced project, so one package change would rewrite the lock files of all dependents. Revisit once the package set is stable.
 - Consumers get lock files on and locked mode in CI from `Moderato.Sdk`; `tests/PackSmoke` keeps that default and is the proof.
 - Gates: `node scripts/pack-smoke.mjs` (pack locally, restore and build a consumer of the packed SDK) for package changes; `node scripts/template-smoke.mjs` (install the templates in an isolated hive, generate app, module and feature, build with 0 warnings, test) for template changes.
-- Banking (`tests/Banking`) references packages by project (`$(ModeratoSource)`) with the swap to `Moderato.Layer.*` package references written in each csproj comment; the templates are derived from it.
+- Banking (`tests/Banking`) references packages by project (`$(ModeratoSource)`) with the swap to `Moderato.Layer.*` package references written in each csproj comment; it is the compiled, tested source of the skill snippets (ADR-0014).
 
 ## Rejected
 |Alternative|Why|

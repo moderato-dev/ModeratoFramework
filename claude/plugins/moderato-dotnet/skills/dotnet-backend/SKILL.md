@@ -9,7 +9,7 @@ paths:
 
 # Moderato backend
 
-.NET 11, C# 15. Strict build via `Moderato.Sdk`. Standard ASP.NET Core; no mediator, no AutoMapper, no scanning. Reference implementation: `tests/Banking` (every example snippet is copied from it). New code: start from `dotnet new moderato-module` / `moderato-feature` (skills `new-module`, `new-feature`).
+.NET 11, C# 15. Strict build via `Moderato.Sdk`. Standard ASP.NET Core; no mediator, no AutoMapper, no scanning. Examples: `tests/Banking` (every example is injected from its compiled code). New code: start from `dotnet new moderato-module` / `moderato-feature` (skills `new-module`, `new-feature`).
 
 ## Rules
 1. Modules use only each other's `Application.Contracts`; own schema, migrations, DbContext, outbox.
