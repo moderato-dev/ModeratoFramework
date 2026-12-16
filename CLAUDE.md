@@ -49,6 +49,7 @@ pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/js
 node scripts/docs-check.mjs               # also sync-version, build-llms-txt and snippets --check
 node scripts/snippets.mjs                 # inject Banking regions into skill code blocks (docs/MAINTAINING.md, Snippets)
 node --test "scripts/tests/*.test.mjs"    # script tests
+node scripts/evals.mjs --only <id>        # skill eval with token counts (claude/EVALS.md; uses your Claude login)
 ```
 
 ## Rules

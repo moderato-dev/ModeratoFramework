@@ -1,0 +1,75 @@
+# Weekly (and on demand): skill evals with token counts per story (claude/EVALS.md), on the owner's Claude subscription.
+name: Evals
+
+on:
+  schedule:
+    - cron: '23 4 * * 0' # Sunday 04:23 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Eval ids, comma-separated (empty: all in claude/evals.json)'
+        type: string
+        default: ''
+      compare:
+        description: 'Also run each eval without the plugins (doubles the runs)'
+        type: boolean
+        default: false
+      max_runs:
+        description: 'Refuse when the selection needs more Claude runs than this (hard maximum 24)'
+        type: number
+        default: 12
+
+permissions:
+  contents: read
+  actions: read # weekly cap: list this workflow's runs
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '26'
+  CLAUDE_CODE_VERSION: '2.1.348' # pinned: a version bump shows as a step in the token trend
+
+jobs:
+  evals:
+    name: Skill evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Weekly cap (successful runs in the last 7 days; repo variable EVALS_RUNS_PER_WEEK, default 2)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIMIT: ${{ vars.EVALS_RUNS_PER_WEEK || '2' }}
+        run: |
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          count=$(gh run list -R "$GITHUB_REPOSITORY" --workflow evals.yml --status success --created ">=$since" --json databaseId --jq length)
+          echo "Successful eval runs since $since: $count (limit $LIMIT)"
+          if [ "$count" -ge "$LIMIT" ]; then
+            echo "::error::Weekly cap of $LIMIT eval runs reached; raise EVALS_RUNS_PER_WEEK or wait."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ vars.NIGHTLY_REF || github.ref }} # until the first merge to main: the feature branch (repo variable)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+      - name: Evals
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ONLY: ${{ inputs.only }}
+          COMPARE: ${{ inputs.compare }}
+          MAX_RUNS: ${{ inputs.max_runs || 12 }}
+          MODEL: ${{ vars.EVALS_MODEL }} # empty: the subscription's default model
+        run: |
+          args=(--max "$MAX_RUNS" --only "$ONLY" --model "$MODEL" --out artifacts/evals)
+          if [ "$COMPARE" = true ]; then args+=(--compare); fi
+          node scripts/evals.mjs "${args[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: evals-${{ github.run_number }}
+          path: artifacts/evals/
+          retention-days: 90
