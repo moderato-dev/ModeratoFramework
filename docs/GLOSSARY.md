@@ -44,11 +44,17 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Strongly typed id|`[StronglyTypedId] readonly partial record struct CustomerId(long Value)`; primitive on the wire; no validation|`IParsable` (route binding)|ADR-0023|
 |Guid kind|How a Guid ID makes new values: `GuidKind.V4` (random), `V7` (time-ordered), `SqlServerSequential`; required on a Guid ID|RFC 9562 versions 4 and 7|ADR-0023|
 |SQL Server sequential Guid|Guid with the millisecond timestamp in the last 6 bytes, which SQL Server compares first: insert order in a clustered key (`SqlServerSequentialGuid`)|`SqlGuid` comparison order|ADR-0023|
-|Value object|Immutable typed value; `Create` validates, `FromStorage` skips|-|`dotnet-backend`|
+|Value object|Immutable typed value; `Create` validates, `FromStorage` skips. Proposed: single-value ones generated from `[ValueObject]` with own `Validate` → error kind; `Create` → `Result`, `TryParse`, `From` (trusted)|`IParsable`/`ISpanParsable` (`TryParse` binding)|`dotnet-backend`, ADR-0042 (proposed)|
+|Strongly typed value|Umbrella for strongly typed IDs and generated value objects: a `readonly partial record struct` wrapping one primitive; one catalog and visitor per assembly (proposed `IStronglyTypedValue`, `AddStronglyTypedValues`)|-|ADR-0042 (proposed)|
 
 ## Framework work
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
+|Package tier|Rank of a framework package: atoms → molecules → integrations → modules; a package references only lower tiers. Not "layer" (module project layers, `Moderato.Layer.*`)|-|ADR-0042 (proposed)|
+|Atom|Tier-1 package: BCL only, usable in every project incl. `Domain.Shared` and contracts (`Results`, strongly typed values, `Contracts`)|-|ADR-0042 (proposed)|
+|Molecule|Tier-2 package: framework building block on atoms without third-party or host technology (`Domain`, `Context`, `MultiTenancy`, `Messaging`, …)|-|ADR-0042 (proposed)|
+|Integration package|Tier-3 package that binds a technology (`AspNetCore.*`, `EntityFrameworkCore.*`, `Jobs.Hangfire`, `Testing.*`). Not "integration event"|-|ADR-0042 (proposed)|
+|Bundle (layer package)|`Moderato.Layer.*` meta-package: no code, bundles packages per module project layer|NuGet meta-package|ADR-0012, ADR-0042|
 |Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|
 |ADR|Decision record: the why; skills cite the number|-|`docs/adr/`|
 |Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
