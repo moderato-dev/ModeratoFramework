@@ -9,6 +9,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 |`Moderato.slnx`|All packages and tests; solution folders follow the overview groups|
 |`src/dotnet/<Package>/`|One project per package; the csproj holds only its own references|
 |`tests/<Package>.Tests/`|xUnit v3 on Microsoft.Testing.Platform (`global.json`)|
+|`src/devcontainer/`|Devcontainer base image, published to GHCR (ADR-0017); repos build `FROM` it|
 |`tests/PackSmoke/`|Consumer of the packed SDK and packages, outside the repo build settings|
 |`Directory.Packages.props`|Approved third-party versions (ADR-0006); `Moderato.*` versions are in `Sdk.props`|
 

@@ -42,6 +42,7 @@ for (const manifest of jsManifests(root)) update(manifest, (text) => withManifes
 update('templates/project/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
 update('templates/app/.template.config/template.json', json((t) => (t.symbols.moderatoVersion.defaultValue = version)));
 update('tests/PackSmoke/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
+update('.devcontainer/Dockerfile', (t) => t.replace(/^(FROM ghcr\.io\/moderato-dev\/moderato-devcontainer:).*$/m, `$1${version}`));
 update('src/dotnet/Directory.Build.props', (t) => t.replace(/<ModeratoVersion>[^<]*<\/ModeratoVersion>/, `<ModeratoVersion>${version}</ModeratoVersion>`));
 update('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => t.replace(/(<ModeratoVersion Condition="[^"]*">)[^<]*(<\/ModeratoVersion>)/, `$1${version}$2`));
 

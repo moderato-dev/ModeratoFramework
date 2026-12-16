@@ -11,5 +11,6 @@
 
 ## Local (ADR-0017)
 - Devcontainer in every repo: one container, no Docker inside; SQL Server on demand (`eval "$(bash scripts/dev/start-sql.sh)"` sets `MODERATO_TEST_SQL`). No Aspire AppHost.
+- `.devcontainer/Dockerfile` = `FROM ghcr.io/moderato-dev/moderato-devcontainer:<Moderato version>` + app-specific tools only; editor settings and shared NuGet/pnpm volumes come from the image. `devcontainer.json` keeps name and per-project volumes. Pulling the private image: `docker login ghcr.io` with a read-only token (`read:packages`).
 - Docker host: `compose.yaml` of the app: `sql`, `keycloak` (realm import), profile `servicebus` (emulator), profile `telemetry` (standalone Aspire Dashboard image as OTLP viewer). The app runs with `dotnet run`; secrets in user secrets; `DefaultAzureCredential` for Azure resources.
 - Tests: `MODERATO_TEST_SQL` → Testcontainers → fail; slow tests `-p:ModeratoSlowTests=true`. E2E with real OIDC and the Service Bus emulator: compose, on the host or in CI.

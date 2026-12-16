@@ -44,12 +44,13 @@ Until the first merge to `main`, the nightly and the evals check out the branch 
 |Weekly|patch release; Dependabot PRs (Monday); triage new issues and gap entries|
 |Critical CVE|patch release as fast as possible|
 |Feature|ships with the next weekly release once verified|
-|.NET / Node release|bump `global.json`, devcontainer `DOTNET_SDK_VERSION`/`NODE_VERSION`, CI; rebuild the base image|
+|.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
 
 Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
 
 ## Environment
 - Reference environment: the devcontainer (`.devcontainer/`, ADR-0017). Measured: build + all tests with its SQL Server peak at 3.06 GiB on 2 vCPU.
+- Its base image comes from `src/devcontainer/Dockerfile` (published to GHCR by `devcontainer-image.yml` on changes, version bumps and tags); `.devcontainer/` only builds `FROM` it. Testing a base change locally: `docker build -t ghcr.io/moderato-dev/moderato-devcontainer:<version> src/devcontainer`, then rebuild the devcontainer.
 - SQL Server tests: `MODERATO_TEST_SQL`, else Testcontainers; in the devcontainer `eval "$(bash scripts/dev/start-sql.sh)"`. Service Bus emulator tests need a Docker host (`-p:ModeratoServiceBusTests=true`).
 - Local builds stay incremental across commits: the SDK embeds the commit hash only in CI (`ContinuousIntegrationBuild`).
 - Windows machines: put the repo on a Dev Drive, or exclude the repo, `~/.nuget/packages` and `dotnet`/`VBCSCompiler` from real-time scanning; builds are I/O-bound.

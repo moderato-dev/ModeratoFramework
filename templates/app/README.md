@@ -12,6 +12,8 @@ dotnet run --project src/ModeratoApp.Host
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
+Devcontainer: `.devcontainer/Dockerfile` builds `FROM` the Moderato base image at this app's Moderato version; add app tools below it. The image is private: `docker login ghcr.io` with a read-only token (`read:packages`) first.
+
 ## Frontend
 `src/js` is a pnpm workspace (React, Vite, Turborepo): `apps/web` and one package per feature in `features/`.
 ```bash

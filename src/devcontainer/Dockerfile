@@ -1,7 +1,7 @@
-# Moderato devcontainer image (ADR-0017).
-# Everything a harness needs lives here, not in devcontainer.json: an Azure Container Apps Job runs this
-# image as-is (`docker build .devcontainer`). No Docker daemon inside. SQL Server is installed but only
-# started on demand: `eval "$(bash scripts/dev/start-sql.sh)"`.
+# Moderato devcontainer base image (ADR-0017), published as ghcr.io/moderato-dev/moderato-devcontainer:<version>
+# by .github/workflows/devcontainer-image.yml. Repos build FROM it (`.devcontainer/Dockerfile`) and add only app-specific bits.
+# Everything a harness needs lives here, not in devcontainer.json: a harness runs the image as-is. No Docker daemon inside.
+# SQL Server is installed but only started on demand: `eval "$(bash scripts/dev/start-sql.sh)"`.
 ARG DOTNET_SDK_VERSION=11.0.101
 ARG NODE_VERSION=26.15.0
 
@@ -24,6 +24,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     COREPACK_HOME=/usr/local/share/corepack \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     MODERATO_ARTIFACTS_PATH=/home/dev/.moderato/artifacts \
+    npm_config_store_dir=/home/dev/.pnpm-store \
     PATH=/usr/share/dotnet:/home/dev/.dotnet/tools:/opt/mssql/bin:/opt/mssql-tools18/bin:$PATH
 
 # Base tools + .NET runtime dependencies (no PowerShell, no Docker).
@@ -67,7 +68,7 @@ RUN arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
 RUN userdel -r ubuntu \
  && useradd -m -u 1000 -s /bin/bash dev \
  && echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev \
- && mkdir -p /home/dev/.moderato /home/dev/.nuget/packages \
+ && mkdir -p /home/dev/.moderato/artifacts /home/dev/.nuget/packages /home/dev/.pnpm-store \
  && chown -R dev:dev /home/dev \
  && if [ -d /var/opt/mssql ]; then chown -R dev:dev /var/opt/mssql; fi \
  && hook='if [ -f "$HOME/.moderato/test-sql.env" ]; then . "$HOME/.moderato/test-sql.env"; fi' \
@@ -76,3 +77,12 @@ RUN userdel -r ubuntu \
 
 USER dev
 WORKDIR /home/dev
+
+COPY post-create.sh /usr/local/share/moderato/post-create.sh
+
+# Shared editor settings: devcontainer tools merge this with the repo's devcontainer.json (which keeps only its name
+# and per-project volumes). NuGet packages and the pnpm store are shared by all Moderato apps (immutable per version);
+# build output and node_modules stay per project.
+LABEL org.opencontainers.image.source="https://github.com/moderato-dev/ModeratoFramework" \
+      org.opencontainers.image.description="Moderato devcontainer: .NET SDK, Node, pnpm, SQL Server 2025 Developer (ADR-0017)"
+LABEL devcontainer.metadata='[{"init":true,"remoteUser":"dev","updateRemoteUserUID":true,"mounts":[{"type":"volume","source":"moderato-nuget","target":"/home/dev/.nuget/packages"},{"type":"volume","source":"moderato-pnpm-store","target":"/home/dev/.pnpm-store"}],"postCreateCommand":"bash /usr/local/share/moderato/post-create.sh","hostRequirements":{"cpus":2,"memory":"4gb"},"customizations":{"vscode":{"extensions":["ms-dotnettools.csdevkit","dbaeumer.vscode-eslint","esbenp.prettier-vscode","ms-mssql.mssql","editorconfig.editorconfig"]}}}]'

@@ -1,28 +1,12 @@
-// Moderato devcontainer (ADR-0017): single container, no Docker inside.
-// Tools and env live in the Dockerfile (a harness runs that image without this file);
-// this file only adds editor and bind-mount concerns.
+// Moderato devcontainer (ADR-0017). Editor settings, shared NuGet/pnpm volumes and post-create come from the base
+// image's devcontainer.metadata label; this file keeps only the name and the per-project volumes.
 {
   "name": "Moderato",
   "build": { "dockerfile": "Dockerfile" },
-  "init": true,
-  "remoteUser": "dev",
-  "updateRemoteUserUID": true,
   "mounts": [
     // node_modules off the Windows/macOS bind mount: Linux binaries, faster installs.
     { "type": "volume", "source": "moderato-node-modules-${devcontainerId}", "target": "${containerWorkspaceFolder}/node_modules" },
-    { "type": "volume", "source": "moderato-nuget-${devcontainerId}", "target": "/home/dev/.nuget/packages" }
-  ],
-  "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "hostRequirements": { "cpus": 2, "memory": "4gb" },
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-dotnettools.csdevkit",
-        "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode",
-        "ms-mssql.mssql",
-        "editorconfig.editorconfig"
-      ]
-    }
-  }
+    // Build output (MODERATO_ARTIFACTS_PATH) survives container rebuilds; never shared between projects.
+    { "type": "volume", "source": "moderato-artifacts-${devcontainerId}", "target": "/home/dev/.moderato/artifacts" }
+  ]
 }

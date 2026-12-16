@@ -16,6 +16,7 @@ updates:
     schedule: { interval: weekly, day: monday }
     groups:
       actions: { patterns: ['*'] }
+  # Base image sources; Ticketing's FROM tag. The framework's own tag follows version.json (sync-version), the template's is a token.
   - package-ecosystem: docker
-    directories: [/.devcontainer, /templates/app/.devcontainer, /samples/Ticketing/.devcontainer]
+    directories: [/src/devcontainer, /samples/Ticketing/.devcontainer]
     schedule: { interval: weekly, day: monday }

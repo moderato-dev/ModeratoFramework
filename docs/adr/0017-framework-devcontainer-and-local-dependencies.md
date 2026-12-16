@@ -91,5 +91,8 @@ Proposed · framework · 2026-12-10
 - In-image SQL Server is amd64 only; arm64 hosts use Testcontainers or `MODERATO_TEST_SQL`.
 - Measured 2026-12-15: the framework's full build and test run peaks at 3.06 GiB with SQL Server, so 2 vCPU / 4 GiB holds without the agent. Not measured yet: the agent's own memory on top, image pull time in ACA, sidecar completion.
 - Service Bus emulator tests need a Docker host: `[Trait("Category", "servicebus")]`, run with `-p:ModeratoServiceBusTests=true` outside the devcontainer.
-- SQL Server and SDK updates = rebuild the image; the SDK version is pinned in the `Dockerfile` (`DOTNET_SDK_VERSION`) next to `global.json`.
+- SQL Server and SDK updates = rebuild the image; the SDK version is pinned in the base `Dockerfile` (`DOTNET_SDK_VERSION`) next to `global.json`.
+- Base image (#13): one source, `src/devcontainer/Dockerfile`, published by `devcontainer-image.yml` as `ghcr.io/moderato-dev/moderato-devcontainer:<version>` (+ `:<commit sha>`), with SQL Server; no -nosql variant. Private while the framework is proprietary (pull with a read-only token). Repo `.devcontainer/Dockerfile` = `FROM` that tag + app-specific bits: the framework's follows `version.json`, the template's is `MODERATO_VERSION`, Ticketing's is bumped by Dependabot.
+- Shared editor settings (extensions, `init`, `remoteUser`, post-create, host requirements, shared volumes) live in the image's `devcontainer.metadata` label; `devcontainer.json` keeps only the name and per-project volumes.
+- Caches: `moderato-nuget` (NuGet packages) and `moderato-pnpm-store` volumes are shared by all Moderato apps (immutable per version); `MODERATO_ARTIFACTS_PATH` and `node_modules` are per-project volumes, never shared. Warm caches in the image only for the Factory (ADR-0034).
 - To update: hosting and local-run docs, testing skill and checklist, `Moderato.Testing.Integration`, observability, templates (`compose.yaml`, devcontainer, no AppHost).
