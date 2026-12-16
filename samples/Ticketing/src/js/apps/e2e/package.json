@@ -2,7 +2,7 @@
   "name": "@ticketing/e2e",
   "version": "0.1.0",
   "private": true,
-  "description": "Playwright end-to-end flows against the running app (host + Keycloak + FakePsp); not part of `pnpm test`.",
+  "description": "Playwright end-to-end flows against the running app (host + FakeOidc + FakePsp, scripts/e2e/run.mjs); not part of `pnpm test`.",
   "type": "module",
   "scripts": {
     "e2e": "playwright test",

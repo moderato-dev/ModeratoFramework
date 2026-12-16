@@ -3,7 +3,7 @@ import { carol, bob, declineAtPsp, newPerson, openSeatPickerOfFirstPerformance, 
 import { bookAndGoToPsp } from './support/flows.js';
 import { MyOrdersPage, OrderPage, SeatPickerPage } from './support/pages.js';
 
-test.describe('Booking tickets', () => {
+test.describe('Booking tickets', { tag: '@booking' }, () => {
   test('a buyer books a seat and pays', async ({ page }) => {
     const reservation = await bookAndGoToPsp(page, bob);
     await payAtPsp(page);

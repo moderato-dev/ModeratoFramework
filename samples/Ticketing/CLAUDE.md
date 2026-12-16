@@ -32,6 +32,8 @@ eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, 
 dotnet run --project src/Ticketing.Host -- migrate   # deploy step: migrates every database
 dotnet run --project src/Ticketing.Host -- seed      # local demo data (after migrate): 2 tenants × hall, 2 performances on sale, codes
 dotnet run --project tools/FakePsp                   # the stand-in PSP on http://localhost:5280 (not a module)
+dotnet run --project tools/FakeOidc                  # the local identity provider on http://localhost:5290 (personas.json; no Keycloak)
+node scripts/e2e/run.mjs --affected                  # E2E-fast for the areas a change touches (after every ticket); all: no option
 SQL_PORT=14333 docker compose up -d   # Docker host: SQL Server on another host port when 1433 is taken (then override ConnectionStrings__Default)
 dotnet new moderato-module -n <Module> --app Ticketing
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query

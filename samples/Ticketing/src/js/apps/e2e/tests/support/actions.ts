@@ -1,14 +1,17 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { FakePspPage, KeycloakLoginPage, OrderPage, PerformanceDetailPage, PerformanceListPage, SeatPickerPage } from './pages.js';
+import { FakePspPage, HallsPage, SignInPage, OrderPage, PerformanceDetailPage, PerformanceListPage, SeatPickerPage } from './pages.js';
 
 /** Layer 2: functional actions with a business meaning, built from page objects. */
 
-export interface Buyer {
-  username: string;
-  password: string;
+/** A persona of personas.json: the fake identity provider signs them in without a password. */
+export interface Persona {
+  id: string;
 }
-export const bob: Buyer = { username: 'bob', password: 'bob' };
-export const carol: Buyer = { username: 'carol', password: 'carol' };
+export type Buyer = Persona;
+export const bob: Buyer = { id: 'bob' };
+export const carol: Buyer = { id: 'carol' };
+/** The back office of acme-events. */
+export const alice: Persona = { id: 'alice' };
 
 /** A fresh browser context (own cookies): one person, one session. */
 export async function newPerson(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
@@ -17,14 +20,21 @@ export async function newPerson(browser: Browser): Promise<{ context: BrowserCon
   return { context, page: await context.newPage() };
 }
 
-/** Opens the app; the app sends an anonymous visitor through the BFF to Keycloak. */
-export async function signIn(page: Page, buyer: Buyer, path = '/catalog'): Promise<void> {
+/** Opens the app; the app sends an anonymous visitor through the BFF to the identity provider (the real OIDC code flow). */
+export async function signIn(page: Page, persona: Persona, path = '/catalog'): Promise<void> {
   await page.goto(path);
-  const login = new KeycloakLoginPage(page);
-  await login.username.fill(buyer.username);
-  await login.password.fill(buyer.password);
-  await login.submit.click();
+  await new SignInPage(page).persona(persona.id).click();
   await page.waitForURL((url) => url.pathname.startsWith(path));
+}
+
+/** Creates a hall of one zone in the back office. */
+export async function createHall(page: Page, hall: { name: string; zone: string; rows: number; seatsPerRow: number }): Promise<void> {
+  const halls = new HallsPage(page);
+  await halls.name.fill(hall.name);
+  await halls.zone.fill(hall.zone);
+  await halls.rows.fill(String(hall.rows));
+  await halls.seatsPerRow.fill(String(hall.seatsPerRow));
+  await halls.create.click();
 }
 
 /** From the public list to the seat map of the first performance on sale. Returns the seat picker's address. */

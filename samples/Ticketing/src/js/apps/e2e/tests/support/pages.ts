@@ -2,14 +2,31 @@ import type { Locator, Page } from '@playwright/test';
 
 /** Layer 1: page objects. Low-level access to what is on the screen; no business meaning. */
 
-export class KeycloakLoginPage {
-  readonly username: Locator;
-  readonly password: Locator;
-  readonly submit: Locator;
+/** The fake identity provider's sign-in page (tools/FakeOidc): one button per persona of personas.json. */
+export class SignInPage {
+  private readonly page: Page;
   constructor(page: Page) {
-    this.username = page.locator('#username');
-    this.password = page.locator('#password');
-    this.submit = page.locator('#kc-login');
+    this.page = page;
+  }
+  persona(id: string): Locator {
+    return this.page.getByTestId(`sign-in-${id}`);
+  }
+}
+
+export class HallsPage {
+  readonly name: Locator;
+  readonly zone: Locator;
+  readonly rows: Locator;
+  readonly seatsPerRow: Locator;
+  readonly create: Locator;
+  readonly halls: Locator;
+  constructor(page: Page) {
+    this.name = page.getByTestId('hall-name');
+    this.zone = page.getByTestId('hall-zone');
+    this.rows = page.getByTestId('hall-rows');
+    this.seatsPerRow = page.getByTestId('hall-seats');
+    this.create = page.getByTestId('create-hall');
+    this.halls = page.getByRole('grid', { name: 'Halls' });
   }
 }
 
@@ -22,8 +39,10 @@ export class PerformanceListPage {
 
 export class PerformanceDetailPage {
   readonly chooseSeats: Locator;
+  readonly prices: Locator;
   constructor(page: Page) {
     this.chooseSeats = page.getByRole('link', { name: /choose seats/i });
+    this.prices = page.getByRole('grid', { name: 'Price list' });
   }
 }
 

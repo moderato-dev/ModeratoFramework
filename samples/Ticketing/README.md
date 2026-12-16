@@ -10,20 +10,21 @@ dotnet run --project src/Ticketing.Host -- migrate
 dotnet run --project src/Ticketing.Host
 ```
 
-### Locally with demo data (Docker host): SQL + Keycloak + FakePsp
+### Locally with demo data: SQL + FakeOidc + FakePsp
 ```bash
-docker compose --profile keycloak up -d        # 1433 taken? SQL_PORT=14333 docker compose --profile keycloak up -d
+docker compose up -d                           # Docker host; devcontainer: eval "$(bash scripts/dev/start-sql.sh)". 1433 taken? SQL_PORT=14333
 MSYS_NO_PATHCONV=1 docker compose exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Moderato_dev_1 -C -Q "CREATE DATABASE ticketing"
 # other port: export ConnectionStrings__Default="Server=localhost,14333;Database=ticketing;User Id=sa;Password=Moderato_dev_1;TrustServerCertificate=True"
 #             and the same for ConnectionStrings__Audit and ConnectionStrings__Jobs
 dotnet run --project src/Ticketing.Host -- migrate
 dotnet run --project src/Ticketing.Host -- seed   # per tenant: Main Hall (3 zones, 60 seats), 2 performances on sale, WELCOME10 + PREMIERE25
-dotnet run --project tools/FakePsp                # terminal 2: http://localhost:5280, webhook to http://localhost:5180
-dotnet run --project src/Ticketing.Host           # terminal 3: https://localhost:7180
+dotnet run --project tools/FakeOidc               # terminal 2: the identity provider on http://localhost:5290 (personas.json)
+dotnet run --project tools/FakePsp                # terminal 3: http://localhost:5280, webhook to http://localhost:5180
+dotnet run --project src/Ticketing.Host           # terminal 4: https://localhost:7180
 ```
-Then sign in at `https://localhost:7180/bff/login` as `bob`/`bob` (buyer, `globex-live`): hold seats (`POST /reservations/orders`),
-check out, open `redirectUrl` of `GET /payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice`/`alice` is the
-back office of `acme-events` (`QUERY /payments`, refunds, `QUERY /audit/records`). Stop: `docker compose --profile keycloak down`.
+Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live`): hold seats (`POST /reservations/orders`),
+check out, open `redirectUrl` of `GET /payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
+back office of `acme-events` (`QUERY /payments`, refunds, `QUERY /audit/records`). Stop: `docker compose down`.
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
@@ -44,17 +45,17 @@ The host answers a browser navigation to an unknown path with `index.html`; API 
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
-- Locally: `docker compose --profile keycloak up -d`, then `dotnet run --project src/Ticketing.Host` and open
-  `https://localhost:7180/bff/login` (Keycloak admin: http://localhost:8080, admin/admin).
+- Locally: the fake OpenID Connect provider (`tools/FakeOidc`, ADR-0036; no Keycloak): the real code flow + PKCE, no passwords,
+  a button per persona of `personas.json` (`{ id, name, tenant, roles }`; `id` → `sub`, roles → `roles`, tenant → `tenant_id`).
 
-|Realm `ticketing`|Value|
+|Persona|Role, tenant|
 |-|-|
-|Users|`alice`/`alice`: role `admin` (back office), tenant `acme-events` · `bob`/`bob`: role `viewer` (buyer), tenant `globex-live`|
-|Client `ticketing-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
-|Client `ticketing-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
-|ID token|`realm_access.roles` and `tenant_id` (user attribute)|
+|`alice`|`admin` (back office), `acme-events`|
+|`bob`, `carol`|`viewer` (buyers), `globex-live`|
 
-The client secret in `appsettings.Development.json` is the local realm's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+Client `ticketing-bff` in `tools/FakeOidc/appsettings.json`: redirect `https://localhost:7180/bff/signin-oidc`, post-logout
+`…/bff/signout-callback-oidc`. It refuses any environment but Development/Testing. It issues no bearer tokens for `JwtBearer`.
+The client secret in `appsettings.Development.json` is the fake provider's (dev only). Other environments: `Moderato:Bff:ClientSecret`
 from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment at the identity provider.
 
 ## Test
@@ -81,6 +82,14 @@ Switch the `moderato` source in `nuget.config` to your feed before the first com
 |`features-booking`|`/booking/performances/:id` (seat picker), `/booking/orders` (mine), `/booking/orders/:id` (price breakdown, discount code, checkout, status)|`reservations.orders.place`|
 |`features-backoffice`|`/backoffice/halls`, `/performances`, `/performances/:id` (price list, put on sale, cancel), `/discount-codes`, `/payments` (refund)|`catalog.halls.manage`, `catalog.performances.manage`, `reservations.discounts.manage`, `payments.read` / `payments.refund`|
 
-Demo: start the stack above, `pnpm build`, run FakePsp and the host with `Host__FrontendPath=<repo>/src/js/apps/web/dist`, open https://localhost:7180, sign in as `bob`/`bob` (buyer, `globex-live`), `carol`/`carol` (second buyer) or `alice`/`alice` (back office, `acme-events`). After paying at FakePsp go back to *My orders* (FakePsp has no return URL).
+Demo: start the stack above, `pnpm build`, open https://localhost:7180 and pick `bob`, `carol` (buyers, `globex-live`) or `alice`
+(back office, `acme-events`). After paying at FakePsp go back to *My orders* (FakePsp has no return URL).
 
-End-to-end flows (real stack running; Chromium, one worker): `pnpm --filter @ticketing/e2e e2e` (first time `npx playwright install chromium` in `src/js/apps/e2e`): book and pay, declined payment frees the seats, two buyers on one seat.
+### End-to-end tests (Playwright, `src/js/apps/e2e`)
+```bash
+node scripts/e2e/run.mjs --affected   # E2E-fast, only the areas this change touches (after every ticket); MODERATO_TEST_SQL set
+node scripts/e2e/run.mjs              # all: @catalog, @booking, @backoffice · --grep @booking · --full: Service Bus + Hangfire
+```
+Builds, creates `ticketing_e2e_<random>` (migrated + seeded), starts FakeOidc, FakePsp and the host, runs Chromium, drops the
+database; logs in `artifacts/e2e/`. Paths → tags: `src/js/apps/e2e/areas.json`. First time: `npx playwright install chromium`
+in `src/js/apps/e2e`.

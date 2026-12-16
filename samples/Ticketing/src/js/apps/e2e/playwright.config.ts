@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * End-to-end flows against the real running app: host (https://localhost:7180, serves apps/web/dist), Keycloak (:8080)
+ * End-to-end flows against the real running app: host (https://localhost:7180, serves apps/web/dist), FakeOidc (:5290)
  * and FakePsp (:5280). One worker: the flows share one database and the seats in it.
  */
 export default defineConfig({

@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// End-to-end tests against the real host (frontend-testing skill). Run in the app folder.
+//   node scripts/e2e/run.mjs                    E2E-fast, every area
+//   node scripts/e2e/run.mjs --affected         only the areas the change touches (scripts/e2e/affected-tags.mjs); none: exit 0
+//   node scripts/e2e/run.mjs --grep @booking    one or more tags ("@catalog|@booking")
+//   node scripts/e2e/run.mjs --full             E2E-full: Service Bus emulator (MODERATO_TEST_SERVICEBUS) + Hangfire
+//   --no-build: reuse the last build · --keep: keep the database
+// Needs MODERATO_TEST_SQL (server level). Per run: a fresh database ticketing_e2e_<random>, migrated and seeded; FakeOidc
+// (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/js/apps/web/dist) as processes;
+// Playwright (Chromium) against it. Logs: artifacts/e2e/*.log. Everything is stopped and the database dropped afterwards.
+import { execFileSync, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, openSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const args = process.argv.slice(2);
+const has = (name) => args.includes(name);
+const option = (name) => (has(name) ? args[args.indexOf(name) + 1] : undefined);
+const root = process.cwd();
+const logs = resolve(root, 'artifacts/e2e');
+const run = (command, commandArgs, options = {}) => execFileSync(command, commandArgs, { cwd: root, stdio: 'inherit', ...options });
+const dotnetRun = (project, ...rest) => ['run', '--no-build', '--project', project, ...rest];
+
+let grep = option('--grep');
+if (has('--affected')) {
+  grep = execFileSync('node', ['scripts/e2e/affected-tags.mjs'], { cwd: root, encoding: 'utf8' }).trim();
+  if (!grep) {
+    console.log('e2e: the change touches no end-to-end area; nothing to run.');
+    process.exit(0);
+  }
+}
+if (!process.env.MODERATO_TEST_SQL) {
+  console.error('e2e: set MODERATO_TEST_SQL (devcontainer: eval "$(bash scripts/dev/start-sql.sh)").');
+  process.exit(2);
+}
+if (has('--full') && !process.env.MODERATO_TEST_SERVICEBUS) {
+  console.error('e2e: --full needs MODERATO_TEST_SERVICEBUS, the emulator\'s connection string (docker compose --profile servicebus up -d).');
+  process.exit(2);
+}
+
+const started = Date.now();
+if (!has('--no-build')) {
+  for (const project of ['src/Ticketing.Host', 'tools/FakeOidc', 'tools/FakePsp', 'tools/E2eDatabase']) run('dotnet', ['build', project, '-nologo', '-v', 'q']);
+  run('pnpm', ['turbo', 'run', 'build', '--filter=@ticketing/web...']);
+}
+
+const database = `ticketing_e2e_${randomBytes(6).toString('hex')}`;
+const connectionString = execFileSync('dotnet', dotnetRun('tools/E2eDatabase', 'create', database), { cwd: root, encoding: 'utf8' }).trim();
+const env = {
+  ...process.env,
+  ConnectionStrings__Default: connectionString,
+  ConnectionStrings__Audit: connectionString,
+  ConnectionStrings__Jobs: connectionString,
+  Host__FrontendPath: resolve(root, 'src/js/apps/web/dist'),
+  ...(has('--full') && {
+    Host__MessagingTransport: 'AzureServiceBus',
+    Host__JobsAdapter: 'Hangfire',
+    ConnectionStrings__servicebus: process.env.MODERATO_TEST_SERVICEBUS,
+    Moderato__Messaging__AzureServiceBus__ConnectionStringName: 'servicebus',
+  }),
+};
+
+const processes = [];
+function start(name, project) {
+  mkdirSync(logs, { recursive: true });
+  const log = openSync(resolve(logs, `${name}.log`), 'w');
+  // Own process group: stopping it stops dotnet run and the app it started.
+  processes.push(spawn('dotnet', dotnetRun(project), { cwd: root, env, detached: true, stdio: ['ignore', log, log] }));
+}
+
+async function waitFor(url, name) {
+  for (let i = 0; i < 120; i++) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {
+      // not listening yet
+    }
+    await new Promise((done) => setTimeout(done, 500));
+  }
+  throw new Error(`e2e: ${name} did not answer ${url} within 60 s (see artifacts/e2e/${name}.log).`);
+}
+
+let exitCode = 1;
+try {
+  run('dotnet', dotnetRun('src/Ticketing.Host', '--', 'migrate'), { env });
+  run('dotnet', dotnetRun('src/Ticketing.Host', '--', 'seed'), { env });
+  start('fake-oidc', 'tools/FakeOidc');
+  start('fake-psp', 'tools/FakePsp');
+  start('host', 'src/Ticketing.Host');
+  await waitFor('http://localhost:5290/.well-known/openid-configuration', 'fake-oidc');
+  await waitFor('http://localhost:5280/health', 'fake-psp');
+  await waitFor('http://localhost:5180/health/ready', 'host');
+  console.log(`e2e: environment ready after ${Math.round((Date.now() - started) / 1000)} s; running ${grep ?? 'every area'}.`);
+  try {
+    run('pnpm', ['--filter', '@ticketing/e2e', 'e2e', ...(grep ? ['--grep', grep] : [])]);
+    exitCode = 0;
+  } catch {
+    exitCode = 1;
+  }
+} finally {
+  for (const child of processes) {
+    try {
+      process.kill(-child.pid, 'SIGTERM');
+    } catch {
+      // already gone
+    }
+  }
+  if (!has('--keep')) execFileSync('dotnet', dotnetRun('tools/E2eDatabase', 'drop', database), { cwd: root, stdio: 'ignore' });
+  console.log(`e2e: done in ${Math.round((Date.now() - started) / 1000)} s.`);
+}
+process.exit(exitCode);

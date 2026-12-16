@@ -1,0 +1,23 @@
+{
+  "all": [
+    "src/Ticketing.Host/",
+    "src/js/apps/web/",
+    "src/js/packages/",
+    "src/js/apps/e2e/tests/support/",
+    "src/js/apps/e2e/playwright.config.ts",
+    "src/js/apps/e2e/package.json",
+    "scripts/e2e/",
+    "personas.json",
+    "tools/",
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "global.json",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "areas": {
+    "@catalog": ["src/Catalog/", "src/js/features/features-catalog/", "src/js/apps/e2e/tests/catalog.spec.ts"],
+    "@booking": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/js/features/features-catalog/", "src/js/features/features-booking/", "src/js/apps/e2e/tests/booking.spec.ts"],
+    "@backoffice": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/js/features/features-backoffice/", "src/js/apps/e2e/tests/backoffice.spec.ts"]
+  }
+}

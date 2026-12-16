@@ -34,6 +34,16 @@ render(testApp({ features: [ordersFeature], components: tailwindComponents, fetc
 2. Functional actions: `fillCustomerForm(customer: CustomerInput)`.
 3. Business flows: `openAccountForNewCustomer()`.
 
-- Scaffold (by hand; the template does not ship it yet): `src/js/apps/e2e` (`@<app>/e2e`, script `e2e`, not `test`, so `pnpm test` needs no running stack), `playwright.config.ts` with `workers: 1`, `fullyParallel: false`, `testIdAttribute: 'data-testid'`, `ignoreHTTPSErrors` for the dev certificate, `baseURL` from `APP_URL`; `tests/support/{pages,actions,flows}`. Pitfalls: `browser.newContext()` ignores the config's `baseURL` (pass it, or use the `page` fixture); assign page-object locators in the constructor (TS 6 class-field order breaks `constructor(private page) { readonly x = page.locator() }`); `npx playwright install chromium` once per Playwright version; sign in through the BFF/Keycloak once in a helper and reuse `storageState`.
+- Scaffold (by hand; the template does not ship it yet, #58): `src/js/apps/e2e` (`@<app>/e2e`, script `e2e`, not `test`, so `pnpm test` needs no running stack), `playwright.config.ts` with `workers: 1`, `fullyParallel: false`, `testIdAttribute: 'data-testid'`, `ignoreHTTPSErrors` for the dev certificate, `baseURL` from `APP_URL`; `tests/support/{pages,actions,flows}`. Pitfalls: `browser.newContext()` ignores the config's `baseURL` (pass it, or use the `page` fixture); assign page-object locators in the constructor (TS 6 class-field order breaks `constructor(private page) { readonly x = page.locator() }`); `npx playwright install chromium` once per Playwright version.
+- Sign in through the real BFF and the fake OIDC provider (ADR-0036, `tools/FakeOidc`, users from `personas.json`): click `getByTestId('sign-in-<persona>')` on its page. No test back door in the host.
 - Select with `getByTestId` (`data-testid`, forwarded via a `testId` prop): label changes don't break flows. Text and visuals are covered by the Vitest tests.
-- Runs against a temporary environment (the app's `compose.yaml` plus `dotnet run`) or in a release gate. Smoke flows gate deployment to acceptance.
+
+## End-to-end tiers
+|Tier|Stack|When|
+|-|-|-|
+|E2E-fast|host (in-process messaging, in-memory jobs, built frontend) + FakeOidc + FakePsp, one fresh database migrated + seeded|after every ticket (affected tags); CI on pushes touching the frontend, a module API or the templates|
+|E2E-full|the same on the Service Bus emulator + Hangfire|nightly, before a release|
+
+- Tag every `test.describe` with its area: `test.describe('Booking tickets', { tag: '@booking' }, …)`. `src/js/apps/e2e/areas.json` maps paths to tags (`"areas": { "@booking": ["src/Reservations/", …] }`, `"all"`: paths every flow depends on); a new module or feature package gets its entry.
+- Run in the app folder, `MODERATO_TEST_SQL` set: `node scripts/e2e/run.mjs --affected` (after every ticket: only the touched areas, none → nothing), `--grep @booking`, no option = all, `--full` (+ `MODERATO_TEST_SERVICEBUS`). It builds, creates and drops `ticketing_e2e_<random>`, starts the processes, runs Playwright; logs in `artifacts/e2e/`.
+- `node scripts/e2e/affected-tags.mjs` prints the tags alone (base: `E2E_BASE`, else where HEAD left `origin/HEAD`). Smoke flows gate deployment to acceptance.
