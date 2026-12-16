@@ -12,7 +12,7 @@ export interface ValidateOptions {
   /** Directory with `<language>.json` files. */
   dir: string;
   baseLanguage: string;
-  /** Source directory scanned for key usage (unused keys become warnings). */
+  /** Source directory scanned for key usage (unused keys become warnings; a template-literal prefix such as `state.${s}` marks its keys used). */
   sources?: string;
 }
 
@@ -111,7 +111,10 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
     const text = sourceFiles(sources)
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
+    // `state.${s}`: a template-literal prefix marks every key starting with it as used.
+    const prefixes = [...text.matchAll(/`([^`$\s]+)\$\{/g)].map((m) => m[1] ?? '');
     for (const key of basePlaceholders.keys()) {
+      if (prefixes.some((prefix) => key.startsWith(prefix))) continue;
       const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       if (!new RegExp(`['"\`]${escaped}['"\`]`).test(text))
         warnings.push({ file: baseFile, key, message: `unused key '${key}'` });

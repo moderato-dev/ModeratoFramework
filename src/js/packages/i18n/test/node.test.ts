@@ -97,6 +97,21 @@ describe('validating other languages against the base', () => {
     });
     expect(warnings.map((w) => w.message)).toEqual(["unused key 'accounts.balance'"]);
   });
+
+  it('counts keys behind a template-literal prefix as used, so enum labels are not reported', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'moderato-i18n-dynamic-'));
+    try {
+      writeFileSync(
+        join(dir, 'en.json'),
+        JSON.stringify({ 'state.open': 'Open', 'state.closed': 'Closed', 'other.key': 'Other' }),
+      );
+      writeFileSync(join(dir, 'Uses.tsx'), 'export const label = (s: string) => t(`state.${s}`);\n');
+      const { warnings } = validateLocales({ dir, baseLanguage: 'en', sources: dir });
+      expect(warnings.map((w) => w.message)).toEqual(["unused key 'other.key'"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('the moderato-i18n CLI', () => {
