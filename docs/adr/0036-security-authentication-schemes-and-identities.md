@@ -36,16 +36,26 @@ public interface IRoleSource   // Moderato.AspNetCore.Identity
 builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or Claims, Groups, own type
 ```
 
-|Source|Roles from|Refresh|
-|-|-|-|
-|`ClaimsRoleSource`|ID token claim (`RoleClaimType`) of the leading scheme, snapshot on the app user|At sign-in through that scheme|
-|`GroupRoleSource`|Windows token groups or LDAP (`System.DirectoryServices.Protocols`), group → role map in configuration|At sign-in + `RoleRefreshInterval`|
-|`DatabaseRoleSource`|User-role links in the identity module, managed in the app|`RoleRefreshInterval` (cookie re-validation)|
-|Own type|Anything else (HR system, …)|Own choice|
+|Source|Roles from|
+|-|-|
+|`ClaimsRoleSource`|ID token claims of the leading scheme|
+|`GroupRoleSource`|Windows token groups or LDAP (`System.DirectoryServices.Protocols`)|
+|`DatabaseRoleSource`|User-role links in the identity module, managed in the app|
+|Own type|Anything else (HR system, …)|
 
-- Roles belong to the app user: every scheme gets the same roles. Roles → permissions through the role providers of #71 (Code/Configuration/Database); ADR-0026's `RolePermissions` becomes the Configuration provider.
+- Roles belong to the app user: every scheme gets the same roles. External roles (claims, groups) are **copied onto the app user at each sign-in** through the leading scheme, so other linked schemes get them too.
+- **Mapping** external claims/groups → Moderato roles: explicit configuration per app/tenant (`Moderato:Identity:RoleMap`); unmapped values grant nothing.
+- **Provisioning + periodic sync** (optional): a scheduled job syncs users and groups from the directory (Entra ID via Microsoft Graph, LDAP) into app users and role links, so roles are current before a sign-in.
+- **Refresh** per app (`Moderato:Identity:RoleRefresh`):
 
-**Who may sign in: a sign-in policy per scheme (`Schemes:<name>:SignIn`), checked when no link exists yet and on every sign-in (disabled user → refused):**
+|Mode|External roles re-checked|
+|-|-|
+|`Interval` (default)|At sign-in + every `RoleRefreshInterval` (default 15 min) through cookie re-validation|
+|`EveryRequest`|On every request, for apps that need it|
+
+- Roles managed in the database take effect immediately: a change invalidates the user's cached roles. Roles → permissions through the role providers of #71 (Code/Configuration/Database); ADR-0026's `RolePermissions` becomes the Configuration provider.
+
+**Who may sign in: a sign-in policy per sign-in method (scheme, `Schemes:<name>:SignIn`), checked when no link exists yet and on every sign-in (disabled user → refused):**
 
 |Policy|First sign-in|
 |-|-|
@@ -63,7 +73,7 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 
 **Local OIDC provider:** no Keycloak (amends ADR-0017). The fake OIDC provider (`FakeIdentityProvider`, moved to `Moderato.Testing.Integration`, #95) runs as a devcontainer sidecar, reads the same `personas.json` and serves the real code flow; E2E-fast signs in through it. An app that needs Keycloak adds it itself.
 
-**Template:** `dotnet new moderato-app --auth oidc|windows|local|none` adds the handler, configuration and (except `none`) the identity module; later changes follow the skill like any app change (more schemes, other role source).
+**Template:** `dotnet new moderato-app --auth oidc|windows|local|none`: `--auth` is **required**, no default; without it the template refuses to generate with an error listing the choices. It adds the handler, configuration and (except `none`) the identity module; later changes follow the skill like any app change (more schemes, other role source).
 
 ## Rejected
 |Alternative|Why|
@@ -78,7 +88,7 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 
 ## Consequences
 - ADR-0026 stays the session mechanism; amended: several schemes, app user id as `sub`, role source + role providers instead of `RolePermissions` only, no Keycloak. ADR-0017: sidecar fake provider instead of Keycloak in compose.
-- To build: `/bff/schemes`, `/bff/link`, identity links + sign-in policies + `IRoleSource` (with #83), persona scheme + start-up guard, sidecar, template `--auth`, `security` skill and `Moderato.AspNetCore.Bff.md`.
+- To build: `/bff/schemes`, `/bff/link`, identity links + sign-in policies + `IRoleSource` + role map + role refresh/cache invalidation + directory sync job (with #83), persona scheme + start-up guard, sidecar, template `--auth`, `security` skill and `Moderato.AspNetCore.Bff.md`.
 - Questions the analysis module (Factory) asks per app:
   1. Which sign-in schemes (Entra ID, Entra External ID, Google, other OIDC, Windows, in-app accounts, passkeys, none)?
   2. Per scheme: who may sign in (open + default roles, invite/pre-added only, rule on organisation/groups/claims/email domain, other)?
@@ -88,4 +98,4 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
   6. Users and tenants: single-tenant, one tenant per user, several with switching; who assigns?
   7. Self-service: registration, password reset, account deletion, profile?
   8. Which environments accept persona login, and which personas?
-  9. Session lifetime (idle, absolute) and how fast role changes must apply?
+  9. Session lifetime (idle, absolute); role refresh interval or every request?
