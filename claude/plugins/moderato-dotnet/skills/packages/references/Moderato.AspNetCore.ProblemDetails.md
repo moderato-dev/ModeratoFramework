@@ -61,6 +61,12 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 |Problem with only a `code` (and `parameters`) through `IProblemDetailsService` (ETags, Idempotency, MultiTenancy)|`detail` translated from the code (kept when no translation), `messageKey`, `parameters`, `type`: same shape as `Create`|
 |`AddModeratoProblemDetails` twice|Registered once|
 
+### Language
+- Language = `CultureInfo.CurrentUICulture`, set by ASP.NET Core's `UseRequestLocalization` (query `culture`, cookie, then `Accept-Language`; first supported culture wins).
+- Fallback: parent culture (`nl-BE` → `nl`), then the default culture; a key missing in that language takes the base language (`Moderato.Localization`); a code with no translation at all keeps the written `detail`.
+- Translated: `detail` (and `errors[field]` of `Validation`) from the error code with its `parameters`. `title` stays the status reason phrase; `code`, `messageKey`, `parameters` never change, so a client can translate itself.
+- Applies to every problem with a code, also those written by a middleware (tenant resolution, idempotency): `UseRequestLocalization` must come before them (Install, step 3). Test: `TranslatingCodedProblems`.
+
 Validation runs before endpoint filters (ASP.NET Core's validation filter). ASP.NET Core's validation generator only sees endpoints and types of the compilation that calls `AddValidation`; this package adds a reflection resolver for data annotations on types from any assembly (cached per type; DI services and `[FromServices]` are skipped).
 
 ## Configure

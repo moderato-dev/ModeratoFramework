@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.ProblemDetails.Tests.Fixtures;
 using Moderato.Testing.Integration;
 
@@ -10,7 +11,8 @@ namespace Moderato.AspNetCore.ProblemDetails.Tests;
 /// <summary>
 /// Problems that other packages write with only a <c>code</c> (and optional <c>parameters</c>) through ASP.NET Core's
 /// <c>IProblemDetailsService</c> get the shape of a business error: translated <c>detail</c>, <c>messageKey</c>,
-/// <c>parameters</c>, <c>type</c>. Those packages never reference this one.
+/// <c>parameters</c>, <c>type</c>. Those packages never reference this one. A middleware writes them too (tenant
+/// resolution, idempotency): request localization runs before it, so they are answered in the caller's language.
 /// </summary>
 public sealed class TranslatingCodedProblems : IAsyncLifetime
 {
@@ -26,7 +28,7 @@ public sealed class TranslatingCodedProblems : IAsyncLifetime
             app.MapGet("/untranslated", () => TypedResults.Problem(detail: "Kept as written.", statusCode: StatusCodes.Status409Conflict,
                 extensions: new Dictionary<string, object?> { ["code"] = "tests.not-translated" }));
             app.MapGet("/uncoded", () => TypedResults.Problem(detail: "No code.", statusCode: StatusCodes.Status409Conflict));
-        });
+        }, pipeline: app => app.Use(WriteACodedProblemFromAMiddlewareAsync));
         _client = _app.GetTestClient();
     }
 
@@ -46,6 +48,15 @@ public sealed class TranslatingCodedProblems : IAsyncLifetime
         Assert.Equal("customers.blocked", problem.Extensions["messageKey"]?.ToString());
         Assert.Equal(7, problem.GetParameter<int>("customerId"));
         Assert.False(string.IsNullOrEmpty(problem.GetTraceId()));
+    }
+
+    [Fact]
+    public async Task Translates_a_coded_problem_written_by_a_middleware_in_the_parent_culture()
+    {
+        using var response = await GetAsync(MiddlewarePath, "nl-BE");
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Forbidden, "customers.blocked");
+        Assert.Equal("Klant 7 is geblokkeerd.", problem.Detail);
     }
 
     [Fact]
@@ -75,6 +86,30 @@ public sealed class TranslatingCodedProblems : IAsyncLifetime
         var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict);
         Assert.Equal("No code.", problem.Detail);
         Assert.False(problem.Extensions.ContainsKey("messageKey"));
+    }
+
+    private const string MiddlewarePath = "/middleware";
+
+    // Like tenant resolution and idempotency: a middleware before the endpoints answers through IProblemDetailsService.
+    private static async Task WriteACodedProblemFromAMiddlewareAsync(HttpContext context, RequestDelegate next)
+    {
+        if (context.Request.Path != MiddlewarePath)
+        {
+            await next(context);
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await context.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = context,
+            ProblemDetails =
+            {
+                Status = StatusCodes.Status403Forbidden,
+                Detail = "Customer 7 is blocked (package text).",
+                Extensions = { ["code"] = "customers.blocked", ["parameters"] = new Dictionary<string, object?> { ["customerId"] = 7 } },
+            },
+        });
     }
 
     private async Task<HttpResponseMessage> GetAsync(string uri, string language)

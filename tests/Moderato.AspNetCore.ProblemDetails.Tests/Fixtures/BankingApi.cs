@@ -28,12 +28,12 @@ public static class BankingApi
         services?.Invoke(builder.Services);
 
         var app = builder.Build();
-        app.UseModeratoProblemDetails();
-        pipeline?.Invoke(app);
         app.UseRequestLocalization(options => options
             .SetDefaultCulture("en")
             .AddSupportedCultures("en", "nl")
             .AddSupportedUICultures("en", "nl"));
+        app.UseModeratoProblemDetails();
+        pipeline?.Invoke(app);
         OpenAccountEndpoint.Map(app.MapGroup("/banking"));
         map?.Invoke(app);
 

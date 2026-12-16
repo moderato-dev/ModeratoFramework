@@ -17,7 +17,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc, except `Moderato.Functions` (not built)|
 |JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
 |`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/js/packages/generators`|Built, gated by `template-smoke`|
-|Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates, messaging, jobs, audit, 12 endpoints; its `openapi/` document is checked in|
+|Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
 |Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
 |Project template (copyable files)|`templates/project/`|Built|
 |Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt`, `CHANGELOG.md`|Built|
