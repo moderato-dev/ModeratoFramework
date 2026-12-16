@@ -27,14 +27,13 @@ builder.AddModeratoServiceDefaults();
 builder.Services.AddModeratoMultiTenancy(builder.Configuration);
 builder.Services.AddModeratoAuditing();
 
-// HTTP edge: problems, endpoints, ETags, idempotency, OpenAPI; user and tenant from the token.
+// HTTP edge: problems, endpoints (incl. AddAuthorization), ETags, idempotency, OpenAPI; user and tenant from the token.
 builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
 builder.Services.AddModeratoOpenApi();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
-builder.Services.AddAuthorization();
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 

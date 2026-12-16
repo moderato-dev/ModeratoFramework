@@ -13,11 +13,11 @@ namespace Moderato.Modules.Audit;
 
 /// <summary>
 /// The central audit module (ADR-0004): receives every audited module's records through messaging, stores each once in its own
-/// schema, and answers <c>QUERY /audit/records</c>. Added by the host with <see cref="AuditModuleHostApplicationBuilderExtensions.AddAuditModule"/>.
+/// schema, and answers <c>QUERY /api/moderato/audit/records</c>. Added by the host with <see cref="AuditModuleHostApplicationBuilderExtensions.AddAuditModule"/>.
 /// </summary>
-public sealed class AuditModule : IModule, IModuleWithEndpoints
+public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
 {
-    /// <summary>The module name: schema, messaging, route group (<c>/audit</c>).</summary>
+    /// <summary>The module name: schema, messaging, route group (<c>/api/moderato/audit</c>, a framework module).</summary>
     public const string ModuleName = "audit";
 
     /// <inheritdoc />

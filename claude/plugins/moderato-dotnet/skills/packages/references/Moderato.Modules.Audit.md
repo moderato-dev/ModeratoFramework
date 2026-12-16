@@ -1,10 +1,10 @@
 # Moderato.Modules.Audit
 
-The central audit module (ADR-0004), reusable as a package: subscribes to `<module>.audit-recorded.v1` of the modules you list, stores every record once in its own `audit` schema and serves `QUERY /audit/records`.
+The central audit module (ADR-0004), reusable as a package: subscribes to `<module>.audit-recorded.v1` of the modules you list, stores every record once in its own `audit` schema and serves `QUERY /api/moderato/audit/records`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Audit" />` in the host.
-2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` maps the endpoint under `/audit`.
+2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` mounts it under `/api/moderato/audit` (a framework module, `IFrameworkModule`; `Moderato:Modules:audit:RoutePrefix` overrides).
 3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
 4. Migration: `AuditMigrations.MigrateUp(connectionString)` in the app's Migrator ([Moderato.Modules.Audit.Migrations](Moderato.Modules.Audit.Migrations.md)).
 
@@ -20,7 +20,7 @@ AuditMigrations.MigrateUp(connectionString);
 ```
 
 ```http
-QUERY /audit/records
+QUERY /api/moderato/audit/records
 Content-Type: application/json
 
 { "module": "notes", "entityType": "note", "entityId": "42", "page": 1, "pageSize": 50 }
@@ -62,7 +62,7 @@ Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredA
 |Message from tenant scope, record of the same tenant|Stored with that tenant|
 |Message from host scope (no tenant header)|Stored with the record's tenant (host maintenance writes tenant rows)|
 |Record of another tenant than the message · module ≠ publisher · unreadable or too long|`Reject` (dead letter) with `audit.record-of-other-tenant` · `audit.record-of-other-module` · `audit.record-unreadable`|
-|`QUERY /audit/records` in a tenant|That tenant's records only; all filters optional and combined (AND)|
+|`QUERY /api/moderato/audit/records` in a tenant|That tenant's records only; all filters optional and combined (AND)|
 |Same, in host scope|Untenanted records only|
 |Sort|`OccurredAt` desc, then `Sequence` desc: stable across pages|
 |Caller|Anonymous 401; without `audit.records.read` 403|

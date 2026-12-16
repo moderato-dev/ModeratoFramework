@@ -9,7 +9,7 @@ namespace Moderato.Modules.Audit.Tests;
 /// <summary>Audit records are personal data: only callers with the read permission may search them.</summary>
 public sealed class GuardingTheAuditRecords : IAsyncLifetime
 {
-    private static readonly Uri AuditRecords = new("/api/audit/records", UriKind.Relative);
+    private static readonly Uri AuditRecords = new("/api/moderato/audit/records", UriKind.Relative);
 
     private AuditApp _app = null!;
 
@@ -25,7 +25,7 @@ public sealed class GuardingTheAuditRecords : IAsyncLifetime
     {
         var endpoint = Assert.Single(EndpointCatalog.Describe(_app.Services), e => e.Module == AuditModule.ModuleName);
 
-        Assert.Equal(("SearchAuditRecords", EndpointRouteBuilderExtensions.Query, "/api/audit/records", true), (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
+        Assert.Equal(("SearchAuditRecords", EndpointRouteBuilderExtensions.Query, "/api/moderato/audit/records", true), (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
     }
 
     [Fact]

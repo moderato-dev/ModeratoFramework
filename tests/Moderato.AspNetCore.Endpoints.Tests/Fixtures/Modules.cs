@@ -37,9 +37,9 @@ public sealed class CustomerCareModule : IModule, IModuleWithEndpoints
         app.MapGet("/tickets", () => TypedResults.Ok()).WithName("ListTickets");
 }
 
-public sealed class PlatformModule : IModule, IModuleWithEndpoints
+public sealed class PlatformModule : IFrameworkModule, IModuleWithEndpoints
 {
-    public string Name => "moderatoPlatform";
+    public string Name => "platform";
 
     public void Install(IServiceCollection services, IConfiguration configuration)
     {

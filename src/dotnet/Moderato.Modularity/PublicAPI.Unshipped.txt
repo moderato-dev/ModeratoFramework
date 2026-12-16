@@ -10,3 +10,4 @@ Moderato.Modularity.ModuleName
 static Moderato.Modularity.ModuleHostApplicationBuilderExtensions.AddModule<TModule>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.Modularity.ModuleHostApplicationBuilderExtensions.GetModuleRegistry(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Moderato.Modularity.IModuleRegistry!
 static Moderato.Modularity.ModuleName.IsValid(string? name) -> bool
+Moderato.Modularity.IFrameworkModule

@@ -85,5 +85,5 @@ const Moderato.AspNetCore.Endpoints.ModuleRoutes.ApiPrefix = "/api" -> string!
 const Moderato.AspNetCore.Endpoints.ModuleRoutes.FrameworkPrefix = "/api/moderato" -> string!
 Moderato.AspNetCore.Endpoints.ModuleRoutes
 static Moderato.AspNetCore.Endpoints.ModuleRoutes.ConfigurationKey(string! moduleName) -> string!
-static Moderato.AspNetCore.Endpoints.ModuleRoutes.DefaultPrefix(string! moduleName) -> string!
-static Moderato.AspNetCore.Endpoints.ModuleRoutes.Prefix(string! moduleName, Microsoft.Extensions.Configuration.IConfiguration? configuration) -> string!
+static Moderato.AspNetCore.Endpoints.ModuleRoutes.DefaultPrefix(Moderato.Modularity.IModule! module) -> string!
+static Moderato.AspNetCore.Endpoints.ModuleRoutes.Prefix(Moderato.Modularity.IModule! module, Microsoft.Extensions.Configuration.IConfiguration? configuration) -> string!

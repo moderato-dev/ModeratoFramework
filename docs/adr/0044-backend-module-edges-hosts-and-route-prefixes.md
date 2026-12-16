@@ -14,7 +14,7 @@ Proposed · backend · 2026-12-16
   - More edges (functions, gRPC): an edge package adds an `IModuleWith<Edge>` interface and the host that calls it; `IModule` does not change.
 - Hosts: the web host (`<App>.Host`) and the optional worker host (`<App>.Worker`, `dotnet new moderato-app --worker`, generic host, no HTTP). Both call `builder.AddAppComposition(HostKind)` of `<App>.Composition`: one list of modules and adapters for every host.
 - Background work: `Host:BackgroundWork` = `InProcess` (default, the web host runs it) or `Worker` (the web host only sends and enqueues). A worker needs Azure Service Bus and Hangfire; a host with a worker and in-process adapters fails at start.
-- Routes: a module maps only relative routes; the host mounts each module with `MapGroup`: default `/api/<module in kebab-case>`, framework modules (`moderato<X>`) `/api/moderato/<x>`; `Moderato:Modules:<moduleName>:RoutePrefix` overrides one module (empty = root). A module links to its own endpoints by route name (`CreatedAtRoute`), never by a written path.
+- Routes: a module maps only relative routes; the host mounts each module with `MapGroup`: default `/api/<module in kebab-case>`; framework modules, marked `IFrameworkModule` (`Moderato.Modularity`), `/api/moderato/<module>` (the audit module: `/api/moderato/audit`). `Moderato:Modules:<moduleName>:RoutePrefix` overrides one module (empty = root). App modules cannot mount at or under `/api/moderato`; two modules on the same or a nested prefix stop the host. A module links to its own endpoints by route name (`CreatedAtRoute`), never by a written path.
 - Microservice split: each service mounts its module (at root or the same prefix); a gateway (YARP) or the BFF routes the same public paths.
 
 ## Rejected
@@ -25,6 +25,7 @@ Proposed · backend · 2026-12-16
 |Worker with its own `AddModule` lines|A module missing there leaves its Service Bus subscription without a consumer; one composition prevents it|
 |Modules choose their own prefix|A split or a second app cannot move them; the host owns the URL space|
 |`app.MapGroup("/api").MapModules()` in every host|Every host repeats it; framework modules would not get their own segment|
+|Framework module = name starting with `moderato`|A naming accident decides the URL space; the audit module (`audit`) would not qualify|
 
 ## Consequences
 - Every route and test gains `/api`; the SPA fallback no longer competes with module routes (ADR-0028 amended).

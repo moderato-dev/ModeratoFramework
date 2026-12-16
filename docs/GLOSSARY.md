@@ -30,7 +30,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|
 |App composition|`<App>.Composition`: the one place that adds platform, adapters and modules for every host of an app (`AddAppComposition(HostKind)`)|Composition root|ADR-0044|
 |Background work|A module's subscriptions and jobs; `Host:BackgroundWork` = `InProcess` (web host) or `Worker` (worker host)|`BackgroundService`|ADR-0044|
-|Route prefix (module mount)|Path the host mounts a module's relative routes under: `/api/<module>`, framework modules `/api/moderato/<module>`, overridable per module|`MapGroup`|ADR-0044|
+|Route prefix (module mount)|Path the host mounts a module's relative routes under: `/api/<module>`, framework modules (`IFrameworkModule`) `/api/moderato/<module>`, overridable per module|`MapGroup`|ADR-0044|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|

@@ -33,6 +33,7 @@ var modules = builder.GetModuleRegistry().Modules;                          // w
 |`IModuleRegistry.Modules`|Installed module instances, in the order added (singleton)|
 |`GetModuleRegistry()`|The same registry before `Build()`|
 |`ModuleName.IsValid(name)`|The name rule, for packages that take a module name|
+|`IFrameworkModule`|Marker for the framework's reusable modules (`Moderato.Modules.*`): mounted under `/api/moderato/<module>`; never in an app module|
 
 ## Behaviour
 |Case|Result|

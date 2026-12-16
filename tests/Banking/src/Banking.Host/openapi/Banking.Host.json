@@ -1070,7 +1070,7 @@
         }
       }
     },
-    "/api/audit/records": {
+    "/api/moderato/audit/records": {
       "query": {
         "tags": [
           "Audit"

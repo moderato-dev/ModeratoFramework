@@ -18,7 +18,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`AnyPermissionEndpointConventionBuilderExtensions`|`RequireAnyPermission(params string[])`: authenticated user with at least one of them (claim `ClaimType`); anonymous 401, none 403. Two `RequireAuthorization(p)` calls require both|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
-|`ModuleRoutes`|`DefaultPrefix(name)` (`/api/<kebab>`, `moderatoX` → `/api/moderato/<x>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(name, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
+|`ModuleRoutes`|`DefaultPrefix(module)` (`/api/<kebab>`; an `IFrameworkModule` `/api/moderato/<kebab>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(module, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
 |`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|
 |`EndpointCatalog.Describe(IServiceProvider)`|`IReadOnlyList<EndpointInfo>`: `Name`, `HttpMethod`, `Route`, `ResponseType`, `IsList`, `Module`|
 
@@ -75,8 +75,9 @@ Permissions are plain constants (`public const string AccountsOpen = "banking.ac
 ## Behaviour
 |Case|Result|
 |-|-|
-|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group at `ModuleRoutes.Prefix` (`customerCare` → `/api/customer-care`, `moderatoPlatform` → `/api/moderato/platform`), tag `CustomerCare`, `ModuleEndpointMetadata` (also picks the module's idempotency store), page defaults|
+|`MapModules()`|Per `IModuleWithEndpoints`, in registration order: group at `ModuleRoutes.Prefix` (`customerCare` → `/api/customer-care`; the audit module, an `IFrameworkModule`, → `/api/moderato/audit`), tag `CustomerCare`, `ModuleEndpointMetadata` (also picks the module's idempotency store), page defaults|
 |`Moderato:Modules:banking:RoutePrefix` = `/back-office/banking` · `""`|Mounted there · at the root (a service behind a gateway); not a literal absolute path → `InvalidOperationException` at `MapModules`|
+|Two modules on the same or a nested prefix · an app module at or under `/api/moderato`|`InvalidOperationException` naming the `RoutePrefix` keys|
 |A location to the module's own endpoint|`TypedResults.CreatedAtRoute(value, "GetCustomer", new { customerId })`: absolute URL with the mounted prefix; never a written path|
 |`MapModules()` without `AddModule` (no modules yet)|Maps nothing|
 |`MapQuery`|`QUERY` only (other verbs 405); body bound like POST; empty body with nullable parameter → `null`|

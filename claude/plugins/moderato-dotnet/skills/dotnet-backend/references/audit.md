@@ -17,7 +17,7 @@
 
 ## Storage
 - Records go to the module's outbox in the same transaction → relay → wire contract `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Modules.Audit.Contracts`) → central audit module (at least once, stored once by `RecordId`). Broker later, same outbox.
-- Indexed on scope/trace, user, object; queried with `QUERY /audit/records` (permission `audit.records.read`).
+- Indexed on scope/trace, user, object; queried with `QUERY /api/moderato/audit/records` (permission `audit.records.read`).
 - The audit module has its own schema, DbContext, outbox/inbox and a nullable tenant column (host work has no tenant).
 
 ## Privacy and GDPR

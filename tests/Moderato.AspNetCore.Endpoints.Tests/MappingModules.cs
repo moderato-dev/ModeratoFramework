@@ -3,8 +3,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints.Tests.Fixtures;
+using Moderato.Modularity;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
@@ -53,13 +56,35 @@ public sealed class MappingModules : IAsyncLifetime
         Assert.Equal("/api/moderato/platform/dead-letters", Route(Endpoint("ListDeadLetters")));
 
     [Theory]
-    [InlineData("banking", "/api/banking")]
-    [InlineData("customerCare", "/api/customer-care")]
-    [InlineData("moderatoPlatform", "/api/moderato/platform")]
-    [InlineData("moderatoIdentityManagement", "/api/moderato/identity-management")]
-    [InlineData("moderator", "/api/moderator")]
-    public void The_default_prefix_follows_from_the_module_name(string moduleName, string prefix) =>
-        Assert.Equal(prefix, ModuleRoutes.DefaultPrefix(moduleName));
+    [InlineData("banking", false, "/api/banking")]
+    [InlineData("customerCare", false, "/api/customer-care")]
+    [InlineData("moderatoPlatform", false, "/api/moderato-platform")]
+    [InlineData("audit", true, "/api/moderato/audit")]
+    [InlineData("identityManagement", true, "/api/moderato/identity-management")]
+    public void The_default_prefix_follows_from_the_module_name_and_the_framework_marker(string moduleName, bool isFrameworkModule, string prefix) =>
+        Assert.Equal(prefix, ModuleRoutes.DefaultPrefix(isFrameworkModule ? new NamedFrameworkModule(moduleName) : new NamedModule(moduleName)));
+
+    [Fact]
+    public async Task An_app_module_cannot_take_the_framework_modules_prefix()
+    {
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(new NamedModule("moderato")));
+
+        Assert.Contains(ModuleRoutes.FrameworkPrefix, failure.Message, StringComparison.Ordinal);
+        Assert.Contains(ModuleRoutes.ConfigurationKey("moderato"), failure.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/api/banking")]
+    [InlineData("/api/banking/reports")]
+    [InlineData("/api")]
+    public async Task Two_modules_on_the_same_or_a_nested_prefix_stop_the_host(string prefix)
+    {
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            BankingApi.StartAsync(settings: new() { [ModuleRoutes.ConfigurationKey("customerCare")] = prefix }));
+
+        Assert.Contains(ModuleRoutes.ConfigurationKey("banking"), failure.Message, StringComparison.Ordinal);
+        Assert.Contains(ModuleRoutes.ConfigurationKey("customerCare"), failure.Message, StringComparison.Ordinal);
+    }
 
     [Theory]
     [InlineData("/back-office/banking", "/back-office/banking/customers/{customerId}")]
@@ -116,6 +141,35 @@ public sealed class MappingModules : IAsyncLifetime
 
         Assert.Empty(((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints));
     }
+
+    private static async Task<WebApplication> StartAsync(IModule module)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddSingleton<IModuleRegistry>(new FixedRegistry(module));
+        var app = builder.Build();
+        app.MapModules();
+        await app.StartAsync(TestContext.Current.CancellationToken);
+        return app;
+    }
+
+    private sealed class FixedRegistry(params IModule[] modules) : IModuleRegistry
+    {
+        public IReadOnlyList<IModule> Modules => modules;
+    }
+
+    private class NamedModule(string name) : IModule, IModuleWithEndpoints
+    {
+        public string Name => name;
+
+        public void Install(IServiceCollection services, IConfiguration configuration)
+        {
+        }
+
+        public void MapEndpoints(IEndpointRouteBuilder app) => app.MapGet("/ping", () => TypedResults.Ok());
+    }
+
+    private sealed class NamedFrameworkModule(string name) : NamedModule(name), IFrameworkModule;
 
     private static string Route(RouteEndpoint endpoint) => "/" + endpoint.RoutePattern.RawText?.TrimStart('/');
 

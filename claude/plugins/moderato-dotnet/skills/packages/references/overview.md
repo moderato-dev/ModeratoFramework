@@ -51,7 +51,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 ## Modules
 |Package|Contents|
 |-|-|
-|`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): wire contract `<module>.audit-recorded.v1` and `QUERY /audit/records` types · the module · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): wire contract `<module>.audit-recorded.v1` and `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator)|
 
 ## Testing
 |Package|Contents|Depends on|

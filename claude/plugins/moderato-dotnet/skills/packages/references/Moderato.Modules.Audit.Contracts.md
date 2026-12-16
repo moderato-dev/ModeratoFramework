@@ -1,6 +1,6 @@
 # Moderato.Modules.Audit.Contracts
 
-The audit module's published language (BCL-only): the wire contract audited modules publish, and the query, item and permission of `QUERY /audit/records`.
+The audit module's published language (BCL-only): the wire contract audited modules publish, and the query, item and permission of `QUERY /api/moderato/audit/records`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Audit.Contracts" />`; arrives with [Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md) (publisher) and [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (consumer).
@@ -8,7 +8,7 @@ The audit module's published language (BCL-only): the wire contract audited modu
 
 ## Use
 ```json
-// QUERY /audit/records (tests/Moderato.Modules.Audit.Contracts.Tests/TheAuditRecordsQuery.cs)
+// QUERY /api/moderato/audit/records (tests/Moderato.Modules.Audit.Contracts.Tests/TheAuditRecordsQuery.cs)
 { "module": "banking", "entityType": "customer", "entityId": "17", "userId": "user-42",
   "scopeId": "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
   "occurredFrom": "2026-12-01T00:00:00+00:00", "occurredBefore": "2026-12-11T00:00:00+00:00", "action": "changed",

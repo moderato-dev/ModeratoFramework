@@ -16,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Every host of the app: platform, messaging, jobs and the modules (ModeratoApp.Composition, shared with the worker host).
 builder.AddAppComposition(HostKind.Web);
 
-// HTTP edge: problems, endpoints, ETags, idempotency, OpenAPI; user and tenant from the session cookie or the token.
+// HTTP edge: problems, endpoints (incl. AddAuthorization), ETags, idempotency, OpenAPI; user and tenant from the session cookie or the token.
 builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
@@ -27,7 +27,6 @@ if (isBff)
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
 else
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
-builder.Services.AddAuthorization();
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 
