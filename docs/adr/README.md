@@ -41,5 +41,5 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0034](0034-framework-factory-job-runtime.md)|Factory job runtime: ACA Sandboxes, Docker inside the sandbox|framework|Proposed|
 |[0035](0035-framework-factory-pricing-and-scaling.md)|Factory pricing and scaling: Consumption, dispatcher with global and per-tenant caps|framework|Proposed|
 |[0036](0036-security-authentication-schemes-and-identities.md)|Authentication schemes, logins, one leading role source|security|Proposed|
-|[0037](0037-framework-security-scanning-and-dependency-updates.md)|Security scanning and dependency updates: Aikido, Renovate, Dependabot alerts|framework|Proposed|
+|[0037](0037-framework-security-scanning-and-dependency-updates.md)|Security scanning and dependency updates: GitHub vs Aikido vs OSS, Renovate, Dependabot alerts|framework|Proposed|
 |[0038](0038-framework-branching-and-release-strategy.md)|Branching and release: trunk, release branches, upstream-first backports|framework|Proposed|
