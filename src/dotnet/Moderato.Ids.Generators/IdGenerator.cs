@@ -4,20 +4,20 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Moderato.Ids.Generators;
 
 /// <summary>
-/// Per <c>[Id]</c> type: <c>IId&lt;TSelf, TValue&gt;</c> with <c>IParsable</c>/<c>ISpanParsable</c> and an invariant
+/// Per <c>[StronglyTypedId]</c> type: <c>IId&lt;TSelf, TValue&gt;</c> with <c>IParsable</c>/<c>ISpanParsable</c> and an invariant
 /// <c>ToString()</c>. Per assembly with at least one valid ID: one catalog (<see cref="CatalogName"/>).
 /// Emits nothing in assemblies without IDs.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class IdGenerator : IIncrementalGenerator
 {
-    private const string IdAttribute = "Moderato.Ids.IdAttribute";
+    private const string StronglyTypedIdAttribute = "Moderato.Ids.StronglyTypedIdAttribute";
 
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var candidates = context.SyntaxProvider
-            .ForAttributeWithMetadataName(IdAttribute, static (node, _) => node is TypeDeclarationSyntax, IdParser.Parse)
+            .ForAttributeWithMetadataName(StronglyTypedIdAttribute, static (node, _) => node is TypeDeclarationSyntax, IdParser.Parse)
             .WithTrackingName(TrackingNames.Ids);
 
         context.RegisterSourceOutput(candidates, static (output, candidate) =>

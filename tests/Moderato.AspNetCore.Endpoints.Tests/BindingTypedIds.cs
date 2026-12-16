@@ -6,7 +6,7 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary>Typed IDs in routes and contracts, primitives on the wire (<c>AddModeratoEndpoints</c> + the module's <c>AddIds</c>).</summary>
+/// <summary>Typed IDs in routes and contracts, primitives on the wire (<c>AddModeratoEndpoints</c> + the module's <c>AddStronglyTypedIds</c>).</summary>
 public sealed class BindingTypedIds : IAsyncLifetime
 {
     private WebApplication _app = null!;

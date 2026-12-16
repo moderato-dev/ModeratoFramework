@@ -3,15 +3,15 @@ using Moderato.Ids;
 namespace Moderato.EntityFrameworkCore.Ids.Tests.Fixtures;
 
 /// <summary>Default: <c>long</c> identity.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
 /// <summary><c>int</c> identity.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct BranchId(int Value);
 
 /// <summary>Guid v7, assigned by the domain: the ID is needed before saving.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct OrderId(Guid Value)
 {
     /// <summary>Creates a new time-ordered ID.</summary>
@@ -21,5 +21,5 @@ public readonly partial record struct OrderId(Guid Value)
 }
 
 /// <summary>Natural key.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct CurrencyCode(string Value);

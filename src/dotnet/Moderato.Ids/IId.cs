@@ -1,7 +1,7 @@
 namespace Moderato.Ids;
 
 /// <summary>
-/// A strongly typed ID: a struct wrapping one <typeparamref name="TValue"/>. Generated for every <see cref="IdAttribute"/> type.
+/// A strongly typed ID: a struct wrapping one <typeparamref name="TValue"/>. Generated for every <see cref="StronglyTypedIdAttribute"/> type.
 /// Parsing and <see cref="object.ToString"/> use the raw value in the invariant culture and round-trip.
 /// </summary>
 /// <typeparam name="TSelf">The ID type itself.</typeparam>

@@ -21,7 +21,7 @@ public sealed class PatchingThroughAnEndpoint : IAsyncLifetime
 
     public async ValueTask InitializeAsync() => _app = await TestApp.StartAsync(
         app => app.MapPatch("/accounts/{accountId:long}", PatchAccountEndpoint),
-        services => services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.AddIds(TestsIds.Catalog)));
+        services => services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog)));
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
 

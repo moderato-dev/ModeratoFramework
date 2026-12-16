@@ -4,7 +4,7 @@ using Moderato.Ids;
 
 namespace Moderato.AspNetCore.Endpoints.Tests.Fixtures;
 
-[Id]
+[StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
 // Flat constants: a nested public class (BankingPermissions.AccountsOpen) is CA1034 under AnalysisLevel latest-all.

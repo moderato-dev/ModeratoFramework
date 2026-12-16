@@ -10,19 +10,19 @@ public sealed class GeneratingTheCatalog
             """
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
             """,
             """
             namespace Banking.Accounts;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct AccountId(System.Guid Value);
             """,
         ]);
 
         Assert.Empty(run.CompilationProblems);
-        var catalog = run.Source("Banking.Domain.Shared.BankingIds.g.cs");
+        var catalog = run.Source("Banking.Domain.Shared.BankingStronglyTypedIds.g.cs");
         var account = catalog.IndexOf("visitor.Visit<global::Banking.Accounts.AccountId, global::System.Guid>();", StringComparison.Ordinal);
         var customer = catalog.IndexOf("visitor.Visit<global::Banking.Customers.CustomerId, long>();", StringComparison.Ordinal);
         Assert.InRange(account, 0, customer - 1);
@@ -34,11 +34,11 @@ public sealed class GeneratingTheCatalog
         var run = GeneratorHarness.Run("""
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
             """);
 
-        var catalog = run.Compilation.GetTypeByMetadataName("Banking.Domain.Shared.BankingIds")!;
+        var catalog = run.Compilation.GetTypeByMetadataName("Banking.Domain.Shared.BankingStronglyTypedIds")!;
         var property = catalog.GetMembers("Catalog").OfType<Microsoft.CodeAnalysis.IPropertySymbol>().Single();
 
         Assert.True(property.IsStatic);
@@ -65,7 +65,7 @@ public sealed class GeneratingTheCatalog
         var domainShared = GeneratorHarness.Run("""
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
             """);
         var application = GeneratorHarness.CreateCompilation(
@@ -89,7 +89,7 @@ public sealed class GeneratingTheCatalog
         var run = GeneratorHarness.Run("""
             namespace Banking.Accounts;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly record struct AccountId(System.Guid Value);
             """);
 
@@ -103,14 +103,14 @@ public sealed class GeneratingTheCatalog
         var run = GeneratorHarness.Run("""
             namespace Banking;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct RateId(decimal Value);
             """);
 
-        var catalog = run.Source("Banking.Domain.Shared.BankingIds.g.cs");
+        var catalog = run.Source("Banking.Domain.Shared.BankingStronglyTypedIds.g.cs");
 
         Assert.Contains("CustomerId", catalog, StringComparison.Ordinal);
         Assert.DoesNotContain("RateId", catalog, StringComparison.Ordinal);

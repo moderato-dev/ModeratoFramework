@@ -15,7 +15,7 @@ internal sealed class MessageSerializer
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         foreach (var catalog in catalogs)
         {
-            options.Converters.AddIds(catalog);
+            options.Converters.AddStronglyTypedIds(catalog);
         }
 
         options.MakeReadOnly(populateMissingResolver: true);

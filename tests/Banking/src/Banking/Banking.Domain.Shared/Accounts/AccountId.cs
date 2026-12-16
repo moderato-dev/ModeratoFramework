@@ -8,7 +8,7 @@ namespace Banking.Domain.Shared.Accounts;
 /// An account's ID: a version 7 <see cref="Guid"/>, because the ID is needed before the insert (the <c>Location</c> of the
 /// 201, the <c>AccountOpened</c> event, the idempotent replay).
 /// </summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct AccountId(Guid Value)
 {
     /// <summary>A new, time-ordered ID.</summary>

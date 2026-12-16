@@ -3,7 +3,7 @@ using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs.Tests.Fixtures;
 
-[Id]
+[StronglyTypedId]
 public readonly partial record struct OrderId(long Value);
 
 public sealed record SendReceiptArgs(OrderId OrderId);

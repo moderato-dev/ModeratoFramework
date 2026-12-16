@@ -41,7 +41,7 @@ internal static class SourceWriter
             catalog.Ids.Select(id => $"        visitor.Visit<{id.FullyQualifiedName}, {Keyword(id.Kind)}>();"));
         var body = $$"""
             /// <summary>
-            /// The strongly typed IDs of this assembly. Register it in the module: <c>services.AddIds({{catalog.ClassName}}.Catalog)</c>.
+            /// The strongly typed IDs of this assembly. Register it in the module: <c>services.AddStronglyTypedIds({{catalog.ClassName}}.Catalog)</c>.
             /// </summary>
             {{GeneratedCode}}
             public sealed class {{catalog.ClassName}} : global::Moderato.Ids.IIdCatalog

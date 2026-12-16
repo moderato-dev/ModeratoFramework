@@ -6,7 +6,7 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging.Tests.Fixtures;
 
 /// <summary>A strongly typed ID in a message body.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct OrderId(long Value);
 
 /// <summary>Domain event of the orders module.</summary>

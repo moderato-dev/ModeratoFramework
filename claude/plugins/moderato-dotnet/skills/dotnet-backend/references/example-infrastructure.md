@@ -42,7 +42,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
     // … DbSets
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

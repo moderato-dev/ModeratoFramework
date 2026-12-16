@@ -16,10 +16,10 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
 
     /// <summary>Options for SQL Server; model building and <c>ToQueryString</c> do not connect.</summary>
     public static ShopDbContext Create(string connectionString = "Server=unused;Database=unused") =>
-        new(new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options, [TestsIds.Catalog]);
+        new(new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options, [TestsStronglyTypedIds.Catalog]);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-        configurationBuilder.UseIds(idCatalogs);
+        configurationBuilder.UseStronglyTypedIds(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

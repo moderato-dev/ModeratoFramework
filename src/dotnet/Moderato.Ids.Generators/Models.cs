@@ -18,7 +18,7 @@ internal sealed record IdModel(string? Namespace, string Name, string FullyQuali
     public string HintName => Namespace is null ? $"{Name}.g.cs" : $"{Namespace}.{Name}.g.cs";
 }
 
-/// <summary>Outcome of inspecting one <c>[Id]</c> type: the model when valid, otherwise its diagnostics.</summary>
+/// <summary>Outcome of inspecting one <c>[StronglyTypedId]</c> type: the model when valid, otherwise its diagnostics.</summary>
 internal sealed record IdCandidate(IdModel? Id, EquatableArray<DiagnosticInfo> Diagnostics);
 
 /// <summary>The assembly's catalog.</summary>

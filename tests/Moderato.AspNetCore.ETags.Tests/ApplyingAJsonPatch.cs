@@ -165,7 +165,7 @@ public sealed class ApplyingAJsonPatch
     private static JsonSerializerOptions CreateOptions()
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Web);
-        options.Converters.AddIds(TestsIds.Catalog);
+        options.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
         return options;
     }
 

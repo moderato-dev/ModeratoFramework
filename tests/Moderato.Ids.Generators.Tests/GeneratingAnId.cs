@@ -14,7 +14,7 @@ public sealed class GeneratingAnId
 
             namespace Banking.Customers;
 
-            [Id]
+            [StronglyTypedId]
             public readonly partial record struct CustomerId({{valueType}} Value);
             """);
 
@@ -29,7 +29,7 @@ public sealed class GeneratingAnId
         var run = GeneratorHarness.Run("""
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
             """);
 
@@ -47,7 +47,7 @@ public sealed class GeneratingAnId
         var run = GeneratorHarness.Run("""
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
             """);
 
@@ -66,7 +66,7 @@ public sealed class GeneratingAnId
 
             namespace Banking.Accounts;
 
-            [Id]
+            [StronglyTypedId]
             public readonly partial record struct AccountId(Guid Value)
             {
                 public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));
@@ -81,7 +81,7 @@ public sealed class GeneratingAnId
     public void Id_in_the_global_namespace_compiles()
     {
         var run = GeneratorHarness.Run("""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct OrderId(int Value);
             """);
 
@@ -95,7 +95,7 @@ public sealed class GeneratingAnId
         var run = GeneratorHarness.Run("""
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             internal readonly partial record struct CustomerId(long Value);
             """);
 
@@ -108,7 +108,7 @@ public sealed class GeneratingAnId
         var run = GeneratorHarness.Run("""
             namespace Banking.Customers;
 
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(string Value);
             """);
 

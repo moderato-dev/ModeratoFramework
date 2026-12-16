@@ -15,7 +15,7 @@ Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Ser
 
 |Part|Why here|
 |-|-|
-|[Moderato.EntityFrameworkCore.Ids](Moderato.EntityFrameworkCore.Ids.md)|`UseIds`: converters, identity keys|
+|[Moderato.EntityFrameworkCore.Ids](Moderato.EntityFrameworkCore.Ids.md)|`UseStronglyTypedIds`: converters, identity keys|
 |[Moderato.EntityFrameworkCore.Concurrency](Moderato.EntityFrameworkCore.Concurrency.md)|`HasVersion`, `SaveAggregateAsync`|
 |[Moderato.EntityFrameworkCore.MultiTenancy](Moderato.EntityFrameworkCore.MultiTenancy.md)|`UseTenantIsolation`, `IsTenantOwned`|
 |[Moderato.EntityFrameworkCore.Outbox](Moderato.EntityFrameworkCore.Outbox.md)|`UseEntityFrameworkOutbox`, inbox|

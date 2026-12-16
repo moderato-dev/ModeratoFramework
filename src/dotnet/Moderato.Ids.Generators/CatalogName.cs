@@ -4,9 +4,9 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Moderato.Ids.Generators;
 
 /// <summary>
-/// Names the catalog after the assembly: namespace = assembly name; class = module + <c>Ids</c>, where module is the
+/// Names the catalog after the assembly: namespace = assembly name; class = module + <c>StronglyTypedIds</c>, where module is the
 /// segment before the first layer segment, otherwise the last segment.
-/// <c>Banking.Domain.Shared</c> becomes <c>Banking.Domain.Shared.BankingIds</c>.
+/// <c>Banking.Domain.Shared</c> becomes <c>Banking.Domain.Shared.BankingStronglyTypedIds</c>.
 /// </summary>
 internal static class CatalogName
 {
@@ -18,7 +18,7 @@ internal static class CatalogName
         var segments = assemblyName.Split('.');
         var layer = Array.FindIndex(segments, segment => LayerSegments.Contains(segment));
         var module = layer > 0 ? segments[layer - 1] : segments[segments.Length - 1];
-        return (string.Join(".", segments.Select(NamespaceSegment)), Identifier(module + "Ids"));
+        return (string.Join(".", segments.Select(NamespaceSegment)), Identifier(module + "StronglyTypedIds"));
     }
 
     private static string NamespaceSegment(string segment)

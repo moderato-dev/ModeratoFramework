@@ -6,7 +6,7 @@ namespace Moderato.Ids.Tests;
 /// <summary>
 /// The generated catalog hands every ID to a visitor as type arguments. These visitors are the shapes the API (OpenAPI)
 /// and database (EF Core value converters) packages build on; JSON is in <see cref="SerializingIdsAsJson"/>.
-/// The catalog of this assembly (<c>Moderato.Ids.Tests</c>, no layer segment) is <c>TestsIds</c>.
+/// The catalog of this assembly (<c>Moderato.Ids.Tests</c>, no layer segment) is <c>TestsStronglyTypedIds</c>.
 /// </summary>
 public sealed class VisitingTheCatalog
 {
@@ -15,7 +15,7 @@ public sealed class VisitingTheCatalog
     {
         var visitor = new RecordingVisitor();
 
-        TestsIds.Catalog.Accept(visitor);
+        TestsStronglyTypedIds.Catalog.Accept(visitor);
 
         Assert.Equal(
             [
@@ -28,14 +28,14 @@ public sealed class VisitingTheCatalog
     }
 
     [Fact]
-    public void Rejects_a_missing_visitor() => Assert.Throws<ArgumentNullException>(() => TestsIds.Catalog.Accept(null!));
+    public void Rejects_a_missing_visitor() => Assert.Throws<ArgumentNullException>(() => TestsStronglyTypedIds.Catalog.Accept(null!));
 
     [Fact]
     public void An_OpenAPI_visitor_maps_each_id_to_the_schema_of_its_value()
     {
         var visitor = new SchemaVisitor();
 
-        TestsIds.Catalog.Accept(visitor);
+        TestsStronglyTypedIds.Catalog.Accept(visitor);
 
         Assert.Equal(("integer", "int64"), visitor.Schemas[typeof(CustomerId)]);
         Assert.Equal(("integer", "int32"), visitor.Schemas[typeof(BranchId)]);
@@ -48,7 +48,7 @@ public sealed class VisitingTheCatalog
     {
         var visitor = new ValueConverterVisitor();
 
-        TestsIds.Catalog.Accept(visitor);
+        TestsStronglyTypedIds.Catalog.Accept(visitor);
 
         var (toProvider, fromProvider) = visitor.Converters[typeof(CustomerId)];
         Assert.Equal(42L, toProvider.Compile().DynamicInvoke(new CustomerId(42)));

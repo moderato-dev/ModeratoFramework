@@ -8,7 +8,7 @@ namespace Moderato.Ids.Json;
 /// Serializes an ID as its raw value: <see cref="int"/> and <see cref="long"/> as JSON numbers, <see cref="Guid"/> and
 /// <see cref="string"/> as JSON strings; other value types as their invariant text. Also works for dictionary keys.
 /// No reflection: safe for trimming and Native AOT. Register all IDs at once with
-/// <see cref="IdJsonConverterCollectionExtensions.AddIds"/>.
+/// <see cref="IdJsonConverterCollectionExtensions.AddStronglyTypedIds"/>.
 /// </summary>
 /// <typeparam name="TId">The ID type.</typeparam>
 /// <typeparam name="TValue">Its underlying value type.</typeparam>

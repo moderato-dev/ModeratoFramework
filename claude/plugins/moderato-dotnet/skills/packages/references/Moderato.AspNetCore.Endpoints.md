@@ -5,7 +5,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Endpoints" />` (or via `Moderato.Layer.Api`)
 2. Host: `services.AddModeratoEndpoints()` (typed-ID JSON converters from every registered `IIdCatalog`), then after the pipeline: `app.MapModules()`.
-3. Module `Install`: `services.AddIds(BankingIds.Catalog).AddPermissions(BankingPermissions.All)`.
+3. Module `Install`: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog).AddPermissions(BankingPermissions.All)`.
 
 ## Types
 |Type|Use|
@@ -52,7 +52,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
     public string Name => "banking";
 
     public void Install(IServiceCollection services, IConfiguration configuration) => services
-        .AddIds(TestsIds.Catalog)   // the generated catalog of the module's IDs
+        .AddStronglyTypedIds(TestsStronglyTypedIds.Catalog)   // the generated catalog of the module's IDs
         .AddPermissions(BankingPermissions.All);
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app

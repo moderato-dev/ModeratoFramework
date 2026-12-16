@@ -7,5 +7,5 @@ namespace Reservations.Domain.Shared.Seatings;
 /// seating of a performance is keyed by it: one seating per performance, and a redelivered put-on-sale event finds it.
 /// </summary>
 /// <param name="Value">The Guid.</param>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct PerformanceId(Guid Value);

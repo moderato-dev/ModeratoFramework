@@ -8,7 +8,7 @@ public sealed class StayingCached
     private const string Ids = """
         namespace Banking.Customers;
 
-        [Moderato.Ids.Id]
+        [Moderato.Ids.StronglyTypedId]
         public readonly partial record struct CustomerId(long Value);
         """;
 
@@ -32,7 +32,7 @@ public sealed class StayingCached
 
         var edited = compilation.ReplaceSyntaxTree(
             compilation.SyntaxTrees.First(),
-            GeneratorHarness.Parse(Ids.Replace("[Moderato.Ids.Id]", "\n\n[Moderato.Ids.Id]", StringComparison.Ordinal), "Source0.cs"));
+            GeneratorHarness.Parse(Ids.Replace("[Moderato.Ids.StronglyTypedId]", "\n\n[Moderato.Ids.StronglyTypedId]", StringComparison.Ordinal), "Source0.cs"));
         var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         AssertAllCachedOrUnchanged(result);
@@ -44,10 +44,10 @@ public sealed class StayingCached
         var (driver, compilation) = RunOnce(Ids, "public static class Other { }");
 
         var edited = compilation.AddSyntaxTrees(GeneratorHarness.Parse(
-            "[Moderato.Ids.Id] public readonly partial record struct OrderId(int Value);", "Source2.cs"));
+            "[Moderato.Ids.StronglyTypedId] public readonly partial record struct OrderId(int Value);", "Source2.cs"));
         var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
-        var catalog = result.GeneratedSources.Single(source => source.HintName == "Banking.Domain.Shared.BankingIds.g.cs");
+        var catalog = result.GeneratedSources.Single(source => source.HintName == "Banking.Domain.Shared.BankingStronglyTypedIds.g.cs");
         Assert.Contains("global::OrderId", catalog.SourceText.ToString(), StringComparison.Ordinal);
         Assert.Contains(result.TrackedSteps[IdGenerator.TrackingNames.Catalog].SelectMany(step => step.Outputs), output => output.Reason == IncrementalStepRunReason.Modified);
     }

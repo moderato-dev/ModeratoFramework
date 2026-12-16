@@ -4,7 +4,7 @@ namespace Payments.Domain.Shared.Payments;
 
 /// <summary>A payment's ID: a Guid v7, known before the insert (the PSP's idempotency key and the session's reference).</summary>
 /// <param name="Value">The Guid.</param>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct PaymentId(Guid Value)
 {
     /// <summary>A new, time-ordered ID.</summary>

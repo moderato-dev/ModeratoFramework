@@ -9,7 +9,7 @@
 ## Projects per module (`dotnet new moderato-module` creates them)
 |Project|Contains|Packages (Layer)|
 |-|-|-|
-|`<M>.Domain.Shared`|Constants, `[Id]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Results`, `Ids`, `Ids.Generators`, `Localization.Generators`|
+|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Results`, `Ids`, `Ids.Generators`, `Localization.Generators`|
 |`<M>.Domain`|Aggregates, value objects, domain events, ports (repository, integration)|`Layer.Domain`|
 |`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
 |`<M>.Application`|Handlers, event handlers, subscribers, jobs: `<Area>/<UseCase>/`|`Layer.Application`|
@@ -23,7 +23,7 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
 ## Wiring
 - `IModule.Install(services, configuration)` (`Moderato.Modularity`) + `IModuleWithEndpoints.MapEndpoints(app)` chaining `.Map<XEndpoint>()` (`Moderato.AspNetCore.Endpoints`); `MapModules()` creates the module's route group (`/banking`) and tag.
 - Host: `builder.AddModule<BankingModule>()`; host pipeline: [api.md](api.md#host-pipeline).
-- `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddIds` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
+- `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedIds` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
 - Explicit extension methods; no scanning, no generated registration, no mediator.
 
 ## Handlers

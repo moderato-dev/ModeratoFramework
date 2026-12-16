@@ -16,7 +16,7 @@ public sealed class BankingDbContext(
     public DbSet<CustomerRow> Customers => Set<CustomerRow>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-        configurationBuilder.UseIds(idCatalogs);
+        configurationBuilder.UseStronglyTypedIds(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

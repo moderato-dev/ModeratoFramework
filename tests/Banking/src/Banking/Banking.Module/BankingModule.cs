@@ -59,7 +59,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddIds(BankingIds.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
+        services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
         services.AddPermissions(BankingPermissions.All);
         services.AddBankingPolicies();
         services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));

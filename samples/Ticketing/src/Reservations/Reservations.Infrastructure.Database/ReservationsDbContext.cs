@@ -34,7 +34,7 @@ public sealed class ReservationsDbContext(
     internal DbSet<DiscountCodeRow> DiscountCodes => Set<DiscountCodeRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

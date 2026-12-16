@@ -61,7 +61,7 @@ public sealed class TheCombinedModel
         using var db = new OrdersDbContext(
             new DbContextOptionsBuilder<OrdersDbContext>().UseSqlServer("Server=unused;Database=unused").UseTenantIsolation().Options,
             new HostScope(),
-            [TestsIds.Catalog]);
+            [TestsStronglyTypedIds.Catalog]);
         return db.Model;
     }
 

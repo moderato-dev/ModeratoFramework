@@ -57,7 +57,7 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddIds(CatalogIds.Catalog);
+        services.AddStronglyTypedIds(CatalogStronglyTypedIds.Catalog);
         services.AddPermissions(CatalogPermissions.All);
         services.AddModeratoLocalization(localization => localization.AddResources(CatalogMessages.Assembly, CatalogMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit

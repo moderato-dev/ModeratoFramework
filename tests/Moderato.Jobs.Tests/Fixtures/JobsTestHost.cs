@@ -56,7 +56,7 @@ public sealed class JobsTestHost : IAsyncDisposable
         collection.AddSingleton<RecordingBackend>();
         collection.AddSingleton<FakeTenantCatalog>();
         collection.AddSingleton<ITenantCatalog>(provider => provider.GetRequiredService<FakeTenantCatalog>());
-        collection.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(TestsIds.Catalog));
+        collection.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(TestsStronglyTypedIds.Catalog));
         collection.AddModeratoMultiTenancy();
         collection.AddModeratoAuditing();
         collection.AddJobs("shop", jobs);

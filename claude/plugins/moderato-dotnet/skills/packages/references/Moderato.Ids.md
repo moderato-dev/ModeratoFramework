@@ -1,28 +1,28 @@
 # Moderato.Ids
 
-Contracts for strongly typed IDs: `[Id]`, `IId<TSelf, TValue>`, the per-assembly catalog and its visitor, and a reflection-free System.Text.Json converter. BCL only. The generator is [Moderato.Ids.Generators](Moderato.Ids.Generators.md).
+Contracts for strongly typed IDs: `[StronglyTypedId]`, `IId<TSelf, TValue>`, the per-assembly catalog and its visitor, and a reflection-free System.Text.Json converter. BCL only. The generator is [Moderato.Ids.Generators](Moderato.Ids.Generators.md).
 
 ## Install
 1. `<PackageReference Include="Moderato.Ids" />` (or via `Moderato.Layer.Domain` / `.Contracts`)
-2. Module `Install`: `services.AddIds(BankingIds.Catalog)` (singleton `IIdCatalog`, added once). Layers read `IEnumerable<IIdCatalog>`: EF Core via [Moderato.EntityFrameworkCore.Ids](Moderato.EntityFrameworkCore.Ids.md); JSON: `options.Converters.AddIds(catalog)`.
+2. Module `Install`: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)` (singleton `IIdCatalog` per catalog, each added once; `params`). Layers read `IEnumerable<IIdCatalog>`: EF Core via [Moderato.EntityFrameworkCore.Ids](Moderato.EntityFrameworkCore.Ids.md); JSON: `options.Converters.AddStronglyTypedIds(catalog)`.
 
 ## Types
 |Type|Use|
 |-|-|
-|`IdAttribute`|`[Id]` marks a `readonly partial record struct` with one positional `Value` as an ID|
+|`StronglyTypedIdAttribute`|`[StronglyTypedId]` marks a `readonly partial record struct` with one positional `Value` as an ID|
 |`IId<TSelf, TValue>`|`TValue Value`, `static abstract TSelf From(TValue)`; extends `IEquatable<TSelf>`, `ISpanParsable<TSelf>` (so `IParsable<TSelf>`)|
 |`IIdCatalog`|`Accept(IIdVisitor)`: calls the visitor once per ID of an assembly, ordered by full type name|
 |`IIdVisitor`|`Visit<TId, TValue>() where TId : struct, IId<TId, TValue> where TValue : notnull`|
 |`Json.IdJsonConverter<TId, TValue>`|`JsonConverter<TId>`: raw value; also dictionary keys; trimming/AOT safe|
-|`Json.IdJsonConverterCollectionExtensions.AddIds`|`IList<JsonConverter>.AddIds(IIdCatalog)`: one converter per ID|
-|`IdServiceCollectionExtensions.AddIds`|`IServiceCollection.AddIds(IIdCatalog)`: `TryAddEnumerable` singleton `IIdCatalog`|
+|`Json.IdJsonConverterCollectionExtensions.AddStronglyTypedIds`|`IList<JsonConverter>.AddStronglyTypedIds(params IIdCatalog[])`: one converter per ID|
+|`IdServiceCollectionExtensions.AddStronglyTypedIds`|`IServiceCollection.AddStronglyTypedIds(params IIdCatalog[])`: `TryAddEnumerable` singleton `IIdCatalog` per catalog|
 
-`TValue`: `int`, `long`, `Guid`, `string` (what the generator supports).
+`TValue`: `int`, `long`, `Guid`, `string` (what the generator supports). An ID has no validation: `From`, parsing and JSON accept every value of `TValue`; a value with rules is a value object (ADR-0023).
 
 ## Use
 ```csharp
-// Banking.Domain.Shared: the generator adds IId, IParsable and BankingIds.Catalog
-[Id]
+// Banking.Domain.Shared: the generator adds IId, IParsable and BankingStronglyTypedIds.Catalog
+[StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
 // Generic code per ID, no reflection: a layer package writes one visitor
@@ -37,11 +37,11 @@ public sealed class SchemaVisitor : IIdVisitor
 }
 
 var visitor = new SchemaVisitor();
-BankingIds.Catalog.Accept(visitor);
+BankingStronglyTypedIds.Catalog.Accept(visitor);
 
 // JSON: numbers stay numbers, Guid/string IDs are strings
 var options = new JsonSerializerOptions();
-options.Converters.AddIds(BankingIds.Catalog);
+options.Converters.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog);
 JsonSerializer.Serialize(new CustomerId(42), options);   // 42
 ```
 
@@ -65,7 +65,15 @@ static TId Create<TId, TValue>(TValue value)
 |Other `TValue` (hand-written `IId`)|JSON string via `ToString()` / `TryParse`|
 |`Accept(null)`|`ArgumentNullException`|
 
+## Upgrade from 0.1.0 (breaking)
+|Was|Now|
+|-|-|
+|`[Id]`|`[StronglyTypedId]`|
+|`services.AddIds(BankingIds.Catalog)`|`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`|
+|`options.Converters.AddIds(catalog)`|`options.Converters.AddStronglyTypedIds(catalog)`|
+|`configurationBuilder.UseIds(idCatalogs)`|`configurationBuilder.UseStronglyTypedIds(idCatalogs)`|
+
 ## Rules
 - [Domain modelling: IDs](../../dotnet-backend/references/domain-modelling.md)
 - [Example: domain](../../dotnet-backend/references/example-domain.md)
-- ADR-0012 (package structure: catalog and visitor)
+- ADR-0012 (package structure: catalog and visitor) · ADR-0023 (typed IDs)

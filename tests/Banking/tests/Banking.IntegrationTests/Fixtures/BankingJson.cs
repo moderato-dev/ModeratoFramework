@@ -12,7 +12,7 @@ internal static class BankingJson
     private static JsonSerializerOptions Create()
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Web);
-        options.Converters.AddIds(BankingIds.Catalog);
+        options.Converters.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog);
         return options;
     }
 }

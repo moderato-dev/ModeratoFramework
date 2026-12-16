@@ -11,12 +11,12 @@ public static class IdModelConfigurationBuilderExtensions
     /// (keys, foreign keys, nullable IDs) and query parameters. A single-property primary key of an <c>int</c>/<c>long</c> ID
     /// becomes an identity column; <c>Guid</c> and <c>string</c> IDs are assigned by the domain. Call it in
     /// <c>DbContext.ConfigureConventions</c> with the <c>IEnumerable&lt;IIdCatalog&gt;</c> the DbContext gets from DI
-    /// (<c>services.AddIds(catalog)</c> per module).
+    /// (<c>services.AddStronglyTypedIds(catalog)</c> per module).
     /// </summary>
     /// <param name="configurationBuilder">The pre-convention model configuration.</param>
     /// <param name="catalogs">The registered ID catalogs.</param>
     /// <returns>The same builder, for chaining.</returns>
-    public static ModelConfigurationBuilder UseIds(this ModelConfigurationBuilder configurationBuilder, IEnumerable<IIdCatalog> catalogs)
+    public static ModelConfigurationBuilder UseStronglyTypedIds(this ModelConfigurationBuilder configurationBuilder, IEnumerable<IIdCatalog> catalogs)
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
         ArgumentNullException.ThrowIfNull(catalogs);

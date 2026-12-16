@@ -4,7 +4,7 @@ EF Core value converters for every strongly typed ID of the registered catalogs:
 
 ## Install
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Ids" />` (or via `Moderato.Layer.Infrastructure.EfCore`)
-2. Module `Install`: `services.AddIds(BankingIds.Catalog)` ([Moderato.Ids](Moderato.Ids.md)). The DbContext takes `IEnumerable<IIdCatalog>` and calls `UseIds` in `ConfigureConventions`.
+2. Module `Install`: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)` ([Moderato.Ids](Moderato.Ids.md)). The DbContext takes `IEnumerable<IIdCatalog>` and calls `UseStronglyTypedIds` in `ConfigureConventions`.
 
 ## Use
 ```csharp
@@ -13,12 +13,12 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
     public DbSet<CustomerRow> Customers => Set<CustomerRow>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-        configurationBuilder.UseIds(idCatalogs);
+        configurationBuilder.UseStronglyTypedIds(idCatalogs);
 }
 
 public sealed class CustomerRow
 {
-    public CustomerId Id { get; set; }             // [Id] record struct (long): bigint identity
+    public CustomerId Id { get; set; }             // [StronglyTypedId] record struct (long): bigint identity
     public BranchId? HomeBranch { get; set; }      // nullable ID: nullable int
     public required string Name { get; set; }
 }
@@ -41,14 +41,14 @@ var id = row.Id;                                   // identity value, read back 
 |`string`|`nvarchar(max)`; key/index `nvarchar(450)`|Assigned by the domain; set `HasMaxLength` per row|
 
 - `IdValueConverter<TId, TValue>`: `id.Value` ↔ `TId.From(value)` (through a generic helper: expression trees cannot call static abstract members).
-- `UseIds` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`) and `DefaultTypeMapping<TId>()` (query parameters, `FromSql`).
+- `UseStronglyTypedIds` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`) and `DefaultTypeMapping<TId>()` (query parameters, `FromSql`).
 - Explicit configuration wins: `Property(r => r.Id).ValueGeneratedNever()` keeps an `int`/`long` key out of identity.
 - The model is cached per DbContext type: the catalogs of the first instance count. Catalogs are app-wide singletons, so that is all of them.
 
 ## Behaviour
 |Case|Result|
 |-|-|
-|`UseIds(null)`|`ArgumentNullException` when the model is built|
+|`UseStronglyTypedIds(null)`|`ArgumentNullException` when the model is built|
 |ID whose catalog is not registered|`InvalidOperationException` when the model is built (EF Core cannot map the property)|
 
 ## Configure

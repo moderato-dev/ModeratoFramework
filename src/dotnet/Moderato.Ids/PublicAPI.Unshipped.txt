@@ -1,6 +1,6 @@
 #nullable enable
-Moderato.Ids.IdAttribute
-Moderato.Ids.IdAttribute.IdAttribute() -> void
+Moderato.Ids.StronglyTypedIdAttribute
+Moderato.Ids.StronglyTypedIdAttribute.StronglyTypedIdAttribute() -> void
 Moderato.Ids.IdServiceCollectionExtensions
 Moderato.Ids.IId<TSelf, TValue>
 Moderato.Ids.IId<TSelf, TValue>.From(TValue value) -> TSelf
@@ -16,5 +16,5 @@ override Moderato.Ids.Json.IdJsonConverter<TId, TValue>.Read(ref System.Text.Jso
 override Moderato.Ids.Json.IdJsonConverter<TId, TValue>.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TId
 override Moderato.Ids.Json.IdJsonConverter<TId, TValue>.Write(System.Text.Json.Utf8JsonWriter! writer, TId value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Moderato.Ids.Json.IdJsonConverter<TId, TValue>.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, TId value, System.Text.Json.JsonSerializerOptions! options) -> void
-static Moderato.Ids.IdServiceCollectionExtensions.AddIds(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Moderato.Ids.IIdCatalog! catalog) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static Moderato.Ids.Json.IdJsonConverterCollectionExtensions.AddIds(this System.Collections.Generic.IList<System.Text.Json.Serialization.JsonConverter!>! converters, Moderato.Ids.IIdCatalog! catalog) -> void
+static Moderato.Ids.IdServiceCollectionExtensions.AddStronglyTypedIds(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, params Moderato.Ids.IIdCatalog![]! catalogs) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Ids.Json.IdJsonConverterCollectionExtensions.AddStronglyTypedIds(this System.Collections.Generic.IList<System.Text.Json.Serialization.JsonConverter!>! converters, params Moderato.Ids.IIdCatalog![]! catalogs) -> void

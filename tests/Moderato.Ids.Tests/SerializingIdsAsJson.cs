@@ -78,7 +78,7 @@ public sealed class SerializingIdsAsJson
     {
         var options = new JsonSerializerOptions();
 
-        options.Converters.AddIds(TestsIds.Catalog);
+        options.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
 
         Assert.Equal(4, options.Converters.Count);
         Assert.IsType<IdJsonConverter<CustomerId, long>>(options.Converters.Single(converter => converter.Type == typeof(CustomerId)));
@@ -87,7 +87,7 @@ public sealed class SerializingIdsAsJson
     private static JsonSerializerOptions CreateOptions()
     {
         var options = new JsonSerializerOptions();
-        options.Converters.AddIds(TestsIds.Catalog);
+        options.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
         return options;
     }
 }

@@ -24,7 +24,7 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
     private static IServiceCollection AddBankingDatabase(IServiceCollection services, string connectionString)
     {
         services.AddModeratoMultiTenancy();                   // host
-        services.AddIds(TestsIds.Catalog);                    // module Install: services.AddIds(BankingIds.Catalog)
+        services.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);                    // module Install: services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)
         services.AddDbContext<BankingDbContext>(options => options
             .UseSqlServer(connectionString)
             .UseTenantIsolation());

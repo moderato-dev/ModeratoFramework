@@ -16,11 +16,11 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 
 /// <summary>The order aggregate's ID: <c>long</c> identity, known after the insert.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct OrderId(long Value);
 
 /// <summary>An order line's ID: <c>long</c> identity.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct OrderLineId(long Value);
 
 /// <summary>The order aggregate, as far as saving needs it: its loaded version.</summary>
@@ -65,7 +65,7 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, I
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -112,7 +112,7 @@ public static class OrdersModule
 
     public static IServiceCollection AddOrdersModule(this IServiceCollection services, string connectionString, Registration registration = Registration.DbContextFirst)
     {
-        services.AddIds(TestsIds.Catalog);
+        services.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
         services.AddAuditPolicy(Name, AuditLevel.Full);
         switch (registration)
         {

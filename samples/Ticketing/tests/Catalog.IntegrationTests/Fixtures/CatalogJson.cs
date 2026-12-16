@@ -12,7 +12,7 @@ public static class CatalogJson
     private static JsonSerializerOptions Create()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        options.Converters.AddIds(CatalogIds.Catalog);
+        options.Converters.AddStronglyTypedIds(CatalogStronglyTypedIds.Catalog);
         return options;
     }
 }

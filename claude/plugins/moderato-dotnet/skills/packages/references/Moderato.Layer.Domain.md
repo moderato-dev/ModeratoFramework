@@ -21,7 +21,7 @@ Everything a module's `<M>.Domain` project needs in one reference: results, stro
 |Part|Why here|
 |-|-|
 |[Moderato.Results](Moderato.Results.md)|`Result`, `DomainError`|
-|[Moderato.Ids](Moderato.Ids.md) + [Moderato.Ids.Generators](Moderato.Ids.Generators.md)|`[Id]` types; generator as analyzer|
+|[Moderato.Ids](Moderato.Ids.md) + [Moderato.Ids.Generators](Moderato.Ids.Generators.md)|`[StronglyTypedId]` types; generator as analyzer|
 |[Moderato.Domain](Moderato.Domain.md)|`AggregateRoot`, `IDomainEvent`|
 |[Moderato.Localization.Generators](Moderato.Localization.Generators.md)|Error keys checked against `locales/*.json`; its props come along (buildTransitive)|
 

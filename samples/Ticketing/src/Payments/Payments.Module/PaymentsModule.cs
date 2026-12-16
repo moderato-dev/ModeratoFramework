@@ -42,7 +42,7 @@ public sealed class PaymentsModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddIds(PaymentsIds.Catalog);
+        services.AddStronglyTypedIds(PaymentsStronglyTypedIds.Catalog);
         services.AddPermissions(PaymentsPermissions.All);
         services.AddModeratoLocalization(localization => localization.AddResources(PaymentsMessages.Assembly, PaymentsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit.Entity("payment", AuditLevel.Full));

@@ -1,11 +1,11 @@
 namespace Moderato.Ids.Tests.Fixtures;
 
 /// <summary>Default: <c>long</c> identity.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
 /// <summary>Guid v7: the ID is needed before saving.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct AccountId(Guid Value)
 {
     /// <summary>Creates a new time-ordered ID.</summary>
@@ -15,11 +15,11 @@ public readonly partial record struct AccountId(Guid Value)
 }
 
 /// <summary><c>int</c> identity.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct BranchId(int Value);
 
 /// <summary>Natural key.</summary>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct TenantId(string Value);
 
 /// <summary>Uses all IDs, as a JSON payload would.</summary>

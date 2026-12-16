@@ -13,8 +13,8 @@ public static class PaymentsJson
     private static JsonSerializerOptions Create()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        options.Converters.AddIds(PaymentsIds.Catalog);
-        options.Converters.AddIds(ReservationsIds.Catalog);
+        options.Converters.AddStronglyTypedIds(PaymentsStronglyTypedIds.Catalog);
+        options.Converters.AddStronglyTypedIds(ReservationsStronglyTypedIds.Catalog);
         return options;
     }
 }

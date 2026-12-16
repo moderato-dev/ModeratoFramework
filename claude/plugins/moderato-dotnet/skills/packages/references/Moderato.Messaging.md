@@ -6,7 +6,7 @@ The messaging runtime: explicit registration per module, the outbox writer, the 
 1. `<PackageReference Include="Moderato.Messaging" />` in `<M>.Module` and the host (or via `Moderato.Layer.Host`).
 2. Per module, in `IModule.Install`: `services.AddMessaging(Name, m => ...)`, plus the module's stores (EF Core outbox; `m.UseInMemoryStores()` in tests).
 3. Host: `builder.AddModeratoMessaging(m => m.UseInProcess())`: exactly one transport. Calls `AddModeratoContext()`.
-4. Strongly typed IDs in bodies: register each catalog as `IIdCatalog` singleton (`services.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(BankingIds.Catalog))`).
+4. Strongly typed IDs in bodies: register each catalog as `IIdCatalog` singleton (`services.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(BankingStronglyTypedIds.Catalog))`).
 5. OpenTelemetry: `tracing.AddSource(MessagingTelemetry.ActivitySourceName)`, `metrics.AddMeter(MessagingTelemetry.MeterName)`.
 
 ## Use

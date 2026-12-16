@@ -22,7 +22,7 @@ public static class MessagingTestHost
         services.AddMetrics();
         services.AddSingleton<TimeProvider>(time);
         services.AddSingleton(script);
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(TestsIds.Catalog));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(TestsStronglyTypedIds.Catalog));
         return services;
     }
 

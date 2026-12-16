@@ -14,9 +14,9 @@ public static class TicketingJson
     private static JsonSerializerOptions Create()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        options.Converters.AddIds(CatalogIds.Catalog);
-        options.Converters.AddIds(ReservationsIds.Catalog);
-        options.Converters.AddIds(PaymentsIds.Catalog);
+        options.Converters.AddStronglyTypedIds(CatalogStronglyTypedIds.Catalog);
+        options.Converters.AddStronglyTypedIds(ReservationsStronglyTypedIds.Catalog);
+        options.Converters.AddStronglyTypedIds(PaymentsStronglyTypedIds.Catalog);
         return options;
     }
 }

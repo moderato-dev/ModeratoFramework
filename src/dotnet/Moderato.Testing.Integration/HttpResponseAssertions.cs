@@ -96,7 +96,7 @@ public static class HttpResponseAssertions
 
     /// <summary>
     /// Fails unless the status is 200; reads the page with the app's JSON options: items with typed IDs need their converters
-    /// (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>, <c>Converters.AddIds(catalog)</c>).
+    /// (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>, <c>Converters.AddStronglyTypedIds(catalog)</c>).
     /// </summary>
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>

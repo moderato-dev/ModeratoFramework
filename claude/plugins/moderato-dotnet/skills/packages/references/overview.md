@@ -13,8 +13,8 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |Package|Contents|
 |-|-|
 |`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, `ConcurrencyConflictError`, `StaleVersionError`|
-|`Moderato.Ids`|`[Id]`, `IId<TSelf, TValue>`, `IIdCatalog`, `IIdVisitor`, `AddIds`|
-|`Moderato.Ids.Generators`|Per ID: `IParsable`, `IId` implementation; per assembly: `<Module>Ids.Catalog`|
+|`Moderato.Ids`|`[StronglyTypedId]`, `IId<TSelf, TValue>`, `IIdCatalog`, `IIdVisitor`, `AddStronglyTypedIds`|
+|`Moderato.Ids.Generators`|Per ID: `IParsable`, `IId` implementation; per assembly: `<Module>StronglyTypedIds.Catalog`|
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|

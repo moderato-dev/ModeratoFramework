@@ -1,7 +1,7 @@
 # Example: domain (Banking: customers and accounts)
 
 Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports.
-Framework types: `DomainError`, `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[Id]` (`Moderato.Ids`).
+Framework types: `DomainError`, `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.Ids`).
 
 <!-- snippet: banking-names customer-id account-id -->
 ```csharp
@@ -14,11 +14,11 @@ public static class BankingNames
 }
 
 // Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.
-[Id]
+[StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
 // Banking.Domain.Shared/Accounts/AccountId.cs — Guid v7: needed before the insert (Location, event, idempotent replay).
-[Id]
+[StronglyTypedId]
 public readonly partial record struct AccountId(Guid Value)
 {
     public static AccountId New(TimeProvider time)

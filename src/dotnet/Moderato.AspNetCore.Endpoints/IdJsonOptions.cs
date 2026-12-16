@@ -11,6 +11,6 @@ internal sealed class IdJsonOptions(IEnumerable<IIdCatalog> catalogs) : IConfigu
     public void Configure(JsonOptions options)
     {
         foreach (var catalog in catalogs)
-            options.SerializerOptions.Converters.AddIds(catalog);
+            options.SerializerOptions.Converters.AddStronglyTypedIds(catalog);
     }
 }

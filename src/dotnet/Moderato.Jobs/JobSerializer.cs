@@ -13,7 +13,7 @@ internal sealed class JobSerializer
     {
         foreach (var catalog in catalogs)
         {
-            _options.Converters.AddIds(catalog);
+            _options.Converters.AddStronglyTypedIds(catalog);
         }
 
         foreach (var change in configure)

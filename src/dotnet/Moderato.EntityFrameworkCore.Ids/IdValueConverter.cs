@@ -6,7 +6,7 @@ namespace Moderato.EntityFrameworkCore.Ids;
 
 /// <summary>
 /// Stores a strongly typed ID as its underlying value: <c>id.Value</c> to the column, <c>TId.From(value)</c> back.
-/// Registered for every ID of the catalogs by <see cref="IdModelConfigurationBuilderExtensions.UseIds"/>.
+/// Registered for every ID of the catalogs by <see cref="IdModelConfigurationBuilderExtensions.UseStronglyTypedIds"/>.
 /// </summary>
 /// <typeparam name="TId">The ID type.</typeparam>
 /// <typeparam name="TValue">Its underlying value type.</typeparam>

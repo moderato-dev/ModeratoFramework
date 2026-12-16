@@ -8,7 +8,7 @@ public sealed class ReportingMisuse
     public void Valid_id_reports_nothing()
     {
         var run = GeneratorHarness.Run("""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value);
             """);
 
@@ -19,7 +19,7 @@ public sealed class ReportingMisuse
     public void MODID001_id_that_is_not_partial()
     {
         var run = GeneratorHarness.Run("""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly record struct CustomerId(long Value);
             """);
 
@@ -32,7 +32,7 @@ public sealed class ReportingMisuse
     public void MODID002_id_that_is_not_a_readonly_record_struct(string declaration)
     {
         var run = GeneratorHarness.Run($"""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             {declaration}
             """);
 
@@ -48,7 +48,7 @@ public sealed class ReportingMisuse
     public void MODID003_id_with_an_unsupported_underlying_type(string valueType)
     {
         var run = GeneratorHarness.Run($"""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId({valueType} Value);
             """);
 
@@ -64,7 +64,7 @@ public sealed class ReportingMisuse
     public void MODID004_id_without_exactly_one_property_named_Value(string shape)
     {
         var run = GeneratorHarness.Run($"""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId{shape}
             """);
 
@@ -75,7 +75,7 @@ public sealed class ReportingMisuse
     public void Static_members_do_not_count_as_properties()
     {
         var run = GeneratorHarness.Run("""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly partial record struct CustomerId(long Value)
             {
                 public static CustomerId First { get; } = new(1);
@@ -87,9 +87,9 @@ public sealed class ReportingMisuse
     }
 
     [Theory]
-    [InlineData("public static partial class Outer { [Moderato.Ids.Id] public readonly partial record struct CustomerId(long Value); }")]
-    [InlineData("[Moderato.Ids.Id] public readonly partial record struct CustomerId<T>(long Value);")]
-    [InlineData("[Moderato.Ids.Id] file readonly partial record struct CustomerId(long Value);")]
+    [InlineData("public static partial class Outer { [Moderato.Ids.StronglyTypedId] public readonly partial record struct CustomerId(long Value); }")]
+    [InlineData("[Moderato.Ids.StronglyTypedId] public readonly partial record struct CustomerId<T>(long Value);")]
+    [InlineData("[Moderato.Ids.StronglyTypedId] file readonly partial record struct CustomerId(long Value);")]
     public void MODID005_id_that_is_nested_generic_or_file_local(string declaration)
     {
         var run = GeneratorHarness.Run(declaration);
@@ -101,7 +101,7 @@ public sealed class ReportingMisuse
     public void Diagnostic_points_at_the_id_name()
     {
         var run = GeneratorHarness.Run("""
-            [Moderato.Ids.Id]
+            [Moderato.Ids.StronglyTypedId]
             public readonly record struct CustomerId(long Value);
             """);
 

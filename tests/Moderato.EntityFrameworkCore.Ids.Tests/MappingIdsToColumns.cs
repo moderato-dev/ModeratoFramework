@@ -5,7 +5,7 @@ using Moderato.EntityFrameworkCore.Ids.Tests.Fixtures;
 namespace Moderato.EntityFrameworkCore.Ids.Tests;
 
 /// <summary>
-/// <c>configurationBuilder.UseIds(catalogs)</c> in <c>ConfigureConventions</c> maps every ID of the registered catalogs to the
+/// <c>configurationBuilder.UseStronglyTypedIds(catalogs)</c> in <c>ConfigureConventions</c> maps every ID of the registered catalogs to the
 /// column of its underlying value. The model is built without a database.
 /// </summary>
 public sealed class MappingIdsToColumns : IDisposable
@@ -90,7 +90,7 @@ public sealed class MappingIdsToColumns : IDisposable
 
     private sealed class WithoutRegisteredCatalogDbContext() : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options)
     {
-        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseIds([]);
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds([]);
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<BranchRow>();
     }
@@ -99,6 +99,6 @@ public sealed class MappingIdsToColumns : IDisposable
     private sealed class WithoutCatalogsDbContext() : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options)
     {
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-            configurationBuilder.UseIds(null!);
+            configurationBuilder.UseStronglyTypedIds(null!);
     }
 }

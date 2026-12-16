@@ -17,7 +17,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
     public string Name => "banking";
 
-    public void Install(IServiceCollection services, IConfiguration configuration) => services.AddIds(TestsIds.Catalog);
+    public void Install(IServiceCollection services, IConfiguration configuration) => services.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<OpenAccountEndpoint>()

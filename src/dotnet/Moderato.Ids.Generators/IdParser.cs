@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Moderato.Ids.Generators;
 
-/// <summary>Turns one <c>[Id]</c> type into an <see cref="IdCandidate"/>.</summary>
+/// <summary>Turns one <c>[StronglyTypedId]</c> type into an <see cref="IdCandidate"/>.</summary>
 internal static class IdParser
 {
     private const string ValueName = "Value";

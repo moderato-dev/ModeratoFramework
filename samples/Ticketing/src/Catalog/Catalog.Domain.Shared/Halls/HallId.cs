@@ -4,7 +4,7 @@ namespace Catalog.Domain.Shared.Halls;
 
 /// <summary>A hall's ID: a Guid v7, known before the insert (the <c>Location</c> of the create and an idempotent replay need it).</summary>
 /// <param name="Value">The Guid.</param>
-[Id]
+[StronglyTypedId]
 public readonly partial record struct HallId(Guid Value)
 {
     /// <summary>A new, time-ordered ID.</summary>

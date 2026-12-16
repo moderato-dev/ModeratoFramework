@@ -13,8 +13,8 @@ public static class ReservationsJson
     private static JsonSerializerOptions Create()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        options.Converters.AddIds(ReservationsIds.Catalog);
-        options.Converters.AddIds(CatalogIds.Catalog);
+        options.Converters.AddStronglyTypedIds(ReservationsStronglyTypedIds.Catalog);
+        options.Converters.AddStronglyTypedIds(CatalogStronglyTypedIds.Catalog);
         return options;
     }
 }

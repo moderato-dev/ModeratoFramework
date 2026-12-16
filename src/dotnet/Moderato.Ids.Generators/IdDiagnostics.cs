@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Ids.Generators;
 
-/// <summary>Misuse of <c>[Id]</c>. Errors: an ID that is not generated would fail later in less obvious places.</summary>
+/// <summary>Misuse of <c>[StronglyTypedId]</c>. Errors: an ID that is not generated would fail later in less obvious places.</summary>
 internal static class IdDiagnostics
 {
     private const string Category = "Moderato.Ids";
@@ -34,6 +34,6 @@ internal static class IdDiagnostics
 
     private static DiagnosticDescriptor Create(string id, string title, string message) =>
         new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
-            description: "Strongly typed IDs: [Id] public readonly partial record struct CustomerId(long Value);",
+            description: "Strongly typed IDs: [StronglyTypedId] public readonly partial record struct CustomerId(long Value);",
             helpLinkUri: HelpLinks.For("Moderato.Ids.Generators", id));
 }

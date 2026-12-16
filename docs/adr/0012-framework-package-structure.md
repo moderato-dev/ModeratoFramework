@@ -16,7 +16,7 @@ Accepted · framework · 2026-12-08
 - Architecture rules: analyzers first (fastest feedback), then reflection-based tests in `Moderato.Testing.Architecture`. No external architecture library until IL-level rules (e.g. cycles) are needed.
 - Hosting: Container Apps (scale to zero) first; `Moderato.Functions` later as a separate package.
 - Names: layer packages `Moderato.Layer.*`; reusable business modules `Moderato.Modules.<Name>.*`; the `IModule` package is `Moderato.Modularity`.
-- Strongly typed IDs: the generator writes a catalog per Domain.Shared assembly, named `<Module>Ids.Catalog`; the module registers it explicitly (`services.AddIds(BankingIds.Catalog)`); each layer walks the catalog with a generic visitor (`Visit<TId, TValue>()`, no reflection): JSON + OpenAPI in the API, EF converters in the database, own visitor for new hosts. Route binding uses the generated `IParsable`.
+- Strongly typed IDs: the generator writes a catalog per Domain.Shared assembly, named `<Module>StronglyTypedIds.Catalog`; the module registers it explicitly (`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`); each layer walks the catalog with a generic visitor (`Visit<TId, TValue>()`, no reflection): JSON + OpenAPI in the API, EF converters in the database, own visitor for new hosts. Route binding uses the generated `IParsable`.
 
 ## Consequences
 - Many packages, manageable because all share one version.

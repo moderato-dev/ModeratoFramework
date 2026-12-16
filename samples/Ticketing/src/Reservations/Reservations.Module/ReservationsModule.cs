@@ -73,7 +73,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddIds(ReservationsIds.Catalog);
+        services.AddStronglyTypedIds(ReservationsStronglyTypedIds.Catalog);
         services.AddPermissions(ReservationsPermissions.All);
         services.AddModeratoLocalization(localization => localization.AddResources(ReservationsMessages.Assembly, ReservationsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
