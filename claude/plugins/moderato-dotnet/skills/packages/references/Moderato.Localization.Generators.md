@@ -25,9 +25,9 @@ Incremental source generator: checks `DomainError` records against the project's
 
 ## Use
 ```csharp
-// Banking.Domain.Shared/Accounts/*Error.cs — code = key; parameters = properties, camelCase
-public sealed record MaxAccountsReachedError(int Actual, int Maximum) : DomainError("accounts.max-reached");
-public sealed record InvalidAccountNameError(AccountNameProblem Reason) : DomainError("accounts.name-invalid");
+// Banking.Domain.Shared/Accounts/*Error.cs — code = key (passed through the error kind); parameters = properties, camelCase
+public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
+public sealed record InvalidAccountNameError(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
 ```
 
 ```json

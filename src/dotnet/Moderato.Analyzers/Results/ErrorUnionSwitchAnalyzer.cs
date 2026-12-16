@@ -41,7 +41,7 @@ public sealed class ErrorUnionSwitchAnalyzer : DiagnosticAnalyzer
 
         foreach (var arm in switchExpression.Arms)
         {
-            if (IsCatchAll(arm.Pattern, union) && !MapsByKind(arm.Value, symbols))
+            if (IsCatchAll(arm.Pattern, union) && !MapsByKind(arm, switchExpression.Value, symbols))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     Descriptors.CatchAllErrorArm, arm.Pattern.Syntax.GetLocation(), arm.Pattern.Syntax.ToString(), Display(union)));
@@ -61,12 +61,43 @@ public sealed class ErrorUnionSwitchAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.ErrorUnionSwitchStatement, location, Display(union)));
     }
 
-    private static bool MapsByKind(IOperation value, ResultSymbols symbols)
+    /// <summary>The arm only calls <c>From</c> on the switched error itself (or the arm's designation), nothing else.</summary>
+    private static bool MapsByKind(ISwitchExpressionArmOperation arm, IOperation governing, ResultSymbols symbols)
     {
-        while (value is IConversionOperation conversion)
-            value = conversion.Operand;
+        if (Unwrap(arm.Value) is not IInvocationOperation { Arguments.Length: 1 } invocation || !symbols.IsErrorKindMapper(invocation.TargetMethod))
+            return false;
 
-        return value is IInvocationOperation invocation && symbols.IsErrorKindMapper(invocation.TargetMethod);
+        var argument = Unwrap(invocation.Arguments[0].Value);
+        if (argument is ILocalReferenceOperation local && Designation(arm.Pattern) is { } designated)
+            return SymbolEqualityComparer.Default.Equals(local.Local, designated);
+
+        var switched = Unwrap(governing);
+        return SymbolEqualityComparer.Default.Equals(ReferencedSymbol(argument), ReferencedSymbol(switched))
+            && ReferencedSymbol(argument) is not null;
+    }
+
+    private static ILocalSymbol? Designation(IPatternOperation pattern) => pattern switch
+    {
+        IDeclarationPatternOperation { DeclaredSymbol: ILocalSymbol local } => local,
+        IRecursivePatternOperation { DeclaredSymbol: ILocalSymbol local } => local,
+        _ => null,
+    };
+
+    private static ISymbol? ReferencedSymbol(IOperation operation) => operation switch
+    {
+        IParameterReferenceOperation parameter => parameter.Parameter,
+        ILocalReferenceOperation local => local.Local,
+        IFieldReferenceOperation field => field.Field,
+        IPropertyReferenceOperation property => property.Property,
+        _ => null,
+    };
+
+    private static IOperation Unwrap(IOperation operation)
+    {
+        while (operation is IConversionOperation conversion)
+            operation = conversion.Operand;
+
+        return operation;
     }
 
     private static ITypeSymbol? ErrorUnionOf(IOperation value, ResultSymbols symbols)

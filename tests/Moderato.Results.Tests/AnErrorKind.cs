@@ -8,12 +8,12 @@ public sealed class AnErrorKind
 {
     public static TheoryData<DomainError, Type> SpecificErrors => new()
     {
-        { new CustomerNotFoundError(7), typeof(NotFound) },
-        { new UnknownBranchError("XYZ"), typeof(InvalidReference) },
-        { new AccountClosedError(3), typeof(StateConflict) },
-        { new MaxAccountsReachedError(6, 5), typeof(RuleViolation) },
-        { new InvalidAccountNameError("empty"), typeof(Invalid) },
-        { new ConcurrencyConflictError(), typeof(Concurrency) },
+        { new CustomerNotFoundError(7), typeof(NotFoundError) },
+        { new UnknownBranchError("XYZ"), typeof(InvalidReferenceError) },
+        { new AccountClosedError(3), typeof(StateConflictError) },
+        { new MaxAccountsReachedError(6, 5), typeof(RuleViolationError) },
+        { new InvalidAccountNameError("empty"), typeof(InvalidError) },
+        { new ConcurrencyConflictError(), typeof(ConcurrencyError) },
     };
 
     [Theory]
@@ -28,8 +28,8 @@ public sealed class AnErrorKind
     [Fact]
     public void Of_both_framework_concurrency_errors_is_Concurrency()
     {
-        Assert.IsAssignableFrom<Concurrency>(new ConcurrencyConflictError());
-        Assert.IsAssignableFrom<Concurrency>(new StaleVersionError(Expected: 3, Actual: 5));
+        Assert.IsAssignableFrom<ConcurrencyError>(new ConcurrencyConflictError());
+        Assert.IsAssignableFrom<ConcurrencyError>(new StaleVersionError(Expected: 3, Actual: 5));
     }
 
     [Fact]
@@ -37,6 +37,6 @@ public sealed class AnErrorKind
     {
         OpenAccountError error = new CustomerNotFoundError(7);
 
-        Assert.IsAssignableFrom<NotFound>(DomainError.From(error));
+        Assert.IsAssignableFrom<NotFoundError>(DomainError.From(error));
     }
 }

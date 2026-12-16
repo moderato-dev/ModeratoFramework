@@ -4,9 +4,9 @@ namespace Moderato.Messaging.Abstractions.Tests;
 
 public sealed class AMessageOutcome
 {
-    private sealed record OrderNotFoundError(long OrderId) : NotFound("orders.not-found");
+    private sealed record OrderNotFoundError(long OrderId) : NotFoundError("orders.not-found");
 
-    private sealed record OrderNotPendingError(long OrderId) : StateConflict("orders.not-pending");
+    private sealed record OrderNotPendingError(long OrderId) : StateConflictError("orders.not-pending");
 
     private sealed record KindlessError() : DomainError("tests.kindless");
 
@@ -58,8 +58,16 @@ public sealed class AMessageOutcome
     }
 
     [Fact]
-    public void From_refuses_an_error_without_a_kind() =>
-        Assert.Throws<ArgumentException>(() => MessageOutcome.From(new KindlessError()));
+    public void From_refuses_an_error_without_a_kind_and_names_the_rule() =>
+        Assert.Contains("MOD0107", Assert.Throws<ArgumentException>(() => MessageOutcome.From(new KindlessError())).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void From_rejects_a_stale_version_because_a_retry_reads_the_same_expected_version()
+    {
+        var outcome = MessageOutcome.From(new StaleVersionError(Expected: 3, Actual: 5));
+
+        Assert.Equal(MessageOutcomeKind.Rejected, outcome.Kind);
+    }
 
     [Fact]
     public void Default_is_no_valid_outcome()

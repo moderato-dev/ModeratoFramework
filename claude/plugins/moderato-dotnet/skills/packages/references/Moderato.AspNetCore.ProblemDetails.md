@@ -31,7 +31,7 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 }
 ```
 
-`problems.From(new MaxAccountsReachedError(Actual: 5, Maximum: 5))` (a `RuleViolation`) with `Accept-Language: nl`:
+`problems.From(new MaxAccountsReachedError(Actual: 5, Maximum: 5))` (a `RuleViolationError`) with `Accept-Language: nl`:
 ```json
 {
   "type": "https://docs.example.com/errors/accounts.max-reached",
@@ -48,7 +48,7 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 ## Behaviour
 |Case|Response|
 |-|-|
-|`From(error)`|`NotFound` 404, `InvalidReference` 422, `StateConflict` 409, `RuleViolation` 422, `Invalid` 400, `Concurrency` 409, `StaleVersionError` 412 (only `If-Match` causes it); otherwise as `Create`. An error without a kind: `ArgumentException` (500)|
+|`From(error)`|`NotFoundError` 404, `InvalidReferenceError` 422, `StateConflictError` 409, `RuleViolationError` 422, `InvalidError` 400, `ConcurrencyError` 409, `StaleVersionError` 412 (only `If-Match` causes it); otherwise as `Create`. An error without a kind: `ArgumentException` (500)|
 |`Create(error, status)`|`status`; `type` = base URI + code (no base URI: RFC 9110 section link); `detail` in `CurrentUICulture`|
 |`Validation(error, field)`|400; `errors[field]` = translated detail; same extension members|
 |Data annotations fail (body, `[AsParameters]`, parameters)|400, `errors` keyed by CLR path (`Name`, `Holders[1].Email`); contracts in other assemblies too|

@@ -11,8 +11,8 @@ namespace Moderato.AspNetCore.ProblemDetails;
 public interface IProblemFactory
 {
     /// <summary>
-    /// A problem whose status follows the error kind: <c>NotFound</c> 404, <c>InvalidReference</c> 422, <c>StateConflict</c> 409,
-    /// <c>RuleViolation</c> 422, <c>Invalid</c> 400, <c>Concurrency</c> 409 (<c>StaleVersionError</c> 412: only <c>If-Match</c> causes it).
+    /// A problem whose status follows the error kind: <c>NotFoundError</c> 404, <c>InvalidReferenceError</c> 422, <c>StateConflictError</c> 409,
+    /// <c>RuleViolationError</c> 422, <c>InvalidError</c> 400, <c>ConcurrencyError</c> 409 (<c>StaleVersionError</c> 412: only <c>If-Match</c> causes it).
     /// </summary>
     /// <typeparam name="TError">A <c>DomainError</c> or a <c>union</c> of them (read through <c>DomainError.From</c>).</typeparam>
     /// <param name="domainError">The error.</param>

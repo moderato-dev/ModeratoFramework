@@ -1,11 +1,11 @@
 #nullable enable
 abstract Moderato.Results.DomainError.<Clone>$() -> Moderato.Results.DomainError!
-Moderato.Results.Concurrency
-Moderato.Results.Concurrency.Concurrency(Moderato.Results.Concurrency! original) -> void
-Moderato.Results.Concurrency.Concurrency(string! code) -> void
 Moderato.Results.ConcurrencyConflictError
 Moderato.Results.ConcurrencyConflictError.ConcurrencyConflictError() -> void
 Moderato.Results.ConcurrencyConflictError.Equals(Moderato.Results.ConcurrencyConflictError? other) -> bool
+Moderato.Results.ConcurrencyError
+Moderato.Results.ConcurrencyError.ConcurrencyError(Moderato.Results.ConcurrencyError! original) -> void
+Moderato.Results.ConcurrencyError.ConcurrencyError(string! code) -> void
 Moderato.Results.DomainError
 Moderato.Results.DomainError.Code.get -> string!
 Moderato.Results.DomainError.Deconstruct(out string! Code) -> void
@@ -18,17 +18,17 @@ Moderato.Results.Failure<TError>.Error.get -> TError
 Moderato.Results.Failure<TError>.Error.init -> void
 Moderato.Results.Failure<TError>.Failure() -> void
 Moderato.Results.Failure<TError>.Failure(TError Error) -> void
-Moderato.Results.Invalid
-Moderato.Results.Invalid.Invalid(Moderato.Results.Invalid! original) -> void
-Moderato.Results.Invalid.Invalid(string! code) -> void
-Moderato.Results.InvalidReference
-Moderato.Results.InvalidReference.InvalidReference(Moderato.Results.InvalidReference! original) -> void
-Moderato.Results.InvalidReference.InvalidReference(string! code) -> void
+Moderato.Results.InvalidError
+Moderato.Results.InvalidError.InvalidError(Moderato.Results.InvalidError! original) -> void
+Moderato.Results.InvalidError.InvalidError(string! code) -> void
+Moderato.Results.InvalidReferenceError
+Moderato.Results.InvalidReferenceError.InvalidReferenceError(Moderato.Results.InvalidReferenceError! original) -> void
+Moderato.Results.InvalidReferenceError.InvalidReferenceError(string! code) -> void
 Moderato.Results.MustUseAttribute
 Moderato.Results.MustUseAttribute.MustUseAttribute() -> void
-Moderato.Results.NotFound
-Moderato.Results.NotFound.NotFound(Moderato.Results.NotFound! original) -> void
-Moderato.Results.NotFound.NotFound(string! code) -> void
+Moderato.Results.NotFoundError
+Moderato.Results.NotFoundError.NotFoundError(Moderato.Results.NotFoundError! original) -> void
+Moderato.Results.NotFoundError.NotFoundError(string! code) -> void
 Moderato.Results.Result
 Moderato.Results.Result<T, TError>
 Moderato.Results.Result<T, TError>.Equals(Moderato.Results.Result<T, TError> other) -> bool
@@ -48,9 +48,9 @@ Moderato.Results.Result<TError>.IsSuccess.get -> bool
 Moderato.Results.Result<TError>.MapError<TOther>(System.Func<TError, TOther>! map) -> Moderato.Results.Result<TOther>
 Moderato.Results.Result<TError>.Match<TResult>(System.Func<TResult>! success, System.Func<TError, TResult>! failure) -> TResult
 Moderato.Results.Result<TError>.Result() -> void
-Moderato.Results.RuleViolation
-Moderato.Results.RuleViolation.RuleViolation(Moderato.Results.RuleViolation! original) -> void
-Moderato.Results.RuleViolation.RuleViolation(string! code) -> void
+Moderato.Results.RuleViolationError
+Moderato.Results.RuleViolationError.RuleViolationError(Moderato.Results.RuleViolationError! original) -> void
+Moderato.Results.RuleViolationError.RuleViolationError(string! code) -> void
 Moderato.Results.StaleVersionError
 Moderato.Results.StaleVersionError.Actual.get -> long
 Moderato.Results.StaleVersionError.Actual.init -> void
@@ -59,9 +59,9 @@ Moderato.Results.StaleVersionError.Equals(Moderato.Results.StaleVersionError? ot
 Moderato.Results.StaleVersionError.Expected.get -> long
 Moderato.Results.StaleVersionError.Expected.init -> void
 Moderato.Results.StaleVersionError.StaleVersionError(long Expected, long Actual) -> void
-Moderato.Results.StateConflict
-Moderato.Results.StateConflict.StateConflict(Moderato.Results.StateConflict! original) -> void
-Moderato.Results.StateConflict.StateConflict(string! code) -> void
+Moderato.Results.StateConflictError
+Moderato.Results.StateConflictError.StateConflictError(Moderato.Results.StateConflictError! original) -> void
+Moderato.Results.StateConflictError.StateConflictError(string! code) -> void
 Moderato.Results.Success
 Moderato.Results.Success.Equals(Moderato.Results.Success other) -> bool
 Moderato.Results.Success.Success() -> void
@@ -72,85 +72,85 @@ Moderato.Results.Success<T>.Success() -> void
 Moderato.Results.Success<T>.Success(T Value) -> void
 Moderato.Results.Success<T>.Value.get -> T
 Moderato.Results.Success<T>.Value.init -> void
-override abstract Moderato.Results.Concurrency.<Clone>$() -> Moderato.Results.Concurrency!
-override abstract Moderato.Results.Invalid.<Clone>$() -> Moderato.Results.Invalid!
-override abstract Moderato.Results.InvalidReference.<Clone>$() -> Moderato.Results.InvalidReference!
-override abstract Moderato.Results.NotFound.<Clone>$() -> Moderato.Results.NotFound!
-override abstract Moderato.Results.RuleViolation.<Clone>$() -> Moderato.Results.RuleViolation!
-override abstract Moderato.Results.StateConflict.<Clone>$() -> Moderato.Results.StateConflict!
-override Moderato.Results.Concurrency.EqualityContract.get -> System.Type!
-override Moderato.Results.Concurrency.Equals(object? obj) -> bool
-override Moderato.Results.Concurrency.GetHashCode() -> int
-override Moderato.Results.Concurrency.PrintMembers(System.Text.StringBuilder! builder) -> bool
-override Moderato.Results.Concurrency.ToString() -> string!
+override abstract Moderato.Results.ConcurrencyError.<Clone>$() -> Moderato.Results.ConcurrencyError!
+override abstract Moderato.Results.InvalidError.<Clone>$() -> Moderato.Results.InvalidError!
+override abstract Moderato.Results.InvalidReferenceError.<Clone>$() -> Moderato.Results.InvalidReferenceError!
+override abstract Moderato.Results.NotFoundError.<Clone>$() -> Moderato.Results.NotFoundError!
+override abstract Moderato.Results.RuleViolationError.<Clone>$() -> Moderato.Results.RuleViolationError!
+override abstract Moderato.Results.StateConflictError.<Clone>$() -> Moderato.Results.StateConflictError!
 override Moderato.Results.ConcurrencyConflictError.<Clone>$() -> Moderato.Results.ConcurrencyConflictError!
 override Moderato.Results.ConcurrencyConflictError.Equals(object? obj) -> bool
 override Moderato.Results.ConcurrencyConflictError.GetHashCode() -> int
 override Moderato.Results.ConcurrencyConflictError.ToString() -> string!
+override Moderato.Results.ConcurrencyError.EqualityContract.get -> System.Type!
+override Moderato.Results.ConcurrencyError.Equals(object? obj) -> bool
+override Moderato.Results.ConcurrencyError.GetHashCode() -> int
+override Moderato.Results.ConcurrencyError.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Moderato.Results.ConcurrencyError.ToString() -> string!
 override Moderato.Results.DomainError.Equals(object? obj) -> bool
 override Moderato.Results.DomainError.GetHashCode() -> int
 override Moderato.Results.DomainError.ToString() -> string!
 override Moderato.Results.Failure<TError>.GetHashCode() -> int
-override Moderato.Results.Invalid.EqualityContract.get -> System.Type!
-override Moderato.Results.Invalid.Equals(object? obj) -> bool
-override Moderato.Results.Invalid.GetHashCode() -> int
-override Moderato.Results.Invalid.PrintMembers(System.Text.StringBuilder! builder) -> bool
-override Moderato.Results.Invalid.ToString() -> string!
-override Moderato.Results.InvalidReference.EqualityContract.get -> System.Type!
-override Moderato.Results.InvalidReference.Equals(object? obj) -> bool
-override Moderato.Results.InvalidReference.GetHashCode() -> int
-override Moderato.Results.InvalidReference.PrintMembers(System.Text.StringBuilder! builder) -> bool
-override Moderato.Results.InvalidReference.ToString() -> string!
-override Moderato.Results.NotFound.EqualityContract.get -> System.Type!
-override Moderato.Results.NotFound.Equals(object? obj) -> bool
-override Moderato.Results.NotFound.GetHashCode() -> int
-override Moderato.Results.NotFound.PrintMembers(System.Text.StringBuilder! builder) -> bool
-override Moderato.Results.NotFound.ToString() -> string!
+override Moderato.Results.InvalidError.EqualityContract.get -> System.Type!
+override Moderato.Results.InvalidError.Equals(object? obj) -> bool
+override Moderato.Results.InvalidError.GetHashCode() -> int
+override Moderato.Results.InvalidError.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Moderato.Results.InvalidError.ToString() -> string!
+override Moderato.Results.InvalidReferenceError.EqualityContract.get -> System.Type!
+override Moderato.Results.InvalidReferenceError.Equals(object? obj) -> bool
+override Moderato.Results.InvalidReferenceError.GetHashCode() -> int
+override Moderato.Results.InvalidReferenceError.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Moderato.Results.InvalidReferenceError.ToString() -> string!
+override Moderato.Results.NotFoundError.EqualityContract.get -> System.Type!
+override Moderato.Results.NotFoundError.Equals(object? obj) -> bool
+override Moderato.Results.NotFoundError.GetHashCode() -> int
+override Moderato.Results.NotFoundError.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Moderato.Results.NotFoundError.ToString() -> string!
 override Moderato.Results.Result<T, TError>.Equals(object? obj) -> bool
 override Moderato.Results.Result<T, TError>.GetHashCode() -> int
 override Moderato.Results.Result<T, TError>.ToString() -> string!
 override Moderato.Results.Result<TError>.Equals(object? obj) -> bool
 override Moderato.Results.Result<TError>.GetHashCode() -> int
 override Moderato.Results.Result<TError>.ToString() -> string!
-override Moderato.Results.RuleViolation.EqualityContract.get -> System.Type!
-override Moderato.Results.RuleViolation.Equals(object? obj) -> bool
-override Moderato.Results.RuleViolation.GetHashCode() -> int
-override Moderato.Results.RuleViolation.PrintMembers(System.Text.StringBuilder! builder) -> bool
-override Moderato.Results.RuleViolation.ToString() -> string!
+override Moderato.Results.RuleViolationError.EqualityContract.get -> System.Type!
+override Moderato.Results.RuleViolationError.Equals(object? obj) -> bool
+override Moderato.Results.RuleViolationError.GetHashCode() -> int
+override Moderato.Results.RuleViolationError.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Moderato.Results.RuleViolationError.ToString() -> string!
 override Moderato.Results.StaleVersionError.<Clone>$() -> Moderato.Results.StaleVersionError!
 override Moderato.Results.StaleVersionError.Equals(object? obj) -> bool
 override Moderato.Results.StaleVersionError.GetHashCode() -> int
 override Moderato.Results.StaleVersionError.ToString() -> string!
-override Moderato.Results.StateConflict.EqualityContract.get -> System.Type!
-override Moderato.Results.StateConflict.Equals(object? obj) -> bool
-override Moderato.Results.StateConflict.GetHashCode() -> int
-override Moderato.Results.StateConflict.PrintMembers(System.Text.StringBuilder! builder) -> bool
-override Moderato.Results.StateConflict.ToString() -> string!
+override Moderato.Results.StateConflictError.EqualityContract.get -> System.Type!
+override Moderato.Results.StateConflictError.Equals(object? obj) -> bool
+override Moderato.Results.StateConflictError.GetHashCode() -> int
+override Moderato.Results.StateConflictError.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Moderato.Results.StateConflictError.ToString() -> string!
 override Moderato.Results.Success.GetHashCode() -> int
 override Moderato.Results.Success<T>.GetHashCode() -> int
-override sealed Moderato.Results.Concurrency.Equals(Moderato.Results.DomainError? other) -> bool
-override sealed Moderato.Results.ConcurrencyConflictError.Equals(Moderato.Results.Concurrency? other) -> bool
-override sealed Moderato.Results.Invalid.Equals(Moderato.Results.DomainError? other) -> bool
-override sealed Moderato.Results.InvalidReference.Equals(Moderato.Results.DomainError? other) -> bool
-override sealed Moderato.Results.NotFound.Equals(Moderato.Results.DomainError? other) -> bool
-override sealed Moderato.Results.RuleViolation.Equals(Moderato.Results.DomainError? other) -> bool
-override sealed Moderato.Results.StaleVersionError.Equals(Moderato.Results.Concurrency? other) -> bool
-override sealed Moderato.Results.StateConflict.Equals(Moderato.Results.DomainError? other) -> bool
-static Moderato.Results.Concurrency.operator !=(Moderato.Results.Concurrency? left, Moderato.Results.Concurrency? right) -> bool
-static Moderato.Results.Concurrency.operator ==(Moderato.Results.Concurrency? left, Moderato.Results.Concurrency? right) -> bool
+override sealed Moderato.Results.ConcurrencyConflictError.Equals(Moderato.Results.ConcurrencyError? other) -> bool
+override sealed Moderato.Results.ConcurrencyError.Equals(Moderato.Results.DomainError? other) -> bool
+override sealed Moderato.Results.InvalidError.Equals(Moderato.Results.DomainError? other) -> bool
+override sealed Moderato.Results.InvalidReferenceError.Equals(Moderato.Results.DomainError? other) -> bool
+override sealed Moderato.Results.NotFoundError.Equals(Moderato.Results.DomainError? other) -> bool
+override sealed Moderato.Results.RuleViolationError.Equals(Moderato.Results.DomainError? other) -> bool
+override sealed Moderato.Results.StaleVersionError.Equals(Moderato.Results.ConcurrencyError? other) -> bool
+override sealed Moderato.Results.StateConflictError.Equals(Moderato.Results.DomainError? other) -> bool
 static Moderato.Results.ConcurrencyConflictError.operator !=(Moderato.Results.ConcurrencyConflictError? left, Moderato.Results.ConcurrencyConflictError? right) -> bool
 static Moderato.Results.ConcurrencyConflictError.operator ==(Moderato.Results.ConcurrencyConflictError? left, Moderato.Results.ConcurrencyConflictError? right) -> bool
+static Moderato.Results.ConcurrencyError.operator !=(Moderato.Results.ConcurrencyError? left, Moderato.Results.ConcurrencyError? right) -> bool
+static Moderato.Results.ConcurrencyError.operator ==(Moderato.Results.ConcurrencyError? left, Moderato.Results.ConcurrencyError? right) -> bool
 static Moderato.Results.DomainError.From<TError>(TError error) -> Moderato.Results.DomainError!
 static Moderato.Results.DomainError.operator !=(Moderato.Results.DomainError? left, Moderato.Results.DomainError? right) -> bool
 static Moderato.Results.DomainError.operator ==(Moderato.Results.DomainError? left, Moderato.Results.DomainError? right) -> bool
 static Moderato.Results.Failure<TError>.operator !=(Moderato.Results.Failure<TError> left, Moderato.Results.Failure<TError> right) -> bool
 static Moderato.Results.Failure<TError>.operator ==(Moderato.Results.Failure<TError> left, Moderato.Results.Failure<TError> right) -> bool
-static Moderato.Results.Invalid.operator !=(Moderato.Results.Invalid? left, Moderato.Results.Invalid? right) -> bool
-static Moderato.Results.Invalid.operator ==(Moderato.Results.Invalid? left, Moderato.Results.Invalid? right) -> bool
-static Moderato.Results.InvalidReference.operator !=(Moderato.Results.InvalidReference? left, Moderato.Results.InvalidReference? right) -> bool
-static Moderato.Results.InvalidReference.operator ==(Moderato.Results.InvalidReference? left, Moderato.Results.InvalidReference? right) -> bool
-static Moderato.Results.NotFound.operator !=(Moderato.Results.NotFound? left, Moderato.Results.NotFound? right) -> bool
-static Moderato.Results.NotFound.operator ==(Moderato.Results.NotFound? left, Moderato.Results.NotFound? right) -> bool
+static Moderato.Results.InvalidError.operator !=(Moderato.Results.InvalidError? left, Moderato.Results.InvalidError? right) -> bool
+static Moderato.Results.InvalidError.operator ==(Moderato.Results.InvalidError? left, Moderato.Results.InvalidError? right) -> bool
+static Moderato.Results.InvalidReferenceError.operator !=(Moderato.Results.InvalidReferenceError? left, Moderato.Results.InvalidReferenceError? right) -> bool
+static Moderato.Results.InvalidReferenceError.operator ==(Moderato.Results.InvalidReferenceError? left, Moderato.Results.InvalidReferenceError? right) -> bool
+static Moderato.Results.NotFoundError.operator !=(Moderato.Results.NotFoundError? left, Moderato.Results.NotFoundError? right) -> bool
+static Moderato.Results.NotFoundError.operator ==(Moderato.Results.NotFoundError? left, Moderato.Results.NotFoundError? right) -> bool
 static Moderato.Results.Result.Fail<TError>(TError error) -> Moderato.Results.Failure<TError>
 static Moderato.Results.Result.Ok() -> Moderato.Results.Success
 static Moderato.Results.Result.Ok<T>(T value) -> Moderato.Results.Success<T>
@@ -165,25 +165,25 @@ static Moderato.Results.Result<TError>.implicit operator Moderato.Results.Result
 static Moderato.Results.Result<TError>.implicit operator Moderato.Results.Result<TError>(TError error) -> Moderato.Results.Result<TError>
 static Moderato.Results.Result<TError>.operator !=(Moderato.Results.Result<TError> left, Moderato.Results.Result<TError> right) -> bool
 static Moderato.Results.Result<TError>.operator ==(Moderato.Results.Result<TError> left, Moderato.Results.Result<TError> right) -> bool
-static Moderato.Results.RuleViolation.operator !=(Moderato.Results.RuleViolation? left, Moderato.Results.RuleViolation? right) -> bool
-static Moderato.Results.RuleViolation.operator ==(Moderato.Results.RuleViolation? left, Moderato.Results.RuleViolation? right) -> bool
+static Moderato.Results.RuleViolationError.operator !=(Moderato.Results.RuleViolationError? left, Moderato.Results.RuleViolationError? right) -> bool
+static Moderato.Results.RuleViolationError.operator ==(Moderato.Results.RuleViolationError? left, Moderato.Results.RuleViolationError? right) -> bool
 static Moderato.Results.StaleVersionError.operator !=(Moderato.Results.StaleVersionError? left, Moderato.Results.StaleVersionError? right) -> bool
 static Moderato.Results.StaleVersionError.operator ==(Moderato.Results.StaleVersionError? left, Moderato.Results.StaleVersionError? right) -> bool
-static Moderato.Results.StateConflict.operator !=(Moderato.Results.StateConflict? left, Moderato.Results.StateConflict? right) -> bool
-static Moderato.Results.StateConflict.operator ==(Moderato.Results.StateConflict? left, Moderato.Results.StateConflict? right) -> bool
+static Moderato.Results.StateConflictError.operator !=(Moderato.Results.StateConflictError? left, Moderato.Results.StateConflictError? right) -> bool
+static Moderato.Results.StateConflictError.operator ==(Moderato.Results.StateConflictError? left, Moderato.Results.StateConflictError? right) -> bool
 static Moderato.Results.Success.operator !=(Moderato.Results.Success left, Moderato.Results.Success right) -> bool
 static Moderato.Results.Success.operator ==(Moderato.Results.Success left, Moderato.Results.Success right) -> bool
 static Moderato.Results.Success<T>.operator !=(Moderato.Results.Success<T> left, Moderato.Results.Success<T> right) -> bool
 static Moderato.Results.Success<T>.operator ==(Moderato.Results.Success<T> left, Moderato.Results.Success<T> right) -> bool
-virtual Moderato.Results.Concurrency.Equals(Moderato.Results.Concurrency? other) -> bool
+virtual Moderato.Results.ConcurrencyError.Equals(Moderato.Results.ConcurrencyError? other) -> bool
 virtual Moderato.Results.DomainError.EqualityContract.get -> System.Type!
 virtual Moderato.Results.DomainError.Equals(Moderato.Results.DomainError? other) -> bool
 virtual Moderato.Results.DomainError.PrintMembers(System.Text.StringBuilder! builder) -> bool
-virtual Moderato.Results.Invalid.Equals(Moderato.Results.Invalid? other) -> bool
-virtual Moderato.Results.InvalidReference.Equals(Moderato.Results.InvalidReference? other) -> bool
-virtual Moderato.Results.NotFound.Equals(Moderato.Results.NotFound? other) -> bool
-virtual Moderato.Results.RuleViolation.Equals(Moderato.Results.RuleViolation? other) -> bool
-virtual Moderato.Results.StateConflict.Equals(Moderato.Results.StateConflict? other) -> bool
+virtual Moderato.Results.InvalidError.Equals(Moderato.Results.InvalidError? other) -> bool
+virtual Moderato.Results.InvalidReferenceError.Equals(Moderato.Results.InvalidReferenceError? other) -> bool
+virtual Moderato.Results.NotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+virtual Moderato.Results.RuleViolationError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+virtual Moderato.Results.StateConflictError.Equals(Moderato.Results.StateConflictError? other) -> bool
 ~override Moderato.Results.Failure<TError>.Equals(object obj) -> bool
 ~override Moderato.Results.Failure<TError>.ToString() -> string
 ~override Moderato.Results.Success.Equals(object obj) -> bool

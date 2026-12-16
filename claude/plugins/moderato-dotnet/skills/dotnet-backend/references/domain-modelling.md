@@ -13,7 +13,7 @@
 - Inside the domain: values are valid; a violation is a bug → throw (`ArgumentNullException.ThrowIfNull`).
 
 ## Errors
-- Sealed record per error in `Domain.Shared`, derived from its error kind: `RuleViolation("<area>.<kebab-code>")` (MOD0107); parameters are typed properties, domain identity only, never request field names. A reason is an enum (`AccountNameProblem`), not a string: the translation `select`s on its kebab-case name. Details: [results-and-errors.md](results-and-errors.md).
+- Sealed record per error in `Domain.Shared`, derived from its error kind: `RuleViolationError("<area>.<kebab-code>")` (MOD0107); parameters are typed properties, domain identity only, never request field names. A reason is an enum (`AccountNameProblem`), not a string: the translation `select`s on its kebab-case name. Details: [results-and-errors.md](results-and-errors.md).
 
 ## Domain events
 - `sealed record X(...) : IDomainEvent` in `Domain`; raised by the aggregate with `Raise`, dequeued by the repository on save.

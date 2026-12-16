@@ -33,10 +33,10 @@ public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent i
 {
     var order = await repository.GetAsync(integrationEvent.OrderId, cancellationToken);
     if (order is null)
-        return MessageOutcome.From(new OrderNotFoundError(integrationEvent.OrderId));   // NotFound → Reject
+        return MessageOutcome.From(new OrderNotFoundError(integrationEvent.OrderId));   // NotFoundError → Reject
     order.MarkPaid();
     var saved = await repository.SaveAsync(order, cancellationToken);
-    return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // Concurrency → Retry: reload and run again
+    return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError → Retry: reload and run again
 }
 ```
 
@@ -44,7 +44,7 @@ public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent i
 |Handler returns / does|Pump does|Ends as|
 |-|-|-|
 |`MessageOutcome.Handled`|Records the inbox row|Done; a redelivery is a `Duplicate`|
-|`MessageOutcome.From(error)`|By error kind: `Concurrency` as `Retry`, every other kind as `Reject`; no kind: `ArgumentException`|As below|
+|`MessageOutcome.From(error)`|By error kind: `ConcurrencyError` as `Retry` (`StaleVersionError` as `Reject`), every other kind as `Reject`; no kind: `ArgumentException`|As below|
 |`MessageOutcome.Retry(error)` (e.g. `ConcurrencyConflictError`)|Runs again in a fresh scope (reload), up to `MaxHandlerAttempts`|Then an exception: redelivered with backoff|
 |`MessageOutcome.Reject(error)`|No inbox row, no retry|Dead letter, reason `<code>: <error>`|
 |Throws|Scope disposed, no inbox row|Redelivered with backoff, dead letter after `MaxAttempts`|

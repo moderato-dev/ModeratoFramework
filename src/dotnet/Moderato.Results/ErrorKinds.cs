@@ -5,13 +5,13 @@ namespace Moderato.Results;
 
 /// <summary>
 /// Error kind: the object the operation is about does not exist, or the caller may not know it exists (hidden by
-/// authorization, another tenant). <c>public sealed record AccountNotFoundError(AccountId AccountId) : NotFound("accounts.not-found");</c>
+/// authorization, another tenant). <c>public sealed record AccountNotFoundError(AccountId AccountId) : NotFoundError("accounts.not-found");</c>
 /// </summary>
-public abstract record NotFound : DomainError
+public abstract record NotFoundError : DomainError
 {
     /// <summary>Sets the code of the specific error.</summary>
     /// <param name="code">Stable code <c>area.code</c>; also the translation key.</param>
-    protected NotFound(string code)
+    protected NotFoundError(string code)
         : base(code)
     {
     }
@@ -19,13 +19,13 @@ public abstract record NotFound : DomainError
 
 /// <summary>
 /// Error kind: an object the input refers to (not the object the operation is about) does not exist or is hidden.
-/// <c>public sealed record UnknownBranchError(BranchCode Branch) : InvalidReference("branches.unknown");</c>
+/// <c>public sealed record UnknownBranchError(BranchCode Branch) : InvalidReferenceError("branches.unknown");</c>
 /// </summary>
-public abstract record InvalidReference : DomainError
+public abstract record InvalidReferenceError : DomainError
 {
     /// <summary>Sets the code of the specific error.</summary>
     /// <param name="code">Stable code <c>area.code</c>; also the translation key.</param>
-    protected InvalidReference(string code)
+    protected InvalidReferenceError(string code)
         : base(code)
     {
     }
@@ -33,13 +33,13 @@ public abstract record InvalidReference : DomainError
 
 /// <summary>
 /// Error kind: the object's current state does not allow the operation (closed, not pending, already sent).
-/// <c>public sealed record AccountClosedError(AccountId AccountId) : StateConflict("accounts.closed");</c>
+/// <c>public sealed record AccountClosedError(AccountId AccountId) : StateConflictError("accounts.closed");</c>
 /// </summary>
-public abstract record StateConflict : DomainError
+public abstract record StateConflictError : DomainError
 {
     /// <summary>Sets the code of the specific error.</summary>
     /// <param name="code">Stable code <c>area.code</c>; also the translation key.</param>
-    protected StateConflict(string code)
+    protected StateConflictError(string code)
         : base(code)
     {
     }
@@ -47,13 +47,13 @@ public abstract record StateConflict : DomainError
 
 /// <summary>
 /// Error kind: a business rule forbids the operation (a limit, a policy).
-/// <c>public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolation("accounts.max-reached");</c>
+/// <c>public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");</c>
 /// </summary>
-public abstract record RuleViolation : DomainError
+public abstract record RuleViolationError : DomainError
 {
     /// <summary>Sets the code of the specific error.</summary>
     /// <param name="code">Stable code <c>area.code</c>; also the translation key.</param>
-    protected RuleViolation(string code)
+    protected RuleViolationError(string code)
         : base(code)
     {
     }
@@ -62,13 +62,13 @@ public abstract record RuleViolation : DomainError
 /// <summary>
 /// Error kind: a value is not valid (empty, too long, out of range). The error names the domain concept, never a request
 /// field: the boundary maps it to its own field.
-/// <c>public sealed record InvalidAccountNameError(AccountNameProblem Reason) : Invalid("accounts.name-invalid");</c>
+/// <c>public sealed record InvalidAccountNameError(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");</c>
 /// </summary>
-public abstract record Invalid : DomainError
+public abstract record InvalidError : DomainError
 {
     /// <summary>Sets the code of the specific error.</summary>
     /// <param name="code">Stable code <c>area.code</c>; also the translation key.</param>
-    protected Invalid(string code)
+    protected InvalidError(string code)
         : base(code)
     {
     }
@@ -78,11 +78,11 @@ public abstract record Invalid : DomainError
 /// Error kind: the object changed since it was read (<see cref="ConcurrencyConflictError"/>, <see cref="StaleVersionError"/>);
 /// trying again on fresh data may succeed.
 /// </summary>
-public abstract record Concurrency : DomainError
+public abstract record ConcurrencyError : DomainError
 {
     /// <summary>Sets the code of the specific error.</summary>
     /// <param name="code">Stable code <c>area.code</c>; also the translation key.</param>
-    protected Concurrency(string code)
+    protected ConcurrencyError(string code)
         : base(code)
     {
     }

@@ -21,12 +21,12 @@ internal static class ResultTypeNames
     /// <summary>The error kinds: every specific error derives from one (MOD0107).</summary>
     public static readonly string[] ErrorKinds =
     [
-        "Moderato.Results.NotFound",
-        "Moderato.Results.InvalidReference",
-        "Moderato.Results.StateConflict",
-        "Moderato.Results.RuleViolation",
-        "Moderato.Results.Invalid",
-        "Moderato.Results.Concurrency",
+        "Moderato.Results.NotFoundError",
+        "Moderato.Results.InvalidReferenceError",
+        "Moderato.Results.StateConflictError",
+        "Moderato.Results.RuleViolationError",
+        "Moderato.Results.InvalidError",
+        "Moderato.Results.ConcurrencyError",
     ];
 
     /// <summary>

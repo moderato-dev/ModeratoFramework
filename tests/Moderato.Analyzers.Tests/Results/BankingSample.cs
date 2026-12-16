@@ -24,10 +24,10 @@ internal static class BankingSample
             public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));
         }
 
-        public sealed record InvalidAccountNameError(string Reason) : Invalid("accounts.name-invalid");
-        public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolation("accounts.max-reached");
-        public sealed record CustomerBlockedError(CustomerId CustomerId) : RuleViolation("accounts.customer-blocked");
-        public sealed record CustomerNotFoundError(CustomerId CustomerId) : NotFound("customers.not-found");
+        public sealed record InvalidAccountNameError(string Reason) : InvalidError("accounts.name-invalid");
+        public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
+        public sealed record CustomerBlockedError(CustomerId CustomerId) : RuleViolationError("accounts.customer-blocked");
+        public sealed record CustomerNotFoundError(CustomerId CustomerId) : NotFoundError("customers.not-found");
 
         public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
         public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,

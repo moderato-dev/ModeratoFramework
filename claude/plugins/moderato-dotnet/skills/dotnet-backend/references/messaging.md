@@ -54,7 +54,7 @@ public sealed class RecordAccountOpened(ICustomerRepository customers, IJobSched
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
         if (customer is null)
-            return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFound: rejected (dead letter)
+            return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
 
         if (integrationEvent.IsFirstAccount)
         {
@@ -66,14 +66,14 @@ public sealed class RecordAccountOpened(ICustomerRepository customers, IJobSched
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // Concurrency: retried (reload, run again)
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError: retried (reload, run again)
     }
 }
 ```
 |Outcome|Meaning|
 |-|-|
 |`Handled`|Done; inbox row committed with the handler's save; a redelivery is `Duplicate`|
-|`From(error)`|By error kind: `Concurrency` → `Retry`, every other kind → `Reject`; override single errors in a switch above `_ => MessageOutcome.From(error)`|
+|`From(error)`|By error kind: `ConcurrencyError` → `Retry` (not `StaleVersionError`), every other kind → `Reject`; override single errors in a switch above `_ => MessageOutcome.From(error)`|
 |`Retry(error)`|Retryable business outcome (`ConcurrencyConflictError`): run again in a fresh scope, max 3, then an exception|
 |`Reject(error)`|Permanent: dead letter at once with the reason|
 |exception|Transient: redelivered with backoff, dead letter after `MaxAttempts`|

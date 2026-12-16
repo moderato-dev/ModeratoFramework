@@ -4,4 +4,4 @@ namespace Banking.Domain.Shared.Accounts;
 
 /// <summary>No account with this ID, or one the caller may not know about.</summary>
 /// <param name="AccountId">The ID asked for.</param>
-public sealed record AccountNotFoundError(AccountId AccountId) : NotFound("accounts.not-found");
+public sealed record AccountNotFoundError(AccountId AccountId) : NotFoundError("accounts.not-found");

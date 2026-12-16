@@ -13,7 +13,7 @@ internal static class LocalizationDiagnostics
     public static readonly DiagnosticDescriptor NonConstantCode = Create(
         "MODL001",
         "Domain error code is not a compile-time constant",
-        "Domain error '{0}' must pass a constant code to its base constructor, e.g. : RuleViolation(\"area.code\"); the code is the translation key",
+        "Domain error '{0}' must pass a constant code to its base constructor, e.g. : RuleViolationError(\"area.code\"); the code is the translation key",
         DiagnosticSeverity.Error);
 
     public static readonly DiagnosticDescriptor MissingKey = Create(

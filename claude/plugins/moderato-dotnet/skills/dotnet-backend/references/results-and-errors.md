@@ -33,20 +33,20 @@ public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, Cu
 
 |Kind|When|`problems.From`|`MessageOutcome.From`|
 |-|-|-|-|
-|`NotFound`|The object of the operation is missing, or the caller may not know it (authorization, other tenant)|404|Reject|
-|`InvalidReference`|An object the input refers to is missing or hidden|422|Reject|
-|`StateConflict`|The object's state does not allow it (closed, not pending)|409|Reject|
-|`RuleViolation`|A business rule forbids it (limit, policy)|422|Reject|
-|`Invalid`|A value is not valid (the boundary names the field)|400|Reject|
-|`Concurrency`|Changed since read: `ConcurrencyConflictError`, `StaleVersionError`|409 (`StaleVersionError` 412)|Retry|
+|`NotFoundError`|The object of the operation is missing, or the caller may not know it (authorization, other tenant)|404|Reject|
+|`InvalidReferenceError`|An object the input refers to is missing or hidden|422|Reject|
+|`StateConflictError`|The object's state does not allow it (closed, not pending)|409|Reject|
+|`RuleViolationError`|A business rule forbids it (limit, policy)|422|Reject|
+|`InvalidError`|A value is not valid (the boundary names the field)|400|Reject|
+|`ConcurrencyError`|Changed since read: `ConcurrencyConflictError`, `StaleVersionError`|409 (`StaleVersionError` 412)|Retry (`StaleVersionError`: Reject)|
 - The localization generator derives keys and placeholders; `MODL0xx` build diagnostics fail on a missing key, wrong placeholder or invalid ICU ([localization skill](../../../../moderato-engineering/skills/localization/SKILL.md)); convention test: every error translated in every language.
 
 ## Framework errors
 |Error|Kind|Code|Status|Use|
 |-|-|-|-|-|
-|`ConcurrencyConflictError`|`Concurrency`|`concurrency.conflict`|409|Repository `SaveAsync`: changed or deleted since loaded|
-|`StaleVersionError(Expected, Actual)`|`Concurrency`|`concurrency.stale-version`|412|Handler, before changing anything: `If-Match` is not the current version|
-|`PatchConflictError` / `InvalidPatchError`|`StateConflict` / `Invalid`|`patch.conflict` / `patch.invalid`|409 / 400|`ApplyWithTests`|
+|`ConcurrencyConflictError`|`ConcurrencyError`|`concurrency.conflict`|409|Repository `SaveAsync`: changed or deleted since loaded|
+|`StaleVersionError(Expected, Actual)`|`ConcurrencyError`|`concurrency.stale-version`|412|Handler, before changing anything: `If-Match` is not the current version|
+|`PatchConflictError` / `InvalidPatchError`|`StateConflictError` / `InvalidError`|`patch.conflict` / `patch.invalid`|409 / 400|`ApplyWithTests`|
 
 Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`, `patch.*`) are translated by `Moderato.AspNetCore.ProblemDetails` (en, nl, fr, de) when registered.
 

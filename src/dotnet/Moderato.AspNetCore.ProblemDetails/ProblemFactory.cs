@@ -48,14 +48,14 @@ internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<Mo
     private static int StatusOf(DomainError error) => error switch
     {
         StaleVersionError => StatusCodes.Status412PreconditionFailed,
-        NotFound => StatusCodes.Status404NotFound,
-        InvalidReference => StatusCodes.Status422UnprocessableEntity,
-        StateConflict => StatusCodes.Status409Conflict,
-        RuleViolation => StatusCodes.Status422UnprocessableEntity,
-        Invalid => StatusCodes.Status400BadRequest,
-        Concurrency => StatusCodes.Status409Conflict,
+        NotFoundError => StatusCodes.Status404NotFound,
+        InvalidReferenceError => StatusCodes.Status422UnprocessableEntity,
+        StateConflictError => StatusCodes.Status409Conflict,
+        RuleViolationError => StatusCodes.Status422UnprocessableEntity,
+        InvalidError => StatusCodes.Status400BadRequest,
+        ConcurrencyError => StatusCodes.Status409Conflict,
         _ => throw new ArgumentException(
-            $"{error.GetType().Name} derives from no error kind (NotFound, InvalidReference, StateConflict, RuleViolation, Invalid, Concurrency).",
+            $"{error.GetType().Name} derives from no error kind (NotFoundError, InvalidReferenceError, StateConflictError, RuleViolationError, InvalidError, ConcurrencyError): MOD0107.",
             nameof(error)),
     };
 

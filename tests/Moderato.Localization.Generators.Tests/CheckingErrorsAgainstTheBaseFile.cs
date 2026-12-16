@@ -37,7 +37,7 @@ public sealed class CheckingErrorsAgainstTheBaseFile
         var run = GeneratorHarness.Run(
             """
             using Moderato.Results;
-            public sealed record AccountClosedError(long AccountId) : StateConflict("accounts.closed");
+            public sealed record AccountClosedError(long AccountId) : StateConflictError("accounts.closed");
             """,
             (Samples.EnglishPath, """{ "accounts.other": "Other." }"""));
 

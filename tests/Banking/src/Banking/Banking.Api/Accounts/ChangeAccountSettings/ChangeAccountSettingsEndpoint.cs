@@ -14,7 +14,7 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Banking.Api.Accounts.ChangeAccountSettings;
 
 // <snippet:change-account-settings-endpoint>
-// PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflict), a refused value 422.
+// PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflictError), a refused value 422.
 /// <summary>
 /// <c>PATCH /banking/accounts/{accountId}</c>, <c>application/json-patch+json</c>: changes name and withdrawal limit. Every
 /// <c>replace</c> needs a <c>test</c> of the value the client saw; a failing test is 409, a patched value the domain refuses 422.

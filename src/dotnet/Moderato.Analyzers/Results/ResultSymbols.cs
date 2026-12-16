@@ -86,7 +86,7 @@ internal sealed class ResultSymbols
         return false;
     }
 
-    /// <summary>Derives (directly or not) from one of the error kinds <c>NotFound</c>, <c>InvalidReference</c>, ….</summary>
+    /// <summary>Derives (directly or not) from one of the error kinds <c>NotFoundError</c>, <c>InvalidReferenceError</c>, ….</summary>
     public bool DerivesFromErrorKind(ITypeSymbol type)
     {
         for (var current = type.BaseType; current is not null; current = current.BaseType)

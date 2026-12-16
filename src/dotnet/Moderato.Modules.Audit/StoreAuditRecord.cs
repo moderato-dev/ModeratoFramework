@@ -9,17 +9,17 @@ namespace Moderato.Modules.Audit;
 
 /// <summary>The record cannot be read or stored (unknown action or value kind, empty ID, a value too long). Dead letter.</summary>
 /// <param name="Problem">What is wrong.</param>
-internal sealed record UnreadableAuditRecordError(string Problem) : Invalid("audit.record-unreadable");
+internal sealed record UnreadableAuditRecordError(string Problem) : InvalidError("audit.record-unreadable");
 
 /// <summary>The record names another tenant than the message that carried it. Dead letter: never stored for either tenant.</summary>
 /// <param name="MessageTenant">The tenant restored from the message.</param>
 /// <param name="RecordTenant">The tenant in the record.</param>
-internal sealed record AuditRecordOfOtherTenantError(string MessageTenant, string? RecordTenant) : RuleViolation("audit.record-of-other-tenant");
+internal sealed record AuditRecordOfOtherTenantError(string MessageTenant, string? RecordTenant) : RuleViolationError("audit.record-of-other-tenant");
 
 /// <summary>The record is about another module's entity than the module that published it. Dead letter.</summary>
 /// <param name="Publisher">The publishing module (envelope source).</param>
 /// <param name="RecordModule">The module in the record.</param>
-internal sealed record AuditRecordOfOtherModuleError(string Publisher, string RecordModule) : RuleViolation("audit.record-of-other-module");
+internal sealed record AuditRecordOfOtherModuleError(string Publisher, string RecordModule) : RuleViolationError("audit.record-of-other-module");
 
 /// <summary>
 /// Stores one delivered record, once: delivery is at least once, so a record already stored (same <c>recordId</c>, another

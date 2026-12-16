@@ -149,6 +149,32 @@ public sealed class SwitchingOverAnErrorUnion
         """);
 
     [Fact]
+    public Task With_a_discard_arm_that_maps_another_error_by_kind_is_reported() => Verify.VerifyAsync(Errors + """
+        namespace Moderato.AspNetCore.ProblemDetails
+        {
+            public interface IProblemFactory
+            {
+                int From<TError>(TError error) where TError : notnull;
+            }
+        }
+
+        public static class Map
+        {
+            public static int Status(OpenError error, Moderato.AspNetCore.ProblemDetails.IProblemFactory problems) => error switch
+            {
+                NameError => 400,
+                {|MOD0103:_|} => problems.From(new BlockedError()),
+            };
+
+            public static int Designated(OpenError error, Moderato.AspNetCore.ProblemDetails.IProblemFactory problems) => error switch
+            {
+                NameError => 400,
+                {|MOD0103:var other|} => problems.From(new LimitError(5)),
+            };
+        }
+        """);
+
+    [Fact]
     public Task With_a_discard_arm_that_calls_another_From_is_reported() => Verify.VerifyAsync(Errors + """
         public static class Kinds
         {

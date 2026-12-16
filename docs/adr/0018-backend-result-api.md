@@ -72,15 +72,15 @@ if (opened.IsFailure) return (OpenAccountError)opened.Error;
 
 |Kind|Meaning|`problems.From`|`MessageOutcome.From`|
 |-|-|-|-|
-|`NotFound`|The object of the operation is missing, or hidden by authorization (other tenant, not the caller's)|404|Reject|
-|`InvalidReference`|An object the input refers to is missing or hidden|422|Reject|
-|`StateConflict`|The object's current state does not allow the operation|409|Reject|
-|`RuleViolation`|A business rule forbids the operation|422|Reject|
-|`Invalid`|A value is not valid|400|Reject|
-|`Concurrency`|Changed since read (`ConcurrencyConflictError`, `StaleVersionError`)|409 (`StaleVersionError` 412)|Retry|
+|`NotFoundError`|The object of the operation is missing, or hidden by authorization (other tenant, not the caller's)|404|Reject|
+|`InvalidReferenceError`|An object the input refers to is missing or hidden|422|Reject|
+|`StateConflictError`|The object's current state does not allow the operation|409|Reject|
+|`RuleViolationError`|A business rule forbids the operation|422|Reject|
+|`InvalidError`|A value is not valid|400|Reject|
+|`ConcurrencyError`|Changed since read (`ConcurrencyConflictError`, `StaleVersionError`)|409 (`StaleVersionError` 412)|Retry (`StaleVersionError`: Reject)|
 
 - Specific errors stay named records with domain identity (`AccountClosedError(AccountId)`), never request field names; the boundary maps fields (`problems.Validation(e, nameof(Request.Name))`, a GraphQL path, an import column).
-- `IProblemFactory.From(error)` maps kind → status; `MessageOutcome.From(error)` maps kind → retry or reject. An error without a kind throws `ArgumentException`.
+- `IProblemFactory.From(error)` maps kind → status; `MessageOutcome.From(error)` maps kind → retry or reject (`StaleVersionError` rejects: a retry reads the same expected version). An error without a kind throws `ArgumentException`.
 - An endpoint overrides single errors in a switch and maps the rest by kind; MOD0103 allows a catch-all arm only when it calls one of the two `From` methods:
 ```csharp
 error => error switch
@@ -113,7 +113,7 @@ error => error switch
 - Authors write one cast per union case; the compiler error (CS0029) points at the missing cast.
 - Every `union` trips CA1815 (equality) and CA2225 (named alternate for the widening operator) under `AnalysisLevel latest-all`: Moderato.Analyzers suppress both for unions (DiagnosticSuppressor).
 - Tests read a union error with `result.Error.Value` and `Assert.IsType<TCase>`.
-- Choosing the kind is a domain decision per error (`AccountClosedError` is a `StateConflict`: 409, not 422); a wrong kind shows as a wrong status in the endpoint's integration test.
+- Choosing the kind is a domain decision per error (`AccountClosedError` is a `StateConflictError`: 409, not 422); a wrong kind shows as a wrong status in the endpoint's integration test.
 - A catch-all `_ => problems.From(error)` gives up exhaustiveness for the overrides: a new error that needs a field mapping falls back to its kind (400 without a field) until the endpoint adds an arm.
 - A test that calls an operation for its side effects asserts on the result instead of discarding it.
 - Skills and ADR-0002 drop `Result` / `Result<T>`; handler example uses the widening operator.

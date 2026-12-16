@@ -51,8 +51,8 @@ public sealed class TheProblemFactory
     }
 
     [Fact]
-    public void From_refuses_an_error_without_a_kind() =>
-        Assert.Throws<ArgumentException>(() => _problems.From(new KindlessError()));
+    public void From_refuses_an_error_without_a_kind_and_names_the_rule() =>
+        Assert.Contains("MOD0107", Assert.Throws<ArgumentException>(() => _problems.From(new KindlessError())).Message, StringComparison.Ordinal);
 
     [Fact]
     public void Reads_the_case_a_union_holds()

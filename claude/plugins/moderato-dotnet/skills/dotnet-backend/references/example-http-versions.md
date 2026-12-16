@@ -62,7 +62,7 @@ The handler gets `expected.Version` and returns `StaleVersionError` when the sto
 
 <!-- snippet: change-account-settings-endpoint -->
 ```csharp
-// Banking.Api/Accounts/ChangeAccountSettings/ChangeAccountSettingsEndpoint.cs — PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflict), a refused value 422.
+// Banking.Api/Accounts/ChangeAccountSettings/ChangeAccountSettingsEndpoint.cs — PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflictError), a refused value 422.
 public sealed class ChangeAccountSettingsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>

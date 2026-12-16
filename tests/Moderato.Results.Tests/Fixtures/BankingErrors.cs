@@ -1,16 +1,16 @@
 namespace Moderato.Results.Tests.Fixtures;
 
-public sealed record InvalidAccountNameError(string Reason) : Invalid("accounts.name-invalid");
+public sealed record InvalidAccountNameError(string Reason) : InvalidError("accounts.name-invalid");
 
-public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolation("accounts.max-reached");
+public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
 
-public sealed record CustomerBlockedError(long CustomerId) : RuleViolation("accounts.customer-blocked");
+public sealed record CustomerBlockedError(long CustomerId) : RuleViolationError("accounts.customer-blocked");
 
-public sealed record CustomerNotFoundError(long CustomerId) : NotFound("customers.not-found");
+public sealed record CustomerNotFoundError(long CustomerId) : NotFoundError("customers.not-found");
 
-public sealed record AccountClosedError(long AccountId) : StateConflict("accounts.closed");
+public sealed record AccountClosedError(long AccountId) : StateConflictError("accounts.closed");
 
-public sealed record UnknownBranchError(string BranchCode) : InvalidReference("branches.unknown");
+public sealed record UnknownBranchError(string BranchCode) : InvalidReferenceError("branches.unknown");
 
 /// <summary>Not a <see cref="DomainError"/>: shows what <see cref="DomainError.From{TError}"/> refuses.</summary>
 public sealed record NotADomainError(string Reason);

@@ -23,12 +23,7 @@ private static async Task<IResult> RenameAsync(AccountId accountId, RenameAccoun
     RenameAccountHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
     (await handler.HandleAsync(accountId, request, expected.Version, cancellationToken)).Match(
         ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-        error => error switch
-        {
-            StaleVersionError e => problems.Create(e, 412),          // expected.Version != aggregate.Version
-            ConcurrencyConflictError e => problems.Create(e, 409),   // changed between load and save
-            ...
-        });
+        error => problems.From(error));   // StaleVersionError 412 (expected.Version != aggregate.Version), ConcurrencyConflictError 409
 
 // PATCH: current values → patch model → ApplyWithTests → handler (rules → 422)
 app.MapPatch("/accounts/{accountId}", async (AccountId accountId, JsonPatchDocument<AccountPatch> patch, ...) =>
@@ -36,11 +31,7 @@ app.MapPatch("/accounts/{accountId}", async (AccountId accountId, JsonPatchDocum
     var current = await reader.GetPatchModelAsync(accountId, cancellationToken);   // AccountPatch + version
     var patched = patch.ApplyWithTests(current.Model);
     if (patched.IsFailure)
-        return patched.Error switch
-        {
-            PatchConflictError e => problems.Create(e, 409),   // parameter fields: ["/name"]
-            InvalidPatchError e => problems.Create(e, 400),    // path, reason
-        };
+        return problems.From(patched.Error);   // PatchConflictError 409 (fields: ["/name"]), InvalidPatchError 400 (path, reason)
     return (await handler.HandleAsync(accountId, patched.Value, current.Version, cancellationToken)).Match(...);
 });
 ```

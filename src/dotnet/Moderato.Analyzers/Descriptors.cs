@@ -76,7 +76,7 @@ internal static class Descriptors
     public static readonly DiagnosticDescriptor DomainErrorWithoutKind = new(
         DiagnosticIds.DomainErrorWithoutKind,
         "Domain error has no error kind",
-        "'{0}' derives from DomainError directly: derive from one error kind (NotFound, InvalidReference, StateConflict, RuleViolation, Invalid, Concurrency)",
+        "'{0}' derives from DomainError directly: derive from one error kind (NotFoundError, InvalidReferenceError, StateConflictError, RuleViolationError, InvalidError, ConcurrencyError)",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,

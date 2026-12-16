@@ -4,4 +4,4 @@ namespace Banking.Domain.Shared.Customers;
 
 /// <summary>The customer name is not valid.</summary>
 /// <param name="Reason">What is wrong.</param>
-public sealed record InvalidCustomerNameError(CustomerNameProblem Reason) : Invalid("customers.name-invalid");
+public sealed record InvalidCustomerNameError(CustomerNameProblem Reason) : InvalidError("customers.name-invalid");

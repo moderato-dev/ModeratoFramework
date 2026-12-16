@@ -5,4 +5,4 @@ namespace Banking.Domain.Shared.Accounts;
 /// <summary>The withdrawal is larger than the account's withdrawal limit.</summary>
 /// <param name="Limit">The limit.</param>
 /// <param name="Requested">The amount asked for.</param>
-public sealed record WithdrawalLimitExceededError(decimal Limit, decimal Requested) : RuleViolation("accounts.withdrawal-limit-exceeded");
+public sealed record WithdrawalLimitExceededError(decimal Limit, decimal Requested) : RuleViolationError("accounts.withdrawal-limit-exceeded");

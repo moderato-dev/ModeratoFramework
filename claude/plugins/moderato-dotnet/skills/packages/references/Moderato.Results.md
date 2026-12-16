@@ -13,9 +13,9 @@ Results for business operations: a value or a typed error, never ignored. `Domai
 |`Result<TError>`|Operation without a value (`SaveAsync`)|
 |`Result.Ok()` · `Result.Ok(value)` · `Result.Fail(error)`|Markers `Success`, `Success<T>`, `Failure<TError>`; convert implicitly|
 |`DomainError(string Code)`|Base record of every business error; code = translation key, not empty|
-|`NotFound` · `InvalidReference` · `StateConflict` · `RuleViolation` · `Invalid` · `Concurrency`|Error kinds (abstract records, `protected Kind(string code)`): every specific error derives from one (MOD0107); a boundary maps the kind ([results-and-errors.md](../../dotnet-backend/references/results-and-errors.md#domain-errors))|
-|`ConcurrencyConflictError`|`Concurrency`, `concurrency.conflict`, returned by repositories|
-|`StaleVersionError(Expected, Actual)`|`Concurrency`, `concurrency.stale-version`, returned by a handler before it changes anything when the client's `If-Match` (`IfMatchVersion`) is not the current version|
+|`NotFoundError` · `InvalidReferenceError` · `StateConflictError` · `RuleViolationError` · `InvalidError` · `ConcurrencyError`|Error kinds (abstract records, `protected Kind(string code)`): every specific error derives from one (MOD0107); a boundary maps the kind ([results-and-errors.md](../../dotnet-backend/references/results-and-errors.md#domain-errors))|
+|`ConcurrencyConflictError`|`ConcurrencyError`, `concurrency.conflict`, returned by repositories|
+|`StaleVersionError(Expected, Actual)`|`ConcurrencyError`, `concurrency.stale-version`, returned by a handler before it changes anything when the client's `If-Match` (`IfMatchVersion`) is not the current version|
 |`DomainError.From(error)`|Any error or (nested) union case as `DomainError`: ProblemDetails, logging|
 |`MustUseAttribute`|Marks the result types: the analyzer reports a discarded result|
 
@@ -24,7 +24,7 @@ Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match`, `Map`, `MapError`.
 ## Use
 ```csharp
 // Errors: records of one kind each; TError is a union of them (ADR-0002, ADR-0018)
-public sealed record InvalidAccountNameError(string Reason) : Invalid("accounts.name-invalid");
+public sealed record InvalidAccountNameError(string Reason) : InvalidError("accounts.name-invalid");
 public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
 public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
     MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
@@ -72,8 +72,8 @@ return new OpenAccountResponse(opened.Value.Id);
 // Generic code reads the kind through DomainError.From (Moderato.AspNetCore.ProblemDetails: problems.From(error))
 var kind = DomainError.From(error) switch
 {
-    NotFound => "missing",
-    Concurrency => "retry",
+    NotFoundError => "missing",
+    ConcurrencyError => "retry",
     _ => "refused",
 };
 ```
@@ -91,7 +91,7 @@ var kind = DomainError.From(error) switch
 |Equality|By branch, value and error; `default == default`|
 
 ## Upgrade
-- Error kinds (#15, breaking): an error deriving from `DomainError` directly fails the build (MOD0107). Replace `: DomainError("x.y")` by the kind (`: RuleViolation("x.y")`); then endpoint switches may shrink to `problems.From(error)` and subscriber outcomes to `MessageOutcome.From`. Check the status: `StateConflict` answers 409 where an explicit 422 was written before.
+- Error kinds (#15, breaking): [upgrade guide 0.1.0](../../../../moderato-engineering/skills/upgrade/versions/0.1.0.md).
 
 ## Rules
 - [Results and errors](../../dotnet-backend/references/results-and-errors.md)

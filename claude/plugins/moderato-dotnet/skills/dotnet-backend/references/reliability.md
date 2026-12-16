@@ -18,7 +18,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 |-|-|
 |Save|Version guard: `SaveAggregateAsync` → `ConcurrencyConflictError` (409)|
 |`If-Match` stale|Handler compares first → `StaleVersionError` (412)|
-|Subscriber|`saved.Match(() => MessageOutcome.Handled, MessageOutcome.From)` (`Concurrency` → retry)|
+|Subscriber|`saved.Match(() => MessageOutcome.Handled, MessageOutcome.From)` (`ConcurrencyError` → retry)|
 |Job|Conflict → throw; the retry reloads|
 |Business limit without a hard invariant (max accounts)|Aggregates stay separate; document the race, no customer-wide lock|
 

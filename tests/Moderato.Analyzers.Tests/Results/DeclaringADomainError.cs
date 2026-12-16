@@ -6,8 +6,8 @@ public sealed class DeclaringADomainError
 {
     [Fact]
     public Task As_an_unsealed_or_abstract_record_is_reported() => Verify.VerifyAsync("""
-        public record {|MOD0106:NameError|}() : Invalid("x.name");
-        public abstract record {|MOD0106:CustomerError|} : NotFound
+        public record {|MOD0106:NameError|}() : InvalidError("x.name");
+        public abstract record {|MOD0106:CustomerError|} : NotFoundError
         {
             protected CustomerError(string code) : base(code) { }
         }
@@ -16,7 +16,7 @@ public sealed class DeclaringADomainError
 
     [Fact]
     public Task As_a_sealed_record_is_not_reported() => Verify.VerifyAsync("""
-        public sealed record NameError(string Reason) : Invalid("x.name");
+        public sealed record NameError(string Reason) : InvalidError("x.name");
         public sealed record Unrelated(string Reason);
         public record OpenUnrelated(string Reason);
         """);
@@ -28,12 +28,12 @@ public sealed class DeclaringADomainError
 
     [Fact]
     public Task Deriving_from_each_error_kind_is_not_reported() => Verify.VerifyAsync("""
-        public sealed record AccountNotFoundError() : NotFound("accounts.not-found");
-        public sealed record UnknownBranchError() : InvalidReference("branches.unknown");
-        public sealed record AccountClosedError() : StateConflict("accounts.closed");
-        public sealed record MaxAccountsReachedError() : RuleViolation("accounts.max-reached");
-        public sealed record InvalidAmountError() : Invalid("accounts.amount-invalid");
-        public sealed record LockLostError() : Concurrency("accounts.lock-lost");
+        public sealed record AccountNotFoundError() : NotFoundError("accounts.not-found");
+        public sealed record UnknownBranchError() : InvalidReferenceError("branches.unknown");
+        public sealed record AccountClosedError() : StateConflictError("accounts.closed");
+        public sealed record MaxAccountsReachedError() : RuleViolationError("accounts.max-reached");
+        public sealed record InvalidAmountError() : InvalidError("accounts.amount-invalid");
+        public sealed record LockLostError() : ConcurrencyError("accounts.lock-lost");
         """);
 
     [Fact]

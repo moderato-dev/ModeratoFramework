@@ -54,8 +54,8 @@ override Moderato.AspNetCore.ETags.PatchConflictError.<Clone>$() -> Moderato.Asp
 override Moderato.AspNetCore.ETags.PatchConflictError.Equals(object? obj) -> bool
 override Moderato.AspNetCore.ETags.PatchConflictError.GetHashCode() -> int
 override Moderato.AspNetCore.ETags.PatchConflictError.ToString() -> string!
-override sealed Moderato.AspNetCore.ETags.InvalidPatchError.Equals(Moderato.Results.Invalid? other) -> bool
-override sealed Moderato.AspNetCore.ETags.PatchConflictError.Equals(Moderato.Results.StateConflict? other) -> bool
+override sealed Moderato.AspNetCore.ETags.InvalidPatchError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.AspNetCore.ETags.PatchConflictError.Equals(Moderato.Results.StateConflictError? other) -> bool
 static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.MapGetAndHead(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern, System.Delegate! handler) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
 static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.ProducesETag(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
 static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.RequireIfMatch(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!

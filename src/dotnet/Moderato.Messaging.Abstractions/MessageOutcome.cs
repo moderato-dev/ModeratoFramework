@@ -27,8 +27,9 @@ public readonly record struct MessageOutcome
     public DomainError? Error { get; }
 
     /// <summary>
-    /// The outcome of an error by its kind: <c>Concurrency</c> retries (fresh scope, reload), every other kind is rejected
-    /// (dead-lettered): it would fail the same way again.
+    /// The outcome of an error by its kind: <c>ConcurrencyError</c> retries (fresh scope, reload), every other kind is rejected
+    /// (dead-lettered): it would fail the same way again. So is <see cref="StaleVersionError"/>: a retry reads the same
+    /// expected version from the message.
     /// </summary>
     /// <typeparam name="TError">A <see cref="DomainError"/> or a union of them.</typeparam>
     /// <param name="error">The error.</param>
@@ -40,10 +41,11 @@ public readonly record struct MessageOutcome
         var domainError = DomainError.From(error);
         return domainError switch
         {
-            Concurrency => new(MessageOutcomeKind.Retry, domainError),
-            NotFound or InvalidReference or StateConflict or RuleViolation or Invalid => new(MessageOutcomeKind.Rejected, domainError),
+            StaleVersionError => new(MessageOutcomeKind.Rejected, domainError),
+            ConcurrencyError => new(MessageOutcomeKind.Retry, domainError),
+            NotFoundError or InvalidReferenceError or StateConflictError or RuleViolationError or InvalidError => new(MessageOutcomeKind.Rejected, domainError),
             _ => throw new ArgumentException(
-                $"{domainError.GetType().Name} derives from no error kind (NotFound, InvalidReference, StateConflict, RuleViolation, Invalid, Concurrency).",
+                $"{domainError.GetType().Name} derives from no error kind (NotFoundError, InvalidReferenceError, StateConflictError, RuleViolationError, InvalidError, ConcurrencyError): MOD0107.",
                 nameof(error)),
         };
     }
