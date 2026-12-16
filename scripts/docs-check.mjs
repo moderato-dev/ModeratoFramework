@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Documentation checks (ADR-0014): links, sizes, ADR index and citations, diagnostic ids, convention checks, llms.txt, versions.
+// Documentation checks (ADR-0014): links, sizes, ADR index and citations, diagnostic ids, convention checks, llms.txt, versions, snippets.
 // Usage: node scripts/docs-check.mjs
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -57,7 +57,7 @@ for (const name of conventionChecks(readFileSync(join(root, conventionDoc), 'utf
   if (!members.has(name)) errors.push(`${conventionDoc}: check ${name} does not exist in Moderato.Testing.Architecture`);
 
 // Generated files and versions
-for (const script of ['build-llms-txt.mjs', 'sync-version.mjs']) {
+for (const script of ['build-llms-txt.mjs', 'sync-version.mjs', 'snippets.mjs']) {
   try { execFileSync(process.execPath, [join(root, 'scripts', script), '--check'], { stdio: 'pipe' }); }
   catch (e) { errors.push(`${script}: ${(e.stderr ?? e.message).toString().trim()}`); }
 }

@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -43,5 +43,38 @@ describe('entry points run on this platform', () => {
   test('committed llms.txt contains only POSIX link targets', () => {
     const txt = readFileSync(join(scripts, '..', 'llms.txt'), 'utf8');
     assert.ok(!/\]\([^)]*\\/.test(txt));
+  });
+});
+
+describe('snippets', () => {
+  const setUp = () => {
+    const repo = mkdtempSync(join(tmpdir(), 'snippets-'));
+    const write = (file, text) => { mkdirSync(join(repo, file, '..'), { recursive: true }); writeFileSync(join(repo, file), text); };
+    write('tests/Banking/src/Banking.Domain/Banking.Domain.csproj', '<Project />');
+    write('tests/Banking/src/Banking.Domain/Account.cs', 'namespace B;\n// <snippet:account>\npublic class Account;\n// </snippet:account>\n');
+    write('claude/skill.md', '# Skill\n<!-- snippet: account -->\n```csharp\nold\n```\n');
+    const snippets = (...args) => execFileSync(process.execPath, [join(scripts, 'snippets.mjs'), ...args], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, MODERATO_REPO_ROOT: repo } });
+    return { repo, write, snippets };
+  };
+
+  test('--check fails naming the doc whose block drifted from the region', () => {
+    const { repo, snippets } = setUp();
+    try { assert.throws(() => snippets('--check'), (e) => e.status === 1 && /claude\/skill\.md/.test(e.stderr)); }
+    finally { rmSync(repo, { recursive: true, force: true }); }
+  });
+  test('writes the region into the doc, after which --check passes', () => {
+    const { repo, snippets } = setUp();
+    try {
+      snippets();
+      assert.equal(readFileSync(join(repo, 'claude/skill.md'), 'utf8'), '# Skill\n<!-- snippet: account -->\n```csharp\n// Banking.Domain/Account.cs\npublic class Account;\n```\n');
+      assert.match(snippets('--check'), /up to date/);
+    } finally { rmSync(repo, { recursive: true, force: true }); }
+  });
+  test('--check fails on a snippet no region defines and on a region no doc uses', () => {
+    const { repo, write, snippets } = setUp();
+    try {
+      write('claude/skill.md', '<!-- snippet: missing -->\n```csharp\n```\n');
+      assert.throws(() => snippets('--check'), (e) => /missing/.test(e.stderr) && /account is used by no doc/.test(e.stderr));
+    } finally { rmSync(repo, { recursive: true, force: true }); }
   });
 });
