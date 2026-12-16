@@ -2,6 +2,8 @@
 
 Accepted · framework · 2026-12-07
 
+Amendment decided 2026-12-16: devDependency minors automerge on green CI (ADR-0037)
+
 ## Context
 - Popular libraries are often unneeded, add hidden complexity, and some became commercial.
 - Major upgrades can change licenses and behaviour.

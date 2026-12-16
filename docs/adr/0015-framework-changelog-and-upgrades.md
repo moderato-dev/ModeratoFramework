@@ -2,6 +2,8 @@
 
 Accepted · framework · 2026-12-08
 
+Amendment decided 2026-12-16: GitHub squash merges (no Azure DevOps prefix to strip); release cadence and versioning per ADR-0038
+
 ## Context
 - Release notes must be readable by people; upgrades with breaking changes must be repeatable, preferably by AI and tools.
 - Azure DevOps prefixes squash/merge commits with "Merged PR <nr>:".

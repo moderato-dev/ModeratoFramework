@@ -3,11 +3,11 @@
 Proposed · framework · 2026-12-16
 
 ## In short
-- **One responsibility, one tool;** never two scanners on one repo (double triage).
-- **Renovate** opens all update PRs, on `main` and `release/*`; Dependabot only raises alerts.
+- **One responsibility, one tool;** never two scanners on one repo (double triage). Apps triage dependency CVEs in one place: Trivy (`.trivyignore`).
+- **Renovate** opens all update PRs, on `main` and `release/*`; automerges patches and devDependency minors on green CI. Dependabot alerts stay on only as Renovate's CVE feed, never triaged.
 - **Customer apps** get a free OSS `security.yml` from the template: gitleaks, Trivy, PSRule for Azure; Semgrep and ZAP optional. It fails on high/critical and runs on ready PRs, on demand and before a release.
 - Paid opt-ins per customer replace it: Aikido Basic/Pro, or GitHub Code Security + Secret Protection. ADR-0006 stays: nothing paid by default.
-- **Framework repo:** runs the same `security.yml` until public; then GitHub native free (CodeQL, secret scanning, Dependabot alerts, dependency review as required checks) is recommended. Open: the owner decides.
+- **Framework repo:** runs the same `security.yml` until public; then GitHub native free (CodeQL, secret scanning, Dependabot alerts, dependency review as required checks, plus Trivy `image` for the devcontainer image) is recommended. Open: the owner decides.
 - Why: GitHub native is $0 with a real PR gate on a public repo; what only Aikido adds (DAST, CSPM, Zen) needs a running service, which a library lacks.
 
 ## Context
@@ -18,6 +18,103 @@ Proposed · framework · 2026-12-16
 - ADR-0006 "nothing paid by default" applies. Paid tools can only be per-customer opt-ins.
 - Prices and plan contents below were checked on 2026-12-16. Items marked *(unverified)* were not confirmed in a primary source.
 
+- The full capability matrix and the cost table are in the [appendix](#appendix-comparison).
+
+## Decision
+**Owner decisions (2026-12-16):**
+- **One responsibility, one tool.** Never two scanners on one repo: it doubles the triage. Where `security.yml` runs, **Trivy is the one triage place for dependency CVEs** (`.trivyignore`, every entry with a reason and an expiry date). Dependabot alerts stay on only because Renovate reads them to open fix PRs: nobody triages or dismisses them (Renovate skips dismissed alerts).
+- **Renovate opens all update PRs** (all branches, see below); patches and devDependency minors automerge on green CI (amends ADR-0006 "minor later"). **Dependabot: alerts only**: version and security PRs stay off. Aikido AutoFix PRs stay off.
+- **Customer apps:** the app template ships a free `.github/workflows/security.yml` by default (below).
+- **Both paid opt-ins are documented** per customer, replacing `security.yml` (one scanner per repo):
+  - Aikido Basic (PR gate, EU region) or Pro (multibranch, malware, release gating), optionally Zen for runtime protection.
+  - GitHub Team + Code Security + Secret Protection (CodeQL, Copilot Autofix, validity checks, everything in the Security tab).
+- **ADR-0006 stays:** nothing paid by default; paid tools are per-customer opt-ins.
+- Release tags and changelog: ADR-0038.
+
+**`security.yml`** (app template default; the framework repo runs it until public). Run times are estimates per job on a hosted runner.
+
+|Job|Tool (licence)|Catches|Fails on|≈ Time|
+|-|-|-|-|-|
+|secrets|`gitleaks` CLI (MIT), full history on demand, PR diff otherwise|Committed keys, tokens, connection strings|any finding not in `.gitleaksignore`|< 30 s|
+|deps|Trivy `fs` (Apache-2.0) on `packages.lock.json` + `pnpm-lock.yaml`|NuGet and npm CVEs incl. transitive|HIGH/CRITICAL with a fix (`--ignore-unfixed`)|< 1 min|
+|iac|PSRule for Azure (MIT) on Bicep; Trivy `config` on the Dockerfile|Insecure Azure settings (public access, TLS, missing diagnostics), Dockerfile root user, unpinned base|PSRule `Error` level; Trivy HIGH/CRITICAL|1–2 min|
+|image|Trivy `image` on the built container|OS and runtime package CVEs in the image|HIGH/CRITICAL with a fix|2–4 min incl. build|
+|sast (optional)|Semgrep CE (engine LGPL-2.1; registry rules under the Semgrep Rules License v1.0: internal use allowed); CodeQL instead when the repo is public or has Code Security|Injection, unsafe deserialisation, crypto misuse; single-file only (cross-file taint is Semgrep Pro)|`ERROR` severity|1–3 min|
+|dast (optional, per customer)|OWASP ZAP baseline (Apache-2.0) against a running test environment, issue writing off|Missing headers, cookie flags, info leaks (passive)|alerts set to `FAIL` in the rules file (high risk)|2–5 min|
+
+- **Dependency CVEs: Trivy `fs`, not `dotnet list package --vulnerable` + `pnpm audit` or OSV-Scanner.** One tool covers both ecosystems from the lock files (ADR-0022) without a restore, plus Dockerfile and image: one suppression file (`.trivyignore`, every entry with a reason and expiry). `dotnet list` needs a full restore and `pnpm audit` covers npm only (two tools); OSV-Scanner is equivalent for SCA but would add a second tool next to Trivy for the image.
+- **Licences: not in the `deps` job.** Trivy reads NuGet licences only from `.nuspec` files in the restored global packages folder and npm licences from `node_modules`, so it needs a restore. The approved package list (ADR-0006: `Directory.Packages.props`, `package.json`) is reviewed by a human per new package; a licence scan after the CI restore can be added per customer.
+- **Bicep: PSRule for Azure**, not Trivy: Trivy only reads Bicep after `bicep build`; PSRule expands it itself and knows the Azure Well-Architected rules.
+- **Results:** job summary (findings table) + SARIF as a workflow artifact. SARIF upload to the Security tab only where code scanning exists (public repo or Code Security), so the upload step is conditional.
+- **Triggers:** ready PRs (`pull_request` `opened`/`synchronize`/`reopened`/`ready_for_review`, skipped for drafts), `workflow_dispatch`, and `workflow_call` from the release workflow. No schedule (Actions minutes): new CVEs in unchanged dependencies arrive as Renovate vulnerability PRs (fed by Dependabot alerts, free on private repos too), which run `security.yml` again.
+- **Maintenance:** actions and tool versions pinned to a commit SHA / exact version; Renovate updates them in the weekly window. Triage = the suppression files: `.gitleaksignore`, `.trivyignore`, PSRule's `ps-rule.yaml`, plus Semgrep's `.semgrepignore` and ZAP's rules file when enabled.
+```yaml
+on:
+  pull_request: { types: [opened, synchronize, reopened, ready_for_review] }
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  deps:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha>
+      - uses: aquasecurity/trivy-action@<sha>   # never a tag (CVE-2026-33634)
+        with: { scan-type: fs, severity: 'HIGH,CRITICAL', ignore-unfixed: true, exit-code: 1, format: sarif, output: trivy-fs.sarif }
+      - uses: actions/upload-artifact@<sha>
+        if: always()
+        with: { name: trivy-fs, path: trivy-fs.sarif }
+  # secrets, iac, image: same shape; sast, dast: behind repository variables
+```
+
+**Open: the framework repo (A).** Recommendation: **GitHub native, free** once public: CodeQL (C#, JS/TS, Actions) + Copilot Autofix, secret scanning + push protection, Dependabot alerts, dependency review, all as required checks through rulesets. Add only Trivy `image` for the devcontainer image with SARIF upload (dependency CVEs stay with Dependabot alerts here, one triage place), so all findings sit in one Security tab.
+- Why:
+  - $0 and inside ADR-0006, with a real PR gate. Aikido Free lists CI integration for dependency scans but no "CI gating & PR Decorations" (Basic, €300 per month); it scans every 3 days, has no malware detection or SBOM, and covers only the default branch. Higher tiers (Advanced and up) were not compared.
+  - What only Aikido adds, DAST, CSPM and Zen, needs a running service or a cloud account. The framework repo is a library: it has neither. Those matter for customer apps, where the opt-in sits.
+  - Reachability and malware detection are the real losses. Renovate's `minimumReleaseAge` and lock files limit the malware risk; Pro would be the first paid step if that is not enough.
+- Owner decides: GitHub native free (recommended) or Aikido (Free without a gate, or Basic).
+
+**Renovate:** config is read from the default branch.
+- `baseBranchPatterns: ["$default", "/^release\\/.*/"]`: a newly cut release branch is covered automatically.
+- Per-branch rules (`packageRules` + `matchBaseBranches`):
+
+|Branch|Updates|Grouping|Schedule|Automerge on green CI|
+|-|-|-|-|-|
+|default (`main`)|all types|per ecosystem: .NET, npm, Actions, container|one weekly window before the weekly release (ADR-0038); `minimumReleaseAge` 3 days|patches + devDependency minors; other minors and majors reviewed|
+|`release/*`|patch only|per ecosystem|same window|patch|
+|any|vulnerability fixes (`vulnerabilityAlerts`)|separate PR|immediately (Renovate always ignores the schedule for these)|patch|
+
+- **Vulnerability PRs on release branches (verified in Renovate's source, `lib/workers/repository/init/vulnerability.ts`, 2026-12-16; not stated in the docs):** Renovate turns the repo's open Dependabot alerts into package rules (package + vulnerable range) once per run and applies them on every base branch, so `release/*` gets a fix PR when it has the vulnerable version. Limit: GitHub raises alerts from the default branch only, so a dependency that is vulnerable only on a release branch (already upgraded or removed on `main`) raises no alert. Covered by Trivy `fs` in `security.yml` on every release-branch PR and before each release (`workflow_call`), and optionally `osvVulnerabilityAlerts: true` (OSV, direct dependencies only, NuGet and npm included).
+- Bot bumps are regenerated per branch by Renovate, never cherry-picked. Code fixes stay upstream-first.
+- **Apps:** the template ships the same config (#80). Base branches: `$default` (the app's integration branch, `develop` in `git-workflow`) and `/^release\//` (live `release/<version>` branches, e.g. `release/1.4.1`); `hotfix/*` branches are short-lived PR branches, not Renovate bases.
+- The `Moderato*` group (SDK, `Moderato.*`, `@moderato/*`, devcontainer tag) automerges patches only where the app's risk analysis allows: critical flows E2E-covered and integrations covered. Configured in `renovate.json` as one `packageRules` entry with `automerge` (template default `false`); the app sets it to `true` once its risk analysis is recorded (ADR-0010). Otherwise it is reviewed.
+- CI minutes: grouping + one weekly window keep it to about 4 bot PRs per branch per week, plus vulnerability PRs.
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Dependabot only|No CVE PRs on release branches; weak per-branch rules|
+|Dependabot + Renovate both opening PRs|Duplicate PRs, double CI minutes|
+|Aikido AutoFix as the update bot|10 fixes/month on Free, default branch only, no grouping or schedule|
+|GitHub native + Aikido on one repo|Duplicate findings, triaged twice|
+|A paid scanner in the template by default|Breaks ADR-0006; the customer chooses and pays|
+|Aikido Free as the framework gate|No PR gating on Free|
+|Dependabot alerts + Trivy `fs` both triaged|Every CVE triaged twice|
+
+## Consequences
+- One PR stream per branch, grouped and weekly. One scanner per repo. The required checks decide automerge.
+- ADR-0006 amended: devDependency minors automerge on green CI. ADR-0013/ADR-0015 amended: GitHub (public framework repo) instead of Azure DevOps.
+- Customer apps get a free baseline; DAST, CSPM and runtime protection are only available through the Aikido opt-in or self-run ZAP.
+- To do:
+  - Owner: decide the framework-repo scanner (see Decision).
+  - Replace `.github/dependabot.yml` with alerts only: remove the `updates` entries, keep the dependency graph and alerts on.
+  - Add `renovate.json` to the framework repo and the template (#80); install the Renovate app.
+  - Template: add `security.yml` (SHA-pinned) and a security page in the skills describing both paid opt-ins.
+  - On going public: turn on the chosen scanner and add its checks to the rulesets of `main` and `release/*`; turn on immutable releases.
+
+## Appendix: comparison
 ### Capability matrix
 Sources: [Aikido pricing](https://www.aikido.dev/pricing) (plan cards and the "Compare plans" table), [GitHub pricing](https://github.com/pricing), [GitHub security plans](https://github.com/security/plans).
 
@@ -37,7 +134,7 @@ Sources: [Aikido pricing](https://www.aikido.dev/pricing) (plan cards and the "C
 |DAST: own app scan|-|-|yes, 1 domain|+ authenticated DAST, 3 domains|10 domains|OWASP ZAP baseline|
 |Attack surface monitoring, API scanning|-|-|-|-|yes|-|
 |Runtime protection (Zen in-app firewall)|-|-|yes, 500k requests/month|20M|40M|-|
-|PR gate (check on PRs)|CodeQL check + dependency review, required via rulesets|same|**-**|**"CI gating & PR Decorations"**|yes|OSS jobs as required checks|
+|PR gate (check on PRs)|CodeQL check + dependency review, required via rulesets|same|CI integration for dependency scans, no gating|**"CI gating & PR Decorations"**|yes|OSS jobs as required checks|
 |Multibranch scanning|yes (any branch with the workflow)|yes|-|-|**yes**|yes (workflow per branch)|
 |Release gating|via required checks|same|-|-|"Release Quality Gating" (CLI)|CI job|
 |Third-party results in one place|SARIF upload (code scanning, free on public)|SARIF upload needs Code Security ([docs](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/uploading-a-sarif-file-to-github))|its own dashboard|same|same|job log + artifact; SARIF only where GitHub code scanning is on|
@@ -67,91 +164,3 @@ Notes:
 |GitHub Team + Aikido Pro|$20 + €600|$40 + €600|yes, multibranch, malware|yes (+ on-prem scanner)|
 
 - Aikido Basic and Pro include 10 users, so 5 and 10 committers cost the same. Annual billing is 10% less.
-
-## Decision
-**Owner decisions (2026-12-16):**
-- **One responsibility, one tool.** Never two scanners on one repo: it doubles the triage.
-- **Renovate opens all update PRs** (all branches, see below). **Dependabot: alerts only**: version and security PRs stay off. Aikido AutoFix PRs stay off.
-- **Customer apps:** the app template ships a free `.github/workflows/security.yml` by default (below).
-- **Both paid opt-ins are documented** per customer, replacing `security.yml` (one scanner per repo):
-  - Aikido Basic (PR gate, EU region) or Pro (multibranch, malware, release gating), optionally Zen for runtime protection.
-  - GitHub Team + Code Security + Secret Protection (CodeQL, Copilot Autofix, validity checks, everything in the Security tab).
-- **ADR-0006 stays:** nothing paid by default; paid tools are per-customer opt-ins.
-- **Framework releases:** an immutable tag (GitHub immutable releases) and a generated changelog that links the issues and tickets (ADR-0015, ADR-0038).
-
-**`security.yml`** (app template default; the framework repo runs it until public). Run times are estimates per job on a hosted runner.
-
-|Job|Tool (licence)|Catches|Fails on|≈ Time|
-|-|-|-|-|-|
-|secrets|`gitleaks` CLI (MIT), full history on demand, PR diff otherwise|Committed keys, tokens, connection strings|any finding not in `.gitleaksignore`|< 30 s|
-|deps|Trivy `fs` (Apache-2.0) on `packages.lock.json` + `pnpm-lock.yaml`; also licences|NuGet and npm CVEs incl. transitive|HIGH/CRITICAL with a fix (`--ignore-unfixed`)|< 1 min|
-|iac|PSRule for Azure (MIT) on Bicep; Trivy `config` on the Dockerfile|Insecure Azure settings (public access, TLS, missing diagnostics), Dockerfile root user, unpinned base|PSRule `Error` level; Trivy HIGH/CRITICAL|1–2 min|
-|image|Trivy `image` on the built container|OS and runtime package CVEs in the image|HIGH/CRITICAL with a fix|2–4 min incl. build|
-|sast (optional)|Semgrep CE (engine LGPL-2.1; registry rules under the Semgrep Rules License v1.0: internal use allowed); CodeQL instead when the repo is public or has Code Security|Injection, unsafe deserialisation, crypto misuse; single-file only (cross-file taint is Semgrep Pro)|`ERROR` severity|1–3 min|
-|dast (optional, per customer)|OWASP ZAP baseline (Apache-2.0) against a running test environment, issue writing off|Missing headers, cookie flags, info leaks (passive)|alerts set to `FAIL` in the rules file (high risk)|2–5 min|
-
-- **Dependency CVEs: Trivy `fs`, not `dotnet list package --vulnerable` + `pnpm audit` or OSV-Scanner.** One tool covers both ecosystems from the lock files (ADR-0022) without a restore, plus licences, Dockerfile and image: one suppression file (`.trivyignore`, every entry with a reason and expiry). `dotnet list` needs a full restore and `pnpm audit` covers npm only (two tools); OSV-Scanner is equivalent for SCA but would add a second tool next to Trivy for the image.
-- **Bicep: PSRule for Azure**, not Trivy: Trivy only reads Bicep after `bicep build`; PSRule expands it itself and knows the Azure Well-Architected rules.
-- **Results:** job summary (findings table) + SARIF as a workflow artifact. SARIF upload to the Security tab only where code scanning exists (public repo or Code Security), so the upload step is conditional.
-- **Triggers:** ready PRs (`pull_request` `opened`/`synchronize`/`reopened`/`ready_for_review`, skipped for drafts), `workflow_dispatch`, and `workflow_call` from the release workflow. No schedule (Actions minutes): new CVEs in unchanged dependencies arrive through Dependabot alerts (free on private repos too) and Renovate vulnerability PRs.
-- **Maintenance:** actions and tool versions pinned to a commit SHA / exact version; Renovate updates them in the weekly window. Triage = the three suppression files.
-```yaml
-on:
-  pull_request: { types: [opened, synchronize, reopened, ready_for_review] }
-  workflow_dispatch:
-  workflow_call:
-jobs:
-  deps:
-    if: github.event.pull_request.draft != true
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@<sha>
-      - uses: aquasecurity/trivy-action@<sha>   # never a tag (CVE-2026-33634)
-        with: { scan-type: fs, severity: 'HIGH,CRITICAL', ignore-unfixed: true, exit-code: 1, format: sarif, output: trivy-fs.sarif }
-      - uses: actions/upload-artifact@<sha>
-        if: always()
-        with: { name: trivy-fs, path: trivy-fs.sarif }
-  # secrets, iac, image: same shape; sast, dast: behind repository variables
-```
-
-**Open: the framework repo (A).** Recommendation: **GitHub native, free** once public: CodeQL (C#, JS/TS, Actions) + Copilot Autofix, secret scanning + push protection, Dependabot alerts, dependency review, all as required checks through rulesets. Add Trivy `fs` + `image` for the devcontainer image with SARIF upload, so all findings sit in one Security tab.
-- Why:
-  - $0 and inside ADR-0006, with a real PR gate. Aikido Free has no PR gate, scans every 3 days, has no malware detection or SBOM, and covers only the default branch; the gate needs Basic (€300 per month).
-  - What only Aikido adds, DAST, CSPM and Zen, needs a running service or a cloud account. The framework repo is a library: it has neither. Those matter for customer apps, where the opt-in sits.
-  - Reachability and malware detection are the real losses. Renovate's `minimumReleaseAge` and lock files limit the malware risk; Pro would be the first paid step if that is not enough.
-- Owner decides: GitHub native free (recommended) or Aikido (Free without a gate, or Basic).
-
-**Renovate:** config is read from the default branch.
-- `baseBranchPatterns: ["$default", "/^release\\/.*/"]`: a newly cut release branch is covered automatically.
-- Per-branch rules (`packageRules` + `matchBaseBranches`):
-
-|Branch|Updates|Grouping|Schedule|Automerge on green CI|
-|-|-|-|-|-|
-|default (`main`)|all types|per ecosystem: .NET, npm, Actions, container|one weekly window before the weekly patch release; `minimumReleaseAge` 3 days|patch + devDependency groups; majors reviewed (ADR-0006)|
-|`release/*`|patch only|per ecosystem|same window|patch|
-|any|vulnerability fixes|separate PR|immediately (ignore schedule)|patch|
-
-- Bot bumps are regenerated per branch by Renovate, never cherry-picked. Code fixes stay upstream-first.
-- **Apps:** the template ships the same config (#80). The regex covers hotfix/release branches per live CalVer version.
-- The `Moderato*` group (SDK, `Moderato.*`, `@moderato/*`, devcontainer tag) automerges patches only where the app's risk analysis allows: critical flows E2E-covered and integrations covered. Otherwise it is reviewed.
-- CI minutes: grouping + one weekly window keep it to about 4 bot PRs per branch per week, plus vulnerability PRs.
-
-## Rejected
-|Alternative|Why|
-|-|-|
-|Dependabot only|No CVE PRs on release branches; weak per-branch rules|
-|Dependabot + Renovate both opening PRs|Duplicate PRs, double CI minutes|
-|Aikido AutoFix as the update bot|10 fixes/month on Free, default branch only, no grouping or schedule|
-|GitHub native + Aikido on one repo|Duplicate findings, triaged twice|
-|A paid scanner in the template by default|Breaks ADR-0006; the customer chooses and pays|
-|Aikido Free as the framework gate|No PR gate on Free|
-
-## Consequences
-- One PR stream per branch, grouped and weekly. One scanner per repo. The required checks decide automerge.
-- Customer apps get a free baseline; DAST, CSPM and runtime protection are only available through the Aikido opt-in or self-run ZAP.
-- To do:
-  - Owner: decide the framework-repo scanner (see Decision).
-  - Replace `.github/dependabot.yml` with alerts only: remove the `updates` entries, keep the dependency graph and alerts on.
-  - Add `renovate.json` to the framework repo and the template (#80); install the Renovate app.
-  - Template: add `security.yml` (SHA-pinned) and a security page in the skills describing both paid opt-ins.
-  - On going public: turn on the chosen scanner and add its checks to the rulesets of `main` and `release/*`; turn on immutable releases.

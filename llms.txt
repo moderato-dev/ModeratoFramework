@@ -148,7 +148,7 @@
 - [ADR-0033: A host with zero modules is valid](docs/adr/0033-framework-a-host-with-zero-modules-is-valid.md)
 - [ADR-0034: Factory job runtime](docs/adr/0034-framework-factory-job-runtime.md)
 - [ADR-0035: Factory pricing and scaling](docs/adr/0035-framework-factory-pricing-and-scaling.md)
-- [ADR-0036: Authentication schemes, logins, one leading role source](docs/adr/0036-security-authentication-schemes-and-identities.md)
+- [ADR-0036: Authentication schemes, logins, one role source](docs/adr/0036-security-authentication-schemes-and-identities.md)
 - [ADR-0037: Security scanning and dependency updates](docs/adr/0037-framework-security-scanning-and-dependency-updates.md)
 - [ADR-0038: Branching and release strategy: trunk, release branches, upstream-first backports](docs/adr/0038-framework-branching-and-release-strategy.md)
 
