@@ -36,6 +36,8 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
 
+    // <snippet:banking-api-configure-factory>
+    // settings for tests, relay and jobs worker off (the tests run them), fakes for outbound ports.
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
         .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
@@ -50,6 +52,7 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
                 provider.GetRequiredService<AccountRepository>(), provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetRequiredService<ITenantContext>(), ConcurrentWrites));
         });
+    // </snippet:banking-api-configure-factory>
 
     /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>

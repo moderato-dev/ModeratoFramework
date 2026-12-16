@@ -48,6 +48,8 @@ using Moderato.Modularity;
 
 namespace Banking.Module;
 
+// <snippet:banking-module>
+// explicit; host: builder.AddModule<BankingModule>().
 /// <summary>The Banking module: customers and their accounts. Host: <c>builder.AddModule&lt;BankingModule&gt;()</c>.</summary>
 public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
@@ -57,24 +59,30 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddIds(BankingIds.Catalog);   // generated ID catalog: route values, JSON, EF Core
+        services.AddIds(BankingIds.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
         services.AddPermissions(BankingPermissions.All);
         services.AddBankingPolicies();
         services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
-            .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId")));
+            .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId"))); // personal data out of the audit
 
         services.AddBankingDatabase(configuration);
-        services.AddSanctionsScreening();
+        services.AddSanctionsScreening(); // outbound integration adapter
         AddHandlers(services);
 
+        // <snippet:module-messaging>
         services.AddMessaging(Name, messaging => messaging
+            // <snippet-hide:banking-module> messaging.md
             .Publishes<AccountOpenedIntegrationEvent>(BankingMessageTypes.AccountOpened)
             .Publishes<DailyBalanceSummaryIntegrationEvent>(BankingMessageTypes.DailyBalanceSummary)
             .Handles<AccountOpened, PublishAccountOpened>()
             .Subscribes<AccountOpenedIntegrationEvent, RecordAccountOpened>(BankingMessageTypes.AccountOpened)
-            .UseBankingDatabase());
+            // </snippet-hide:banking-module>
+            .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
+        // </snippet:module-messaging>
 
+        // <snippet-hide:banking-module> services.AddJobs(Name, jobs => jobs…): jobs.md
+        // <snippet:module-jobs>
         services.AddJobs(Name, jobs => jobs
             .AddJob<PayWelcomeBonusJob, PayWelcomeBonusArgs>(PayWelcomeBonusJob.Name)
             .AddJob<PublishDailyBalanceSummaryJob, PublishDailyBalanceSummaryArgs>(PublishDailyBalanceSummaryJob.Name)
@@ -83,11 +91,14 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
             .AddJob<PurgeExpiredRecordsJob, PurgeExpiredRecordsArgs>(PurgeExpiredRecordsJob.Name)
             .AddRecurring(PurgeExpiredRecordsJob.Name, new PurgeExpiredRecordsArgs(),
                 JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
+        // </snippet:module-jobs>
+        // </snippet-hide:banking-module>
     }
 
     /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<RegisterCustomerEndpoint>()
+        // <snippet-hide> one per use case
         .Map<GetCustomerEndpoint>()
         .Map<BlockCustomerEndpoint>()
         .Map<EligibleCustomersEndpoint>()
@@ -98,10 +109,12 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<ChangeAccountSettingsEndpoint>()
         .Map<DepositEndpoint>()
         .Map<WithdrawEndpoint>()
+        // </snippet-hide>
         .Map<CloseAccountEndpoint>();
 
     private static void AddHandlers(IServiceCollection services) => services
         .AddScoped<RegisterCustomerHandler>()
+        // <snippet-hide> one per use case
         .AddScoped<GetCustomerHandler>()
         .AddScoped<BlockCustomerHandler>()
         .AddScoped<EligibleCustomersLookupHandler>()
@@ -112,5 +125,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<ChangeAccountSettingsHandler>()
         .AddScoped<DepositHandler>()
         .AddScoped<WithdrawHandler>()
+        // </snippet-hide>
         .AddScoped<CloseAccountHandler>();
 }
+// </snippet:banking-module>

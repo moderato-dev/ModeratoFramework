@@ -4,6 +4,8 @@ using Moderato.Messaging.Abstractions;
 
 namespace Banking.Application.Accounts.OpenAccount;
 
+// <snippet:publish-account-opened>
+// next to the use case; it only translates.
 /// <summary>Domain event to integration event, inside the transaction that opened the account (the repository dispatches it).</summary>
 public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
 {
@@ -18,3 +20,4 @@ public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
         return ValueTask.CompletedTask;
     }
 }
+// </snippet:publish-account-opened>

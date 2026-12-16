@@ -10,6 +10,8 @@ using Moderato.Contracts;
 
 namespace Banking.Api.Customers.EligibleCustomers;
 
+// <snippet:eligible-customers-endpoint>
+// lookup: the same rule as the aggregate, paged, HTTP QUERY with the search in the body.
 /// <summary><c>QUERY /banking/customers/eligible-for-account</c>: the lookup behind "open an account", search in the body.</summary>
 public sealed class EligibleCustomersEndpoint : IEndpoint
 {
@@ -25,3 +27,4 @@ public sealed class EligibleCustomersEndpoint : IEndpoint
         EligibleCustomersQuery query, EligibleCustomersLookupHandler handler, CancellationToken cancellationToken) =>
         TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }
+// </snippet:eligible-customers-endpoint>

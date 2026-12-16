@@ -4,6 +4,8 @@ using Moderato.Results;
 
 namespace Banking.Domain.Customers;
 
+// <snippet:customer-name>
+// guard at the edge returns a Result; FromStorage skips the check.
 /// <summary>A customer's name: trimmed, at most <see cref="CustomerConstants.NameMaxLength"/> characters.</summary>
 public sealed partial record CustomerName
 {
@@ -35,3 +37,4 @@ public sealed partial record CustomerName
     [GeneratedRegex(CustomerConstants.NamePattern)]
     private static partial Regex NameRegex();
 }
+// </snippet:customer-name>

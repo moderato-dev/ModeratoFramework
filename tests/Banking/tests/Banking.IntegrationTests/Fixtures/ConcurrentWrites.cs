@@ -9,6 +9,8 @@ using Moderato.Testing;
 
 namespace Banking.IntegrationTests.Fixtures;
 
+// <snippet:concurrent-writes>
+// app fixture code: the next save of a named account first saves a concurrent change in another scope; deterministic.
 /// <summary>Accounts that get one concurrent change saved between the next use case's load and its save.</summary>
 public sealed class ConcurrentWrites
 {
@@ -26,10 +28,12 @@ public sealed class ConcurrentWrites
 internal sealed class InterleavingAccountRepository(
     IAccountRepository inner, IServiceScopeFactory scopes, ITenantContext tenant, ConcurrentWrites writes) : IAccountRepository
 {
+    // <snippet-hide> GetAsync and CountOpenAsync forward to inner
     public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) => inner.GetAsync(accountId, cancellationToken);
 
     public Task<int> CountOpenAsync(Banking.Domain.Shared.Customers.CustomerId customerId, CancellationToken cancellationToken) =>
         inner.CountOpenAsync(customerId, cancellationToken);
+    // </snippet-hide>
 
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
     {
@@ -46,3 +50,4 @@ internal sealed class InterleavingAccountRepository(
         return await inner.SaveAsync(account, cancellationToken);
     }
 }
+// </snippet:concurrent-writes>

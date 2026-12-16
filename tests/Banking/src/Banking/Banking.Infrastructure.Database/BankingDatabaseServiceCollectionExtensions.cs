@@ -16,6 +16,7 @@ namespace Banking.Infrastructure.Database;
 /// <summary>Registers the module's database: explicit, no scanning.</summary>
 public static class BankingDatabaseServiceCollectionExtensions
 {
+    // <snippet:add-banking-database>
     /// <summary>
     /// Adds <see cref="BankingDbContext"/> on connection string <see cref="BankingNames.ConnectionStringName"/> with tenant
     /// isolation, the repositories, the read stores and the module's idempotency store (committed with the use case).
@@ -40,4 +41,5 @@ public static class BankingDatabaseServiceCollectionExtensions
         services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
         return services;
     }
+    // </snippet:add-banking-database>
 }

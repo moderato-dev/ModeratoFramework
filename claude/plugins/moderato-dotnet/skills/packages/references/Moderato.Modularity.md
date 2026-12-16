@@ -45,5 +45,5 @@ var modules = builder.GetModuleRegistry().Modules;                          // w
 
 ## Rules
 - [Architecture: wiring](../../dotnet-backend/references/architecture.md)
-- [Example: module wiring](../../dotnet-backend/references/example-infrastructure.md)
+- [Example: module wiring](../../dotnet-backend/references/example-module.md)
 - ADR-0001 (explicit wiring), ADR-0012 (package structure)

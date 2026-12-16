@@ -8,18 +8,54 @@
 - Outbound HTTP is refused at once unless stubbed (non-loopback host: `InvalidOperationException` naming the client; ADR-0029). A module with an outbound integration is stubbed in **every** module fixture of the host: each boots the whole host.
 - A port of another module (`IPayableOrders`) is faked in the tests of the module that reads it: `factory.ReplaceService<IPayableOrders>(new ScriptedPayableOrders(...))` in `ConfigureFactory`; the flow tests use the real one.
 - Concurrency rows are deterministic and are **app fixture code** (they depend on the module's tables): decorate the repository so a save first lets "someone else" change and save the same aggregate in another scope, then run the use case; never parallel requests.
+<!-- snippet: concurrent-writes banking-api-configure-factory -->
 ```csharp
-public sealed class ConcurrentWrites { private readonly ConcurrentDictionary<AccountId, bool> _ids = new(); public void Before(AccountId id) => _ids[id] = true; public bool Take(AccountId id) => _ids.TryRemove(id, out _); }
-public sealed class InterleavingAccountRepository(AccountRepository inner, ConcurrentWrites writes, IServiceScopeFactory scopes) : IAccountRepository
+// Banking.IntegrationTests/Fixtures/ConcurrentWrites.cs — app fixture code: the next save of a named account first saves a concurrent change in another scope; deterministic.
+public sealed class ConcurrentWrites
 {
-    public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken ct)
-    {
-        if (writes.Take(account.Id)) await SaveConcurrentChangeAsync(account.Id, ct);   // other scope: load, change, save
-        return await inner.SaveAsync(account, ct);
-    }
-    // the other members forward to inner
+    private readonly ConcurrentDictionary<AccountId, bool> _accounts = new();
+
+    public void Before(AccountId accountId) => _accounts[accountId] = true;
+
+    internal bool TryTake(AccountId accountId) => _accounts.TryRemove(accountId, out _);
 }
-// ConfigureFactory: factory.ConfigureServices(services => { services.AddSingleton<ConcurrentWrites>(); services.AddScoped<IAccountRepository>(sp => ActivatorUtilities.CreateInstance<InterleavingAccountRepository>(sp, sp.GetRequiredService<AccountRepository>())); });
+
+internal sealed class InterleavingAccountRepository(
+    IAccountRepository inner, IServiceScopeFactory scopes, ITenantContext tenant, ConcurrentWrites writes) : IAccountRepository
+{
+    // … GetAsync and CountOpenAsync forward to inner
+
+    public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
+    {
+        if (writes.TryTake(account.Id))
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant.TenantId!.Value);
+            var other = scope.ServiceProvider.GetRequiredService<IAccountRepository>();
+            var concurrent = await other.GetAsync(account.Id, cancellationToken) ?? throw new InvalidOperationException("No account to change.");
+            concurrent.Deposit(Amount.Create(0.01m).AssertSuccess()).AssertSuccess();
+            (await other.SaveAsync(concurrent, cancellationToken)).AssertSuccess();
+        }
+
+        return await inner.SaveAsync(account, cancellationToken);
+    }
+}
+
+// Banking.IntegrationTests/Fixtures/BankingApi.cs — settings for tests, relay and jobs worker off (the tests run them), fakes for outbound ports.
+protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
+    .WithSetting("environment", "Testing")
+    .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
+    .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
+    .ConfigureServices(services =>
+    {
+        services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);
+        services.AddSingleton(ConcurrentWrites);
+        services.RemoveAll<IAccountRepository>();
+        services.AddScoped<AccountRepository>();
+        services.AddScoped<IAccountRepository>(provider => new InterleavingAccountRepository(
+            provider.GetRequiredService<AccountRepository>(), provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetRequiredService<ITenantContext>(), ConcurrentWrites));
+    });
 ```
 - Clients: `CreateClientAs(user => user.WithId(..).InTenant(..).WithPermissions(..))`; a test user per tenant. No Keycloak (test authentication scheme; it throws in Production).
 

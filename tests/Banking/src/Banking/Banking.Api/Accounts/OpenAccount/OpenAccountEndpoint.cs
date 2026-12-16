@@ -13,6 +13,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Accounts.OpenAccount;
 
+// <snippet:open-account-endpoint>
 /// <summary><c>POST /banking/customers/{customerId}/accounts</c>: opens an account. Idempotent with an <c>Idempotency-Key</c>.</summary>
 public sealed class OpenAccountEndpoint : IEndpoint
 {
@@ -40,3 +41,4 @@ public sealed class OpenAccountEndpoint : IEndpoint
                 MaxAccountsReachedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
             });
 }
+// </snippet:open-account-endpoint>

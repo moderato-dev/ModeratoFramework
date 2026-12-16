@@ -26,10 +26,12 @@ public sealed class WelcomingANewCustomer(BankingApi api) : IClassFixture<Bankin
         var customerId = await teller.RegisterCustomerAsync("Ada Lovelace");
         var accountId = await teller.OpenAccountAsync(customerId);
 
-        await api.RelayAsync(Cancellation);
+        // <snippet:relay-and-jobs>
+        await api.RelayAsync(Cancellation); // every module's outbox to its subscribers
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
         var beforeTheWeek = await teller.GetJsonAsync($"/banking/accounts/{accountId}");
         await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
+        // </snippet:relay-and-jobs>
 
         var customer = await teller.GetJsonAsync($"/banking/customers/{customerId}");
         var account = await teller.GetJsonAsync($"/banking/accounts/{accountId}");

@@ -4,6 +4,8 @@ using Moderato.Results;
 
 namespace Banking.Domain.Accounts;
 
+// <snippet:account-repository-port>
+// port: whole aggregates, no IQueryable.
 /// <summary>Stores accounts: whole aggregates, fully materialized, within the current tenant. Saving publishes their events.</summary>
 public interface IAccountRepository
 {
@@ -25,3 +27,4 @@ public interface IAccountRepository
     /// <returns>Success, or a conflict when someone saved it since it was loaded.</returns>
     Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken);
 }
+// </snippet:account-repository-port>

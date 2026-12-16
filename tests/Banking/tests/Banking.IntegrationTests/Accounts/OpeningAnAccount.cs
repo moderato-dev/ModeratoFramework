@@ -7,11 +7,14 @@ using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Accounts;
 
+// <snippet:opening-an-account-integration>
+// the fixture gives each class its own migrated database.
 [Trait("Category", "slow")]
 public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
+    // <snippet-hide> the happy path with its Location, a validation problem on the field
     [Fact]
     public async Task A_teller_opens_an_account_and_finds_it_at_its_Location()
     {
@@ -37,11 +40,12 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
 
         await response.AssertValidationProblemAsync("Name");
     }
+    // </snippet-hide>
 
     [Fact]
     public async Task The_maximum_of_open_accounts_is_a_business_rule_translated_for_the_caller()
     {
-        using var teller = api.Teller();
+        using var teller = api.Teller(); // tenant "acme", every permission except read-own
         var customerId = await teller.RegisterCustomerAsync("Margaret Hamilton");
         for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(customerId, $"Account {i}");
         teller.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
@@ -53,6 +57,7 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         Assert.Equal("Een klant kan hoogstens 5 open rekeningen hebben.", problem.Detail);
     }
 
+    // <snippet-hide> blocked customer, other tenant, idempotency, outbox envelope, authorization: the table below
     [Fact]
     public async Task A_blocked_customer_cannot_open_an_account()
     {
@@ -122,4 +127,6 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
     }
+    // </snippet-hide>
 }
+// </snippet:opening-an-account-integration>

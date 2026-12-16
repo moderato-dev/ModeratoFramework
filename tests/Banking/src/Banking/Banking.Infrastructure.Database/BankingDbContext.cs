@@ -15,6 +15,7 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Banking.Infrastructure.Database;
 
+// <snippet:banking-db-context>
 /// <summary>
 /// The module's DbContext: schema <c>banking</c>, typed IDs, one version per aggregate root, tenant-owned rows, audit columns,
 /// and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations, never by EF Core.
@@ -22,11 +23,13 @@ namespace Banking.Infrastructure.Database;
 public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
+    // <snippet-hide> DbSets
     /// <summary>Customers.</summary>
     internal DbSet<CustomerRow> Customers => Set<CustomerRow>();
 
     /// <summary>Accounts.</summary>
     internal DbSet<AccountRow> Accounts => Set<AccountRow>();
+    // </snippet-hide>
 
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
@@ -40,6 +43,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
+        // <snippet-hide> CustomerRow: the same shape
         modelBuilder.Entity<CustomerRow>(customer =>
         {
             customer.ToTable("Customers");
@@ -49,6 +53,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
             customer.IsTenantOwned();
             customer.HasAuditColumns();
         });
+        // </snippet-hide>
         modelBuilder.Entity<AccountRow>(account =>
         {
             account.ToTable("Accounts");
@@ -56,9 +61,10 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
             account.Property(a => a.Balance).HasPrecision(19, 2);
             account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2);
             account.HasIndex(a => a.CustomerId);
-            account.HasVersion(a => a.Version);
-            account.IsTenantOwned();
+            account.HasVersion(a => a.Version); // application-incremented bigint
+            account.IsTenantOwned();            // TenantId column, query filter, save guard
             account.HasAuditColumns();
         });
     }
 }
+// </snippet:banking-db-context>

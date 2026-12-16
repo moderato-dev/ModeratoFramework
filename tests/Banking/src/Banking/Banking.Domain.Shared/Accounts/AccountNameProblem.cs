@@ -1,5 +1,7 @@
 namespace Banking.Domain.Shared.Accounts;
 
+// <snippet:account-name-problem>
+// the reason of an error is an enum; its kebab-case name is a `select` key in the translation.
 /// <summary>Why an account name is not valid; a kebab-case <c>select</c> key in the translation.</summary>
 public enum AccountNameProblem
 {
@@ -12,3 +14,4 @@ public enum AccountNameProblem
     /// <summary>Characters outside <see cref="AccountConstants.NamePattern"/>.</summary>
     InvalidCharacters,
 }
+// </snippet:account-name-problem>

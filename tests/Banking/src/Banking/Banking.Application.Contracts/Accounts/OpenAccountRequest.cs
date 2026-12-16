@@ -3,6 +3,7 @@ using Banking.Domain.Shared.Accounts;
 
 namespace Banking.Application.Contracts.Accounts;
 
+// <snippet:open-account-request keep-docs>
 /// <summary>Opens an account for a customer.</summary>
 public sealed record OpenAccountRequest
 {
@@ -11,3 +12,4 @@ public sealed record OpenAccountRequest
     [Required, MaxLength(AccountConstants.NameMaxLength), RegularExpression(AccountConstants.NamePattern)]
     public required string Name { get; init; }
 }
+// </snippet:open-account-request>

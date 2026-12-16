@@ -4,6 +4,8 @@ using Moderato.Domain;
 
 namespace Banking.Domain.Accounts;
 
+// <snippet:account-opened>
+// domain event: stays in the module.
 /// <summary>An account was opened. Published as <c>AccountOpenedIntegrationEvent</c> through the outbox.</summary>
 /// <param name="AccountId">The new account.</param>
 /// <param name="CustomerId">Its holder.</param>
@@ -12,3 +14,4 @@ namespace Banking.Domain.Accounts;
 /// <param name="IsFirstAccount">Whether the customer had no open account before: it earns the welcome bonus.</param>
 public sealed record AccountOpened(AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
     : IDomainEvent;
+// </snippet:account-opened>

@@ -3,39 +3,56 @@
 Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports.
 Framework types: `DomainError`, `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[Id]` (`Moderato.Ids`).
 
+<!-- snippet: banking-names customer-id account-id -->
 ```csharp
-// Banking.Domain.Shared/BankingNames.cs — one place, no string literals
+// Banking.Domain.Shared/BankingNames.cs — one place for the module names, no string literals; Module keys the outbox, idempotency store, jobs, audit and messages.
 public static class BankingNames
 {
-    public const string Module = "banking";            // IModule.Name: keys outbox, idempotency store, jobs, audit, messages
+    public const string Module = "banking";
     public const string Schema = "banking";
     public const string ConnectionStringName = "Banking";
 }
 
-// Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity
+// Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.
 [Id]
 public readonly partial record struct CustomerId(long Value);
 
-// Banking.Domain.Shared/Accounts/AccountId.cs — Guid v7: needed before the insert (Location, event, idempotent replay)
+// Banking.Domain.Shared/Accounts/AccountId.cs — Guid v7: needed before the insert (Location, event, idempotent replay).
 [Id]
 public readonly partial record struct AccountId(Guid Value)
 {
-    public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));
+    public static AccountId New(TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        return new(Guid.CreateVersion7(time.GetUtcNow()));
+    }
 }
 ```
 
+<!-- snippet: account-name-problem invalid-account-name-error max-accounts-reached-error customer-blocked-error open-account-rule-error block-customer-error -->
 ```csharp
-// Banking.Domain.Shared/Accounts/AccountNameProblem.cs — the reason of an error is an enum; its kebab-case name is a `select` key
-public enum AccountNameProblem { Empty, TooLong, InvalidCharacters }
+// Banking.Domain.Shared/Accounts/AccountNameProblem.cs — the reason of an error is an enum; its kebab-case name is a `select` key in the translation.
+public enum AccountNameProblem
+{
+    Empty,
+    TooLong,
+    InvalidCharacters,
+}
 
-// One sealed record per error; code = translation key (`<area>.<kebab>`), parameters typed
+// Banking.Domain.Shared/Accounts/InvalidAccountNameError.cs — one sealed record per error; code = translation key (`<area>.<kebab>`), parameters typed.
 public sealed record InvalidAccountNameError(AccountNameProblem Reason) : DomainError("accounts.name-invalid");
+
+// Banking.Domain.Shared/Accounts/MaxAccountsReachedError.cs
 public sealed record MaxAccountsReachedError(int Actual, int Maximum) : DomainError("accounts.max-reached");
+
+// Banking.Domain.Shared/Customers/CustomerBlockedError.cs
 public sealed record CustomerBlockedError(CustomerId CustomerId) : DomainError("customers.blocked");
 
-// Aggregate rule union and use-case union with the widening operator: results-and-errors.md
+// Banking.Domain.Shared/Accounts/OpenAccountRuleError.cs — the aggregate's rules.
 public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
-public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError);   // use case without a rule error
+
+// Banking.Domain.Shared/Customers/BlockCustomerError.cs — a use case without a rule error.
+public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError);
 ```
 
 ```json
@@ -50,11 +67,13 @@ public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError)
 }
 ```
 
+<!-- snippet: customer-name -->
 ```csharp
-// Banking.Domain/Customers/CustomerName.cs — guard at the edge returns a Result; FromStorage skips the check
+// Banking.Domain/Customers/CustomerName.cs — guard at the edge returns a Result; FromStorage skips the check.
 public sealed partial record CustomerName
 {
     private CustomerName(string value) => Value = value;
+
     public string Value { get; }
 
     public static Result<CustomerName, InvalidCustomerNameError> Create(string? value)
@@ -67,45 +86,56 @@ public sealed partial record CustomerName
     }
 
     public static CustomerName FromStorage(string value) => new(value);
+    public override string ToString() => Value;
 
     [GeneratedRegex(CustomerConstants.NamePattern)]
     private static partial Regex NameRegex();
 }
 ```
 
+<!-- snippet: account account-opened account-repository-port -->
 ```csharp
-// Banking.Domain/Accounts/Account.cs (excerpt) — aggregate: private ctor, factories, rule returns a Result, Raise an event
+// Banking.Domain/Accounts/Account.cs — aggregate: private ctor, factories, a rule returns a Result, Raise an event.
 public sealed class Account : AggregateRoot
 {
+    // … private constructor, properties with private setters
+
     public static Result<Account, OpenAccountRuleError> Open(Customer customer, int openAccounts, AccountName name, TimeProvider time)
     {
+        ArgumentNullException.ThrowIfNull(customer);
+        ArgumentNullException.ThrowIfNull(time);
         if (customer.IsBlocked)
-            return (OpenAccountRuleError)new CustomerBlockedError(customer.Id);   // one cast: case → union
+            return (OpenAccountRuleError)new CustomerBlockedError(customer.Id); // one cast: case → union
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
             return (OpenAccountRuleError)new MaxAccountsReachedError(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
         var openedAt = time.GetUtcNow();
-        var account = new Account(AccountId.New(time), customer.Id, name, 0m, WithdrawalLimit.Default, openedAt,
-            isClosed: false, isWelcomeBonusPaid: false, version: 0);
+        var account = new Account(
+            AccountId.New(time), customer.Id, name, 0m, WithdrawalLimit.Default, openedAt, isClosed: false, isWelcomeBonusPaid: false, version: 0);
         account.Raise(new AccountOpened(account.Id, customer.Id, name, openedAt, IsFirstAccount: openAccounts == 0));
         return account;
     }
 
-    public static Account FromStorage(/* every field */ long version) => new(/* … */);
+    public static Account FromStorage(
+        AccountId id, CustomerId customerId, AccountName name, decimal balance, WithdrawalLimit withdrawalLimit,
+        DateTimeOffset openedAt, bool isClosed, bool isWelcomeBonusPaid, long version) =>
+        new(id, customerId, name, balance, withdrawalLimit, openedAt, isClosed, isWelcomeBonusPaid, version);
 
-    public Result<AccountClosedError> Deposit(Amount amount)   // no value: Result<TError>
+    public Result<AccountClosedError> Deposit(Amount amount) // no value: Result<TError>
     {
-        if (IsClosed) return new AccountClosedError(Id);        // single error type: no cast
+        if (IsClosed) return new AccountClosedError(Id); // single error type: no cast
         Balance += amount.Value;
         return Result.Ok();
     }
+
+    // … Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus
 }
 
-// Banking.Domain/Accounts/AccountOpened.cs — domain event, stays in the module
+// Banking.Domain/Accounts/AccountOpened.cs — domain event: stays in the module.
 public sealed record AccountOpened(AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
     : IDomainEvent;
 
-// Banking.Domain/Accounts/IAccountRepository.cs — port: whole aggregates, no IQueryable
+// Banking.Domain/Accounts/IAccountRepository.cs — port: whole aggregates, no IQueryable.
 public interface IAccountRepository
 {
     Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken);

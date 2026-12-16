@@ -41,6 +41,8 @@ paths:
 |Audit, personal data|[audit.md](references/audit.md)|
 |Build, packages, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
 |Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|
-|Example: contracts, handler, endpoints, lookup|[example-application-api.md](references/example-application-api.md)|
-|Example: repository, DbContext, migration, module|[example-infrastructure.md](references/example-infrastructure.md)|
+|Example: contracts, handler, endpoint, lookup|[example-application-api.md](references/example-application-api.md)|
+|Example: GET with ETag, PUT with If-Match, PATCH|[example-http-versions.md](references/example-http-versions.md)|
+|Example: repository, DbContext, registration, migration|[example-infrastructure.md](references/example-infrastructure.md)|
+|Example: module wiring|[example-module.md](references/example-module.md)|
 |Example: domain, integration and flow tests|[example-tests.md](references/example-tests.md)|

@@ -10,6 +10,8 @@ using Moderato.Results;
 
 namespace Banking.Infrastructure.Database.Accounts;
 
+// <snippet:account-repository>
+// the storage row (AccountRow, internal) is separate from the aggregate; schema "banking", PascalCase tables and columns.
 /// <summary>
 /// Accounts in <c>banking.Accounts</c>. One use case = one save: the row, the integration events of its domain events and the
 /// audit records commit together (ADR-0021).
@@ -24,9 +26,11 @@ public sealed class AccountRepository(
         return row?.ToDomain();
     }
 
+    // <snippet-hide> CountOpenAsync
     /// <inheritdoc />
     public Task<int> CountOpenAsync(CustomerId customerId, CancellationToken cancellationToken) =>
         db.Accounts.CountAsync(a => a.CustomerId == customerId && !a.IsClosed, cancellationToken);
+    // </snippet-hide>
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
@@ -41,6 +45,7 @@ public sealed class AccountRepository(
 
         row.ApplyFrom(account);
         await dispatcher.DispatchAsync(account.DequeueEvents(), outbox, cancellationToken);   // stages integration events
-        return await db.SaveAggregateAsync(row, account, cancellationToken);
+        return await db.SaveAggregateAsync(row, account, cancellationToken);                  // one SaveChanges, version-guarded
     }
 }
+// </snippet:account-repository>

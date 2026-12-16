@@ -6,11 +6,13 @@ using Moderato.Testing;
 
 namespace Banking.Domain.Tests.Accounts;
 
+// <snippet:opening-an-account-domain>
 public sealed class OpeningAnAccount
 {
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero));
     private static readonly AccountName Savings = AccountName.Create("Holiday savings").AssertSuccess();
 
+    // <snippet-hide> A_customer_opens_an_empty_account_with_the_default_withdrawal_limit
     [Fact]
     public void A_customer_opens_an_empty_account_with_the_default_withdrawal_limit()
     {
@@ -20,6 +22,7 @@ public sealed class OpeningAnAccount
             (account.CustomerId, account.Name, account.Balance, account.WithdrawalLimit.Value, account.IsClosed, account.OpenedAt));
         Assert.Equal(0, account.Version);
     }
+    // </snippet-hide>
 
     [Fact]
     public void Opening_raises_AccountOpened_marking_the_first_account()
@@ -43,6 +46,7 @@ public sealed class OpeningAnAccount
         Assert.Equal(StoredCustomers.Id, error.CustomerId);
     }
 
+    // <snippet-hide> the maximum of open accounts, time-ordered IDs
     [Fact]
     public void A_customer_with_the_maximum_of_open_accounts_cannot_open_another()
     {
@@ -61,4 +65,6 @@ public sealed class OpeningAnAccount
 
         Assert.True(first.Id.Value.CompareTo(second.Id.Value) < 0);
     }
+    // </snippet-hide>
 }
+// </snippet:opening-an-account-domain>

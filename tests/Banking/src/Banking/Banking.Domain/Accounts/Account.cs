@@ -6,12 +6,15 @@ using Moderato.Results;
 
 namespace Banking.Domain.Accounts;
 
+// <snippet:account>
+// aggregate: private ctor, factories, a rule returns a Result, Raise an event.
 /// <summary>
 /// A bank account of one customer. Opening it needs the customer (blocked or not) and the number of accounts the customer
 /// already has open; everything after that is the account's own business.
 /// </summary>
 public sealed class Account : AggregateRoot
 {
+    // <snippet-hide> private constructor, properties with private setters
     private Account(
         AccountId id, CustomerId customerId, AccountName name, decimal balance, WithdrawalLimit withdrawalLimit,
         DateTimeOffset openedAt, bool isClosed, bool isWelcomeBonusPaid, long version)
@@ -50,6 +53,7 @@ public sealed class Account : AggregateRoot
 
     /// <summary>Whether the welcome bonus was paid into this account.</summary>
     public bool IsWelcomeBonusPaid { get; private set; }
+    // </snippet-hide>
 
     /// <summary>Opens an account for <paramref name="customer"/>.</summary>
     /// <param name="customer">The holder, loaded in the same use case.</param>
@@ -62,7 +66,7 @@ public sealed class Account : AggregateRoot
         ArgumentNullException.ThrowIfNull(customer);
         ArgumentNullException.ThrowIfNull(time);
         if (customer.IsBlocked)
-            return (OpenAccountRuleError)new CustomerBlockedError(customer.Id);
+            return (OpenAccountRuleError)new CustomerBlockedError(customer.Id); // one cast: case → union
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
             return (OpenAccountRuleError)new MaxAccountsReachedError(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
@@ -92,13 +96,14 @@ public sealed class Account : AggregateRoot
     /// <summary>Deposits money.</summary>
     /// <param name="amount">The checked amount.</param>
     /// <returns>Success, or <see cref="AccountClosedError"/>.</returns>
-    public Result<AccountClosedError> Deposit(Amount amount)
+    public Result<AccountClosedError> Deposit(Amount amount) // no value: Result<TError>
     {
-        if (IsClosed) return new AccountClosedError(Id);
+        if (IsClosed) return new AccountClosedError(Id); // single error type: no cast
         Balance += amount.Value;
         return Result.Ok();
     }
 
+    // <snippet-hide> Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus
     /// <summary>Withdraws money: within the balance and the withdrawal limit.</summary>
     /// <param name="amount">The checked amount.</param>
     /// <returns>Success, or the rule it breaks.</returns>
@@ -152,4 +157,6 @@ public sealed class Account : AggregateRoot
         Balance += AccountConstants.WelcomeBonus;
         IsWelcomeBonusPaid = true;
     }
+    // </snippet-hide>
 }
+// </snippet:account>
