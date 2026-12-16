@@ -1,5 +1,0 @@
-#nullable enable
-Moderato.EntityFrameworkCore.Ids.IdModelConfigurationBuilderExtensions
-Moderato.EntityFrameworkCore.Ids.IdValueConverter<TId, TValue>
-Moderato.EntityFrameworkCore.Ids.IdValueConverter<TId, TValue>.IdValueConverter() -> void
-static Moderato.EntityFrameworkCore.Ids.IdModelConfigurationBuilderExtensions.UseStronglyTypedIds(this Microsoft.EntityFrameworkCore.ModelConfigurationBuilder! configurationBuilder, System.Collections.Generic.IEnumerable<Moderato.Ids.IIdCatalog!>! catalogs) -> Microsoft.EntityFrameworkCore.ModelConfigurationBuilder!

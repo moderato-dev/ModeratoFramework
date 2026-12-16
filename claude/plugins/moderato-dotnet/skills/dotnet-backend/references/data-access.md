@@ -11,7 +11,7 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 - Inject the module's outbox: `[FromKeyedServices(BankingNames.Module)] IOutbox outbox`.
 
 ## DbContext (`BankingDbContext`)
-- `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedIds(idCatalogs)`; `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per row: `ToTable`, `HasMaxLength` from constants, `HasVersion(r => r.Version)`, `IsTenantOwned()`, `HasAuditColumns()`.
+- `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedValues(idCatalogs)`; `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per row: `ToTable`, `HasMaxLength` from constants, `HasVersion(r => r.Version)`, `IsTenantOwned()`, `HasAuditColumns()`.
 - Registration: `AddDbContext<…>(o => o.UseSqlServer(configuration.GetConnectionString(name) ?? throw …).UseTenantIsolation())`; no `EnableRetryOnFailure` (idempotency needs a user transaction). The connection string is read lazily (inside the options lambda): the build-time OpenAPI run starts `Program` without connection strings.
 - Tables are created by migrations, never by EF Core.
 

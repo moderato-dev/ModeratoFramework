@@ -6,10 +6,10 @@ using Moderato.Contracts;
 using Moderato.Domain;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Messaging;
 using Moderato.MultiTenancy.Abstractions;
 
@@ -57,7 +57,7 @@ public sealed class OrderLineRow
 }
 
 /// <summary>The orders module's DbContext with every EF Core package of the framework, as an application writes it.</summary>
-public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     public const string Schema = "orders";
@@ -68,7 +68,7 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, I
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -115,7 +115,7 @@ public static class OrdersModule
 
     public static IServiceCollection AddOrdersModule(this IServiceCollection services, string connectionString, Registration registration = Registration.DbContextFirst)
     {
-        services.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
+        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
         services.AddAuditPolicy(Name, AuditLevel.Full);
         switch (registration)
         {

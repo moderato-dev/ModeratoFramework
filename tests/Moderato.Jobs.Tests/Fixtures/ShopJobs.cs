@@ -1,4 +1,4 @@
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.Results;
 

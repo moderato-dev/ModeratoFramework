@@ -5,7 +5,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.Context;
-using Moderato.Ids;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modularity;
 
@@ -107,7 +106,7 @@ public static class MessagingServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(provider => new MessagingRegistry(provider.GetServices<ModuleMessagingRegistration>()));
         services.TryAddSingleton<IMessagingRegistry>(provider => provider.GetRequiredService<MessagingRegistry>());
-        services.TryAddSingleton(provider => new MessageSerializer(provider.GetServices<IIdCatalog>()));
+        services.TryAddSingleton(_ => new MessageSerializer());
         services.TryAddSingleton(_ => new OutboxSignal());
         services.TryAddSingleton<IOutboxSignal>(provider => provider.GetRequiredService<OutboxSignal>());
         services.TryAddScoped<IDomainEventDispatcher>(provider => new DomainEventDispatcher(provider.GetRequiredService<MessagingRegistry>(), provider));

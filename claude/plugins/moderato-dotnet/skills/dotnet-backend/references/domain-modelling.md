@@ -20,8 +20,8 @@
 - Stay in the module; the `IDomainEventHandler<T>` that turns one into an integration event lives in the use case's folder in `Application` (class named after what it does: `PublishAccountOpened`, CA1724). See [messaging.md](messaging.md).
 
 ## IDs
-- `[StronglyTypedId] public readonly partial record struct CustomerId(long Value);` in `Domain.Shared`; `Moderato.Ids.Generators` adds `IId<TSelf, TValue>`, `IParsable` and `<Module>StronglyTypedIds.Catalog` (`BankingStronglyTypedIds.Catalog`) per assembly. `TValue`: `int`, `long`, `Guid`, `string`.
-- Register once in `Install`: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`. Routes, query strings, JSON, OpenAPI and EF Core read the catalog (no per-ID code); messages and job arguments too.
+- `[StronglyTypedId] public readonly partial record struct CustomerId(long Value);` in `Domain.Shared`; `Moderato.StronglyTypedValues.Generators` adds `IId<TSelf, TValue>`, `IParsable` and `<Module>StronglyTypedValues.Catalog` (`BankingStronglyTypedValues.Catalog`) per assembly. `TValue`: `int`, `long`, `Guid`, `string`.
+- Register once in `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)`. Routes, query strings, JSON, OpenAPI and EF Core read the catalog (no per-ID code); messages and job arguments too.
 - An ID has no validation (`From`, parsing and JSON accept every value); a value with rules is a value object.
 - Typed IDs everywhere in code: routes (`CustomerId customerId`), contracts (`required AccountId AccountId`), rows. On the wire they are primitives (`42`, `"0193…"`).
 - Default `long` identity (`CustomerId`); a `Guid` when the ID is needed before the insert (`AccountId.New(time)`); say why in the XML comment.

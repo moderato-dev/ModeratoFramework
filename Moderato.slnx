@@ -8,15 +8,15 @@
   <Folder Name="/Core/">
     <Project Path="src/dotnet/Moderato.Contracts/Moderato.Contracts.csproj" />
     <Project Path="src/dotnet/Moderato.Domain/Moderato.Domain.csproj" />
-    <Project Path="src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj" />
-    <Project Path="src/dotnet/Moderato.Ids/Moderato.Ids.csproj" />
+    <Project Path="src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" />
+    <Project Path="src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
     <Project Path="src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" />
     <Project Path="src/dotnet/Moderato.Localization/Moderato.Localization.csproj" />
     <Project Path="src/dotnet/Moderato.Results/Moderato.Results.csproj" />
     <Project Path="tests/Moderato.Contracts.Tests/Moderato.Contracts.Tests.csproj" />
     <Project Path="tests/Moderato.Domain.Tests/Moderato.Domain.Tests.csproj" />
-    <Project Path="tests/Moderato.Ids.Generators.Tests/Moderato.Ids.Generators.Tests.csproj" />
-    <Project Path="tests/Moderato.Ids.Tests/Moderato.Ids.Tests.csproj" />
+    <Project Path="tests/Moderato.StronglyTypedValues.Generators.Tests/Moderato.StronglyTypedValues.Generators.Tests.csproj" />
+    <Project Path="tests/Moderato.StronglyTypedValues.Tests/Moderato.StronglyTypedValues.Tests.csproj" />
     <Project Path="tests/Moderato.Localization.Generators.Tests/Moderato.Localization.Generators.Tests.csproj" />
     <Project Path="tests/Moderato.Localization.Tests/Moderato.Localization.Tests.csproj" />
     <Project Path="tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj" />
@@ -63,7 +63,7 @@
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
-    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Ids/Moderato.EntityFrameworkCore.Ids.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
@@ -81,7 +81,7 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.Combined.Tests/Moderato.EntityFrameworkCore.Combined.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Idempotency.Tests/Moderato.EntityFrameworkCore.Idempotency.Tests.csproj" />
-    <Project Path="tests/Moderato.EntityFrameworkCore.Ids.Tests/Moderato.EntityFrameworkCore.Ids.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />

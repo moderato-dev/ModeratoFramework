@@ -159,14 +159,14 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Domain and Domain.Shared never load infrastructure, ASP.NET Core or EF Core. Allowed: the BCL and Moderato.Results, "
-        + "Ids, Domain and Contracts. An approved BCL-only package goes in 'moderato.domain_allowed_references' (.globalconfig).",
+        + "StronglyTypedValues, Domain and Contracts. An approved BCL-only package goes in 'moderato.domain_allowed_references' (.globalconfig).",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.DomainReference),
         WellKnownDiagnosticTags.CompilationEnd);
 
     public static readonly DiagnosticDescriptor DomainSharedSeesDomain = new(
         DiagnosticIds.DomainSharedSeesDomain,
         "Domain.Shared references Moderato.Domain",
-        "'{0}' must not see Moderato.Domain: reference Moderato.Results and Moderato.Ids instead of Moderato.Layer.Domain",
+        "'{0}' must not see Moderato.Domain: reference Moderato.Results and Moderato.StronglyTypedValues instead of Moderato.Layer.Domain",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,

@@ -4,7 +4,7 @@ The OpenAPI 3.2 document the frontend client is generated from, on `Microsoft.As
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.OpenApi" />` (or via `Moderato.Layer.Api`)
-2. Host: `services.AddModeratoOpenApi()` (after modules register their `IIdCatalog`s, order does not matter) and `app.MapModeratoOpenApi()` (`/openapi/v1.json`, `/scalar/v1`).
+2. Host: `services.AddModeratoOpenApi()` (after modules register their `IStronglyTypedValueCatalog`s, order does not matter) and `app.MapModeratoOpenApi()` (`/openapi/v1.json`, `/scalar/v1`).
 3. Contract projects: `<GenerateDocumentationFile>true</GenerateDocumentationFile>` (the `.xml` must sit next to the `.dll`).
 
 ## Types

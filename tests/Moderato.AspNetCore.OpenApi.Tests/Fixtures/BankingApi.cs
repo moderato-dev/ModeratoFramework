@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Modularity;
 
 namespace Moderato.AspNetCore.OpenApi.Tests.Fixtures;
@@ -17,7 +17,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
     public string Name => "banking";
 
-    public void Install(IServiceCollection services, IConfiguration configuration) => services.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
+    public void Install(IServiceCollection services, IConfiguration configuration) => services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<OpenAccountEndpoint>()

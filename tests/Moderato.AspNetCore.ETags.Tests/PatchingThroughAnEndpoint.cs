@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Ids.Json;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.ETags.Tests;
@@ -20,8 +19,7 @@ public sealed class PatchingThroughAnEndpoint : IAsyncLifetime
     private TestApp _app = null!;
 
     public async ValueTask InitializeAsync() => _app = await TestApp.StartAsync(
-        app => app.MapPatch("/accounts/{accountId:long}", PatchAccountEndpoint),
-        services => services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog)));
+        app => app.MapPatch("/accounts/{accountId:long}", PatchAccountEndpoint));
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
 

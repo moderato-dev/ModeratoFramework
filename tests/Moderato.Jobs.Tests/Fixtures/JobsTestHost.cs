@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing;
 using Moderato.Context;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
@@ -56,7 +56,7 @@ public sealed class JobsTestHost : IAsyncDisposable
         collection.AddSingleton<RecordingBackend>();
         collection.AddSingleton<FakeTenantCatalog>();
         collection.AddSingleton<ITenantCatalog>(provider => provider.GetRequiredService<FakeTenantCatalog>());
-        collection.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(TestsStronglyTypedIds.Catalog));
+        collection.TryAddEnumerable(ServiceDescriptor.Singleton<IStronglyTypedValueCatalog>(TestsStronglyTypedValues.Catalog));
         collection.AddModeratoMultiTenancy();
         collection.AddModeratoAuditing();
         collection.AddJobs("shop", jobs);

@@ -39,7 +39,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
@@ -59,7 +59,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
+        services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
         services.AddPermissions(BankingPermissions.All);
         services.AddBankingPolicies();
         services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));

@@ -9,7 +9,7 @@
 ## Projects per module (`dotnet new moderato-module` creates them)
 |Project|Contains|Packages (Layer)|
 |-|-|-|
-|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Results`, `Ids`, `Ids.Generators`, `Localization.Generators`|
+|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Results`, `StronglyTypedValues`, `StronglyTypedValues.Generators`, `Localization.Generators`|
 |`<M>.Domain`|Aggregates, value objects, domain events, ports (repository, integration)|`Layer.Domain`|
 |`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
 |`<M>.Application`|Handlers, event handlers, subscribers, jobs: `<Area>/<UseCase>/`|`Layer.Application`|
@@ -25,7 +25,7 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
 - `IModule.Install(services, configuration)` (`Moderato.Modularity`) + `IModuleWithEndpoints.MapEndpoints(app)` chaining `.Map<XEndpoint>()` (`Moderato.AspNetCore.Endpoints`); `MapModules()` mounts the module's relative routes at `/api/banking` (framework modules `/api/moderato/<x>`, `Moderato:Modules:<module>:RoutePrefix` overrides) with its tag.
 - Core + edges (ADR-0044): `Install` is the core every host runs (also the messaging and job declarations); the web edge is `MapEndpoints`; the worker edge is the subscriptions and jobs, run by whichever host receives (`Host:BackgroundWork`).
 - Host: `builder.AddModule<BankingModule>()` (template: in `<App>.Composition/AppComposition.cs`, shared by the web and the optional worker host); host pipeline: [api.md](api.md#host-pipeline).
-- `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedIds` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
+- `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedValues` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
 - Explicit extension methods; no scanning, no generated registration, no mediator.
 
 ## Handlers

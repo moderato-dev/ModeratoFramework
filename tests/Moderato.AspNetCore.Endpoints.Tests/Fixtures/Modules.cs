@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Modularity;
 
 namespace Moderato.AspNetCore.Endpoints.Tests.Fixtures;
@@ -13,7 +13,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
     public string Name => "banking";
 
     public void Install(IServiceCollection services, IConfiguration configuration) => services
-        .AddStronglyTypedIds(TestsStronglyTypedIds.Catalog)
+        .AddStronglyTypedValues(TestsStronglyTypedValues.Catalog)
         .AddPermissions(BankingPermissions.All);
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app

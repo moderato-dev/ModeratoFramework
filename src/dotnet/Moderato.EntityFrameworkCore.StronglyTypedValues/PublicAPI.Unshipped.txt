@@ -1,0 +1,5 @@
+#nullable enable
+Moderato.EntityFrameworkCore.StronglyTypedValues.StronglyTypedValueModelConfigurationBuilderExtensions
+Moderato.EntityFrameworkCore.StronglyTypedValues.StronglyTypedValueConverter<TSelf, TValue>
+Moderato.EntityFrameworkCore.StronglyTypedValues.StronglyTypedValueConverter<TSelf, TValue>.StronglyTypedValueConverter() -> void
+static Moderato.EntityFrameworkCore.StronglyTypedValues.StronglyTypedValueModelConfigurationBuilderExtensions.UseStronglyTypedValues(this Microsoft.EntityFrameworkCore.ModelConfigurationBuilder! configurationBuilder, System.Collections.Generic.IEnumerable<Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!>! catalogs) -> Microsoft.EntityFrameworkCore.ModelConfigurationBuilder!

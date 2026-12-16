@@ -10,7 +10,7 @@ public sealed partial class ModuleConventions
     private static readonly HashSet<string> BclOnlyNames = new(StringComparer.Ordinal)
     {
         "mscorlib", "netstandard", "System", "WindowsBase", "Microsoft.CSharp", "Microsoft.VisualBasic",
-        "Moderato.Results", "Moderato.Ids", "Moderato.Domain", "Moderato.Contracts", "Moderato.Layer.Domain", "Moderato.Layer.Contracts",
+        "Moderato.Results", "Moderato.StronglyTypedValues", "Moderato.Domain", "Moderato.Contracts", "Moderato.Layer.Domain", "Moderato.Layer.Contracts",
     };
 
     private static readonly string[] BclOnlyPrefixes = ["System.", "Microsoft.VisualBasic.", "Microsoft.Win32.", "Microsoft.Bcl."];

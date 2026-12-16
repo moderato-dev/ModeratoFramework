@@ -18,10 +18,10 @@
     <ProjectReference Include="../../src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- Example/: a module database with all EF Core conventions together (IDs, tenant isolation, versions), as the skill shows it. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Ids/Moderato.EntityFrameworkCore.Ids.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>

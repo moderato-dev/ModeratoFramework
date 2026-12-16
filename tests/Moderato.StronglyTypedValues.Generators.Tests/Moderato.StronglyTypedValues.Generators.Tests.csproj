@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <!-- Drives the generator with CSharpGeneratorDriver directly (no Microsoft.CodeAnalysis.*.Testing: no net11 reference assemblies, own asserts). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" />
+    <!-- Generated code is compiled against the real contracts. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <Using Include="Xunit" />
+    <!-- The help-link test reads the package doc from the output: [CallerFilePath] is /_/ in CI (deterministic paths). -->
+    <None Include="../../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.StronglyTypedValues.Generators.md" Link="claude/plugins/moderato-dotnet/skills/packages/references/Moderato.StronglyTypedValues.Generators.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

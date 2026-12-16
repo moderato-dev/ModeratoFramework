@@ -1,0 +1,16 @@
+namespace Moderato.StronglyTypedValues;
+
+/// <summary>
+/// Receives every strongly typed value of an <see cref="IStronglyTypedValueCatalog"/> as type arguments, so generic code
+/// (converters, schemas) can be built per type without reflection. Keep the visitor's own state (e.g. a list of converters)
+/// in the visitor.
+/// </summary>
+public interface IStronglyTypedValueVisitor
+{
+    /// <summary>Called once per ID.</summary>
+    /// <typeparam name="TId">The ID type.</typeparam>
+    /// <typeparam name="TValue">Its underlying value type.</typeparam>
+    void VisitId<TId, TValue>()
+        where TId : struct, IId<TId, TValue>
+        where TValue : notnull;
+}

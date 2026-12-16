@@ -6,13 +6,13 @@
   </PropertyGroup>
   <!--
     For <M>.Domain. Not for <M>.Domain.Shared: it would see Moderato.Domain (MOD0504); reference the parts there
-    (Results, Ids, Ids.Generators, Localization.Generators). PrivateAssets="none": the generators reach the consumer as
+    (Results, StronglyTypedValues, StronglyTypedValues.Generators, Localization.Generators). PrivateAssets="none": the generators reach the consumer as
     analyzers, and Localization.Generators its buildTransitive props (locale files as AdditionalFiles/resources).
   -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.Ids.Generators/Moderato.Ids.Generators.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" PrivateAssets="none" />
   </ItemGroup>

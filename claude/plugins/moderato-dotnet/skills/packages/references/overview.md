@@ -13,8 +13,8 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |Package|Contents|
 |-|-|
 |`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFoundError`, `RuleViolationError`, …), `ConcurrencyConflictError`, `StaleVersionError`|
-|`Moderato.Ids`|`[StronglyTypedId]`, `IId<TSelf, TValue>`, `IIdCatalog`, `IIdVisitor`, `AddStronglyTypedIds`|
-|`Moderato.Ids.Generators`|Per ID: `IParsable`, `IId` implementation; per assembly: `<Module>StronglyTypedIds.Catalog`|
+|`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, JSON converter base|
+|`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
@@ -39,10 +39,10 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|Depends on|
 |-|-|-|
 |`Moderato.Modularity`|`IModule`, `AddModule<T>()`|DI, Configuration abstractions|
-|`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Ids`, `Contracts`|
+|`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
-|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.Ids` · `.Idempotency`|One concern each|EF Core (SQL Server)|
+|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency`|One concern each|EF Core (SQL Server)|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
@@ -64,11 +64,11 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 ## Layer packages
 |Package|Includes|
 |-|-|
-|`….Domain`|Results, Ids (+generator), Domain, Localization.Generators|
-|`….Contracts`|Results, Ids, Contracts|
+|`….Domain`|Results, StronglyTypedValues (+generator), Domain, Localization.Generators|
+|`….Contracts`|Results, StronglyTypedValues, Contracts|
 |`….Application`|Results, Context, all `*.Abstractions` (multi-tenancy, auditing, jobs, messaging), Localization|
 |`….Api`|`AspNetCore.*` except `.Bff` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, MultiTenancy, Auditing)|
-|`….Infrastructure.EfCore`|all `EntityFrameworkCore.*` (Ids, Concurrency, MultiTenancy, Outbox, Auditing, Idempotency) + Messaging|
+|`….Infrastructure.EfCore`|all `EntityFrameworkCore.*` (StronglyTypedValues, Concurrency, MultiTenancy, Outbox, Auditing, Idempotency) + Messaging|
 |`….Host`|Modularity, ServiceDefaults, Context, MultiTenancy, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
 

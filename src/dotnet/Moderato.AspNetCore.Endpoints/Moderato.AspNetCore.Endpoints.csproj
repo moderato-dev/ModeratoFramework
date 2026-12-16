@@ -2,8 +2,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
-    <!-- Typed IDs as primitives in JSON (IIdCatalog) and paging defaults (PageRequest). -->
-    <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" />
+    <!-- Paging defaults (PageRequest). -->
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
   </ItemGroup>
 </Project>

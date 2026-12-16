@@ -25,7 +25,7 @@ internal sealed class BclOnlyReferences
         "Microsoft.CSharp",
         "Microsoft.VisualBasic",
         "Moderato.Results",
-        "Moderato.Ids",
+        "Moderato.StronglyTypedValues",
         "Moderato.Domain",
         "Moderato.Contracts",
         "Moderato.Layer.Domain",

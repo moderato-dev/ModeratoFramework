@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Context;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 
@@ -22,7 +22,7 @@ public static class MessagingTestHost
         services.AddMetrics();
         services.AddSingleton<TimeProvider>(time);
         services.AddSingleton(script);
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IIdCatalog>(TestsStronglyTypedIds.Catalog));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IStronglyTypedValueCatalog>(TestsStronglyTypedValues.Catalog));
         return services;
     }
 

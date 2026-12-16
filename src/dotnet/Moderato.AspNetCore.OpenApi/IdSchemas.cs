@@ -1,14 +1,14 @@
 using Microsoft.OpenApi;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.OpenApi;
 
 /// <summary>The primitive schema of every typed ID, from the catalogs: <c>long</c> int64, <c>int</c> int32, <c>Guid</c> uuid, <c>string</c>.</summary>
-internal sealed class IdSchemas : IIdVisitor
+internal sealed class IdSchemas : IStronglyTypedValueVisitor
 {
     private readonly Dictionary<Type, IdSchema> _schemas = [];
 
-    public static IReadOnlyDictionary<Type, IdSchema> From(IEnumerable<IIdCatalog> catalogs)
+    public static IReadOnlyDictionary<Type, IdSchema> From(IEnumerable<IStronglyTypedValueCatalog> catalogs)
     {
         var visitor = new IdSchemas();
         foreach (var catalog in catalogs)
@@ -16,7 +16,7 @@ internal sealed class IdSchemas : IIdVisitor
         return visitor._schemas;
     }
 
-    public void Visit<TId, TValue>()
+    public void VisitId<TId, TValue>()
         where TId : struct, IId<TId, TValue>
         where TValue : notnull =>
         _schemas[typeof(TId)] = typeof(TValue) switch

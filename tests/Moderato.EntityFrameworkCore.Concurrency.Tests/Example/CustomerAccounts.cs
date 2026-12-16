@@ -1,5 +1,5 @@
 using Moderato.Domain;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Example;
 

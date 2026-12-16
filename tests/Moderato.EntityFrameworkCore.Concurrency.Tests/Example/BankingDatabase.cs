@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.MultiTenancy;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
@@ -24,7 +24,7 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
     private static IServiceCollection AddBankingDatabase(IServiceCollection services, string connectionString)
     {
         services.AddModeratoMultiTenancy();                   // host
-        services.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);                    // module Install: services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)
+        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);                    // module Install: services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)
         services.AddDbContext<BankingDbContext>(options => options
             .UseSqlServer(connectionString)
             .UseTenantIsolation());

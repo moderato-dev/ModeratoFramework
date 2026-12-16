@@ -4,8 +4,8 @@
   -->
   <ItemGroup>
     <PackageReference Include="Moderato.Results" />
-    <PackageReference Include="Moderato.Ids" />
-    <PackageReference Include="Moderato.Ids.Generators" />
+    <PackageReference Include="Moderato.StronglyTypedValues" />
+    <PackageReference Include="Moderato.StronglyTypedValues.Generators" />
     <PackageReference Include="Moderato.Localization.Generators" />
   </ItemGroup>
 </Project>

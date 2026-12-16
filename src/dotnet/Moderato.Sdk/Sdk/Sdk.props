@@ -39,8 +39,8 @@
   <ItemGroup>
     <PackageVersion Include="Moderato.Analyzers" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Results" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.Ids" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.Ids.Generators" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.StronglyTypedValues" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.StronglyTypedValues.Generators" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Domain" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Localization" Version="$(ModeratoVersion)" />
@@ -71,7 +71,7 @@
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Auditing" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.Ids" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.StronglyTypedValues" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Idempotency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />

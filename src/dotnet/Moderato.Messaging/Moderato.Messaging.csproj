@@ -2,7 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
-    <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
   </ItemGroup>
 </Project>

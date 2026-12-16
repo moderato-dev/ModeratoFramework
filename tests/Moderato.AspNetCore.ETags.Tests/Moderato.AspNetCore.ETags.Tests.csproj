@@ -11,9 +11,9 @@
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- Proves the translated problems when the app registers Moderato Problem Details (the package itself does not reference it). -->
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Ids/Moderato.Ids.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
     <!-- The typed ID in TestsIds.cs is real generator output, as in a module. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Ids.Generators/Moderato.Ids.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>

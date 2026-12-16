@@ -41,7 +41,7 @@ public sealed class ModeratoJobsBuilder
     internal IReadOnlyList<Action<JsonSerializerOptions>> JsonConfigurations => _json;
 
     /// <summary>
-    /// Changes the JSON options of job arguments (web defaults plus a converter per registered <c>IIdCatalog</c>), e.g. to
+    /// Changes the JSON options of job arguments (web defaults; strongly typed values carry their own converter), e.g. to
     /// add a source-generated <c>JsonSerializerContext</c> as type info resolver.
     /// </summary>
     /// <param name="configure">Changes the options.</param>

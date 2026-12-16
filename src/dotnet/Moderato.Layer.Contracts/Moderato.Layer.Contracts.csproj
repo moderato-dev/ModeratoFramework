@@ -7,7 +7,7 @@
   <!-- For <M>.Application.Contracts: BCL-only, other modules and clients reference it. -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.Ids/Moderato.Ids.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

@@ -11,7 +11,7 @@ public sealed class ReferencingOtherAssemblies
 
     [Fact]
     public Task A_domain_project_on_the_shared_framework_and_BCL_only_Moderato_packages_is_not_reported() =>
-        VerifyAsync("Banking.Domain", ["Banking.Domain.Shared", "Moderato.Ids", "Moderato.Domain", "Moderato.Layer.Domain", "Microsoft.Bcl.TimeProvider"]);
+        VerifyAsync("Banking.Domain", ["Banking.Domain.Shared", "Moderato.StronglyTypedValues", "Moderato.Domain", "Moderato.Layer.Domain", "Microsoft.Bcl.TimeProvider"]);
 
     [Fact]
     public Task A_domain_project_referencing_EF_Core_ASP_NET_Core_or_other_packages_is_reported() =>
@@ -35,7 +35,7 @@ public sealed class ReferencingOtherAssemblies
     public Task Domain_Shared_seeing_Moderato_Domain_is_reported() =>
         VerifyAsync(
             "Banking.Domain.Shared",
-            ["Moderato.Ids", "Moderato.Domain"],
+            ["Moderato.StronglyTypedValues", "Moderato.Domain"],
             Expected(DiagnosticIds.DomainSharedSeesDomain, "Banking.Domain.Shared"));
 
     [Fact]

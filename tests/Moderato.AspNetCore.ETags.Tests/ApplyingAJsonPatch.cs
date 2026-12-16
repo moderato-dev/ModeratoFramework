@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using Moderato.Ids.Json;
 using Moderato.Testing;
 
 namespace Moderato.AspNetCore.ETags.Tests;
@@ -162,12 +161,7 @@ public sealed class ApplyingAJsonPatch
         where TModel : class =>
         JsonSerializer.Deserialize<JsonPatchDocument<TModel>>(json, Options)!;
 
-    private static JsonSerializerOptions CreateOptions()
-    {
-        var options = new JsonSerializerOptions(JsonSerializerOptions.Web);
-        options.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
-        return options;
-    }
+    private static JsonSerializerOptions CreateOptions() => new(JsonSerializerOptions.Web);
 
     /// <summary>The supported shape: the patchable fields of a resource, filled with its current values.</summary>
     private sealed class AccountPatch

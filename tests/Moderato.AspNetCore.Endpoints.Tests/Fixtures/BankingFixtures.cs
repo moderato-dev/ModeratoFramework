@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Moderato.Contracts;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.Endpoints.Tests.Fixtures;
 

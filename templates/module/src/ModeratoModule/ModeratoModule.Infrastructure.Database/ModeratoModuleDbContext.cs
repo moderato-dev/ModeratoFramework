@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 using ModeratoModule.Domain.Shared;
 
@@ -24,14 +24,14 @@ namespace ModeratoModule.Infrastructure.Database;
 /// </code>
 /// </summary>
 public sealed class ModeratoModuleDbContext(
-    DbContextOptions<ModeratoModuleDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+    DbContextOptions<ModeratoModuleDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -95,8 +95,8 @@ public static class HttpResponseAssertions
         response.ReadPageAsync<T>(JsonSerializerOptions.Web, cancellationToken);
 
     /// <summary>
-    /// Fails unless the status is 200; reads the page with the app's JSON options: items with typed IDs need their converters
-    /// (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>, <c>Converters.AddStronglyTypedIds(catalog)</c>).
+    /// Fails unless the status is 200; reads the page with the app's JSON options: items whose types need extra converters
+    /// (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>).
     /// </summary>
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>

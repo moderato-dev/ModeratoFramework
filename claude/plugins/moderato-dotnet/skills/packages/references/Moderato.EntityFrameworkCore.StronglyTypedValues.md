@@ -1,0 +1,62 @@
+# Moderato.EntityFrameworkCore.StronglyTypedValues
+
+EF Core value converters for every strongly typed value of the registered catalogs: no code per ID, no reflection. `int`/`long` ID keys become identity columns.
+
+## Install
+1. `<PackageReference Include="Moderato.EntityFrameworkCore.StronglyTypedValues" />` (or via `Moderato.Layer.Infrastructure.EfCore`)
+2. Module `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)` ([Moderato.StronglyTypedValues](Moderato.StronglyTypedValues.md)). The DbContext takes `IEnumerable<IStronglyTypedValueCatalog>` and calls `UseStronglyTypedValues` in `ConfigureConventions`.
+
+## Use
+```csharp
+public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnumerable<IStronglyTypedValueCatalog> catalogs) : DbContext(options)
+{
+    public DbSet<CustomerRow> Customers => Set<CustomerRow>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.UseStronglyTypedValues(catalogs);
+}
+
+public sealed class CustomerRow
+{
+    public CustomerId Id { get; set; }             // [StronglyTypedId] record struct (long): bigint identity
+    public BranchId? HomeBranch { get; set; }      // nullable ID: nullable int
+    public required string Name { get; set; }
+}
+
+// Typed IDs in LINQ translate to SQL parameters of the underlying type
+var customer = await db.Customers.SingleOrDefaultAsync(c => c.Id == customerId, cancellationToken);
+var some = await db.Customers.Where(c => wanted.Contains(c.Id)).ToListAsync(cancellationToken);   // [Id] IN (...)
+
+db.Customers.Add(row);
+await db.SaveChangesAsync(cancellationToken);
+var id = row.Id;                                   // identity value, read back by SaveChanges
+```
+
+## Mapping
+|ID value|Column (SQL Server)|Primary key (single property, not a foreign key)|
+|-|-|-|
+|`long`|`bigint`|Identity (generated on add)|
+|`int`|`int`|Identity|
+|`Guid`|`uniqueidentifier`|Assigned by the domain (`AccountId.New(time)`; `GuidKind.SqlServerSequential` keeps a clustered key in insert order), never generated|
+|`string`|`nvarchar(max)`; key/index `nvarchar(450)`|Assigned by the domain; set `HasMaxLength` per row|
+
+- `StronglyTypedValueConverter<TSelf, TValue>`: `x.Value` ↔ `TSelf.From(value)` (no validation) (through a generic helper: expression trees cannot call static abstract members).
+- `UseStronglyTypedValues` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`) and `DefaultTypeMapping<TId>()` (query parameters, `FromSql`).
+- Explicit configuration wins: `Property(r => r.Id).ValueGeneratedNever()` keeps an `int`/`long` key out of identity.
+- The model is cached per DbContext type: the catalogs of the first instance count. Catalogs are app-wide singletons, so that is all of them.
+
+## Behaviour
+|Case|Result|
+|-|-|
+|`UseStronglyTypedValues(null)`|`ArgumentNullException` when the model is built|
+|ID whose catalog is not registered|`InvalidOperationException` when the model is built (EF Core cannot map the property)|
+
+## Configure
+|Setting|Default|Meaning|
+|-|-|-|
+|—|—|No options; the catalogs are the configuration|
+
+## Rules
+- [Domain modelling: IDs](../../dotnet-backend/references/domain-modelling.md) · [Data access: SQL Server conventions](../../dotnet-backend/references/data-access.md)
+- [Example: repository](../../dotnet-backend/references/example-infrastructure.md)
+- ADR-0012 (catalog + generic visitor per layer)

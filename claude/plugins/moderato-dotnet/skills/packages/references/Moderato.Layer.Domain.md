@@ -13,15 +13,15 @@ Everything a module's `<M>.Domain` project needs in one reference: results, stro
 
 <!-- Banking.Domain.Shared.csproj: IDs, constants, errors; no aggregates -->
 <PackageReference Include="Moderato.Results" />
-<PackageReference Include="Moderato.Ids" />
-<PackageReference Include="Moderato.Ids.Generators" />
+<PackageReference Include="Moderato.StronglyTypedValues" />
+<PackageReference Include="Moderato.StronglyTypedValues.Generators" />
 <PackageReference Include="Moderato.Localization.Generators" />
 ```
 
 |Part|Why here|
 |-|-|
 |[Moderato.Results](Moderato.Results.md)|`Result`, `DomainError`|
-|[Moderato.Ids](Moderato.Ids.md) + [Moderato.Ids.Generators](Moderato.Ids.Generators.md)|`[StronglyTypedId]` types; generator as analyzer|
+|[Moderato.StronglyTypedValues](Moderato.StronglyTypedValues.md) + [Moderato.StronglyTypedValues.Generators](Moderato.StronglyTypedValues.Generators.md)|`[StronglyTypedId]` types; generator as analyzer|
 |[Moderato.Domain](Moderato.Domain.md)|`AggregateRoot`, `IDomainEvent`|
 |[Moderato.Localization.Generators](Moderato.Localization.Generators.md)|Error keys checked against `locales/*.json`; its props come along (buildTransitive)|
 

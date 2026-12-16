@@ -1,0 +1,29 @@
+#nullable enable
+Moderato.StronglyTypedValues.GuidKind
+Moderato.StronglyTypedValues.GuidKind.SqlServerSequential = 3 -> Moderato.StronglyTypedValues.GuidKind
+Moderato.StronglyTypedValues.GuidKind.V4 = 1 -> Moderato.StronglyTypedValues.GuidKind
+Moderato.StronglyTypedValues.GuidKind.V7 = 2 -> Moderato.StronglyTypedValues.GuidKind
+Moderato.StronglyTypedValues.IId<TSelf, TValue>
+Moderato.StronglyTypedValues.IStronglyTypedValue<TSelf, TValue>
+Moderato.StronglyTypedValues.IStronglyTypedValue<TSelf, TValue>.From(TValue value) -> TSelf
+Moderato.StronglyTypedValues.IStronglyTypedValue<TSelf, TValue>.Value.get -> TValue
+Moderato.StronglyTypedValues.IStronglyTypedValueCatalog
+Moderato.StronglyTypedValues.IStronglyTypedValueCatalog.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
+Moderato.StronglyTypedValues.IStronglyTypedValueVisitor
+Moderato.StronglyTypedValues.IStronglyTypedValueVisitor.VisitId<TId, TValue>() -> void
+Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>
+Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.StronglyTypedValueJsonConverter() -> void
+Moderato.StronglyTypedValues.SqlServerSequentialGuid
+Moderato.StronglyTypedValues.StronglyTypedIdAttribute
+Moderato.StronglyTypedValues.StronglyTypedIdAttribute.GuidKind.get -> Moderato.StronglyTypedValues.GuidKind?
+Moderato.StronglyTypedValues.StronglyTypedIdAttribute.StronglyTypedIdAttribute() -> void
+Moderato.StronglyTypedValues.StronglyTypedIdAttribute.StronglyTypedIdAttribute(Moderato.StronglyTypedValues.GuidKind guidKind) -> void
+Moderato.StronglyTypedValues.StronglyTypedValueServiceCollectionExtensions
+override Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TSelf
+override Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TSelf
+override Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.Write(System.Text.Json.Utf8JsonWriter! writer, TSelf value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, TSelf value, System.Text.Json.JsonSerializerOptions! options) -> void
+static Moderato.StronglyTypedValues.SqlServerSequentialGuid.Create(System.DateTimeOffset timestamp) -> System.Guid
+static Moderato.StronglyTypedValues.StronglyTypedValueServiceCollectionExtensions.AddStronglyTypedValues(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, params Moderato.StronglyTypedValues.IStronglyTypedValueCatalog![]! catalogs) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+virtual Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.Parse(string! text) -> TSelf
+virtual Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.Wrap(TValue value) -> TSelf

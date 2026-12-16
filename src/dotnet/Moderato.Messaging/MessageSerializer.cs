@@ -1,23 +1,16 @@
 using System.Text.Json;
-using Moderato.Ids;
-using Moderato.Ids.Json;
 
 namespace Moderato.Messaging;
 
 /// <summary>
-/// The wire format of message bodies: System.Text.Json web defaults (camelCase) plus a converter for every ID of every
-/// <see cref="IIdCatalog"/> registered in DI, so IDs travel as raw values.
+/// The wire format of message bodies: System.Text.Json web defaults (camelCase). Strongly typed values travel as raw values
+/// through the <c>[JsonConverter]</c> generated on each type.
 /// </summary>
 internal sealed class MessageSerializer
 {
-    public MessageSerializer(IEnumerable<IIdCatalog> catalogs)
+    public MessageSerializer()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        foreach (var catalog in catalogs)
-        {
-            options.Converters.AddStronglyTypedIds(catalog);
-        }
-
         options.MakeReadOnly(populateMissingResolver: true);
         Options = options;
     }

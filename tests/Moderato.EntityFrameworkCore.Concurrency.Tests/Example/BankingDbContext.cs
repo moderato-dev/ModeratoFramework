@@ -1,14 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Example;
 
 /// <summary>A module's DbContext: typed IDs from the registered catalogs, tenant-owned rows, a version on the root row.</summary>
 public sealed class BankingDbContext(
-    DbContextOptions<BankingDbContext> options, IEnumerable<IIdCatalog> idCatalogs, ITenantContext tenantContext)
+    DbContextOptions<BankingDbContext> options, IEnumerable<IStronglyTypedValueCatalog> idCatalogs, ITenantContext tenantContext)
     : DbContext(options), ITenantIsolatedDbContext
 {
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
@@ -16,7 +16,7 @@ public sealed class BankingDbContext(
     public DbSet<CustomerRow> Customers => Set<CustomerRow>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-        configurationBuilder.UseStronglyTypedIds(idCatalogs);
+        configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

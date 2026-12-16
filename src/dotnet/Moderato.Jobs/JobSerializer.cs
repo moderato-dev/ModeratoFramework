@@ -1,21 +1,14 @@
 using System.Text.Json;
-using Moderato.Ids;
-using Moderato.Ids.Json;
 
 namespace Moderato.Jobs;
 
-/// <summary>Reads and writes job arguments: web defaults, a converter per registered ID, then the host's changes.</summary>
+/// <summary>Reads and writes job arguments: web defaults (strongly typed values carry their own <c>[JsonConverter]</c>), then the host's changes.</summary>
 internal sealed class JobSerializer
 {
     private readonly JsonSerializerOptions _options = new(JsonSerializerDefaults.Web);
 
-    public JobSerializer(IEnumerable<IIdCatalog> catalogs, IEnumerable<Action<JsonSerializerOptions>> configure)
+    public JobSerializer(IEnumerable<Action<JsonSerializerOptions>> configure)
     {
-        foreach (var catalog in catalogs)
-        {
-            _options.Converters.AddStronglyTypedIds(catalog);
-        }
-
         foreach (var change in configure)
         {
             change(_options);

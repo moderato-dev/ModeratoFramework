@@ -4,7 +4,7 @@ Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Ser
 
 ## Install
 1. `<PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />` in `<M>.Infrastructure.Database`.
-2. Wire each part in the DbContext and the module: see the part's doc. Registration order of DbContext and messaging does not matter (tested: Ids + Concurrency + MultiTenancy + Outbox + Auditing on one DbContext).
+2. Wire each part in the DbContext and the module: see the part's doc. Registration order of DbContext and messaging does not matter (tested: StronglyTypedValues + Concurrency + MultiTenancy + Outbox + Auditing on one DbContext).
 
 ## Use
 ```xml
@@ -15,7 +15,7 @@ Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Ser
 
 |Part|Why here|
 |-|-|
-|[Moderato.EntityFrameworkCore.Ids](Moderato.EntityFrameworkCore.Ids.md)|`UseStronglyTypedIds`: converters, identity keys|
+|[Moderato.EntityFrameworkCore.StronglyTypedValues](Moderato.EntityFrameworkCore.StronglyTypedValues.md)|`UseStronglyTypedValues`: converters, identity keys|
 |[Moderato.EntityFrameworkCore.Concurrency](Moderato.EntityFrameworkCore.Concurrency.md)|`HasVersion`, `SaveAggregateAsync`|
 |[Moderato.EntityFrameworkCore.MultiTenancy](Moderato.EntityFrameworkCore.MultiTenancy.md)|`UseTenantIsolation`, `IsTenantOwned`|
 |[Moderato.EntityFrameworkCore.Outbox](Moderato.EntityFrameworkCore.Outbox.md)|`UseEntityFrameworkOutbox`, inbox|

@@ -7,10 +7,10 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Banking.Infrastructure.Database;
@@ -20,7 +20,7 @@ namespace Banking.Infrastructure.Database;
 /// The module's DbContext: schema <c>banking</c>, typed IDs, one version per aggregate root, tenant-owned rows, audit columns,
 /// and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations, never by EF Core.
 /// </summary>
-public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     // <snippet-hide> DbSets
@@ -35,7 +35,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

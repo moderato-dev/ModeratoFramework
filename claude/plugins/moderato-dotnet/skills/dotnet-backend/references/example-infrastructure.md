@@ -36,13 +36,13 @@ public sealed class AccountRepository(
 <!-- snippet: banking-db-context -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.cs
-public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     // … DbSets
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

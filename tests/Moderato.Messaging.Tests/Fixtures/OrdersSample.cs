@@ -1,6 +1,6 @@
 using Moderato.Contracts;
 using Moderato.Domain;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.Tests.Fixtures;
