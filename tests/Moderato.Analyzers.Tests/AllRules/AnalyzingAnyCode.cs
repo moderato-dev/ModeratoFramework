@@ -56,7 +56,7 @@ public sealed class AnalyzingAnyCode
         {
             var anchor = descriptor.Id;
             Assert.Equal("Moderato", descriptor.Category);
-            Assert.Equal($"https://github.com/Timdl97/ModeratoFramework/blob/main/{doc}#{anchor}", descriptor.HelpLinkUri);
+            Assert.Equal($"https://github.com/moderato-dev/ModeratoFramework/blob/main/{doc}#{anchor}", descriptor.HelpLinkUri);
             Assert.Contains($"<a id=\"{anchor}\"></a>", text, StringComparison.Ordinal);
         });
     }

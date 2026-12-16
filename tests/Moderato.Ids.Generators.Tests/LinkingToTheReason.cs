@@ -21,7 +21,7 @@ public sealed class LinkingToTheReason
         Assert.NotEmpty(descriptors);
         Assert.All(descriptors, descriptor =>
         {
-            Assert.Equal($"https://github.com/Timdl97/ModeratoFramework/blob/main/{doc}#{descriptor.Id}", descriptor.HelpLinkUri);
+            Assert.Equal($"https://github.com/moderato-dev/ModeratoFramework/blob/main/{doc}#{descriptor.Id}", descriptor.HelpLinkUri);
             Assert.Contains($"<a id=\"{descriptor.Id}\"></a>", text, StringComparison.Ordinal);
         });
     }

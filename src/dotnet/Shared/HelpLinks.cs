@@ -6,7 +6,7 @@ namespace Moderato;
 /// </summary>
 internal static class HelpLinks
 {
-    private const string References = "https://github.com/Timdl97/ModeratoFramework/blob/main/claude/plugins/moderato-dotnet/skills/packages/references/";
+    private const string References = "https://github.com/moderato-dev/ModeratoFramework/blob/main/claude/plugins/moderato-dotnet/skills/packages/references/";
 
     /// <summary>The link to the row of <paramref name="id"/> in <paramref name="package"/>'s doc (anchor = the id).</summary>
     public static string For(string package, string id) => References + package + ".md#" + id;
