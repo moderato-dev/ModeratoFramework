@@ -13,7 +13,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 |`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
 |`docs/adr/`|Why (skills cite the number)|
-|`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates; CI (ready PRs), on-demand nightly/evals/E2E, Dependabot, issue templates|
+|`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates; CI (ready PRs; E2E-fast on ready PRs by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
 
 ## Change impact
 |You change|Also update|Gate|

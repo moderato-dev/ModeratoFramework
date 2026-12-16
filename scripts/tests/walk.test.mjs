@@ -15,14 +15,21 @@ describe('walk', () => {
     writeFileSync(join(dir, 'a', 'b', 'x.md'), '');
     writeFileSync(join(dir, 'top.md'), '');
     writeFileSync(join(dir, 'node_modules', 'skip.md'), '');
+    mkdirSync(join(dir, '.claude', 'worktrees', 'agent-1'), { recursive: true });
+    writeFileSync(join(dir, '.claude', 'worktrees', 'agent-1', 'copy.md'), '');
+    writeFileSync(join(dir, '.claude', 'settings.md'), '');
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   test('returns files recursively as root-relative POSIX paths, sorted', () => {
-    assert.deepEqual(walk(dir, { skip: ['node_modules'] }), ['a/b/x.md', 'top.md']);
+    assert.deepEqual(walk(dir, { skip: ['node_modules'] }), ['.claude/settings.md', 'a/b/x.md', 'top.md']);
   });
   test('skips named directories', () => {
     assert.ok(!walk(dir, { skip: ['node_modules'] }).some((p) => p.includes('node_modules')));
+  });
+  // Agent worktrees are full repo copies (gitignored): checking them reports other branches' work.
+  test('always skips .claude/worktrees', () => {
+    assert.ok(!walk(dir).some((p) => p.includes('worktrees')));
   });
 });
 

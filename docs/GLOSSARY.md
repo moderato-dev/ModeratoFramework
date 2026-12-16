@@ -47,7 +47,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
 |Harness|`samples/Ticketing`: built from skills + templates only to find gaps|-|`README.md`|
 |Gap|Missing or wrong framework piece found while building; becomes an issue, never a sample workaround|-|`framework-feedback`|
-|Gate|Check that must pass: build (0 warnings), CI (tests, docs-check, smokes), nightly (slow tests)|-|`docs/MAINTAINING.md`|
+|Gate|Check that must pass: build (0 warnings), CI on ready PRs (tests, docs-check), on-demand nightly (slow tests, pack/template smokes)|-|`docs/MAINTAINING.md`|
 
 ## Releases and dependencies
 |Term|Meaning|Native .NET term / API|Where|

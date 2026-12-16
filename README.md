@@ -23,7 +23,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Project template (copyable files)|`templates/project/`|Built|
 |Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt`, `CHANGELOG.md`|Built|
 |Skill evals|`claude/EVALS.md`|Built|
-|CI|`.github/workflows/` (CI on every push/PR, nightly slow tests + smoke gates + Ticketing), Dependabot; apps: `templates/app/azure-pipelines.yml`|Framework CI on GitHub Actions; the app template's Azure Pipelines file has not run|
+|CI|`.github/workflows/` (CI on ready PRs; on demand: nightly slow tests + smoke gates + Ticketing, evals, E2E), Dependabot; apps: `templates/app/azure-pipelines.yml`|Framework CI on GitHub Actions; the app template's Azure Pipelines file has not run|
 |Docs site, remote MCP (ADR-0016)|—|Planned|
 
 ## Not yet verified
