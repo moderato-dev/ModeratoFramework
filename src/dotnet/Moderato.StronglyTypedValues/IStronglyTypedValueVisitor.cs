@@ -10,7 +10,8 @@ public interface IStronglyTypedValueVisitor
     /// <summary>Called once per ID.</summary>
     /// <typeparam name="TId">The ID type.</typeparam>
     /// <typeparam name="TValue">Its underlying value type.</typeparam>
-    void VisitId<TId, TValue>()
+    /// <param name="owner">Who assigns the ID when another module or system does (<see cref="StronglyTypedIdAttribute.Owner"/>); otherwise <see langword="null"/>.</param>
+    void VisitId<TId, TValue>(string? owner)
         where TId : struct, IId<TId, TValue>
         where TValue : notnull;
 }

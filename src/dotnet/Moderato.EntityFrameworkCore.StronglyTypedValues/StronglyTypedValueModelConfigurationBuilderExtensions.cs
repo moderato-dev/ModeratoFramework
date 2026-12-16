@@ -9,7 +9,7 @@ public static class StronglyTypedValueModelConfigurationBuilderExtensions
     /// <summary>
     /// Registers a <see cref="StronglyTypedValueConverter{TSelf, TValue}"/> for every strongly typed value of <paramref name="catalogs"/>: properties
     /// (keys, foreign keys, nullable IDs) and query parameters. A single-property primary key of an <c>int</c>/<c>long</c> ID
-    /// becomes an identity column; <c>Guid</c> and <c>string</c> IDs are assigned by the domain. Call it in
+    /// becomes an identity column, unless the ID names an <c>Owner</c> (assigned elsewhere, ADR-0043); <c>Guid</c> and <c>string</c> IDs are assigned by the domain. Call it in
     /// <c>DbContext.ConfigureConventions</c> with the <c>IEnumerable&lt;IStronglyTypedValueCatalog&gt;</c> the DbContext gets from DI
     /// (<c>services.AddStronglyTypedValues(catalog)</c> per module).
     /// </summary>
@@ -35,13 +35,13 @@ public static class StronglyTypedValueModelConfigurationBuilderExtensions
     {
         public HashSet<Type> IdentityIds { get; } = [];
 
-        public void VisitId<TId, TValue>()
+        public void VisitId<TId, TValue>(string? owner)
             where TId : struct, IId<TId, TValue>
             where TValue : notnull
         {
             configurationBuilder.Properties<TId>().HaveConversion<StronglyTypedValueConverter<TId, TValue>>();
             configurationBuilder.DefaultTypeMapping<TId>().HasConversion<StronglyTypedValueConverter<TId, TValue>>();
-            if (typeof(TValue) == typeof(long) || typeof(TValue) == typeof(int))
+            if (owner is null && (typeof(TValue) == typeof(long) || typeof(TValue) == typeof(int)))
             {
                 IdentityIds.Add(typeof(TId));
             }

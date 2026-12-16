@@ -16,7 +16,7 @@ internal sealed class IdSchemas : IStronglyTypedValueVisitor
         return visitor._schemas;
     }
 
-    public void VisitId<TId, TValue>()
+    public void VisitId<TId, TValue>(string? owner)
         where TId : struct, IId<TId, TValue>
         where TValue : notnull =>
         _schemas[typeof(TId)] = typeof(TValue) switch

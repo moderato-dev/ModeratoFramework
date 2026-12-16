@@ -26,10 +26,11 @@ internal enum IdGuidKind
 
 /// <summary>
 /// A valid ID, reduced to what the source writers need (no symbols or syntax: keeps the pipeline cacheable).
-/// <paramref name="GeneratesNew"/> is false for non-Guid IDs and when the author wrote a member named <c>New</c>;
+/// <paramref name="Owner"/> is set for an ID assigned elsewhere (ADR-0043). <paramref name="GeneratesNew"/> is false for non-Guid
+/// IDs, owned IDs and when the author wrote a member named <c>New</c>;
 /// <paramref name="GeneratesJsonConverter"/> is false when the author put a <c>[JsonConverter]</c> on the type.
 /// </summary>
-internal sealed record IdModel(string? Namespace, string Name, string Accessibility, string FullyQualifiedName, IdValueKind Kind, IdGuidKind GuidKind, bool GeneratesNew, bool GeneratesJsonConverter)
+internal sealed record IdModel(string? Namespace, string Name, string Accessibility, string FullyQualifiedName, IdValueKind Kind, IdGuidKind GuidKind, string? Owner, bool GeneratesNew, bool GeneratesJsonConverter)
 {
     public string HintName => Namespace is null ? $"{Name}.g.cs" : $"{Namespace}.{Name}.g.cs";
 }

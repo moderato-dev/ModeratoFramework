@@ -49,7 +49,12 @@ internal static class IdParser
         }
 
         var guidKind = GuidKindOf(context.Attributes[0]);
-        if (kind == IdValueKind.Guid && (guidKind is null or IdGuidKind.None))
+        var owner = OwnerOf(context.Attributes[0]);
+        if (owner is not null && guidKind is not null)
+        {
+            Report(IdDiagnostics.GuidKindWithOwner);
+        }
+        else if (owner is null && kind == IdValueKind.Guid && (guidKind is null or IdGuidKind.None))
         {
             Report(IdDiagnostics.MissingGuidKind);
         }
@@ -70,7 +75,8 @@ internal static class IdParser
             type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             kind.Value,
             guidKind ?? IdGuidKind.None,
-            GeneratesNew: kind == IdValueKind.Guid && !HasAuthorNew(type, guidKind ?? IdGuidKind.None),
+            owner,
+            GeneratesNew: kind == IdValueKind.Guid && owner is null && !HasAuthorNew(type, guidKind ?? IdGuidKind.None),
             GeneratesJsonConverter: !HasAuthorJsonConverter(type));
         return new IdCandidate(model, EquatableArray<DiagnosticInfo>.Empty);
     }
@@ -116,6 +122,10 @@ internal static class IdParser
         attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value is int value
             ? value is >= (int)IdGuidKind.V4 and <= (int)IdGuidKind.SqlServerSequential ? (IdGuidKind)value : IdGuidKind.None
             : null;
+
+    /// <summary>The <c>Owner</c> named argument; <see langword="null"/> when absent or empty.</summary>
+    private static string? OwnerOf(AttributeData attribute) =>
+        attribute.NamedArguments.FirstOrDefault(argument => argument.Key == "Owner").Value.Value is string { Length: > 0 } owner ? owner : null;
 
     private static IdValueKind? KindOf(ITypeSymbol type) => type switch
     {

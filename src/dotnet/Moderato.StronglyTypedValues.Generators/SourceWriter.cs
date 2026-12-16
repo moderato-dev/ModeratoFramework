@@ -39,7 +39,7 @@ internal static class SourceWriter
     {
         var visits = string.Join(
             "\n",
-            catalog.Ids.Select(id => $"        visitor.VisitId<{id.FullyQualifiedName}, {Keyword(id.Kind)}>();"));
+            catalog.Ids.Select(id => $"        visitor.VisitId<{id.FullyQualifiedName}, {Keyword(id.Kind)}>({Literal(id.Owner)});"));
         var body = $$"""
             /// <summary>
             /// The strongly typed values of this assembly. Register it in the module: <c>services.AddStronglyTypedValues({{catalog.ClassName}}.Catalog)</c>.
@@ -227,6 +227,10 @@ internal static class SourceWriter
             {{GeneratedCode}}
             public override string ToString() => Value ?? string.Empty;
         """;
+
+    /// <summary>A C# string literal, or <c>null</c>.</summary>
+    private static string Literal(string? text) =>
+        text is null ? "null" : Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(text, quote: true);
 
     private static string Keyword(IdValueKind kind) => kind switch
     {

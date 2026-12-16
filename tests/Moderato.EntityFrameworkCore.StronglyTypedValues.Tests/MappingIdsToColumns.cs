@@ -45,6 +45,15 @@ public sealed class MappingIdsToColumns : IDisposable
     }
 
     [Fact]
+    public void Never_generates_a_key_of_an_id_owned_elsewhere()
+    {
+        var key = Property<InvoiceRow>(nameof(InvoiceRow.Id));
+
+        Assert.Equal(ValueGenerated.Never, key.ValueGenerated);
+        Assert.Equal("bigint", key.GetColumnType());
+    }
+
+    [Fact]
     public void Leaves_guid_and_string_id_keys_to_the_domain()
     {
         Assert.Equal(ValueGenerated.Never, Property<OrderRow>(nameof(OrderRow.Id)).ValueGenerated);

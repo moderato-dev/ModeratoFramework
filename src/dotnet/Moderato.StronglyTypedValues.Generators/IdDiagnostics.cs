@@ -42,6 +42,11 @@ internal static class IdDiagnostics
         "GuidKind only applies to a Guid ID",
         "ID '{0}' does not wrap a Guid; remove the GuidKind from [StronglyTypedId]");
 
+    public static readonly DiagnosticDescriptor GuidKindWithOwner = Create(
+        "MODID008",
+        "An ID owned elsewhere takes no GuidKind",
+        "ID '{0}' names an Owner, so another party makes its values; remove the GuidKind from [StronglyTypedId]");
+
     private static DiagnosticDescriptor Create(string id, string title, string message) =>
         new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
             description: "Strongly typed IDs: [StronglyTypedId] public readonly partial record struct CustomerId(long Value);",

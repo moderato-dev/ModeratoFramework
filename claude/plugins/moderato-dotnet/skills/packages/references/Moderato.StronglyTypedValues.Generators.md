@@ -30,8 +30,8 @@ BankingStronglyTypedValues.Catalog.Accept(visitor);           // Banking.Domain.
 |Per|Members|
 |-|-|
 |ID|`From(TValue)`; `Parse`/`TryParse` for `string` and `ReadOnlySpan<char>`; `ToString()`; `[JsonConverter(typeof(<Id>JsonConverter))]` + the closed converter class (same accessibility; skipped when the author put a `[JsonConverter]` on the type)|
-|`Guid` ID|`New` per `GuidKind`: `V4` → `New()` (`Guid.NewGuid()`); `V7` → `New(TimeProvider)` (`Guid.CreateVersion7`); `SqlServerSequential` → `New(TimeProvider)` (`SqlServerSequentialGuid.Create`). Not generated when the author wrote a `static New` with the same parameters; another overload does not count|
-|Assembly with ≥ 1 valid ID|`public sealed class <Module>StronglyTypedValues : IStronglyTypedValueCatalog` with `static IStronglyTypedValueCatalog Catalog`|
+|`Guid` ID|`New` per `GuidKind`: `V4` → `New()` (`Guid.NewGuid()`); `V7` → `New(TimeProvider)` (`Guid.CreateVersion7`); `SqlServerSequential` → `New(TimeProvider)` (`SqlServerSequentialGuid.Create`). Not generated when the author wrote a `static New` with the same parameters (another overload does not count), nor for an ID with an `Owner`|
+|Assembly with ≥ 1 valid ID|`public sealed class <Module>StronglyTypedValues : IStronglyTypedValueCatalog` with `static IStronglyTypedValueCatalog Catalog`; `VisitId<TId, TValue>(owner)` passes the `Owner` (or `null`)|
 
 - Parsing and formatting always use the invariant culture (the `provider` argument is ignored): `long`/`int` with `NumberStyles.Integer`, `Guid` as `D`, `string` as is.
 - `TryParse(null)` is `false`; `Parse` throws `FormatException` (`ArgumentNullException` for a `null` string).
@@ -56,8 +56,9 @@ All errors; an invalid ID gets no code and is left out of the catalog.
 |<a id="MODID003"></a>`MODID003`|Underlying type is not `int`, `long`, `Guid` or `string` (also `long?`, `string?`)|
 |<a id="MODID004"></a>`MODID004`|Not exactly one positional parameter named `Value`, or other instance properties/fields|
 |<a id="MODID005"></a>`MODID005`|Nested, generic or `file`-local|
-|<a id="MODID006"></a>`MODID006`|`Guid` ID must state a defined `GuidKind`: there is no default, say `V4`, `V7` or `SqlServerSequential` (ADR-0023)|
+|<a id="MODID006"></a>`MODID006`|`Guid` ID must state a defined `GuidKind`: there is no default, say `V4`, `V7` or `SqlServerSequential` (ADR-0023); an ID with an `Owner` needs none|
 |<a id="MODID007"></a>`MODID007`|`GuidKind` on an `int`, `long` or `string` ID|
+|<a id="MODID008"></a>`MODID008`|`GuidKind` together with `Owner`: the owner makes the values (ADR-0043)|
 
 ## Configure
 |Setting|Default|Meaning|

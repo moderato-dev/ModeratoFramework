@@ -39,6 +39,7 @@ var id = row.Id;                                   // identity value, read back 
 |`int`|`int`|Identity|
 |`Guid`|`uniqueidentifier`|Assigned by the domain (`AccountId.New(time)`; `GuidKind.SqlServerSequential` keeps a clustered key in insert order), never generated|
 |`string`|`nvarchar(max)`; key/index `nvarchar(450)`|Assigned by the domain; set `HasMaxLength` per row|
+|Any, with `Owner`|As its value type|Never generated, also `int`/`long` (assigned elsewhere, ADR-0043)|
 
 - `StronglyTypedValueConverter<TSelf, TValue>`: `x.Value` ↔ `TSelf.From(value)` (no validation) (through a generic helper: expression trees cannot call static abstract members).
 - `UseStronglyTypedValues` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`) and `DefaultTypeMapping<TId>()` (query parameters, `FromSql`).

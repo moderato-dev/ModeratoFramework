@@ -9,13 +9,13 @@ Contracts for strongly typed values (IDs): `[StronglyTypedId]`, `IStronglyTypedV
 ## Types
 |Type|Use|
 |-|-|
-|`StronglyTypedIdAttribute`|`[StronglyTypedId]` marks a `readonly partial record struct` with one positional `Value` as an ID; `[StronglyTypedId(GuidKind)]` for a `Guid` ID|
+|`StronglyTypedIdAttribute`|`[StronglyTypedId]` marks a `readonly partial record struct` with one positional `Value` as an ID; `[StronglyTypedId(GuidKind)]` for a `Guid` ID; `Owner = "reservations"` for an ID another module or system assigns (no `New`, no `GuidKind`, ADR-0043)|
 |`IStronglyTypedValue<TSelf, TValue>`|`TValue Value`, `static abstract TSelf From(TValue)` (trusted, no validation); extends `IEquatable<TSelf>`, `ISpanParsable<TSelf>` (so `IParsable<TSelf>`)|
 |`IId<TSelf, TValue>`|`IStronglyTypedValue` of an ID (no validation)|
 |`GuidKind`|`V4`, `V7`, `SqlServerSequential`: `[StronglyTypedId(GuidKind.…)]` on a `Guid` ID, required (no default); picks the generated `New`|
 |`SqlServerSequentialGuid`|`Create(DateTimeOffset)`: a Guid SQL Server sorts in creation order (timestamp in the last 6 bytes, which SQL Server compares first); per millisecond, random within one|
 |`IStronglyTypedValueCatalog`|`Accept(IStronglyTypedValueVisitor)`: calls the visitor once per strongly typed value of an assembly, ordered by full type name|
-|`IStronglyTypedValueVisitor`|`VisitId<TId, TValue>() where TId : struct, IId<TId, TValue> where TValue : notnull`|
+|`IStronglyTypedValueVisitor`|`VisitId<TId, TValue>(string? owner) where TId : struct, IId<TId, TValue> where TValue : notnull`|
 |`Json.StronglyTypedValueJsonConverter<TSelf, TValue>`|Abstract `JsonConverter<TSelf>`: raw value; also dictionary keys; trimming/AOT safe. The generator derives `<Type>JsonConverter` per type and names it in `[JsonConverter]`; `protected virtual Wrap(TValue)` (`From` for IDs)|
 |`StronglyTypedValueServiceCollectionExtensions.AddStronglyTypedValues`|`IServiceCollection.AddStronglyTypedValues(params IStronglyTypedValueCatalog[])`: `TryAddEnumerable` singleton `IStronglyTypedValueCatalog` per catalog|
 
@@ -32,7 +32,7 @@ public sealed class SchemaVisitor : IStronglyTypedValueVisitor
 {
     public Dictionary<Type, string> Formats { get; } = [];
 
-    public void VisitId<TId, TValue>()
+    public void VisitId<TId, TValue>(string? owner)
         where TId : struct, IId<TId, TValue>
         where TValue : notnull =>
         Formats[typeof(TId)] = typeof(TValue) == typeof(long) ? "int64" : "other";
@@ -70,5 +70,6 @@ static TId Create<TId, TValue>(TValue value)
 - [Domain modelling: IDs](../../dotnet-backend/references/domain-modelling.md)
 - [Example: domain](../../dotnet-backend/references/example-domain.md)
 - ADR-0012 (package structure: catalog and visitor) · ADR-0023 (typed IDs)
+- ADR-0043 (IDs owned elsewhere: `Owner`)
 - ADR-0042 (package rename, one catalog, generated `[JsonConverter]`)
 - Breaking renames (`Moderato.Ids` → `Moderato.StronglyTypedValues`, catalog, `[Id]`, `AddIds`, `UseIds`, Guid kinds): [upgrade guide 0.1.0](../../../../moderato-engineering/skills/upgrade/versions/0.1.0.md)

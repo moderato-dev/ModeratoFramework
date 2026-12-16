@@ -62,7 +62,7 @@ public sealed class VisitingTheCatalog
     {
         public List<(Type Id, Type Value)> Visited { get; } = [];
 
-        public void VisitId<TId, TValue>()
+        public void VisitId<TId, TValue>(string? owner)
             where TId : struct, IId<TId, TValue>
             where TValue : notnull =>
             Visited.Add((typeof(TId), typeof(TValue)));
@@ -73,7 +73,7 @@ public sealed class VisitingTheCatalog
     {
         public Dictionary<Type, (string Type, string? Format)> Schemas { get; } = [];
 
-        public void VisitId<TId, TValue>()
+        public void VisitId<TId, TValue>(string? owner)
             where TId : struct, IId<TId, TValue>
             where TValue : notnull =>
             Schemas[typeof(TId)] = typeof(TValue) switch
@@ -93,7 +93,7 @@ public sealed class VisitingTheCatalog
     {
         public Dictionary<Type, (LambdaExpression ToProvider, LambdaExpression FromProvider)> Converters { get; } = [];
 
-        public void VisitId<TId, TValue>()
+        public void VisitId<TId, TValue>(string? owner)
             where TId : struct, IId<TId, TValue>
             where TValue : notnull
         {

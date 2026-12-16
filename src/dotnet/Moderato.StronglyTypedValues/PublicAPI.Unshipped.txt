@@ -10,12 +10,14 @@ Moderato.StronglyTypedValues.IStronglyTypedValue<TSelf, TValue>.Value.get -> TVa
 Moderato.StronglyTypedValues.IStronglyTypedValueCatalog
 Moderato.StronglyTypedValues.IStronglyTypedValueCatalog.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
 Moderato.StronglyTypedValues.IStronglyTypedValueVisitor
-Moderato.StronglyTypedValues.IStronglyTypedValueVisitor.VisitId<TId, TValue>() -> void
+Moderato.StronglyTypedValues.IStronglyTypedValueVisitor.VisitId<TId, TValue>(string? owner) -> void
 Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>
 Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.StronglyTypedValueJsonConverter() -> void
 Moderato.StronglyTypedValues.SqlServerSequentialGuid
 Moderato.StronglyTypedValues.StronglyTypedIdAttribute
 Moderato.StronglyTypedValues.StronglyTypedIdAttribute.GuidKind.get -> Moderato.StronglyTypedValues.GuidKind?
+Moderato.StronglyTypedValues.StronglyTypedIdAttribute.Owner.get -> string?
+Moderato.StronglyTypedValues.StronglyTypedIdAttribute.Owner.set -> void
 Moderato.StronglyTypedValues.StronglyTypedIdAttribute.StronglyTypedIdAttribute() -> void
 Moderato.StronglyTypedValues.StronglyTypedIdAttribute.StronglyTypedIdAttribute(Moderato.StronglyTypedValues.GuidKind guidKind) -> void
 Moderato.StronglyTypedValues.StronglyTypedValueServiceCollectionExtensions

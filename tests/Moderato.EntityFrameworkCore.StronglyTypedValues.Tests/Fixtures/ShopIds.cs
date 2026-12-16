@@ -17,3 +17,7 @@ public readonly partial record struct OrderId(Guid Value);
 /// <summary>Natural key.</summary>
 [StronglyTypedId]
 public readonly partial record struct CurrencyCode(string Value);
+
+/// <summary>Assigned by another system (ADR-0043): never an identity column, also as <c>long</c>.</summary>
+[StronglyTypedId(Owner = "billing")]
+public readonly partial record struct InvoiceNumber(long Value);

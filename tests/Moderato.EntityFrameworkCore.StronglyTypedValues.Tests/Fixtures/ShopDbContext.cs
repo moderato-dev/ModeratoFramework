@@ -14,6 +14,8 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
 
     public DbSet<CurrencyRow> Currencies => Set<CurrencyRow>();
 
+    public DbSet<InvoiceRow> Invoices => Set<InvoiceRow>();
+
     /// <summary>Options for SQL Server; model building and <c>ToQueryString</c> do not connect.</summary>
     public static ShopDbContext Create(string connectionString = "Server=unused;Database=unused") =>
         new(new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options, [TestsStronglyTypedValues.Catalog]);
@@ -27,6 +29,7 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
         modelBuilder.Entity<CustomerRow>().ToTable("Customers");
         modelBuilder.Entity<BranchRow>().ToTable("Branches");
         modelBuilder.Entity<OrderRow>().ToTable("Orders");
+        modelBuilder.Entity<InvoiceRow>().ToTable("Invoices");
         modelBuilder.Entity<CurrencyRow>(currency =>
         {
             currency.ToTable("Currencies");
@@ -66,4 +69,11 @@ public sealed class CurrencyRow
     public CurrencyCode Code { get; set; }
 
     public required string Name { get; set; }
+}
+
+public sealed class InvoiceRow
+{
+    public InvoiceNumber Id { get; set; }
+
+    public decimal Amount { get; set; }
 }
