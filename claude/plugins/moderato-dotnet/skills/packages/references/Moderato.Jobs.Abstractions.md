@@ -1,6 +1,6 @@
 # Moderato.Jobs.Abstractions
 
-What application code sees of background jobs: `IJob<TArgs>`, `IJobScheduler`, schedules and retry policies. BCL only; no scheduler types. The runtime is [Moderato.Jobs](Moderato.Jobs.md), adapters [Moderato.Jobs.InMemory](Moderato.Jobs.InMemory.md) and `Moderato.Jobs.Hangfire`.
+What application code sees of background jobs: `IJob<TArgs>`, `JobOutcome`, `IJobScheduler`, schedules and retry policies. BCL and `Moderato.Results` only; no scheduler types. The runtime is [Moderato.Jobs](Moderato.Jobs.md), adapters [Moderato.Jobs.InMemory](Moderato.Jobs.InMemory.md) and `Moderato.Jobs.Hangfire`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Jobs.Abstractions" />` (or via `Moderato.Layer.Application`)
@@ -14,8 +14,13 @@ public sealed record SendReceiptArgs(OrderId OrderId);
 // One job per arguments type; at-least-once, so idempotent: running it twice has the effect of running it once
 public sealed class SendReceiptJob(IReceiptSender sender) : IJob<SendReceiptArgs>
 {
-    public Task ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken) =>
-        sender.SendOnceAsync(args.OrderId, cancellationToken);   // throw → retried; PermanentJobFailureException → dead
+    public static string Name => "shop.send-receipt";   // <module>.<kebab-name>; AddJob<SendReceiptJob>() reads it
+
+    public async Task<JobOutcome> ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken)
+    {
+        var sent = await sender.SendOnceAsync(args.OrderId, cancellationToken);   // throw → retried with backoff
+        return sent.Match(() => JobOutcome.Succeeded, JobOutcome.From);          // ConcurrencyError → retry; other kinds → dead
+    }
 }
 
 // Subscriber of an integration event (never from the handler that changes state: not transactional)
@@ -31,7 +36,9 @@ var next = schedule.GetNextOccurrence(after, TimeZoneInfo.FindSystemTimeZoneById
 
 |Type|Meaning|
 |-|-|
-|`IJob<TArgs>`|`ExecuteAsync(args, JobContext, ct)`: in a new DI scope with the scheduling scope's tenant, user, culture, trace and audit scope|
+|`IJob<TArgs>`|`static Name` (`<module>.<kebab-name>`, from the base `IJob`) and `Task<JobOutcome> ExecuteAsync(args, JobContext, ct)`: in a new DI scope with the scheduling scope's tenant, user, culture, trace and audit scope|
+|`JobOutcome` (`[MustUse]`)|`Succeeded`; `From(error)` by kind (`ConcurrencyError` → `Retry`, every other kind and `StaleVersionError` → `Reject`), as `MessageOutcome.From`; `Retry(error)`: attempt failed, retried after the backoff, dead after `MaxAttempts`; `Reject(error)`: dead at once. `default` = no outcome: a bug, retried|
+|`IJobTypeVisitor`|Plumbing: `IJob.Accept<TSelf>` hands job and args type to `AddJob<TJob>()` without reflection; implemented by the runtime|
 |`JobContext`|`JobId` (same for every attempt), `Name`, `Attempt` (from 1), `ScheduledFor`|
 |`IJobScheduler`|`EnqueueAsync`, `ScheduleAsync(runAt)`, both with optional `JobOptions`, returning the job ID; `CancelAsync(jobId)` → `bool`|
 |`JobOptions`|`DeduplicationKey` (≤ 200 characters); `JobOptions.Deduplicate(key)`, `JobOptions.Default`|
@@ -39,7 +46,6 @@ var next = schedule.GetNextOccurrence(after, TimeZoneInfo.FindSystemTimeZoneById
 |`JobSchedule`|`Cron(fiveField)`, `Every(interval)`, `Expression`, `GetNextOccurrence(after, zone)`|
 |`RecurringScope`|`Host` (no tenant) or `PerTenant` (one job per tenant of `ITenantCatalog`, each with its tenant)|
 |`JobRetryPolicy`|`MaxAttempts`, `InitialDelay`, `BackoffFactor`, `MaxDelay`, `Jitter`; `Default`, `None`; `GetRetryDelay(failedAttempt, random)`|
-|`PermanentJobFailureException`|Thrown by a job: dead at once, no retry|
 
 ## Behaviour
 |Case|Result|

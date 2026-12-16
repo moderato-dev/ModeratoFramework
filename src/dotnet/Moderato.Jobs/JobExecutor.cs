@@ -22,7 +22,7 @@ internal sealed class JobExecutor(
 {
     private static readonly ActivitySource Source = new(JobsTelemetry.ActivitySourceName);
 
-    public async Task<JobOutcome> ExecuteAsync(JobEnvelope envelope, string jobId, int attempt, CancellationToken cancellationToken)
+    public async Task<JobAttemptOutcome> ExecuteAsync(JobEnvelope envelope, string jobId, int attempt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentException.ThrowIfNullOrEmpty(jobId);
@@ -31,7 +31,7 @@ internal sealed class JobExecutor(
         if (!registry.TryGetByName(envelope.Name, out var registration))
         {
             JobsLog.UnknownJob(logger, envelope.Name, jobId);
-            return Finish(envelope.Name, JobOutcome.Dead($"No job is registered with the name '{envelope.Name}'."), hasFailed: false, TimeSpan.Zero);
+            return Finish(envelope.Name, JobAttemptOutcome.Dead($"No job is registered with the name '{envelope.Name}'."), hasFailed: false, TimeSpan.Zero);
         }
 
         JobInvocation invocation;
@@ -61,17 +61,22 @@ internal sealed class JobExecutor(
             var started = time.GetTimestamp();
             var context = new JobContext(jobId, envelope.Name, attempt, envelope.ScheduledFor);
             var (outcome, failure) = await RunAsync(invocation, scope.ServiceProvider, context, registration, cancellationToken);
+            var hasFailed = outcome.Kind is JobAttemptOutcomeKind.Retry or JobAttemptOutcomeKind.Dead;
             if (activity is not null)
             {
                 activity.SetTag(JobsTelemetry.OutcomeTag, JobsMetrics.OutcomeName(outcome.Kind));
-                if (failure is not null)
+                if (hasFailed)
                 {
                     activity.SetStatus(ActivityStatusCode.Error, outcome.Error);
+                }
+
+                if (failure is not null)
+                {
                     activity.AddException(failure);
                 }
             }
 
-            return Finish(envelope.Name, outcome, hasFailed: failure is not null, time.GetElapsedTime(started));
+            return Finish(envelope.Name, outcome, hasFailed, time.GetElapsedTime(started));
         }
     }
 
@@ -121,40 +126,62 @@ internal sealed class JobExecutor(
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of a job is an outcome for the adapter, never an exception.")]
-    private async Task<(JobOutcome Outcome, Exception? Failure)> RunAsync(
+    private async Task<(JobAttemptOutcome Outcome, Exception? Failure)> RunAsync(
         JobInvocation invocation, IServiceProvider scope, JobContext context, JobRegistration registration, CancellationToken cancellationToken)
     {
+        JobOutcome outcome;
         try
         {
-            await invocation(scope, context, cancellationToken);
-            JobsLog.Succeeded(logger, context.Name, context.JobId, context.Attempt);
-            return (JobOutcome.Succeeded, null);
+            outcome = await invocation(scope, context, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             JobsLog.Interrupted(logger, context.Name, context.JobId, context.Attempt);
-            return (JobOutcome.Interrupted, null);
-        }
-        catch (PermanentJobFailureException exception)
-        {
-            JobsLog.Dead(logger, exception, context.Name, context.JobId, context.Attempt);
-            return (JobOutcome.Dead(exception.Message), exception);
+            return (JobAttemptOutcome.Interrupted, null);
         }
         catch (Exception exception)
         {
-            var policy = registration.RetryPolicy ?? options.DefaultRetryPolicy;
             var error = $"{exception.GetType().FullName}: {exception.Message}";
-            if (context.Attempt >= policy.MaxAttempts)
+            if (context.Attempt >= PolicyOf(registration).MaxAttempts)
             {
                 JobsLog.Dead(logger, exception, context.Name, context.JobId, context.Attempt);
-                return (JobOutcome.Dead(error), exception);
+                return (JobAttemptOutcome.Dead(error), exception);
             }
 
-            var delay = policy.GetRetryDelay(context.Attempt, options.RandomSource());
+            var delay = RetryDelay(registration, context.Attempt);
             JobsLog.Retrying(logger, exception, context.Name, context.JobId, context.Attempt, delay);
-            return (JobOutcome.Retry(delay, error), exception);
+            return (JobAttemptOutcome.Retry(delay, error), exception);
         }
+
+        return (Carry(outcome, context, registration), null);
     }
+
+    /// <summary>A returned outcome: no exception, but <c>Retry</c> and <c>Rejected</c> fail the attempt like one.</summary>
+    private JobAttemptOutcome Carry(JobOutcome outcome, JobContext context, JobRegistration registration)
+    {
+        if (outcome.Kind == JobOutcomeKind.Succeeded)
+        {
+            JobsLog.Succeeded(logger, context.Name, context.JobId, context.Attempt);
+            return JobAttemptOutcome.Succeeded;
+        }
+
+        var error = outcome.Error is { } domainError
+            ? $"{domainError.Code}: {domainError}"
+            : $"{context.Name} returned no outcome (default(JobOutcome)); return JobOutcome.Succeeded, Retry or Reject.";
+        if (outcome.Kind == JobOutcomeKind.Rejected || context.Attempt >= PolicyOf(registration).MaxAttempts)
+        {
+            JobsLog.DeadByOutcome(logger, context.Name, context.JobId, context.Attempt, outcome.ToString());
+            return JobAttemptOutcome.Dead(error);
+        }
+
+        var delay = RetryDelay(registration, context.Attempt);
+        JobsLog.RetryRequested(logger, context.Name, context.JobId, context.Attempt, outcome.ToString(), delay);
+        return JobAttemptOutcome.Retry(delay, error);
+    }
+
+    private JobRetryPolicy PolicyOf(JobRegistration registration) => registration.RetryPolicy ?? options.DefaultRetryPolicy;
+
+    private TimeSpan RetryDelay(JobRegistration registration, int attempt) => PolicyOf(registration).GetRetryDelay(attempt, options.RandomSource());
 
     private static Activity? StartActivity(JobEnvelope envelope, string jobId, int attempt)
     {
@@ -176,13 +203,13 @@ internal sealed class JobExecutor(
         return activity;
     }
 
-    private JobOutcome Unreadable(JobEnvelope envelope, string jobId, Exception exception)
+    private JobAttemptOutcome Unreadable(JobEnvelope envelope, string jobId, Exception exception)
     {
         JobsLog.Unreadable(logger, exception, envelope.Name, jobId);
-        return Finish(envelope.Name, JobOutcome.Dead($"{exception.GetType().FullName}: {exception.Message}"), hasFailed: true, TimeSpan.Zero);
+        return Finish(envelope.Name, JobAttemptOutcome.Dead($"{exception.GetType().FullName}: {exception.Message}"), hasFailed: true, TimeSpan.Zero);
     }
 
-    private JobOutcome Finish(string jobName, JobOutcome outcome, bool hasFailed, TimeSpan duration)
+    private JobAttemptOutcome Finish(string jobName, JobAttemptOutcome outcome, bool hasFailed, TimeSpan duration)
     {
         metrics.Record(jobName, outcome, hasFailed, duration);
         return outcome;

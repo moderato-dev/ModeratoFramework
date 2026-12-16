@@ -18,7 +18,7 @@ public static class JobsServiceCollectionExtensions
     /// </summary>
     /// <param name="services">The host's services.</param>
     /// <param name="moduleName">The module name (<c>IModule.Name</c>, camelCase).</param>
-    /// <param name="configure">Adds the jobs with <see cref="ModuleJobsBuilder.AddJob{TJob, TArgs}"/> and <see cref="ModuleJobsBuilder.AddRecurring{TArgs}"/>.</param>
+    /// <param name="configure">Adds the jobs with <see cref="ModuleJobsBuilder.AddJob{TJob}"/> and <see cref="ModuleJobsBuilder.AddRecurring{TArgs}"/>.</param>
     /// <returns>The same services, for chaining.</returns>
     /// <exception cref="ArgumentException">The module name is not camelCase, or a name or ID is invalid.</exception>
     /// <exception cref="InvalidOperationException">The module's jobs are added twice, or an arguments type already has a job.</exception>

@@ -61,9 +61,9 @@ public abstract class JobsContract : IAsyncDisposable
             services.AddModeratoAuditing();
             services.AddJobs(Module, jobs =>
             {
-                jobs.AddJob<ProbeJob, ProbeArgs>("contract.probe", RetryPolicy)
-                    .AddJob<HostTickJob, HostTickArgs>("contract.host-tick", RetryPolicy)
-                    .AddJob<TenantTickJob, TenantTickArgs>("contract.tenant-tick", RetryPolicy);
+                jobs.AddJob<ProbeJob>(RetryPolicy)
+                    .AddJob<HostTickJob>(RetryPolicy)
+                    .AddJob<TenantTickJob>(RetryPolicy);
                 recurring?.Invoke(jobs);
             });
         });
@@ -94,6 +94,10 @@ public abstract class JobsContract : IAsyncDisposable
     /// <summary>Makes every run of the probe job with <paramref name="key"/> fail.</summary>
     protected void Failing(string key, Exception? exception = null) =>
         Probe.Script = (run, _) => run.Key == key ? throw exception ?? new InvalidOperationException("Scripted failure.") : Task.CompletedTask;
+
+    /// <summary>The job for <paramref name="key"/> returns <c>JobOutcome.From(new ContractOrderGoneError(key))</c>: rejected, dead at once.</summary>
+    protected void Rejecting(string key) =>
+        Probe.Outcome = run => run.Key == key ? JobOutcome.From(new ContractOrderGoneError(key)) : JobOutcome.Succeeded;
 
     protected static CultureInfo Culture(string name) => CultureInfo.GetCultureInfo(name);
 }

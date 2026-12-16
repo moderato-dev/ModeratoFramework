@@ -18,7 +18,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     private static readonly CancellationToken Cancel = TestContext.Current.CancellationToken;
 
     private readonly JobsTestHost _host = JobsTestHost.Create(jobs => jobs
-        .AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt", JobRetryPolicy.Default with { MaxAttempts = 2 }));
+        .AddJob<SendReceiptJob>(JobRetryPolicy.Default with { MaxAttempts = 2 }));
 
     private readonly List<Activity> _activities = [];
     private readonly ActivityListener _listener;
@@ -73,7 +73,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     private static JobEnvelope Envelope(Dictionary<string, string>? context = null) =>
         new("shop.send-receipt", """{"orderId":42}""", context ?? [], JobsTestHost.Start);
 
-    private Task<JobOutcome> ExecuteAsync(int attempt = 1, JobEnvelope? envelope = null) =>
+    private Task<JobAttemptOutcome> ExecuteAsync(int attempt = 1, JobEnvelope? envelope = null) =>
         _host.Executor.ExecuteAsync(envelope ?? Envelope(), "job-1", attempt, Cancel);
 
     private double Sum(string instrument) => _measurements.Where(m => m.Instrument == instrument).Sum(m => m.Value);
@@ -81,7 +81,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     [Fact]
     public async Task Continues_the_trace_captured_at_schedule_time()
     {
-        Assert.Equal(JobOutcome.Succeeded, await ExecuteAsync(envelope: Envelope(new() { [ContextHeaders.TraceParent] = TraceParent })));
+        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync(envelope: Envelope(new() { [ContextHeaders.TraceParent] = TraceParent })));
 
         var activity = Assert.Single(_activities);
         Assert.Equal(JobsTelemetry.ExecuteActivityName, activity.OperationName);
@@ -93,7 +93,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     [Fact]
     public async Task Tags_the_activity_with_the_job_and_its_outcome()
     {
-        Assert.Equal(JobOutcome.Succeeded, await ExecuteAsync(attempt: 1));
+        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync(attempt: 1));
 
         var tags = Assert.Single(_activities).TagObjects.ToDictionary(t => t.Key, t => t.Value);
         Assert.Equal("shop.send-receipt", tags[JobsTelemetry.JobNameTag]);
@@ -107,7 +107,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     {
         _host.Probe.Script = (_, _) => throw new InvalidOperationException("Mail server down.");
 
-        Assert.Equal(JobOutcomeKind.Retry, (await ExecuteAsync()).Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Retry, (await ExecuteAsync()).Kind);
 
         var activity = Assert.Single(_activities);
         Assert.Equal(ActivityStatusCode.Error, activity.Status);
@@ -117,10 +117,10 @@ public sealed class ObservingJobs : IAsyncDisposable
     [Fact]
     public async Task Counts_executed_failed_retried_and_dead_jobs()
     {
-        Assert.Equal(JobOutcome.Succeeded, await ExecuteAsync());
+        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync());
         _host.Probe.Script = (_, _) => throw new InvalidOperationException("Mail server down.");
-        Assert.Equal(JobOutcomeKind.Retry, (await ExecuteAsync(attempt: 1)).Kind);
-        Assert.Equal(JobOutcomeKind.Dead, (await ExecuteAsync(attempt: 2)).Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Retry, (await ExecuteAsync(attempt: 1)).Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, (await ExecuteAsync(attempt: 2)).Kind);
 
         Assert.Equal(1, Sum(JobsTelemetry.ExecutedInstrument));
         Assert.Equal(2, Sum(JobsTelemetry.FailedInstrument));
@@ -138,7 +138,7 @@ public sealed class ObservingJobs : IAsyncDisposable
             return Task.CompletedTask;
         };
 
-        Assert.Equal(JobOutcome.Succeeded, await ExecuteAsync());
+        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync());
 
         var duration = Assert.Single(_measurements, m => m.Instrument == JobsTelemetry.DurationInstrument);
         Assert.Equal(1.5, duration.Value);
@@ -150,7 +150,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     {
         _host.Probe.Script = (_, _) => throw new InvalidOperationException("Mail server down.");
 
-        Assert.Equal(JobOutcomeKind.Retry, (await ExecuteAsync()).Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Retry, (await ExecuteAsync()).Kind);
 
         var entry = Assert.Single(_host.Logs.Entries, e => e.Level == LogLevel.Warning);
         Assert.Equal("shop.send-receipt", entry.Values["JobName"]);
@@ -164,7 +164,7 @@ public sealed class ObservingJobs : IAsyncDisposable
     {
         _host.Probe.Script = (_, _) => throw new InvalidOperationException("Mail server down.");
 
-        Assert.Equal(JobOutcomeKind.Dead, (await ExecuteAsync(attempt: 2)).Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, (await ExecuteAsync(attempt: 2)).Kind);
 
         var entry = Assert.Single(_host.Logs.Entries, e => e.Level == LogLevel.Error);
         Assert.Equal("shop.send-receipt", entry.Values["JobName"]);

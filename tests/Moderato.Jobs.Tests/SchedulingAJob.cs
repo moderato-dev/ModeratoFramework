@@ -9,7 +9,7 @@ public sealed class SchedulingAJob : IAsyncDisposable
 {
     private static readonly CancellationToken Cancel = TestContext.Current.CancellationToken;
 
-    private readonly JobsTestHost _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt"));
+    private readonly JobsTestHost _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob>());
 
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 
@@ -27,7 +27,7 @@ public sealed class SchedulingAJob : IAsyncDisposable
     public async Task Writes_the_arguments_with_the_json_options_of_the_host()
     {
         await using var host = JobsTestHost.Create(
-            jobs => jobs.AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt"),
+            jobs => jobs.AddJob<SendReceiptJob>(),
             builder => builder.ConfigureJson(o => o.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower));
 
         await host.InScopeAsync(scheduler => scheduler.EnqueueAsync(Receipt, Cancel));

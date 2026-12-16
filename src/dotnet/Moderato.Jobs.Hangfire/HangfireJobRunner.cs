@@ -35,14 +35,14 @@ public sealed class HangfireJobRunner(IJobExecutor executor)
         var envelope = HangfireJobArguments.ToEnvelope(name, argsJson, context, scheduledFor);
         var attempt = HangfireJobParameters.Attempt(performContext);
         var outcome = await executor.ExecuteAsync(envelope, performContext.BackgroundJob.Id, attempt, cancellationToken).ConfigureAwait(false);
-        if (outcome.Kind == JobOutcomeKind.Interrupted)
+        if (outcome.Kind == JobAttemptOutcomeKind.Interrupted)
         {
             // Hangfire requeues a job whose attempt ends with the shutdown token's cancellation; its state stays Processing.
             cancellationToken.ThrowIfCancellationRequested();
             throw new OperationCanceledException("The attempt was interrupted.");
         }
 
-        if (outcome.Kind != JobOutcomeKind.Succeeded)
+        if (outcome.Kind != JobAttemptOutcomeKind.Succeeded)
         {
             performContext.Items[OutcomeItem] = outcome;
         }

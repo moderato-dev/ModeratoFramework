@@ -9,8 +9,8 @@ namespace Moderato.Jobs.Tests;
 public sealed class ApplyingRecurringDeclarations
 {
     private static void Shop(ModuleJobsBuilder jobs) => jobs
-        .AddJob<NightlyCleanupJob, NightlyCleanupArgs>("shop.nightly-cleanup")
-        .AddJob<RecalculatePricesJob, RecalculatePricesArgs>("shop.recalculate-prices")
+        .AddJob<NightlyCleanupJob>()
+        .AddJob<RecalculatePricesJob>()
         .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Europe/Brussels", RecurringScope.Host)
         .AddRecurring("shop.recalculate-prices", new RecalculatePricesArgs(), JobSchedule.Every(TimeSpan.FromMinutes(5)), "Etc/UTC", RecurringScope.PerTenant);
 

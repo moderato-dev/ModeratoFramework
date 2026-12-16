@@ -29,6 +29,12 @@ internal static partial class JobsLog
     [LoggerMessage(EventId = 8, Level = LogLevel.Warning, Message = "Recurring job {RecurringId} skipped an occurrence: no job is registered with the name {JobName}")]
     public static partial void OccurrenceOfUnknownJob(ILogger logger, string recurringId, string jobName);
 
+    [LoggerMessage(EventId = 10, Level = LogLevel.Warning, Message = "Job {JobName} {JobId} attempt {Attempt} returned {Outcome}; retrying in {RetryDelay}")]
+    public static partial void RetryRequested(ILogger logger, string jobName, string jobId, int attempt, string outcome, TimeSpan retryDelay);
+
+    [LoggerMessage(EventId = 11, Level = LogLevel.Error, Message = "Job {JobName} {JobId} is dead after attempt {Attempt}: it returned {Outcome}")]
+    public static partial void DeadByOutcome(ILogger logger, string jobName, string jobId, int attempt, string outcome);
+
     [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Recurring job {RecurringId} removed: no longer declared")]
     public static partial void RecurringJobRemoved(ILogger logger, string recurringId);
 }

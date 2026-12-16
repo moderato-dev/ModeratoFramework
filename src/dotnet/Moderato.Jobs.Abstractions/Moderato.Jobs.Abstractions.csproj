@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- JobOutcome carries a DomainError and maps it by error kind (ADR-0018); Results is level 0. -->
+    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
 </Project>

@@ -12,10 +12,9 @@ The adapter-agnostic job runtime: explicit registration per module, `IJobSchedul
 ```csharp
 // ReservationsModule.Install
 services.AddJobs(Name, j => j
-    .AddJob<ExpireHoldJob, ExpireHoldArgs>("reservations.expire-hold")
-    .AddJob<RecalculatePriceLevelsJob, RecalculatePriceLevelsArgs>("reservations.recalculate-price-levels",
-        JobRetryPolicy.Default with { MaxAttempts = 3 })
-    .AddRecurring("reservations.recalculate-price-levels", new RecalculatePriceLevelsArgs(),
+    .AddJob<ExpireHoldJob>()                                             // name: ExpireHoldJob.Name; args: its IJob<ExpireHoldArgs>
+    .AddJob<RecalculatePriceLevelsJob>(JobRetryPolicy.Default with { MaxAttempts = 3 })
+    .AddRecurring(RecalculatePriceLevelsJob.Name, new RecalculatePriceLevelsArgs(),
         JobSchedule.Cron("*/5 * * * *"), "Europe/Brussels", RecurringScope.PerTenant));
 
 // Host
@@ -39,14 +38,15 @@ builder.AddModeratoJobs(j =>
 ## Behaviour
 |Case|Result|
 |-|-|
-|Job name / recurring ID not `<module>.<kebab-name>` of its module|`ArgumentException`|
+|Job name (`static Name` of the job) / recurring ID not `<module>.<kebab-name>` of its module|`ArgumentException`|
 |Module's jobs added twice; name, args type or recurring ID twice|`InvalidOperationException`|
 |`AddRecurring` for args without a job in the module; Windows or unknown time zone|`InvalidOperationException` / `ArgumentException`|
 |No adapter, two adapters, `AddModeratoJobs` twice|`InvalidOperationException`|
 |Host start|Declarations added or updated; stored recurring IDs of this host's job modules that are no longer declared removed; other modules' IDs kept|
 |`PerTenant` declared without `ITenantCatalog`|`InvalidOperationException` at start|
-|Attempt throws|`Retry(delay)` until `MaxAttempts`, then `Dead(error)`|
-|`PermanentJobFailureException`, unknown job name, unreadable args or context|`Dead` at once|
+|Attempt throws, or returns `JobOutcome.Retry(error)` (`From` of a `ConcurrencyError`)|`Retry(delay)` until `MaxAttempts`, then `Dead(error)`; a returned error is `"<code>: <error>"`|
+|Returns `JobOutcome.Reject(error)` (`From` of any other kind, `StaleVersionError`), unknown job name, unreadable args or context|`Dead` at once|
+|Returns `default(JobOutcome)`|A bug: retried like an exception|
 |Shutdown token cancelled during the attempt|`Interrupted`: runs again, same attempt|
 |Other `OperationCanceledException` (HTTP timeout)|Retried|
 |Recurring occurrence|Enqueues the job once (host) or per tenant (catalog read each time), key `<tenant or ->/recurring/<id>`: no overlap; one tenant's enqueue failure is logged, the others continue|
@@ -68,7 +68,7 @@ builder.AddModeratoJobs(j =>
 |`IJobBackend.EnqueueAsync(envelope, runAt?, key?)`|Store; same key pending → return that ID; job ID stable over attempts|
 |`IJobBackend.CancelAsync(jobId)`|Remove a pending, not running job → `true`; else `false`|
 |`IRecurringJobBackend`|`AddOrUpdateAsync` (unchanged schedule keeps its next occurrence), `RemoveAsync`, `GetIdsAsync`|
-|Run a job|`await executor.ExecuteAsync(envelope, jobId, attempt, shutdownToken)`, then carry out the `JobOutcome`; native retry off|
+|Run a job|`await executor.ExecuteAsync(envelope, jobId, attempt, shutdownToken)`, then carry out the `JobAttemptOutcome` (`Succeeded`, `Retry(delay, error)`, `Dead(error)`, `Interrupted`); native retry off|
 |Run an occurrence|`executor.TriggerRecurringAsync(definition, occurrence)` once per due occurrence; after downtime once|
 |Register|`public static ModeratoJobsBuilder UseX(this ModeratoJobsBuilder j)` → `j.UseAdapter("X", services => …)`|
 |Prove|Link `tests/Shared/JobsContract` and implement `IJobsContractHost` ([in-memory](Moderato.Jobs.InMemory.md))|

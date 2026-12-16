@@ -8,22 +8,23 @@ namespace Banking.Infrastructure.Database.Maintenance;
 public sealed record PurgeExpiredRecordsArgs;
 
 /// <summary>
-/// <c>banking.purge-expired-records</c>, recurring in host scope: deletes expired idempotency records and inbox rows older than
+/// Recurring in host scope: deletes expired idempotency records and inbox rows older than
 /// <see cref="InboxRetention"/> (redeliveries come within minutes; a month is ample). Neither table is tenant-owned.
 /// </summary>
 public sealed class PurgeExpiredRecordsJob(BankingDbContext db, TimeProvider time) : IJob<PurgeExpiredRecordsArgs>
 {
     /// <summary>The job name and recurring ID.</summary>
-    public const string Name = "banking.purge-expired-records";
+    public static string Name => "banking.purge-expired-records";
 
     /// <summary>How long a processed message is remembered as a duplicate.</summary>
     public static readonly TimeSpan InboxRetention = TimeSpan.FromDays(30);
 
     /// <inheritdoc />
-    public async Task ExecuteAsync(PurgeExpiredRecordsArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(PurgeExpiredRecordsArgs args, JobContext context, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         await db.DeleteExpiredIdempotencyRecordsAsync(now, batchSize: 1000, cancellationToken);
         await db.DeleteInboxMessagesProcessedBeforeAsync(now - InboxRetention, cancellationToken);
+        return JobOutcome.Succeeded;
     }
 }

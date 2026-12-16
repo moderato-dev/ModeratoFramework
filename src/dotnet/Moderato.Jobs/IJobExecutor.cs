@@ -12,10 +12,10 @@ public interface IJobExecutor
     /// </summary>
     /// <param name="envelope">The envelope the adapter stored.</param>
     /// <param name="jobId">The adapter's job ID; the same for every attempt.</param>
-    /// <param name="attempt">1 for the first attempt; + 1 after <see cref="JobOutcomeKind.Retry"/>; unchanged after <see cref="JobOutcomeKind.Interrupted"/>.</param>
-    /// <param name="cancellationToken">The adapter's shutdown token: when cancelled during the attempt, the outcome is <see cref="JobOutcomeKind.Interrupted"/>.</param>
+    /// <param name="attempt">1 for the first attempt; + 1 after <see cref="JobAttemptOutcomeKind.Retry"/>; unchanged after <see cref="JobAttemptOutcomeKind.Interrupted"/>.</param>
+    /// <param name="cancellationToken">The adapter's shutdown token: when cancelled during the attempt, the outcome is <see cref="JobAttemptOutcomeKind.Interrupted"/>.</param>
     /// <returns>What the adapter does next.</returns>
-    Task<JobOutcome> ExecuteAsync(JobEnvelope envelope, string jobId, int attempt, CancellationToken cancellationToken);
+    Task<JobAttemptOutcome> ExecuteAsync(JobEnvelope envelope, string jobId, int attempt, CancellationToken cancellationToken);
 
     /// <summary>
     /// Handles one due occurrence of a recurring job: enqueues the job once in host scope, or once per tenant of the tenant

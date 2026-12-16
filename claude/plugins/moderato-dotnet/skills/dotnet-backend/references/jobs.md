@@ -1,6 +1,6 @@
 # Background jobs (ADR-0020)
 
-Application code sees only `IJob<TArgs>`, `IJobScheduler`, `JobContext` and an args record. Package docs: [Moderato.Jobs](../../packages/references/Moderato.Jobs.md), [Abstractions](../../packages/references/Moderato.Jobs.Abstractions.md).
+Application code sees only `IJob<TArgs>`, `JobOutcome`, `IJobScheduler`, `JobContext` and an args record. Package docs: [Moderato.Jobs](../../packages/references/Moderato.Jobs.md), [Abstractions](../../packages/references/Moderato.Jobs.Abstractions.md).
 
 ## A job
 <!-- snippet: pay-welcome-bonus-args pay-welcome-bonus-job -->
@@ -11,22 +11,27 @@ public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 // Banking.Application/Accounts/PayWelcomeBonus/PayWelcomeBonusJob.cs
 public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWelcomeBonusArgs>
 {
-    public const string Name = "banking.pay-welcome-bonus"; // <module>.<kebab-name>
+    public static string Name => "banking.pay-welcome-bonus";
 
-    public async Task ExecuteAsync(PayWelcomeBonusArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(PayWelcomeBonusArgs args, JobContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
-        var account = await accounts.GetAsync(args.AccountId, cancellationToken)
-            ?? throw new PermanentJobFailureException($"Account {args.AccountId} no longer exists."); // dead at once
-        if (account.IsWelcomeBonusPaid || account.IsClosed) return; // idempotent: runs at least once
+        var account = await accounts.GetAsync(args.AccountId, cancellationToken);
+        if (account is null)
+            return JobOutcome.From(new AccountNotFoundError(args.AccountId));   // NotFoundError: dead at once
+
+        if (account.IsWelcomeBonusPaid || account.IsClosed)
+            return JobOutcome.Succeeded;   // idempotent: runs at least once
 
         account.PayWelcomeBonus();
         var saved = await accounts.SaveAsync(account, cancellationToken);
-        if (saved.IsFailure) throw new InvalidOperationException($"Account {args.AccountId} changed while paying the welcome bonus; retrying."); // exception = retry with backoff
+        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);   // ConcurrencyError: retried after the backoff
     }
 }
 ```
-- Always idempotent. Any exception retries with exponential backoff and jitter (default policy, `JobRetryPolicy`), then dead; `PermanentJobFailureException`, unknown job or unreadable args → dead at once.
+- The name is a static member of the job (`<module>.<kebab-name>`, stored with pending jobs: never rename); `AddJob<TJob>()` reads it and the args type.
+- Business errors are returned, never thrown: `JobOutcome.From(error)` by kind (`ConcurrencyError` → retry after the backoff, every other kind → dead at once), as `MessageOutcome.From`. Never discard a `JobOutcome` (MOD0101).
+- Always idempotent. An exception is transient: retried with exponential backoff and jitter (default policy, `JobRetryPolicy`), then dead; unknown job or unreadable args → dead at once.
 - The executor runs it in a new scope with tenant, user, culture, trace and audit scope restored.
 - A job that only queries and publishes may live in `Infrastructure.Database` next to the DbContext (`PublishDailyBalanceSummaryJob`).
 
@@ -46,11 +51,11 @@ Deduplication key (scoped by tenant and job name): a redelivered event schedules
 ```csharp
 // Banking.Module/BankingModule.cs
 services.AddJobs(Name, jobs => jobs
-    .AddJob<PayWelcomeBonusJob, PayWelcomeBonusArgs>(PayWelcomeBonusJob.Name)
-    .AddJob<PublishDailyBalanceSummaryJob, PublishDailyBalanceSummaryArgs>(PublishDailyBalanceSummaryJob.Name)
+    .AddJob<PayWelcomeBonusJob>()
+    .AddJob<PublishDailyBalanceSummaryJob>()
     .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
         JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
-    .AddJob<PurgeExpiredRecordsJob, PurgeExpiredRecordsArgs>(PurgeExpiredRecordsJob.Name)
+    .AddJob<PurgeExpiredRecordsJob>()
     .AddRecurring(PurgeExpiredRecordsJob.Name, new PurgeExpiredRecordsArgs(),
         JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
 ```

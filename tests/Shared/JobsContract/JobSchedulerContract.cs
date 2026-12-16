@@ -76,7 +76,7 @@ public abstract class JobSchedulerContract : JobsContract
     public async Task Keeps_a_permanently_failed_job_as_dead_without_retrying()
     {
         await StartAsync();
-        Failing("order-42", new PermanentJobFailureException("Order 42 is gone."));
+        Rejecting("order-42");
 
         var jobId = await EnqueueAsync("order-42");
         await Host.RunDueJobsAsync();
@@ -177,7 +177,7 @@ public abstract class JobSchedulerContract : JobsContract
     public async Task Accepts_a_deduplication_key_again_once_its_job_is_dead()
     {
         await StartAsync();
-        Failing("order-42", new PermanentJobFailureException("Order 42 is gone."));
+        Rejecting("order-42");
 
         var first = await EnqueueAsync("order-42", JobOptions.Deduplicate("order-42"));
         await Host.RunDueJobsAsync();

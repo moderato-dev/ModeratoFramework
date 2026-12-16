@@ -8,7 +8,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 {
     private static readonly CancellationToken Cancel = TestContext.Current.CancellationToken;
 
-    private JobsTestHost _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt"));
+    private JobsTestHost _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob>());
 
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 
@@ -18,7 +18,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
         return _host.Backend.Enqueued[^1].Envelope;
     }
 
-    private async Task<JobOutcome> ExecuteAsync(int attempt = 1, CancellationToken? cancellationToken = null) =>
+    private async Task<JobAttemptOutcome> ExecuteAsync(int attempt = 1, CancellationToken? cancellationToken = null) =>
         await _host.Executor.ExecuteAsync(await ScheduleAsync(), "job-1", attempt, cancellationToken ?? Cancel);
 
     private void Failing(Exception exception) => _host.Probe.Script = (_, _) => throw exception;
@@ -31,14 +31,14 @@ public sealed class ExecutingAJob : IAsyncDisposable
         var run = Assert.Single(_host.Probe.Runs);
         Assert.Equal(new SendReceiptArgs(new OrderId(42)), run.Args);
         Assert.Equal(new JobContext("job-1", "shop.send-receipt", 3, JobsTestHost.Start.AddMinutes(5)), run.Context);
-        Assert.Equal(JobOutcome.Succeeded, outcome);
+        Assert.Equal(JobAttemptOutcome.Succeeded, outcome);
     }
 
     [Fact]
     public async Task Runs_every_execution_in_a_new_scope()
     {
-        Assert.Equal(JobOutcome.Succeeded, await ExecuteAsync());
-        Assert.Equal(JobOutcome.Succeeded, await ExecuteAsync());
+        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync());
+        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync());
 
         Assert.NotSame(_host.Probe.Runs[0].Scope, _host.Probe.Runs[1].Scope);
     }
@@ -50,7 +50,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await ExecuteAsync(attempt: 2);
 
-        Assert.Equal(JobOutcomeKind.Retry, outcome.Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Retry, outcome.Kind);
         Assert.Equal(TimeSpan.FromMinutes(1), outcome.RetryAfter);
         Assert.Equal("System.InvalidOperationException: Mail server down.", outcome.Error);
     }
@@ -59,7 +59,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
     public async Task Spreads_the_retry_delay_with_the_configured_random_source()
     {
         await _host.DisposeAsync();
-        _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt"), host => host.RandomSource = () => 0);
+        _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob>(), host => host.RandomSource = () => 0);
         Failing(new InvalidOperationException("Mail server down."));
 
         var outcome = await ExecuteAsync();
@@ -74,19 +74,19 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await ExecuteAsync(attempt: JobRetryPolicy.Default.MaxAttempts);
 
-        Assert.Equal(JobOutcome.Dead("System.InvalidOperationException: Mail server down."), outcome);
+        Assert.Equal(JobAttemptOutcome.Dead("System.InvalidOperationException: Mail server down."), outcome);
     }
 
     [Fact]
     public async Task Uses_the_retry_policy_registered_with_the_job()
     {
         await _host.DisposeAsync();
-        _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt", JobRetryPolicy.Default with { MaxAttempts = 2 }));
+        _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob>(JobRetryPolicy.Default with { MaxAttempts = 2 }));
         Failing(new InvalidOperationException("Mail server down."));
 
         var outcome = await ExecuteAsync(attempt: 2);
 
-        Assert.Equal(JobOutcomeKind.Dead, outcome.Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, outcome.Kind);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
     {
         await _host.DisposeAsync();
         _host = JobsTestHost.Create(
-            jobs => jobs.AddJob<SendReceiptJob, SendReceiptArgs>("shop.send-receipt"),
+            jobs => jobs.AddJob<SendReceiptJob>(),
             host => host.DefaultRetryPolicy = JobRetryPolicy.Default with { InitialDelay = TimeSpan.FromSeconds(5) });
         Failing(new InvalidOperationException("Mail server down."));
 
@@ -104,13 +104,47 @@ public sealed class ExecutingAJob : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Is_dead_at_once_when_the_job_reports_a_permanent_failure()
+    public async Task Is_dead_at_once_when_the_job_rejects_with_an_error()
     {
-        Failing(new PermanentJobFailureException("Order 42 no longer exists."));
+        _host.Probe.Outcome = JobOutcome.From(new OrderGoneError(new OrderId(42)));
 
         var outcome = await ExecuteAsync(attempt: 1);
 
-        Assert.Equal(JobOutcome.Dead("Order 42 no longer exists."), outcome);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, outcome.Kind);
+        Assert.StartsWith("shop.order-gone: OrderGoneError", outcome.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Retries_a_returned_concurrency_conflict_after_the_backoff_delay()
+    {
+        _host.Probe.Outcome = JobOutcome.From(new OrderChangedError(new OrderId(42)));
+
+        var outcome = await ExecuteAsync(attempt: 2);
+
+        Assert.Equal(JobAttemptOutcomeKind.Retry, outcome.Kind);
+        Assert.Equal(TimeSpan.FromMinutes(1), outcome.RetryAfter);
+        Assert.StartsWith("shop.order-changed: ", outcome.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Is_dead_when_a_returned_retry_reaches_the_last_attempt()
+    {
+        _host.Probe.Outcome = JobOutcome.Retry(new OrderChangedError(new OrderId(42)));
+
+        var outcome = await ExecuteAsync(attempt: JobRetryPolicy.Default.MaxAttempts);
+
+        Assert.Equal(JobAttemptOutcomeKind.Dead, outcome.Kind);
+    }
+
+    [Fact]
+    public async Task Retries_a_job_that_returns_no_outcome_as_a_bug()
+    {
+        _host.Probe.Outcome = default;
+
+        var outcome = await ExecuteAsync();
+
+        Assert.Equal(JobAttemptOutcomeKind.Retry, outcome.Kind);
+        Assert.Contains("no outcome", outcome.Error, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -125,7 +159,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await ExecuteAsync(cancellationToken: shutdown.Token);
 
-        Assert.Equal(JobOutcome.Interrupted, outcome);
+        Assert.Equal(JobAttemptOutcome.Interrupted, outcome);
     }
 
     [Fact]
@@ -135,7 +169,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await ExecuteAsync();
 
-        Assert.Equal(JobOutcomeKind.Retry, outcome.Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Retry, outcome.Kind);
     }
 
     [Fact]
@@ -145,7 +179,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await _host.Executor.ExecuteAsync(envelope, "job-1", 1, Cancel);
 
-        Assert.Equal(JobOutcomeKind.Dead, outcome.Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, outcome.Kind);
         Assert.Contains("shop.removed-job", outcome.Error, StringComparison.Ordinal);
         Assert.Empty(_host.Probe.Runs);
     }
@@ -157,7 +191,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await _host.Executor.ExecuteAsync(envelope, "job-1", 1, Cancel);
 
-        Assert.Equal(JobOutcomeKind.Dead, outcome.Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, outcome.Kind);
         Assert.Empty(_host.Probe.Runs);
     }
 
@@ -168,7 +202,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
         var outcome = await _host.Executor.ExecuteAsync(envelope, "job-1", 1, Cancel);
 
-        Assert.Equal(JobOutcomeKind.Dead, outcome.Kind);
+        Assert.Equal(JobAttemptOutcomeKind.Dead, outcome.Kind);
         Assert.Empty(_host.Probe.Runs);
     }
 

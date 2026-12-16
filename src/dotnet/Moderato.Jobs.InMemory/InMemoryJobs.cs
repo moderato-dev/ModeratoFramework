@@ -241,7 +241,7 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
 
     private async Task RunAsync(PendingJob job, CancellationToken cancellationToken)
     {
-        JobOutcome outcome;
+        JobAttemptOutcome outcome;
         try
         {
             outcome = await Executor.ExecuteAsync(job.Envelope, job.Id, job.Attempt, cancellationToken);
@@ -261,21 +261,21 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
             job.IsRunning = false;
             switch (outcome.Kind)
             {
-                case JobOutcomeKind.Succeeded:
+                case JobAttemptOutcomeKind.Succeeded:
                     Forget(job);
                     break;
-                case JobOutcomeKind.Retry:
+                case JobAttemptOutcomeKind.Retry:
                     job.Attempt++;
                     job.DueAt = _time.GetUtcNow() + outcome.RetryAfter;
                     job.LastError = outcome.Error;
                     break;
-                case JobOutcomeKind.Dead:
+                case JobAttemptOutcomeKind.Dead:
                     Forget(job);
                     _dead.Add(new DeadJob(job.Id, job.Envelope, job.Attempt, outcome.Error ?? "Unknown error.", _time.GetUtcNow()));
                     break;
-                case JobOutcomeKind.Interrupted:
+                case JobAttemptOutcomeKind.Interrupted:
                     break;
-                case JobOutcomeKind.None:
+                case JobAttemptOutcomeKind.None:
                 default:
                     throw new InvalidOperationException($"Unexpected job outcome {outcome}.");
             }

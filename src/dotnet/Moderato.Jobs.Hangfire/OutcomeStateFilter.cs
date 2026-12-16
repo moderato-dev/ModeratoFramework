@@ -12,7 +12,7 @@ internal sealed class OutcomeStateFilter(TimeProvider time) : IElectStateFilter
     {
         if (context.CandidateState is not SucceededState
             || context.CustomData?.TryGetValue(HangfireJobRunner.OutcomeItem, out var item) != true
-            || item is not JobOutcome outcome)
+            || item is not JobAttemptOutcome outcome)
         {
             return;
         }

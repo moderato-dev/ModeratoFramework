@@ -19,8 +19,8 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
         new("shop.recalculate-prices", "shop.recalculate-prices", "{}", "*/5 * * * *", "Etc/UTC", RecurringScope.PerTenant);
 
     private readonly JobsTestHost _host = JobsTestHost.Create(jobs => jobs
-        .AddJob<NightlyCleanupJob, NightlyCleanupArgs>("shop.nightly-cleanup")
-        .AddJob<RecalculatePricesJob, RecalculatePricesArgs>("shop.recalculate-prices"));
+        .AddJob<NightlyCleanupJob>()
+        .AddJob<RecalculatePricesJob>());
 
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 

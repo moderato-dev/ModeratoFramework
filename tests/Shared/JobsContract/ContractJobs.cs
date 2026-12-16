@@ -6,6 +6,7 @@ using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.Results;
 
 namespace Moderato.Jobs.Contract;
 
@@ -15,27 +16,45 @@ public sealed record HostTickArgs;
 
 public sealed record TenantTickArgs;
 
+/// <summary>The thing a contract job works on is gone: rejected, dead at once.</summary>
+public sealed record ContractOrderGoneError(string Key) : NotFoundError("contract.order-gone");
+
 /// <summary>Records what a contract job saw, then runs <see cref="ContractProbe.Script"/>.</summary>
 public sealed class ProbeJob(ContractProbe probe, IServiceProvider scope) : IJob<ProbeArgs>
 {
-    public Task ExecuteAsync(ProbeArgs args, JobContext context, CancellationToken cancellationToken)
+    public static string Name => "contract.probe";
+
+    public async Task<JobOutcome> ExecuteAsync(ProbeArgs args, JobContext context, CancellationToken cancellationToken)
     {
         var run = probe.Record(args.Key, context, scope);
         probe.AddEffect(args.Key);
-        return probe.Script(run, cancellationToken);
+        await probe.Script(run, cancellationToken);
+        return probe.Outcome(run);
     }
 }
 
 public sealed class HostTickJob(ContractProbe probe, IServiceProvider scope) : IJob<HostTickArgs>
 {
-    public Task ExecuteAsync(HostTickArgs args, JobContext context, CancellationToken cancellationToken) =>
-        probe.Script(probe.Record(key: null, context, scope), cancellationToken);
+    public static string Name => "contract.host-tick";
+
+    public async Task<JobOutcome> ExecuteAsync(HostTickArgs args, JobContext context, CancellationToken cancellationToken)
+    {
+        var run = probe.Record(key: null, context, scope);
+        await probe.Script(run, cancellationToken);
+        return probe.Outcome(run);
+    }
 }
 
 public sealed class TenantTickJob(ContractProbe probe, IServiceProvider scope) : IJob<TenantTickArgs>
 {
-    public Task ExecuteAsync(TenantTickArgs args, JobContext context, CancellationToken cancellationToken) =>
-        probe.Script(probe.Record(key: null, context, scope), cancellationToken);
+    public static string Name => "contract.tenant-tick";
+
+    public async Task<JobOutcome> ExecuteAsync(TenantTickArgs args, JobContext context, CancellationToken cancellationToken)
+    {
+        var run = probe.Record(key: null, context, scope);
+        await probe.Script(run, cancellationToken);
+        return probe.Outcome(run);
+    }
 }
 
 /// <summary>What the contract jobs saw, the idempotent effects they had, and what they do (succeed unless scripted).</summary>
@@ -45,6 +64,9 @@ public sealed class ContractProbe
     private readonly HashSet<string> _effects = new(StringComparer.Ordinal);
 
     public Func<ContractRun, CancellationToken, Task> Script { get; set; } = (_, _) => Task.CompletedTask;
+
+    /// <summary>What a run returns after <see cref="Script"/> (an exception there wins).</summary>
+    public Func<ContractRun, JobOutcome> Outcome { get; set; } = _ => JobOutcome.Succeeded;
 
     public IReadOnlyList<ContractRun> Runs
     {

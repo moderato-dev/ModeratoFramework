@@ -39,14 +39,15 @@ public sealed class RunningJobsOnHangfire(HangfireDatabase database) : JobsContr
     public async Task Keeps_a_dead_job_in_Hangfires_failed_state_with_its_error()
     {
         await StartAsync();
-        Failing("order-42", new PermanentJobFailureException("Order 42 is gone."));
+        Rejecting("order-42");
 
         var jobId = await EnqueueAsync("order-42");
         await Host.RunDueJobsAsync();
 
         using var connection = Hangfire.Storage.Storage.GetConnection();
         var state = connection.GetStateData(jobId);
-        Assert.Equal((FailedState.StateName, "Order 42 is gone."), (state.Name, state.Data["ExceptionMessage"]));
+        Assert.Equal(FailedState.StateName, state.Name);
+        Assert.StartsWith("contract.order-gone: ", state.Data["ExceptionMessage"], StringComparison.Ordinal);
     }
 
     [Fact]

@@ -46,13 +46,14 @@ public sealed class TheInMemoryAdapter : JobsContract
     public async Task Lists_dead_jobs_with_their_error_and_attempts()
     {
         await StartAsync();
-        Failing("order-42", new PermanentJobFailureException("Order 42 is gone."));
+        Rejecting("order-42");
 
         var jobId = await EnqueueAsync("order-42");
         await Host.RunDueJobsAsync();
 
         var dead = Assert.Single(Jobs.Dead);
-        Assert.Equal((jobId, "contract.probe", 1, "Order 42 is gone."), (dead.Id, dead.Name, dead.Attempts, dead.Error));
+        Assert.Equal((jobId, "contract.probe", 1), (dead.Id, dead.Name, dead.Attempts));
+        Assert.StartsWith("contract.order-gone: ", dead.Error, StringComparison.Ordinal);
         Assert.Empty(Jobs.Scheduled);
     }
 

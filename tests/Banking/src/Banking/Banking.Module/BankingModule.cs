@@ -84,11 +84,11 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         // <snippet-hide:banking-module> services.AddJobs(Name, jobs => jobs…): jobs.md
         // <snippet:module-jobs>
         services.AddJobs(Name, jobs => jobs
-            .AddJob<PayWelcomeBonusJob, PayWelcomeBonusArgs>(PayWelcomeBonusJob.Name)
-            .AddJob<PublishDailyBalanceSummaryJob, PublishDailyBalanceSummaryArgs>(PublishDailyBalanceSummaryJob.Name)
+            .AddJob<PayWelcomeBonusJob>()
+            .AddJob<PublishDailyBalanceSummaryJob>()
             .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
                 JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
-            .AddJob<PurgeExpiredRecordsJob, PurgeExpiredRecordsArgs>(PurgeExpiredRecordsJob.Name)
+            .AddJob<PurgeExpiredRecordsJob>()
             .AddRecurring(PurgeExpiredRecordsJob.Name, new PurgeExpiredRecordsArgs(),
                 JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
         // </snippet:module-jobs>

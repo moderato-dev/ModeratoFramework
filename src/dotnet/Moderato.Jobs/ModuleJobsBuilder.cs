@@ -19,38 +19,21 @@ public sealed class ModuleJobsBuilder
     /// <summary>The module name: the prefix of every job name and recurring job ID.</summary>
     public string ModuleName { get; }
 
-    /// <summary>Registers <typeparamref name="TJob"/> (scoped) as the one job for <typeparamref name="TArgs"/>.</summary>
-    /// <typeparam name="TJob">The job.</typeparam>
-    /// <typeparam name="TArgs">Its arguments; one job per arguments type in the whole host.</typeparam>
-    /// <param name="name">
-    /// <c>&lt;module&gt;.&lt;kebab-case-name&gt;</c> (<c>reservations.expire-hold</c>): stored with every pending job, so
-    /// never rename a job while jobs can be pending.
-    /// </param>
+    /// <summary>
+    /// Registers <typeparamref name="TJob"/> (scoped) under its name (<see cref="IJob.Name"/>) as the one job for its arguments type
+    /// (the <c>TArgs</c> of its <see cref="IJob{TArgs}"/>).
+    /// </summary>
+    /// <typeparam name="TJob">The job; one job per arguments type in the whole host.</typeparam>
     /// <param name="retryPolicy">Overrides the host's default retry policy for this job.</param>
     /// <returns>The same builder, for chaining.</returns>
-    /// <exception cref="ArgumentException">The name is not valid or not in this module.</exception>
+    /// <exception cref="ArgumentException">The name is not <c>&lt;module&gt;.&lt;kebab-case-name&gt;</c> of this module.</exception>
     /// <exception cref="InvalidOperationException">The name or the arguments type is already registered in this module.</exception>
-    public ModuleJobsBuilder AddJob<TJob, TArgs>(string name, JobRetryPolicy? retryPolicy = null)
-        where TJob : class, IJob<TArgs>
-        where TArgs : notnull
+    public ModuleJobsBuilder AddJob<TJob>(JobRetryPolicy? retryPolicy = null)
+        where TJob : class, IJob
     {
-        JobNames.EnsureInModule(name, ModuleName, nameof(name));
-        if (_jobs.Exists(j => j.Name == name))
-        {
-            throw new InvalidOperationException($"Job '{name}' is registered twice.");
-        }
-
-        if (_jobs.Exists(j => j.ArgsType == typeof(TArgs)))
-        {
-            throw new InvalidOperationException($"{typeof(TArgs).Name} already has a job; one arguments type has one job.");
-        }
-
-        _jobs.Add(new JobRegistration(ModuleName, name, typeof(TArgs), retryPolicy, static (serializer, json) =>
-        {
-            var args = serializer.Deserialize<TArgs>(json);
-            return (scope, context, cancellationToken) => scope.GetRequiredService<TJob>().ExecuteAsync(args, context, cancellationToken);
-        }));
-        _services.Add(services => services.TryAddScoped<TJob>());
+        var name = TJob.Name;
+        JobNames.EnsureInModule(name, ModuleName, $"{typeof(TJob).Name}.Name");
+        TJob.Accept<TJob>(new Registrar(this, name, retryPolicy));
         return this;
     }
 
@@ -106,4 +89,40 @@ public sealed class ModuleJobsBuilder
     }
 
     internal void RegisterJobClasses(IServiceCollection services) => _services.ForEach(register => register(services));
+
+    private void Add<TJob, TArgs>(string name, JobRetryPolicy? retryPolicy)
+        where TJob : class, IJob
+        where TArgs : notnull
+    {
+        if (!typeof(IJob<TArgs>).IsAssignableFrom(typeof(TJob)))
+        {
+            throw new InvalidOperationException($"{typeof(TJob).Name} does not implement IJob<{typeof(TArgs).Name}>.");
+        }
+
+        if (_jobs.Exists(j => j.Name == name))
+        {
+            throw new InvalidOperationException($"Job '{name}' is registered twice.");
+        }
+
+        if (_jobs.Exists(j => j.ArgsType == typeof(TArgs)))
+        {
+            throw new InvalidOperationException($"{typeof(TArgs).Name} already has a job; one arguments type has one job.");
+        }
+
+        _jobs.Add(new JobRegistration(ModuleName, name, typeof(TArgs), retryPolicy, static (serializer, json) =>
+        {
+            var args = serializer.Deserialize<TArgs>(json);
+            return (scope, context, cancellationToken) => ((IJob<TArgs>)scope.GetRequiredService<TJob>()).ExecuteAsync(args, context, cancellationToken);
+        }));
+        _services.Add(services => services.TryAddScoped<TJob>());
+    }
+
+    /// <summary>Receives the job's arguments type from <see cref="IJob.Accept{TSelf}"/>: typed closures, no reflection.</summary>
+    private sealed class Registrar(ModuleJobsBuilder builder, string name, JobRetryPolicy? retryPolicy) : IJobTypeVisitor
+    {
+        public void Visit<TJob, TArgs>()
+            where TJob : class, IJob
+            where TArgs : notnull =>
+            builder.Add<TJob, TArgs>(name, retryPolicy);
+    }
 }

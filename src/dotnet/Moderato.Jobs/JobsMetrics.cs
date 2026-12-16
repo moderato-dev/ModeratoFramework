@@ -24,22 +24,22 @@ internal sealed class JobsMetrics : IDisposable
         _duration = _meter.CreateHistogram<double>(JobsTelemetry.DurationInstrument, "s", "Duration of a job attempt.");
     }
 
-    public void Record(string jobName, JobOutcome outcome, bool hasFailed, TimeSpan duration)
+    public void Record(string jobName, JobAttemptOutcome outcome, bool hasFailed, TimeSpan duration)
     {
         var name = new KeyValuePair<string, object?>(JobsTelemetry.JobNameTag, jobName);
         switch (outcome.Kind)
         {
-            case JobOutcomeKind.Succeeded:
+            case JobAttemptOutcomeKind.Succeeded:
                 _executed.Add(1, name);
                 break;
-            case JobOutcomeKind.Retry:
+            case JobAttemptOutcomeKind.Retry:
                 _retried.Add(1, name);
                 break;
-            case JobOutcomeKind.Dead:
+            case JobAttemptOutcomeKind.Dead:
                 _dead.Add(1, name);
                 break;
-            case JobOutcomeKind.None:
-            case JobOutcomeKind.Interrupted:
+            case JobAttemptOutcomeKind.None:
+            case JobAttemptOutcomeKind.Interrupted:
             default:
                 break;
         }
@@ -52,13 +52,13 @@ internal sealed class JobsMetrics : IDisposable
         _duration.Record(duration.TotalSeconds, name, new KeyValuePair<string, object?>(JobsTelemetry.OutcomeTag, OutcomeName(outcome.Kind)));
     }
 
-    public static string OutcomeName(JobOutcomeKind kind) => kind switch
+    public static string OutcomeName(JobAttemptOutcomeKind kind) => kind switch
     {
-        JobOutcomeKind.Succeeded => "succeeded",
-        JobOutcomeKind.Retry => "retry",
-        JobOutcomeKind.Dead => "dead",
-        JobOutcomeKind.Interrupted => "interrupted",
-        JobOutcomeKind.None or _ => "none",
+        JobAttemptOutcomeKind.Succeeded => "succeeded",
+        JobAttemptOutcomeKind.Retry => "retry",
+        JobAttemptOutcomeKind.Dead => "dead",
+        JobAttemptOutcomeKind.Interrupted => "interrupted",
+        JobAttemptOutcomeKind.None or _ => "none",
     };
 
     public void Dispose()

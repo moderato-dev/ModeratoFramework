@@ -12,16 +12,16 @@ internal static class JobOutcomeStates
     /// Succeeded: <see langword="null"/> (Hangfire's succeeded state stays).
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">An interrupted attempt (requeued by Hangfire, never elected) or no outcome.</exception>
-    public static (IState State, int NextAttempt)? Elect(JobOutcome outcome, int attempt, DateTimeOffset now) => outcome.Kind switch
+    public static (IState State, int NextAttempt)? Elect(JobAttemptOutcome outcome, int attempt, DateTimeOffset now) => outcome.Kind switch
     {
-        JobOutcomeKind.Succeeded => null,
-        JobOutcomeKind.Retry => (
+        JobAttemptOutcomeKind.Succeeded => null,
+        JobAttemptOutcomeKind.Retry => (
             new ScheduledState(HangfireSchedule.NotBefore(now + outcome.RetryAfter))
             {
                 Reason = string.Create(CultureInfo.InvariantCulture, $"Attempt {attempt} failed, retrying: {outcome.Error}"),
             },
             attempt + 1),
-        JobOutcomeKind.Dead => (
+        JobAttemptOutcomeKind.Dead => (
             new FailedState(new DeadJobException(outcome.Error ?? "Unknown error."))
             {
                 Reason = string.Create(CultureInfo.InvariantCulture, $"Dead after attempt {attempt}"),

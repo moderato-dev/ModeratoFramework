@@ -21,14 +21,18 @@ public sealed class JobProbe
 
     public Func<JobContext, CancellationToken, Task> Script { get; set; } = (_, _) => Task.CompletedTask;
 
-    public Task RunAsync(object args, JobContext context, IServiceProvider scope, CancellationToken cancellationToken)
+    /// <summary>What a run returns after <see cref="Script"/> (an exception there wins).</summary>
+    public JobOutcome Outcome { get; set; } = JobOutcome.Succeeded;
+
+    public async Task<JobOutcome> RunAsync(object args, JobContext context, IServiceProvider scope, CancellationToken cancellationToken)
     {
         lock (_runs)
         {
             _runs.Add(new JobRun(args, context, scope, Activity.Current));
         }
 
-        return Script(context, cancellationToken);
+        await Script(context, cancellationToken);
+        return Outcome;
     }
 }
 
