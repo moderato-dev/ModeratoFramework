@@ -12,8 +12,20 @@ internal enum IdValueKind
     String,
 }
 
-/// <summary>A valid ID, reduced to what the source writers need (no symbols or syntax: keeps the pipeline cacheable).</summary>
-internal sealed record IdModel(string? Namespace, string Name, string FullyQualifiedName, IdValueKind Kind)
+/// <summary>How a Guid ID makes new values; mirrors <c>Moderato.Ids.GuidKind</c> (<see cref="None"/> for other IDs).</summary>
+internal enum IdGuidKind
+{
+    None = 0,
+    V4 = 1,
+    V7 = 2,
+    SqlServerSequential = 3,
+}
+
+/// <summary>
+/// A valid ID, reduced to what the source writers need (no symbols or syntax: keeps the pipeline cacheable).
+/// <paramref name="GeneratesNew"/> is false for non-Guid IDs and when the author wrote a member named <c>New</c>.
+/// </summary>
+internal sealed record IdModel(string? Namespace, string Name, string FullyQualifiedName, IdValueKind Kind, IdGuidKind GuidKind, bool GeneratesNew)
 {
     public string HintName => Namespace is null ? $"{Name}.g.cs" : $"{Namespace}.{Name}.g.cs";
 }

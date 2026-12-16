@@ -32,6 +32,16 @@ internal static class IdDiagnostics
         "ID must be a top-level, non-generic, non-file-local type",
         "ID '{0}' must be a top-level, non-generic, non-file-local type so the catalog can reference it");
 
+    public static readonly DiagnosticDescriptor MissingGuidKind = Create(
+        "MODID006",
+        "Guid ID must state its GuidKind",
+        "Guid ID '{0}' must state how new values are made: [StronglyTypedId(GuidKind.V4)], (GuidKind.V7) or (GuidKind.SqlServerSequential)");
+
+    public static readonly DiagnosticDescriptor GuidKindWithoutGuid = Create(
+        "MODID007",
+        "GuidKind only applies to a Guid ID",
+        "ID '{0}' does not wrap a Guid; remove the GuidKind from [StronglyTypedId]");
+
     private static DiagnosticDescriptor Create(string id, string title, string message) =>
         new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
             description: "Strongly typed IDs: [StronglyTypedId] public readonly partial record struct CustomerId(long Value);",

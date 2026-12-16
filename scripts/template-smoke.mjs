@@ -122,7 +122,7 @@ try {
   passes('app + module', [], APP_TESTS + 6 + 2);   // module conventions: 6; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
-  write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.Ids.StronglyTypedId]\npublic readonly partial record struct ProductId(Guid Value);\n');
+  write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.Ids.StronglyTypedId(Moderato.Ids.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
   const moduleFile = ['src', MODULE, `${MODULE}.Module`, `${MODULE}Module.cs`];
   write(moduleFile, 'using Moderato.Ids;\n' + read(...moduleFile).replace(`// services.AddStronglyTypedIds(${MODULE}StronglyTypedIds.Catalog);`, `services.AddStronglyTypedIds(${MODULE}StronglyTypedIds.Catalog);`));
   for (const feature of features) {

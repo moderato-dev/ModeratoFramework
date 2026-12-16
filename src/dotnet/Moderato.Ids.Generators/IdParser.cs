@@ -8,6 +8,7 @@ namespace Moderato.Ids.Generators;
 internal static class IdParser
 {
     private const string ValueName = "Value";
+    private const string NewName = "New";
 
     public static IdCandidate Parse(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
     {
@@ -47,6 +48,16 @@ internal static class IdParser
             }
         }
 
+        var guidKind = GuidKindOf(context.Attributes[0]);
+        if (kind == IdValueKind.Guid && (guidKind is null or IdGuidKind.None))
+        {
+            Report(IdDiagnostics.MissingGuidKind);
+        }
+        else if (kind is not null && kind != IdValueKind.Guid && guidKind is not null)
+        {
+            Report(IdDiagnostics.GuidKindWithoutGuid);
+        }
+
         if (diagnostics.Count > 0 || kind is null)
         {
             return new IdCandidate(null, new EquatableArray<DiagnosticInfo>(diagnostics));
@@ -56,7 +67,9 @@ internal static class IdParser
             type.ContainingNamespace.IsGlobalNamespace ? null : type.ContainingNamespace.ToDisplayString(),
             type.Name,
             type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            kind.Value);
+            kind.Value,
+            guidKind ?? IdGuidKind.None,
+            GeneratesNew: kind == IdValueKind.Guid && type.GetMembers(NewName).IsEmpty);
         return new IdCandidate(model, EquatableArray<DiagnosticInfo>.Empty);
     }
 
@@ -77,6 +90,15 @@ internal static class IdParser
             IFieldSymbol field => field.AssociatedSymbol is null,
             _ => false,
         });
+
+    /// <summary>
+    /// The <c>GuidKind</c> constructor argument: <see langword="null"/> when absent, <see cref="IdGuidKind.None"/> when the
+    /// value is not a defined kind.
+    /// </summary>
+    private static IdGuidKind? GuidKindOf(AttributeData attribute) =>
+        attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value is int value
+            ? value is >= (int)IdGuidKind.V4 and <= (int)IdGuidKind.SqlServerSequential ? (IdGuidKind)value : IdGuidKind.None
+            : null;
 
     private static IdValueKind? KindOf(ITypeSymbol type) => type switch
     {

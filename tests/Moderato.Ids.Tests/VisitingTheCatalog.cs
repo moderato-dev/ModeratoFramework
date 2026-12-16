@@ -22,6 +22,8 @@ public sealed class VisitingTheCatalog
                 (typeof(AccountId), typeof(Guid)),
                 (typeof(BranchId), typeof(int)),
                 (typeof(CustomerId), typeof(long)),
+                (typeof(LedgerEntryId), typeof(Guid)),
+                (typeof(SessionId), typeof(Guid)),
                 (typeof(TenantId), typeof(string)),
             ],
             visitor.Visited);
@@ -53,7 +55,7 @@ public sealed class VisitingTheCatalog
         var (toProvider, fromProvider) = visitor.Converters[typeof(CustomerId)];
         Assert.Equal(42L, toProvider.Compile().DynamicInvoke(new CustomerId(42)));
         Assert.Equal(new CustomerId(42), fromProvider.Compile().DynamicInvoke(42L));
-        Assert.Equal(4, visitor.Converters.Count);
+        Assert.Equal(6, visitor.Converters.Count);
     }
 
     private sealed class RecordingVisitor : IIdVisitor

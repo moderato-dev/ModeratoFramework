@@ -9,8 +9,10 @@ Contracts for strongly typed IDs: `[StronglyTypedId]`, `IId<TSelf, TValue>`, the
 ## Types
 |Type|Use|
 |-|-|
-|`StronglyTypedIdAttribute`|`[StronglyTypedId]` marks a `readonly partial record struct` with one positional `Value` as an ID|
+|`StronglyTypedIdAttribute`|`[StronglyTypedId]` marks a `readonly partial record struct` with one positional `Value` as an ID; `[StronglyTypedId(GuidKind)]` for a `Guid` ID|
 |`IId<TSelf, TValue>`|`TValue Value`, `static abstract TSelf From(TValue)`; extends `IEquatable<TSelf>`, `ISpanParsable<TSelf>` (so `IParsable<TSelf>`)|
+|`GuidKind`|`V4`, `V7`, `SqlServerSequential`: `[StronglyTypedId(GuidKind.…)]` on a `Guid` ID, required (no default); picks the generated `New`|
+|`SqlServerSequentialGuid`|`Create(DateTimeOffset)`: a Guid SQL Server sorts in creation order (timestamp in the last 6 bytes, which SQL Server compares first); per millisecond, random within one|
 |`IIdCatalog`|`Accept(IIdVisitor)`: calls the visitor once per ID of an assembly, ordered by full type name|
 |`IIdVisitor`|`Visit<TId, TValue>() where TId : struct, IId<TId, TValue> where TValue : notnull`|
 |`Json.IdJsonConverter<TId, TValue>`|`JsonConverter<TId>`: raw value; also dictionary keys; trimming/AOT safe|
@@ -68,7 +70,7 @@ static TId Create<TId, TValue>(TValue value)
 ## Upgrade from 0.1.0 (breaking)
 |Was|Now|
 |-|-|
-|`[Id]`|`[StronglyTypedId]`|
+|`[Id]`|`[StronglyTypedId]`; a `Guid` ID adds its kind: `[StronglyTypedId(GuidKind.SqlServerSequential)]` (SQL Server key), `GuidKind.V7` or `GuidKind.V4`; drop a hand-written `New` that the generator now adds|
 |`services.AddIds(BankingIds.Catalog)`|`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`|
 |`options.Converters.AddIds(catalog)`|`options.Converters.AddStronglyTypedIds(catalog)`|
 |`configurationBuilder.UseIds(idCatalogs)`|`configurationBuilder.UseStronglyTypedIds(idCatalogs)`|

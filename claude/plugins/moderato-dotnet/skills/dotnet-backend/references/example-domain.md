@@ -17,16 +17,9 @@ public static class BankingNames
 [StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
-// Banking.Domain.Shared/Accounts/AccountId.cs — Guid v7: needed before the insert (Location, event, idempotent replay).
-[StronglyTypedId]
-public readonly partial record struct AccountId(Guid Value)
-{
-    public static AccountId New(TimeProvider time)
-    {
-        ArgumentNullException.ThrowIfNull(time);
-        return new(Guid.CreateVersion7(time.GetUtcNow()));
-    }
-}
+// Banking.Domain.Shared/Accounts/AccountId.cs — Guid: needed before the insert (Location, event, idempotent replay); SqlServerSequential: clustered key PK_Accounts.
+[StronglyTypedId(GuidKind.SqlServerSequential)]
+public readonly partial record struct AccountId(Guid Value);
 ```
 
 <!-- snippet: account-name-problem invalid-account-name-error max-accounts-reached-error customer-blocked-error open-account-rule-error block-customer-error -->

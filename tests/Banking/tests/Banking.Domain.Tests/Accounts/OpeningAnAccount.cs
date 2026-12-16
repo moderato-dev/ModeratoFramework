@@ -57,13 +57,13 @@ public sealed class OpeningAnAccount
     }
 
     [Fact]
-    public void Every_account_gets_a_new_time_ordered_ID()
+    public void Every_account_gets_a_new_ID_in_SQL_Server_order()
     {
         var first = Account.Open(StoredCustomers.Active(), 0, Savings, Time).AssertSuccess();
         Time.Advance(TimeSpan.FromMilliseconds(1));
         var second = Account.Open(StoredCustomers.Active(), 1, Savings, Time).AssertSuccess();
 
-        Assert.True(first.Id.Value.CompareTo(second.Id.Value) < 0);
+        Assert.True(new System.Data.SqlTypes.SqlGuid(first.Id.Value).CompareTo(new System.Data.SqlTypes.SqlGuid(second.Id.Value)) < 0);
     }
     // </snippet-hide>
 }

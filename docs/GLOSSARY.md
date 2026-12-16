@@ -41,7 +41,9 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes `…Requested` integration events (as `OrderCheckoutRequested`). Not called saga here: "saga" means different things per library|-|ADR-0041|
 |Durable workflow|Orchestration as code replayed from its history by an engine (Durable Task, Durable Functions, Dapr Workflow, Temporal)|Durable Task SDK (`Microsoft.DurableTask`)|ADR-0041|
 |Error kinds|`NotFound`, `InvalidReference`, `StateConflict`, `RuleViolation`, `Invalid`, `Concurrency`: base of every domain error; the boundary maps kind → status|Problem Details (`IProblemDetailsService`)|ADR-0018, #15|
-|Strongly typed id|`[StronglyTypedId] readonly partial record struct CustomerId(long Value)`; primitive on the wire|`IParsable` (route binding)|ADR-0023|
+|Strongly typed id|`[StronglyTypedId] readonly partial record struct CustomerId(long Value)`; primitive on the wire; no validation|`IParsable` (route binding)|ADR-0023|
+|Guid kind|How a Guid ID makes new values: `GuidKind.V4` (random), `V7` (time-ordered), `SqlServerSequential`; required on a Guid ID|RFC 9562 versions 4 and 7|ADR-0023|
+|SQL Server sequential Guid|Guid with the millisecond timestamp in the last 6 bytes, which SQL Server compares first: insert order in a clustered key (`SqlServerSequentialGuid`)|`SqlGuid` comparison order|ADR-0023|
 |Value object|Immutable typed value; `Create` validates, `FromStorage` skips|-|`dotnet-backend`|
 
 ## Framework work

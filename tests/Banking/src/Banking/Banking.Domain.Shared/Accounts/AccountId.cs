@@ -3,21 +3,13 @@ using Moderato.Ids;
 namespace Banking.Domain.Shared.Accounts;
 
 // <snippet:account-id>
-// Guid v7: needed before the insert (Location, event, idempotent replay).
+// Guid: needed before the insert (Location, event, idempotent replay); SqlServerSequential: clustered key PK_Accounts.
 /// <summary>
-/// An account's ID: a version 7 <see cref="Guid"/>, because the ID is needed before the insert (the <c>Location</c> of the
-/// 201, the <c>AccountOpened</c> event, the idempotent replay).
+/// An account's ID: a <see cref="Guid"/>, because the ID is needed before the insert (the <c>Location</c> of the 201, the
+/// <c>AccountOpened</c> event, the idempotent replay). <see cref="GuidKind.SqlServerSequential"/>: it is the clustered primary
+/// key of <c>Accounts</c>, and SQL Server does not sort a version 7 Guid in creation order. The generator adds
+/// <c>New(TimeProvider)</c>.
 /// </summary>
-[StronglyTypedId]
-public readonly partial record struct AccountId(Guid Value)
-{
-    /// <summary>A new, time-ordered ID.</summary>
-    /// <param name="time">The clock.</param>
-    /// <returns>The ID.</returns>
-    public static AccountId New(TimeProvider time)
-    {
-        ArgumentNullException.ThrowIfNull(time);
-        return new(Guid.CreateVersion7(time.GetUtcNow()));
-    }
-}
+[StronglyTypedId(GuidKind.SqlServerSequential)]
+public readonly partial record struct AccountId(Guid Value);
 // </snippet:account-id>

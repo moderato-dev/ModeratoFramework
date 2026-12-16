@@ -37,7 +37,7 @@ var id = row.Id;                                   // identity value, read back 
 |-|-|-|
 |`long`|`bigint`|Identity (generated on add)|
 |`int`|`int`|Identity|
-|`Guid`|`uniqueidentifier`|Assigned by the domain (`Guid.CreateVersion7(time.GetUtcNow())`), never generated|
+|`Guid`|`uniqueidentifier`|Assigned by the domain (`AccountId.New(time)`; `GuidKind.SqlServerSequential` keeps a clustered key in insert order), never generated|
 |`string`|`nvarchar(max)`; key/index `nvarchar(450)`|Assigned by the domain; set `HasMaxLength` per row|
 
 - `IdValueConverter<TId, TValue>`: `id.Value` ↔ `TId.From(value)` (through a generic helper: expression trees cannot call static abstract members).

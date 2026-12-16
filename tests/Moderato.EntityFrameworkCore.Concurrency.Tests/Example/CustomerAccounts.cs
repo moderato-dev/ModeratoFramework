@@ -7,7 +7,7 @@ namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Example;
 [StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
-[StronglyTypedId]
+[StronglyTypedId(GuidKind.V7)]
 public readonly partial record struct AccountId(Guid Value);
 
 /// <summary>The aggregate: knows nothing about tenants, rows or EF Core.</summary>

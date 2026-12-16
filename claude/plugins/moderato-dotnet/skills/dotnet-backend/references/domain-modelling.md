@@ -24,7 +24,8 @@
 - Register once in `Install`: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`. Routes, query strings, JSON, OpenAPI and EF Core read the catalog (no per-ID code); messages and job arguments too.
 - An ID has no validation (`From`, parsing and JSON accept every value); a value with rules is a value object.
 - Typed IDs everywhere in code: routes (`CustomerId customerId`), contracts (`required AccountId AccountId`), rows. On the wire they are primitives (`42`, `"0193…"`).
-- Default `long` identity (`CustomerId`); `Guid` v7 when the ID is needed before the insert (`AccountId.New(time)`); say why in the XML comment.
+- Default `long` identity (`CustomerId`); a `Guid` when the ID is needed before the insert (`AccountId.New(time)`); say why in the XML comment.
+- A `Guid` ID states its kind: `[StronglyTypedId(GuidKind.SqlServerSequential)]` for a SQL Server key (v7 is out of insert order there), `GuidKind.V7` when it is ordered elsewhere, `GuidKind.V4` when it must not reveal its time. The generator adds `New`.
 - IDs are guessable → authorize every object access (404 if the caller may not know it exists).
 
 ## Constants

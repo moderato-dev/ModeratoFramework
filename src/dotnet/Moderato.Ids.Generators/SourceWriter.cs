@@ -27,7 +27,7 @@ internal static class SourceWriter
                 /// <inheritdoc/>
                 {{GeneratedCode}}
                 public static {{self}} From({{value}} value) => new(value);
-
+            {{New(id)}}
             {{Parsing(id.Kind, self)}}
             }
             """;
@@ -62,6 +62,45 @@ internal static class SourceWriter
             }
             """;
         return Wrap(catalog.Namespace, body);
+    }
+
+    /// <summary><c>New</c> for a Guid ID of the stated kind; empty when the author wrote one or the ID is not a Guid.</summary>
+    private static string New(IdModel id)
+    {
+        if (!id.GeneratesNew)
+        {
+            return string.Empty;
+        }
+
+        var self = id.FullyQualifiedName;
+        if (id.GuidKind == IdGuidKind.V4)
+        {
+            return $$"""
+
+                    /// <summary>Creates a new random ID (RFC 9562 version 4 Guid).</summary>
+                    /// <returns>The ID.</returns>
+                    {{GeneratedCode}}
+                    public static {{self}} New() => new(global::System.Guid.NewGuid());
+
+                """;
+        }
+
+        var (summary, create) = id.GuidKind == IdGuidKind.V7
+            ? ("Creates a new time-ordered ID (RFC 9562 version 7 Guid).", "global::System.Guid.CreateVersion7")
+            : ("Creates a new ID in SQL Server's uniqueidentifier order.", "global::Moderato.Ids.SqlServerSequentialGuid.Create");
+        return $$"""
+
+                /// <summary>{{summary}}</summary>
+                /// <param name="time">The clock; its current UTC time is the creation time.</param>
+                /// <returns>The ID.</returns>
+                {{GeneratedCode}}
+                public static {{self}} New(global::System.TimeProvider time)
+                {
+                    global::System.ArgumentNullException.ThrowIfNull(time);
+                    return new({{create}}(time.GetUtcNow()));
+                }
+
+            """;
     }
 
     private static string Parsing(IdValueKind kind, string self) => kind switch

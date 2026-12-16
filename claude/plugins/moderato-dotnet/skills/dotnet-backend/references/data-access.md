@@ -28,7 +28,7 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after `migrate`) fills a lo
 
 ## SQL Server conventions
 - Schema camelCase per module; tables, columns PascalCase; tenant column first in every index.
-- IDs `int`/`long` identity; `Guid` v7 when needed. Money `decimal(19,2)`.
+- IDs `int`/`long` identity; `Guid` with `GuidKind.SqlServerSequential` when needed (a v7 Guid is out of insert order on SQL Server). Money `decimal(19,2)`.
 - Real delete; audit keeps history; soft delete only on domain request.
 - Audit columns (`CreatedAt/By`, `ChangedAt/By`) on every aggregate table.
 

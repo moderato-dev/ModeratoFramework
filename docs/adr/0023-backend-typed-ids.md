@@ -13,7 +13,8 @@ Amendment decided 2026-12-16: `AddStronglyTypedIds`, `[StronglyTypedId]`, Guid k
 - The module registers it: `services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)` (`params`: several catalogs in one call). Each layer walks the catalog with a visitor (`Visit<TId, TValue>()`, no reflection): ASP.NET Core JSON + OpenAPI, EF Core converters (`UseStronglyTypedIds`), messages and job arguments (converters from every registered `IIdCatalog`).
 - An ID has no validation: `From`, parsing and JSON accept every value of `TValue`. A value with rules is a value object, not an ID.
 - Typed in code everywhere (routes, query strings, contracts, rows); primitive on the wire (`42`, `"0193…"`, never `{ "value": … }`); OpenAPI shows the primitive.
-- Default `long` identity; `Guid` v7 (`AccountId.New(time)`) when the ID is needed before the insert (Location, event, idempotent replay), said in the type's comment.
+- Default `long` identity; a `Guid` when the ID is needed before the insert (Location, event, idempotent replay), said in the type's comment.
+- A `Guid` ID states its kind, no default: `[StronglyTypedId(GuidKind.V4 | V7 | SqlServerSequential)]`; the generator adds `New()` (V4) or `New(TimeProvider)` (V7, SqlServerSequential). V4 when the ID must not reveal its time; V7 when it is ordered outside SQL Server; SqlServerSequential for a SQL Server key: SQL Server sorts `uniqueidentifier` on its last 6 bytes first, so a v7 Guid is not in insert order there and splits clustered index pages (`SqlServerSequentialGuid` puts the timestamp in those bytes).
 - Route binding uses `IParsable`: an invalid ID is 400; guessable IDs mean object-level authorization on every access.
 
 ## Rejected
@@ -22,6 +23,8 @@ Amendment decided 2026-12-16: `AddStronglyTypedIds`, `[StronglyTypedId]`, Guid k
 |Primitive IDs|Swappable arguments; per-ID plumbing in each layer|
 |Strongly typed ID library (StronglyTypedId, Vogen)|Own generator is small, exposes the catalog and visitor each layer needs|
 |Reflection to find IDs at start|Not trimming/AOT safe; hidden|
+|One default Guid kind (v7)|Randomness matters for some IDs, ordering for others; v7 is out of order on SQL Server|
+|EF Core `SequentialGuidValueGenerator`|Generates on insert in the database layer; the domain needs the ID before|
 
 ## Consequences
 - A new layer or host adds one visitor, not per-ID code.

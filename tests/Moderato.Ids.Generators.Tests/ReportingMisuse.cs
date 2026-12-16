@@ -97,6 +97,32 @@ public sealed class ReportingMisuse
         AssertSingle(run, "MODID005", "CustomerId");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("((Moderato.Ids.GuidKind)42)")]
+    public void MODID006_guid_id_without_a_valid_guid_kind(string arguments)
+    {
+        var run = GeneratorHarness.Run($"""
+            [Moderato.Ids.StronglyTypedId{arguments}]
+            public readonly partial record struct AccountId(System.Guid Value);
+            """);
+
+        AssertSingle(run, "MODID006", "AccountId");
+    }
+
+    [Theory]
+    [InlineData("long")]
+    [InlineData("string")]
+    public void MODID007_guid_kind_on_an_id_that_does_not_wrap_a_guid(string valueType)
+    {
+        var run = GeneratorHarness.Run($"""
+            [Moderato.Ids.StronglyTypedId(Moderato.Ids.GuidKind.V7)]
+            public readonly partial record struct CustomerId({valueType} Value);
+            """);
+
+        AssertSingle(run, "MODID007", "CustomerId");
+    }
+
     [Fact]
     public void Diagnostic_points_at_the_id_name()
     {

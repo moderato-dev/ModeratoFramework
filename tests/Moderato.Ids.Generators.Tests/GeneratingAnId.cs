@@ -3,18 +3,20 @@ namespace Moderato.Ids.Generators.Tests;
 public sealed class GeneratingAnId
 {
     [Theory]
-    [InlineData("int")]
-    [InlineData("long")]
-    [InlineData("System.Guid")]
-    [InlineData("string")]
-    public void Supported_underlying_type_compiles_without_warnings_or_errors(string valueType)
+    [InlineData("", "int")]
+    [InlineData("", "long")]
+    [InlineData("(GuidKind.V4)", "System.Guid")]
+    [InlineData("(GuidKind.V7)", "System.Guid")]
+    [InlineData("(GuidKind.SqlServerSequential)", "System.Guid")]
+    [InlineData("", "string")]
+    public void Supported_underlying_type_compiles_without_warnings_or_errors(string arguments, string valueType)
     {
         var run = GeneratorHarness.Run($$"""
             using Moderato.Ids;
 
             namespace Banking.Customers;
 
-            [StronglyTypedId]
+            [StronglyTypedId{{arguments}}]
             public readonly partial record struct CustomerId({{valueType}} Value);
             """);
 
@@ -57,8 +59,25 @@ public sealed class GeneratingAnId
         Assert.Superset(new HashSet<string> { "From", "Parse", "TryParse", "ToString" }, members);
     }
 
+    [Theory]
+    [InlineData("V4", "New()")]
+    [InlineData("V7", "New(global::System.TimeProvider time)")]
+    [InlineData("SqlServerSequential", "New(global::System.TimeProvider time)")]
+    public void Guid_id_gets_New_for_its_kind(string kind, string signature)
+    {
+        var run = GeneratorHarness.Run($$"""
+            namespace Banking.Accounts;
+
+            [Moderato.Ids.StronglyTypedId(Moderato.Ids.GuidKind.{{kind}})]
+            public readonly partial record struct AccountId(System.Guid Value);
+            """);
+
+        Assert.Empty(run.CompilationProblems);
+        Assert.Contains($"public static global::Banking.Accounts.AccountId {signature}", run.Source("Banking.Accounts.AccountId.g.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
-    public void Author_members_such_as_a_factory_method_are_kept()
+    public void Author_written_New_replaces_the_generated_one()
     {
         var run = GeneratorHarness.Run("""
             using System;
@@ -66,7 +85,7 @@ public sealed class GeneratingAnId
 
             namespace Banking.Accounts;
 
-            [StronglyTypedId]
+            [StronglyTypedId(GuidKind.V7)]
             public readonly partial record struct AccountId(Guid Value)
             {
                 public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));
@@ -75,6 +94,20 @@ public sealed class GeneratingAnId
 
         Assert.Empty(run.GeneratorDiagnostics);
         Assert.Empty(run.CompilationProblems);
+        Assert.DoesNotContain(" New(", run.Source("Banking.Accounts.AccountId.g.cs"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Id_that_does_not_wrap_a_guid_gets_no_New()
+    {
+        var run = GeneratorHarness.Run("""
+            namespace Banking.Customers;
+
+            [Moderato.Ids.StronglyTypedId]
+            public readonly partial record struct CustomerId(long Value);
+            """);
+
+        Assert.DoesNotContain(" New(", run.Source("Banking.Customers.CustomerId.g.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
 // Wire-up, then delete this comment:
-//   Id: Domain.Shared needs [StronglyTypedId] public readonly partial record struct ModeratoAggregateId(Guid Value); (once per aggregate; the contracts use it), and the module's Install registers the catalog: uncomment services.AddStronglyTypedIds(ModeratoModuleStronglyTypedIds.Catalog) (using Moderato.Ids).
+//   Id: Domain.Shared needs [StronglyTypedId(GuidKind.SqlServerSequential)] public readonly partial record struct ModeratoAggregateId(Guid Value); (once per aggregate; the contracts use it), and the module's Install registers the catalog: uncomment services.AddStronglyTypedIds(ModeratoModuleStronglyTypedIds.Catalog) (using Moderato.Ids).
 //   Route: the generated route is the resource route of the area; a second command or query on the same area needs its own (api.md).
 //   Module (src/ModeratoModule/ModeratoModule.Module/ModeratoModuleModule.cs):
 //     Install:       services.AddScoped<ModeratoFeatureHandler>();

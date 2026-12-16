@@ -16,7 +16,7 @@ public sealed class GeneratingTheCatalog
             """
             namespace Banking.Accounts;
 
-            [Moderato.Ids.StronglyTypedId]
+            [Moderato.Ids.StronglyTypedId(Moderato.Ids.GuidKind.V7)]
             public readonly partial record struct AccountId(System.Guid Value);
             """,
         ]);
@@ -89,7 +89,7 @@ public sealed class GeneratingTheCatalog
         var run = GeneratorHarness.Run("""
             namespace Banking.Accounts;
 
-            [Moderato.Ids.StronglyTypedId]
+            [Moderato.Ids.StronglyTypedId(Moderato.Ids.GuidKind.V7)]
             public readonly record struct AccountId(System.Guid Value);
             """);
 

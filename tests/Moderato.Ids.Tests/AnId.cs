@@ -1,3 +1,4 @@
+using System.Data.SqlTypes;
 using Microsoft.Extensions.Time.Testing;
 using System.Globalization;
 using Moderato.Ids.Tests.Fixtures;
@@ -90,5 +91,44 @@ public sealed class AnId
         Assert.Throws<FormatException>(() => CustomerId.Parse("abc", null));
 
     [Fact]
-    public void Keeps_the_members_its_author_wrote() => Assert.Equal(7, AccountId.New(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero))).Value.Version);
+    public void Keeps_the_members_its_author_wrote() => Assert.Equal(Guid.Empty, AccountId.None.Value);
+
+    [Fact]
+    public void V4_id_gets_a_random_version_4_guid_from_New() => Assert.Equal(4, SessionId.New().Value.Version);
+
+    [Fact]
+    public void V7_id_gets_a_version_7_guid_of_the_clock_time_from_New()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+
+        var id = AccountId.New(time);
+
+        Assert.Equal(7, id.Value.Version);
+        Assert.Equal(time.GetUtcNow().ToUnixTimeMilliseconds(), ReadVersion7Milliseconds(id.Value));
+    }
+
+    [Fact]
+    public void SqlServerSequential_id_gets_a_guid_in_SQL_Server_order_from_New()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+
+        var first = LedgerEntryId.New(time);
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        var second = LedgerEntryId.New(time);
+
+        Assert.True(new SqlGuid(first.Value).CompareTo(new SqlGuid(second.Value)) < 0);
+    }
+
+    [Fact]
+    public void Time_based_New_rejects_a_missing_clock()
+    {
+        Assert.Throws<ArgumentNullException>(() => AccountId.New(null!));
+        Assert.Throws<ArgumentNullException>(() => LedgerEntryId.New(null!));
+    }
+
+    private static long ReadVersion7Milliseconds(Guid guid)
+    {
+        var bytes = guid.ToByteArray(bigEndian: true);
+        return ((long)bytes[0] << 40) | ((long)bytes[1] << 32) | ((long)bytes[2] << 24) | ((long)bytes[3] << 16) | ((long)bytes[4] << 8) | bytes[5];
+    }
 }

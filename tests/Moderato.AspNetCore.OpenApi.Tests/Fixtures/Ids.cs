@@ -5,7 +5,7 @@ namespace Moderato.AspNetCore.OpenApi.Tests.Fixtures;
 [StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
-[StronglyTypedId]
+[StronglyTypedId(GuidKind.V7)]
 public readonly partial record struct AccountId(Guid Value);
 
 [StronglyTypedId]

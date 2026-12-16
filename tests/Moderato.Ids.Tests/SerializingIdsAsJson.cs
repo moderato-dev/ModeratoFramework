@@ -80,7 +80,7 @@ public sealed class SerializingIdsAsJson
 
         options.Converters.AddStronglyTypedIds(TestsStronglyTypedIds.Catalog);
 
-        Assert.Equal(4, options.Converters.Count);
+        Assert.Equal(6, options.Converters.Count);
         Assert.IsType<IdJsonConverter<CustomerId, long>>(options.Converters.Single(converter => converter.Type == typeof(CustomerId)));
     }
 
