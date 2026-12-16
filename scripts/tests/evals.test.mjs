@@ -180,9 +180,10 @@ describe('sampleCopy keeps the sample at its repo depth, so its relative feed pa
   test('the sample sits at samples/Ticketing under the scratch folder', () => {
     assert.equal(sampleCopy('/tmp/x', '/repo').work, join('/tmp/x', 'samples/Ticketing'));
   });
-  test('the local NuGet and npm feeds are linked from the repo (../../.nuget-local, ../../.npm-local)', () => {
+  test('the local NuGet feed, its packages folder and the npm feed are linked from the repo (../../.nuget-local, ../../.nuget-local-packages, ../../.npm-local)', () => {
     assert.deepEqual(sampleCopy('/tmp/x', '/repo').links, [
       { target: join('/repo', '.nuget-local'), path: join('/tmp/x', '.nuget-local') },
+      { target: join('/repo', '.nuget-local-packages'), path: join('/tmp/x', '.nuget-local-packages') },
       { target: join('/repo', '.npm-local'), path: join('/tmp/x', '.npm-local') },
     ]);
   });

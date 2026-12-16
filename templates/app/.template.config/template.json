@@ -30,7 +30,7 @@
     "localFeed": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Folder of locally packed Moderato packages (node scripts/pack-local.mjs in the framework repo), used as the moderato source in nuget.config. Empty: the Azure Artifacts placeholder.",
+      "description": "Folder of locally packed Moderato packages (node scripts/pack-local.mjs in the framework repo), used as the moderato source in nuget.config; packages extract into <folder>-packages, never the shared global packages folder. Empty: the Azure Artifacts placeholder.",
       "defaultValue": "",
       "replaces": "LOCAL_FEED_PATH"
     },

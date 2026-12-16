@@ -25,7 +25,7 @@ for (const file of sources.filter((f) => /\.(cs|csproj|props|targets)$/.test(f))
   }
 }
 
-const docs = walk(root, { skip: ['.git', 'node_modules', 'samples', 'artifacts', 'bin', 'obj'] }).filter((f) => f.endsWith('.md'));
+const docs = walk(root, { skip: ['.git', 'node_modules', '.nuget-local-packages', 'samples', 'artifacts', 'bin', 'obj'] }).filter((f) => f.endsWith('.md'));
 const used = new Set();
 const outdated = [];
 for (const file of docs) {

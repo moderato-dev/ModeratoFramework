@@ -73,7 +73,7 @@ dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL
 dotnet new moderato-module -n Catalog --app Ticketing        # in this folder; prints the lines to add to the host
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
-Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013).
+Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013); with a local feed, also remove its `globalPackagesFolder`.
 
 ### The web app
 |Feature package|Routes|Needs|

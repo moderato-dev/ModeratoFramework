@@ -12,7 +12,7 @@ import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, 
 
 const root = repoRoot(import.meta.url);
 const errors = [];
-const md = walk(root, { skip: ['.git', 'node_modules', 'artifacts'] }).filter((f) => f.endsWith('.md'));
+const md = walk(root, { skip: ['.git', 'node_modules', '.nuget-local-packages', 'artifacts'] }).filter((f) => f.endsWith('.md'));
 
 for (const file of md) {
   const text = readFileSync(join(root, file), 'utf8');
@@ -35,7 +35,7 @@ for (const f of readdirSync(adrDir).filter((f) => /^\d{4}-/.test(f) && f !== '00
 
 // Cited ADRs exist (framework files only: samples have their own ADRs)
 const adrs = new Set(readdirSync(adrDir).map((f) => f.match(/^(\d{4})-/)?.[1]).filter(Boolean));
-const sources = walk(root, { skip: ['.git', 'node_modules', 'samples', 'artifacts'] })
+const sources = walk(root, { skip: ['.git', 'node_modules', '.nuget-local-packages', 'samples', 'artifacts'] })
   .filter((f) => /\.(md|cs|mjs|ts|tsx|json|props|targets)$/.test(f) && !f.startsWith('docs/adr/0000'));
 for (const file of sources)
   for (const n of citedAdrs(readFileSync(join(root, file), 'utf8')))

@@ -65,4 +65,5 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 ## Pitfalls
 - Changed a NuGet feed or `nuget.config`: `dotnet build-server shutdown` (a reused MSBuild node caches a failed SDK resolution).
 - Ticketing consumes local packs: `node scripts/pack-local.mjs` (+ `pack-local-js.mjs`), then `dotnet restore --force-evaluate` in the sample; don't commit the Moderato hash churn in its lock files (#77).
+- Local packs never touch `~/.nuget/packages`: their consumers extract into `.nuget-local-packages/` (`globalPackagesFolder` in their `nuget.config`; `pack-local` clears and hard-link-seeds it). Don't set `NUGET_PACKAGES` (it overrides that) and never clear the global cache.
 - Tests: never mix a fake clock with `TimeProvider.System` (date bombs).

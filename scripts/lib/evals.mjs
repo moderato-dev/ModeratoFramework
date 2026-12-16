@@ -23,12 +23,12 @@ export function claudeArgs(evalDef, { variant, plugins, maxTurns, model }) {
 
 /**
  * Where the sample goes in a scratch folder: at samples/Ticketing, as in the repo, with the repo's local feeds linked
- * next to it, so its `../../.nuget-local` and `../../.npm-local` paths resolve without the framework's CLAUDE.md above it.
+ * next to it, so its `../../.nuget-local`, `../../.nuget-local-packages` and `../../.npm-local` paths resolve without the framework's CLAUDE.md above it.
  */
 export function sampleCopy(scratch, root) {
   return {
     work: join(scratch, 'samples/Ticketing'),
-    links: ['.nuget-local', '.npm-local'].map((feed) => ({ target: join(root, feed), path: join(scratch, feed) })),
+    links: ['.nuget-local', '.nuget-local-packages', '.npm-local'].map((feed) => ({ target: join(root, feed), path: join(scratch, feed) })),
   };
 }
 

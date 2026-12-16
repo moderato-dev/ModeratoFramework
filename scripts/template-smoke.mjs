@@ -13,12 +13,15 @@ import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
+import { LOCAL_PACKAGES } from './lib/nuget.mjs';
 import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
 const feed = join(root, '.nuget-local');
 const jsFeed = join(root, '.npm-local');
 const keep = process.argv.includes('--keep');
+// The generated nuget.config (--local-feed) sets <feed>-packages as packages folder; NUGET_PACKAGES would override it, so it is pinned to the same folder.
+const consumer = { ...process.env, NUGET_PACKAGES: join(root, LOCAL_PACKAGES) };
 const work = mkdtempSync(join(tmpdir(), 'moderato-template-smoke-'));
 const hive = join(work, 'hive');
 const app = join(work, 'Ticketing');
@@ -35,7 +38,7 @@ const features = [
 const APP_TESTS = 3 + 1 + 1 + 5 + 1 + 1 + 2;   // app conventions: 3; ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2
 const FRONTEND_FEATURE = 'products';
 const step = (text) => console.log(`\n== ${text}`);
-function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = process.env } = {}) {
+function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = consumer } = {}) {
   const result = spawnSync(cmd, args, { cwd, shell, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   const failed = result.status !== 0;
@@ -118,7 +121,7 @@ try {
   buildHasNoWarnings('app + module');
   // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
   isRed('stale emulator config', ['--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date']);
-  run('dotnet', ['test', ...lockFree, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...process.env, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  run('dotnet', ['test', ...lockFree, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   passes('app + module', [], APP_TESTS + 6 + 2);   // module conventions: 6; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).

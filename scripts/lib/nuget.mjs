@@ -7,8 +7,23 @@ export function globalPackagesFolder(stdout) {
   return match[1];
 }
 
-/** Moderato package folders in the global packages folder (NuGet lower-cases ids, but don't rely on it). */
+/** Moderato package folders in a packages folder (NuGet lower-cases ids, but don't rely on it). */
 export const moderatoCacheEntries = (names) => names.filter((n) => /^moderato\./i.test(n));
+
+/**
+ * Packages folder of everything that consumes the local feed, next to it (`<feed>-packages` in each consumer's nuget.config).
+ * Every local pack has the same version with new content: the shared global packages folder (~/.nuget/packages) never holds one.
+ */
+export const LOCAL_PACKAGES = '.nuget-local-packages';
+
+/**
+ * `id/version` folders of the global packages folder to hard-link into the isolated one (saves the downloads): the third-party
+ * versions it lacks. Moderato packages always come from the local feed.
+ */
+export const packagesToSeed = (global, local) => {
+  const present = new Set(local);
+  return global.filter((p) => !present.has(p) && moderatoCacheEntries([p]).length === 0);
+};
 
 /**
  * Outputs of the smoke consumer that pin the previous local pack: lock files and bin/obj folders.

@@ -61,5 +61,5 @@ dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/Mo
 dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; prints the lines to add to the host
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
-Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013).
+Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013); with a local feed, also remove its `globalPackagesFolder`.
 `azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.

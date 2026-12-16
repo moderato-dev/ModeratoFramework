@@ -16,7 +16,7 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 
 |Template|Creates|You still do (printed, exact lines in the generated files)|
 |-|-|-|
-|`moderato-app`|`.slnx`, `Ticketing.Host` (pipeline, `migrate` (creates a missing database in Development), `seed` hook `Seeding/DemoData.cs` (empty), OpenAPI at build, adapter switch, audit module), `ConventionTests` (+ emulator topology and Keycloak realm vs configuration), `FlowTests` (flows across modules, one placeholder),  the frontend (below), `global.json` (Moderato.Sdk), `nuget.config`, `Directory.*`, `.devcontainer/`, `compose.yaml`, `CLAUDE.md`, `.claude/settings.json`, `README.md`|Replace the feeds in `nuget.config` / `.npmrc` when generated with `--local-feed` / `--local-js`; `dotnet build`, `pnpm install`, `pnpm api:generate` before the first `pnpm build`|
+|`moderato-app`|`.slnx`, `Ticketing.Host` (pipeline, `migrate` (creates a missing database in Development), `seed` hook `Seeding/DemoData.cs` (empty), OpenAPI at build, adapter switch, audit module), `ConventionTests` (+ emulator topology and Keycloak realm vs configuration), `FlowTests` (flows across modules, one placeholder),  the frontend (below), `global.json` (Moderato.Sdk), `nuget.config`, `Directory.*`, `.devcontainer/`, `compose.yaml`, `CLAUDE.md`, `.claude/settings.json`, `README.md`|Replace the feeds in `nuget.config` (and drop its `globalPackagesFolder`) / `.npmrc` when generated with `--local-feed` / `--local-js`; `dotnet build`, `pnpm install`, `pnpm api:generate` before the first `pnpm build`|
 |`moderato-module`|7 projects (+ `Infrastructure.<Integration>`), `Domain.Tests`, `IntegrationTests`, `<Module>ModuleConventions.cs`; adds them to the solution|Host: `AddModule<>()`, `HostSettings.AuditedModules`, migrate line (`src/<Module>/README.md`)|
 |`moderato-feature`|Contract(s), error union (command), handler, endpoint, permission, domain + integration test|Module: handler + `Map<>()`, permission in `All`, translations (comment atop the endpoint)|
 
@@ -32,7 +32,7 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 |Setting|Default|Meaning|
 |-|-|-|
 |`--moderato-version`|framework version|`Moderato.Sdk` version in `global.json`|
-|`--local-feed`|none|Folder of locally packed NuGet packages as the `moderato` source|
+|`--local-feed`|none|Folder of locally packed NuGet packages as the `moderato` source; packages extract into `<folder>-packages` (`globalPackagesFolder`), never the shared global packages folder (same version, new content per pack)|
 |`--local-js`|none|Folder of locally packed `@moderato/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: Azure Artifacts registry placeholder. After repacking: `pnpm install --force`|
 |`--integration`|none|Adds the outbound HTTP project; needs `Moderato:Http:Clients:<kebab>:BaseAddress`|
 |`--kind`, `--area`|`command`, aggregate + `s`|Use case kind; folder, namespace and the resource route (`POST`/`GET /<area>`); the contracts use `<Aggregate>Id`, which must exist in `Domain.Shared`|
