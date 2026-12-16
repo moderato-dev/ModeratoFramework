@@ -1,5 +1,4 @@
 using Ticketing.Host;
-using Ticketing.Host.Migrations;
 using Ticketing.Host.Seeding;
 using Catalog.Module;
 using Reservations.Module;
@@ -25,12 +24,6 @@ using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
-
-if (args is [DatabaseMigrations.Command, ..])
-{
-    await DatabaseMigrations.RunAsync(builder.Configuration, CancellationToken.None);
-    return;
-}
 
 // Platform: telemetry, health, limits, container validation; context, tenants from configuration, auditing.
 builder.AddModeratoServiceDefaults();
@@ -88,7 +81,7 @@ var app = builder.Build();
 
 if (args is [DemoData.Command, ..])
 {
-    await DemoData.SeedAsync(app.Services, CancellationToken.None);   // after migrate; demo data for a local run
+    await DemoData.SeedAsync(app.Services, CancellationToken.None);   // after the Migrator ran; demo data for a local run
     return;
 }
 

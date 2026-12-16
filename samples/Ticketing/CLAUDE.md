@@ -9,7 +9,7 @@ Moderato 0.1.0. Conventions come from the Moderato plugins (`.claude/settings.js
 |-|-|
 |Hosting|<App Service / Container Apps / Functions>|
 |Database|Azure SQL; one database, one schema per module|
-|Migrations|FluentMigrator, run by `dotnet run --project src/Ticketing.Host -- migrate` (never at app start)|
+|Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
 |Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|base en; nl (`locales/*.json` per module)|
@@ -29,8 +29,8 @@ dotnet build                          # 0 warnings: warnings are errors
 dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
 dotnet test --project tests/Ticketing.FlowTests -p:ModeratoSlowTests=true   # the flows through all modules; + -p:ModeratoServiceBusTests=true and MODERATO_TEST_SERVICEBUS: on the Service Bus emulator + Hangfire
 eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
-dotnet run --project src/Ticketing.Host -- migrate   # deploy step: migrates every database
-dotnet run --project src/Ticketing.Host -- seed      # local demo data (after migrate): 2 tenants × hall, 2 performances on sale, codes
+dotnet run --project src/Ticketing.Migrator   # deploy step: migrates every database
+dotnet run --project src/Ticketing.Host -- seed      # local demo data (after the Migrator): 2 tenants × hall, 2 performances on sale, codes
 dotnet run --project tools/FakePsp                   # the stand-in PSP on http://localhost:5280 (not a module)
 dotnet run --project tools/FakeOidc                  # the local identity provider on http://localhost:5290 (personas.json; no Keycloak)
 node scripts/e2e/run.mjs --affected                  # E2E-fast for the areas a change touches (after every ticket); all: no option

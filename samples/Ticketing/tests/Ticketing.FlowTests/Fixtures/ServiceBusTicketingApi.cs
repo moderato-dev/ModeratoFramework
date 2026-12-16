@@ -6,7 +6,7 @@ namespace Ticketing.FlowTests.Fixtures;
 /// <summary>
 /// The same host on the production adapters: Azure Service Bus (the emulator of <c>compose.yaml</c>, profile <c>servicebus</c>,
 /// topology from <c>compose/servicebus-emulator.json</c>) and Hangfire (schema <c>hangfire</c> in the test database, installed by
-/// `migrate`). The relay stays manual so a round is deterministic on the sending side; the Service Bus processors and the
+/// the Migrator). The relay stays manual so a round is deterministic on the sending side; the Service Bus processors and the
 /// Hangfire workers run for real and are waited for. The clock stays fake: Hangfire polls on it, so every round moves it a second.
 /// Opt-in: <c>-p:ModeratoServiceBusTests=true</c> and <c>MODERATO_TEST_SERVICEBUS</c> = the emulator's connection string.
 /// </summary>

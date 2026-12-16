@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The module's migrations (FluentMigrator, ADR-0005): they own the schema, ReservationsDbContext only maps it (the
+    schema-vs-model test checks both agree). Only the app's Migrator and the tests reference this project, so FluentMigrator
+    never reaches the host. Sees Domain.Shared for the schema name and column lengths, never the DbContext.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Reservations.Domain.Shared/Reservations.Domain.Shared.csproj" />
+    <PackageReference Include="Moderato.Migrations" />
+  </ItemGroup>
+</Project>

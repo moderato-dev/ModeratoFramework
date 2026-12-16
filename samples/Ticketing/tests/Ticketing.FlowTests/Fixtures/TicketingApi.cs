@@ -8,7 +8,7 @@ using Payments.Infrastructure.FakePsp;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts;
 using Ticketing.Host;
-using Ticketing.Host.Migrations;
+using Ticketing.Migrator;
 
 namespace Ticketing.FlowTests.Fixtures;
 
@@ -58,13 +58,13 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
     /// <summary>How long a transport-backed fixture waits for a flow to settle.</summary>
     protected static TimeSpan SettleTimeout => Patience;
 
-    /// <summary>Every database of the host, as the deploy step's `migrate` does (with <see cref="MigrationSettings"/>).</summary>
+    /// <summary>Every database of the host, as the deploy step (Ticketing.Migrator) does (with <see cref="MigrationSettings"/>).</summary>
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString, MigrationSettings(connectionString)), cancellationToken);
 
-    /// <summary>Extra settings the `migrate` step sees for the database (Hangfire: <c>Host:JobsAdapter</c> and its connection string).</summary>
+    /// <summary>Extra settings the Migrator sees for the database (Hangfire: <c>Host:JobsAdapter</c> and its connection string).</summary>
     protected virtual IReadOnlyDictionary<string, string?> MigrationSettings(string connectionString) => new Dictionary<string, string?>();
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory)

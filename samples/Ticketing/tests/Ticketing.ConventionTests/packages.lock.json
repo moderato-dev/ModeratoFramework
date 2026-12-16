@@ -18,10 +18,14 @@
           "Microsoft.AspNetCore.Mvc.Testing": "11.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
           "Microsoft.Extensions.TimeProvider.Testing": "11.1.0",
           "Moderato.Testing": "0.1.0",
           "Moderato.Testing.Architecture": "0.1.0",
           "Moderato.Testing.Integration": "0.1.0",
+          "Moderato.Testing.Integration.EntityFrameworkCore": "0.1.0",
           "Testcontainers.MsSql": "4.17.0",
           "xunit.v3": "4.0.4",
           "xunit.v3.assert": "4.0.4",
@@ -604,6 +608,13 @@
           "Moderato.Contracts": "[0.1.0, )"
         }
       },
+      "catalog.database.migrations": {
+        "type": "Project",
+        "dependencies": {
+          "Catalog.Domain.Shared": "[1.0.0, )",
+          "Moderato.Migrations": "[0.1.0, )"
+        }
+      },
       "catalog.domain": {
         "type": "Project",
         "dependencies": {
@@ -625,8 +636,6 @@
         "type": "Project",
         "dependencies": {
           "Catalog.Application": "[1.0.0, )",
-          "FluentMigrator": "[8.0.1, )",
-          "FluentMigrator.Runner.SqlServer": "[8.0.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Moderato.Layer.Infrastructure.EfCore": "[0.1.0, )"
         }
@@ -666,6 +675,13 @@
           "Payments.Domain.Shared": "[1.0.0, )"
         }
       },
+      "payments.database.migrations": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Migrations": "[0.1.0, )",
+          "Payments.Domain.Shared": "[1.0.0, )"
+        }
+      },
       "payments.domain": {
         "type": "Project",
         "dependencies": {
@@ -686,8 +702,6 @@
       "payments.infrastructure.database": {
         "type": "Project",
         "dependencies": {
-          "FluentMigrator": "[8.0.1, )",
-          "FluentMigrator.Runner.SqlServer": "[8.0.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Moderato.Layer.Infrastructure.EfCore": "[0.1.0, )",
           "Payments.Application": "[1.0.0, )"
@@ -738,6 +752,13 @@
           "Reservations.Domain.Shared": "[1.0.0, )"
         }
       },
+      "reservations.database.migrations": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.Migrations": "[0.1.0, )",
+          "Reservations.Domain.Shared": "[1.0.0, )"
+        }
+      },
       "reservations.domain": {
         "type": "Project",
         "dependencies": {
@@ -758,8 +779,6 @@
       "reservations.infrastructure.database": {
         "type": "Project",
         "dependencies": {
-          "FluentMigrator": "[8.0.1, )",
-          "FluentMigrator.Runner.SqlServer": "[8.0.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Moderato.Layer.Infrastructure.EfCore": "[0.1.0, )",
           "Reservations.Application": "[1.0.0, )"
@@ -781,7 +800,6 @@
         "type": "Project",
         "dependencies": {
           "Catalog.Module": "[1.0.0, )",
-          "FluentMigrator.Runner.SqlServer": "[8.0.1, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.1, )",
           "Moderato.AspNetCore.Bff": "[0.1.0, )",
           "Moderato.Jobs.Hangfire": "[0.1.0, )",
@@ -1392,6 +1410,18 @@
           "Moderato.Messaging": "0.1.0"
         }
       },
+      "Moderato.Migrations": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "5kjKKsuzPsE+eKiA/8IIqRGCB5DZLc9xSktC1sRvHJraSC4B3VXMp3Q3/6W+d/1hVAZRbqGVGvnQcJF/WEEiCg==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2"
+        }
+      },
       "Moderato.Modularity": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
@@ -1506,6 +1536,26 @@
           "Moderato.Contracts": "0.1.0",
           "Moderato.Jobs.InMemory": "0.1.0",
           "Moderato.Messaging": "0.1.0",
+          "Testcontainers.MsSql": "4.17.0",
+          "xunit.v3.assert": "4.0.4",
+          "xunit.v3.extensibility.core": "4.0.4"
+        }
+      },
+      "Moderato.Testing.Integration.EntityFrameworkCore": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "hiRfc+kNizjtqmUd9azL8SvqfUzk5V6NRNscAhVWmq1LXpNrC0bLEGheB0aWh3nyNpo7RDVXI8Dmv3NvO1LVpw==",
+        "dependencies": {
+          "Bogus": "35.6.5",
+          "Microsoft.AspNetCore.Mvc.Testing": "11.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+          "Microsoft.Extensions.TimeProvider.Testing": "11.1.0",
+          "Moderato.Testing.Integration": "0.1.0",
           "Testcontainers.MsSql": "4.17.0",
           "xunit.v3.assert": "4.0.4",
           "xunit.v3.extensibility.core": "4.0.4"

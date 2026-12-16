@@ -2,7 +2,7 @@ using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
 using FluentMigrator;
 
-namespace Payments.Infrastructure.Database.Migrations;
+namespace Payments.Database.Migrations;
 
 /// <summary>Payments: one per order (unique per tenant), tenant column first in every index, audit columns, application-incremented version.</summary>
 [Migration(2026_12_11_0002, "payments: payments")]

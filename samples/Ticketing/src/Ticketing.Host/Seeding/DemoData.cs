@@ -17,7 +17,7 @@ using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.Performanc
 namespace Ticketing.Host.Seeding;
 
 /// <summary>
-/// <c>dotnet Ticketing.Host.dll seed</c>: demo data for a local run, after <c>migrate</c>. Per configured tenant: hall "Main Hall"
+/// <c>dotnet Ticketing.Host.dll seed</c>: demo data for a local run, after the Migrator (<c>dotnet run --project src/Ticketing.Migrator</c>). Per configured tenant: hall "Main Hall"
 /// (Stalls 3×10, Balcony 2×9, Boxes 2×6: 60 seats), "Swan Lake" and "The Nutcracker" priced and put on sale, and the discount codes
 /// WELCOME10 (every performance) and PREMIERE25 (Swan Lake). Through the modules' own use cases, in the tenant's scope; the outbox
 /// is relayed here so Reservations opens the seatings. A tenant that already has WELCOME10 is left as it is.

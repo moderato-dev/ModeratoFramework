@@ -5,7 +5,7 @@
 //   node scripts/e2e/run.mjs --grep @booking    one or more tags ("@catalog|@booking")
 //   node scripts/e2e/run.mjs --full             E2E-full: Service Bus emulator (MODERATO_TEST_SERVICEBUS) + Hangfire
 //   --no-build: reuse the last build · --keep: keep the database
-// Needs MODERATO_TEST_SQL (server level). Per run: a fresh database ticketing_e2e_<random>, migrated and seeded; FakeOidc
+// Needs MODERATO_TEST_SQL (server level). Per run: a fresh database ticketing_e2e_<random>, migrated (src/Ticketing.Migrator) and seeded; FakeOidc
 // (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/js/apps/web/dist) as processes;
 // Playwright (Chromium) against it. Logs: artifacts/e2e/*.log. Everything is stopped and the database dropped afterwards.
 import { execFileSync, spawn } from 'node:child_process';
@@ -40,7 +40,7 @@ if (has('--full') && !process.env.MODERATO_TEST_SERVICEBUS) {
 
 const started = Date.now();
 if (!has('--no-build')) {
-  for (const project of ['src/Ticketing.Host', 'tools/FakeOidc', 'tools/FakePsp', 'tools/E2eDatabase']) run('dotnet', ['build', project, '-nologo', '-v', 'q']);
+  for (const project of ['src/Ticketing.Host', 'src/Ticketing.Migrator', 'tools/FakeOidc', 'tools/FakePsp', 'tools/E2eDatabase']) run('dotnet', ['build', project, '-nologo', '-v', 'q']);
   run('pnpm', ['turbo', 'run', 'build', '--filter=@ticketing/web...']);
 }
 
@@ -82,7 +82,7 @@ async function waitFor(url, name) {
 
 let exitCode = 1;
 try {
-  run('dotnet', dotnetRun('src/Ticketing.Host', '--', 'migrate'), { env });
+  run('dotnet', dotnetRun('src/Ticketing.Migrator'), { env });
   run('dotnet', dotnetRun('src/Ticketing.Host', '--', 'seed'), { env });
   start('fake-oidc', 'tools/FakeOidc');
   start('fake-psp', 'tools/FakePsp');

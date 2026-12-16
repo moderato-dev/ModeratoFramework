@@ -10,7 +10,7 @@ using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
 using Ticketing.Host;
-using Ticketing.Host.Migrations;
+using Ticketing.Migrator;
 
 namespace Catalog.IntegrationTests.Fixtures;
 
@@ -49,7 +49,7 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     }
 
     /// <summary>
-    /// Every database of the host, as the deploy step's `migrate` does: the host installs every module (their jobs and
+    /// Every database of the host, as the deploy step (Ticketing.Migrator) does: the host installs every module (their jobs and
     /// subscribers run here too), so every module's tables must exist, not only this module's.
     /// </summary>
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];

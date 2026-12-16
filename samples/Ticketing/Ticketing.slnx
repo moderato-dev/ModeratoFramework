@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Ticketing.Host/Ticketing.Host.csproj" />
+    <Project Path="src/Ticketing.Migrator/Ticketing.Migrator.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/E2eDatabase/E2eDatabase.csproj" />
@@ -13,6 +14,7 @@
   <Project Path="src/Catalog/Catalog.Api/Catalog.Api.csproj" />
   <Project Path="src/Catalog/Catalog.Application.Contracts/Catalog.Application.Contracts.csproj" />
   <Project Path="src/Catalog/Catalog.Application/Catalog.Application.csproj" />
+  <Project Path="src/Catalog/Catalog.Database.Migrations/Catalog.Database.Migrations.csproj" />
   <Project Path="src/Catalog/Catalog.Domain.Shared/Catalog.Domain.Shared.csproj" />
   <Project Path="src/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
   <Project Path="src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
@@ -20,6 +22,7 @@
   <Project Path="src/Payments/Payments.Api/Payments.Api.csproj" />
   <Project Path="src/Payments/Payments.Application.Contracts/Payments.Application.Contracts.csproj" />
   <Project Path="src/Payments/Payments.Application/Payments.Application.csproj" />
+  <Project Path="src/Payments/Payments.Database.Migrations/Payments.Database.Migrations.csproj" />
   <Project Path="src/Payments/Payments.Domain.Shared/Payments.Domain.Shared.csproj" />
   <Project Path="src/Payments/Payments.Domain/Payments.Domain.csproj" />
   <Project Path="src/Payments/Payments.Infrastructure.Database/Payments.Infrastructure.Database.csproj" />
@@ -28,6 +31,7 @@
   <Project Path="src/Reservations/Reservations.Api/Reservations.Api.csproj" />
   <Project Path="src/Reservations/Reservations.Application.Contracts/Reservations.Application.Contracts.csproj" />
   <Project Path="src/Reservations/Reservations.Application/Reservations.Application.csproj" />
+  <Project Path="src/Reservations/Reservations.Database.Migrations/Reservations.Database.Migrations.csproj" />
   <Project Path="src/Reservations/Reservations.Domain.Shared/Reservations.Domain.Shared.csproj" />
   <Project Path="src/Reservations/Reservations.Domain/Reservations.Domain.csproj" />
   <Project Path="src/Reservations/Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />

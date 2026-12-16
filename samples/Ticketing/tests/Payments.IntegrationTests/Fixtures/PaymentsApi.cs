@@ -7,7 +7,7 @@ using Payments.Domain.Shared;
 using Payments.Infrastructure.FakePsp;
 using Reservations.Application.Contracts.Orders;
 using Ticketing.Host;
-using Ticketing.Host.Migrations;
+using Ticketing.Migrator;
 
 namespace Payments.IntegrationTests.Fixtures;
 
@@ -43,7 +43,7 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
         return scope;
     }
 
-    /// <summary>Every database of the host, as the deploy step's `migrate` does (the host installs every module).</summary>
+    /// <summary>Every database of the host, as the deploy step (Ticketing.Migrator) does (the host installs every module).</summary>
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>

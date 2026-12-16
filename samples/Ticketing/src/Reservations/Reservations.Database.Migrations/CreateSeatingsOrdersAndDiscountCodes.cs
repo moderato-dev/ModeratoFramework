@@ -3,7 +3,7 @@ using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
 using FluentMigrator;
 
-namespace Reservations.Infrastructure.Database.Migrations;
+namespace Reservations.Database.Migrations;
 
 /// <summary>Seatings, orders and discount codes: tenant column first in every index, audit columns, application-incremented versions.</summary>
 [Migration(2026_12_11_0002, "reservations: seatings, orders, discount codes")]

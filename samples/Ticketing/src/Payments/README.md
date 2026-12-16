@@ -60,7 +60,7 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 |-|-|
 |`Program.cs`|`using Payments.Module;` and `builder.AddModule<PaymentsModule>();`|
 |`HostSettings.cs`|`Payments.Domain.Shared.PaymentsNames.Module` in `AuditedModules`|
-|`Migrations/DatabaseMigrations.cs`|before `MigrateAudit`: `PaymentsMigrations.MigrateUp(...)`|
+|`../Ticketing.Migrator/DatabaseMigrations.cs`|before the audit module's lines: `cancellationToken.ThrowIfCancellationRequested();` and `Payments.Database.Migrations.PaymentsMigrations.MigrateUp(ConnectionString(configuration, Payments.Domain.Shared.PaymentsNames.ConnectionStringName), loggerFactory);`|
 
 ## Tests
 - `tests/Payments.Domain.Tests`: the aggregate.

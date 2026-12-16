@@ -3,7 +3,7 @@ using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
 using FluentMigrator;
 
-namespace Catalog.Infrastructure.Database.Migrations;
+namespace Catalog.Database.Migrations;
 
 /// <summary>Halls and performances: tenant column first in every index, audit columns, application-incremented versions.</summary>
 [Migration(2026_12_11_0001, "catalog: halls, performances")]

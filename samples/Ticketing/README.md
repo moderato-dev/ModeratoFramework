@@ -6,7 +6,7 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 ```bash
 dotnet build                      # also writes src/Ticketing.Host/openapi/Ticketing.Host.json: commit it
 eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker compose up -d
-dotnet run --project src/Ticketing.Host -- migrate
+dotnet run --project src/Ticketing.Migrator
 dotnet run --project src/Ticketing.Host
 ```
 
@@ -16,7 +16,7 @@ docker compose up -d                           # Docker host; devcontainer: eval
 MSYS_NO_PATHCONV=1 docker compose exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Moderato_dev_1 -C -Q "CREATE DATABASE ticketing"
 # other port: export ConnectionStrings__Default="Server=localhost,14333;Database=ticketing;User Id=sa;Password=Moderato_dev_1;TrustServerCertificate=True"
 #             and the same for ConnectionStrings__Audit and ConnectionStrings__Jobs
-dotnet run --project src/Ticketing.Host -- migrate
+dotnet run --project src/Ticketing.Migrator
 dotnet run --project src/Ticketing.Host -- seed   # per tenant: Main Hall (3 zones, 60 seats), 2 performances on sale, WELCOME10 + PREMIERE25
 dotnet run --project tools/FakeOidc               # terminal 2: the identity provider on http://localhost:5290 (personas.json)
 dotnet run --project tools/FakePsp                # terminal 3: http://localhost:5280, webhook to http://localhost:5180
@@ -66,7 +66,7 @@ dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 
 ## Migrate
-`dotnet Ticketing.Host.dll migrate` is the deploy pipeline's step before the new version starts. Each module has its own version table.
+`src/Ticketing.Migrator` (`dotnet Ticketing.Migrator.dll` in a pipeline step or a container job) migrates every database before the new version of the host starts, with an identity that may run DDL. Each module has its own version table.
 
 ## Add
 ```bash
