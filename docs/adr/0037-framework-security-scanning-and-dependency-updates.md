@@ -1,6 +1,6 @@
 # ADR-0037: Security scanning and dependency updates
 
-Proposed · framework · 2026-12-16
+Accepted · framework · 2026-12-16
 
 ## In short
 - **One responsibility, one tool;** never two scanners on one repo (double triage). Apps triage dependency CVEs in one place: Trivy (`.trivyignore`).

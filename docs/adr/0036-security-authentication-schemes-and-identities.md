@@ -1,6 +1,6 @@
 # ADR-0036: Authentication schemes, logins, one role source
 
-Proposed · security · 2026-12-16
+Accepted · security · 2026-12-16
 
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.

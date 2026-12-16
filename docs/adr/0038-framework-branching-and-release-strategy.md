@@ -1,6 +1,6 @@
 # ADR-0038: Branching and release strategy: trunk, release branches, upstream-first backports
 
-Proposed · framework · 2026-12-16
+Accepted · framework · 2026-12-16
 
 ## In short
 - **Trunk-based:** `main` + at most one `release/N.x` (previous major, ~1 month). No `develop`, no merging back.
