@@ -2,6 +2,14 @@
 
 Proposed · framework · 2026-12-16
 
+## In short
+- **One responsibility, one tool;** never two scanners on one repo (double triage).
+- **Renovate** opens all update PRs, on `main` and `release/*`; Dependabot only raises alerts.
+- **Customer apps** get a free OSS `security.yml` from the template: gitleaks, Trivy, PSRule for Azure; Semgrep and ZAP optional. It fails on high/critical and runs on ready PRs, on demand and before a release.
+- Paid opt-ins per customer replace it: Aikido Basic/Pro, or GitHub Code Security + Secret Protection. ADR-0006 stays: nothing paid by default.
+- **Framework repo:** runs the same `security.yml` until public; then GitHub native free (CodeQL, secret scanning, Dependabot alerts, dependency review as required checks) is recommended. Open: the owner decides.
+- Why: GitHub native is $0 with a real PR gate on a public repo; what only Aikido adds (DAST, CSPM, Zen) needs a running service, which a library lacks.
+
 ## Context
 - Applies to (A) the framework repo, which will be public, and (B) private customer apps built from the template (#80).
 - The framework is a library and a template, not a running service. Customer apps are running ASP.NET Core services on Azure.
@@ -64,12 +72,47 @@ Notes:
 **Owner decisions (2026-12-16):**
 - **One responsibility, one tool.** Never two scanners on one repo: it doubles the triage.
 - **Renovate opens all update PRs** (all branches, see below). **Dependabot: alerts only**: version and security PRs stay off. Aikido AutoFix PRs stay off.
-- **Customer apps:** the app template ships a free `.github/workflows/security.yml` by default with OSS scanners: gitleaks CLI (secrets), Trivy `fs` + `image` (SCA, licences, Dockerfile, container), PSRule for Azure (Bicep), and an optional ZAP baseline job against a deployed test URL. Actions pinned to a SHA; Renovate keeps them current.
+- **Customer apps:** the app template ships a free `.github/workflows/security.yml` by default (below).
 - **Both paid opt-ins are documented** per customer, replacing `security.yml` (one scanner per repo):
   - Aikido Basic (PR gate, EU region) or Pro (multibranch, malware, release gating), optionally Zen for runtime protection.
   - GitHub Team + Code Security + Secret Protection (CodeQL, Copilot Autofix, validity checks, everything in the Security tab).
 - **ADR-0006 stays:** nothing paid by default; paid tools are per-customer opt-ins.
 - **Framework releases:** an immutable tag (GitHub immutable releases) and a generated changelog that links the issues and tickets (ADR-0015, ADR-0038).
+
+**`security.yml`** (app template default; the framework repo runs it until public). Run times are estimates per job on a hosted runner.
+
+|Job|Tool (licence)|Catches|Fails on|≈ Time|
+|-|-|-|-|-|
+|secrets|`gitleaks` CLI (MIT), full history on demand, PR diff otherwise|Committed keys, tokens, connection strings|any finding not in `.gitleaksignore`|< 30 s|
+|deps|Trivy `fs` (Apache-2.0) on `packages.lock.json` + `pnpm-lock.yaml`; also licences|NuGet and npm CVEs incl. transitive|HIGH/CRITICAL with a fix (`--ignore-unfixed`)|< 1 min|
+|iac|PSRule for Azure (MIT) on Bicep; Trivy `config` on the Dockerfile|Insecure Azure settings (public access, TLS, missing diagnostics), Dockerfile root user, unpinned base|PSRule `Error` level; Trivy HIGH/CRITICAL|1–2 min|
+|image|Trivy `image` on the built container|OS and runtime package CVEs in the image|HIGH/CRITICAL with a fix|2–4 min incl. build|
+|sast (optional)|Semgrep CE (engine LGPL-2.1; registry rules under the Semgrep Rules License v1.0: internal use allowed); CodeQL instead when the repo is public or has Code Security|Injection, unsafe deserialisation, crypto misuse; single-file only (cross-file taint is Semgrep Pro)|`ERROR` severity|1–3 min|
+|dast (optional, per customer)|OWASP ZAP baseline (Apache-2.0) against a running test environment, issue writing off|Missing headers, cookie flags, info leaks (passive)|alerts set to `FAIL` in the rules file (high risk)|2–5 min|
+
+- **Dependency CVEs: Trivy `fs`, not `dotnet list package --vulnerable` + `pnpm audit` or OSV-Scanner.** One tool covers both ecosystems from the lock files (ADR-0022) without a restore, plus licences, Dockerfile and image: one suppression file (`.trivyignore`, every entry with a reason and expiry). `dotnet list` needs a full restore and `pnpm audit` covers npm only (two tools); OSV-Scanner is equivalent for SCA but would add a second tool next to Trivy for the image.
+- **Bicep: PSRule for Azure**, not Trivy: Trivy only reads Bicep after `bicep build`; PSRule expands it itself and knows the Azure Well-Architected rules.
+- **Results:** job summary (findings table) + SARIF as a workflow artifact. SARIF upload to the Security tab only where code scanning exists (public repo or Code Security), so the upload step is conditional.
+- **Triggers:** ready PRs (`pull_request` `opened`/`synchronize`/`reopened`/`ready_for_review`, skipped for drafts), `workflow_dispatch`, and `workflow_call` from the release workflow. No schedule (Actions minutes): new CVEs in unchanged dependencies arrive through Dependabot alerts (free on private repos too) and Renovate vulnerability PRs.
+- **Maintenance:** actions and tool versions pinned to a commit SHA / exact version; Renovate updates them in the weekly window. Triage = the three suppression files.
+```yaml
+on:
+  pull_request: { types: [opened, synchronize, reopened, ready_for_review] }
+  workflow_dispatch:
+  workflow_call:
+jobs:
+  deps:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha>
+      - uses: aquasecurity/trivy-action@<sha>   # never a tag (CVE-2026-33634)
+        with: { scan-type: fs, severity: 'HIGH,CRITICAL', ignore-unfixed: true, exit-code: 1, format: sarif, output: trivy-fs.sarif }
+      - uses: actions/upload-artifact@<sha>
+        if: always()
+        with: { name: trivy-fs, path: trivy-fs.sarif }
+  # secrets, iac, image: same shape; sast, dast: behind repository variables
+```
 
 **Open: the framework repo (A).** Recommendation: **GitHub native, free** once public: CodeQL (C#, JS/TS, Actions) + Copilot Autofix, secret scanning + push protection, Dependabot alerts, dependency review, all as required checks through rulesets. Add Trivy `fs` + `image` for the devcontainer image with SARIF upload, so all findings sit in one Security tab.
 - Why:

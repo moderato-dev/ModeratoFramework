@@ -2,6 +2,15 @@
 
 Proposed · framework · 2026-12-16
 
+## In short
+- **Trunk-based:** `main` + at most one `release/N.x` (previous major, ~1 month). No `develop`, no merging back.
+- **Upstream first:** a fix lands on `main` with a test, then is backported.
+- **Backports are deterministic, no AI:** label `backport/N.x` → `korthout/backport-action` cherry-picks and opens the PR; on a conflict it stops and comments, and a human resolves it (an agent only if the owner asks).
+- Only fixes and security fixes are backported, never features. A CI check requires every `release/*` PR to reference its `main` PR.
+- Dependency bumps are regenerated per branch by Renovate, not cherry-picked.
+- Releases: immutable tags, weekly patches, critical CVEs as soon as possible, previews from `main`.
+- Why: fewer branches and merges for agent PRs; same model as .NET, Kubernetes, Angular and Node.js.
+
 ## Context
 - Support window (owner, #79): current major + previous major, the previous one only about one month so apps can move.
 - Integration is mostly AI agents, one PR per issue, a human reviewer. Stories are complete when merged; feature flags possible, not the norm.
@@ -28,7 +37,13 @@ Proposed · framework · 2026-12-16
 |`release/N.x`|Previous major; cut from the last `vN.*` tag only when N+1 ships|Until the support window ends (~1 month), then archived|
 |`feature/*`, agent branches|One issue|Hours to days|
 
-- **Upstream first:** a fix lands on `main` with a test. Label `backport/N.x` → bot or agent opens the cherry-pick PR to `release/N.x`. A CI check fails a PR into `release/*` that does not reference its merged `main` PR (or explains why `main` is unaffected).
+- **Upstream first:** a fix lands on `main` with a test, then is backported.
+- **Backports: deterministic, no AI.** Workflow `backport.yml` with [`korthout/backport-action`](https://github.com/korthout/backport-action) (MIT, maintained: v5.1.0 on 2026-12-12), pinned to a release commit SHA (v5.1.0 = `9dce6d1`):
+  - Trigger: `pull_request_target` `closed` + `labeled`, so the label `backport/N.x` works before or after merge (`label_pattern: ^backport/([^ ]+)$` → target `N.x`, mapped to `release/N.x`).
+  - It cherry-picks the merged PR's commits with `-x`, opens the PR to `release/N.x` titled `[Backport N.x] <title>`, body `Backport of #<pr>` + the original body (so the `#<issue>` reference is copied), and comments on the original PR.
+  - Conflict: `conflict_resolution: fail` (default): it stops and comments on the original PR with the commands to finish the cherry-pick. A human resolves it; an agent only if the owner asks. AI credits are spent only there, by choice.
+  - Token: a GitHub App token, because PRs opened with `GITHUB_TOKEN` do not start CI. Public repo: an Actions policy must allow `pull_request_target` for this workflow (GitHub blocks it by default since 2026-12-02).
+- **Backport rules:** only `fix:` and security fixes, never features. Backport PRs are ready PRs (CI runs once). A CI check fails a PR into `release/*` that does not reference its merged `main` PR (or explain why `main` is unaffected).
 - **Dependency bumps** are regenerated per branch by Renovate (ADR-0037), not cherry-picked: lock files differ per branch.
 - **Releases:** immutable GitHub releases from tags `vX.Y.Z`; changelog from PR titles linking issues (git-cliff, ADR-0015). Release workflow refuses to republish a version and adds attestations (ADR-0013). Weekly patch from `main` (and `release/N.x` when it has backports); critical CVE: patch as soon as possible on every supported branch.
 - **Previews:** `vX.Y.0-preview.N` tagged from `main`; aliases `next` / `edge`.
@@ -41,6 +56,7 @@ Proposed · framework · 2026-12-16
 |GitHub flow only|Cannot patch the previous major|
 |Merge release branches back into `main`|Old code flows forward; upstream first makes it unnecessary|
 |Fix on the release branch first, forward-port later|Forgotten forward-port = regression in the next major|
+|An AI agent opens every backport|A cherry-pick is mechanical: the action is deterministic and free; AI only for conflicts, on request|
 
 ## Pros and cons vs git-flow
 |Aspect|Trunk + release branches|git-flow|
@@ -60,6 +76,6 @@ Proposed · framework · 2026-12-16
 |Matches .NET, Kubernetes, Angular, Node.js tooling (backport bots, labels)|Same SHA on all branches → backport PR references its `main` PR|
 
 ## Consequences
-- To build (after M4): `backport/N.x` label + cherry-pick workflow, release-branch reference check, release workflow per tag, Renovate config per branch.
+- To build (after M4): `backport/N.x` label + `backport.yml` + GitHub App, release-branch reference check, release workflow per tag, Renovate config per branch.
 - Branch protection on `main` and `release/*`: PR required, CI on ready PRs, no direct pushes.
 - Scope: framework only. Apps built on Moderato have their own release process (CalVer tags; template default: immutable tags + changelog + deployment records per environment, approvals/change records configurable per customer), see #81.

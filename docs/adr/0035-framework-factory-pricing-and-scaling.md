@@ -2,6 +2,15 @@
 
 Proposed · framework · 2026-12-16
 
+## In short
+- **Consumption billing only.** Dedicated profiles never break even: Sandboxes are not billed on them and bursty runs stay far below ≈ 74 % utilisation.
+- Run cost ≈ $0.60/h (4 / 8). Per month incl. the ≈ $45 control plane: low ≈ $90–310, medium ≈ $290–900, high ≈ $1,340–4,040. The Anthropic API comes on top and dominates.
+- Idle (everything scaled to 0) ≈ $5–15/month.
+- Sandboxes do not autoscale from a queue, so an own **dispatcher** (ACA app, KEDA on the Service Bus queue `factory-runs`, 0..2 replicas) creates them.
+- Caps in the database: global `MaxConcurrentRuns` (5, ≥ 10 before high load) and 2 per tenant, round-robin over tenants; the 300-core quota is only a backstop.
+- Every sandbox has a hard deadline; a reconciler deletes leaked ones; one retry from a fresh sandbox.
+- Maintenance jobs without AI use plain event-driven ACA Jobs. Self-hosting uses the same Bicep.
+
 > Applies to the future ModeratoFactory repository (multitenant SaaS, self-hosting option); moves there when it exists. Builds on ADR-0034 (runtime: ACA Sandboxes).
 
 ## Context
@@ -101,7 +110,7 @@ Proposed · framework · 2026-12-16
 |Sandbox quota as the cap|Hard failure, subscription-wide, not per tenant|
 
 ## Consequences
-- The always-on control plane costs ≈ $25–110/month (typically ≈ $45); scaled fully to 0, idle is ≈ $5 (Service Bus Basic) or ≈ $15 (Standard); runs cost $0.60/h (4 / 8) and scale linearly.
+- Costs: see In short; runs scale linearly.
 - The Factory owns a small scheduler (slot reservation, round-robin, reconciler); test it with a fake sandbox client.
 - The sandbox needs an egress Allow rule for the Factory's callback host.
 - Raise the global cap and check the core quota before high load; a quota increase goes through a support request.

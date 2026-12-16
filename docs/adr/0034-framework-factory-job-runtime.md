@@ -2,6 +2,15 @@
 
 Proposed · framework · 2026-12-16
 
+## In short
+- Factory runs execute in **ACA Sandboxes**: one microVM per run (4 vCPU / 8 GiB), deleted at the end.
+- Why: ACA Jobs allow no privileged containers (no Docker) and share a kernel; a sandbox has its own kernel and a running Docker daemon (measured, #97).
+- Tests run as on a developer machine: Testcontainers SQL Server, Service Bus emulator, compose in the sandbox's Docker.
+- Egress `Default Deny` with an allow list; the Anthropic key and GitHub token are injected by the egress proxy, never visible to the agent.
+- Disk image built from `.devcontainer/Dockerfile`, pulled from an in-region ACR; create to first exec 1.2–2.2 s (measured).
+- Same Consumption price as ACA Jobs (≈ $0.60/h per run); only image storage is extra.
+- Rejected: ACA Jobs, AKS + Kata (a cluster to run), GitHub larger runners (no egress control); VM per run is the fallback.
+
 ## Context
 - ModeratoFactory runs headless AI coding agents that build and test an app from a spec: ephemeral jobs running AI-generated code with an Anthropic key, a GitHub token and package feeds.
 - ADR-0017 assumed ACA Jobs. ACA does not allow privileged containers (learn.microsoft.com/azure/container-apps/containers, Limitations), so there is no Docker daemon: no Testcontainers, Service Bus emulator, Keycloak or compose. No VM boundary per job is documented (containers share a kernel), and anyone who can start a job can read its secrets.

@@ -2,6 +2,16 @@
 
 Proposed · security · 2026-12-16
 
+## In short
+- Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
+- Every scheme ends in the one BFF cookie: ADR-0026 stays the session mechanism.
+- One person = one **app user** with 0..n logins; the session `sub` is the app user id. Logins are added explicitly; merging is admin or self-service and audited; email matching only opt-in and verified (account takeover).
+- **One leading role source** per app (`IRoleSource`: claims, groups, database, own); roles belong to the app user; external values map explicitly, unmapped grants nothing.
+- A sign-in policy per scheme decides who may sign in (`Open`, `InviteOnly`, `Rule`, own).
+- Other modules key on the app user id and follow identity events (`AppUsersMerged`, …), never its tables.
+- No Keycloak: a fake OIDC provider sidecar reads `personas.json`. Template `--auth` is required, no default.
+- Why: who signs in and where roles come from are business decisions per app; one leading source keeps roles auditable.
+
 ## Context
 - Moderato builds custom software: company accounts (Entra ID), customer sign-up (Entra External ID, Google, in-app accounts), on-prem Windows/AD, apps without sign-in. ADR-0026 assumed one OIDC provider and IdP roles mapped in configuration.
 - One person may sign in several ways; roles and permissions must not depend on which way (#96).
