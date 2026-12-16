@@ -18,7 +18,7 @@ Proposed · framework · 2026-12-16
 |Dedicated vCPU / Memory|$0.080859 per vCPU-h / $0.006638 per GiB-h|Per running node (D4 = 4 / 16: $0.43/h; D8: $0.86/h)|
 |Dedicated Plan Management, Environment Management, Planned Maintenance, Private Endpoint|$0.10/h each ($73/month)|Only when a Dedicated profile, private endpoint or planned maintenance is used; additive|
 |Savings plan 1 y / 3 y|−15 % / −17 % on every meter above|Sandboxes use the same compute meters, so presumably covered: unverified|
-|Side costs|ACR Basic $0.1666/day (≈ $5/month) + $0.10/GB; Service Bus Standard $10/month (13 M ops included); Log Analytics 5 GB/month free, then $2.99/GB|Internet egress (bandwidth) not priced here|
+|Side costs|ACR Basic $0.1666/day (≈ $5/month) + $0.10/GB; Service Bus Standard $10/month (13 M ops included) or Basic $0.05 per 1 M ops (no base, queues only); Log Analytics 5 GB/month free, then $2.99/GB|Internet egress (bandwidth) not priced here|
 
 ### Monthly cost (sandbox compute, pay-as-you-go)
 |Load|Sandbox-hours/month (30 / 90 min)|Avg concurrency (90 min)|4 / 8 (30 / 90 min)|2 / 4 (30 / 90 min)|4 / 8 with 1-y savings plan|
@@ -29,6 +29,37 @@ Proposed · framework · 2026-12-16
 
 - Fixed per deployment (≈ $25–110/month, typically ≈ $45): API 0.5 vCPU / 1 GiB at `minReplicas` 1 ($16 idle – $55 active, minus the free grant), dispatcher scaled to 0 (< $3 at high load when it only creates sandboxes), Service Bus Standard $10, ACR Basic $5, image storage 3 versions × 3.3 GB hot ≈ $1.50, Log Analytics $0–45 depending on volume. A private endpoint adds $73.
 - Totals (4 / 8, 30–90 min, fixed included): low ≈ $90–310, medium ≈ $290–900, high ≈ $1,340–4,040 per month. The Anthropic API is not included and will dominate.
+- The ≈ $45 fixed figure is the always-on control plane (API at `minReplicas` 1), not the idle minimum.
+
+### Idle cost (everything scaled to 0)
+|Item|Idle per month|
+|-|-|
+|Service Bus Basic / Standard|≈ $0 (no base, $0.05 per 1 M ops, queues only) / $10|
+|ACR Basic|≈ $5.07|
+|Log Analytics|First 5 GB free, then $2.99/GB|
+|ACA app or job at 0 replicas; Consumption-only environment|$0; no environment fee|
+|Sandboxes snapshot storage|Hot $0.1428 / cold $0.024 per GiB-month|
+|Key Vault|≈ $0|
+- Realistic idle minimum ≈ $5/month (Service Bus Basic) or ≈ $15 (Standard).
+
+### Workload types
+|Type|Size, duration|Needs|Runtime|
+|-|-|-|-|
+|AI agent run|4 vCPU / 8 GiB, 30–90 min|Docker, strong isolation|ACA Sandbox|
+|Maintenance job (no AI, no full setup)|2 vCPU, ≈ 5 min|Neither|Plain event-driven ACA Job, KEDA 0..N: cheaper, lighter|
+
+### Runner comparison (USD/month at 50 / 200 / 1000 runs/week, × 4.33)
+|Option|AI 30 min|AI 90 min|Maintenance 5 min|
+|-|-|-|-|
+|ACA (4 vCPU / 8 GiB $0.0101/min; maint. 2 / 4 $0.0050/min)|65 / 262 / 1,309|196 / 786 / 3,928|5 / 22 / 109|
+|GitHub larger runner 4-core $0.012/min; maint. 2-core $0.006/min|78 / 312 / 1,559|234 / 935 / 4,676|6.5 / 26 / 130|
+|Azure DevOps Microsoft-hosted, $40 per parallel job, unlimited minutes|40 / 40 / 160+|40 / 80 / 400+|0 / 40 / 40|
+|Managed DevOps Pools D4as_v5 $0.208/h + $15 per extra job; maint. D2as_v5|23 / 90 / 495|68 / 285 / 1,486|2 / 8 / 38|
+- ADO hosted agents are 2-core only (disqualified for 4-vCPU AI runs), 360 min max (60 on the free tier); the flat price assumes steady load.
+- Docker: yes on GitHub, ADO hosted and MDP VMs and in ACA Sandboxes; no in plain ACA Jobs.
+- Isolation: fresh VM (GitHub, ADO hosted), microVM (Sandboxes), reusable VMs (MDP unless configured otherwise).
+- Unverified: whether the ACA free grant (180k vCPU-s, 360k GiB-s; ≤ ≈ $7.56) covers jobs and sandboxes; GitHub 6 h job limit; ACA job timeout cap.
+- Verdict: ACA Consumption wins for bursty work with idle periods (≈ $5 idle, scale to 0, microVM + Docker). At steady high load VMs are ≈ 3× cheaper per vCPU ($0.60 vs $0.208 per 4-vCPU hour): keep a VM-based pool (Managed DevOps Pools, or self-hosted on VMs or spot) as the option if Factory load becomes steady. Maintenance jobs cost within a few dollars everywhere.
 
 ### Break-even: Dedicated vs Consumption
 - Per vCPU-hour with 4 GiB/vCPU: Dedicated $0.107, Consumption $0.180. A fully packed node is 40 % cheaper; one D4 for a month is $314 + $73 management vs $526 on Consumption: Dedicated wins above ≈ 74 % sustained utilisation of a single node (≈ 60 % with many nodes, fee amortised).
@@ -70,10 +101,10 @@ Proposed · framework · 2026-12-16
 |Sandbox quota as the cap|Hard failure, subscription-wide, not per tenant|
 
 ## Consequences
-- Idle cost is the control plane only (≈ $25–110/month, typically ≈ $45); runs cost $0.60/h (4 / 8) and scale linearly.
+- The always-on control plane costs ≈ $25–110/month (typically ≈ $45); scaled fully to 0, idle is ≈ $5 (Service Bus Basic) or ≈ $15 (Standard); runs cost $0.60/h (4 / 8) and scale linearly.
 - The Factory owns a small scheduler (slot reservation, round-robin, reconciler); test it with a fake sandbox client.
 - The sandbox needs an egress Allow rule for the Factory's callback host.
 - Raise the global cap and check the core quota before high load; a quota increase goes through a support request.
 - Unverified: free grant and savings plan for Sandboxes meters; hot vs cold storage definition and when storage billing starts; 300 vs 2,000 core quota; `maxExecutions` semantics; allocatable resources per Dedicated node; Log Analytics volume; bandwidth cost.
 
-Sources: https://prices.azure.com/api/retail/prices · https://learn.microsoft.com/azure/container-apps/billing · https://learn.microsoft.com/azure/container-apps/workload-profiles-overview · https://learn.microsoft.com/azure/container-apps/sandboxes-overview · https://learn.microsoft.com/azure/container-apps/quotas · https://sandboxes.azure.com/docs/sandboxes/limits · https://sandboxes.azure.com/docs/sandboxes/cost · https://sandboxes.azure.com/docs/sandboxes/triggers · https://learn.microsoft.com/azure/container-apps/jobs · https://learn.microsoft.com/azure/container-apps/scale-app · https://learn.microsoft.com/cli/azure/containerapp/job · https://techcommunity.microsoft.com/blog/appsonazureblog/azure-container-apps-sandboxes-now-generally-available/4559125
+Sources: https://prices.azure.com/api/retail/prices · https://learn.microsoft.com/azure/container-apps/billing · https://learn.microsoft.com/azure/container-apps/workload-profiles-overview · https://learn.microsoft.com/azure/container-apps/sandboxes-overview · https://learn.microsoft.com/azure/container-apps/quotas · https://sandboxes.azure.com/docs/sandboxes/limits · https://sandboxes.azure.com/docs/sandboxes/cost · https://sandboxes.azure.com/docs/sandboxes/triggers · https://learn.microsoft.com/azure/container-apps/jobs · https://learn.microsoft.com/azure/container-apps/scale-app · https://learn.microsoft.com/cli/azure/containerapp/job · https://techcommunity.microsoft.com/blog/appsonazureblog/azure-container-apps-sandboxes-now-generally-available/4559125 · https://azure.microsoft.com/pricing/details/container-apps/ · https://docs.github.com/en/billing/reference/actions-runner-pricing · https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs · https://learn.microsoft.com/azure/devops/managed-devops-pools/pricing
