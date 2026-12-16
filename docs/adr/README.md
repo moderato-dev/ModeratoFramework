@@ -45,3 +45,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0038](0038-framework-branching-and-release-strategy.md)|Branching and release: trunk, release branches, upstream-first backports|framework|Accepted|
 |[0039](0039-security-permission-granularity.md)|Permission granularity: the module decides, framework modules go fine-grained|security|Accepted|
 |[0040](0040-frontend-ui-contract-binding-and-micro-frontends.md)|UI contract binding: build time, one shareable binding module for micro frontends|frontend|Proposed|
+|[0041](0041-backend-long-running-processes.md)|Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps documented|backend|Proposed|

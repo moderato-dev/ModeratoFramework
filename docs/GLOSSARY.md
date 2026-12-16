@@ -35,6 +35,11 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`; new version on breaking change|-|ADR-0019|
 |Handler|Use-case handler (one command/query) or integration-event handler (one message type)|-|`dotnet-backend`|
 |Job|Queued or recurring background work, name `<module>.<kebab-name>`, args = ids only|-|ADR-0020 (`IJob<TArgs>`)|
+|Long-running process|Business flow over several steps and transactions, waiting minutes to months (order → payment → seats); never one transaction|-|ADR-0041|
+|Choreography|Long-running process without a coordinator: aggregates own their state, modules react to integration events|-|ADR-0041|
+|Timeout (process)|Delayed job scheduled from an event that calls an idempotent aggregate method at a deadline (hold expiry)|-|ADR-0041, ADR-0020|
+|Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes the next requests. Not called saga here: "saga" means different things per library|-|ADR-0041|
+|Durable workflow|Orchestration as code replayed from its history by an engine (Durable Task, Durable Functions, Dapr Workflow, Temporal)|Durable Task SDK (`Microsoft.DurableTask`)|ADR-0041|
 |Error kinds|`NotFound`, `InvalidReference`, `StateConflict`, `RuleViolation`, `Invalid`, `Concurrency`: base of every domain error; the boundary maps kind → status|Problem Details (`IProblemDetailsService`)|ADR-0018, #15|
 |Strongly typed id|`[Id] readonly partial record struct CustomerId(long Value)`; primitive on the wire|`IParsable` (route binding)|ADR-0023|
 |Value object|Immutable typed value; `Create` validates, `FromStorage` skips|-|`dotnet-backend`|
