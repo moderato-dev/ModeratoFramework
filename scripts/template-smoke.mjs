@@ -7,13 +7,15 @@
 //   --keep     keep the generated folder (its path is printed)
 // Frontend: the generated app's pnpm workspace resolves @moderato/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
 // installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
-// Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers.
+// Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers; then one SQL Server
+// container (scripts/lib/test-sql.mjs) serves every slow stage through MODERATO_TEST_SQL instead of a Testcontainers start per stage (#114).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
 import { LOCAL_PACKAGES } from './lib/nuget.mjs';
+import { startTestSqlServer } from './lib/test-sql.mjs';
 import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
@@ -72,10 +74,8 @@ function isRed(label, args, mustMention) {
   for (const text of mustMention) if (!out.includes(text)) { console.error(out); throw new Error(`${label}: red, but the output lacks "${text}"`); }
   console.log(`   test: red first, as designed (${label})`);
 }
-function hasSqlServer() {
-  if ((process.env.MODERATO_TEST_SQL ?? '').trim()) return true;
-  return spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
-}
+const hasDocker = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
+let sqlContainer;
 
 try {
   if (!process.argv.includes('--no-pack')) {
@@ -185,7 +185,12 @@ try {
   buildHasNoWarnings('app + module + features, built frontend present');
   passes('conventions with the built frontend present', ['--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 6);
 
-  if (hasSqlServer()) {
+  if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
+    step('one SQL Server container for every slow stage');
+    sqlContainer = startTestSqlServer();
+    consumer.MODERATO_TEST_SQL = sqlContainer.connectionString;
+  }
+  if ((consumer.MODERATO_TEST_SQL ?? '').trim()) {
     step('slow tests of the generated module (SQL Server available)');
     passes('the host is ready on the migrated database', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
@@ -197,7 +202,10 @@ try {
 } catch (error) {
   console.error(`\nTemplate smoke test failed: ${error.message}`);
   console.error(`Generated folder kept for inspection: ${work}`);
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  sqlContainer?.stop();
 }
+if (process.exitCode) process.exit();
 if (keep) console.log(`Generated folder: ${work}`);
 else rmSync(work, { recursive: true, force: true });

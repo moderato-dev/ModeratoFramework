@@ -62,6 +62,32 @@ public sealed class ResolvingTheSqlServer
     }
 
     [Fact]
+    public async Task A_container_that_exits_at_start_is_started_again()
+    {
+        var containers = new FakeContainers(isDockerAvailable: true, failedStarts: TestSqlServer.ContainerStartAttempts - 1);
+        await using var server = new TestSqlServer(Environment(null), containers);
+
+        await server.InitializeAsync();
+
+        Assert.Equal(SqlServerSource.Testcontainers, server.Source);
+        Assert.Equal(TestSqlServer.ContainerStartAttempts, containers.StartAttempts);
+    }
+
+    [Fact]
+    public async Task A_container_that_never_starts_fails_with_the_last_error_and_the_way_out()
+    {
+        var containers = new FakeContainers(isDockerAvailable: true, failedStarts: int.MaxValue);
+        await using var server = new TestSqlServer(Environment(null), containers);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(async () => await server.InitializeAsync());
+
+        Assert.Equal(TestSqlServer.ContainerStartAttempts, containers.StartAttempts);
+        Assert.Contains($"attempt {TestSqlServer.ContainerStartAttempts}", error.Message, StringComparison.Ordinal);
+        Assert.Contains("MODERATO_TEST_SQL", error.Message, StringComparison.Ordinal);
+        Assert.Contains("memory", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Without_MODERATO_TEST_SQL_and_without_Docker_it_fails_with_instructions_instead_of_skipping()
     {
         await using var server = new TestSqlServer(Environment(null), new FakeContainers(isDockerAvailable: false));

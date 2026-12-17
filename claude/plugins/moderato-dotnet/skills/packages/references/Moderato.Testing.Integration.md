@@ -52,7 +52,7 @@ var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page,
 |Order|Source|When|
 |-|-|-|
 |1|`MODERATO_TEST_SQL`|Set and not blank: a server-level connection string (in-image SQL Server, sidecar, host). Docker is not probed|
-|2|Testcontainers, `mcr.microsoft.com/mssql/server:2025-latest`|A Docker daemon answers: one container per test run, removed at the end|
+|2|Testcontainers, `mcr.microsoft.com/mssql/server:2025-latest`|A Docker daemon answers: one container per test run (memory capped at 2 GiB, started up to 3 times when it exits at start), removed at the end|
 |3|Failure|Neither: every test fails with how to fix it (`eval "$(bash scripts/dev/start-sql.sh)"`, the variable, Docker). Never skipped|
 
 `TestSqlServer.Source` says which one was used; a malformed variable fails naming it.

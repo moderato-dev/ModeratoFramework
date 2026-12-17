@@ -6,8 +6,8 @@ namespace Moderato.Testing.Integration;
 /// <summary>
 /// The SQL Server of a test run, shared by every test class of the assembly (ADR-0017). Register it once:
 /// <c>[assembly: AssemblyFixture(typeof(TestSqlServer))]</c>. Resolution order: <c>MODERATO_TEST_SQL</c>, else a
-/// Testcontainers SQL Server when a Docker daemon answers (one per run, removed at the end), else a failure that says
-/// how to get one. Never skips.
+/// Testcontainers SQL Server when a Docker daemon answers (one per run, memory-capped, started again when it exits at start,
+/// removed at the end), else a failure that says how to get one. Never skips.
 /// </summary>
 public sealed class TestSqlServer : IAsyncLifetime
 {
@@ -19,6 +19,9 @@ public sealed class TestSqlServer : IAsyncLifetime
         + "In the devcontainer run: eval \"$(bash scripts/dev/start-sql.sh)\" (starts the in-image SQL Server and exports "
         + ConnectionStringVariable + "). Elsewhere set " + ConnectionStringVariable
         + " to a server-level connection string (sidecar, host, compose 'sql' service), or start Docker so Testcontainers can run one.";
+
+    /// <summary>How often a container that exits at start (memory pressure on a busy host) is started before the run fails.</summary>
+    internal const int ContainerStartAttempts = 3;
 
     private readonly Func<string, string?> _environment;
     private readonly ISqlServerContainers _containers;
@@ -60,7 +63,7 @@ public sealed class TestSqlServer : IAsyncLifetime
 
         if (!_containers.IsDockerAvailable()) throw new InvalidOperationException(NoSqlServerMessage);
 
-        _container = await _containers.StartAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+        _container = await StartContainerAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
         _connectionString = _container.ConnectionString;
         Source = SqlServerSource.Testcontainers;
     }
@@ -95,6 +98,27 @@ public sealed class TestSqlServer : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         if (_container is not null) await _container.DisposeAsync().ConfigureAwait(false);
+    }
+
+    private async Task<IRunningSqlServer> StartContainerAsync(CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await _containers.StartAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                if (attempt < ContainerStartAttempts)
+                    continue;
+                throw new InvalidOperationException(
+                    $"The Testcontainers SQL Server did not start in {ContainerStartAttempts} attempts; last error: {exception.Message} "
+                    + "On a busy or small host sqlservr exits at start when memory runs out: free memory (fewer parallel builds), "
+                    + "or start one SQL Server for all runs and set " + ConnectionStringVariable + " (ADR-0017).",
+                    exception);
+            }
+        }
     }
 
     private string DataSource => new SqlConnectionStringBuilder(ConnectionString).DataSource;
