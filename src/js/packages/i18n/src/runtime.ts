@@ -139,6 +139,17 @@ export function getTranslator<N extends Namespace>(i18n: I18n, namespace: N): Ty
   >;
 }
 
+/** The message of a backend `messageKey` (ADR-0009) in the first namespace that has it, ICU-formatted with `parameters`; `undefined` when no namespace knows the key. */
+export function formatMessageKey(
+  i18n: I18n,
+  key: string,
+  parameters: Record<string, unknown> = {},
+): string | undefined {
+  const namespace = (i18n.options.ns as string[] | undefined)?.find((ns) => i18n.exists(key, { ns }));
+  if (namespace === undefined) return undefined;
+  return i18n.t(key, { ns: namespace, values: parameters } as never) as unknown as string;
+}
+
 /** First preferred language whose language part is supported; otherwise the first supported one. */
 export function pickLanguage(
   supported: readonly string[],

@@ -1,4 +1,5 @@
 import { isApiProblem } from '@moderato-dev/api';
+import { useMessageKeyFormatter } from '@moderato-dev/i18n';
 import { Alert, Button, Text } from '@moderato-dev/ui-contracts';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useShell } from './context.js';
@@ -7,6 +8,7 @@ import { describeError } from './messages.js';
 /** Shows an error as an alert with the backend's trace id and, when it can help, a retry. */
 export function ProblemView({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { messages } = useShell();
+  const formatKey = useMessageKeyFormatter();
   const traceId = isApiProblem(error) ? error.traceId : undefined;
   const canRetry = onRetry && (!isApiProblem(error) || error.kind === 'network' || error.kind === 'server');
   return (
@@ -15,7 +17,7 @@ export function ProblemView({ error, onRetry }: { error: unknown; onRetry?: () =
       title={messages.error.title}
       actions={canRetry ? <Button onPress={onRetry}>{messages.error.retry}</Button> : undefined}
     >
-      <Text>{describeError(error, messages)}</Text>
+      <Text>{describeError(error, messages, formatKey)}</Text>
       {traceId ? (
         <Text size="sm" tone="muted">
           {messages.error.reference(traceId)}

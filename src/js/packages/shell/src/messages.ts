@@ -50,8 +50,11 @@ export const defaultShellMessages: ShellMessages = {
   },
 };
 
-/** The user-facing text of an error: the backend's translated detail for business problems. */
-export function describeError(error: unknown, messages: ShellMessages): string {
+/** Formats a `messageKey` + `parameters` from the app's catalogue; `undefined` when the key is unknown. */
+export type FormatMessageKey = (key: string, parameters?: Record<string, unknown>) => string | undefined;
+
+/** The user-facing text of an error. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
+export function describeError(error: unknown, messages: ShellMessages, formatKey?: FormatMessageKey): string {
   if (!isApiProblem(error)) return messages.error.unexpected;
   switch (error.kind) {
     case 'network':
@@ -62,7 +65,13 @@ export function describeError(error: unknown, messages: ShellMessages): string {
       return messages.error.forbidden;
     case 'business':
     case 'validation':
-      return error.isNotFound ? messages.error.notFound : (error.detail ?? error.title ?? messages.error.unexpected);
+      if (error.isNotFound) return messages.error.notFound;
+      return (
+        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
+        error.detail ??
+        error.title ??
+        messages.error.unexpected
+      );
     case 'unauthorized':
       return messages.error.unexpected;
   }
