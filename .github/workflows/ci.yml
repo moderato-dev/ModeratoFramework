@@ -7,7 +7,7 @@ name: CI
 # demand only, never on push.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review]   # no `edited`: a body edit would rerun every job; after renaming a PR, re-run the "PR title" job by hand
   workflow_dispatch:
 
 permissions:

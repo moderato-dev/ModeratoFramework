@@ -29,6 +29,7 @@ Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtim
 |`mssql/server:2025-latest` (sidecar image)|478 MB compressed|
 
 ### Cost
+- Measured 2026-12-10 for the devcontainer-as-job option; current factory costs: [ModeratoFactory ADR-0002](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0002-factory-pricing-and-scaling.md).
 - ACA Consumption, West Europe, Azure retail price API on 2026-12-10 (USD): $0.000034 per vCPU-s, $0.000004 per GiB-s; jobs bill the active rate from start to completion. Free grant per subscription per month: 180,000 vCPU-s, 360,000 GiB-s.
 - Azure SQL Database serverless General Purpose Gen5, same source: $0.5739 per vCore-hour, at least 0.5 vCore billed while online, auto-pause after ≥ 15 min idle.
 
