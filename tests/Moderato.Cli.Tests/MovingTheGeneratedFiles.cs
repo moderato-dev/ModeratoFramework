@@ -44,6 +44,38 @@ public sealed class MovingTheGeneratedFiles
     }
 
     [Fact]
+    public void Merging_the_ignore_file_again_on_a_rerun_changes_nothing()
+    {
+        var (root, staging) = Generated();
+        using (root)
+        {
+            root.Write(".gitignore", "obj/\n.idea/\n");
+            TargetDirectory.MoveGenerated(staging, root.Path);
+            var once = File.ReadAllText(Path.Combine(root.Path, ".gitignore"));
+            root.Write(".moderato-new/.gitignore", "bin/\nobj/\n");
+
+            TargetDirectory.MoveGenerated(staging, root.Path);
+
+            Assert.Equal(once, File.ReadAllText(Path.Combine(root.Path, ".gitignore")));
+        }
+    }
+
+    [Fact]
+    public void An_existing_attributes_file_keeps_its_lines_before_the_generated_ones_so_the_generated_rules_win()
+    {
+        var (root, staging) = Generated();
+        using (root)
+        {
+            root.Write(".moderato-new/.gitattributes", "*.sh text eol=lf\n");
+            root.Write(".gitattributes", "* text=auto\n");
+
+            TargetDirectory.MoveGenerated(staging, root.Path);
+
+            Assert.Equal("# Kept from the repository\n* text=auto\n\n*.sh text eol=lf\n", File.ReadAllText(Path.Combine(root.Path, ".gitattributes")));
+        }
+    }
+
+    [Fact]
     public void The_staging_folder_is_gone_afterwards()
     {
         var (root, staging) = Generated();

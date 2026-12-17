@@ -36,7 +36,7 @@ internal static class TargetDirectory
             if (SameKind(existing, name, "README") || SameKind(existing, name, "LICENSE"))
                 continue;
             if (MergedFiles.Contains(name) && File.Exists(target))
-                File.WriteAllText(target, Merge(File.ReadAllText(source), File.ReadAllText(target)));
+                File.WriteAllText(target, Merge(File.ReadAllText(source), File.ReadAllText(target), isMineFirst: name.Equals(".gitattributes", StringComparison.Ordinal)));
             else if (Directory.Exists(source))
                 MoveDirectory(source, target);
             else
@@ -57,14 +57,19 @@ internal static class TargetDirectory
     private static bool SameKind(List<string> existing, string name, string kind) =>
         name.StartsWith(kind, StringComparison.OrdinalIgnoreCase) && existing.Exists(e => e.StartsWith(kind, StringComparison.OrdinalIgnoreCase));
 
-    private static string Merge(string generated, string mine)
+    // The user's own lines are kept once (a rerun merges again). In .gitattributes the last match wins, so the user's lines go
+    // first and the generated rules win; in .gitignore they go after the generated ones.
+    private static string Merge(string generated, string mine, bool isMineFirst)
     {
-        var lines = generated.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').ToHashSet(StringComparer.Ordinal);
+        var lines = generated.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Append(KeptHeader).ToHashSet(StringComparer.Ordinal);
         var kept = mine.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Where(l => l.Length > 0 && !lines.Contains(l)).ToList();
         if (kept.Count == 0)
             return generated;
-        return $"{generated.TrimEnd('\n')}\n\n# Kept from the repository\n{string.Join('\n', kept)}\n";
+        var block = $"{KeptHeader}\n{string.Join('\n', kept)}\n";
+        return isMineFirst ? $"{block}\n{generated}" : $"{generated.TrimEnd('\n')}\n\n{block}";
     }
+
+    private const string KeptHeader = "# Kept from the repository";
 
     private static void MoveDirectory(string source, string target)
     {
