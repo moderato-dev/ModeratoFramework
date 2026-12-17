@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
@@ -31,7 +32,7 @@ public static class BffEndpointRouteBuilderExtensions
         return group;
     }
 
-    private static async Task<IResult> Login(HttpContext context, IOptions<BffOptions> bff, string? returnUrl, string? scheme)
+    private static async Task<IResult> Login(HttpContext context, IOptions<BffOptions> bff, IOptions<PermissionOptions> permissions, ILoggerFactory logger, string? returnUrl, string? scheme)
     {
         var target = LocalPath(returnUrl);
         var signInSchemes = SignInSchemes(bff.Value).ToList();
@@ -41,10 +42,18 @@ public static class BffEndpointRouteBuilderExtensions
         if (IsSignedIn(context.User))
             return TypedResults.LocalRedirect(target);
 
-        // A scheme that authenticates the request itself (Negotiate: the browser's answer to the challenge) signs in here, once.
-        if (signInScheme != BffDefaults.OpenIdConnectScheme && await context.AuthenticateAsync(signInScheme) is { Succeeded: true } result)
+        // Windows authenticates the request itself (the browser's answer to the Negotiate challenge): only the mapped user (never the
+        // raw Windows principal, whatever the host or its events did) is signed into the session cookie, once. Other schemes sign in
+        // through their challenge (OpenID Connect: the callback; persona: the handler).
+        if (signInScheme == BffDefaults.WindowsScheme && await context.AuthenticateAsync(signInScheme) is { Succeeded: true } result)
         {
-            await context.SignInAsync(BffDefaults.CookieScheme, result.Principal, result.Properties);
+            if (BffClaims.ToWindowsSessionPrincipal(result.Principal, signInScheme, bff.Value, permissions.Value.ClaimType) is not { } session)
+            {
+                BffLog.WindowsUserWithoutSid(logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions)), result.Principal.Identity?.Name);
+                return Problems.Create(StatusCodes.Status403Forbidden, BffProblemCodes.SignInFailed, "The Windows user has no SID, the session's subject.");
+            }
+
+            await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
             return TypedResults.LocalRedirect(target);
         }
 

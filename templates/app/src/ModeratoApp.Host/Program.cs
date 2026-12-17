@@ -38,6 +38,7 @@ if (isBff)
 #if (authWindows)
     // windows: Negotiate (Kerberos/NTLM) once at /bff/login?scheme=windows, then the same session cookie. Without
     // Moderato:Bff:Authority (production) it is the only sign-in; Development and Testing also sign in through the fake provider.
+    // On Kestrel Negotiate needs HTTP/1.1 (over TLS Kestrel prefers HTTP/2): Kestrel:EndpointDefaults:Protocols = Http1.
     builder.AddModeratoBffWindowsSignIn();
 #endif
 }

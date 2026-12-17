@@ -36,21 +36,21 @@ internal static class BffClaims
     }
 
     /// <summary>
-    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (the account name where the
-    /// host gives no SID, e.g. Kerberos on Linux), <c>name</c> = the account name, permissions from its groups (the identity's
-    /// role claims: group SIDs on Windows, LDAP group names on Linux) through <see cref="BffOptions.RolePermissions"/>.
+    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (ADR-0036: the SID is the login's
+    /// provider key; no SID, e.g. Kerberos on Linux: <see langword="null"/>, no session), <c>name</c> = the account name, permissions
+    /// from its groups (the identity's role claims) through <see cref="BffOptions.RolePermissions"/>. Nothing else of the Windows
+    /// user (all its group SIDs) reaches the cookie.
     /// </summary>
     public static ClaimsPrincipal? ToWindowsSessionPrincipal(ClaimsPrincipal windows, string scheme, BffOptions options, string permissionClaimType)
     {
-        var identity = windows.Identity as ClaimsIdentity;
-        var name = identity?.Name;
-        var subject = windows.FindFirst(ClaimTypes.PrimarySid)?.Value ?? name;
+        var subject = windows.FindFirst(ClaimTypes.PrimarySid)?.Value;
         if (string.IsNullOrEmpty(subject)) return null;
 
+        var identity = windows.Identity as ClaimsIdentity;
         var claims = new List<Claim>
         {
             new(Subject, subject),
-            new(Name, name ?? subject),
+            new(Name, identity?.Name is { Length: > 0 } name ? name : subject),
             new(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))),
             new(BffDefaults.SignInSchemeClaimType, scheme),
         };

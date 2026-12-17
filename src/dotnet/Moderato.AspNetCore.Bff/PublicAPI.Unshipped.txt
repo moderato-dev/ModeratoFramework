@@ -98,3 +98,4 @@ static Moderato.AspNetCore.Bff.BffSignInScheme.operator !=(Moderato.AspNetCore.B
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator ==(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
 const Moderato.AspNetCore.Bff.BffDefaults.WindowsScheme = "windows" -> string!
 static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffWindowsSignIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFailed = "bff.sign-in-failed" -> string!

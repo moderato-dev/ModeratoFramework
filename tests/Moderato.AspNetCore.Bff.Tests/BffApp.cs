@@ -103,6 +103,7 @@ internal sealed class BffApp : IAsyncDisposable
         modules.MapGet("/accounts", (ITenantContext tenant, ICurrentUser user) => TypedResults.Ok(new AccountsResponse(tenant.TenantId?.ToString(), user.UserId)))
             .RequireAuthorization(ReadAccounts);
         modules.MapPost("/accounts", () => TypedResults.NoContent()).RequireAuthorization(OpenAccounts);
+        modules.MapGet("/session-claims", (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(user.Claims.Select(claim => claim.Type))).RequireAuthorization().SkipTenantResolution();
         modules.MapGet("/session-scheme", (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(user.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value)).RequireAuthorization();
         modules.MapQuery("/accounts", () => TypedResults.Ok()).RequireAuthorization(ReadAccounts);
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();

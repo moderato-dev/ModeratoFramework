@@ -5,6 +5,8 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -20,6 +22,7 @@ public sealed class SigningInWithWindows
 {
     private const string AliceSid = "S-1-5-21-1004336348-1177238915-682003330-1001";
     private const string TellersGroupSid = "S-1-5-21-1004336348-1177238915-682003330-2001";
+    private const string OtherGroupSid = "S-1-5-21-1004336348-1177238915-682003330-2002";
 
     [Fact]
     public async Task Login_with_the_windows_scheme_challenges_Negotiate()
@@ -72,6 +75,42 @@ public sealed class SigningInWithWindows
 
         using var json = JsonDocument.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal([BffApp.ReadAccounts], json.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+    }
+
+    [Fact]
+    public async Task The_session_cookie_holds_only_the_mapped_claims_of_the_Windows_user_even_when_no_Negotiate_event_runs()
+    {
+        await using var app = await StartAsync(new Dictionary<string, string?> { [$"Moderato:Bff:RolePermissions:{TellersGroupSid}:0"] = BffApp.ReadAccounts });
+        using var browser = app.CreateBrowser();
+        using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
+
+        using var claims = await browser.FetchAsync("/session-claims");
+
+        Assert.Equal(HttpStatusCode.OK, claims.StatusCode);
+        using var json = JsonDocument.Parse(await claims.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(["bff_scheme", "bff_sid", "name", "permission", "sub"], json.RootElement.EnumerateArray().Select(claim => claim.GetString()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_Windows_user_without_a_SID_is_not_signed_in()
+    {
+        await using var app = await StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var login = await browser.NavigateAsync("/bff/login?scheme=windows", new AuthenticationHeaderValue("Negotiate", "bob"));
+
+        await login.AssertProblemAsync(HttpStatusCode.Forbidden, BffProblemCodes.SignInFailed);
+        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task IIS_and_HTTP_sys_do_not_authenticate_Windows_users_per_request()
+    {
+        await using var app = await StartAsync();
+
+        Assert.False(app.Services.GetRequiredService<IOptions<IISServerOptions>>().Value.AutomaticAuthentication);
+        Assert.False(app.Services.GetRequiredService<IOptions<IISOptions>>().Value.AutomaticAuthentication);
+        Assert.False(app.Services.GetRequiredService<IOptions<HttpSysOptions>>().Value.Authentication.AutomaticAuthentication);
     }
 
     [Fact]
@@ -136,28 +175,25 @@ public sealed class SigningInWithWindows
     }
 
     /// <summary>
-    /// Negotiate without Kerberos: <c>Authorization: Negotiate alice</c> authenticates CONTOSO\alice (SID, one group) and raises
-    /// <see cref="NegotiateEvents.OnAuthenticated"/> as the real handler does; no header: the challenge.
+    /// Negotiate without Kerberos: <c>Authorization: Negotiate alice</c> authenticates CONTOSO\alice (SID, one group, more claims),
+    /// <c>Negotiate bob</c> a user without a SID; no header: the challenge. Raises no <see cref="NegotiateEvents"/>, as on IIS or
+    /// HTTP.sys, where Negotiate hands the server's Windows user over as is.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
     private sealed class StubNegotiateHandler(IOptionsMonitor<NegotiateOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<NegotiateOptions>(options, logger, encoder)
     {
-        protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            if (!AuthenticationHeaderValue.TryParse(Request.Headers.Authorization, out var header) || header is not { Scheme: "Negotiate", Parameter: "alice" })
-                return AuthenticateResult.NoResult();
+            if (!AuthenticationHeaderValue.TryParse(Request.Headers.Authorization, out var header) || header is not { Scheme: "Negotiate", Parameter: "alice" or "bob" })
+                return Task.FromResult(AuthenticateResult.NoResult());
 
-            var identity = new ClaimsIdentity(
-                [new Claim(ClaimTypes.Name, @"CONTOSO\alice"), new Claim(ClaimTypes.PrimarySid, AliceSid), new Claim(ClaimTypes.GroupSid, TellersGroupSid)],
-                "Kerberos", ClaimTypes.Name, ClaimTypes.GroupSid);
-            var authenticated = new AuthenticatedContext(Context, Scheme, Options) { Principal = new ClaimsPrincipal(identity) };
-            await Options.Events!.Authenticated(authenticated);
-            if (authenticated.Result is not null)
-                return authenticated.Result;
-
-            authenticated.Success();
-            return authenticated.Result!;
+            Claim[] claims = header.Parameter == "alice"
+                ? [new(ClaimTypes.Name, @"CONTOSO\alice"), new(ClaimTypes.PrimarySid, AliceSid), new(ClaimTypes.GroupSid, TellersGroupSid),
+                    new(ClaimTypes.GroupSid, OtherGroupSid), new(ClaimTypes.Upn, "alice@contoso.example")]
+                : [new(ClaimTypes.Name, @"CONTOSO\bob")];
+            var identity = new ClaimsIdentity(claims, "Kerberos", ClaimTypes.Name, ClaimTypes.GroupSid);
+            return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true }, Scheme.Name)));
         }
 
         protected override Task HandleChallengeAsync(AuthenticationProperties properties)

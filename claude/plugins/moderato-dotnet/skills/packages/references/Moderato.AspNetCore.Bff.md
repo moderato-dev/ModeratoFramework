@@ -5,7 +5,7 @@ The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID C
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff" />` in the host (opt-in, not in `Moderato.Layer.Host`: JWT-bearer-only hosts don't need the OIDC handler).
 2. `builder.AddModeratoBff()` (binds `Moderato:Bff`), `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()`, and `RequireBffCsrfHeader()` on the group of the module endpoints.
-3. Windows sign-in (`--auth windows`): `builder.AddModeratoBffWindowsSignIn()` after `AddModeratoBff()` adds the `windows` scheme (`AddNegotiate`: Kerberos/NTLM). Host: IIS or HTTP.sys with Windows authentication on, or Kestrel over HTTP/1.1 with a Kerberos keytab (Linux); `NegotiateOptions` (LDAP for groups on Linux) stay ASP.NET Core's. Without `Authority` OpenID Connect is off and `windows` is the only sign-in. With `Moderato.AspNetCore.Identity` not yet: its validator stops the host (every sign-in must be an app user's).
+3. Windows sign-in (`--auth windows`): `builder.AddModeratoBffWindowsSignIn()` after `AddModeratoBff()` adds the `windows` scheme (`AddNegotiate`: Kerberos/NTLM). Host: IIS or HTTP.sys with Windows authentication on (their `AutomaticAuthentication` is turned off: no Windows user per request), or Kestrel over HTTP/1.1 with a Kerberos keytab (Linux; the user needs a SID); `NegotiateOptions` (LDAP for groups on Linux) stay ASP.NET Core's. Without `Authority` OpenID Connect is off and `windows` is the only sign-in. With `Moderato.AspNetCore.Identity` not yet: its validator stops the host (every sign-in must be an app user's).
 
 ## Use
 ```csharp
@@ -36,7 +36,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |-|-|
 |`GET /bff/login?returnUrl=/x`|302 to the authorize endpoint (`response_type=code`, S256 `code_challenge`, `state`, `nonce`); signed in: 302 to `/x`|
 |`GET /bff/login?scheme=<name>&returnUrl=/x`|Challenges that sign-in scheme (one of `/bff/schemes`); other names 400 `bff.unknown-sign-in-scheme`|
-|`GET /bff/login?scheme=windows&returnUrl=/x`|401 `WWW-Authenticate: Negotiate`; the browser repeats the request with its token: session cookie (`sub` = SID, the account name where the host gives none), 302 to `/x`. Negotiate only here, never per request|
+|`GET /bff/login?scheme=windows&returnUrl=/x`|401 `WWW-Authenticate: Negotiate`; the browser repeats the request with its token: session cookie (only the mapped claims, `sub` = SID), 302 to `/x`. No SID: 403 `bff.sign-in-failed`, a warning log, no session. Negotiate only here, never per request|
 |`GET /bff/login` without `Authority`|Challenges the first additional sign-in scheme (`windows`)|
 |`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first (when `Authority` is set), then `AdditionalSignInSchemes` (`no-store`)|
 |Callback `POST /bff/signin-oidc`|Session cookie, 302 to `returnUrl`; not a local path (`//host`, `/\host`, absolute, control characters) → `/`|
@@ -52,7 +52,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |-|-|
 |Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, browser-session (no `Expires`)|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
-|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token. `windows`: `sub` = SID, `name` = account name (`CONTOSO\alice`), `permission` per mapped group (the identity's role claims: group SIDs, LDAP group names on Linux)|
+|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token. `windows`: `sub` = SID (required: the login's provider key, ADR-0036), `name` = account name (`CONTOSO\alice`), `permission` per mapped group (the identity's role claims: group SIDs, LDAP group names on Linux)|
 |Tokens|Only the ID token (for `id_token_hint`: logout without a confirmation prompt). No access or refresh token: same-host API calls need none|
 |Lifetime|Sliding `IdleTimeout` (30 min = shell `idleTimeoutMinutes`), plus `AbsoluteLifetime` (8 h) from sign-in|
 |Store|In the cookie (no server-side store); change `CookieAuthenticationOptions.SessionStore` for one|
@@ -64,7 +64,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`ClientId`|—|Client at the identity provider; required with `Authority`|
 |`ClientSecret`|empty (public client, PKCE only)|Confidential client; configuration only, never code|
 |`AdditionalScopes`|—|On top of `openid profile email`|
-|`AdditionalSignInSchemes`|—|More sign-in schemes that sign into the BFF cookie (`persona`: added by `AddPersonaSignIn()`, `windows`: by `AddModeratoBffWindowsSignIn()`). A scheme that authenticates the login request itself (Negotiate) is signed in from that result; others are challenged|
+|`AdditionalSignInSchemes`|—|More sign-in schemes that sign into the BFF cookie (`persona`: added by `AddPersonaSignIn()`, `windows`: by `AddModeratoBffWindowsSignIn()`). Each must be a registered authentication scheme (checked at start). `windows` is signed in from the login request's Negotiate result, mapped to the session claims; others are challenged and sign in themselves|
 |`RoleClaimType`|`roles`|Claim or JSON path: `roles` (Entra ID app roles), `realm_access.roles`, `resource_access.<client>.roles` (Keycloak)|
 |`RolePermissions`|empty|Role (or Windows group) → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
 |`TenantClaimType`|`tenant_id`|ID token claim with the tenant id|
@@ -74,7 +74,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).
 
 ## Not built
-- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the two problem codes.
+- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the problem codes.
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · [Shell](../../../../moderato-react/skills/react-frontend/references/shell.md) · ADR-0006 · ADR-0017 (Keycloak in compose, tests use a fake identity provider)

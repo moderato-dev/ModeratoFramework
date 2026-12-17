@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
@@ -65,7 +66,7 @@ public sealed class BffOptions
 }
 
 /// <summary>Start-time validation of <see cref="BffOptions"/>.</summary>
-internal sealed class BffOptionsValidator(IHostEnvironment environment) : IValidateOptions<BffOptions>
+internal sealed class BffOptionsValidator(IHostEnvironment environment, IAuthenticationSchemeProvider schemes) : IValidateOptions<BffOptions>
 {
     public ValidateOptionsResult Validate(string? name, BffOptions options)
     {
@@ -84,7 +85,17 @@ internal sealed class BffOptionsValidator(IHostEnvironment environment) : IValid
             failures.Add($"{BffDefaults.SectionName}:AbsoluteLifetime must be at least IdleTimeout.");
         if (!options.CookieName.StartsWith("__Host-", StringComparison.Ordinal))
             failures.Add($"{BffDefaults.SectionName}:CookieName must start with __Host-.");
+        failures.AddRange(UnregisteredSignInSchemes(options));
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
+
+    /// <summary>Every additional sign-in scheme names a registered authentication scheme (a typo would offer a dead login).</summary>
+    private IEnumerable<string> UnregisteredSignInSchemes(BffOptions options)
+    {
+        // AuthenticationSchemeProvider answers from its options, synchronously.
+        var registered = schemes.GetAllSchemesAsync().GetAwaiter().GetResult().Select(scheme => scheme.Name).ToHashSet(StringComparer.Ordinal);
+        return options.AdditionalSignInSchemes.Where(scheme => !registered.Contains(scheme))
+            .Select(scheme => $"{BffDefaults.SectionName}:AdditionalSignInSchemes '{scheme}' is not a registered authentication scheme.");
     }
 
     private string? AuthorityFailure(BffOptions options)

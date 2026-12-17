@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -37,7 +39,7 @@ public static class BffHostApplicationBuilderExtensions
         var options = services.AddOptions<BffOptions>().Bind(builder.Configuration.GetSection(BffDefaults.SectionName));
         if (configure is not null) options.Configure(configure);
         options.ValidateOnStart();
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>())));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>(), provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
         services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
         AddOpenIdConnectWhenOn(services);
@@ -51,7 +53,8 @@ public static class BffHostApplicationBuilderExtensions
     /// <summary>
     /// Adds the <c>windows</c> sign-in scheme (ADR-0036): ASP.NET Core's Negotiate handler (Kerberos/NTLM), challenged once at
     /// <c>/bff/login?scheme=windows</c>; the user it authenticates there is signed into the BFF cookie (<c>sub</c> = SID, permissions
-    /// from the Windows groups through <see cref="BffOptions.RolePermissions"/>), never authenticated per request. Without
+    /// from the Windows groups through <see cref="BffOptions.RolePermissions"/>; a user without a SID is refused), never authenticated
+    /// per request: IIS and HTTP.sys automatic authentication is off. Without
     /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme. Host settings (Kestrel: Kerberos keytab and HTTP/1.1; IIS
     /// or HTTP.sys: Windows authentication on) and <see cref="NegotiateOptions"/> (LDAP for groups on Linux) stay ASP.NET Core's.
     /// </summary>
@@ -66,17 +69,11 @@ public static class BffHostApplicationBuilderExtensions
         {
             if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.WindowsScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.WindowsScheme);
         });
-        services.AddOptions<NegotiateOptions>(BffDefaults.WindowsScheme)
-            .Configure<IOptions<BffOptions>, IOptions<PermissionOptions>>((negotiate, bff, permissions) =>
-                (negotiate.Events ??= new NegotiateEvents()).OnAuthenticated = context =>
-                {
-                    var principal = BffClaims.ToWindowsSessionPrincipal(context.Principal!, context.Scheme.Name, bff.Value, permissions.Value.ClaimType);
-                    if (principal is null)
-                        context.Fail("The Windows user has no SID or name.");
-                    else
-                        context.Principal = principal;
-                    return Task.CompletedTask;
-                });
+        // Windows authentication only at /bff/login (ADR-0036): IIS and HTTP.sys would otherwise put the Windows user on every
+        // request, the session cookie aside. Kestrel ignores these options.
+        services.Configure<IISServerOptions>(iis => iis.AutomaticAuthentication = false);
+        services.Configure<IISOptions>(iis => iis.AutomaticAuthentication = false);
+        services.Configure<HttpSysOptions>(httpSys => httpSys.Authentication.AutomaticAuthentication = false);
         return builder;
     }
 
