@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+
 
 namespace Moderato.ServiceDefaults;
 
@@ -16,5 +18,5 @@ public sealed class ServiceDefaultsCorsOptions
     public string[] ExposedHeaders { get; set; } = ["ETag", "Location", "Retry-After", "Idempotent-Replayed", ModeratoAppVersion.HeaderName];
 
     /// <summary>Methods a browser may use, including <c>QUERY</c>.</summary>
-    public string[] AllowedMethods { get; set; } = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "QUERY"];
+    public string[] AllowedMethods { get; set; } = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", HttpMethods.Query];
 }

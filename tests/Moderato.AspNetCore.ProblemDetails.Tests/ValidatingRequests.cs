@@ -21,7 +21,7 @@ public sealed class ValidatingRequests : IAsyncLifetime
     {
         _app = await BankingApi.StartAsync(app =>
         {
-            app.MapMethods("/banking/customers/eligible", ["QUERY"], (PageRequest query) => TypedResults.Ok(query));
+            app.MapMethods("/banking/customers/eligible", [HttpMethods.Query], (PageRequest query) => TypedResults.Ok(query));
             app.MapGet("/banking/accounts/{accountId}", (Guid accountId) => TypedResults.Ok(accountId));
         });
         _client = _app.GetTestClient();

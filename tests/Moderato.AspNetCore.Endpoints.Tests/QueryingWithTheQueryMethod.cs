@@ -56,7 +56,7 @@ public sealed class QueryingWithTheQueryMethod : IAsyncLifetime
     }
 
     [Fact]
-    public void The_endpoint_answers_the_native_QUERY_method()
+    public void The_endpoint_is_mapped_on_the_native_QUERY_method()
     {
         var methods = _app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
             .Single(endpoint => endpoint.RoutePattern.RawText == "/api/banking/customers/eligible-for-account")

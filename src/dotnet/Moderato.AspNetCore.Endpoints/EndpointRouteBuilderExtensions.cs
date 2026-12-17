@@ -26,7 +26,7 @@ public static class EndpointRouteBuilderExtensions
     }
 
     /// <summary>
-    /// Maps an HTTP <c>QUERY</c> endpoint (RFC 9110 extension: safe, idempotent, with a body), which is
+    /// Maps an HTTP <c>QUERY</c> endpoint (RFC 10008: safe, idempotent, with a body), which is
     /// <c>MapMethods(pattern, [HttpMethods.Query], handler)</c>. A complex parameter binds from the
     /// JSON body, as for <c>POST</c>; OpenAPI 3.2 documents it as a <c>query</c> operation.
     /// </summary>
