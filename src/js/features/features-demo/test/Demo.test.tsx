@@ -1,6 +1,6 @@
-import { createI18n } from '@moderato/i18n';
-import { testApp } from '@moderato/shell/testing';
-import { tailwindComponents } from '@moderato/ui-tailwind';
+import { createI18n } from '@moderato-dev/i18n';
+import { testApp } from '@moderato-dev/shell/testing';
+import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,11 @@
-import { Badge, DescriptionList, EmptyState, Table, type TableColumn, type TableSort } from '@moderato/ui-contracts';
+import {
+  Badge,
+  DescriptionList,
+  EmptyState,
+  Table,
+  type TableColumn,
+  type TableSort,
+} from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';

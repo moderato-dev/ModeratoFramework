@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Progress, Spinner, Stack, useToast } from '@moderato/ui-contracts';
+import { Alert, Badge, Button, Progress, Spinner, Stack, useToast } from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback' } satisfies Meta;

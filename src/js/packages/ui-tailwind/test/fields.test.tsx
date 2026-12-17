@@ -8,7 +8,7 @@ import {
   Select,
   Switch,
   TextField,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';

@@ -43,7 +43,7 @@ describe('generating message types from the base language', () => {
   });
 
   it('registers the namespace for typed useTranslation', () => {
-    expect(output).toContain("declare module '@moderato/i18n' {");
+    expect(output).toContain("declare module '@moderato-dev/i18n' {");
     expect(output).toContain('accounts: AccountsMessages;');
   });
 

@@ -1,5 +1,5 @@
 {
-  "$comment": "One set of ICU vectors for both stacks: Moderato.Localization.Tests (FormattingTheSharedCases) and @moderato/i18n (icu-formatting.test.ts). A message formats identically in a ProblemDetails detail and in the browser. Dates: {\"date\": ISO-8601}, shown in timeZone.",
+  "$comment": "One set of ICU vectors for both stacks: Moderato.Localization.Tests (FormattingTheSharedCases) and @moderato-dev/i18n (icu-formatting.test.ts). A message formats identically in a ProblemDetails detail and in the browser. Dates: {\"date\": ISO-8601}, shown in timeZone.",
   "timeZone": "UTC",
   "cases": [
     { "name": "simple placeholders", "locale": "en", "pattern": "At most {maximum} accounts; you have {actual}.", "values": { "maximum": 5, "actual": 6 }, "expected": "At most 5 accounts; you have 6." },

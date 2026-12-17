@@ -49,9 +49,9 @@ const JS_LEVEL = {
   tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling',
 };
 
-/** Level of a `Moderato.*` or `@moderato/*` package: 0-3, 'tooling', 'bundle', or undefined (not in the table). */
+/** Level of a `Moderato.*` or `@moderato-dev/*` package: 0-3, 'tooling', 'bundle', or undefined (not in the table). */
 export function packageLevel(id) {
-  if (id.startsWith('@moderato/')) return JS_LEVEL[id.slice('@moderato/'.length)];
+  if (id.startsWith('@moderato-dev/')) return JS_LEVEL[id.slice('@moderato-dev/'.length)];
   const name = id.replace(/^Moderato\./, '');
   const segments = name.split('.');
   if (segments.length > 1 && segments.at(-1) in SUFFIX_LEVEL) return SUFFIX_LEVEL[segments.at(-1)];
@@ -61,7 +61,7 @@ export function packageLevel(id) {
 
 // Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/js.
 const family = (id) => {
-  if (id.startsWith('@moderato/')) return id;
+  if (id.startsWith('@moderato-dev/')) return id;
   const [first, second] = id.replace(/^Moderato\./, '').split('.');
   return first === 'Modules' ? `Modules.${second}` : first;
 };

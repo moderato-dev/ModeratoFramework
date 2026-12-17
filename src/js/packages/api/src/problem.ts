@@ -31,7 +31,7 @@ export function toFieldName(key: string): string {
     .join('.');
 }
 
-/** A failed API call. Thrown by every `@moderato/api` call; TanStack Query puts it in `error`. */
+/** A failed API call. Thrown by every `@moderato-dev/api` call; TanStack Query puts it in `error`. */
 export class ApiProblem extends Error {
   override readonly name = 'ApiProblem';
   readonly kind: ApiProblemKind;

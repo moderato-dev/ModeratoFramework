@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 1. Current version: `global.json` → `msbuild-sdks.Moderato.Sdk`. Target: argument.
 2. Read every guide in `${CLAUDE_PLUGIN_ROOT}/skills/upgrade/versions/` with current < version ≤ target, oldest first. No guide = no breaking changes.
-3. Bump all at once: `global.json`, `@moderato/*` in `package.json`, plugin version in `.claude/settings.json`.
+3. Bump all at once: `global.json`, `@moderato-dev/*` in `package.json`, plugin version in `.claude/settings.json`.
 4. Per guide, in order:
    1. Run its automatic steps (code fixes: `dotnet format analyzers --diagnostics <ids>`).
    2. Apply its manual steps.

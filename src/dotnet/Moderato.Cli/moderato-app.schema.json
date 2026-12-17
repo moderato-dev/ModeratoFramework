@@ -76,7 +76,7 @@
     },
     "localJs": {
       "type": "string",
-      "description": "Framework development: folder of locally packed @moderato/* tarballs (node scripts/pack-local-js.mjs). No trailing slash, no < > & or quotes. Empty: the Moderato npm registry (ADR-0013).",
+      "description": "Framework development: folder of locally packed @moderato-dev/* tarballs (node scripts/pack-local-js.mjs). No trailing slash, no < > & or quotes. Empty: the Moderato npm registry (ADR-0013).",
       "pattern": "^$|^[^<>&\"']*[^<>&\"'/\\\\]$",
       "default": "",
       "x-template-parameter": "localJs"

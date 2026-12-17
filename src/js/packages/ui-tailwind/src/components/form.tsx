@@ -1,4 +1,4 @@
-import type { ErrorSummaryProps, FormProps } from '@moderato/ui-contracts';
+import type { ErrorSummaryProps, FormProps } from '@moderato-dev/ui-contracts';
 import { use, useEffect, useId, useRef } from 'react';
 import styles from './form.module.css';
 import { FormIdContext } from './shared.js';

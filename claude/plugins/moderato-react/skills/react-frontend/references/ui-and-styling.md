@@ -1,8 +1,8 @@
 # UI and styling
 
 ## Contracts and adapters
-- `@moderato/ui-contracts`: props/events of every component (`contractNames`), layout primitives (`Stack`, `PageHeader`, `Table`, `Form`, `TextField`, …), `UiProvider`. Features import contracts only; the app picks the adapter (`tailwindComponents`) and passes it to `startApp`.
-- `@moderato/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + adapter implementation + story.
+- `@moderato-dev/ui-contracts`: props/events of every component (`contractNames`), layout primitives (`Stack`, `PageHeader`, `Table`, `Form`, `TextField`, …), `UiProvider`. Features import contracts only; the app picks the adapter (`tailwindComponents`) and passes it to `startApp`.
+- `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + adapter implementation + story.
 - Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, toast.
 
 ## Styling rule
@@ -17,7 +17,7 @@ Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); comp
 // actions.tsx
 className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styles['button--sm'])}
 ```
-- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato/ui-tailwind/styles.css'` once in `main.tsx`.
+- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
 - Enforced by tests in `ui-tailwind/test/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
 - Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
 
@@ -29,10 +29,10 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
 No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no money formatting (a `formatMoney` helper over `Intl.NumberFormat`; or `{amount, number, ::currency/EUR}` in a message; features cannot share code below `shell`, so keep one copy in the app and pass it in, or accept the duplicate), no `ToggleButtonGroup`.
 
-## i18n (`@moderato/i18n`)
+## i18n (`@moderato-dev/i18n`)
 - ICU via FormatJS `intl-messageformat` (ADR-0045); i18next only loads namespaces. Numbers and dates take a type: `{n, number}`, `{d, date}` (FormatJS leaves `{n}` ungrouped; the generated types reject a `Date` in `{d}`). Select keys without `-` (`tooLong`).
 - One namespace per package: `defineNamespace('orders', { en: () => import('./locales/en.json', { with: { type: 'json' } }), nl: … })`; the app registers them in `createI18n({ language, namespaces })`; `pickLanguage(supported)` picks the browser's.
-- Base language file `src/locales/en.json` (`"@key"` entries describe messages for translators); `moderato-i18n generate` (or the Vite plugin `moderatoI18n()` from `@moderato/i18n/vite`, in dev and build) writes `messages.gen.ts`: typed keys and ICU parameters, so `t('count', { count })` is checked.
+- Base language file `src/locales/en.json` (`"@key"` entries describe messages for translators); `moderato-i18n generate` (or the Vite plugin `moderatoI18n()` from `@moderato-dev/i18n/vite`, in dev and build) writes `messages.gen.ts`: typed keys and ICU parameters, so `t('count', { count })` is checked.
 - `moderato-i18n check` fails when `messages.gen.ts` is stale; `moderato-i18n validate --sources src` checks every language against the base (keys, placeholders, ICU, metadata) and reports unused keys. Both run in `build` / `lint`.
 - Keys built at run time: one dotted prefix per enum in a `t()` template literal (``t(`state.${state}`)``); `moderato-i18n validate` counts every key starting with that prefix (`state.`) as used (only inside `t(`, only a prefix ending in `.`). Navigation labels: `labelKey` + `namespace` on the `NavigationItem` (the layout translates them), not a fixed string.
 - Languages: the generator writes the app's languages only (`languages` in `turbo/generators/config.ts`, default en + nl).

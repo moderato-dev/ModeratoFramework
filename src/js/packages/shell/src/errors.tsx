@@ -1,5 +1,5 @@
-import { isApiProblem } from '@moderato/api';
-import { Alert, Button, Text } from '@moderato/ui-contracts';
+import { isApiProblem } from '@moderato-dev/api';
+import { Alert, Button, Text } from '@moderato-dev/ui-contracts';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useShell } from './context.js';
 import { describeError } from './messages.js';

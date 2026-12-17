@@ -1,6 +1,6 @@
 # Releases the framework (ADR-0038, ADR-0013, #106, #77): the only place a version is made. Committed files carry 0.0.0-dev;
 # this workflow stamps the version (sync-version --set) on a detached commit that only the tag points at (no branch changes;
-# the Claude Code marketplace installs plugins from git, so the tag must carry the real version), packs, publishes Moderato.* (NuGet) and @moderato/* (npm) to GitHub
+# the Claude Code marketplace installs plugins from git, so the tag must carry the real version), packs, publishes Moderato.* (NuGet) and @moderato-dev/* (npm) to GitHub
 # Packages and the devcontainer image to GHCR, moves the floating aliases, then creates the immutable GitHub release (the tag is pushed right after plan).
 # Logic: scripts/release.mjs + scripts/lib/release.mjs (tested); this file only wires the steps.
 name: Release
@@ -113,7 +113,7 @@ jobs:
         run: node scripts/sync-version.mjs --set "$VERSION"
       - name: Pack NuGet (Moderato.*, Moderato.Sdk, templates)
         run: dotnet pack Moderato.slnx -c Release -o release/nuget -p:ContinuousIntegrationBuild=true
-      - name: Pack npm (@moderato/*)
+      - name: Pack npm (@moderato-dev/*)
         run: |
           node scripts/pack-local-js.mjs
           mkdir -p release/npm && cp .npm-local/*.tgz release/npm/
@@ -166,15 +166,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: dotnet nuget push "release/nuget/*.nupkg" --source "$NUGET_FEED" --api-key "$GITHUB_TOKEN" --skip-duplicate
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: vars.MODERATO_NPM_PUBLISH == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: ${{ env.NPM_REGISTRY }}
-          scope: '@moderato' # only @moderato/* goes to GitHub Packages (setup-node writes @scope:registry), never to npmjs
-      # Off until the npm scope is decided: GitHub Packages accepts only @<owner>/* (@moderato-dev), not @moderato (#77);
-      # until then the scope line above (and this publish) may change with that decision.
+          scope: '@moderato-dev' # only @moderato-dev/* goes to GitHub Packages (setup-node writes @scope:registry), never to npmjs
       - name: npm to GitHub Packages, under its dist-tag (never latest by default), then the other aliases
-        if: vars.MODERATO_NPM_PUBLISH == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
           NPM_TAG: ${{ needs.plan.outputs.npm-tag }}

@@ -1,4 +1,4 @@
-import { Pagination } from '@moderato/ui-contracts';
+import { Pagination } from '@moderato-dev/ui-contracts';
 import { useNavigate } from '@tanstack/react-router';
 
 interface Paged {

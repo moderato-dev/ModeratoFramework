@@ -1,4 +1,4 @@
-import { defaultPageSize, maxPageSize } from '@moderato/api';
+import { defaultPageSize, maxPageSize } from '@moderato-dev/api';
 
 /**
  * URL state: typed, validated search params for TanStack Router's `validateSearch`.

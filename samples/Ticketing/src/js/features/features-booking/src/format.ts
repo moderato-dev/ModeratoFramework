@@ -1,4 +1,4 @@
-import { isApiProblem } from '@moderato/api';
+import { isApiProblem } from '@moderato-dev/api';
 
 /** Money for display; amounts travel as cents. */
 export const formatMoney = (language: string, cents: number, currency = 'EUR') =>

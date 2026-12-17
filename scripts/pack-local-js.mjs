@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Packs every @moderato/* package into <repo>/.npm-local/ (pnpm pack: workspace:* ranges become the version), the JavaScript
-// counterpart of pack-local.mjs. `dotnet new moderato-app --local-js <that folder>` makes the generated app resolve @moderato/*
+// Packs every @moderato-dev/* package into <repo>/.npm-local/ (pnpm pack: workspace:* ranges become the version), the JavaScript
+// counterpart of pack-local.mjs. `dotnet new moderato-app --local-js <that folder>` makes the generated app resolve @moderato-dev/*
 // from these tarballs (pnpm.overrides); packages are not published.
 // Usage: node scripts/pack-local-js.mjs [--no-build]
 import { execFileSync } from 'node:child_process';
@@ -18,7 +18,7 @@ const pnpm = (args, cwd) => execFileSync(process.platform === 'win32' ? 'pnpm.cm
 // The stamp (hash of the inputs before packing) lets template-smoke reuse this pack (#128).
 const build = !process.argv.includes('--no-build');
 const inputs = currentPackInputsHash(root);
-if (build) pnpm(['exec', 'turbo', 'run', 'build', '--filter=@moderato/*'], root);
+if (build) pnpm(['exec', 'turbo', 'run', 'build', '--filter=@moderato-dev/*'], root);
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

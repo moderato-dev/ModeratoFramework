@@ -1,4 +1,4 @@
-import { Select } from '@moderato/ui-contracts';
+import { Select } from '@moderato-dev/ui-contracts';
 import { useSyncExternalStore } from 'react';
 import { useShell } from './context.js';
 

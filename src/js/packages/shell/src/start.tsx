@@ -1,6 +1,6 @@
-import type { I18n } from '@moderato/i18n';
-import { I18nProvider } from '@moderato/i18n';
-import { UiProvider, type DeepPartial, type UiComponents, type UiMessages } from '@moderato/ui-contracts';
+import type { I18n } from '@moderato-dev/i18n';
+import { I18nProvider } from '@moderato-dev/i18n';
+import { UiProvider, type DeepPartial, type UiComponents, type UiMessages } from '@moderato-dev/ui-contracts';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 import { StrictMode, useMemo, type ReactNode } from 'react';

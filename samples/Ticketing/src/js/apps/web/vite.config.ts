@@ -1,4 +1,4 @@
-import { moderatoI18n } from '@moderato/i18n/vite';
+import { moderatoI18n } from '@moderato-dev/i18n/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 

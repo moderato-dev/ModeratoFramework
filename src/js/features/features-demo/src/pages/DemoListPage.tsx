@@ -1,4 +1,4 @@
-import { useTranslation } from '@moderato/i18n';
+import { useTranslation } from '@moderato-dev/i18n';
 import {
   Link,
   PageHeader,
@@ -9,8 +9,8 @@ import {
   TextField,
   EmptyState,
   type TableColumn,
-} from '@moderato/ui-contracts';
-import { useRouteSearch } from '@moderato/shell';
+} from '@moderato-dev/ui-contracts';
+import { useRouteSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { listDemo } from '../api/index.js';

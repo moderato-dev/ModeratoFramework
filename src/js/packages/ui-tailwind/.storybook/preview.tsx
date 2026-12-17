@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
-import { ToastProvider, UiProvider } from '@moderato/ui-contracts';
+import { ToastProvider, UiProvider } from '@moderato-dev/ui-contracts';
 import { tailwindComponents } from '../src/index.js';
 
 const preview: Preview = {

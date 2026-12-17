@@ -1,5 +1,5 @@
 {
-  "name": "@moderato/eslint-config",
+  "name": "@moderato-dev/eslint-config",
   "version": "0.0.0-dev",
   "description": "Flat ESLint config: typescript-eslint strict-type-checked, React hooks, jsx-a11y, Prettier compat and Moderato feature boundaries.",
   "license": "UNLICENSED",
@@ -32,7 +32,7 @@
     "typescript": ">=6.0.0 <6.1.0"
   },
   "devDependencies": {
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@types/node": "24.19.5",
     "eslint": "9.39.5",
     "typescript": "6.0.3",

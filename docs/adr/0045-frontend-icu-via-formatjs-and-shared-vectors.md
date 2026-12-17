@@ -3,7 +3,7 @@
 Accepted · frontend · 2026-12-17 (owner, with the clarification on errors and shared forms)
 
 ## Context
-- ADR-0009/0027 had `@moderato/i18n` carry its own ICU parser, formatter and plural rules (a port of the backend's subset); we should not maintain ICU (#42).
+- ADR-0009/0027 had `@moderato-dev/i18n` carry its own ICU parser, formatter and plural rules (a port of the backend's subset); we should not maintain ICU (#42).
 - The backend's formatter (`Moderato.Localization`) is also hand-written; its parser is linked into the source generator (build-time checks MODL001-MODL012 with positions).
 - .NET libraries evaluated (2026-12-17):
   - `MessageFormat` (jeffijoe/messageformat.net) 8.0.0: MIT, one maintainer, last release 2026-02, net8/net10/netstandard2.0 (runs on .NET 11); plural, select, selectordinal, number (integer, currency, percent), date (short, full), time (short, medium), custom formatters. Gaps: `#` is the raw `double` in the current thread culture (no grouping; a custom formatter cannot change it), unselected branches and unknown types are not validated, no AST or positions for the generator, a missing argument throws.
@@ -11,7 +11,7 @@ Accepted · frontend · 2026-12-17 (owner, with the clarification on errors and 
   - .NET itself has no MessageFormat API.
 
 ## Decision
-- `@moderato/i18n` formats with FormatJS `intl-messageformat` and parses (generator, validator) with `@formatjs/icu-messageformat-parser`; tags are literal text (`ignoreTag`).
+- `@moderato-dev/i18n` formats with FormatJS `intl-messageformat` and parses (generator, validator) with `@formatjs/icu-messageformat-parser`; tags are literal text (`ignoreTag`).
 - Date and time styles are configured to the backend's (.NET `d`, `D`, `t`, `T`); the time zone applies to every date and time argument.
 - `select` keys are camelCase (FormatJS rejects `-`): the generator maps enum members `TooLong` → `tooLong`, the backend parser rejects `-`.
 - Frontend-only messages may use full ICU (number and date skeletons); messages shared with the backend stay in the backend's subset.

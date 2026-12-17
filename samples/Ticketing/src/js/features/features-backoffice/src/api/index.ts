@@ -1,5 +1,5 @@
-import { queryScope } from '@moderato/api';
-import { appApi } from '@moderato/shell';
+import { queryScope } from '@moderato-dev/api';
+import { appApi } from '@moderato-dev/shell';
 import type { paths } from './schema.gen.js';
 
 /** The feature's typed client: same instance as the rest of the app (CSRF, traceparent, 401 → login). */

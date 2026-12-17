@@ -1,5 +1,5 @@
-import { queryScope } from '@moderato/api';
-import { appApi } from '@moderato/shell';
+import { queryScope } from '@moderato-dev/api';
+import { appApi } from '@moderato-dev/shell';
 import type { DemoSearch } from '../search.js';
 import type { paths } from './schema.gen.js';
 

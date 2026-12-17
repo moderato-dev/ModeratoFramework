@@ -1,5 +1,5 @@
 {
-  "name": "@moderato/i18n",
+  "name": "@moderato-dev/i18n",
   "version": "0.0.0-dev",
   "description": "i18next with ICU via FormatJS, typed keys and parameters, a Vite type generator and a locale validator.",
   "license": "UNLICENSED",
@@ -52,8 +52,8 @@
     }
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

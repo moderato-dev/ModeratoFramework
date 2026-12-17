@@ -1,7 +1,7 @@
-import { isApiProblem, useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { canSave, UnsavedChangesGuard, useRouteParams } from '@moderato/shell';
-import { Alert, Badge, Button, Card, DescriptionList, Dialog, Form, NumberField, PageHeader, Stack } from '@moderato/ui-contracts';
+import { isApiProblem, useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { canSave, UnsavedChangesGuard, useRouteParams } from '@moderato-dev/shell';
+import { Alert, Badge, Button, Card, DescriptionList, Dialog, Form, NumberField, PageHeader, Stack } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';

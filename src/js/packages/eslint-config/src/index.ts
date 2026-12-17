@@ -32,7 +32,7 @@ export interface ModeratoConfigOptions {
 }
 
 export const plugin: ESLint.Plugin = {
-  meta: { name: '@moderato/eslint-config', version: '0.1.0' },
+  meta: { name: '@moderato-dev/eslint-config', version: '0.1.0' },
   rules: { 'feature-boundaries': featureBoundaries, 'no-ui-plumbing': noUiPlumbing },
 };
 
@@ -46,8 +46,11 @@ const businessImports = [
     group: ['@tanstack/react-query', '@tanstack/query-*'],
     message: 'UI components hold no server state; features fetch data.',
   },
-  { group: ['openapi-fetch', '@moderato/api', '@moderato/api/*'], message: 'UI components do not call the API.' },
-  { group: ['@moderato/shell', '@moderato/shell/*'], message: 'UI components do not depend on the shell.' },
+  {
+    group: ['openapi-fetch', '@moderato-dev/api', '@moderato-dev/api/*'],
+    message: 'UI components do not call the API.',
+  },
+  { group: ['@moderato-dev/shell', '@moderato-dev/shell/*'], message: 'UI components do not depend on the shell.' },
   { group: ['**/features-*', '@*/features-*'], message: 'UI components never import features.' },
 ];
 

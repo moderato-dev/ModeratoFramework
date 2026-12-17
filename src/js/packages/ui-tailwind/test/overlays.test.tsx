@@ -1,4 +1,4 @@
-import { Button, Dialog, Menu, Popover } from '@moderato/ui-contracts';
+import { Button, Dialog, Menu, Popover } from '@moderato-dev/ui-contracts';
 import { fireEvent, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';

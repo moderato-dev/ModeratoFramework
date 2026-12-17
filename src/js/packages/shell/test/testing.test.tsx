@@ -1,7 +1,7 @@
 import { createRoute } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { UiComponents } from '@moderato/ui-contracts';
+import type { UiComponents } from '@moderato-dev/ui-contracts';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { appApi, defineFeature, rootRoute, usePermission } from '../src/index.js';

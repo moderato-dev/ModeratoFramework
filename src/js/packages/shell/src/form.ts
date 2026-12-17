@@ -1,5 +1,5 @@
-import { isApiProblem } from '@moderato/api';
-import type { ErrorSummaryItem } from '@moderato/ui-contracts';
+import { isApiProblem } from '@moderato-dev/api';
+import type { ErrorSummaryItem } from '@moderato-dev/ui-contracts';
 import type { AnyFieldApi, AnyFormApi } from '@tanstack/react-form';
 
 /**

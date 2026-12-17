@@ -5,7 +5,7 @@ export interface FeatureOptions {
   name: string;
   /** npm scope of the app's packages (`@acme`). */
   scope: string;
-  /** Version range of the `@moderato/*` packages: the framework version, or `workspace:*` inside the framework. */
+  /** Version range of the `@moderato-dev/*` packages: the framework version, or `workspace:*` inside the framework. */
   moderatoVersion: string;
   /** Permission that guards the feature's navigation entry; default `<name>.read`. */
   permission?: string;
@@ -68,42 +68,42 @@ function packageJson(n: FeatureNames, o: FeatureOptions) {
     },
     dependencies: {},
     peerDependencies: {
-      '@moderato/api': m,
-      '@moderato/i18n': m,
-      '@moderato/shell': m,
-      '@moderato/ui-contracts': m,
+      '@moderato-dev/api': m,
+      '@moderato-dev/i18n': m,
+      '@moderato-dev/shell': m,
+      '@moderato-dev/ui-contracts': m,
       '@tanstack/react-form': '^1.33.0',
       '@tanstack/react-query': '^5.108.0',
       '@tanstack/react-router': '^1.171.0',
       react: '^19.0.0',
     },
     devDependencies: {
-      '@moderato/api': m,
-      '@moderato/eslint-config': m,
-      '@moderato/i18n': m,
-      '@moderato/shell': m,
-      '@moderato/tsconfig': m,
-      '@moderato/ui-contracts': m,
-      '@moderato/ui-tailwind': m,
+      '@moderato-dev/api': m,
+      '@moderato-dev/eslint-config': m,
+      '@moderato-dev/i18n': m,
+      '@moderato-dev/shell': m,
+      '@moderato-dev/tsconfig': m,
+      '@moderato-dev/ui-contracts': m,
+      '@moderato-dev/ui-tailwind': m,
       ...toolVersions,
     },
   });
 }
 
 const tsconfig = json({
-  extends: '@moderato/tsconfig/library.json',
+  extends: '@moderato-dev/tsconfig/library.json',
   compilerOptions: { noEmit: true, rootDir: '.', types: ['@testing-library/jest-dom/vitest'] },
   include: ['src', 'test', '*.ts'],
 });
 
 const tsconfigBuild = json({
-  extends: '@moderato/tsconfig/library.json',
+  extends: '@moderato-dev/tsconfig/library.json',
   compilerOptions: { rootDir: 'src', outDir: 'dist' },
   include: ['src'],
   exclude: ['src/**/*.test.tsx'],
 });
 
-const eslintConfig = `import { moderato } from '@moderato/eslint-config';
+const eslintConfig = `import { moderato } from '@moderato-dev/eslint-config';
 
 export default moderato({ tsconfigRootDir: import.meta.dirname, role: 'feature' });
 `;
@@ -258,8 +258,8 @@ function locales(n: FeatureNames): Record<string, Record<string, string>> {
 }
 
 function apiModule(n: FeatureNames) {
-  return `import { queryScope } from '@moderato/api';
-import { appApi } from '@moderato/shell';
+  return `import { queryScope } from '@moderato-dev/api';
+import { appApi } from '@moderato-dev/shell';
 import type { ${n.pascal}Search } from '../search.js';
 import type { paths } from './schema.gen.js';
 
@@ -277,7 +277,7 @@ export const get${n.pascal} = (id: string) => ${n.camel}Queries.get('detail', '/
 }
 
 function searchModule(n: FeatureNames) {
-  return `import { defineSearch, listSearch, type SearchOf } from '@moderato/shell';
+  return `import { defineSearch, listSearch, type SearchOf } from '@moderato-dev/shell';
 
 /** The list page's URL state: \`?page=2&q=ada&sort=name\`. */
 export const ${n.camel}SearchSchema = listSearch(['name'], { sort: 'name' });
@@ -290,7 +290,7 @@ function i18nModule(n: FeatureNames, languages: readonly string[]) {
   const loaders = languages
     .map((l) => `  ${l}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`)
     .join('\n');
-  return `import { defineNamespace } from '@moderato/i18n';
+  return `import { defineNamespace } from '@moderato-dev/i18n';
 import './locales/messages.gen.js';
 
 /** Register in the app: \`createI18n({ namespaces: [${n.camel}Messages, …] })\`. */
@@ -301,9 +301,9 @@ ${loaders}
 }
 
 function listPage(n: FeatureNames) {
-  return `import { useTranslation } from '@moderato/i18n';
-import { Link, PageHeader, Pagination, Stack, Table, Text, TextField, EmptyState, type TableColumn } from '@moderato/ui-contracts';
-import { useRouteSearch } from '@moderato/shell';
+  return `import { useTranslation } from '@moderato-dev/i18n';
+import { Link, PageHeader, Pagination, Stack, Table, Text, TextField, EmptyState, type TableColumn } from '@moderato-dev/ui-contracts';
+import { useRouteSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { list${n.pascal} } from '../api/index.js';
@@ -357,9 +357,9 @@ export function ${n.pascal}ListPage() {
 }
 
 function detailPage(n: FeatureNames) {
-  return `import { useTranslation } from '@moderato/i18n';
-import { DescriptionList, PageHeader, Stack } from '@moderato/ui-contracts';
-import { useRouteParams } from '@moderato/shell';
+  return `import { useTranslation } from '@moderato-dev/i18n';
+import { DescriptionList, PageHeader, Stack } from '@moderato-dev/ui-contracts';
+import { useRouteParams } from '@moderato-dev/shell';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { get${n.pascal} } from '../api/index.js';
 import { ${n.camel}DetailRoute as route } from '../routes.js';
@@ -379,7 +379,7 @@ export function ${n.pascal}DetailPage() {
 }
 
 function routesModule(n: FeatureNames) {
-  return `import { rootRoute } from '@moderato/shell';
+  return `import { rootRoute } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
 import { get${n.pascal}, list${n.pascal} } from './api/index.js';
 import { validate${n.pascal}Search } from './search.js';
@@ -404,7 +404,7 @@ export const ${n.camel}DetailRoute = createRoute({
 }
 
 function indexModule(n: FeatureNames, permission: string) {
-  return `import { defineFeature } from '@moderato/shell';
+  return `import { defineFeature } from '@moderato-dev/shell';
 import { ${n.camel}DetailRoute, ${n.camel}ListRoute } from './routes.js';
 
 export { ${n.camel}Messages } from './i18n.js';
@@ -420,9 +420,9 @@ export const ${n.camel}Feature = defineFeature({
 }
 
 function pageTest(n: FeatureNames) {
-  return `import { createI18n } from '@moderato/i18n';
-import { testApp } from '@moderato/shell/testing';
-import { tailwindComponents } from '@moderato/ui-tailwind';
+  return `import { createI18n } from '@moderato-dev/i18n';
+import { testApp } from '@moderato-dev/shell/testing';
+import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

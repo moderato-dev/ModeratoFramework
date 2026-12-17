@@ -1,4 +1,4 @@
-import { defineNamespace } from '@moderato/i18n';
+import { defineNamespace } from '@moderato-dev/i18n';
 import './locales/messages.gen.js';
 
 /** Register in the app: `createI18n({ namespaces: [backofficeMessages, …] })`. */

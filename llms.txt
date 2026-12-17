@@ -120,7 +120,7 @@
 - [Upgrade to 0.1.0](claude/plugins/moderato-engineering/skills/upgrade/versions/0.1.0.md)
 - [Frontend architecture](claude/plugins/moderato-react/skills/react-frontend/references/architecture.md)
 - [Forms and errors](claude/plugins/moderato-react/skills/react-frontend/references/forms-and-errors.md)
-- [Shell (`@moderato/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
+- [Shell (`@moderato-dev/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
 - [State and data](claude/plugins/moderato-react/skills/react-frontend/references/state-and-data.md)
 - [UI and styling](claude/plugins/moderato-react/skills/react-frontend/references/ui-and-styling.md)
 

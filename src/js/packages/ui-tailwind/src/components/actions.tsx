@@ -1,4 +1,4 @@
-import { useUiEnvironment, type ButtonProps, type LinkProps } from '@moderato/ui-contracts';
+import { useUiEnvironment, type ButtonProps, type LinkProps } from '@moderato-dev/ui-contracts';
 import type { MouseEvent } from 'react';
 import styles from './actions.module.css';
 import { cx, VisuallyHidden } from './shared.js';

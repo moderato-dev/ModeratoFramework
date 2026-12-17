@@ -33,7 +33,7 @@ describe('a feature package', () => {
       'feature',
       'features-accounts',
       'src/index.ts',
-      "export { Button } from '@moderato/ui-tailwind';\n",
+      "export { Button } from '@moderato-dev/ui-tailwind';\n",
     );
     expect(rules).toContain('moderato/feature-boundaries');
   });
@@ -43,7 +43,7 @@ describe('a feature package', () => {
       'feature',
       'features-accounts',
       'test/AccountsPage.test.tsx',
-      "export { tailwindComponents } from '@moderato/ui-tailwind';\n",
+      "export { tailwindComponents } from '@moderato-dev/ui-tailwind';\n",
     );
     expect(rules).not.toContain('moderato/feature-boundaries');
   });
@@ -64,8 +64,8 @@ describe('a feature package', () => {
 describe('a UI adapter package', () => {
   it.each([
     ['@tanstack/react-query', "export { useQuery } from '@tanstack/react-query';\n"],
-    ['@moderato/api', "export { createApiClient } from '@moderato/api';\n"],
-    ['@moderato/shell', "export { useAuth } from '@moderato/shell';\n"],
+    ['@moderato-dev/api', "export { createApiClient } from '@moderato-dev/api';\n"],
+    ['@moderato-dev/shell', "export { useAuth } from '@moderato-dev/shell';\n"],
     ['a feature', "export { X } from '@acme/features-accounts';\n"],
   ])('may not import business code: %s', async (_, code) => {
     expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain('no-restricted-imports');

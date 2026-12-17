@@ -1,4 +1,4 @@
-import { useUiEnvironment, type DialogProps, type MenuProps, type PopoverProps } from '@moderato/ui-contracts';
+import { useUiEnvironment, type DialogProps, type MenuProps, type PopoverProps } from '@moderato-dev/ui-contracts';
 import { useEffect, useId, useRef } from 'react';
 import {
   Button as AriaButton,

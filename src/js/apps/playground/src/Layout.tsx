@@ -1,5 +1,5 @@
-import { ColorSchemeSelect, useAuth, useNavigation } from '@moderato/shell';
-import { Button, Link, Stack, Text } from '@moderato/ui-contracts';
+import { ColorSchemeSelect, useAuth, useNavigation } from '@moderato-dev/shell';
+import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts';
 import type { ReactNode } from 'react';
 import { features } from './router.js';
 

@@ -1,6 +1,6 @@
-import { isApiProblem, useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { applyServerErrors, bindField, errorSummaryOf, rules, useAuth, useRouteParams } from '@moderato/shell';
+import { isApiProblem, useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { applyServerErrors, bindField, errorSummaryOf, rules, useAuth, useRouteParams } from '@moderato-dev/shell';
 import {
   Alert,
   Badge,
@@ -19,7 +19,7 @@ import {
   TextField,
   type TableColumn,
   type Tone,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';

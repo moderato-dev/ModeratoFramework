@@ -32,7 +32,7 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
       },
       { type: 'input', name: 'directory', message: 'Parent directory of feature packages', default: 'src/js/features' },
       { type: 'input', name: 'scope', message: 'npm scope of the app packages', default: '@app' },
-      { type: 'input', name: 'moderatoVersion', message: 'Version of the @moderato packages', default: '0.1.0' },
+      { type: 'input', name: 'moderatoVersion', message: 'Version of the @moderato-dev packages', default: '0.1.0' },
     ] satisfies PlopTypes.PromptQuestion[]
   ).filter((question) => !(question.name in fixed));
 

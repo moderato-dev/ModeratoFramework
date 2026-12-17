@@ -80,7 +80,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
 |Every subscription and job has a host (ADR-0044)|`HostConventions.EverySubscriptionAndJobHasAHost(web.Services, worker.Services)`|Each host built as deployed; per subscription a host with `MessageReceiving.IsEnabled` that has it, per job a host with `JobProcessing.IsEnabled`; a host whose adapter does not cross processes (in-process, in-memory) only covers its own; no host given fails; fails with the subscriptions and jobs no host runs|
 |The host loads no migrations (ADR-0005)|`HostConventions.HostLoadsNoMigrations(typeof(Program).Assembly)`|Host assembly; walks its references (not System/Microsoft) and reads its `deps.json` when present; fails on `FluentMigrator*` or `*.Migrations` with the reference path|
-|Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato/*`), `.claude/settings.json` marketplace `ref`|
+|Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato-dev/*`), `.claude/settings.json` marketplace `ref`|
 
 Analyzer-owned only (not repeated): `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), `CancellationToken` forwarding (CA2016), own-module layer direction (MOD0501).
 

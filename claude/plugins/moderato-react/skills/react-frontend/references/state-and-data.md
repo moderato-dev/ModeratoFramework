@@ -2,12 +2,12 @@
 
 |State|Where|
 |-|-|
-|Server data|TanStack Query, through `@moderato/api`|
+|Server data|TanStack Query, through `@moderato-dev/api`|
 |Filters, sort, paging, tab|URL: typed search params (`listSearch`, `defineSearch`)|
 |Other|Local component state|
 |Global store|Only if truly needed|
 
-## API layer (`@moderato/api`, source `src/js/packages/api/src`)
+## API layer (`@moderato-dev/api`, source `src/js/packages/api/src`)
 - Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> --output src/api/schema.gen.ts`; `moderato-api check` (same args) fails when the file is out of date; `build` runs it. Also types the HTTP `QUERY` verb.
 - `createApi<paths>({ baseUrl })` returns `get/post/put/patch/delete/query` that give the 2xx data or throw `ApiProblem`. In apps use the shell's instance: `appApi<paths>()` (created after startup).
 - Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (one per `mutate`, kept across retries); `ifMatch` sets `If-Match`.

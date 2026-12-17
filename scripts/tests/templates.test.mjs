@@ -1,5 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 const host = {
@@ -65,4 +66,11 @@ describe('wireFeatureIntoWebApp', () => {
   });
   test('fails when the markers are gone', () =>
     assert.throws(() => wireFeatureIntoWebApp({ scope: '@app', feature: 'x' }, { ...files, features: 'nothing' }), /not found/));
+});
+
+describe('the template .npmrc', () => {
+  test('maps the owner scope @moderato-dev to GitHub Packages (it accepts only the owner scope)', () => {
+    for (const file of ['templates/app/.npmrc', 'templates/project/.npmrc'])
+      assert.match(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'), /^@moderato-dev:registry=https:\/\/npm\.pkg\.github\.com$/m);
+  });
 });

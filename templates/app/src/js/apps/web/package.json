@@ -17,20 +17,20 @@
     "size": "moderato-size"
   },
   "dependencies": {
-    "@moderato/api": "MODERATO_VERSION",
-    "@moderato/i18n": "MODERATO_VERSION",
-    "@moderato/shell": "MODERATO_VERSION",
-    "@moderato/ui-contracts": "MODERATO_VERSION",
-    "@moderato/ui-tailwind": "MODERATO_VERSION",
+    "@moderato-dev/api": "MODERATO_VERSION",
+    "@moderato-dev/i18n": "MODERATO_VERSION",
+    "@moderato-dev/shell": "MODERATO_VERSION",
+    "@moderato-dev/ui-contracts": "MODERATO_VERSION",
+    "@moderato-dev/ui-tailwind": "MODERATO_VERSION",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@moderato/eslint-config": "MODERATO_VERSION",
-    "@moderato/size-budget": "MODERATO_VERSION",
-    "@moderato/tsconfig": "MODERATO_VERSION",
+    "@moderato-dev/eslint-config": "MODERATO_VERSION",
+    "@moderato-dev/size-budget": "MODERATO_VERSION",
+    "@moderato-dev/tsconfig": "MODERATO_VERSION",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

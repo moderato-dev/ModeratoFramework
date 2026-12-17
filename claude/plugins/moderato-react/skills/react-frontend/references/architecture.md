@@ -3,13 +3,13 @@
 ## Packages
 |Package|Role|
 |-|-|
-|`@moderato/ui-contracts`|Component props/events, layout primitives, messages; no styling|
-|`@moderato/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
-|`@moderato/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
-|`@moderato/api`|`createApi`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
-|`@moderato/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
-|`@moderato/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
-|`@moderato/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
+|`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling|
+|`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
+|`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
+|`@moderato-dev/api`|`createApi`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
+|`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
+|`@moderato-dev/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
+|`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
 |`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
 |`apps/web`|Thin app: adapter, shell, features list, layout|
 

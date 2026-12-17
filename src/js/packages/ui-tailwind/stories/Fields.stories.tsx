@@ -9,7 +9,7 @@ import {
   Stack,
   Switch,
   TextField,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Controlled } from './state.js';

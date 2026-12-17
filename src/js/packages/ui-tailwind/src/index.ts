@@ -1,4 +1,4 @@
-import type { UiComponents } from '@moderato/ui-contracts';
+import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { Button, Link } from './components/actions.js';
 import { DescriptionList, Table } from './components/data.js';
 import { Alert, Badge, Progress, Spinner, ToastProvider } from './components/feedback.js';

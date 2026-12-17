@@ -1,4 +1,4 @@
-import { Button, Link, Stack } from '@moderato/ui-contracts';
+import { Button, Link, Stack } from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 

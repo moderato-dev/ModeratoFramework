@@ -50,7 +50,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
-|`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
+|`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency`|One concern each|EF Core (SQL Server)|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
@@ -84,12 +84,12 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 ## JavaScript (`src/js/packages`)
 |Package|Contents|
 |-|-|
-|`@moderato/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|
-|`@moderato/api`|OpenAPI types and client (ProblemDetails, ETag, idempotency key, `QUERY`), query key factory, `moderato-api` generator|
-|`@moderato/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
-|`@moderato/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
-|`@moderato/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
-|`@moderato/generators`|`turbo gen moderato-feature`|
-|`@moderato/size-budget`|Gzipped bundle budgets that fail the build|
+|`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|
+|`@moderato-dev/api`|OpenAPI types and client (ProblemDetails, ETag, idempotency key, `QUERY`), query key factory, `moderato-api` generator|
+|`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
+|`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
+|`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
+|`@moderato-dev/generators`|`turbo gen moderato-feature`|
+|`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

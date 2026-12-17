@@ -8,7 +8,7 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router';
-import { Button, EmptyState } from '@moderato/ui-contracts';
+import { Button, EmptyState } from '@moderato-dev/ui-contracts';
 import { createContext, createElement, use, type ComponentType, type ReactNode } from 'react';
 import { useAuth } from './auth-react.js';
 import { useShell } from './context.js';

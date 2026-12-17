@@ -1,4 +1,4 @@
-import { useUiEnvironment, type PaginationProps, type TabsProps } from '@moderato/ui-contracts';
+import { useUiEnvironment, type PaginationProps, type TabsProps } from '@moderato-dev/ui-contracts';
 import { useId } from 'react';
 import { Tab, TabList, TabPanel, Tabs as AriaTabs } from 'react-aria-components';
 import { Button } from './actions.js';

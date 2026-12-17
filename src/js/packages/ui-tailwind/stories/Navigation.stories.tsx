@@ -1,4 +1,4 @@
-import { Pagination, Tabs, Text } from '@moderato/ui-contracts';
+import { Pagination, Tabs, Text } from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

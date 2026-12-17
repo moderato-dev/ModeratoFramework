@@ -1,4 +1,4 @@
-import { ToastProvider, UiProvider } from '@moderato/ui-contracts';
+import { ToastProvider, UiProvider } from '@moderato-dev/ui-contracts';
 import { render, type RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { vi } from 'vitest';

@@ -1,5 +1,5 @@
 // `pnpm gen:feature` (turbo gen) discovers this file. The only question left is the feature's name.
-import { registerModeratoGenerators } from '@moderato/generators';
+import { registerModeratoGenerators } from '@moderato-dev/generators';
 import type { PlopTypes } from '@turbo/gen';
 
 export default function generators(plop: PlopTypes.NodePlopAPI): void {

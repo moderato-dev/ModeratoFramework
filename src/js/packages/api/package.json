@@ -1,5 +1,5 @@
 {
-  "name": "@moderato/api",
+  "name": "@moderato-dev/api",
   "version": "0.0.0-dev",
   "description": "Typed API layer over openapi-fetch: ProblemDetails errors, Idempotency-Key, ETag/If-Match, QUERY, paging and TanStack Query helpers; codegen with drift check.",
   "license": "UNLICENSED",
@@ -47,8 +47,8 @@
     }
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@tanstack/react-query": "5.108.7",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

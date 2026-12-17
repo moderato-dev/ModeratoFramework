@@ -1,5 +1,5 @@
 {
-  "extends": "@moderato/tsconfig/node.json",
+  "extends": "@moderato-dev/tsconfig/node.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist" },
   "include": ["src"]
 }

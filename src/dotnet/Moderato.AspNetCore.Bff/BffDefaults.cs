@@ -1,6 +1,6 @@
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato/shell</c> (<c>auth.ts</c>).</summary>
+/// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato-dev/shell</c> (<c>auth.ts</c>).</summary>
 public static class BffDefaults
 {
     /// <summary>The configuration section of <see cref="BffOptions"/>.</summary>

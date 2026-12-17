@@ -7,7 +7,7 @@
 //   --pack     always pack
 //   --no-pack  reuse the current .nuget-local/, repack the templates only
 //   --keep     keep the generated folder (its path is printed)
-// Frontend: the generated app's pnpm workspace resolves @moderato/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
+// Frontend: the generated app's pnpm workspace resolves @moderato-dev/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
 // installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
 // Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers; then one SQL Server
 // container (scripts/lib/test-sql.mjs) serves every slow stage through MODERATO_TEST_SQL instead of a Testcontainers start per stage (#114).

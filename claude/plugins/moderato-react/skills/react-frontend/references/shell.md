@@ -1,4 +1,4 @@
-# Shell (`@moderato/shell`)
+# Shell (`@moderato-dev/shell`)
 
 Source: `src/js/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
 ```ts
@@ -42,7 +42,7 @@ The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.
 ## Testing a feature: `testApp()`
 ```ts
 // src/js/packages/generators/src/feature.ts (generated test)
-import { testApp } from '@moderato/shell/testing';
+import { testApp } from '@moderato-dev/shell/testing';
 const { element, router } = testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
 render(element);
 ```

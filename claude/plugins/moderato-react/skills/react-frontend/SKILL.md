@@ -9,15 +9,15 @@ paths:
 
 # Moderato frontend
 
-pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStack Query/Router/Form. `dotnet new moderato-app` generates the workspace and `src/js/apps/web`; `pnpm gen:feature --args <name>` generates a feature package (details: [architecture.md](references/architecture.md)). The packages are `@moderato/*`; the proof is `src/js/apps/playground`.
+pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStack Query/Router/Form. `dotnet new moderato-app` generates the workspace and `src/js/apps/web`; `pnpm gen:feature --args <name>` generates a feature package (details: [architecture.md](references/architecture.md)). The packages are `@moderato-dev/*`; the proof is `src/js/apps/playground`.
 
 ## Rules
-1. Feature pages compose `@moderato/ui-contracts` components: no HTML elements, class names, inline styles or stylesheets (lint `moderato/no-ui-plumbing`). UI adapters hold no business logic: no query, API, shell or feature imports (lint `no-restricted-imports`).
+1. Feature pages compose `@moderato-dev/ui-contracts` components: no HTML elements, class names, inline styles or stylesheets (lint `moderato/no-ui-plumbing`). UI adapters hold no business logic: no query, API, shell or feature imports (lint `no-restricted-imports`).
 2. Features never import each other; they import `ui-contracts`, `shell`, `api`, `i18n` (lint `moderato/feature-boundaries`). Public surface = `src/index.ts`. Only tests and stories may import an adapter.
 3. API types are generated from the host's OpenAPI document (`moderato-api generate`), never hand-written; the build fails on drift (`moderato-api check`).
 4. Server data only through the feature's `queryScope` (typed query options and keys); mutations through `useApiMutation`.
 5. Backend decides; client validation is UX only.
-6. Every text translated (ICU, typed keys): `@moderato/i18n`, skill `localization`.
+6. Every text translated (ICU, typed keys): `@moderato-dev/i18n`, skill `localization`.
 7. WCAG 2.2 AA; design tokens only (no raw colours, sizes or utility classes in TSX).
 8. Native HTML first (`dialog`, popover, `details`, native inputs); React Aria only where HTML has no equivalent (date picker, combobox, menu, tabs, table).
 

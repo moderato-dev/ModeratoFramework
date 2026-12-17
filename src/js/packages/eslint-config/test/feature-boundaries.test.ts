@@ -18,11 +18,11 @@ const tester = new RuleTester({
 
 tester.run('feature-boundaries', featureBoundaries, {
   valid: [
-    { name: 'ui-contracts', code: "import { Button } from '@moderato/ui-contracts';", filename: file, options },
-    { name: 'the shell', code: "import { useAuth } from '@moderato/shell';", filename: file, options },
+    { name: 'ui-contracts', code: "import { Button } from '@moderato-dev/ui-contracts';", filename: file, options },
+    { name: 'the shell', code: "import { useAuth } from '@moderato-dev/shell';", filename: file, options },
     {
       name: 'an adapter where allowed (tests render through a real adapter)',
-      code: "import { tailwindComponents } from '@moderato/ui-tailwind';",
+      code: "import { tailwindComponents } from '@moderato-dev/ui-tailwind';",
       filename: file,
       options: [{ ...options[0], allowAdapters: true }],
     },
@@ -60,17 +60,17 @@ tester.run('feature-boundaries', featureBoundaries, {
     },
     {
       name: 'a UI adapter instead of the contracts',
-      code: "import { Button } from '@moderato/ui-tailwind';",
+      code: "import { Button } from '@moderato-dev/ui-tailwind';",
       filename: file,
       options,
-      errors: [{ messageId: 'adapter', data: { name: '@moderato/ui-tailwind' } }],
+      errors: [{ messageId: 'adapter', data: { name: '@moderato-dev/ui-tailwind' } }],
     },
     {
       name: 'a deep import past the public surface',
-      code: "import { x } from '@moderato/shell/src/auth/internal.js';",
+      code: "import { x } from '@moderato-dev/shell/src/auth/internal.js';",
       filename: file,
       options,
-      errors: [{ messageId: 'deepImport', data: { name: '@moderato/shell' } }],
+      errors: [{ messageId: 'deepImport', data: { name: '@moderato-dev/shell' } }],
     },
     {
       name: 'a relative path that leaves the package',

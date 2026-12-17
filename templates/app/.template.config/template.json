@@ -47,7 +47,7 @@
     "localJs": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Folder of locally packed @moderato/* tarballs (node scripts/pack-local-js.mjs in the framework repo): pnpm.overrides in package.json point at them. Empty: the GitHub Packages registry in .npmrc (ADR-0013).",
+      "description": "Folder of locally packed @moderato-dev/* tarballs (node scripts/pack-local-js.mjs in the framework repo): pnpm.overrides in package.json point at them. Empty: the GitHub Packages registry in .npmrc (ADR-0013).",
       "defaultValue": "",
       "replaces": "LOCAL_JS_PATH"
     },

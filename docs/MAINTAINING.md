@@ -11,7 +11,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
 |Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing; app template parameters → `moderato-app.schema.json`|`template-smoke`, `cli-smoke`; harness change requests (#61)|
-|`version.json` (committed: `0.0.0-dev`, ADR-0038)|SDK, `@moderato/*`, plugins, templates, devcontainer tag|`sync-version --check` (also fails on a committed real version)|
+|`version.json` (committed: `0.0.0-dev`, ADR-0038)|SDK, `@moderato-dev/*`, plugins, templates, devcontainer tag|`sync-version --check` (also fails on a committed real version)|
 |Skills and plugins|`llms.txt`|`build-llms-txt --check`|
 |ADRs|ADR numbers cited anywhere in the framework|docs-check|
 |Analyzers and generators|rule ids named in skills and docs; convention checks named in `convention-tests.md`|docs-check; help-link tests (each diagnostic → its doc row)|
@@ -63,7 +63,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 - Preview: the same on `main` with channel `preview` (`X.Y.0-preview.N`). Critical or high CVE: run it right after the fix merged, on every supported branch.
 - No tag trigger: the workflow stamps and tags itself (a hand-pushed tag would carry `0.0.0-dev`). The next version counts from a release tag through its parent (the stamp commit is off the branch). Preview notes start at the last stable release, so each preview lists everything since then.
 - Refused: another branch, a version that already has a tag or release. The `tag` job right after `plan` commits the stamped tree (`sync-version --set`, llms.txt) on a detached HEAD and pushes only that tag, so the tag (what the plugin marketplace installs from) carries the real version and no branch changes; a failed run: **re-run the failed jobs** (same tag and version; NuGet `--skip-duplicate`, npm skips existing versions); dispatching again would take the next number.
-- Before the first release (owner, once): turn on immutable releases (repository settings), set `vars.MODERATO_NPM_PUBLISH` when the npm scope is decided (#77), and dispatch the devcontainer workflow once so `:0.0.0-dev` exists for the repo's devcontainer.
+- Before the first release (owner, once): turn on immutable releases (repository settings), and dispatch the devcontainer workflow once so `:0.0.0-dev` exists for the repo's devcontainer.
 
 ## Cadence
 |When|What|

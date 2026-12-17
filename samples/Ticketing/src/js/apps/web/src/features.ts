@@ -1,4 +1,4 @@
-import type { NamespaceDefinition } from '@moderato/i18n';
+import type { NamespaceDefinition } from '@moderato-dev/i18n';
 import { backofficeFeature, backofficeMessages } from '@ticketing/features-backoffice';
 import { bookingFeature, bookingMessages } from '@ticketing/features-booking';
 import { catalogFeature, catalogMessages } from '@ticketing/features-catalog';

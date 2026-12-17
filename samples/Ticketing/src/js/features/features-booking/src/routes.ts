@@ -1,4 +1,4 @@
-import { defineSearch, rootRoute, searchParam } from '@moderato/shell';
+import { defineSearch, rootRoute, searchParam } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
 
 export const ordersSearch = defineSearch({ page: searchParam.integer({ default: 1, min: 1 }) });

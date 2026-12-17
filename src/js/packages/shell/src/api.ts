@@ -1,4 +1,4 @@
-import { createApi, isApiProblem, type Api, type ApiOptions } from '@moderato/api';
+import { createApi, isApiProblem, type Api, type ApiOptions } from '@moderato-dev/api';
 import { QueryClient } from '@tanstack/react-query';
 
 let options: ApiOptions | undefined;

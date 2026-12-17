@@ -5,23 +5,23 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@moderato/api': file:../../.npm-local/moderato-api-0.0.0-dev.tgz
-  '@moderato/eslint-config': file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz
-  '@moderato/generators': file:../../.npm-local/moderato-generators-0.0.0-dev.tgz
-  '@moderato/i18n': file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz
-  '@moderato/shell': file:../../.npm-local/moderato-shell-0.0.0-dev.tgz
-  '@moderato/size-budget': file:../../.npm-local/moderato-size-budget-0.0.0-dev.tgz
-  '@moderato/tsconfig': file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-  '@moderato/ui-contracts': file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
-  '@moderato/ui-tailwind': file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz
+  '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+  '@moderato-dev/eslint-config': file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+  '@moderato-dev/generators': file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz
+  '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+  '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+  '@moderato-dev/size-budget': file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz
+  '@moderato-dev/tsconfig': file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+  '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+  '@moderato-dev/ui-tailwind': file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
 
 importers:
 
   .:
     devDependencies:
-      '@moderato/generators':
-        specifier: file:../../.npm-local/moderato-generators-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-generators-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/generators':
+        specifier: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
       '@turbo/gen':
         specifier: 2.11.14
         version: 2.11.14(@types/node@24.19.5)
@@ -37,9 +37,9 @@ importers:
 
   src/js/apps/e2e:
     devDependencies:
-      '@moderato/tsconfig':
-        specifier: file:../../../../../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
       '@playwright/test':
         specifier: 1.60.0
         version: 1.60.0
@@ -52,21 +52,21 @@ importers:
 
   src/js/apps/web:
     dependencies:
-      '@moderato/api':
-        specifier: file:../../../../../../.npm-local/moderato-api-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
-      '@moderato/i18n':
-        specifier: file:../../../../../../.npm-local/moderato-i18n-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
-      '@moderato/shell':
-        specifier: file:../../../../../../.npm-local/moderato-shell-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-shell-0.0.0-dev.tgz(@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@moderato/ui-contracts':
-        specifier: file:../../../../../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
-      '@moderato/ui-tailwind':
-        specifier: file:../../../../../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/api':
+        specifier: file:../../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      '@moderato-dev/i18n':
+        specifier: file:../../../../../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/shell':
+        specifier: file:../../../../../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/ui-contracts':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@moderato-dev/ui-tailwind':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -89,15 +89,15 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@moderato/eslint-config':
-        specifier: file:../../../../../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
-      '@moderato/size-budget':
-        specifier: file:../../../../../../.npm-local/moderato-size-budget-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-size-budget-0.0.0-dev.tgz
-      '@moderato/tsconfig':
-        specifier: file:../../../../../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
+      '@moderato-dev/eslint-config':
+        specifier: file:../../../../../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
+      '@moderato-dev/size-budget':
+        specifier: file:../../../../../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -143,27 +143,27 @@ importers:
 
   src/js/features/features-backoffice:
     devDependencies:
-      '@moderato/api':
-        specifier: file:../../../../../../.npm-local/moderato-api-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
-      '@moderato/eslint-config':
-        specifier: file:../../../../../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
-      '@moderato/i18n':
-        specifier: file:../../../../../../.npm-local/moderato-i18n-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
-      '@moderato/shell':
-        specifier: file:../../../../../../.npm-local/moderato-shell-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-shell-0.0.0-dev.tgz(@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@moderato/tsconfig':
-        specifier: file:../../../../../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-      '@moderato/ui-contracts':
-        specifier: file:../../../../../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
-      '@moderato/ui-tailwind':
-        specifier: file:../../../../../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/api':
+        specifier: file:../../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      '@moderato-dev/eslint-config':
+        specifier: file:../../../../../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
+      '@moderato-dev/i18n':
+        specifier: file:../../../../../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/shell':
+        specifier: file:../../../../../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@moderato-dev/ui-tailwind':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-form':
         specifier: 1.33.6
         version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -212,27 +212,27 @@ importers:
 
   src/js/features/features-booking:
     devDependencies:
-      '@moderato/api':
-        specifier: file:../../../../../../.npm-local/moderato-api-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
-      '@moderato/eslint-config':
-        specifier: file:../../../../../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
-      '@moderato/i18n':
-        specifier: file:../../../../../../.npm-local/moderato-i18n-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
-      '@moderato/shell':
-        specifier: file:../../../../../../.npm-local/moderato-shell-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-shell-0.0.0-dev.tgz(@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@moderato/tsconfig':
-        specifier: file:../../../../../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-      '@moderato/ui-contracts':
-        specifier: file:../../../../../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
-      '@moderato/ui-tailwind':
-        specifier: file:../../../../../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/api':
+        specifier: file:../../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      '@moderato-dev/eslint-config':
+        specifier: file:../../../../../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
+      '@moderato-dev/i18n':
+        specifier: file:../../../../../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/shell':
+        specifier: file:../../../../../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@moderato-dev/ui-tailwind':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-form':
         specifier: 1.33.6
         version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -281,27 +281,27 @@ importers:
 
   src/js/features/features-catalog:
     devDependencies:
-      '@moderato/api':
-        specifier: file:../../../../../../.npm-local/moderato-api-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
-      '@moderato/eslint-config':
-        specifier: file:../../../../../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
-      '@moderato/i18n':
-        specifier: file:../../../../../../.npm-local/moderato-i18n-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
-      '@moderato/shell':
-        specifier: file:../../../../../../.npm-local/moderato-shell-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-shell-0.0.0-dev.tgz(@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@moderato/tsconfig':
-        specifier: file:../../../../../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz
-      '@moderato/ui-contracts':
-        specifier: file:../../../../../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
-      '@moderato/ui-tailwind':
-        specifier: file:../../../../../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/api':
+        specifier: file:../../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      '@moderato-dev/eslint-config':
+        specifier: file:../../../../../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)
+      '@moderato-dev/i18n':
+        specifier: file:../../../../../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/shell':
+        specifier: file:../../../../../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@moderato-dev/ui-tailwind':
+        specifier: file:../../../../../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -841,8 +841,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-7ab8/bLXAzbgOIbCkjsB6PywAAyEpZ3qhzrZwqPuWf8+CFkbOVzl2vtNmZAHxqwJrGLuN9xqP+7eh6TUPjPiYA==, tarball: file:../../.npm-local/moderato-api-0.0.0-dev.tgz}
+  '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-7ab8/bLXAzbgOIbCkjsB6PywAAyEpZ3qhzrZwqPuWf8+CFkbOVzl2vtNmZAHxqwJrGLuN9xqP+7eh6TUPjPiYA==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -856,23 +856,23 @@ packages:
       typescript:
         optional: true
 
-  '@moderato/eslint-config@file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-jF7zljL7Zg4cDfpdZsPR+AkmcQySKOONuMs+ExneBqSpDaQ1XcrnibTtkxKim/qqOm13NpNzaIKZhJ85yEPw3A==, tarball: file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz}
+  '@moderato-dev/eslint-config@file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-jF7zljL7Zg4cDfpdZsPR+AkmcQySKOONuMs+ExneBqSpDaQ1XcrnibTtkxKim/qqOm13NpNzaIKZhJ85yEPw3A==, tarball: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       eslint: ^9.39.0
       typescript: '>=6.0.0 <6.1.0'
 
-  '@moderato/generators@file:../../.npm-local/moderato-generators-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-M0AP2sNbpLbU/yqhhir/cjR2YUdpn1x5/s8n9RxeSk+4okT/ZZJ9S7Xq6kvjnmX6Q1+iqtL7YDQQVZ+qRJFjaw==, tarball: file:../../.npm-local/moderato-generators-0.0.0-dev.tgz}
+  '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-M0AP2sNbpLbU/yqhhir/cjR2YUdpn1x5/s8n9RxeSk+4okT/ZZJ9S7Xq6kvjnmX6Q1+iqtL7YDQQVZ+qRJFjaw==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@turbo/gen': ^2.11.0
       openapi-typescript: ^7.13.0
       typescript: '>=6.0 <6.1'
 
-  '@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-R/XjycAzEjA4jqbrXlshAHNjPMnliYfmwF+P9uDPL+HXFQaFoL6Kl4NN+HcA3PjFdbLiBs6W+He1qoRU81sscw==, tarball: file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz}
+  '@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-R/XjycAzEjA4jqbrXlshAHNjPMnliYfmwF+P9uDPL+HXFQaFoL6Kl4NN+HcA3PjFdbLiBs6W+He1qoRU81sscw==, tarball: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -882,38 +882,38 @@ packages:
       vite:
         optional: true
 
-  '@moderato/shell@file:../../.npm-local/moderato-shell-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-GjvfsDpBi9BWlTqXNDHT74sh0flwpZ7vDwWw0WkgUyb2fNHPMP60Az5zfFG492/0mNHK9iQTWDBE8kfJC3pd+w==, tarball: file:../../.npm-local/moderato-shell-0.0.0-dev.tgz}
+  '@moderato-dev/shell@file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-GjvfsDpBi9BWlTqXNDHT74sh0flwpZ7vDwWw0WkgUyb2fNHPMP60Az5zfFG492/0mNHK9iQTWDBE8kfJC3pd+w==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato/api': file:../../.npm-local/moderato-api-0.0.0-dev.tgz
-      '@moderato/i18n': file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz
-      '@moderato/ui-contracts': file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       '@tanstack/react-query': ^5.108.0
       '@tanstack/react-router': ^1.171.0
       react: ^19.0.0
       react-dom: ^19.0.0
 
-  '@moderato/size-budget@file:../../.npm-local/moderato-size-budget-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-8ahNqmkLnnb0V2aaBOKlvRYkHLhsShRtGOpzVE5AXodUpKG3Pikkr6mZk9Vilk205MxJYuNpLsjLMtFwRv7g9w==, tarball: file:../../.npm-local/moderato-size-budget-0.0.0-dev.tgz}
+  '@moderato-dev/size-budget@file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-8ahNqmkLnnb0V2aaBOKlvRYkHLhsShRtGOpzVE5AXodUpKG3Pikkr6mZk9Vilk205MxJYuNpLsjLMtFwRv7g9w==, tarball: file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
 
-  '@moderato/tsconfig@file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-Ad9SnodgKgDiDQG4+AfCAmPLPuCjgc1YubtPXc+d2vcayfYF7VmnPw/WSQD+mQTX0FTQy8wWjdYEj46s+AFsGw==, tarball: file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz}
+  '@moderato-dev/tsconfig@file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-Ad9SnodgKgDiDQG4+AfCAmPLPuCjgc1YubtPXc+d2vcayfYF7VmnPw/WSQD+mQTX0FTQy8wWjdYEj46s+AFsGw==, tarball: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz}
     version: 0.0.0-dev
 
-  '@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-vjZi2kYlRYznn4+KNmdTKVkqse8I2fBLtgFR536aGRzPmzn55m95sIOT4DKouFkPUE4a8BihMxaIKZnSz4gvnQ==, tarball: file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz}
+  '@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-vjZi2kYlRYznn4+KNmdTKVkqse8I2fBLtgFR536aGRzPmzn55m95sIOT4DKouFkPUE4a8BihMxaIKZnSz4gvnQ==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       react: ^19.0.0
 
-  '@moderato/ui-tailwind@file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-l741aL22ZL9B/mgvKxrtEKXF8R6SpJXLOD/woP5a6LVFndrto++PSKJ22KzjvQUOpeNKDDukrKMy+CifdtAtjQ==, tarball: file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz}
+  '@moderato-dev/ui-tailwind@file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-l741aL22ZL9B/mgvKxrtEKXF8R6SpJXLOD/woP5a6LVFndrto++PSKJ22KzjvQUOpeNKDDukrKMy+CifdtAtjQ==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato/ui-contracts': file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       react: ^19.0.0
       react-dom: ^19.0.0
 
@@ -3345,7 +3345,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)':
+  '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
       openapi-fetch: 0.17.0
@@ -3355,7 +3355,7 @@ snapshots:
       openapi-typescript: 7.13.0(typescript@6.0.3)
       typescript: 6.0.3
 
-  '@moderato/eslint-config@file:../../.npm-local/moderato-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)':
+  '@moderato-dev/eslint-config@file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 9.39.5
       eslint: 9.39.5
@@ -3369,10 +3369,10 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@moderato/generators@file:../../.npm-local/moderato-generators-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))':
+  '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))':
     dependencies:
-      '@moderato/api': file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
-      '@moderato/i18n': file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
       '@turbo/gen': 2.11.14(@types/node@24.19.5)
       openapi-typescript: 7.13.0(typescript@6.0.3)
       typescript: 6.0.3
@@ -3382,7 +3382,7 @@ snapshots:
       - react
       - vite
 
-  '@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))':
+  '@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))':
     dependencies:
       i18next: 27.2.11(typescript@6.0.3)
       react: 19.3.1
@@ -3393,11 +3393,11 @@ snapshots:
       - '@types/react'
       - typescript
 
-  '@moderato/shell@file:../../.npm-local/moderato-shell-0.0.0-dev.tgz(@moderato/api@file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato/i18n@file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@moderato-dev/shell@file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@moderato/api': file:../../.npm-local/moderato-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
-      '@moderato/i18n': file:../../.npm-local/moderato-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
-      '@moderato/ui-contracts': file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(openapi-typescript@7.13.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
       '@tanstack/react-form': 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3408,18 +3408,18 @@ snapshots:
       - '@tanstack/react-start'
       - '@types/react'
 
-  '@moderato/size-budget@file:../../.npm-local/moderato-size-budget-0.0.0-dev.tgz': {}
+  '@moderato-dev/size-budget@file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz': {}
 
-  '@moderato/tsconfig@file:../../.npm-local/moderato-tsconfig-0.0.0-dev.tgz': {}
+  '@moderato-dev/tsconfig@file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz': {}
 
-  '@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)':
+  '@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
-  '@moderato/ui-tailwind@file:../../.npm-local/moderato-ui-tailwind-0.0.0-dev.tgz(@moderato/ui-contracts@file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@moderato-dev/ui-tailwind@file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@internationalized/date': 3.12.4
-      '@moderato/ui-contracts': file:../../.npm-local/moderato-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
       react: 19.3.1
       react-aria-components: 1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)

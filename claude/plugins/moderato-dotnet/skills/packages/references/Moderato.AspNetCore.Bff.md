@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Bff
 
-The server side of the cookie BFF of `@moderato/shell` (`auth.ts`): OpenID Connect code flow + PKCE against any standards-compliant identity provider (Keycloak locally, Entra ID in Azure), a small `__Host-` session cookie that authenticates the API on the same host, `/bff/login`, `/bff/logout`, `/bff/user`, `/bff/schemes`, and the `X-CSRF: 1` rule. Several sign-in schemes end in the one session cookie (ADR-0036); with [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md) the session's `sub` is the app user id and permissions come from its role providers. ASP.NET Core's cookie and OIDC handlers only (ADR-0006: no Duende).
+The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID Connect code flow + PKCE against any standards-compliant identity provider (Keycloak locally, Entra ID in Azure), a small `__Host-` session cookie that authenticates the API on the same host, `/bff/login`, `/bff/logout`, `/bff/user`, `/bff/schemes`, and the `X-CSRF: 1` rule. Several sign-in schemes end in the one session cookie (ADR-0036); with [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md) the session's `sub` is the app user id and permissions come from its role providers. ASP.NET Core's cookie and OIDC handlers only (ADR-0006: no Duende).
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff" />` in the host (opt-in, not in `Moderato.Layer.Host`: JWT-bearer-only hosts don't need the OIDC handler).

@@ -10,23 +10,23 @@ Amendment decided 2026-12-16: GitHub (moderato-dev, public later) instead of Azu
 
 ## Decision
 - Repo, workflows and Claude Code marketplace on GitHub. License: proprietary (decided later, #77).
-- Packages in GitHub Packages, with the public-ready prefixes `Moderato.*` (NuGet) and `@moderato/*` (npm), published only by `release.yml` (ADR-0038) with `GITHUB_TOKEN` (`packages: write` only in its publish jobs); provenance attestations once the repository is public (private repositories need GitHub Enterprise Cloud).
+- Packages in GitHub Packages, with the public-ready prefixes `Moderato.*` (NuGet) and `@moderato-dev/*` (npm), published only by `release.yml` (ADR-0038) with `GITHUB_TOKEN` (`packages: write` only in its publish jobs); provenance attestations once the repository is public (private repositories need GitHub Enterprise Cloud).
   - Feeds: NuGet `https://nuget.pkg.github.com/moderato-dev/index.json`, npm `https://npm.pkg.github.com`.
   - Consumers: GitHub Packages needs a token also to read: a classic PAT with `read:packages` in `MODERATO_PACKAGES_TOKEN` (local machine, Azure DevOps secret pipeline variable, GitHub Actions secret). The template's `nuget.config` (`packageSourceCredentials`, `%MODERATO_PACKAGES_TOKEN%`) and `.npmrc` (`_authToken=${MODERATO_PACKAGES_TOKEN}`) read it; nothing secret is committed.
-  - Open (#77): GitHub's npm registry accepts only the owner's scope (`@moderato-dev/*`); npm publishing stays off (`vars.MODERATO_NPM_PUBLISH`) until the scope is decided.
+  - GitHub's npm registry accepts only the owner's scope, so the npm packages are `@moderato-dev/*` (#148); `release.yml` publishes them.
 - Defence in depth:
 |Layer|Measure|
 |-|-|
 |Feed|GitHub Packages serves only what `release.yml` published; no upstream sources|
 |NuGet client|Package Source Mapping in `nuget.config`: `Moderato.*` → Moderato feed only|
-|npm client|`.npmrc`: `@moderato:registry=https://npm.pkg.github.com`|
+|npm client|`.npmrc`: `@moderato-dev:registry=https://npm.pkg.github.com`|
 |Public registries|Reserve `Moderato` everywhere (see below)|
 |CI|Lock files on by default via `Moderato.Sdk`, locked mode in CI; pnpm `--frozen-lockfile`. Opt out: `ModeratoLockFiles=false` + reason + human approval|
 
 ## Reservation
 1. Check availability: `nuget.org/packages?q=Moderato`, `npmjs.com/org/moderato`. Taken → choose another prefix now.
 2. nuget.org: create the `Moderato` organisation; request the `Moderato.*` prefix (mail account@nuget.org with owner and prefix); publish a placeholder `Moderato` package if the criteria require one.
-3. npm: create the `moderato` organisation (reserves `@moderato`).
+3. npm: GitHub Packages needs the owner scope `@moderato-dev`; for npmjs.com create the `moderato-dev` organisation (reserves `@moderato-dev`).
 4. Optional: same name for a GitHub organisation and a domain.
 
 ## Consequences

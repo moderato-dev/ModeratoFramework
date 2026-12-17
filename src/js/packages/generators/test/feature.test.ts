@@ -34,13 +34,13 @@ describe('The feature template', () => {
   it('is a package of the app scope that uses the chosen framework version', () => {
     expect(template.directory).toBe('features-customer-notes');
     expect(pkg.name).toBe('@acme/features-customer-notes');
-    expect(pkg.peerDependencies['@moderato/shell']).toBe('0.1.0');
-    expect(pkg.devDependencies['@moderato/ui-tailwind']).toBe('0.1.0');
+    expect(pkg.peerDependencies['@moderato-dev/shell']).toBe('0.1.0');
+    expect(pkg.devDependencies['@moderato-dev/ui-tailwind']).toBe('0.1.0');
   });
 
   it('pins every tool version exactly', () => {
     for (const [name, version] of Object.entries(pkg.devDependencies)) {
-      if (!name.startsWith('@moderato/')) expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+      if (!name.startsWith('@moderato-dev/')) expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
     }
   });
 
@@ -110,7 +110,7 @@ describe('The feature template', () => {
 
   it('keeps UI plumbing out: pages use contract components only', () => {
     const page = template.files['src/pages/CustomerNotesListPage.tsx']!;
-    expect(page).toContain("from '@moderato/ui-contracts'");
+    expect(page).toContain("from '@moderato-dev/ui-contracts'");
     expect(page).not.toMatch(/className=|<div|<table/);
   });
 });

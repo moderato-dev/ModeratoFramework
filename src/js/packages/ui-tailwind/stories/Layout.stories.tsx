@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, Grid, Heading, PageHeader, Stack, Text } from '@moderato/ui-contracts';
+import { Button, Card, EmptyState, Grid, Heading, PageHeader, Stack, Text } from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Layout' } satisfies Meta;

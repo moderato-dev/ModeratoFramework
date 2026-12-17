@@ -1,5 +1,5 @@
 {
-  "name": "@moderato/tsconfig",
+  "name": "@moderato-dev/tsconfig",
   "version": "0.0.0-dev",
   "description": "Strict TypeScript base configs for Moderato libraries, apps and Node tools.",
   "license": "UNLICENSED",

@@ -7,7 +7,7 @@ import {
   type PageHeaderProps,
   type StackProps,
   type TextProps,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import { useId } from 'react';
 import { Link } from './actions.js';
 import styles from './layout.module.css';

@@ -1,4 +1,4 @@
-import { appApi } from '@moderato/shell';
+import { appApi } from '@moderato-dev/shell';
 import type { paths } from './schema.gen.js';
 
 /**

@@ -12,7 +12,7 @@ export interface UiEnvironment {
 const UiContext = createContext<UiEnvironment | null>(null);
 
 export interface UiProviderProps {
-  /** The adapter's implementations, e.g. `tailwindComponents` from `@moderato/ui-tailwind`. */
+  /** The adapter's implementations, e.g. `tailwindComponents` from `@moderato-dev/ui-tailwind`. */
   components: UiComponents;
   navigate: (to: string) => void;
   /** Translated texts rendered by the components themselves; missing ones fall back to English. */

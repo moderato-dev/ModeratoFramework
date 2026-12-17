@@ -1,5 +1,5 @@
-import { ApiProblem } from '@moderato/api';
-import { Button, Form, Text, TextField, type UiComponents } from '@moderato/ui-contracts';
+import { ApiProblem } from '@moderato-dev/api';
+import { Button, Form, Text, TextField, type UiComponents } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import {
   createBrowserHistory,

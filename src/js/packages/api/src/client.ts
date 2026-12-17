@@ -21,7 +21,7 @@ export function toIfMatch(value: object | number | string): string {
   if (typeof value === 'number') return `"${value}"`;
   if (typeof value === 'string') return value;
   const etag = etagOf(value);
-  if (!etag) throw new Error('ifMatch: the data has no ETag (was it read through @moderato/api?)');
+  if (!etag) throw new Error('ifMatch: the data has no ETag (was it read through @moderato-dev/api?)');
   return etag;
 }
 

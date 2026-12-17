@@ -1,5 +1,5 @@
 {
-  "name": "@moderato/generators",
+  "name": "@moderato-dev/generators",
   "version": "0.0.0-dev",
   "description": "turbo gen generators: `moderato-feature` scaffolds a feature package (routes, typed API, locales, tests).",
   "license": "UNLICENSED",
@@ -21,8 +21,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@moderato/api": "workspace:*",
-    "@moderato/i18n": "workspace:*"
+    "@moderato-dev/api": "workspace:*",
+    "@moderato-dev/i18n": "workspace:*"
   },
   "peerDependencies": {
     "@turbo/gen": "^2.11.0",
@@ -30,8 +30,8 @@
     "typescript": ">=6.0 <6.1"
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@turbo/gen": "2.11.14",
     "@types/node": "24.19.5",
     "eslint": "9.39.5",

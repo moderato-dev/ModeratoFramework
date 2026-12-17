@@ -1,4 +1,4 @@
-import { createAppRouter, createShellQueryClient, rootRoute, routesOf } from '@moderato/shell';
+import { createAppRouter, createShellQueryClient, rootRoute, routesOf } from '@moderato-dev/shell';
 import { demoFeature } from '@playground/features-demo';
 
 /** Every feature of the app; the order is the navigation order. */

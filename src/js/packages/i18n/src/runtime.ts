@@ -81,7 +81,7 @@ function assertLocale(locale: string): void {
   try {
     Intl.getCanonicalLocales(locale);
   } catch {
-    throw new RangeError(`@moderato/i18n: '${locale}' is not a BCP 47 locale (write 'en-US', not 'en_US').`);
+    throw new RangeError(`@moderato-dev/i18n: '${locale}' is not a BCP 47 locale (write 'en-US', not 'en_US').`);
   }
 }
 

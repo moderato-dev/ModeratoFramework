@@ -1,5 +1,5 @@
 {
-  "name": "@moderato/shell",
+  "name": "@moderato-dev/shell",
   "version": "0.0.0-dev",
   "description": "App shell: runtime config, cookie-BFF auth, providers, router composition of lazy features, error boundaries, forms, URL state, telemetry.",
   "license": "UNLICENSED",
@@ -29,20 +29,20 @@
     "web-vitals": "6.2.3"
   },
   "peerDependencies": {
-    "@moderato/api": "workspace:*",
-    "@moderato/i18n": "workspace:*",
-    "@moderato/ui-contracts": "workspace:*",
+    "@moderato-dev/api": "workspace:*",
+    "@moderato-dev/i18n": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
     "@tanstack/react-query": "^5.108.0",
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@moderato/api": "workspace:*",
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/i18n": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
-    "@moderato/ui-contracts": "workspace:*",
+    "@moderato-dev/api": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/i18n": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
     "@testing-library/dom": "10.4.2",

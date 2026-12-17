@@ -1,4 +1,4 @@
-import { isApiProblem, type ApiProblem } from '@moderato/api';
+import { isApiProblem, type ApiProblem } from '@moderato-dev/api';
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
 
 export type TelemetryEvent =

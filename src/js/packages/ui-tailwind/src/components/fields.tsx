@@ -10,7 +10,7 @@ import {
   type SelectProps,
   type SwitchProps,
   type TextFieldProps,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import { useEffect, useRef } from 'react';
 import {
   Button as AriaButton,

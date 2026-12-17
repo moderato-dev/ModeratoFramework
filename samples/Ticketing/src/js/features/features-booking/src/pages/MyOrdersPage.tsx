@@ -1,6 +1,6 @@
-import { useTranslation } from '@moderato/i18n';
-import { useAuth, useRouteSearch } from '@moderato/shell';
-import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn, type Tone } from '@moderato/ui-contracts';
+import { useTranslation } from '@moderato-dev/i18n';
+import { useAuth, useRouteSearch } from '@moderato-dev/shell';
+import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { findMyOrders } from '../api/index.js';

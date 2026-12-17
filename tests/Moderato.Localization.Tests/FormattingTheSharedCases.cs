@@ -4,7 +4,7 @@ using Moderato.Localization.MessageFormat;
 namespace Moderato.Localization.Tests;
 
 /// <summary>
-/// The vectors in tests/Shared/LocalizationContract/icu-formatting.json, also run by @moderato/i18n (FormatJS): a
+/// The vectors in tests/Shared/LocalizationContract/icu-formatting.json, also run by @moderato-dev/i18n (FormatJS): a
 /// message formats identically in a ProblemDetails detail and in the browser.
 /// </summary>
 public sealed class FormattingTheSharedCases

@@ -1,7 +1,7 @@
-import { useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { applyServerErrors, bindField, rules, usePermission, useRouteSearch } from '@moderato/shell';
-import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Table, TextField, type TableColumn, type Tone } from '@moderato/ui-contracts';
+import { useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { applyServerErrors, bindField, rules, usePermission, useRouteSearch } from '@moderato-dev/shell';
+import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Table, TextField, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';

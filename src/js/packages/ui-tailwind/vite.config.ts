@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-/** Ships the token source so apps can `@reference '@moderato/ui-tailwind/theme.css'` in their own CSS modules. */
+/** Ships the token source so apps can `@reference '@moderato-dev/ui-tailwind/theme.css'` in their own CSS modules. */
 const copyTheme = (): Plugin => ({
   name: 'moderato-copy-theme',
   apply: 'build',
@@ -27,7 +27,7 @@ export default defineConfig({
         /^react-dom(\/|$)/,
         /^react-aria-components(\/|$)/,
         /^@internationalized\//,
-        /^@moderato\//,
+        /^@moderato-dev\//,
       ],
     },
     sourcemap: true,

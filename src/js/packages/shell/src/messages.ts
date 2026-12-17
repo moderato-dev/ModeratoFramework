@@ -1,4 +1,4 @@
-import { isApiProblem } from '@moderato/api';
+import { isApiProblem } from '@moderato-dev/api';
 
 /** Texts the shell renders itself; apps pass translations (e.g. from their i18n namespace). */
 export interface ShellMessages {

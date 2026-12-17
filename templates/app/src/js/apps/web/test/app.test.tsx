@@ -7,8 +7,8 @@ import {
   rootRoute,
   routesOf,
   ShellProvider,
-} from '@moderato/shell';
-import { tailwindComponents } from '@moderato/ui-tailwind';
+} from '@moderato-dev/shell';
+import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import type { BffUserResponse } from '@moderato/shell';
+import type { BffUserResponse } from '@moderato-dev/shell';
 import { cleanup } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -13,7 +13,7 @@ const user: BffUserResponse = {
   logoutUrl: '/bff/logout?sid=test',
 };
 
-/** The BFF as the host answers it (contract of @moderato/shell); MSW is for tests only, development talks to the host. */
+/** The BFF as the host answers it (contract of @moderato-dev/shell); MSW is for tests only, development talks to the host. */
 export const server = setupServer(http.get('*/bff/user', () => HttpResponse.json(user)));
 
 beforeAll(() => {

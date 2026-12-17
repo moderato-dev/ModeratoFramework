@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",
-    "@moderato/tsconfig": "0.0.0-dev",
+    "@moderato-dev/tsconfig": "0.0.0-dev",
     "@types/node": "24.19.5",
     "typescript": "6.0.3"
   }

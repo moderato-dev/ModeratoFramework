@@ -1,5 +1,5 @@
-import { useTranslation } from '@moderato/i18n';
-import { Badge, EmptyState, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato/ui-contracts';
+import { useTranslation } from '@moderato-dev/i18n';
+import { Badge, EmptyState, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useQuery } from '@tanstack/react-query';
 import { findPerformances } from '../api/index.js';
 

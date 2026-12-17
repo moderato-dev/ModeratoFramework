@@ -1,4 +1,4 @@
-import { createI18n, defineNamespace, pickLanguage } from '@moderato/i18n';
+import { createI18n, defineNamespace, pickLanguage } from '@moderato-dev/i18n';
 import { featureMessages } from './features.js';
 import './locales/messages.gen.js';
 

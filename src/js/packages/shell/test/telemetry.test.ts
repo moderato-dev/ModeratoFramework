@@ -1,4 +1,4 @@
-import { ApiProblem } from '@moderato/api';
+import { ApiProblem } from '@moderato-dev/api';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createTelemetrySink,

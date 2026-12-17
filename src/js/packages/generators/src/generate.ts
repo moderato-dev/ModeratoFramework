@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { generateSchema } from '@moderato/api/node';
-import { generateMessageTypes } from '@moderato/i18n/node';
+import { generateSchema } from '@moderato-dev/api/node';
+import { generateMessageTypes } from '@moderato-dev/i18n/node';
 import { featureTemplate, type FeatureOptions } from './feature.js';
 
 /** Every file of the feature, including the generated API types and message types, so it builds at once. */

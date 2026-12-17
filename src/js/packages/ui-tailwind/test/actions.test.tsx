@@ -1,4 +1,4 @@
-import { Button, Link } from '@moderato/ui-contracts';
+import { Button, Link } from '@moderato-dev/ui-contracts';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

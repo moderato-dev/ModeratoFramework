@@ -14,7 +14,7 @@ Amendment decided 2026-12-16: several schemes, see ADR-0036 (#96)
 - CSRF: a request that carries the session cookie must send `X-CSRF: 1` on every method (`RequireBffCsrfHeader()` on the module group, 400 `bff.csrf-header-required`). Requests without the cookie (bearer clients, test sign-in, webhooks) pass.
 - The API answers 401/403 as Problem Details, never a redirect.
 - Roles from the identity provider (`Moderato:Bff:RoleClaimType`) become permissions only through `Moderato:Bff:RolePermissions`; an unmapped role grants nothing. Tenant from the ID token claim (`tenant_id`).
-- The contract is shared with `@moderato/shell` (`auth.ts`).
+- The contract is shared with `@moderato-dev/shell` (`auth.ts`).
 - YARP proxy mode (separately hosted API, token forwarding) is not built; it would be added only for that case.
 
 ## Rejected

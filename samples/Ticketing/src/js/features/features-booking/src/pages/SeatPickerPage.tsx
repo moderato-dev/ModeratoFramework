@@ -1,7 +1,7 @@
-import { isApiProblem, useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { useRouteParams } from '@moderato/shell';
-import { Alert, Badge, Button, Card, Checkbox, Form, PageHeader, Select, Stack, Text } from '@moderato/ui-contracts';
+import { isApiProblem, useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { useRouteParams } from '@moderato-dev/shell';
+import { Alert, Badge, Button, Card, Checkbox, Form, PageHeader, Select, Stack, Text } from '@moderato-dev/ui-contracts';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';

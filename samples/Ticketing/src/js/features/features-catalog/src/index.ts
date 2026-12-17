@@ -1,4 +1,4 @@
-import { defineFeature } from '@moderato/shell';
+import { defineFeature } from '@moderato-dev/shell';
 import { catalogDetailRoute, catalogListRoute } from './routes.js';
 
 export { catalogMessages } from './i18n.js';
