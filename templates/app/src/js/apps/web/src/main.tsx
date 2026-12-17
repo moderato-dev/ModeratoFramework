@@ -8,14 +8,14 @@ import { queryClient, router } from './router.js';
 const i18n = await createAppI18n();
 const t = (
   key:
-    | 'newVersion.title'
-    | 'newVersion.body'
-    | 'newVersion.refresh'
     //#if (signIn)
     | 'sessionExpired.title'
     | 'sessionExpired.body'
     | 'sessionExpired.signIn'
     //#endif
+    | 'newVersion.title'
+    | 'newVersion.body'
+    | 'newVersion.refresh',
 ) => i18n.t(key, { ns: 'app' });
 
 await startApp({

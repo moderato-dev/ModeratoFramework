@@ -67,12 +67,20 @@ export function createSessionWatch({
     set(false);
     for (const listener of signedInListeners) listener();
   };
+  // A newer check supersedes an older one still in flight, so a stale answer cannot undo a sign-in.
+  let latestCheck = 0;
+  let reloadUser = false;
   const check = async () => {
     if (!auth) return;
+    const id = ++latestCheck;
     try {
       const user = await auth.loadUser();
+      if (id !== latestCheck) return;
       if (user === null) set(true);
-      else if (expired) signedIn();
+      else if (expired || reloadUser) {
+        reloadUser = false;
+        signedIn();
+      }
     } catch {
       // Network error or a failing server: offline is not signed out, and the next check tries again.
     }
@@ -109,8 +117,11 @@ export function createSessionWatch({
       window.addEventListener('online', onOnline);
       channel = createChannel();
       channel?.addEventListener('message', (event) => {
-        if (event.data === 'signed-in') signedIn();
-        else if (event.data === 'signed-out') set(true);
+        // Never trusted as such: only a user coming back from /bff/user closes the dialog (a crafted link to /bff/signed-in must not).
+        if (event.data === 'signed-in') {
+          reloadUser = true;
+          void check();
+        } else if (event.data === 'signed-out') set(true);
       });
       return () => {
         document.removeEventListener('visibilitychange', onVisible);

@@ -1,14 +1,20 @@
 import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { createMemoryHistory, createRoute } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  appApi,
+  createAppRouter,
   createBffAuth,
   createSessionWatch,
   createShellQueryClient,
   parseRuntimeConfig,
+  rootRoute,
   ShellProvider,
+  startApp,
+  useAuth,
   type SessionChannel,
   type SessionMessage,
 } from '../src/index.js';
@@ -59,6 +65,7 @@ function channelPair(): [SessionChannel, SessionChannel] {
 
 function Editor() {
   const [text, setText] = useState('');
+  const { logout } = useAuth();
   return (
     <label>
       Note
@@ -68,6 +75,9 @@ function Editor() {
           setText(e.target.value);
         }}
       />
+      <button type="button" onClick={logout}>
+        Log out
+      </button>
     </label>
   );
 }
@@ -105,7 +115,7 @@ const backInTheTab = () => document.dispatchEvent(new Event('visibilitychange'))
 afterEach(() => vi.restoreAllMocks());
 
 describe('The session-expired dialog', () => {
-  it('shows the session-expired dialog on a 401 and keeps the form', async () => {
+  it('shows the session-expired dialog and keeps the form when the tab returns and /bff/user answers 401', async () => {
     const { assign, open } = setup([() => json(user), () => json({}, 401)]);
     await userEvent.type(await screen.findByLabelText('Note'), 'draft');
 
@@ -116,6 +126,48 @@ describe('The session-expired dialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(open).toHaveBeenCalledWith('/bff/login?returnUrl=%2Fbff%2Fsigned-in');
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('does not close the dialog on a signed-in message while /bff/user still answers 401', async () => {
+    const [here, other] = channelPair();
+    setup([() => json(user), () => json({}, 401)], here);
+    await screen.findByLabelText('Note');
+    backInTheTab();
+    await screen.findByRole('alertdialog');
+
+    other.postMessage('signed-in');
+
+    await waitFor(() => {
+      expect(screen.getByRole('alertdialog')).toBeTruthy();
+    });
+  });
+
+  it('keeps the page on a signed-in message when /bff/user fails with a server error', async () => {
+    const [here, other] = channelPair();
+    const { fetch } = setup([() => json(user), () => json({}, 503)], here);
+    await userEvent.type(await screen.findByLabelText('Note'), 'draft');
+
+    other.postMessage('signed-in');
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByLabelText('Note')).toHaveValue('draft');
+  });
+
+  it('tells the other tabs when this tab logs out', async () => {
+    const [here, other] = channelPair();
+    const heard = vi.fn();
+    other.addEventListener('message', (event) => {
+      heard(event.data);
+    });
+    const { assign } = setup([() => json(user)], here);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+
+    expect(heard).toHaveBeenCalledWith('signed-out');
+    expect(assign).toHaveBeenCalledWith('/bff/logout?sid=1&returnUrl=%2F');
   });
 
   it('shows it when an API call answers 401', async () => {
@@ -185,5 +237,40 @@ describe('The session-expired dialog', () => {
     watch.expire();
 
     expect(watch.isExpired()).toBe(false);
+  });
+});
+
+describe('startApp', () => {
+  it('opens the session-expired dialog when the API answers 401', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: Request | string) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (url.endsWith('/config.json')) return Promise.resolve(Response.json({ apiBaseUrl: 'https://api.example' }));
+        if (url.endsWith('/bff/user')) return Promise.resolve(json(user));
+        return Promise.resolve(
+          Response.json(
+            { status: 401, title: 'Unauthorized' },
+            { status: 401, headers: { 'content-type': 'application/problem+json' } },
+          ),
+        );
+      }),
+    );
+    const queryClient = createShellQueryClient();
+    const router = createAppRouter(
+      rootRoute.addChildren([createRoute({ getParentRoute: () => rootRoute, path: '/', component: Editor })]),
+      queryClient,
+      { history: createMemoryHistory({ initialEntries: ['/'] }) },
+    );
+    const container = document.body.appendChild(document.createElement('div'));
+    await startApp({ router, queryClient, components, container });
+    await screen.findByLabelText('Note');
+
+    await appApi<{ '/ping': { get: { responses: { 200: object } } } }>()
+      .get('/ping')
+      .catch(() => undefined);
+
+    expect(await screen.findByRole('alertdialog', { name: 'You have been signed out' })).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 });

@@ -8,7 +8,7 @@
  * - Logout: full-page navigation to `logoutUrl` from the user response (it carries the session id,
  *   so a cross-site link cannot sign anyone out), with `returnUrl` appended.
  * - Every API call carries `X-CSRF: 1`; the BFF rejects API calls without it. An API `401` means the
- *   session ended: the shell navigates to login with the current location as `returnUrl`.
+ *   session ended: the shell shows the session-expired dialog (the page and its form stay; sign-in in a new tab, ADR-0047).
  */
 export interface BffUserResponse {
   sub: string;
