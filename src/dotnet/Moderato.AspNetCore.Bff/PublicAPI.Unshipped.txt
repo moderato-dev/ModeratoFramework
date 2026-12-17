@@ -96,3 +96,5 @@ static Moderato.AspNetCore.Bff.BffSchemesResponse.operator !=(Moderato.AspNetCor
 static Moderato.AspNetCore.Bff.BffSchemesResponse.operator ==(Moderato.AspNetCore.Bff.BffSchemesResponse? left, Moderato.AspNetCore.Bff.BffSchemesResponse? right) -> bool
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator !=(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator ==(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
+const Moderato.AspNetCore.Bff.BffDefaults.WindowsScheme = "windows" -> string!
+static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffWindowsSignIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

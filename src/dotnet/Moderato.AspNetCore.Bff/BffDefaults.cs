@@ -12,6 +12,12 @@ public static class BffDefaults
     /// <summary>The OpenID Connect scheme: only <c>/bff/login</c> challenges it, only <c>/bff/logout</c> signs out of it.</summary>
     public const string OpenIdConnectScheme = "Moderato.Bff.OpenIdConnect";
 
+    /// <summary>
+    /// The Windows sign-in scheme (Negotiate: Kerberos/NTLM, ADR-0036), added by
+    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffWindowsSignIn"/>: <c>/bff/login?scheme=windows</c>.
+    /// </summary>
+    public const string WindowsScheme = "windows";
+
     /// <summary>The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.</summary>
     public const string CsrfHeaderName = "X-CSRF";
 

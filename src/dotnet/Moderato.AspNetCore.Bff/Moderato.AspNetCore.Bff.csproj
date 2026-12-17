@@ -2,6 +2,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />
     <!-- Tenant claim type and SkipTenantResolution on the BFF endpoints. -->
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <!-- Permission claim type (PermissionOptions.ClaimType). -->

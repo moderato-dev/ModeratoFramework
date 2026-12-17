@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,14 +39,65 @@ public static class BffHostApplicationBuilderExtensions
         options.ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>())));
 
-        services.AddAuthentication(BffDefaults.CookieScheme)
-            .AddCookie(BffDefaults.CookieScheme)
-            .AddOpenIdConnect(BffDefaults.OpenIdConnectScheme, _ => { });
+        services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
+        AddOpenIdConnectWhenOn(services);
         services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme).Configure<IOptions<BffOptions>>((cookie, bff) => ConfigureCookie(cookie, bff.Value));
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)
             .Configure<IOptions<BffOptions>, IOptions<TenantResolutionOptions>, IOptions<PermissionOptions>>((oidc, bff, tenancy, permissions) =>
                 ConfigureOpenIdConnect(oidc, bff.Value, tenancy.Value.ClaimType, permissions.Value.ClaimType));
         return builder;
+    }
+
+    /// <summary>
+    /// Adds the <c>windows</c> sign-in scheme (ADR-0036): ASP.NET Core's Negotiate handler (Kerberos/NTLM), challenged once at
+    /// <c>/bff/login?scheme=windows</c>; the user it authenticates there is signed into the BFF cookie (<c>sub</c> = SID, permissions
+    /// from the Windows groups through <see cref="BffOptions.RolePermissions"/>), never authenticated per request. Without
+    /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme. Host settings (Kestrel: Kerberos keytab and HTTP/1.1; IIS
+    /// or HTTP.sys: Windows authentication on) and <see cref="NegotiateOptions"/> (LDAP for groups on Linux) stay ASP.NET Core's.
+    /// </summary>
+    /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
+    /// <returns>The same builder.</returns>
+    public static IHostApplicationBuilder AddModeratoBffWindowsSignIn(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var services = builder.Services;
+        services.AddAuthentication().AddNegotiate(BffDefaults.WindowsScheme, "Windows", _ => { });
+        services.Configure<BffOptions>(bff =>
+        {
+            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.WindowsScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.WindowsScheme);
+        });
+        services.AddOptions<NegotiateOptions>(BffDefaults.WindowsScheme)
+            .Configure<IOptions<BffOptions>, IOptions<PermissionOptions>>((negotiate, bff, permissions) =>
+                (negotiate.Events ??= new NegotiateEvents()).OnAuthenticated = context =>
+                {
+                    var principal = BffClaims.ToWindowsSessionPrincipal(context.Principal!, context.Scheme.Name, bff.Value, permissions.Value.ClaimType);
+                    if (principal is null)
+                        context.Fail("The Windows user has no SID or name.");
+                    else
+                        context.Principal = principal;
+                    return Task.CompletedTask;
+                });
+        return builder;
+    }
+
+    /// <summary>
+    /// <c>AddOpenIdConnect</c>, with the scheme itself added only when <see cref="BffOptions.Authority"/> is set: the authentication
+    /// middleware creates every remote handler on every request, and an unconfigured one throws.
+    /// </summary>
+    private static void AddOpenIdConnectWhenOn(IServiceCollection services)
+    {
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IPostConfigureOptions<OpenIdConnectOptions>, OpenIdConnectPostConfigureOptions>());
+        services.TryAddTransient<OpenIdConnectHandler>();
+        services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme).Validate(oidc =>
+        {
+            oidc.Validate(BffDefaults.OpenIdConnectScheme);
+            return true;
+        });
+        services.AddOptions<AuthenticationOptions>().Configure<IOptions<BffOptions>>((authentication, bff) =>
+        {
+            if (bff.Value.HasOpenIdConnect)
+                authentication.AddScheme<OpenIdConnectHandler>(BffDefaults.OpenIdConnectScheme, OpenIdConnectDefaults.DisplayName);
+        });
     }
 
     private static void ConfigureCookie(CookieAuthenticationOptions cookie, BffOptions bff)
@@ -81,6 +133,9 @@ public static class BffHostApplicationBuilderExtensions
 
     private static void ConfigureOpenIdConnect(OpenIdConnectOptions oidc, BffOptions bff, string tenantClaimType, string permissionClaimType)
     {
+        if (!bff.HasOpenIdConnect)
+            return;   // OpenID Connect is off: not a sign-in scheme (BffOptions.Authority)
+
         var authority = new Uri(bff.Authority);
         oidc.Authority = bff.Authority;
         oidc.RequireHttpsMetadata = !authority.IsLoopback;

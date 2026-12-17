@@ -9,8 +9,14 @@ namespace Moderato.AspNetCore.Bff;
 /// </summary>
 public sealed class BffOptions
 {
-    /// <summary>The issuer URL, e.g. <c>http://localhost:5290</c> (the fake OIDC provider) or <c>https://login.microsoftonline.com/{tenant}/v2.0</c>. HTTPS, except on loopback.</summary>
+    /// <summary>
+    /// The issuer URL, e.g. <c>http://localhost:5290</c> (the fake OIDC provider) or <c>https://login.microsoftonline.com/{tenant}/v2.0</c>.
+    /// HTTPS, except on loopback. Empty: OpenID Connect is off, allowed only with an additional sign-in scheme (e.g. <c>windows</c>).
+    /// </summary>
     public string Authority { get; set; } = "";
+
+    /// <summary>Whether OpenID Connect is a sign-in scheme: <see cref="Authority"/> is set.</summary>
+    internal bool HasOpenIdConnect => !string.IsNullOrEmpty(Authority);
 
     /// <summary>The client id registered at the identity provider.</summary>
     public string ClientId { get; set; } = "";
@@ -64,12 +70,9 @@ internal sealed class BffOptionsValidator(IHostEnvironment environment) : IValid
     public ValidateOptionsResult Validate(string? name, BffOptions options)
     {
         var failures = new List<string>();
-        if (!Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority)
-            || (authority.Scheme != Uri.UriSchemeHttps && !(authority.Scheme == Uri.UriSchemeHttp && authority.IsLoopback)))
-            failures.Add($"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for the local fake OIDC provider).");
-        else if (authority.IsLoopback && !environment.IsDevelopment() && !environment.IsEnvironment("Testing"))
-            failures.Add($"{BffDefaults.SectionName}:Authority is a loopback address, allowed only in the Development and Testing environments (this is {environment.EnvironmentName}): use the real identity provider.");
-        if (string.IsNullOrWhiteSpace(options.ClientId))
+        if (AuthorityFailure(options) is { } authorityFailure)
+            failures.Add(authorityFailure);
+        if (options.HasOpenIdConnect && string.IsNullOrWhiteSpace(options.ClientId))
             failures.Add($"{BffDefaults.SectionName}:ClientId is required.");
         if (string.IsNullOrWhiteSpace(options.RoleClaimType))
             failures.Add($"{BffDefaults.SectionName}:RoleClaimType is required.");
@@ -82,5 +85,17 @@ internal sealed class BffOptionsValidator(IHostEnvironment environment) : IValid
         if (!options.CookieName.StartsWith("__Host-", StringComparison.Ordinal))
             failures.Add($"{BffDefaults.SectionName}:CookieName must start with __Host-.");
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
+
+    private string? AuthorityFailure(BffOptions options)
+    {
+        if (!options.HasOpenIdConnect && options.AdditionalSignInSchemes.Count > 0)
+            return null;   // OpenID Connect is off: another sign-in scheme (windows) is the way in
+        if (!Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority)
+            || (authority.Scheme != Uri.UriSchemeHttps && !(authority.Scheme == Uri.UriSchemeHttp && authority.IsLoopback)))
+            return $"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for the local fake OIDC provider).";
+        if (authority.IsLoopback && !environment.IsDevelopment() && !environment.IsEnvironment("Testing"))
+            return $"{BffDefaults.SectionName}:Authority is a loopback address, allowed only in the Development and Testing environments (this is {environment.EnvironmentName}): use the real identity provider.";
+        return null;
     }
 }

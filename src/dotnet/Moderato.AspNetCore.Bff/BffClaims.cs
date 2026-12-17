@@ -35,6 +35,31 @@ internal static class BffClaims
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
+    /// <summary>
+    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (the account name where the
+    /// host gives no SID, e.g. Kerberos on Linux), <c>name</c> = the account name, permissions from its groups (the identity's
+    /// role claims: group SIDs on Windows, LDAP group names on Linux) through <see cref="BffOptions.RolePermissions"/>.
+    /// </summary>
+    public static ClaimsPrincipal? ToWindowsSessionPrincipal(ClaimsPrincipal windows, string scheme, BffOptions options, string permissionClaimType)
+    {
+        var identity = windows.Identity as ClaimsIdentity;
+        var name = identity?.Name;
+        var subject = windows.FindFirst(ClaimTypes.PrimarySid)?.Value ?? name;
+        if (string.IsNullOrEmpty(subject)) return null;
+
+        var claims = new List<Claim>
+        {
+            new(Subject, subject),
+            new(Name, name ?? subject),
+            new(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))),
+            new(BffDefaults.SignInSchemeClaimType, scheme),
+        };
+        var groups = identity is null ? [] : windows.FindAll(identity.RoleClaimType).Select(claim => claim.Value);
+        claims.AddRange(Permissions(groups, options.RolePermissions).Select(permission => new Claim(permissionClaimType, permission)));
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
+    }
+
     private static IEnumerable<string> Permissions(IEnumerable<string> roles, IDictionary<string, IList<string>> rolePermissions) =>
         roles.SelectMany(role => rolePermissions.TryGetValue(role, out var permissions) ? permissions : [])
             .Distinct(StringComparer.Ordinal)

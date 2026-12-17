@@ -33,7 +33,14 @@ builder.Services.AddModeratoOpenApi();
 #if (signIn)
 var isBff = HostSettings.IsBff(builder.Configuration);
 if (isBff)
+{
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
+#if (authWindows)
+    // windows: Negotiate (Kerberos/NTLM) once at /bff/login?scheme=windows, then the same session cookie. Without
+    // Moderato:Bff:Authority (production) it is the only sign-in; Development and Testing also sign in through the fake provider.
+    builder.AddModeratoBffWindowsSignIn();
+#endif
+}
 else
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
 #else
@@ -43,7 +50,7 @@ builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 
 var app = builder.Build();
-#if (authWindows || authLocal)
+#if (authLocal)
 SignInSchemeGuard.Check(app);   // the chosen sign-in is not built yet: refuses to start outside Development/Testing
 #endif
 
@@ -73,7 +80,7 @@ app.UseAuthorization();
 app.UseModeratoIdempotency();
 
 #if (signIn)
-if (isBff) app.MapModeratoBff();   // /bff/login, /bff/logout, /bff/user
+if (isBff) app.MapModeratoBff();   // /bff/login, /bff/logout, /bff/user, /bff/schemes
 // Each module under its prefix: /api/<module>, framework modules /api/moderato/<module>; Moderato:Modules:<module>:RoutePrefix overrides.
 IEndpointRouteBuilder modules = isBff ? app.MapGroup("").RequireBffCsrfHeader() : app;
 modules.MapModules();

@@ -73,7 +73,7 @@
         },
         {
           "choice": "windows",
-          "description": "Windows authentication: not built yet (#160); generated like fake, refuses to start in production."
+          "description": "Windows authentication (Negotiate: Kerberos/NTLM) at /bff/login?scheme=windows, ending in the BFF cookie; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
         },
         {
           "choice": "local",
@@ -185,7 +185,7 @@
           ]
         },
         {
-          "condition": "(!authWindows && !authLocal)",
+          "condition": "(!authLocal)",
           "exclude": [
             "src/ModeratoApp.Host/SignInSchemeGuard.cs"
           ]

@@ -9,15 +9,9 @@ namespace ModeratoApp.Host;
 /// </summary>
 internal static partial class SignInSchemeGuard
 {
-#if (authWindows)
-    private const string Problem =
-        "Sign-in 'windows' (Windows authentication) is not built yet: the host has no Negotiate scheme " +
-        "(https://github.com/moderato-dev/ModeratoFramework/issues/160). Until then, regenerate the sign-in with --auth oidc.";
-#else
     private const string Problem =
         "Sign-in 'local' (local accounts) is not built yet: the host has no account store or sign-in page " +
         "(https://github.com/moderato-dev/ModeratoFramework/issues/161). Until then, regenerate the sign-in with --auth oidc.";
-#endif
 
     /// <summary>Warns in Development and Testing; throws in every other environment, except during the build-time OpenAPI document run.</summary>
     /// <param name="app">The built host.</param>

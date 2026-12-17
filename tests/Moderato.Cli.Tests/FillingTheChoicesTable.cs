@@ -42,7 +42,7 @@ public sealed class FillingTheChoicesTable
 
     [Theory]
     [InlineData("fake", "Fake OIDC (choose a provider before production) · BFF")]
-    [InlineData("windows", "Windows (not built yet: #160, refuses to start in production) · BFF")]
+    [InlineData("windows", "Windows (Negotiate: Kerberos/NTLM) · BFF")]
     [InlineData("none", "None: no user sign-in")]
     public void The_auth_answer_fills_the_identity_provider_row(string auth, string row)
     {

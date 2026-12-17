@@ -111,7 +111,7 @@ try {
     if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
   }
 
-  // --auth is required (ADR-0036); the variants without a build: none (no sign-in) and windows (not built yet: the start-up guard).
+  // --auth is required (ADR-0036); the variants without a full run: none (no sign-in) and windows (Negotiate next to the fake provider).
   step('moderato-app without --auth fails; --auth none and windows generate and build');
   if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
@@ -120,9 +120,10 @@ try {
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
   if (/Bff|JwtBearer|Authentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
   dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
-  if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'), 'utf8').includes('issues/160')) throw new Error('--auth windows has no start-up guard naming #160');
+  if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
+  if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
-  // Both build (warnings are errors): the build-time OpenAPI run starts the host in Production, so the windows guard must not refuse there.
+  // Both build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows: no Authority, OpenID Connect off).
   for (const generated of ['NoSignIn', 'WindowsSignIn']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });

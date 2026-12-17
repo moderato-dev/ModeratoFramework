@@ -56,8 +56,12 @@ With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority
   `oidc` values of the table below.
 <!--#endif -->
 <!--#if (authWindows) -->
-- Windows authentication is not built yet ([#160](https://github.com/moderato-dev/ModeratoFramework/issues/160)): `SignInSchemeGuard.cs`
-  warns in Development and refuses to start in any other environment. Use the `oidc` values below until then.
+- Windows: `AddModeratoBffWindowsSignIn()` adds the `windows` sign-in scheme (Negotiate: Kerberos/NTLM). `/bff/login?scheme=windows`
+  challenges it once and signs the Windows account into the same session cookie (`sub` = its SID); `/bff/schemes` lists it. Group
+  permissions: `Moderato:Bff:RolePermissions` keyed by group SID (LDAP group name on Linux). Production: `appsettings.json` has no
+  `Moderato:Bff:Authority`, so Windows is the only sign-in and `/bff/login` challenges it; Development and Testing also have the fake
+  provider (E2E signs in through it). Host: IIS or HTTP.sys with Windows authentication on, or Kestrel over HTTP/1.1 with a Kerberos
+  keytab (Linux); register the host's SPN (`HTTP/<host>`).
 <!--#endif -->
 <!--#if (authLocal) -->
 - Local accounts are not built yet ([#161](https://github.com/moderato-dev/ModeratoFramework/issues/161)): `SignInSchemeGuard.cs`

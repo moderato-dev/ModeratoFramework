@@ -31,16 +31,24 @@ public static class BffEndpointRouteBuilderExtensions
         return group;
     }
 
-    private static IResult Login(HttpContext context, IOptions<BffOptions> bff, string? returnUrl, string? scheme)
+    private static async Task<IResult> Login(HttpContext context, IOptions<BffOptions> bff, string? returnUrl, string? scheme)
     {
         var target = LocalPath(returnUrl);
-        var signInScheme = scheme ?? BffDefaults.OpenIdConnectScheme;
-        if (!SignInSchemes(bff.Value).Contains(signInScheme, StringComparer.Ordinal))
+        var signInSchemes = SignInSchemes(bff.Value).ToList();
+        var signInScheme = scheme ?? signInSchemes.FirstOrDefault() ?? BffDefaults.OpenIdConnectScheme;
+        if (!signInSchemes.Contains(signInScheme, StringComparer.Ordinal))
             return Problems.Create(StatusCodes.Status400BadRequest, BffProblemCodes.UnknownSignInScheme, "The scheme is not one of the sign-in schemes of /bff/schemes.");
+        if (IsSignedIn(context.User))
+            return TypedResults.LocalRedirect(target);
 
-        return IsSignedIn(context.User)
-            ? TypedResults.LocalRedirect(target)
-            : TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, [signInScheme]);
+        // A scheme that authenticates the request itself (Negotiate: the browser's answer to the challenge) signs in here, once.
+        if (signInScheme != BffDefaults.OpenIdConnectScheme && await context.AuthenticateAsync(signInScheme) is { Succeeded: true } result)
+        {
+            await context.SignInAsync(BffDefaults.CookieScheme, result.Principal, result.Properties);
+            return TypedResults.LocalRedirect(target);
+        }
+
+        return TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, [signInScheme]);
     }
 
     private static async Task<IResult> Schemes(HttpContext context, IOptions<BffOptions> bff, IAuthenticationSchemeProvider schemes)
@@ -57,7 +65,7 @@ public static class BffEndpointRouteBuilderExtensions
     }
 
     private static IEnumerable<string> SignInSchemes(BffOptions bff) =>
-        bff.AdditionalSignInSchemes.Prepend(BffDefaults.OpenIdConnectScheme).Distinct(StringComparer.Ordinal);
+        (bff.HasOpenIdConnect ? bff.AdditionalSignInSchemes.Prepend(BffDefaults.OpenIdConnectScheme) : bff.AdditionalSignInSchemes).Distinct(StringComparer.Ordinal);
 
     private static async Task<IResult> Logout(HttpContext context, IAuthenticationSchemeProvider schemes, string? sid, string? returnUrl)
     {
