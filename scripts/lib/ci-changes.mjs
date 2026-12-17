@@ -21,12 +21,16 @@ const NOT_DOTNET = [
 const FRONTEND = ['src/js/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];
 
 const PACK = [
-  'src/dotnet/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
+  'src/dotnet/**', 'claude/plugins/moderato-dotnet/skills/packages/references/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
   'scripts/pack-local.mjs', 'scripts/pack-smoke.mjs', 'scripts/lib/nuget.mjs',
 ];
 
 const TEMPLATE = [
-  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/js/packages/generators/**', 'Directory.Packages.props', 'global.json', 'version.json',
+  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/js/packages/generators/**',
+  // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
+  'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
+  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.Audit*/**', 'src/dotnet/Moderato.Testing/**',
+  'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
   'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];
 

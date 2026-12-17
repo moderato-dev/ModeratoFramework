@@ -41,8 +41,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
-          restore-keys: nuget-${{ runner.os }}-
+          key: nuget-e2e-fast-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: nuget-e2e-fast-${{ runner.os }}-
       - name: SQL Server (random password per run, nothing stored)
         run: bash scripts/ci/start-sql.sh
       - name: Pack the framework into the repo's local feeds

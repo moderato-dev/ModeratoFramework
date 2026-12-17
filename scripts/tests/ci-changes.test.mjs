@@ -1,8 +1,9 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { repoRoot } from '../lib/paths.mjs';
 import { affectedJobs, ALL_JOBS } from '../lib/ci-changes.mjs';
 
@@ -14,8 +15,12 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md', 'llms.txt']), none));
   test('a skill outside the package references runs no build job', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-react/skills/forms/SKILL.md']), none));
-  test('a package reference the .NET tests read runs the .NET job', () =>
-    assert.deepEqual(affectedJobs(['claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md']), only('dotnet')));
+  test('a package reference (read by the .NET tests, packed as the package README) runs the .NET job with pack-smoke', () =>
+    assert.deepEqual(affectedJobs(['claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md']), only('dotnet', 'pack')));
+  test('a package the templates reference directly also runs template-smoke', () => {
+    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj']), only('dotnet', 'pack', 'template'));
+    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Modules.Audit/AuditModule.cs']), only('dotnet', 'pack', 'template'));
+  });
   test('a JS package change runs the frontend job and E2E-fast, not the .NET job', () =>
     assert.deepEqual(affectedJobs(['src/js/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
   test('the feature generator also runs template-smoke', () =>
@@ -28,8 +33,8 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Sdk/Sdk/Sdk.props']), only('dotnet', 'pack', 'template')));
   test('a template change runs the .NET job, template-smoke and E2E-fast', () =>
     assert.deepEqual(affectedJobs(['templates/moderato-app/Program.cs']), only('dotnet', 'template', 'e2e')));
-  test('the BFF runs E2E-fast with the .NET job and pack-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.AspNetCore.Bff/Bff.cs']), only('dotnet', 'pack', 'e2e')));
+  test('the BFF runs E2E-fast and template-smoke with the .NET job and pack-smoke', () =>
+    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.AspNetCore.Bff/Bff.cs']), only('dotnet', 'pack', 'template', 'e2e')));
   test('a Ticketing module API runs only E2E-fast (the sample is not in Moderato.slnx)', () =>
     assert.deepEqual(affectedJobs(['samples/Ticketing/src/Catalog/Catalog.Api/Endpoints.cs']), only('e2e')));
   test('a script test runs no build job (the always-on checks run it)', () =>
@@ -51,6 +56,24 @@ describe('scripts/ci/changes.mjs writes the job outputs', () => {
     const out = execFileSync(process.execPath, [script], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] });
     assert.equal(out, ALL_JOBS.map((job) => `${job}=true\n`).join(''));
   });
+  test('a file moved out of a package counts at its old path too (no rename detection)', () => {
+    const script = join(repoRoot(new URL('../x.mjs', import.meta.url).href), 'scripts', 'ci', 'changes.mjs');
+    const repo = mkdtempSync(join(tmpdir(), 'ci-changes-'));
+    try {
+      const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: repo, stdio: 'pipe' });
+      const write = (rel) => { mkdirSync(join(repo, dirname(rel)), { recursive: true }); writeFileSync(join(repo, rel), 'same content\n'.repeat(20)); };
+      git('init', '-q');
+      write('src/dotnet/Moderato.Results/Notes.cs');
+      git('add', '-A'); git('commit', '-qm', 'base');
+      mkdirSync(join(repo, 'docs'));
+      git('mv', 'src/dotnet/Moderato.Results/Notes.cs', 'docs/Notes.cs');
+      git('commit', '-qm', 'move');
+      const env = { ...process.env, GITHUB_EVENT_NAME: 'pull_request' };
+      const out = execFileSync(process.execPath, [script], { cwd: repo, encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] });
+      assert.match(out, /^dotnet=true$/m);
+      assert.match(out, /^pack=true$/m);
+    } finally { rmSync(repo, { recursive: true, force: true }); }
+  });
 });
 
 describe('workflows guard the Actions minutes (Free plan, #133)', () => {
@@ -62,6 +85,12 @@ describe('workflows guard the Actions minutes (Free plan, #133)', () => {
       // A called workflow (e2e-fast.yml) names its group: `github.workflow` is the caller's name there.
       assert.match(text, /^concurrency:\n {2}group: (?:\$\{\{ github\.workflow \}\}|[a-z0-9-]+)-\$\{\{ github\.(?:event\.pull_request\.number \|\| github\.)?ref \}\}$/m);
       assert.match(text, /^\s+cancel-in-progress: true(?: #.*)?$/m);
+    });
+    test(`${file} gives every NuGet cache its own key prefix (jobs restore different package sets)`, () => {
+      const prefixes = [...text.matchAll(/^\s+key: (nuget-[a-z0-9-]+)-\$\{\{ runner\.os \}\}/gm)].map((m) => m[1]);
+      assert.equal(prefixes.length, (text.match(/path: ~\/\.nuget\/packages/g) ?? []).length);
+      assert.equal(new Set(prefixes).size, prefixes.length);
+      assert.ok(!prefixes.includes('nuget'), 'a bare nuget- prefix is shared by every job');
     });
     test(`${file} has a timeout on every job that runs on a runner`, () =>
       assert.equal((text.match(/^\s+timeout-minutes: \d+/gm) ?? []).length, (text.match(/^\s+runs-on: /gm) ?? []).length));

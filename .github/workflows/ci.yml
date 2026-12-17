@@ -75,8 +75,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
-          restore-keys: nuget-${{ runner.os }}-
+          key: nuget-ci-dotnet-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: nuget-ci-dotnet-${{ runner.os }}-
       - name: Restore (once, static graph)
         run: dotnet restore Moderato.slnx -p:RestoreUseStaticGraphEvaluation=true
       - name: Whitespace as .editorconfig says (code style is already enforced by the build)
@@ -130,8 +130,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
-          restore-keys: nuget-${{ runner.os }}-
+          key: nuget-ci-template-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: nuget-ci-template-${{ runner.os }}-
       - name: SQL Server for the generated module's slow tests (random password per run)
         run: bash scripts/ci/start-sql.sh
       - run: pnpm install --frozen-lockfile
@@ -146,6 +146,9 @@ jobs:
   gate:
     needs: [changes, checks, dotnet, frontend, template-smoke, e2e-fast]
     # Skipped on a draft like every other job (no billed minute per draft push); marking it ready runs CI again.
+    # always(), not !cancelled(): a job over its timeout-minutes ends as failure (cancelled in some runner versions), which
+    # both conditions catch, but a cancelled run (by hand) would skip the gate under !cancelled(), and a skipped required
+    # check counts as passed. always() makes a cancelled run fail the gate instead; it costs one billed minute per cancel.
     if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false)
     name: PR gate
     runs-on: ubuntu-latest
