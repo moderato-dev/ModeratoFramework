@@ -36,7 +36,7 @@ function plan() {
     const merged = lines(run('git', 'tag', '--list', 'v*', '--merged', 'HEAD'));
     const since = lastReleaseTag(merged);
     const messages = run('git', 'log', '--format=%B%x1e', ...(since ? [`${since}..HEAD`] : ['HEAD'])).split('\x1e').map((m) => m.trim()).filter(Boolean);
-    const version = nextVersion({ tags: merged, messages, channel });
+    const version = nextVersion({ tags: merged, messages, channel, branch: ref });
     // A tag without a release (an earlier run that failed) also blocks: versions are never reused.
     release = releaseFromTag(`v${version}`, { released: [...released, ...allTags] });
   }

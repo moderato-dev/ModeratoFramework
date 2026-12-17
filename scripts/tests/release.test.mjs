@@ -39,6 +39,10 @@ describe('nextVersion computes the version a dispatched release gets', () => {
   test('a preview of the next major starts at preview.1', () => assert.equal(nextVersion({ tags, messages: ['feat!: a'], channel: 'preview' }), '2.0.0-preview.1'));
   test('refuses when nothing releasable merged', () =>
     assert.throws(() => nextVersion({ tags, messages: ['chore: a'], channel: 'release' }), /Nothing to release since v1\.3\.1/));
+  test('a breaking commit on release/N.x fails instead of computing N+1.0.0', () =>
+    assert.throws(() => nextVersion({ tags, messages: ['fix!: a'], channel: 'release', branch: 'release/1.x' }), /breaking commit on release\/1\.x/));
+  test('fixes on release/N.x are a patch of N', () =>
+    assert.equal(nextVersion({ tags, messages: ['fix: a'], channel: 'release', branch: 'release/1.x' }), '1.3.2'));
   test('ignores tags that are not versions', () => assert.equal(nextVersion({ tags: ['v1.0.0', 'nightly', 'v9'], messages: ['fix: a'], channel: 'release' }), '1.0.1'));
 });
 

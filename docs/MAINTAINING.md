@@ -59,10 +59,10 @@ Until the first merge to `main` (no pull requests yet), the heavy workflows are 
 
 ## Releases
 Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.0.0-dev`.
-- Weekly release: Actions → Release → Run workflow on `main` (channel `release`); also on `release/N.x` when it has backports. The version comes from the commits since the last tag (feat → minor, else patch); nothing releasable → it stops.
+- Weekly release: Actions → Release → Run workflow on `main` (channel `release`); also on `release/N.x` when it has backports. The version comes from the commits since the last tag (`!` → major, minor on 0.x; feat → minor; fix/perf/docs → patch); nothing releasable, or a breaking commit on `release/N.x` → it stops.
 - Preview: the same on `main` with channel `preview` (`X.Y.0-preview.N`). Critical or high CVE: run it right after the fix merged, on every supported branch.
 - A pushed tag `vX.Y.Z` releases exactly that version (on a commit of `main` or `release/N.x`).
-- Refused: another branch, a version that already has a tag or release. A failed run: fix, then re-run the failed jobs (same version) or dispatch again (the next number if a tag was created).
+- Refused: another branch, a version that already has a tag or release. The `tag` job right after `plan` commits the stamped tree (`sync-version --set`, llms.txt) on a detached HEAD and pushes only that tag, so the tag (what the plugin marketplace installs from) carries the real version and no branch changes; a pushed tag stays as pushed. A failed run: **re-run the failed jobs** (same tag and version; NuGet `--skip-duplicate`, npm skips existing versions); dispatching again would take the next number.
 - Before the first release (owner, once): turn on immutable releases (repository settings), set `vars.MODERATO_NPM_PUBLISH` when the npm scope is decided (#77), and dispatch the devcontainer workflow once so `:0.0.0-dev` exists for the repo's devcontainer.
 
 ## Cadence

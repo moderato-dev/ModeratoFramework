@@ -1,6 +1,7 @@
 # CI for this app. .NET from global.json, pnpm from package.json (packageManager), Node 22.
 # Add the secret pipeline variable MODERATO_PACKAGES_TOKEN (GitHub classic PAT, read:packages) before the first run: it reads the
-# Moderato packages from GitHub Packages (nuget.config, .npmrc; ADR-0013).
+# Moderato packages from GitHub Packages (nuget.config, .npmrc; ADR-0013). A secret variable reaches a step only through its
+# env, so every step that restores or builds maps it.
 trigger:
   branches:
     include: [main, 'release/*']
@@ -37,14 +38,17 @@ stages:
             env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
           - script: dotnet test --solution ModeratoApp.slnx -c Release --no-build
             displayName: Test (fast)
+            env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
           - script: dotnet test --solution ModeratoApp.slnx -c Release -p:ModeratoSlowTests=true
             displayName: Test (slow, SQL Server)
             env:
+              MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN)
               MODERATO_TEST_SQL: Server=localhost,1433;User Id=sa;Password=$(SQL_SA_PASSWORD);TrustServerCertificate=True
           - script: |
               dotnet build ModeratoApp.slnx -c Release
               git diff --exit-code -- 'src/ModeratoApp.Host/openapi/*.json'
             displayName: OpenAPI drift (build regenerates the document)
+            env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
 
       - job: Frontend
         steps:

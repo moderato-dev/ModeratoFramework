@@ -53,13 +53,15 @@ function bump(v, level) {
 
 /**
  * The version a dispatched release gets. `tags`: the tags merged into the branch being released; `messages`: the commits
- * since its newest release tag; channel 'release' (X.Y.Z) or 'preview' (X.Y.0-preview.N, from main).
+ * since its newest release tag; `branch`: the dispatched branch (a breaking commit on release/N.x is an error); channel 'release' (X.Y.Z) or 'preview' (X.Y.0-preview.N, from main).
  */
-export function nextVersion({ tags, messages, channel }) {
+export function nextVersion({ tags, messages, channel, branch = 'main' }) {
   const all = versions(tags);
   const last = newest(all.filter((v) => v.preview === null)) ?? { major: 0, minor: 0, patch: 0, preview: null };
   const level = bumpLevel(messages);
   if (!level) throw new Error(`Nothing to release since v${format(last)}: no feat, fix, perf, docs or breaking commit.`);
+  if (level === 'major' && /^release\/\d+\.x$/.test(branch))
+    throw new Error(`A breaking commit on ${branch} would start a new major; ${branch} takes fixes only. Fix or revert it (ADR-0038).`);
   if (channel !== 'preview') return format(bump(last, level));
   const base = bump(last, level === 'patch' ? 'minor' : level);
   const previews = all.filter((v) => v.preview !== null && compare({ ...v, preview: null }, base) === 0).map((v) => v.preview);
