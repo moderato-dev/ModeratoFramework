@@ -33,7 +33,7 @@ dnx Moderato.Cli help auth                              # one parameter: values,
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
-|Parameters (`--auth` (required: `fake\|oidc\|windows\|local\|none`, ADR-0036), `--worker`, `--hosting`, `--time-zone`, `--tickets`, `--ticket-key`, `--description`, `--local-feed`, `--local-js`)|schema defaults|One home: `moderato-app.schema.json` in the tool (`moderato schema`, `moderato help <topic>`); `x-ask` says when to ask, `x-template-parameter` marks the ones passed to `dotnet new`|
+|Parameters (`--auth` (required: `fake\|oidc\|windows\|local\|none`, ADR-0036), `--worker`, `--tenants` (comma separated ids; schema keywords `pattern` and `x-unique-list` reject bad or duplicate ids), `--hosting`, `--time-zone`, `--tickets`, `--ticket-key`, `--description`, `--local-feed`, `--local-js`)|schema defaults|One home: `moderato-app.schema.json` in the tool (`moderato schema`, `moderato help <topic>`); `x-ask` says when to ask, `x-template-parameter` marks the ones passed to `dotnet new`|
 |`--from <file.json>`|none|Answers file; flags override it; unknown properties and wrong values fail before anything runs|
 |`--yes`|asks|Never ask. Also non-interactive: `--from`, `CI` or `TF_BUILD` set, input not a terminal. A missing name or `--auth` then fails instead of asking (`auth: required; pass --auth fake\|oidc\|windows\|local\|none`) and nothing is generated|
 |`--output`, `-o`|current folder|App root. Empty = missing, or only `.git`, `README*`, `LICENSE*`, `.gitignore`, `.gitattributes`; anything else needs `--force` (generated files replace existing ones)|
