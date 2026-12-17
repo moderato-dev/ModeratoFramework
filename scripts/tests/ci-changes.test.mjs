@@ -39,6 +39,8 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     for (const file of ['templates/app/.template.config/template.json', 'templates/app/CLAUDE.md', 'templates/app/.claude/settings.json'])
       assert.deepEqual(affectedJobs([file]), only('dotnet', 'template', 'e2e', 'cli'), file);
   });
+  test('the shared JS pack helper also runs cli-smoke', () =>
+    assert.ok(affectedJobs(['scripts/lib/jspackages.mjs']).cli));
   test('another app template file leaves cli-smoke to the nightly run', () =>
     assert.deepEqual(affectedJobs(['templates/app/src/ModeratoApp.Host/Program.cs']), only('dotnet', 'template', 'e2e')));
   test('an SDK change also runs template-smoke', () =>

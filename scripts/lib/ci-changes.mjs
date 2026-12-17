@@ -38,7 +38,7 @@ const TEMPLATE = [
 // cli-smoke: the start CLI (#147) and the app template files it reads or edits; any other template change: nightly.
 const CLI = [
   'src/dotnet/Moderato.Cli/**', 'scripts/cli-smoke.mjs', 'scripts/lib/pack-inputs.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/paths.mjs',
-  'scripts/pack-local*.mjs', 'version.json', 'global.json',
+  'scripts/pack-local*.mjs', 'scripts/lib/jspackages.mjs', 'version.json', 'global.json',
   'templates/app/.template.config/**', 'templates/app/CLAUDE.md', 'templates/app/.claude/**',
 ];
 

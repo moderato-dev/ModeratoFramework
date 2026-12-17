@@ -6,8 +6,10 @@ namespace Moderato.Cli;
 /// </summary>
 internal static class TargetDirectory
 {
+    private const string AttributesFile = ".gitattributes";
+
     /// <summary>Files a repository host creates with a new repository; their content is kept (ignore files: merged).</summary>
-    private static readonly string[] MergedFiles = [".gitignore", ".gitattributes"];
+    private static readonly string[] MergedFiles = [".gitignore", AttributesFile];
 
     private static bool IsOwnedByTheRepository(string name) =>
         name == ".git"
@@ -23,8 +25,8 @@ internal static class TargetDirectory
             : [];
 
     /// <summary>
-    /// Moves the generated entries up. An existing README or LICENSE in any form wins over the generated one; an existing ignore
-    /// file keeps its own lines after the generated ones; anything else is replaced (only reachable with --force).
+    /// Moves the generated entries up. An existing README or LICENSE in any form wins over the generated one; an existing
+    /// .gitattributes keeps its own lines before the generated ones (the generated rules win), other ignore files after them; anything else is replaced (only reachable with --force).
     /// </summary>
     public static void MoveGenerated(string from, string to)
     {
@@ -36,7 +38,7 @@ internal static class TargetDirectory
             if (SameKind(existing, name, "README") || SameKind(existing, name, "LICENSE"))
                 continue;
             if (MergedFiles.Contains(name) && File.Exists(target))
-                File.WriteAllText(target, Merge(File.ReadAllText(source), File.ReadAllText(target), isMineFirst: name.Equals(".gitattributes", StringComparison.Ordinal)));
+                File.WriteAllText(target, Merge(File.ReadAllText(source), File.ReadAllText(target), isMineFirst: name.Equals(AttributesFile, StringComparison.Ordinal)));
             else if (Directory.Exists(source))
                 MoveDirectory(source, target);
             else
