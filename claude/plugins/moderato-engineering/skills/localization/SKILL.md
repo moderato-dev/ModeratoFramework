@@ -12,6 +12,8 @@ paths:
   - Backend: generator derives keys + typed placeholders from `DomainError` records and enums (a reason is an enum, translated with `select`); analyzer diagnostics `MODL001`-`MODL012` fail the build (warnings are errors) on a missing key, wrong placeholder, invalid ICU, unknown key in a translation, missing base file; a missing translation is MODL007. Base file: `<M>.Domain.Shared/locales/en.json`; ICU subset: `Moderato.Localization`.
   - Frontend-only: base file; `@moderato/i18n` formats ICU with FormatJS (full ICU; i18next only carries namespaces, `parseInterpolation: false`; vectors shared with the backend: `tests/Shared/LocalizationContract`, ADR-0045), typed keys per package (`ResourceNamespaceMap`), a Vite step that emits typed ICU parameters, and a locale validator.
 - Backend texts reach the frontend via the generated OpenAPI client.
+- User-facing errors are formatted in the frontend from ProblemDetails `messageKey` + `parameters`; the backend formats only emails, PDFs and the fallback `detail` (ADR-0045).
+- Shared messages avoid forms that format differently on the two sides (a bare `{n}` for a number: write `{n, number}`); the validators forbid them (#150).
 - CI validates every language against the base: same keys, same placeholders, valid ICU, no extras; unused keys reported.
 
 ## Writing messages

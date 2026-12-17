@@ -37,6 +37,6 @@ const form = useForm({
 ## Errors
 - Error boundary per route (the router's `defaultErrorComponent` = `ProblemView` with retry) and a global one in the shell.
 - API 404 on a page's data (loader or query): `ApiProblem.isNotFound` is also what TanStack Router recognises as `notFound()`, so the page shows `rootRoute.notFoundComponent` (the shell's not-found page) inside the layout; unknown URLs end there too (playground test: `shows an item the API does not know (404) as not found`).
-- 4xx business errors: at the field or as a message (the backend's translated `detail`; `code`/`messageKey` + `parameters` for richer UI).
+- 4xx business errors: at the field or as a message, formatted in the frontend from `messageKey` + `parameters` (ADR-0009, ADR-0045); the backend's `detail` is only the fallback.
 - 5xx and network: generic message + `traceId` (`Reference: …`), retry offered.
 - 401: the shell navigates to login. 4xx from our own frontend are logged (they may reveal missing frontend checks).

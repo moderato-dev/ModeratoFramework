@@ -1,7 +1,7 @@
 # Releases the framework (ADR-0038, ADR-0013, #106, #77): the only place a version is made. Committed files carry 0.0.0-dev;
 # this workflow stamps the version (sync-version --set) on a detached commit that only the tag points at (no branch changes;
 # the Claude Code marketplace installs plugins from git, so the tag must carry the real version), packs, publishes Moderato.* (NuGet) and @moderato/* (npm) to GitHub
-# Packages and the devcontainer image to GHCR, moves the floating aliases, then creates the immutable GitHub release + tag.
+# Packages and the devcontainer image to GHCR, moves the floating aliases, then creates the immutable GitHub release (the tag is pushed right after plan).
 # Logic: scripts/release.mjs + scripts/lib/release.mjs (tested); this file only wires the steps.
 name: Release
 
