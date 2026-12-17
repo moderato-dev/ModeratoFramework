@@ -51,7 +51,7 @@ Parameters, non-interactive use (`--yes`, `--from <file.json>`) and the plan (`-
 
 ## Plugins
 ```bash
-claude plugin marketplace add <git-url-of-this-repo>
+claude plugin marketplace add moderato-dev/ModeratoFramework --sparse .claude-plugin claude/plugins
 claude plugin install moderato@moderato     # bundle: all plugins
 claude --plugin-dir ./claude/plugins        # local development
 ```

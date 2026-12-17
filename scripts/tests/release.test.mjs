@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEV_VERSION, parseVersion, bumpLevel, nextVersion, releaseFromTag, floatingAliases, npmPublishTag, sliceChangelog, committedVersionProblem, releaseRefProblem, lastReleaseTag,
-  releaseBase, reachableReleases, releaseRange,
+  releaseBase, reachableReleases, releaseRange, withMarketplaceRef,
 } from '../lib/release.mjs';
 
 // ADR-0038 / #106: version from the commits, immutable tags, floating aliases; the pipeline alone makes a version.
@@ -120,3 +120,19 @@ describe('a release tag counts as merged through the commit it released', () => 
   test('the first release has no range: git-cliff takes the whole history', () => assert.equal(releaseRange('v0.1.0', ['v0.1.0'], ancestors()), ''));
 });
 
+
+describe('withMarketplaceRef (#141): the app template pins the marketplace to the release tag', () => {
+  const settings = () => ({ extraKnownMarketplaces: { moderato: { source: { source: 'github', repo: 'moderato-dev/ModeratoFramework' } } } });
+  const sourceOf = (s) => s.extraKnownMarketplaces.moderato.source;
+  test('a release version sets ref to its v-tag', () => {
+    const s = settings();
+    withMarketplaceRef(s, '1.2.3');
+    assert.equal(sourceOf(s).ref, 'v1.2.3');
+  });
+  test('the dev placeholder removes the ref (follows the default branch)', () => {
+    const s = settings();
+    sourceOf(s).ref = 'v1.2.3';
+    withMarketplaceRef(s, DEV_VERSION);
+    assert.equal('ref' in sourceOf(s), false);
+  });
+});

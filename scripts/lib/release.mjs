@@ -167,3 +167,12 @@ export function releaseRefProblem(branches, channel) {
   if (releaseBranch) return null;
   return `Releases come from main or release/N.x, not ${branches.join(', ') || 'an unknown branch'} (ADR-0038).`;
 }
+
+/** Pins (or, for the dev placeholder, unpins) the Moderato marketplace in an app's .claude/settings.json to the release tag (#141). */
+export function withMarketplaceRef(settings, version) {
+  const source = settings.extraKnownMarketplaces?.moderato?.source;
+  if (!source) return settings;
+  if (version === DEV_VERSION) delete source.ref;
+  else source.ref = `v${version}`;
+  return settings;
+}

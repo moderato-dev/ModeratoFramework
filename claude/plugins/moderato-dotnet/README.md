@@ -5,3 +5,5 @@
 |`dotnet-testing`|Auto on tests: TDD, builders, integration and convention tests|
 |`new-feature`|`/moderato-dotnet:new-feature <Module> <UseCase>`|
 |`new-module`|`/moderato-dotnet:new-module <Module>`|
+
+Install: `claude plugin install moderato-dotnet@moderato` (add the marketplace first: `claude plugin marketplace add moderato-dev/ModeratoFramework --sparse .claude-plugin claude/plugins`).

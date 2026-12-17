@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { repoRoot } from './lib/paths.mjs';
 import { jsManifests, withManifestVersion } from './lib/jspackages.mjs';
 import { sameIgnoringEol, matchEol, normalizeEol } from './lib/frontmatter.mjs';
-import { parseVersion, committedVersionProblem } from './lib/release.mjs';
+import { parseVersion, committedVersionProblem, withMarketplaceRef } from './lib/release.mjs';
 
 const root = repoRoot(import.meta.url);
 const check = process.argv.includes('--check');
@@ -55,6 +55,7 @@ for (const manifest of jsManifests(root)) update(manifest, (text) => withManifes
 
 update('templates/project/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
 update('templates/app/.template.config/template.json', json((t) => (t.symbols.moderatoVersion.defaultValue = version)));
+update('templates/app/.claude/settings.json', json((s) => withMarketplaceRef(s, version)));
 update('tests/PackSmoke/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
 update('.devcontainer/Dockerfile', (t) => t.replace(/^(FROM ghcr\.io\/moderato-dev\/moderato-devcontainer:).*$/m, `$1${version}`));
 update('src/dotnet/Directory.Build.props', (t) => t.replace(/<ModeratoVersion>[^<]*<\/ModeratoVersion>/, `<ModeratoVersion>${version}</ModeratoVersion>`));

@@ -2,8 +2,8 @@
   "extraKnownMarketplaces": {
     "moderato": {
       "source": {
-        "source": "git",
-        "url": "<git-url-of-the-moderato-repository>"
+        "source": "github",
+        "repo": "moderato-dev/ModeratoFramework"
       }
     }
   },
