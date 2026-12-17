@@ -82,7 +82,8 @@ public static class BffHostApplicationBuilderExtensions
 
     /// <summary>
     /// <c>AddOpenIdConnect</c>, with the scheme itself added only when <see cref="BffOptions.Authority"/> is set: the authentication
-    /// middleware creates every remote handler on every request, and an unconfigured one throws.
+    /// middleware creates every remote handler on every request, and an unconfigured one throws. Reads the settings unvalidated:
+    /// the build-time OpenAPI run lists the schemes and skips the start-up validation.
     /// </summary>
     private static void AddOpenIdConnectWhenOn(IServiceCollection services)
     {
@@ -93,11 +94,12 @@ public static class BffHostApplicationBuilderExtensions
             oidc.Validate(BffDefaults.OpenIdConnectScheme);
             return true;
         });
-        services.AddOptions<AuthenticationOptions>().Configure<IOptions<BffOptions>>((authentication, bff) =>
-        {
-            if (bff.Value.HasOpenIdConnect)
-                authentication.AddScheme<OpenIdConnectHandler>(BffDefaults.OpenIdConnectScheme, OpenIdConnectDefaults.DisplayName);
-        });
+        services.AddOptions<AuthenticationOptions>().Configure<IEnumerable<IConfigureOptions<BffOptions>>, IEnumerable<IPostConfigureOptions<BffOptions>>>(
+            (authentication, setups, postConfigures) =>
+            {
+                if (new OptionsFactory<BffOptions>(setups, postConfigures).Create(Options.DefaultName).HasOpenIdConnect)
+                    authentication.AddScheme<OpenIdConnectHandler>(BffDefaults.OpenIdConnectScheme, OpenIdConnectDefaults.DisplayName);
+            });
     }
 
     private static void ConfigureCookie(CookieAuthenticationOptions cookie, BffOptions bff)

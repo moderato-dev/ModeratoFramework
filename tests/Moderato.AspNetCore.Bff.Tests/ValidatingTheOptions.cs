@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff.Tests;
@@ -65,5 +67,19 @@ public sealed class ValidatingTheOptions
         await using var app = builder.Build();
 
         Assert.Null(Record.Exception(() => app.UseModeratoBff()));
+    }
+
+    [Fact]
+    public async Task Listing_the_authentication_schemes_validates_no_options_so_the_build_time_document_run_can_list_them()
+    {
+        // The OpenAPI document run reads the authentication schemes; an app generated with --auth fake has no production authority.
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Moderato:Bff:ClientId"] = "app-bff" });
+        builder.AddModeratoBff();
+        await using var app = builder.Build();
+
+        var schemes = await app.Services.GetRequiredService<IAuthenticationSchemeProvider>().GetAllSchemesAsync();
+
+        Assert.Equal([BffDefaults.CookieScheme], schemes.Select(scheme => scheme.Name));
     }
 }
