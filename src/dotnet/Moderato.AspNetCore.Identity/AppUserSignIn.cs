@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -55,7 +56,7 @@ internal sealed class AppUserSignIn(
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
     {
         if (session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value is not { } scheme
-            || !AppUserId.TryParse(session.FindFirst(SessionClaims.Subject)?.Value, out var id)
+            || !AppUserId.TryParse(session.FindFirst(SessionClaims.Subject)?.Value, CultureInfo.InvariantCulture, out var id)
             || await store.FindByIdAsync(id, ct) is not { IsEnabled: true } user)
             return null;
 

@@ -123,7 +123,6 @@ override Moderato.AspNetCore.Identity.SignInDecision.ToString() -> string!
 static Moderato.AspNetCore.Identity.AppUser.operator !=(Moderato.AspNetCore.Identity.AppUser? left, Moderato.AspNetCore.Identity.AppUser? right) -> bool
 static Moderato.AspNetCore.Identity.AppUser.operator ==(Moderato.AspNetCore.Identity.AppUser? left, Moderato.AspNetCore.Identity.AppUser? right) -> bool
 static Moderato.AspNetCore.Identity.AppUserId.New(System.TimeProvider! time) -> Moderato.AspNetCore.Identity.AppUserId
-static Moderato.AspNetCore.Identity.AppUserId.TryParse(string? text, out Moderato.AspNetCore.Identity.AppUserId id) -> bool
 static Moderato.AspNetCore.Identity.AppUserId.operator !=(Moderato.AspNetCore.Identity.AppUserId left, Moderato.AspNetCore.Identity.AppUserId right) -> bool
 static Moderato.AspNetCore.Identity.AppUserId.operator ==(Moderato.AspNetCore.Identity.AppUserId left, Moderato.AspNetCore.Identity.AppUserId right) -> bool
 static Moderato.AspNetCore.Identity.IdentityHostApplicationBuilderExtensions.AddModeratoIdentity(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
@@ -132,3 +131,13 @@ static Moderato.AspNetCore.Identity.SignInDecision.Refuse.get -> Moderato.AspNet
 static Moderato.AspNetCore.Identity.SignInDecision.operator !=(Moderato.AspNetCore.Identity.SignInDecision? left, Moderato.AspNetCore.Identity.SignInDecision? right) -> bool
 static Moderato.AspNetCore.Identity.SignInDecision.operator ==(Moderato.AspNetCore.Identity.SignInDecision? left, Moderato.AspNetCore.Identity.SignInDecision? right) -> bool
 ~override Moderato.AspNetCore.Identity.AppUserId.Equals(object obj) -> bool
+Moderato.AspNetCore.Identity.AppUserIdJsonConverter
+Moderato.AspNetCore.Identity.AppUserIdJsonConverter.AppUserIdJsonConverter() -> void
+Moderato.AspNetCore.Identity.IdentityStronglyTypedValues
+Moderato.AspNetCore.Identity.IdentityStronglyTypedValues.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
+static Moderato.AspNetCore.Identity.AppUserId.From(System.Guid value) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.Parse(string! s, System.IFormatProvider? provider) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.AspNetCore.Identity.AppUserId result) -> bool
+static Moderato.AspNetCore.Identity.AppUserId.TryParse(string? s, System.IFormatProvider? provider, out Moderato.AspNetCore.Identity.AppUserId result) -> bool
+static Moderato.AspNetCore.Identity.IdentityStronglyTypedValues.Catalog.get -> Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!

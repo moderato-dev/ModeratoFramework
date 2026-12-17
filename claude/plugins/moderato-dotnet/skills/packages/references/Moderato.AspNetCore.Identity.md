@@ -2,7 +2,7 @@
 
 Status: first slice of #83 (app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in). Not yet: database store and identity module, events, merge, `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
 
-Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id; its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
+Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Identity" />` in the host, next to `Moderato.AspNetCore.Bff`.

@@ -123,7 +123,7 @@ public sealed class SigningInAsAPersona
         foreach (var browser in browsers) browser.Dispose();
 
         Assert.Equal(subs[0], subs[1]);
-        Assert.True(AppUserId.TryParse(subs[0], out var id));
+        Assert.True(AppUserId.TryParse(subs[0], System.Globalization.CultureInfo.InvariantCulture, out var id));
         Assert.Single(await app.Users.GetLoginsAsync(id, TestContext.Current.CancellationToken));
         Assert.True(lookups.HasRaced);
     }

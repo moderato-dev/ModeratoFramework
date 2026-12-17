@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -38,6 +39,7 @@ public static class IdentityHostApplicationBuilderExtensions
             throw new InvalidOperationException("AddModeratoIdentity needs an app user store: UseAppUserStore<T>() (the identity module) or UseInMemoryAppUserStore() (tests).");
 
         services.TryAddSingleton(TimeProvider.System);
+        services.AddStronglyTypedValues(IdentityStronglyTypedValues.Catalog);
         services.TryAddScoped<IRoleSource>(provider =>
             provider.GetRequiredService<IOptions<ModeratoIdentityOptions>>().Value.RoleSource.Kind == RoleSourceKind.Claims
                 ? ActivatorUtilities.CreateInstance<ClaimsRoleSource>(provider)
