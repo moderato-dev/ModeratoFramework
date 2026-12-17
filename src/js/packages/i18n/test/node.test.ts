@@ -98,6 +98,28 @@ describe('validating other languages against the base', () => {
     expect(warnings.map((w) => w.message)).toEqual(["unused key 'accounts.balance'"]);
   });
 
+  it('counts only a t() call with a dotted prefix, not any template literal or a bare word', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'moderato-i18n-dynamic-'));
+    try {
+      writeFileSync(
+        join(dir, 'en.json'),
+        JSON.stringify({ 'state.open': 'Open', 'status.new': 'New', stage: 'Stage' }),
+      );
+      writeFileSync(
+        join(dir, 'Uses.tsx'),
+        'export const url = (s: string) => `state.${s}`;\nexport const label = (s: string) => t(`st${s}`);\n',
+      );
+      const { warnings } = validateLocales({ dir, baseLanguage: 'en', sources: dir });
+      expect(warnings.map((w) => w.message)).toEqual([
+        "unused key 'state.open'",
+        "unused key 'status.new'",
+        "unused key 'stage'",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('counts keys behind a template-literal prefix as used, so enum labels are not reported', () => {
     const dir = mkdtempSync(join(tmpdir(), 'moderato-i18n-dynamic-'));
     try {

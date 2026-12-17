@@ -12,7 +12,7 @@ export interface ValidateOptions {
   /** Directory with `<language>.json` files. */
   dir: string;
   baseLanguage: string;
-  /** Source directory scanned for key usage (unused keys become warnings; a template-literal prefix such as `state.${s}` marks its keys used). */
+  /** Source directory scanned for key usage (unused keys become warnings; a `t()` call with a dotted template-literal prefix such as ``t(`state.${s}`)`` marks its keys used). */
   sources?: string;
 }
 
@@ -111,8 +111,8 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
     const text = sourceFiles(sources)
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
-    // `state.${s}`: a template-literal prefix marks every key starting with it as used.
-    const prefixes = [...text.matchAll(/`([^`$\s]+)\$\{/g)].map((m) => m[1] ?? '');
+    // t(`state.${s}`): a t() call with a dotted template-literal prefix marks every key starting with it as used.
+    const prefixes = [...text.matchAll(/\bt\(\s*`([\w.-]*\.)\$\{/g)].map((m) => m[1] ?? '');
     for (const key of basePlaceholders.keys()) {
       if (prefixes.some((prefix) => key.startsWith(prefix))) continue;
       const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
