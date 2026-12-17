@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace ModeratoApp.ConventionTests;
@@ -34,7 +36,7 @@ public sealed partial class TranslatingIntoTheAppLanguages
             foreach (var language in languages.Except(present))
             {
                 var file = Path.Combine(folder, $"{language}.json");
-                if (isWriting) File.Copy(Path.Combine(folder, $"{source}.json"), file);
+                if (isWriting) WriteFromBase(Path.Combine(folder, $"{source}.json"), file);
                 else problems.Add($"missing {Path.GetRelativePath(root, file)}");
             }
 
@@ -105,6 +107,24 @@ public sealed partial class TranslatingIntoTheAppLanguages
         {
             return false;
         }
+    }
+
+    /// <summary>A new language's file: the base file without its <c>@</c> metadata keys (those belong in the base language only).</summary>
+    private static void WriteFromBase(string baseFile, string file)
+    {
+        var json = JsonNode.Parse(File.ReadAllText(baseFile))!;
+        RemoveMetadata(json);
+        File.WriteAllText(file, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true, IndentSize = 2, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
+    }
+
+    private static void RemoveMetadata(JsonNode? node)
+    {
+        if (node is not JsonObject json)
+            return;
+        foreach (var key in json.Select(property => property.Key).Where(key => key.StartsWith('@', StringComparison.Ordinal)).ToList())
+            json.Remove(key);
+        foreach (var (_, child) in json)
+            RemoveMetadata(child);
     }
 
     private static string[] Languages(string root)
