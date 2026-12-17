@@ -5,5 +5,9 @@
   "signOut": "Sign out",
   //#endif
   "home.title": "Welcome",
-  "home.body": "This is the start page of the app."
+  "home.body": "This is the start page of the app.",
+  "newVersion.title": "A new version is available",
+  "@newVersion.title": "Banner when the server runs a newer version than this page (ADR-0046).",
+  "newVersion.body": "Save your work, then refresh to use it.",
+  "newVersion.refresh": "Refresh"
 }

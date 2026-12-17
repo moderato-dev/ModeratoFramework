@@ -18,5 +18,6 @@ public sealed class RunningTheHostAsAWhole(ModeratoAppApi api) : IClassFixture<M
 
         using var response = await client.GetAsync(new Uri("/health/ready", UriKind.Relative), TestContext.Current.CancellationToken);
         await response.AssertStatusAsync(HttpStatusCode.OK);
+        Assert.True(response.Headers.Contains("Moderato-App-Version"), "Every response states the app version (ADR-0046).");
     }
 }

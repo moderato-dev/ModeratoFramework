@@ -4,7 +4,9 @@
 # env, so every step that restores or builds maps it.
 trigger:
   branches:
-    include: [main, 'release/*']
+    include: [main, 'hotfix/*']
+  tags:
+    include: ['v*'] # a release tag v<year>.<n>.<patch> builds that version (ADR-0046)
 pr:
   branches:
     include: [main]
@@ -31,6 +33,9 @@ stages:
         services:
           sql: sql
         steps:
+          - checkout: self
+            fetchDepth: 0 # MinVer computes the app version from the nearest tag (ADR-0046): full history and tags
+            fetchTags: true
           - task: UseDotNet@2
             inputs: { useGlobalJson: true }
           - script: dotnet build ModeratoApp.slnx -c Release

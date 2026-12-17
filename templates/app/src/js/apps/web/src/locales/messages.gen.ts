@@ -12,6 +12,12 @@ export interface AppMessages {
   'home.title': NoParameters;
   /** This is the start page of the app. */
   'home.body': NoParameters;
+  /** A new version is available */
+  'newVersion.title': NoParameters;
+  /** Save your work, then refresh to use it. */
+  'newVersion.body': NoParameters;
+  /** Refresh */
+  'newVersion.refresh': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

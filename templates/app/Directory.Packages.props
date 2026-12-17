@@ -55,6 +55,11 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
   </ItemGroup>
 
+  <!-- Every project: the version from the nearest git tag v<year>.<n>.<patch> (ADR-0046; tag prefix in Directory.Build.props). Build-time only. -->
+  <ItemGroup>
+    <GlobalPackageReference Include="MinVer" Version="8.0.0" />
+  </ItemGroup>
+
   <!-- Testing (xunit.v3 4.x runs on Microsoft.Testing.Platform v2, see global.json) -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />

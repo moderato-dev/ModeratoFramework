@@ -4,5 +4,8 @@
   "signOut": "Afmelden",
   //#endif
   "home.title": "Welkom",
-  "home.body": "Dit is de startpagina van de app."
+  "home.body": "Dit is de startpagina van de app.",
+  "newVersion.title": "Er is een nieuwe versie beschikbaar",
+  "newVersion.body": "Bewaar je werk en vernieuw dan de pagina.",
+  "newVersion.refresh": "Vernieuwen"
 }
