@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.Testing.Integration;
 using ModeratoApp.Host;
 using ModeratoApp.Migrator;
@@ -11,8 +13,8 @@ namespace ModeratoApp.FlowTests.Fixtures;
 /// </summary>
 public sealed class ModeratoAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
 {
-    /// <summary>A tenant of <c>Moderato:MultiTenancy:Tenants</c>.</summary>
-    public const string Acme = "acme";
+    /// <summary>The tenant the flows act in: the first of <c>Moderato:MultiTenancy:Tenants</c> (the <c>tenants</c> template parameter).</summary>
+    public string Tenant => Services.GetRequiredService<IConfiguration>().GetSection("Moderato:MultiTenancy:Tenants").GetChildren().First()["Id"]!;
 
     protected override string ConnectionStringName => HostSettings.DefaultConnectionStringName;
 

@@ -34,6 +34,29 @@ public sealed class ValidatingTheAnswers
             Validate("""{ "name": "Ticketing", "auth": "fake", "hosting": "heroku" }"""));
     }
 
+    [Theory]
+    [InlineData("contoso,fabrikam")]
+    [InlineData("contoso")]
+    public void Tenants_are_a_comma_separated_list_of_lowercase_ids(string tenants)
+    {
+        Assert.Empty(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenants": "{{tenants}}" }"""));
+    }
+
+    [Theory]
+    [InlineData("Contoso")]
+    [InlineData("contoso,")]
+    [InlineData("1contoso")]
+    public void A_tenant_id_that_is_not_lowercase_letters_digits_and_hyphens_is_refused(string tenants)
+    {
+        Assert.Single(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenants": "{{tenants}}" }"""));
+    }
+
+    [Fact]
+    public void A_tenant_listed_twice_is_refused()
+    {
+        Assert.Equal(["tenants: 'contoso' is listed twice"], Validate("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam,contoso" }"""));
+    }
+
     [Fact]
     public void A_value_that_misses_the_pattern_shows_the_pattern()
     {

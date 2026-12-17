@@ -1,5 +1,3 @@
 [
-  { "id": "alice", "name": "Alice Admin", "tenant": "acme", "roles": ["admin"], "email": "alice@acme.example" },
-  { "id": "bob", "name": "Bob Viewer", "tenant": "globex", "roles": ["viewer"], "email": "bob@globex.example" },
-  { "id": "carol", "name": "Carol Viewer", "tenant": "globex", "roles": ["viewer"], "email": "carol@globex.example" }
+  { "id": "acme-admin", "name": "acme admin", "tenant": "acme", "roles": ["admin"], "email": "admin@acme.example" }, { "id": "acme-viewer", "name": "acme viewer", "tenant": "acme", "roles": ["viewer"], "email": "viewer@acme.example" }, { "id": "globex-admin", "name": "globex admin", "tenant": "globex", "roles": ["admin"], "email": "admin@globex.example" }, { "id": "globex-viewer", "name": "globex viewer", "tenant": "globex", "roles": ["viewer"], "email": "viewer@globex.example" }
 ]

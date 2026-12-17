@@ -38,6 +38,14 @@ public sealed class PlanningTheStart
         Assert.Equal("dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --auth none --local-feed /packs/nuget --local-js /packs/npm", plan[1]);
     }
 
+    [Fact]
+    public void The_tenants_become_the_tenants_option_of_the_template()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam" }""");
+
+        Assert.Contains("--tenants contoso,fabrikam", plan[1], StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("fake")]
     [InlineData("windows")]

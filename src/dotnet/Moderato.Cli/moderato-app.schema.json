@@ -46,6 +46,15 @@
       "x-template-parameter": "auth",
       "x-ask": "Always: a business decision per app; never guess it."
     },
+    "tenants": {
+      "type": "string",
+      "description": "Tenant ids of the app, comma separated, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",
+      "pattern": "^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*)*$",
+      "default": "acme,globex",
+      "x-template-parameter": "tenants",
+      "x-unique-list": true,
+      "x-ask": "When the tenants are known (customers, organisations); otherwise the example tenants stay."
+    },
     "timeZone": {
       "type": "string",
       "description": "Default time zone of the app, an IANA id such as Europe/Brussels (CLAUDE.md choices table). Empty: undecided.",

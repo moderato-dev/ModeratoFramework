@@ -61,7 +61,7 @@ internal sealed class AppSchema
     }
 }
 
-/// <summary>One parameter: a property of the schema with its Moderato annotations (x-ask, x-template-parameter, x-enum-titles).</summary>
+/// <summary>One parameter: a property of the schema with its Moderato annotations (x-ask, x-template-parameter, x-enum-titles, x-unique-list).</summary>
 internal sealed record SchemaProperty(
     string Name,
     string Type,
@@ -71,7 +71,8 @@ internal sealed record SchemaProperty(
     IReadOnlyDictionary<string, string> EnumTitles,
     string? Pattern,
     string? Ask,
-    string? TemplateParameter)
+    string? TemplateParameter,
+    bool IsUniqueList)
 {
     /// <summary>The command-line flag (--kebab-case of the name); none for the app name (an argument) and $schema.</summary>
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
@@ -88,7 +89,8 @@ internal sealed record SchemaProperty(
         node["x-enum-titles"]?.AsObject().ToDictionary(t => t.Key, t => (string)t.Value!) ?? [],
         (string?)node["pattern"],
         (string?)node["x-ask"],
-        (string?)node["x-template-parameter"]);
+        (string?)node["x-template-parameter"],
+        (bool?)node["x-unique-list"] ?? false);
 
     /// <summary>Why the value does not fit this property, or null.</summary>
     public string? Problem(JsonNode? value)
@@ -101,6 +103,8 @@ internal sealed record SchemaProperty(
             return $"'{text}' is not one of {string.Join(", ", Enum)}";
         if (Pattern is not null && !Regex.IsMatch(text, Pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
             return $"'{text}' does not match {Pattern}";
+        if (IsUniqueList && text.Split(',').GroupBy(item => item).FirstOrDefault(group => group.Count() > 1) is { } twice)
+            return $"'{twice.Key}' is listed twice";
         return null;
     }
 

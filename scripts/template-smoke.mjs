@@ -129,8 +129,11 @@ try {
   }
   for (const generated of ['NoSignIn', 'WindowsSignIn']) rmSync(join(work, generated), { recursive: true, force: true });
 
-  step(`moderato-app -n ${APP} --auth fake --worker`);
-  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam`);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  // --tenants fills the host and worker settings and the personas; the identity-provider convention test (in the app tests) proves personas == host tenants.
+  for (const file of [['src', `${APP}.Host`, 'appsettings.json'], ['src', `${APP}.Worker`, 'appsettings.json'], ['personas.json']])
+    if (/acme|globex/i.test(readFileSync(join(app, ...file), 'utf8')) || !readFileSync(join(app, ...file), 'utf8').includes('fabrikam')) throw new Error(`--tenants contoso,fabrikam not applied in ${file.join('/')}`);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
   passes('app', [built], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)

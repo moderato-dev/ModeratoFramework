@@ -30,7 +30,7 @@ internal static class StartPlan
             var value = answers[property.Name];
             if (property.Type == "boolean" && value is not null && (bool)value)
                 generate.Add(property.Flag!);
-            else if (property.Type == "string" && (string?)value is { Length: > 0 } text)
+            else if (property.Type == "string" && (string?)value is { Length: > 0 } text && text != (string?)property.Default)
                 generate.AddRange([property.Flag!, text]);
         }
 

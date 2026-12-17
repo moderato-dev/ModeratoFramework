@@ -15,7 +15,7 @@ public sealed class ModeratoFeatureOverHttp(ModeratoModuleApi api) : IClassFixtu
     [Fact]
     public async Task A_caller_with_the_permission_gets_the_success_response()
     {
-        using var client = api.Client(ModeratoModuleApi.Acme, "user-1", ModeratoFeaturePermissions.Required);
+        using var client = api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
 
 //#if (isCommand)
         using var response = await client.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
@@ -29,7 +29,7 @@ public sealed class ModeratoFeatureOverHttp(ModeratoModuleApi api) : IClassFixtu
     [Fact]
     public async Task Without_the_permission_it_is_forbidden_and_without_a_user_unauthorized()
     {
-        using var other = api.Client(ModeratoModuleApi.Acme, "user-2", "some.other.permission");
+        using var other = api.Client(ModeratoModuleApi.Tenant, "user-2", "some.other.permission");
         using var anonymous = api.CreateAnonymousClient();
 
 //#if (isCommand)

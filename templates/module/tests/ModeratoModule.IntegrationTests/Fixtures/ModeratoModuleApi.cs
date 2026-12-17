@@ -14,8 +14,8 @@ namespace ModeratoModule.IntegrationTests.Fixtures;
 /// </summary>
 public sealed class ModeratoModuleApi(TestSqlServer sqlServer) : ModuleFixture<ModeratoModuleModule>(sqlServer)
 {
-    /// <summary>The tenant the tests act in.</summary>
-    public const string Acme = "acme";
+    /// <summary>The tenant the tests act in: the only tenant of this module host, set in <see cref="ConfigureHost"/>; it need not be a tenant of the app.</summary>
+    public const string Tenant = "test-tenant";
 
     protected override string ConnectionStringName => ModeratoModuleNames.ConnectionStringName;
 
@@ -31,7 +31,7 @@ public sealed class ModeratoModuleApi(TestSqlServer sqlServer) : ModuleFixture<M
         // The outbound client needs an address (the test host refuses real calls: stub the handler per test).
         .WithSetting($"Moderato:Http:Clients:{ModeratoIntegrationClient.ClientName}:BaseAddress", "https://integration.example.com/v1/")
 //#endif
-        .WithTenants(Acme);
+        .WithTenants(Tenant);
 
     /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>

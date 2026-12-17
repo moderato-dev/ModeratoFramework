@@ -20,6 +20,10 @@
     "auth": {
       "longName": "auth",
       "shortName": ""
+    },
+    "tenants": {
+      "longName": "tenants",
+      "shortName": ""
     }
   }
 }
