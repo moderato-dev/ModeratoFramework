@@ -9,7 +9,13 @@ export {
   type BffUserResponse,
   type User,
 } from './auth.js';
-export { applyColorScheme, ColorSchemeSelect, useColorScheme, type ColorScheme } from './color-scheme.js';
+export {
+  applyColorScheme,
+  ColorSchemeSelect,
+  useColorScheme,
+  watchColorScheme,
+  type ColorScheme,
+} from './color-scheme.js';
 export { loadRuntimeConfig, parseRuntimeConfig, RuntimeConfigError, type RuntimeConfig } from './config.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary, ProblemView } from './errors.js';

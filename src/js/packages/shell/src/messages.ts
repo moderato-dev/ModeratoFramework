@@ -33,7 +33,7 @@ export const defaultShellMessages: ShellMessages = {
   },
   unsavedChanges: { title: 'Leave without saving?', body: 'Your changes will be lost.', stay: 'Stay', leave: 'Leave' },
   pageNotFound: { title: 'Page not found', body: 'The address does not exist.', home: 'Go to the start page' },
-  colorScheme: { label: 'Theme', system: 'System', light: 'Light', dark: 'Dark' },
+  colorScheme: { label: 'Colour scheme', system: 'System', light: 'Light', dark: 'Dark' },
 };
 
 /** The user-facing text of an error: the backend's translated detail for business problems. */

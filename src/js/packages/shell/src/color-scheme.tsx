@@ -17,7 +17,10 @@ function storedColorScheme(): ColorScheme {
   }
 }
 
-/** Sets `data-color-scheme` on `<html>` (none for `system`); `startApp` applies the remembered pick before rendering. */
+/**
+ * Sets `data-color-scheme` on `<html>` (none for `system`). The app's `public/color-scheme.js` does the same before
+ * the first paint; this is the fallback when that script is missing.
+ */
 export function applyColorScheme(colorScheme: ColorScheme = storedColorScheme()): void {
   const root = document.documentElement;
   if (colorScheme === 'system') delete root.dataset.colorScheme;
@@ -35,21 +38,31 @@ function setColorScheme(colorScheme: ColorScheme): void {
   window.dispatchEvent(new Event(changeEvent));
 }
 
-function subscribe(onChange: () => void): () => void {
+/**
+ * Applies the remembered scheme now and whenever another tab changes or clears it; `startApp` calls it once.
+ * Returns the function that stops watching.
+ */
+export function watchColorScheme(): () => void {
+  applyColorScheme();
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== storageKey) return;
+    if (e.key !== storageKey && e.key !== null) return;
     applyColorScheme();
-    onChange();
+    window.dispatchEvent(new Event(changeEvent));
   };
   window.addEventListener('storage', onStorage);
-  window.addEventListener(changeEvent, onChange);
   return () => {
     window.removeEventListener('storage', onStorage);
+  };
+}
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener(changeEvent, onChange);
+  return () => {
     window.removeEventListener(changeEvent, onChange);
   };
 }
 
-/** The user's colour scheme, remembered per browser and kept in sync across tabs. */
+/** The user's colour scheme, remembered per browser; in sync across tabs while `watchColorScheme` runs. */
 export function useColorScheme(): { colorScheme: ColorScheme; setColorScheme: (colorScheme: ColorScheme) => void } {
   const colorScheme = useSyncExternalStore(subscribe, storedColorScheme, () => 'system' as const);
   return { colorScheme, setColorScheme };

@@ -68,9 +68,9 @@ describe('The playground app', () => {
 
   it('switches between the system, light and dark colour scheme from the layout', async () => {
     await renderApp('/demo');
-    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Theme' }), 'Dark');
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Colour scheme' }), 'Dark');
     expect(document.documentElement.dataset.colorScheme).toBe('dark');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'System');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Colour scheme' }), 'System');
     expect(document.documentElement.dataset.colorScheme).toBeUndefined();
   });
 

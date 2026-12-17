@@ -6,7 +6,7 @@ import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 import { StrictMode, useMemo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { configureApi } from './api.js';
-import { applyColorScheme } from './color-scheme.js';
+import { watchColorScheme } from './color-scheme.js';
 import { AuthProvider } from './auth-react.js';
 import { createBffAuth, type BffAuth } from './auth.js';
 import { loadRuntimeConfig, type RuntimeConfig } from './config.js';
@@ -97,11 +97,11 @@ export interface StartAppOptions extends Pick<
 }
 
 /**
- * Boots an app: applies the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
+ * Boots an app: applies and watches the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
  * 401 → login, problem logging), reports Core Web Vitals and renders the providers and router.
  */
 export async function startApp({ router, queryClient, container, configUrl, ...rest }: StartAppOptions): Promise<void> {
-  applyColorScheme();
+  watchColorScheme();
   const config = await loadRuntimeConfig(configUrl);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
   const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl });
