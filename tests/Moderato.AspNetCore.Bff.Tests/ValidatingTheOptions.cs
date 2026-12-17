@@ -28,12 +28,14 @@ public sealed class ValidatingTheOptions
     }
 
     [Theory]
-    [InlineData("Production")]
-    [InlineData("Staging")]
-    public async Task A_loopback_authority_outside_development_or_testing_refuses_to_start(string environment)
+    [InlineData("Production", "http://localhost:5290")]
+    [InlineData("Staging", "http://localhost:5290")]
+    [InlineData("Production", "https://127.0.0.1:5290")]
+    [InlineData("Production", "https://[::1]:5290")]
+    public async Task A_loopback_authority_outside_development_or_testing_refuses_to_start(string environment, string authority)
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => BffApp.StartAsync(
-            new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "http://localhost:5290" }, environmentName: environment));
+            new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = authority }, environmentName: environment));
 
         Assert.Contains("Moderato:Bff:Authority", exception.Message, StringComparison.Ordinal);
         Assert.Contains(environment, exception.Message, StringComparison.Ordinal);

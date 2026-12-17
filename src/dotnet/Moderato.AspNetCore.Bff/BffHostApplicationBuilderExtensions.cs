@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
@@ -35,7 +36,7 @@ public static class BffHostApplicationBuilderExtensions
         var options = services.AddOptions<BffOptions>().Bind(builder.Configuration.GetSection(BffDefaults.SectionName));
         if (configure is not null) options.Configure(configure);
         options.ValidateOnStart();
-        services.AddSingleton<IValidateOptions<BffOptions>>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>())));
 
         services.AddAuthentication(BffDefaults.CookieScheme)
             .AddCookie(BffDefaults.CookieScheme)
