@@ -125,7 +125,7 @@
           {
             "name": "PageSize",
             "in": "query",
-            "description": "The number of items per page, 1 to MaxPageSize.",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
             "schema": {
               "maximum": 100,
               "minimum": 1,
@@ -2274,7 +2274,7 @@
               "audit.customers.registered"
             ],
             "type": "string",
-            "description": "The scope's key; audit.unscoped for changes outside a scope."
+            "description": "The scope's key; `audit.unscoped` for changes outside a scope."
           },
           "scopeParameters": {
             "type": "object",
@@ -2301,7 +2301,7 @@
               "null",
               "string"
             ],
-            "description": "The user ID; null for system work."
+            "description": "The user ID; `null` for system work."
           },
           "occurredAt": {
             "examples": [
@@ -2337,7 +2337,7 @@
               "created"
             ],
             "type": "string",
-            "description": "created, changed, deleted or read."
+            "description": "`created`, `changed`, `deleted` or `read`."
           },
           "eventKey": {
             "examples": [
@@ -2354,10 +2354,10 @@
             "items": {
               "$ref": "#/components/schemas/AuditWireFieldChange"
             },
-            "description": "The field changes (keys, typed old and new values); empty below level Full."
+            "description": "The field changes (keys, typed old and new values); empty below level `Full`."
           }
         },
-        "description": "One stored audit record, as QUERY /audit/records returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the\nuser ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -2372,7 +2372,7 @@
               "null",
               "string"
             ],
-            "description": "The module that owns the object (banking)."
+            "description": "The module that owns the object (`banking`)."
           },
           "entityType": {
             "examples": [
@@ -2384,7 +2384,7 @@
               "null",
               "string"
             ],
-            "description": "The object's entity type key (customer)."
+            "description": "The object's entity type key (`customer`)."
           },
           "entityId": {
             "examples": [
@@ -2396,7 +2396,7 @@
               "null",
               "string"
             ],
-            "description": "The object's ID as invariant text (17); with EntityType: one object's history."
+            "description": "The object's ID as invariant text (`17`); with string? AuditRecordsQuery.EntityType: one object's history."
           },
           "userId": {
             "examples": [
@@ -2463,7 +2463,7 @@
               "null",
               "string"
             ],
-            "description": "created, changed, deleted or read."
+            "description": "`created`, `changed`, `deleted` or `read`."
           },
           "page": {
             "examples": [
@@ -2482,11 +2482,11 @@
             "maximum": 100,
             "minimum": 1,
             "type": "integer",
-            "description": "The number of items per page, 1 to MaxPageSize.",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
             "format": "int32"
           }
         },
-        "description": "The body of QUERY /audit/records: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (occurredAt, then store order)."
+        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records\nare searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -2510,6 +2510,7 @@
                 "type": "null"
               },
               {
+                "description": "The value before (declared to keep the wire order).",
                 "$ref": "#/components/schemas/AuditWireValue"
               }
             ]
@@ -2520,6 +2521,7 @@
                 "type": "null"
               },
               {
+                "description": "The value after (declared to keep the wire order).",
                 "$ref": "#/components/schemas/AuditWireValue"
               }
             ]
@@ -2559,17 +2561,13 @@
         "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
       },
       "CancellationReason": {
-        "examples": [
-          "ByCustomer"
-        ],
         "enum": [
           "ByCustomer",
           "ByBackOffice",
           "PaymentFailed",
           "PerformanceCancelled",
           null
-        ],
-        "description": "Why it was cancelled."
+        ]
       },
       "ChangeHallLayoutRequest": {
         "required": [
@@ -2646,7 +2644,7 @@
               "2027-01-01T00:00:00+00:00"
             ],
             "type": "string",
-            "description": "Valid until, exclusive; after ValidFrom.",
+            "description": "Valid until, exclusive; after DateTimeOffset CreateDiscountCodeRequest.ValidFrom.",
             "format": "date-time"
           },
           "maxRedemptions": {
@@ -2974,6 +2972,10 @@
             "format": "uuid"
           },
           "status": {
+            "description": "Where it stands now.",
+            "examples": [
+              "Active"
+            ],
             "$ref": "#/components/schemas/DiscountCodeStatus"
           },
           "redeemedBy": {
@@ -2987,9 +2989,6 @@
         "description": "A discount code for the back office: definition, usage, status now and the orders that redeemed it."
       },
       "DiscountCodeStatus": {
-        "examples": [
-          "Active"
-        ],
         "enum": [
           "Scheduled",
           "Active",
@@ -2997,17 +2996,14 @@
           "Expired",
           "Deactivated"
         ],
-        "description": "Where it stands now."
+        "description": "Where a discount code stands at a moment, for the back office."
       },
       "DiscountKind": {
-        "examples": [
-          "Code"
-        ],
         "enum": [
           "Group",
           "Code"
         ],
-        "description": "Group or code."
+        "description": "The discount an order gets: the best single one, never both."
       },
       "FindDiscountCodesQuery": {
         "type": "object",
@@ -3061,11 +3057,11 @@
             "maximum": 100,
             "minimum": 1,
             "type": "integer",
-            "description": "The number of items per page, 1 to MaxPageSize.",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
             "format": "int32"
           }
         },
-        "description": "A page of discount codes (HTTP QUERY), by code (then ID); every filter is optional."
+        "description": "A page of discount codes (HTTP `QUERY`), by code (then ID); every filter is optional."
       },
       "FindOrdersQuery": {
         "type": "object",
@@ -3087,6 +3083,10 @@
                 "type": "null"
               },
               {
+                "description": "Only this state.",
+                "examples": [
+                  "AwaitingPayment"
+                ],
                 "$ref": "#/components/schemas/OrderState"
               }
             ]
@@ -3141,11 +3141,11 @@
             "maximum": 100,
             "minimum": 1,
             "type": "integer",
-            "description": "The number of items per page, 1 to MaxPageSize.",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
             "format": "int32"
           }
         },
-        "description": "A page of orders (HTTP QUERY), newest first (then ID); every filter is optional."
+        "description": "A page of orders (HTTP `QUERY`), newest first (then ID); every filter is optional."
       },
       "FindPaymentsQuery": {
         "type": "object",
@@ -3156,6 +3156,10 @@
                 "type": "null"
               },
               {
+                "description": "Only this state.",
+                "examples": [
+                  "Succeeded"
+                ],
                 "$ref": "#/components/schemas/PaymentState"
               }
             ]
@@ -3221,11 +3225,11 @@
             "maximum": 100,
             "minimum": 1,
             "type": "integer",
-            "description": "The number of items per page, 1 to MaxPageSize.",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
             "format": "int32"
           }
         },
-        "description": "A page of payments (HTTP QUERY), newest first (then ID); every filter is optional."
+        "description": "A page of payments (HTTP `QUERY`), newest first (then ID); every filter is optional."
       },
       "FindPerformancesQuery": {
         "type": "object",
@@ -3247,6 +3251,10 @@
                 "type": "null"
               },
               {
+                "description": "Only this state.",
+                "examples": [
+                  "OnSale"
+                ],
                 "$ref": "#/components/schemas/PerformanceState"
               }
             ]
@@ -3290,11 +3298,11 @@
             "maximum": 100,
             "minimum": 1,
             "type": "integer",
-            "description": "The number of items per page, 1 to MaxPageSize.",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
             "format": "int32"
           }
         },
-        "description": "A page of performances (HTTP QUERY), by start (then ID); every filter is optional."
+        "description": "A page of performances (HTTP `QUERY`), by start (then ID); every filter is optional."
       },
       "HallListItem": {
         "required": [
@@ -3392,11 +3400,11 @@
               1
             ],
             "type": "integer",
-            "description": "The hall's version: send it back in If-Match to change the layout.",
+            "description": "The hall's version: send it back in `If-Match` to change the layout.",
             "format": "int64"
           }
         },
-        "description": "A hall with its seating; Version is the ETag."
+        "description": "A hall with its seating; long HallResponse.Version is the ETag."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -3584,6 +3592,10 @@
         "type": "object",
         "properties": {
           "kind": {
+            "description": "Group or code.",
+            "examples": [
+              "Code"
+            ],
             "$ref": "#/components/schemas/DiscountKind"
           },
           "code": {
@@ -3612,7 +3624,8 @@
             "description": "The amount taken off, in euro cents.",
             "format": "int32"
           }
-        }
+        },
+        "description": "The discount of an order: the best single one."
       },
       "OrderLineResponse": {
         "required": [
@@ -3646,6 +3659,10 @@
             "description": "Its zone."
           },
           "ticketType": {
+            "description": "The ticket type.",
+            "examples": [
+              "Adult"
+            ],
             "$ref": "#/components/schemas/ReservationsTicketType"
           },
           "unitPriceInCents": {
@@ -3696,6 +3713,10 @@
             "description": "The customer (user ID)."
           },
           "state": {
+            "description": "Where the order is.",
+            "examples": [
+              "Paid"
+            ],
             "$ref": "#/components/schemas/OrderState"
           },
           "tickets": {
@@ -3766,9 +3787,17 @@
             "format": "uuid"
           },
           "state": {
+            "description": "Where the order is.",
+            "examples": [
+              "Pending"
+            ],
             "$ref": "#/components/schemas/OrderState"
           },
           "priceLevel": {
+            "description": "The price level the lines were priced at.",
+            "examples": [
+              "Normal"
+            ],
             "$ref": "#/components/schemas/PriceLevel"
           },
           "lines": {
@@ -3792,6 +3821,7 @@
                 "type": "null"
               },
               {
+                "description": "The discount, when there is one.",
                 "$ref": "#/components/schemas/OrderDiscountResponse"
               }
             ]
@@ -3844,6 +3874,10 @@
                 "type": "null"
               },
               {
+                "description": "Why it was cancelled.",
+                "examples": [
+                  "ByCustomer"
+                ],
                 "$ref": "#/components/schemas/CancellationReason"
               }
             ]
@@ -3860,9 +3894,6 @@
         "description": "An order with its lines, discount and totals."
       },
       "OrderState": {
-        "examples": [
-          "Paid"
-        ],
         "enum": [
           "Pending",
           "AwaitingPayment",
@@ -3871,7 +3902,7 @@
           "Expired",
           "Refunded"
         ],
-        "description": "Where the order is."
+        "description": "Where an order is: Pending (seats held) → AwaitingPayment (checkout) → Paid; final: Cancelled, Expired, Refunded."
       },
       "PagedResultOfAuditRecordItem": {
         "required": [
@@ -4233,6 +4264,10 @@
             "description": "The order's customer (user ID)."
           },
           "state": {
+            "description": "Where the payment is.",
+            "examples": [
+              "Succeeded"
+            ],
             "$ref": "#/components/schemas/PaymentState"
           },
           "amountInCents": {
@@ -4291,6 +4326,10 @@
             "format": "uuid"
           },
           "state": {
+            "description": "Where the payment is.",
+            "examples": [
+              "Pending"
+            ],
             "$ref": "#/components/schemas/PaymentState"
           },
           "amountInCents": {
@@ -4378,9 +4417,6 @@
         "description": "An order's payment: where it is and where the buyer pays."
       },
       "PaymentState": {
-        "examples": [
-          "Pending"
-        ],
         "enum": [
           "Pending",
           "Succeeded",
@@ -4388,7 +4424,7 @@
           "Cancelled",
           "Refunded"
         ],
-        "description": "Where the payment is."
+        "description": "Where a payment is: Pending → Succeeded | Failed | Cancelled; Succeeded → Refunded."
       },
       "PerformanceListItem": {
         "required": [
@@ -4441,6 +4477,10 @@
             "format": "date-time"
           },
           "state": {
+            "description": "Where it is in its life.",
+            "examples": [
+              "OnSale"
+            ],
             "$ref": "#/components/schemas/PerformanceState"
           }
         },
@@ -4499,6 +4539,10 @@
             "format": "date-time"
           },
           "state": {
+            "description": "Where it is in its life.",
+            "examples": [
+              "Draft"
+            ],
             "$ref": "#/components/schemas/PerformanceState"
           },
           "prices": {
@@ -4522,23 +4566,20 @@
               1
             ],
             "type": "integer",
-            "description": "The performance's version: send it back in If-Match to change the price list.",
+            "description": "The performance's version: send it back in `If-Match` to change the price list.",
             "format": "int64"
           }
         },
-        "description": "A performance; Version is the ETag."
+        "description": "A performance; long PerformanceResponse.Version is the ETag."
       },
       "PerformanceState": {
-        "examples": [
-          "OnSale"
-        ],
         "enum": [
           "Draft",
           "OnSale",
           "Cancelled",
           "Completed"
         ],
-        "description": "Where it is in its life."
+        "description": "Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too)."
       },
       "PlaceOrderRequest": {
         "required": [
@@ -4602,16 +4643,13 @@
         "description": "The new order."
       },
       "PriceLevel": {
-        "examples": [
-          "Normal"
-        ],
         "enum": [
           "Low",
           "Normal",
           "High",
           "Peak"
         ],
-        "description": "The current demand level of the prices."
+        "description": "The demand level of a performance: a factor on Catalog's base prices (Low 0.90, Normal 1.00, High 1.15, Peak 1.30)."
       },
       "ProblemDetails": {
         "type": "object",
@@ -4746,16 +4784,13 @@
         "description": "Who pays: fixes the amount and asks Payments to start a payment."
       },
       "ReservationsTicketType": {
-        "examples": [
-          "Adult"
-        ],
         "enum": [
           "Adult",
           "Child",
           "Senior",
           "Student"
         ],
-        "description": "The ticket type."
+        "description": "The kind of ticket on an order line: the same names as Catalog's price list (Adult, Child, Senior, Student)."
       },
       "RowLayout": {
         "required": [
@@ -4791,16 +4826,12 @@
         "description": "A row of seats in a zone."
       },
       "SalesClosedReason": {
-        "examples": [
-          "Cancelled"
-        ],
         "enum": [
           "Cancelled",
           "Completed",
           "Started",
           null
-        ],
-        "description": "Why holds are no longer taken, or absent while on sale."
+        ]
       },
       "SchedulePerformanceRequest": {
         "required": [
@@ -4879,6 +4910,10 @@
             "description": "The zone."
           },
           "ticketType": {
+            "description": "The ticket type.",
+            "examples": [
+              "Adult"
+            ],
             "$ref": "#/components/schemas/ReservationsTicketType"
           },
           "priceInCents": {
@@ -4921,6 +4956,10 @@
             "format": "date-time"
           },
           "priceLevel": {
+            "description": "The current demand level of the prices.",
+            "examples": [
+              "Normal"
+            ],
             "$ref": "#/components/schemas/PriceLevel"
           },
           "occupancyPercentage": {
@@ -4937,6 +4976,10 @@
                 "type": "null"
               },
               {
+                "description": "Why holds are no longer taken, or absent while on sale.",
+                "examples": [
+                  "Cancelled"
+                ],
                 "$ref": "#/components/schemas/SalesClosedReason"
               }
             ]
@@ -4997,6 +5040,10 @@
             "description": "Its zone."
           },
           "state": {
+            "description": "Free, held or sold.",
+            "examples": [
+              "Free"
+            ],
             "$ref": "#/components/schemas/SeatState"
           }
         },
@@ -5018,21 +5065,22 @@
             "description": "The seat's label."
           },
           "ticketType": {
+            "description": "The ticket type.",
+            "examples": [
+              "Adult"
+            ],
             "$ref": "#/components/schemas/ReservationsTicketType"
           }
         },
         "description": "A seat to hold and the ticket type for it."
       },
       "SeatState": {
-        "examples": [
-          "Free"
-        ],
         "enum": [
           "Free",
           "Held",
           "Sold"
         ],
-        "description": "Free, held or sold."
+        "description": "Where a seat of a performance is: free, held by an order until a time, or sold. A hold that has lapsed counts as free."
       },
       "SetPriceListRequest": {
         "required": [
@@ -5076,6 +5124,10 @@
             "description": "The zone's name, as in the hall's layout."
           },
           "ticketType": {
+            "description": "The ticket type.",
+            "examples": [
+              "Adult"
+            ],
             "$ref": "#/components/schemas/TicketType"
           },
           "priceInCents": {
@@ -5092,16 +5144,13 @@
         "description": "The price of one ticket type in one zone."
       },
       "TicketType": {
-        "examples": [
-          "Adult"
-        ],
         "enum": [
           "Adult",
           "Child",
           "Senior",
           "Student"
         ],
-        "description": "The ticket type."
+        "description": "The kinds of ticket; every zone has a price for each."
       },
       "ZoneLayout": {
         "required": [
