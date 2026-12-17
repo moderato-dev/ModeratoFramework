@@ -24,9 +24,9 @@ The argument is a person's text or one fenced `json` block (the same block goes 
 |Field|Required|Value|
 |-|-|-|
 |`kind`|yes|`failed-gate`, `retries`, `skill-over-token-budget` or `guessed-convention`|
-|`skill`|yes|`{ "name": "...", "version": "..." }`|
+|`skill`|yes|`{ "name": "...", "version": "..." }`; `null` for `guessed-convention` when no skill covered the case|
 |`evidence`|yes|A few lines: command and failing output, retry count, token count against budget, or the guess. No client data, secrets or app code|
-|`context`|no|Free object from the app side (gate name, stack, run id)|
+|`context`|no|Flat object of short strings with only the keys `gate`, `stack`, `runId`; no app data|
 
 ```json
 {
