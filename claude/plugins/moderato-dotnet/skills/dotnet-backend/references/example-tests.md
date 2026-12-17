@@ -11,7 +11,7 @@ internal static class StoredCustomers
     public static readonly CustomerId Id = new(7);
 
     public static Customer Active(string? onlineBankingUserId = null) =>
-        Customer.FromStorage(Id, CustomerName.FromStorage("Ada Lovelace"), onlineBankingUserId, isBlocked: false, primaryAccount: null, version: 1);
+        Customer.FromStorage(Id, CustomerName.From("Ada Lovelace"), onlineBankingUserId, isBlocked: false, primaryAccount: null, version: 1);
 }
 
 // Banking.Domain.Tests/Accounts/OpeningAnAccount.cs

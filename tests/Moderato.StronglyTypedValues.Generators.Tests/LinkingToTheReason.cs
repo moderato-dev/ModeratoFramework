@@ -10,8 +10,8 @@ public sealed class LinkingToTheReason
     public void Every_diagnostic_links_to_its_row_in_the_package_doc()
     {
         const string doc = "claude/plugins/moderato-dotnet/skills/packages/references/Moderato.StronglyTypedValues.Generators.md";
-        var descriptors = typeof(IdDiagnostics)
-            .GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+        var descriptors = new[] { typeof(IdDiagnostics), typeof(ValueObjectDiagnostics) }
+            .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
             .Select(field => field.GetValue(null))
             .OfType<DiagnosticDescriptor>()
             .ToList();

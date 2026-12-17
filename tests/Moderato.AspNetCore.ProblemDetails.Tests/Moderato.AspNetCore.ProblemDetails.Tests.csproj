@@ -13,6 +13,8 @@
     <ProjectReference Include="../../src/dotnet/Moderato.Contracts/Moderato.Contracts.csproj" />
     <!-- The shared HTTP assertions (code, parameters, traceId) prove the wire shape the integration tests expect. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />

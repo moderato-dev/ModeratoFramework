@@ -2,16 +2,22 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using Moderato.Localization;
+using Moderato.StronglyTypedValues.Json;
 
 namespace Moderato.AspNetCore.ProblemDetails;
 
 /// <summary>
 /// Runs for every problem ASP.NET Core writes: never echoes raw input (JSON reader messages), adds the exception only
 /// where enabled, and gives a problem that carries only a <c>code</c> (framework packages: ETags, Idempotency,
-/// MultiTenancy) the shape of a business error. <c>traceId</c> is added by ASP.NET Core itself.
+/// MultiTenancy) the shape of a business error, and names the field of an invalid value object in a JSON body.
+/// <c>traceId</c> is added by ASP.NET Core itself.
 /// </summary>
 internal sealed class ProblemDetailsCustomizer(
-    IOptions<ModeratoProblemDetailsOptions> options, IHostEnvironment? environment, IStringLocalizerFactory localizers)
+    IOptions<ModeratoProblemDetailsOptions> options,
+    IHostEnvironment? environment,
+    IStringLocalizerFactory localizers,
+    DomainErrorLocalizer errors)
     : IConfigureOptions<ProblemDetailsOptions>
 {
     internal const string InvalidBody = "The request body is not valid JSON for this request.";
@@ -32,7 +38,12 @@ internal sealed class ProblemDetailsCustomizer(
     private void Customize(ProblemDetailsContext context)
     {
         if (context.ProblemDetails is HttpValidationProblemDetails validation)
+        {
+            if (context.Exception is ValueObjectJsonException invalid)
+                DescribeInvalidValue(validation, invalid);
+
             HideReaderMessages(validation.Errors);
+        }
 
         TranslateCode(context.ProblemDetails);
 
@@ -67,6 +78,24 @@ internal sealed class ProblemDetailsCustomizer(
         extensions[ProblemMembers.Parameters] = parameters;
         if (options.Value.ErrorTypeBaseUri is { } baseUri)
             problem.Type = ProblemTypes.Of(baseUri, code);
+    }
+
+    /// <summary>
+    /// A value object's converter rejected a body value: the error's translation under the field's JSON path without
+    /// <c>$.</c> (<c>$.holder.name</c> → <c>holder.name</c>), plus <c>code</c>, <c>messageKey</c> and <c>parameters</c>.
+    /// </summary>
+    private void DescribeInvalidValue(HttpValidationProblemDetails problem, ValueObjectJsonException invalid)
+    {
+        var path = invalid.Path ?? "$";
+        var localized = errors.Localize(invalid.Error);
+        problem.Errors.Remove(path);
+        problem.Errors[path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : path] = [localized.Detail];
+        problem.Detail = localized.Detail;
+        foreach (var (name, value) in ProblemFactory.Extensions(localized))
+            problem.Extensions[name] = value;
+
+        if (options.Value.ErrorTypeBaseUri is { } baseUri)
+            problem.Type = ProblemTypes.Of(baseUri, localized.Code);
     }
 
     // System.Text.Json errors are keyed by JSON path ("$", "$.name") and quote input, CLR type names and positions.

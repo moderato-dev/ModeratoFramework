@@ -2,10 +2,14 @@ using System.Text.Json;
 
 namespace Moderato.Jobs;
 
-/// <summary>Reads and writes job arguments: web defaults (strongly typed values carry their own <c>[JsonConverter]</c>), then the host's changes.</summary>
+/// <summary>Reads and writes job arguments: web defaults with required constructor parameters and nullable annotations respected (strongly typed values carry their own <c>[JsonConverter]</c>), then the host's changes.</summary>
 internal sealed class JobSerializer
 {
-    private readonly JsonSerializerOptions _options = new(JsonSerializerDefaults.Web);
+    private readonly JsonSerializerOptions _options = new(JsonSerializerDefaults.Web)
+    {
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true,
+    };
 
     public JobSerializer(IEnumerable<Action<JsonSerializerOptions>> configure)
     {

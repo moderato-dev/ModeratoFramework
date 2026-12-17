@@ -1,3 +1,5 @@
+using Banking.Domain.Shared.Customers;
+
 namespace Banking.Domain.Customers;
 
 /// <summary>The external sanctions screening (Banking.Infrastructure.Sanctions). The bank may not register a listed person.</summary>

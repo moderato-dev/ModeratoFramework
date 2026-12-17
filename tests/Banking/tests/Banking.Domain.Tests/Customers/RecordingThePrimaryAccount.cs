@@ -1,4 +1,5 @@
 using Banking.Domain.Customers;
+using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Accounts;
 
 namespace Banking.Domain.Tests.Customers;

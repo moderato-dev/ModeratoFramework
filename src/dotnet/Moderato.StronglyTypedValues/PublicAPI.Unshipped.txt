@@ -29,3 +29,14 @@ static Moderato.StronglyTypedValues.SqlServerSequentialGuid.Create(System.DateTi
 static Moderato.StronglyTypedValues.StronglyTypedValueServiceCollectionExtensions.AddStronglyTypedValues(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, params Moderato.StronglyTypedValues.IStronglyTypedValueCatalog![]! catalogs) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 virtual Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.Parse(string! text) -> TSelf
 virtual Moderato.StronglyTypedValues.Json.StronglyTypedValueJsonConverter<TSelf, TValue>.Wrap(TValue value) -> TSelf
+Moderato.StronglyTypedValues.IStronglyTypedValueVisitor.VisitValueObject<TValueObject, TValue>() -> void
+Moderato.StronglyTypedValues.IValueObject<TSelf, TValue>
+Moderato.StronglyTypedValues.IValueObject<TSelf, TValue>.TryCreate(TValue value, out TSelf result, out Moderato.Results.DomainError? domainError) -> bool
+Moderato.StronglyTypedValues.Json.ValueObjectJsonConverter<TSelf, TValue>
+Moderato.StronglyTypedValues.Json.ValueObjectJsonConverter<TSelf, TValue>.ValueObjectJsonConverter() -> void
+Moderato.StronglyTypedValues.Json.ValueObjectJsonException
+Moderato.StronglyTypedValues.Json.ValueObjectJsonException.Error.get -> Moderato.Results.DomainError!
+Moderato.StronglyTypedValues.Json.ValueObjectJsonException.ValueObjectJsonException(Moderato.Results.DomainError! error) -> void
+Moderato.StronglyTypedValues.ValueObjectAttribute<TValue>
+Moderato.StronglyTypedValues.ValueObjectAttribute<TValue>.ValueObjectAttribute() -> void
+override Moderato.StronglyTypedValues.Json.ValueObjectJsonConverter<TSelf, TValue>.Wrap(TValue value) -> TSelf

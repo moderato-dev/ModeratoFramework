@@ -62,7 +62,7 @@ internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<Mo
     private string? TypeOf(DomainError error) =>
         options.Value.ErrorTypeBaseUri is { } baseUri ? ProblemTypes.Of(baseUri, error.Code) : null;
 
-    private static Dictionary<string, object?> Extensions(LocalizedDomainError localized) => new(StringComparer.Ordinal)
+    internal static Dictionary<string, object?> Extensions(LocalizedDomainError localized) => new(StringComparer.Ordinal)
     {
         [ProblemMembers.Code] = localized.Code,
         [ProblemMembers.MessageKey] = localized.MessageKey,

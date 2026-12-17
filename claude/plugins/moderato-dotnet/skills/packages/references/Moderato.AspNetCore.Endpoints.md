@@ -4,7 +4,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Endpoints" />` (or via `Moderato.Layer.Api`)
-2. Web host: `services.AddModeratoEndpoints()` (`AddAuthorization`; strongly typed values need no JSON registration: generated `[JsonConverter]`), then after the pipeline: `app.MapModules()`.
+2. Web host: `services.AddModeratoEndpoints()` (`AddAuthorization`; JSON options `RespectRequiredConstructorParameters` and `RespectNullableAnnotations`, so an absent or `null` non-nullable contract member is a 400; strongly typed values need no JSON registration: generated `[JsonConverter]`), then after the pipeline: `app.MapModules()`.
 3. Module `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog).AddPermissions(BankingPermissions.All)`.
 
 ## Types

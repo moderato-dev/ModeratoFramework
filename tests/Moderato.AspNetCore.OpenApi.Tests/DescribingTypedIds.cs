@@ -32,6 +32,16 @@ public sealed class DescribingTypedIds : IAsyncLifetime
     }
 
     [Fact]
+    public void A_value_object_in_a_contract_is_its_primitive()
+    {
+        var fee = _document.Component("TicketResponse").Property("fee");
+
+        Assert.Equal(JsonSchemaType.Number | JsonSchemaType.Null, fee.Type);
+        Assert.Null(fee.Properties);
+        Assert.DoesNotContain("TicketFee", _document.Components!.Schemas!.Keys);
+    }
+
+    [Fact]
     public void A_nullable_id_is_its_primitive_or_null()
     {
         var branch = _document.Component("OpenAccountRequest").Property("branch");

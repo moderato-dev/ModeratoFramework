@@ -13,8 +13,8 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |Package|Contents|
 |-|-|
 |`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFoundError`, `RuleViolationError`, …), `ConcurrencyConflictError`, `StaleVersionError`|
-|`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, JSON converter base|
-|`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
+|`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, `[ValueObject<TValue>]`, `IValueObject`, JSON converter bases|
+|`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per value object: `Create`, `TryCreate`, `From`, parsing, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|

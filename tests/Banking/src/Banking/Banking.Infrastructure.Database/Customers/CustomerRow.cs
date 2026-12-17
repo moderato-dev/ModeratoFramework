@@ -22,7 +22,7 @@ internal sealed class CustomerRow
     public long Version { get; set; }
 
     public Customer ToDomain() => Customer.FromStorage(
-        Id, CustomerName.FromStorage(Name), OnlineBankingUserId, IsBlocked,
+        Id, CustomerName.From(Name), OnlineBankingUserId, IsBlocked,
         PrimaryAccountId is { } accountId && PrimaryAccountOpenedAt is { } openedAt ? new AccountReference(accountId, openedAt) : null,
         Version);
 

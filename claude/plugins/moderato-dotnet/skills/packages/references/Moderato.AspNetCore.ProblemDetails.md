@@ -52,6 +52,7 @@ private static async Task<IResult> HandleAsync(long customerId, OpenAccountReque
 |`Create(error, status)`|`status`; `type` = base URI + code (no base URI: RFC 9110 section link); `detail` in `CurrentUICulture`|
 |`Validation(error, field)`|400; `errors[field]` = translated detail; same extension members|
 |Data annotations fail (body, `[AsParameters]`, parameters)|400, `errors` keyed by CLR path (`Name`, `Holders[1].Email`); contracts in other assemblies too|
+|Invalid value object in a JSON body (`ValueObjectJsonException`)|400 validation problem: `errors[<json path without $.>]` (`buyer.email`) = the error's translation, plus `code`, `messageKey`, `parameters`; System.Text.Json stops at the first invalid field|
 |Invalid JSON / wrong type / missing `required` member|400, key `$` or `$.name`, fixed message: no input, position or type names echoed|
 |Unexpected exception|500 with `type`, `title`, `status`, `traceId` only; `exception` (type, message, stack) only in Development|
 |`BadHttpRequestException`|Its own status (400, 413, ...), same shape|

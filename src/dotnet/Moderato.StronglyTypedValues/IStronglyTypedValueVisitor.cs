@@ -14,4 +14,11 @@ public interface IStronglyTypedValueVisitor
     void VisitId<TId, TValue>(string? owner)
         where TId : struct, IId<TId, TValue>
         where TValue : notnull;
+
+    /// <summary>Called once per value object.</summary>
+    /// <typeparam name="TValueObject">The value object type.</typeparam>
+    /// <typeparam name="TValue">Its underlying value type.</typeparam>
+    void VisitValueObject<TValueObject, TValue>()
+        where TValueObject : struct, IValueObject<TValueObject, TValue>
+        where TValue : notnull;
 }

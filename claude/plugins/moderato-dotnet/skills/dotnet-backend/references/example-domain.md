@@ -62,24 +62,23 @@ public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError)
 
 <!-- snippet: customer-name -->
 ```csharp
-// Banking.Domain/Customers/CustomerName.cs — guard at the edge returns a Result; FromStorage skips the check.
-public sealed partial record CustomerName
+// Banking.Domain.Shared/Customers/CustomerName.cs — generated value object: Create normalizes and validates into a Result, From skips the check (storage).
+[ValueObject<string>]
+public readonly partial record struct CustomerName
 {
-    private CustomerName(string value) => Value = value;
-
-    public string Value { get; }
-
-    public static Result<CustomerName, InvalidCustomerNameError> Create(string? value)
+    private static InvalidCustomerNameError? Validate(string value)
     {
-        var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return new InvalidCustomerNameError(CustomerNameProblem.Empty);
-        if (trimmed.Length > CustomerConstants.NameMaxLength) return new InvalidCustomerNameError(CustomerNameProblem.TooLong);
-        if (!NameRegex().IsMatch(trimmed)) return new InvalidCustomerNameError(CustomerNameProblem.InvalidCharacters);
-        return new CustomerName(trimmed);
+        if (value.Length == 0)
+            return new InvalidCustomerNameError(CustomerNameProblem.Empty);
+        if (value.Length > CustomerConstants.NameMaxLength)
+            return new InvalidCustomerNameError(CustomerNameProblem.TooLong);
+        if (!NameRegex().IsMatch(value))
+            return new InvalidCustomerNameError(CustomerNameProblem.InvalidCharacters);
+
+        return null;
     }
 
-    public static CustomerName FromStorage(string value) => new(value);
-    public override string ToString() => Value;
+    private static string Normalize(string value) => value.Trim();
 
     [GeneratedRegex(CustomerConstants.NamePattern)]
     private static partial Regex NameRegex();

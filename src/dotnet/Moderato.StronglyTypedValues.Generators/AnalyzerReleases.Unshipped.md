@@ -13,3 +13,10 @@ MODID005 | Moderato.StronglyTypedValues | Error | ID must be a top-level, non-ge
 MODID006 | Moderato.StronglyTypedValues | Error | Guid ID must state a defined GuidKind
 MODID007 | Moderato.StronglyTypedValues | Error | GuidKind only applies to a Guid ID
 MODID008 | Moderato.StronglyTypedValues | Error | An ID owned elsewhere takes no GuidKind
+MODVO001 | Moderato.StronglyTypedValues | Error | Value object must be partial
+MODVO002 | Moderato.StronglyTypedValues | Error | Value object must be a readonly record struct
+MODVO003 | Moderato.StronglyTypedValues | Error | Unsupported underlying type
+MODVO004 | Moderato.StronglyTypedValues | Error | The generator owns the constructor and Value
+MODVO005 | Moderato.StronglyTypedValues | Error | Value object must be a top-level, non-generic, non-file-local type
+MODVO006 | Moderato.StronglyTypedValues | Error | Value object needs Validate returning a domain error
+MODVO007 | Moderato.StronglyTypedValues | Info | Validate returns an error that is not an InvalidError

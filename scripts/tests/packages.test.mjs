@@ -38,9 +38,9 @@ describe('parseNewPackageArgs', () => {
 describe('solutionFolder groups packages like the package overview', () => {
   const cases = {
     'Moderato.Sdk': '/Build/', 'Moderato.Analyzers': '/Build/', 'Moderato.Analyzers.CodeFixes': '/Build/',
-    'Moderato.Results': '/Core/', 'Moderato.Ids.Generators': '/Core/', 'Moderato.Localization': '/Core/', 'Moderato.Contracts': '/Core/',
+    'Moderato.Results': '/Core/', 'Moderato.StronglyTypedValues.Generators': '/Core/', 'Moderato.Localization': '/Core/', 'Moderato.Contracts': '/Core/',
     'Moderato.Context': '/Application/', 'Moderato.Jobs.Hangfire': '/Application/', 'Moderato.Messaging.Abstractions': '/Application/', 'Moderato.Modularity': '/Application/',
-    'Moderato.AspNetCore.ETags': '/Edges/', 'Moderato.EntityFrameworkCore.Ids': '/Edges/', 'Moderato.Http': '/Edges/', 'Moderato.ServiceDefaults': '/Edges/', 'Moderato.Migrations': '/Edges/',
+    'Moderato.AspNetCore.ETags': '/Edges/', 'Moderato.EntityFrameworkCore.StronglyTypedValues': '/Edges/', 'Moderato.Http': '/Edges/', 'Moderato.ServiceDefaults': '/Edges/', 'Moderato.Migrations': '/Edges/',
     'Moderato.Modules.Audit': '/Modules/', 'Moderato.Modules.Audit.Migrations': '/Modules/', 'Moderato.Testing.Integration': '/Testing/', 'Moderato.Testing.Integration.EntityFrameworkCore': '/Testing/', 'Moderato.Layer.Host': '/Layers/', 'Moderato.Templates': '/Templates/',
   };
   for (const [id, folder] of Object.entries(cases)) test(`${id} goes to ${folder}`, () => assert.equal(solutionFolder(id), folder));

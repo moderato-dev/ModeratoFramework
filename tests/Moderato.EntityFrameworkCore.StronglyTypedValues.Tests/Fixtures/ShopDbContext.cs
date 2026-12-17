@@ -46,6 +46,8 @@ public sealed class CustomerRow
     public required string Name { get; set; }
 
     public BranchId? HomeBranch { get; set; }
+
+    public CustomerEmail? Email { get; set; }
 }
 
 public sealed class BranchRow

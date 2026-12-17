@@ -1,6 +1,6 @@
 # Moderato.StronglyTypedValues
 
-Contracts for strongly typed values (IDs): `[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, the per-assembly catalog and its visitor, and the reflection-free System.Text.Json converter base the generated `[JsonConverter]` derives from. BCL only. The generator is [Moderato.StronglyTypedValues.Generators](Moderato.StronglyTypedValues.Generators.md).
+Contracts for strongly typed values (IDs and generated value objects): `[StronglyTypedId]`, `[ValueObject<TValue>]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IValueObject<TSelf, TValue>`, the per-assembly catalog and its visitor, and the reflection-free System.Text.Json converter bases the generated `[JsonConverter]` derives from. BCL + `Moderato.Results` (level 0). The generator is [Moderato.StronglyTypedValues.Generators](Moderato.StronglyTypedValues.Generators.md).
 
 ## Install
 1. `<PackageReference Include="Moderato.StronglyTypedValues" />` (or via `Moderato.Layer.Domain` / `.Contracts`)
@@ -12,14 +12,18 @@ Contracts for strongly typed values (IDs): `[StronglyTypedId]`, `IStronglyTypedV
 |`StronglyTypedIdAttribute`|`[StronglyTypedId]` marks a `readonly partial record struct` with one positional `Value` as an ID; `[StronglyTypedId(GuidKind)]` for a `Guid` ID; `Owner = "reservations"` for an ID another module or system assigns (no `New`, no `GuidKind`, ADR-0043)|
 |`IStronglyTypedValue<TSelf, TValue>`|`TValue Value`, `static abstract TSelf From(TValue)` (trusted, no validation); extends `IEquatable<TSelf>`, `ISpanParsable<TSelf>` (so `IParsable<TSelf>`)|
 |`IId<TSelf, TValue>`|`IStronglyTypedValue` of an ID (no validation)|
+|`ValueObjectAttribute<TValue>`|`[ValueObject<string>]` on a `readonly partial record struct X;` (no parameter list): the author writes `private static TError? Validate(TValue value)` (+ optional `private static TValue Normalize(TValue value)`); `TValue`: `string`, `int`, `long`, `decimal`, `Guid`, `DateOnly`|
+|`IValueObject<TSelf, TValue>`|`static abstract bool TryCreate(TValue, out TSelf, out DomainError? domainError)` for generic code (converters)|
+|`Json.ValueObjectJsonConverter<TSelf, TValue>`|Base of a value object's generated converter: `Wrap` calls `TryCreate`, invalid → `ValueObjectJsonException`|
+|`Json.ValueObjectJsonException`|`JsonException` with `DomainError Error`; System.Text.Json sets `Path` (`$.buyer.email`); `Moderato.AspNetCore.ProblemDetails` turns it into a 400 naming the field|
 |`GuidKind`|`V4`, `V7`, `SqlServerSequential`: `[StronglyTypedId(GuidKind.…)]` on a `Guid` ID, required (no default); picks the generated `New`|
 |`SqlServerSequentialGuid`|`Create(DateTimeOffset)`: a Guid SQL Server sorts in creation order (timestamp in the last 6 bytes, which SQL Server compares first); per millisecond, random within one|
 |`IStronglyTypedValueCatalog`|`Accept(IStronglyTypedValueVisitor)`: calls the visitor once per strongly typed value of an assembly, ordered by full type name|
-|`IStronglyTypedValueVisitor`|`VisitId<TId, TValue>(string? owner) where TId : struct, IId<TId, TValue> where TValue : notnull`|
+|`IStronglyTypedValueVisitor`|`VisitId<TId, TValue>(string? owner) where TId : struct, IId<TId, TValue> where TValue : notnull`; `VisitValueObject<TValueObject, TValue>()`|
 |`Json.StronglyTypedValueJsonConverter<TSelf, TValue>`|Abstract `JsonConverter<TSelf>`: raw value; also dictionary keys; trimming/AOT safe. The generator derives `<Type>JsonConverter` per type and names it in `[JsonConverter]`; `protected virtual Wrap(TValue)` (`From` for IDs)|
 |`StronglyTypedValueServiceCollectionExtensions.AddStronglyTypedValues`|`IServiceCollection.AddStronglyTypedValues(params IStronglyTypedValueCatalog[])`: `TryAddEnumerable` singleton `IStronglyTypedValueCatalog` per catalog|
 
-`TValue`: `int`, `long`, `Guid`, `string` (what the generator supports). An ID has no validation: `From`, parsing and JSON accept every value of `TValue`; a value with rules is a value object (ADR-0023).
+ID `TValue`: `int`, `long`, `Guid`, `string`. An ID has no validation: `From`, parsing and JSON accept every value of `TValue`; a value with rules is a value object (ADR-0023). Multi-field values (amount + currency, an address) stay hand-written records outside the catalog.
 
 ## Use
 ```csharp
@@ -64,6 +68,9 @@ static TId Create<TId, TValue>(TValue value)
 |Dictionary key|`ToString()` / `TryParse`; invalid key is a `JsonException`|
 |Other `TValue` (hand-written `IId`)|JSON string via `ToString()` / `TryParse`|
 |`Accept(null)`|`ArgumentNullException`|
+|Value object in JSON (body, message, job argument)|Raw value; reading calls `TryCreate` (normalize + validate); invalid → `ValueObjectJsonException` (`Error`, `Path`); wrong token → plain `JsonException`|
+|Value object absent from JSON|System.Text.Json never calls the converter (leaves `default`): contract members are required (positional parameter or `required`); API, message and job serializers set `RespectRequiredConstructorParameters` and `RespectNullableAnnotations`. Optional = `EmailAddress?`|
+|`default(EmailAddress)`|`Value` = `""` (the type's default for others), `IsDefault` true; `Create` never returns it when `Validate` rejects it|
 |`JsonSerializerContext` in the same assembly as the type|Does not see the generated `[JsonConverter]` (source generators do not see each other's output): declare contexts in another assembly (Api, Host, a client)|
 
 ## Rules
@@ -71,5 +78,6 @@ static TId Create<TId, TValue>(TValue value)
 - [Example: domain](../../dotnet-backend/references/example-domain.md)
 - ADR-0012 (package structure: catalog and visitor) · ADR-0023 (typed IDs)
 - ADR-0043 (IDs owned elsewhere: `Owner`)
+- [Domain modelling: value objects](../../dotnet-backend/references/domain-modelling.md#value-objects)
 - ADR-0042 (package rename, one catalog, generated `[JsonConverter]`)
 - Breaking renames (`Moderato.Ids` → `Moderato.StronglyTypedValues`, catalog, `[Id]`, `AddIds`, `UseIds`, Guid kinds): [upgrade guide 0.1.0](../../../../moderato-engineering/skills/upgrade/versions/0.1.0.md)

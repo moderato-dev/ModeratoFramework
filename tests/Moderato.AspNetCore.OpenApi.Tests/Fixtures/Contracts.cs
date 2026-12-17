@@ -55,6 +55,9 @@ public sealed record TicketResponse
     // No <example> on purpose: the convention test must find it.
     public string? Note { get; init; }
 
+    /// <example>2.5</example>
+    public TicketFee? Fee { get; init; }
+
     // Lists and maps of a component: the component's own properties carry the examples.
     public IReadOnlyList<CustomerLookupItem> Watchers { get; init; } = [];
 

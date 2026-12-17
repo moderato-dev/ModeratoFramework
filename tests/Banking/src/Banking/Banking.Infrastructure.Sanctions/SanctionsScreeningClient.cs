@@ -1,4 +1,5 @@
 using Banking.Domain.Customers;
+using Banking.Domain.Shared.Customers;
 using Moderato.Http;
 
 namespace Banking.Infrastructure.Sanctions;
@@ -16,7 +17,6 @@ public sealed class SanctionsScreeningClient(HttpClient http) : ISanctionsScreen
     /// <inheritdoc />
     public async Task<bool> IsListedAsync(CustomerName name, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(name);
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("screenings", UriKind.Relative))
         {
             Content = JsonContent.Create(new ScreeningRequest(name.Value)),

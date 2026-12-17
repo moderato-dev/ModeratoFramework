@@ -39,12 +39,24 @@ public static class StronglyTypedValueModelConfigurationBuilderExtensions
             where TId : struct, IId<TId, TValue>
             where TValue : notnull
         {
-            configurationBuilder.Properties<TId>().HaveConversion<StronglyTypedValueConverter<TId, TValue>>();
-            configurationBuilder.DefaultTypeMapping<TId>().HasConversion<StronglyTypedValueConverter<TId, TValue>>();
+            Convert<TId, TValue>();
             if (owner is null && (typeof(TValue) == typeof(long) || typeof(TValue) == typeof(int)))
             {
                 IdentityIds.Add(typeof(TId));
             }
+        }
+
+        public void VisitValueObject<TValueObject, TValue>()
+            where TValueObject : struct, IValueObject<TValueObject, TValue>
+            where TValue : notnull =>
+            Convert<TValueObject, TValue>();
+
+        private void Convert<TSelf, TValue>()
+            where TSelf : struct, IStronglyTypedValue<TSelf, TValue>
+            where TValue : notnull
+        {
+            configurationBuilder.Properties<TSelf>().HaveConversion<StronglyTypedValueConverter<TSelf, TValue>>();
+            configurationBuilder.DefaultTypeMapping<TSelf>().HasConversion<StronglyTypedValueConverter<TSelf, TValue>>();
         }
     }
 }

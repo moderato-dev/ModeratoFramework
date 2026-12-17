@@ -21,3 +21,13 @@ public readonly partial record struct CurrencyCode(string Value);
 /// <summary>Assigned by another system (ADR-0043): never an identity column, also as <c>long</c>.</summary>
 [StronglyTypedId(Owner = "billing")]
 public readonly partial record struct InvoiceNumber(long Value);
+
+/// <summary>A value object: stored as its value, read back with <c>From</c> (no validation).</summary>
+[ValueObject<string>]
+public readonly partial record struct CustomerEmail
+{
+    private static InvalidCustomerEmailError? Validate(string value) => value.Contains('@', StringComparison.Ordinal) ? null : new InvalidCustomerEmailError();
+}
+
+/// <summary>The email address is not valid.</summary>
+public sealed record InvalidCustomerEmailError() : Moderato.Results.InvalidError("shop.email-invalid");

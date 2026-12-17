@@ -34,7 +34,7 @@ export function parseNewPackageArgs(argv) {
 
 // Solution folders mirror the groups of the package overview, in layer order.
 export const FOLDERS = ['/Build/', '/Core/', '/Application/', '/Edges/', '/Modules/', '/Testing/', '/Layers/', '/Templates/', '/Other/', '/Solution Items/'];
-const CORE = ['Results', 'Ids', 'Domain', 'Contracts', 'Localization'];
+const CORE = ['Results', 'StronglyTypedValues', 'Domain', 'Contracts', 'Localization'];
 const APPLICATION = ['Context', 'MultiTenancy', 'Auditing', 'Jobs', 'Messaging', 'Modularity'];
 const EDGES = ['AspNetCore', 'EntityFrameworkCore', 'Http', 'Migrations', 'ServiceDefaults', 'Functions'];
 

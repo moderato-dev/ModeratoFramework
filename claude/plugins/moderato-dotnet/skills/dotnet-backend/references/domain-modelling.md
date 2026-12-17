@@ -9,7 +9,7 @@
 - No god aggregates, no `XxxManager`, no generic "domain services".
 
 ## Guards
-- At the edge (raw → typed value object): `Create` returns `Result<T, InvalidXError>`; `FromStorage` skips the check.
+- At the edge (raw → typed value object): `Create` returns `Result<T, InvalidXError>`; `From` (generated value objects) or `FromStorage` (hand-written records, aggregates) skips the check.
 - Inside the domain: values are valid; a violation is a bug → throw (`ArgumentNullException.ThrowIfNull`).
 
 ## Errors
@@ -28,6 +28,13 @@
 - A `Guid` ID states its kind: `[StronglyTypedId(GuidKind.SqlServerSequential)]` for a SQL Server key (v7 is out of insert order there), `GuidKind.V7` when it is ordered elsewhere, `GuidKind.V4` when it must not reveal its time. The generator adds `New`.
 - An ID you store but do not own (another module's order ID, a PSP reference): own type in your `Domain.Shared` naming the owner, `[StronglyTypedId(Owner = "reservations")]` (module name as a literal, or `"psp"`): no `New`, no `GuidKind`, never an identity column. Convert at the module edge (`OrderId.From(e.OrderId.Value)`); the owner's type never enters your `Domain`. No foreign key across modules: react to the owner's integration event (`OrderCancelled`) or accept a dangling reference shown as "unknown" (ADR-0043).
 - IDs are guessable → authorize every object access (404 if the caller may not know it exists).
+
+## Value objects
+- One primitive with rules: generated in `Domain.Shared`, `[ValueObject<string>] public readonly partial record struct EmailAddress;` with `private static InvalidEmailAddressError? Validate(string value)` (+ optional `Normalize`). No parameter list: the generator owns the constructor and `Value` (MODVO004). Example: `CustomerName` ([example-domain.md](example-domain.md)).
+- The edges validate, the domain receives valid values: JSON bodies, messages and job arguments through the generated converter (invalid → 400 naming the field / poison message), route and query values through `TryParse` (generic 400; bind `string` and call `Create` when the specific message matters), the database through `From` (no validation).
+- Contract members of a value-object type are required: a positional parameter or `required` (System.Text.Json leaves an absent member `default`); optional = `EmailAddress?`.
+- Multi-field values (amount + currency, address) stay hand-written records with `Create` / `FromStorage`.
+- `TValue`: `string`, `int`, `long`, `decimal`, `Guid`, `DateOnly`. Details: [Moderato.StronglyTypedValues.Generators](../../packages/references/Moderato.StronglyTypedValues.Generators.md).
 
 ## Constants
 - Limits, lengths, patterns in `Domain.Shared` (`AccountConstants`); reused by domain, data annotations, EF configuration, lookups.

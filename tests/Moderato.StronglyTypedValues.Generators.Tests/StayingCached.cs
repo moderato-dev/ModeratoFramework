@@ -49,7 +49,7 @@ public sealed class StayingCached
 
         var catalog = result.GeneratedSources.Single(source => source.HintName == "Banking.Domain.Shared.BankingStronglyTypedValues.g.cs");
         Assert.Contains("global::OrderId", catalog.SourceText.ToString(), StringComparison.Ordinal);
-        Assert.Contains(result.TrackedSteps[IdGenerator.TrackingNames.Catalog].SelectMany(step => step.Outputs), output => output.Reason == IncrementalStepRunReason.Modified);
+        Assert.Contains(result.TrackedSteps[StronglyTypedValueGenerator.TrackingNames.Catalog].SelectMany(step => step.Outputs), output => output.Reason == IncrementalStepRunReason.Modified);
     }
 
     private static (GeneratorDriver Driver, Compilation Compilation) RunOnce(params string[] sources)
@@ -61,10 +61,10 @@ public sealed class StayingCached
 
     private static void AssertAllCachedOrUnchanged(GeneratorRunResult result)
     {
-        Assert.Contains(IdGenerator.TrackingNames.Ids, result.TrackedSteps.Keys);
-        Assert.Contains(IdGenerator.TrackingNames.Catalog, result.TrackedSteps.Keys);
+        Assert.Contains(StronglyTypedValueGenerator.TrackingNames.Ids, result.TrackedSteps.Keys);
+        Assert.Contains(StronglyTypedValueGenerator.TrackingNames.Catalog, result.TrackedSteps.Keys);
         var outputs = result.TrackedSteps
-            .Where(step => step.Key is IdGenerator.TrackingNames.Ids or IdGenerator.TrackingNames.Catalog)
+            .Where(step => step.Key is StronglyTypedValueGenerator.TrackingNames.Ids or StronglyTypedValueGenerator.TrackingNames.Catalog)
             .SelectMany(step => step.Value)
             .Concat(result.TrackedOutputSteps.SelectMany(step => step.Value))
             .SelectMany(step => step.Outputs);

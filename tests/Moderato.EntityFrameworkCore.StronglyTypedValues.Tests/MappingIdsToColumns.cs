@@ -45,6 +45,16 @@ public sealed class MappingIdsToColumns : IDisposable
     }
 
     [Fact]
+    public void Stores_a_value_object_as_its_underlying_value()
+    {
+        var email = Property<CustomerRow>(nameof(CustomerRow.Email));
+
+        Assert.Equal("nvarchar(max)", email.GetColumnType());
+        Assert.Equal("a@b", email.GetTypeMapping().Converter!.ConvertToProvider(CustomerEmail.From("a@b")));
+        Assert.Equal(CustomerEmail.From("not validated"), email.GetTypeMapping().Converter!.ConvertFromProvider("not validated"));
+    }
+
+    [Fact]
     public void Never_generates_a_key_of_an_id_owned_elsewhere()
     {
         var key = Property<InvoiceRow>(nameof(InvoiceRow.Id));

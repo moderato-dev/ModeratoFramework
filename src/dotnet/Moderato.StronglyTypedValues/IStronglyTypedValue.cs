@@ -2,8 +2,8 @@ namespace Moderato.StronglyTypedValues;
 
 /// <summary>
 /// A strongly typed value: a <c>readonly partial record struct</c> wrapping one <typeparamref name="TValue"/>, generated from
-/// <see cref="StronglyTypedIdAttribute"/> (<see cref="IId{TSelf, TValue}"/>) or <c>ValueObjectAttribute</c>
-/// (<c>IValueObject</c>). Parsing and <see cref="object.ToString"/> use the raw value in the invariant culture and round-trip.
+/// <see cref="StronglyTypedIdAttribute"/> (<see cref="IId{TSelf, TValue}"/>) or <see cref="ValueObjectAttribute{TValue}"/>
+/// (<see cref="IValueObject{TSelf, TValue}"/>). Parsing and <see cref="object.ToString"/> use the raw value in the invariant culture and round-trip.
 /// </summary>
 /// <typeparam name="TSelf">The type itself.</typeparam>
 /// <typeparam name="TValue">The underlying value.</typeparam>

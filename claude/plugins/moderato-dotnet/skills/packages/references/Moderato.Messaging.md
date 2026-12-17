@@ -6,7 +6,7 @@ The messaging runtime: explicit registration per module, the outbox writer, the 
 1. `<PackageReference Include="Moderato.Messaging" />` in `<M>.Module` and the host (or via `Moderato.Layer.Host`).
 2. Per module, in `IModule.Install`: `services.AddMessaging(Name, m => ...)`, plus the module's stores (EF Core outbox; `m.UseInMemoryStores()` in tests).
 3. Host: `builder.AddModeratoMessaging(m => m.UseInProcess())`: exactly one transport. Calls `AddModeratoContext()`.
-4. Strongly typed values in bodies travel as raw values through their generated `[JsonConverter]`: no registration.
+4. Strongly typed values in bodies travel as raw values through their generated `[JsonConverter]`: no registration. Bodies respect required constructor parameters and nullable annotations; an invalid value object or a missing member makes the message poison.
 5. OpenTelemetry: `tracing.AddSource(MessagingTelemetry.ActivitySourceName)`, `metrics.AddMeter(MessagingTelemetry.MeterName)`.
 
 ## Use

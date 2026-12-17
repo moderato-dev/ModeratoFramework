@@ -2,6 +2,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
     <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
   </ItemGroup>
 </Project>

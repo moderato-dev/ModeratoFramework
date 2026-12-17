@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Moderato.StronglyTypedValues.Generators.Tests;
 
-/// <summary>Runs <see cref="IdGenerator"/> on source text, the way the compiler does in a consumer project.</summary>
+/// <summary>Runs <see cref="StronglyTypedValueGenerator"/> on source text, the way the compiler does in a consumer project.</summary>
 internal static class GeneratorHarness
 {
     public const string DefaultAssemblyName = "Banking.Domain.Shared";
@@ -32,7 +32,7 @@ internal static class GeneratorHarness
 
     public static GeneratorDriver CreateDriver() =>
         CSharpGeneratorDriver.Create(
-            [new IdGenerator().AsSourceGenerator()],
+            [new StronglyTypedValueGenerator().AsSourceGenerator()],
             parseOptions: ParseOptions,
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
 
@@ -41,7 +41,7 @@ internal static class GeneratorHarness
 
     private static ImmutableArray<MetadataReference> LoadReferences()
     {
-        // The running runtime's own assemblies (net11.0) plus the Moderato.StronglyTypedValues contracts the generated code implements.
+        // The running runtime's own assemblies (net11.0) plus the Moderato.StronglyTypedValues and Moderato.Results contracts the generated code uses.
         var runtimeDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
         var trustedAssemblies = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
         return
@@ -50,6 +50,7 @@ internal static class GeneratorHarness
                 .Where(path => string.Equals(Path.GetDirectoryName(path), runtimeDirectory, StringComparison.OrdinalIgnoreCase))
                 .Select(path => MetadataReference.CreateFromFile(path)),
             MetadataReference.CreateFromFile(typeof(IStronglyTypedValueCatalog).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(Moderato.Results.DomainError).Assembly.Location),
         ];
     }
 }

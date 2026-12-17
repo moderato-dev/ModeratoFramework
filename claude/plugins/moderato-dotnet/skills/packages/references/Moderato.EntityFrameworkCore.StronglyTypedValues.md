@@ -40,6 +40,9 @@ var id = row.Id;                                   // identity value, read back 
 |`Guid`|`uniqueidentifier`|Assigned by the domain (`AccountId.New(time)`; `GuidKind.SqlServerSequential` keeps a clustered key in insert order), never generated|
 |`string`|`nvarchar(max)`; key/index `nvarchar(450)`|Assigned by the domain; set `HasMaxLength` per row|
 |Any, with `Owner`|As its value type|Never generated, also `int`/`long` (assigned elsewhere, ADR-0043)|
+|Value object|As its value type (`decimal`, `date`, …)|Read back with `From` (no validation: stored data was valid when written; a rule change is a data migration)|
+
+LINQ over a converted member's `Value` (`c.Email.Value.StartsWith(…)`) does not translate: compare whole values (`c.Email == email`) or map a separate column.
 
 - `StronglyTypedValueConverter<TSelf, TValue>`: `x.Value` ↔ `TSelf.From(value)` (no validation) (through a generic helper: expression trees cannot call static abstract members).
 - `UseStronglyTypedValues` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`) and `DefaultTypeMapping<TId>()` (query parameters, `FromSql`).

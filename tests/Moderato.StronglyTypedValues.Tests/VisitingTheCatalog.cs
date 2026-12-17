@@ -4,7 +4,7 @@ using Moderato.StronglyTypedValues.Tests.Fixtures;
 namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
-/// The generated catalog hands every ID to a visitor as type arguments. These visitors are the shapes the API (OpenAPI)
+/// The generated catalog hands every ID and value object to a visitor as type arguments. These visitors are the shapes the API (OpenAPI)
 /// and database (EF Core value converters) packages build on; JSON is in <see cref="SerializingIdsAsJson"/>.
 /// The catalog of this assembly (<c>Moderato.StronglyTypedValues.Tests</c>, no layer segment) is <c>TestsStronglyTypedValues</c>.
 /// </summary>
@@ -27,6 +27,16 @@ public sealed class VisitingTheCatalog
                 (typeof(TenantId), typeof(string)),
             ],
             visitor.Visited);
+    }
+
+    [Fact]
+    public void Visits_every_value_object_with_VisitValueObject()
+    {
+        var visitor = new RecordingVisitor();
+
+        TestsStronglyTypedValues.Catalog.Accept(visitor);
+
+        Assert.Equal([(typeof(BirthDate), typeof(DateOnly)), (typeof(EmailAddress), typeof(string)), (typeof(Price), typeof(decimal))], visitor.ValueObjects);
     }
 
     [Fact]
@@ -55,7 +65,8 @@ public sealed class VisitingTheCatalog
         var (toProvider, fromProvider) = visitor.Converters[typeof(CustomerId)];
         Assert.Equal(42L, toProvider.Compile().DynamicInvoke(new CustomerId(42)));
         Assert.Equal(new CustomerId(42), fromProvider.Compile().DynamicInvoke(42L));
-        Assert.Equal(6, visitor.Converters.Count);
+        Assert.Equal(9, visitor.Converters.Count);
+        Assert.Equal("a@b", visitor.Converters[typeof(EmailAddress)].ToProvider.Compile().DynamicInvoke(EmailAddress.From("a@b")));
     }
 
     private sealed class RecordingVisitor : IStronglyTypedValueVisitor
@@ -66,6 +77,13 @@ public sealed class VisitingTheCatalog
             where TId : struct, IId<TId, TValue>
             where TValue : notnull =>
             Visited.Add((typeof(TId), typeof(TValue)));
+
+        public List<(Type ValueObject, Type Value)> ValueObjects { get; } = [];
+
+        public void VisitValueObject<TValueObject, TValue>()
+            where TValueObject : struct, IValueObject<TValueObject, TValue>
+            where TValue : notnull =>
+            ValueObjects.Add((typeof(TValueObject), typeof(TValue)));
     }
 
     /// <summary>What <c>Moderato.AspNetCore.OpenApi</c> needs: the ID type and the JSON schema of its value.</summary>
@@ -83,6 +101,12 @@ public sealed class VisitingTheCatalog
                 var t when t == typeof(Guid) => ("string", "uuid"),
                 _ => ("string", null),
             };
+
+        public void VisitValueObject<TValueObject, TValue>()
+            where TValueObject : struct, IValueObject<TValueObject, TValue>
+            where TValue : notnull
+        {
+        }
     }
 
     /// <summary>
@@ -95,16 +119,26 @@ public sealed class VisitingTheCatalog
 
         public void VisitId<TId, TValue>(string? owner)
             where TId : struct, IId<TId, TValue>
+            where TValue : notnull =>
+            Add<TId, TValue>();
+
+        public void VisitValueObject<TValueObject, TValue>()
+            where TValueObject : struct, IValueObject<TValueObject, TValue>
+            where TValue : notnull =>
+            Add<TValueObject, TValue>();
+
+        private void Add<TSelf, TValue>()
+            where TSelf : struct, IStronglyTypedValue<TSelf, TValue>
             where TValue : notnull
         {
-            Expression<Func<TId, TValue>> toProvider = id => id.Value;
-            Expression<Func<TValue, TId>> fromProvider = value => Create<TId, TValue>(value);
-            Converters[typeof(TId)] = (toProvider, fromProvider);
+            Expression<Func<TSelf, TValue>> toProvider = self => self.Value;
+            Expression<Func<TValue, TSelf>> fromProvider = value => Create<TSelf, TValue>(value);
+            Converters[typeof(TSelf)] = (toProvider, fromProvider);
         }
 
-        private static TId Create<TId, TValue>(TValue value)
-            where TId : struct, IId<TId, TValue>
+        private static TSelf Create<TSelf, TValue>(TValue value)
+            where TSelf : struct, IStronglyTypedValue<TSelf, TValue>
             where TValue : notnull =>
-            TId.From(value);
+            TSelf.From(value);
     }
 }

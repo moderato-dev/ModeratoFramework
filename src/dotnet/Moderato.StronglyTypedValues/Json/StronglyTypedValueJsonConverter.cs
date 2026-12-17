@@ -6,7 +6,8 @@ namespace Moderato.StronglyTypedValues.Json;
 
 /// <summary>
 /// Serializes a strongly typed value as its raw value: <see cref="int"/>, <see cref="long"/> and <see cref="decimal"/> as JSON
-/// numbers, <see cref="Guid"/> and <see cref="string"/> as JSON strings; other value types as their invariant text. Also works
+/// numbers, <see cref="Guid"/>, <see cref="string"/> and <see cref="DateOnly"/> (<c>yyyy-MM-dd</c>) as JSON strings; other value
+/// types as their invariant text. Also works
 /// for dictionary keys. No reflection: safe for trimming and Native AOT. The generator derives a closed converter per type and
 /// puts it on the type as <c>[JsonConverter]</c>, so every serializer uses it without registration.
 /// </summary>
@@ -44,6 +45,13 @@ public abstract class StronglyTypedValueJsonConverter<TSelf, TValue> : JsonConve
         if (text is null)
         {
             throw new JsonException($"Expected a JSON string for {typeof(TSelf).Name}.");
+        }
+
+        if (typeof(TValue) == typeof(DateOnly))
+        {
+            return DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                ? Wrap((TValue)(object)date)
+                : throw new JsonException($"Expected a yyyy-MM-dd date for {typeof(TSelf).Name}.");
         }
 
         return typeof(TValue) == typeof(string) ? Wrap((TValue)(object)text) : Parse(text);
