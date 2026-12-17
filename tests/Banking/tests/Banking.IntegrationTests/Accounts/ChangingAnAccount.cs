@@ -103,7 +103,7 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Katherine Johnson"), "Savings");
         using (var renamed = await RenameAsync(teller, accountId.ToString(), "Moon fund", version: 1)) await renamed.AssertStatusAsync(HttpStatusCode.OK);
 
-        var trail = await BankingTables.ReadAuditTrailAsync(api.Database, accountId.ToString());
+        var trail = await BankingDatabase.ReadAuditTrailAsync(api.Database, accountId.ToString());
         var rename = Assert.Single(trail, r => r.ScopeKey == "audit.accounts.renamed");
         Assert.Equal(("account", "changed", "teller-1", BankingApi.Acme), (rename.EntityType, rename.Action, rename.UserId, rename.TenantId));
         Assert.Contains("Moon fund", rename.ScopeParameters.GetRawText(), StringComparison.Ordinal);

@@ -32,7 +32,7 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 
 <!-- snippet: schema-matches-model -->
 ```csharp
-// Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the Migrator's code migrated.
+// Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the module's own migrations (MigrateUp) migrated.
 [Trait("Category", "slow")]
 public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<BankingApi>
 {

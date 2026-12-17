@@ -10,13 +10,13 @@ namespace Banking.IntegrationTests.Fixtures;
 /// (the audit module that stores them is not installed in a module host; its storage is tested in the app's FlowTests).
 /// Read before <c>RelayAsync</c>: the relay deletes what it sends.
 /// </summary>
-internal static class BankingTables
+internal static class BankingDatabase
 {
     public sealed record AuditRow(string EntityType, string EntityId, string Action, string ScopeKey, JsonElement ScopeParameters, JsonElement Changes, string? UserId, string? TenantId);
 
     public static async Task<IReadOnlyList<AuditRow>> ReadAuditTrailAsync(TestDatabase database, string entityId)
     {
-        var messages = await database.ReadOutboxAsync(BankingNames.Module, AuditRecordedIntegrationEvent.MessageTypeOf(BankingNames.Module), TestContext.Current.CancellationToken);
+        var messages = await database.ReadOutboxAsync(BankingNames.Schema, AuditRecordedIntegrationEvent.MessageTypeOf(BankingNames.Module), TestContext.Current.CancellationToken);
         return [.. messages
             .Select(m => m.Body)
             .Where(body => body.GetProperty("entityId").GetString() == entityId)

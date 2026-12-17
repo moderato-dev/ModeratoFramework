@@ -4,12 +4,12 @@ The schema-vs-model test (ADR-0005) for a module with a DbContext: the migration
 
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration.EntityFrameworkCore" />` in `<M>.IntegrationTests` (or via `Moderato.Layer.Testing`).
-2. One test per DbContext, on the database the Migrator's code migrated (the `ApiFixture`).
+2. One test per DbContext, on the database the module's own migrations (`MigrateUp`) migrated (the module fixture).
 
 ## Use
 <!-- snippet: schema-matches-model -->
 ```csharp
-// Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the Migrator's code migrated.
+// Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the module's own migrations (MigrateUp) migrated.
 [Trait("Category", "slow")]
 public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<BankingApi>
 {
