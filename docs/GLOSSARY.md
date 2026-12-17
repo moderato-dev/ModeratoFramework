@@ -15,6 +15,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module's database; in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0036, `Moderato.AspNetCore.Identity`|
+|Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|

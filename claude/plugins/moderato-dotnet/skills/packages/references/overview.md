@@ -65,6 +65,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|
 |-|-|
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
+|`Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0036), first slice: ASP.NET Core Identity accounts on EF Core in schema `identity` for the BFF's `local` sign-in · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
 One per module project; multitenancy packages come through `ModeratoMultiTenancy`, not the bundles.

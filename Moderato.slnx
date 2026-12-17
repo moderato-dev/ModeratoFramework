@@ -101,8 +101,11 @@
     <Project Path="src/dotnet/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
     <Project Path="src/dotnet/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="src/dotnet/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
+    <Project Path="src/dotnet/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
     <Project Path="tests/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj" />
     <Project Path="tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
+    <Project Path="tests/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
   </Folder>
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />

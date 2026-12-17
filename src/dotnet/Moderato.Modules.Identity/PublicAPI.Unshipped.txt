@@ -1,0 +1,10 @@
+#nullable enable
+Moderato.Modules.Identity.IdentityModuleBuilder
+Moderato.Modules.Identity.IdentityModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.IdentityModuleBuilder!
+Moderato.Modules.Identity.IdentityModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.IdentityModuleBuilder!
+Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions
+Moderato.Modules.Identity.IdentityModuleTables
+const Moderato.Modules.Identity.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
+const Moderato.Modules.Identity.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
+const Moderato.Modules.Identity.IdentityModuleTables.Schema = "identity" -> string!
+static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

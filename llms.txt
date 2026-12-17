@@ -99,6 +99,8 @@
 - [Moderato.Modules.Audit.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.Contracts.md)
 - [Moderato.Modules.Audit.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.Migrations.md)
 - [Moderato.Modules.Audit](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md)
+- [Moderato.Modules.Identity.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Migrations.md)
+- [Moderato.Modules.Identity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.md)
 - [Moderato.MultiTenancy.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.Abstractions.md)
 - [Moderato.MultiTenancy.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.Primitives.md)
 - [Moderato.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.md)
