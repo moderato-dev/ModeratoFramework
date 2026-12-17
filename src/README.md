@@ -19,6 +19,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 - Roslyn components (`IsRoslynComponent`): netstandard2.0, packed under `analyzers/dotnet/cs`, development dependency.
 - Output in `artifacts/` (or `$MODERATO_ARTIFACTS_PATH`). No lock files in this repo (reason in `src/dotnet/Directory.Build.props`); `tests/PackSmoke` keeps the consumer default.
 - Public API (#10): every package with an assembly (not Roslyn components, not meta-packages, SDK or templates) tracks its API in `PublicAPI.Shipped.txt` (released) and `PublicAPI.Unshipped.txt` (since then) with PublicApiAnalyzers; a change missing from the files fails the build (RS0016/RS0017). Update: `dotnet format analyzers src/dotnet/<Package>/<Package>.csproj --diagnostics RS0016 --severity info`, or the IDE code fix. At a release, Unshipped moves to Shipped; package validation (`EnablePackageValidation` + baseline) is added at the first release.
+- Registration names (#28): an extension on `IServiceCollection`, `IHostApplicationBuilder`, `WebApplicationBuilder` or `IHostBuilder` that registers services is `Add*` (`AddModeratoJobs`), like the native `AddDbContext`; `Map*`/`Use*` on the built app or the endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set. `scripts/tests/registration-names.test.mjs` checks every `PublicAPI.*.txt`.
 - A test project without source files passes with zero tests; once it has a `.cs` file, zero tests fails.
 
 ## New package

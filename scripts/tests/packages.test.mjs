@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   packageId, parseNewPackageArgs, solutionFolder, packageLevel, levelRuleViolation, packageCsproj, testCsproj, assemblyMarker,
-  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile,
+  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile, registrationNameViolation,
 } from '../lib/packages.mjs';
 
 describe('packageId', () => {
@@ -206,4 +206,24 @@ describe('addPackageVersion', () => {
   test('adds an unrelated package at the end of the Moderato list', () =>
     assert.match(addPackageVersion(props, 'Moderato.Context'), /Layer\.Domain" Version="\$\(ModeratoVersion\)" \/>\n {4}<PackageVersion Include="Moderato\.Context"/));
   test('is idempotent', () => assert.equal(addPackageVersion(props, 'Moderato.Layer.Domain'), props));
+});
+
+describe('registrationNameViolation: a DI registration on the services or a host builder is named Add* (#28)', () => {
+  const allowed = [
+    ['static Moderato.Jobs.JobsServiceCollectionExtensions.AddModeratoJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Moderato.Jobs.ModeratoJobsBuilder!', 'Add* on the services'],
+    ['static Moderato.Modularity.ModuleHostApplicationBuilderExtensions.AddModule<TModule>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!', 'generic Add* on the host builder'],
+    ['static Moderato.Modularity.ModuleHostApplicationBuilderExtensions.GetModuleRegistry(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Moderato.Modularity.IModuleRegistry!', 'Get* reads and registers nothing'],
+    ['static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.UseModeratoServiceDefaults(this Microsoft.AspNetCore.Builder.WebApplication! app) -> Microsoft.AspNetCore.Builder.WebApplication!', 'Use* on the built app (middleware)'],
+    ['static Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.MapModules(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!', 'Map* on the endpoints'],
+    ['static Moderato.Jobs.InMemory.InMemoryJobsBuilderExtensions.UseInMemory(this Moderato.Jobs.ModeratoJobsBuilder! jobs, System.Action<Moderato.Jobs.InMemory.InMemoryJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!', 'Use* on a Moderato builder (picks the one implementation)'],
+    ['Moderato.Jobs.ModeratoJobsBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'a member that is not an extension method'],
+  ];
+  for (const [line, why] of allowed) test(`allows ${why}`, () => assert.equal(registrationNameViolation(line), undefined));
+  const refused = [
+    ['static X.Ext.RegisterJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'RegisterJobs'],
+    ['static X.Ext.UseBff(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!', 'UseBff'],
+    ['static X.Ext.ConfigureIdentity<T>(this Microsoft.AspNetCore.Builder.WebApplicationBuilder! builder) -> Microsoft.AspNetCore.Builder.WebApplicationBuilder!', 'ConfigureIdentity'],
+    ['static X.Ext.WithHangfire(this Microsoft.Extensions.Hosting.IHostBuilder! builder) -> Microsoft.Extensions.Hosting.IHostBuilder!', 'WithHangfire'],
+  ];
+  for (const [line, name] of refused) test(`refuses ${name} and names the method and the rule`, () => assert.match(registrationNameViolation(line) ?? '', new RegExp(`X\\.Ext\\.${name}\\b.*Add\\*`)));
 });

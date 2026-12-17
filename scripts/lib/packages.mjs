@@ -144,6 +144,17 @@ export const assemblyMarker = (id) => [
 export const tracksPublicApi = ({ analyzer, meta }) => !analyzer && !meta;
 export const publicApiFile = '#nullable enable\n';
 
+// #28: like the native AddDbContext, a registration on the services or a host builder is Add*; Get* only reads.
+// Map*/Use* on the built app or the endpoints and Use* on a Moderato builder are other receivers, so not checked.
+const registrationReceiver = /^static ([\w.]+?)\.(\w+)(?:<[^>]*>)?\(this (?:Microsoft\.Extensions\.DependencyInjection\.IServiceCollection|Microsoft\.Extensions\.Hosting\.IHostApplicationBuilder|Microsoft\.AspNetCore\.Builder\.WebApplicationBuilder|Microsoft\.Extensions\.Hosting\.IHostBuilder)!? /;
+
+/** A PublicAPI.*.txt line that registers services under another name than Add*: the message, else undefined. */
+export function registrationNameViolation(line) {
+  const match = registrationReceiver.exec(line);
+  if (!match || /^(Add|Get)[A-Z]/.test(match[2])) return undefined;
+  return `${match[1]}.${match[2]}: a registration on the services or a host builder is named Add* (#28), like AddDbContext`;
+}
+
 /** Package doc from `_template.md`: name filled in, other placeholders kept, skeleton status under the title. */
 export function packageDoc(template, id) {
   const text = normalizeEol(template).replaceAll('Moderato.<Name>', id);
