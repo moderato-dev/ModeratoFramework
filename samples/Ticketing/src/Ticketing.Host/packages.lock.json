@@ -94,6 +94,7 @@
           "Moderato.Messaging": "0.1.0",
           "Moderato.Messaging.InProcess": "0.1.0",
           "Moderato.Modularity": "0.1.0",
+          "Moderato.Modularity.Generators": "0.1.0",
           "Moderato.ServiceDefaults": "0.1.0",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.21.0",
           "OpenTelemetry.Extensions.Hosting": "1.21.0",
@@ -1153,6 +1154,12 @@
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
         "contentHash": "TVNFNGrGBKoeeqi3bvArreZmmBL9eqBVDvVD1+YiVvGBp0qtfrllK98k022Z56XGSFNpaGq+1TctKBOQdWi3tg=="
+      },
+      "Moderato.Modularity.Generators": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "ZmNlh7t1Tq1fTB0DN9RUZiAUEvOCUak2C9EJwlV5BWQyhFrWRviJyg4yFRRJwqssfvjwFlS6wnqocaXH8VzZpw=="
       },
       "Moderato.Modules.Audit.Contracts": {
         "type": "CentralTransitive",
