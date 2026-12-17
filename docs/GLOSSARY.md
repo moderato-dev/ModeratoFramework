@@ -17,6 +17,13 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module's database; in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0036, `Moderato.AspNetCore.Identity`|
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
+|Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
+|Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
+|Sign out everywhere|Ends every session of the app user (per-user revocation marker)|`IBffSessionRevoker.RevokeAllAsync`|ADR-0047|
+|IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
+|Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
+|Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
+|App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
 |Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|

@@ -51,3 +51,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0044](0044-backend-module-edges-hosts-and-route-prefixes.md)|Module edges, web and worker hosts, route prefixes owned by the host|backend|Accepted|
 |[0045](0045-frontend-icu-via-formatjs-and-shared-vectors.md)|ICU via FormatJS in the frontend, vectors shared with the backend|frontend|Accepted|
 |[0046](0046-process-app-versions-from-git-tags.md)|App versions from git tags (MinVer, CalVer), version header, new version banner|process|Accepted|
+|[0047](0047-security-app-like-sessions-and-pwa.md)|App-like sessions: server-side session store, silent re-login, revocation; PWA app shell|security|Accepted|
