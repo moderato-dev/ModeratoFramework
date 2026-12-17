@@ -18,6 +18,9 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
     /// <summary>The generated file.</summary>
     public const string HintName = "AppModules.g.cs";
 
+    /// <summary>Tracking name of the step that scans the referenced assemblies.</summary>
+    internal const string ScanStep = "ScanReferencedAssemblies";
+
     private const string MethodName = "AddReferencedModules";
     private const string ModularityAssembly = "Moderato.Modularity";
     private const string ModuleInterface = "Moderato.Modularity.IModule";
@@ -31,9 +34,17 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             .Collect()
             .Select(static (calls, _) => !calls.IsEmpty);
 
+        // The scan depends on the referenced assemblies only: the key carries the compilation to scan but compares by reference
+        // identity, so an edit in the host's own source leaves the scan (and everything after it) cached.
+        var scanned = context.CompilationProvider
+            .Select(static (compilation, _) => new ReferenceSet(compilation))
+            .WithComparer(ReferenceSetComparer.Instance)
+            .Select(static (references, cancellationToken) => FindModules(references.Compilation, cancellationToken))
+            .WithTrackingName(ScanStep);
+
         var modules = isCalled
-            .Combine(context.CompilationProvider)
-            .Select(static (input, cancellationToken) => input.Left ? FindModules(input.Right, cancellationToken) : (EquatableArray<string>?)null);
+            .Combine(scanned)
+            .Select(static (input, _) => input.Left ? input.Right : (EquatableArray<string>?)null);
 
         context.RegisterSourceOutput(modules, static (output, found) =>
         {
@@ -44,8 +55,31 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
         });
     }
 
+    // builder.AddReferencedModules(), Class.AddReferencedModules(builder) and AddReferencedModules(builder) (static form).
     private static bool IsCall(SyntaxNode node) =>
-        node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName }, ArgumentList.Arguments.Count: 0 };
+        node is InvocationExpressionSyntax
+        {
+            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName } or IdentifierNameSyntax { Identifier.ValueText: MethodName },
+            ArgumentList.Arguments.Count: var arguments,
+        }
+        && (arguments == 1 || (arguments == 0 && node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax }));
+
+    private sealed class ReferenceSet(Compilation compilation)
+    {
+        public Compilation Compilation { get; } = compilation;
+    }
+
+    private sealed class ReferenceSetComparer : IEqualityComparer<ReferenceSet>
+    {
+        public static readonly ReferenceSetComparer Instance = new();
+
+        public bool Equals(ReferenceSet? x, ReferenceSet? y) =>
+            x is not null && y is not null &&
+            x.Compilation.References.Zip(y.Compilation.References, ReferenceEquals).Count(same => same) == x.Compilation.References.Count()
+            && x.Compilation.References.Count() == y.Compilation.References.Count();
+
+        public int GetHashCode(ReferenceSet obj) => obj.Compilation.References.Count();
+    }
 
     private static EquatableArray<string> FindModules(Compilation compilation, CancellationToken cancellationToken)
     {
@@ -132,6 +166,9 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
         return true;
     }
 
+    private static readonly string GeneratorVersion =
+        typeof(ReferencedModulesGenerator).Assembly.GetName().Version?.ToString() ?? "0.0.0.0";
+
     private static string Write(EquatableArray<string> modules)
     {
         var source = new StringBuilder();
@@ -144,7 +181,7 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             namespace Moderato.Modularity
             {
                 /// <summary>The modules this host project references, found at compile time.</summary>
-                [global::System.CodeDom.Compiler.GeneratedCode("Moderato.Modularity.Generators", "1.0")]
+                [global::System.CodeDom.Compiler.GeneratedCode("Moderato.Modularity.Generators", "{Version}")]
                 internal static class ReferencedModulesHostApplicationBuilderExtensions
                 {
                     /// <summary>Adds every module the host project references, in name order.</summary>
@@ -166,6 +203,6 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             }
 
             """);
-        return source.ToString().Replace("\r\n", "\n");
+        return source.ToString().Replace("\r\n", "\n").Replace("{Version}", GeneratorVersion);
     }
 }

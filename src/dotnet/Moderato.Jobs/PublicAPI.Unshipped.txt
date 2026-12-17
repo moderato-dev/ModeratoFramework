@@ -52,11 +52,13 @@ Moderato.Jobs.JobAttemptOutcomeKind.Retry = 2 -> Moderato.Jobs.JobAttemptOutcome
 Moderato.Jobs.JobAttemptOutcomeKind.Succeeded = 1 -> Moderato.Jobs.JobAttemptOutcomeKind
 Moderato.Jobs.JobProcessing
 Moderato.Jobs.JobProcessing.<Clone>$() -> Moderato.Jobs.JobProcessing!
-Moderato.Jobs.JobProcessing.Deconstruct(out bool IsEnabled) -> void
+Moderato.Jobs.JobProcessing.IsCrossProcess.get -> bool
+Moderato.Jobs.JobProcessing.IsCrossProcess.init -> void
+Moderato.Jobs.JobProcessing.Deconstruct(out bool IsEnabled, out bool IsCrossProcess) -> void
 Moderato.Jobs.JobProcessing.Equals(Moderato.Jobs.JobProcessing? other) -> bool
 Moderato.Jobs.JobProcessing.IsEnabled.get -> bool
 Moderato.Jobs.JobProcessing.IsEnabled.init -> void
-Moderato.Jobs.JobProcessing.JobProcessing(bool IsEnabled) -> void
+Moderato.Jobs.JobProcessing.JobProcessing(bool IsEnabled, bool IsCrossProcess) -> void
 Moderato.Jobs.JobsHostApplicationBuilderExtensions
 Moderato.Jobs.JobsServiceCollectionExtensions
 Moderato.Jobs.JobsTelemetry

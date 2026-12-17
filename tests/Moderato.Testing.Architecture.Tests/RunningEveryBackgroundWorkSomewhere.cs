@@ -58,12 +58,33 @@ public sealed class RunningEveryBackgroundWorkSomewhere
         Assert.Contains($"subscription {OrderPaid}", message, StringComparison.Ordinal);
     }
 
-    private static ServiceProvider Host(bool isReceiving, bool isProcessing, string[] subscriptions, string[] jobs) =>
+    [Fact]
+    public void An_in_process_subscription_and_an_in_memory_job_of_the_web_host_are_not_run_by_a_worker_that_does_not_cross_processes()
+    {
+        var message = Violations.Of(() => HostConventions.EverySubscriptionAndJobHasAHost(
+            Host(isReceiving: false, isProcessing: false, [OrderPaid], [SendReceipt], isCrossProcess: false),
+            Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt], isCrossProcess: false)));
+
+        Assert.Contains($"subscription {OrderPaid}", message, StringComparison.Ordinal);
+        Assert.Contains($"job {SendReceipt}", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Hosts_that_do_not_cross_processes_pass_when_each_runs_its_own_work() =>
+        HostConventions.EverySubscriptionAndJobHasAHost(
+            Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt], isCrossProcess: false),
+            Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt], isCrossProcess: false));
+
+    [Fact]
+    public void No_hosts_at_all_fails_instead_of_passing_trivially() =>
+        Assert.Throws<ArgumentException>(() => HostConventions.EverySubscriptionAndJobHasAHost());
+
+    private static ServiceProvider Host(bool isReceiving, bool isProcessing, string[] subscriptions, string[] jobs, bool isCrossProcess = true) =>
         new ServiceCollection()
             .AddSingleton<IMessagingRegistry>(new Registry(subscriptions))
-            .AddSingleton(new MessageReceiving(isReceiving))
+            .AddSingleton(new MessageReceiving(isReceiving, isCrossProcess))
             .AddSingleton<IJobRegistry>(new Jobs(jobs))
-            .AddSingleton(new JobProcessing(isProcessing))
+            .AddSingleton(new JobProcessing(isProcessing, isCrossProcess))
             .BuildServiceProvider();
 
     private sealed class Registry(string[] subscriptions) : IMessagingRegistry

@@ -63,8 +63,17 @@ public static class HostConventions
     {
         ArgumentNullException.ThrowIfNull(hosts);
         var all = hosts.ToList();
-        var subscriptions = all.SelectMany(host => Subscriptions(host).Select(name => (Name: name, Runs: host.GetService<MessageReceiving>()?.IsEnabled ?? false)));
-        var jobs = all.SelectMany(host => Jobs(host).Select(name => (Name: name, Runs: host.GetService<JobProcessing>()?.IsEnabled ?? false)));
+        if (all.Count == 0)
+        {
+            throw new ArgumentException("Pass the built service provider of every host of the app: with no host nothing is checked.", nameof(hosts));
+        }
+
+        var subscriptions = all.Select(host => (
+            Declared: Subscriptions(host).ToList(),
+            Receiving: host.GetService<MessageReceiving>() is { } receiving ? (receiving.IsEnabled, receiving.IsCrossProcess) : (false, false)));
+        var jobs = all.Select(host => (
+            Declared: Jobs(host).ToList(),
+            Receiving: host.GetService<JobProcessing>() is { } processing ? (processing.IsEnabled, processing.IsCrossProcess) : (false, false)));
         Convention.Require(
             "Every subscription and job runs in at least one host: a host whose transport receives, or whose job adapter processes, registers its module (ADR-0044).",
             [
@@ -78,8 +87,19 @@ public static class HostConventions
 
     private static IEnumerable<string> Jobs(IServiceProvider host) => host.GetService<IJobRegistry>()?.JobNames ?? [];
 
-    private static IEnumerable<string> NotRun(IEnumerable<(string Name, bool Runs)> declared) =>
-        declared.GroupBy(item => item.Name, StringComparer.Ordinal).Where(group => !group.Any(item => item.Runs)).Select(group => group.Key);
+    // A host's declaration runs when the host runs it itself, or another host that declares it does and its adapter crosses
+    // processes (in-process delivery and in-memory jobs never leave the host that declares them).
+    private static IEnumerable<string> NotRun(IEnumerable<(List<string> Declared, (bool IsEnabled, bool IsCrossProcess) Runs)> hosts)
+    {
+        var all = hosts.ToList();
+        return all
+            .SelectMany(host => host.Declared.Select(name => (Host: host, Name: name)))
+            .Where(item => !all.Any(other => other.Declared.Contains(item.Name, StringComparer.Ordinal)
+                && other.Runs.IsEnabled
+                && (other.Declared == item.Host.Declared || other.Runs.IsCrossProcess)))
+            .Select(item => item.Name)
+            .Distinct(StringComparer.Ordinal);
+    }
 
     private static IEnumerable<string> DepsFileOffenders(Assembly hostAssembly)
     {

@@ -42,6 +42,10 @@ public sealed class PlacingTheBackgroundWork
         Assert.Contains("AzureServiceBus", failure.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// With the default in-process adapters this proves the wiring only (the host receives and processes its own work), not
+    /// cross-process coverage: that needs out-of-process adapters and a second host.
+    /// </summary>
     [Fact]
     public void Every_subscription_and_job_has_a_host_with_the_default_settings()
     {

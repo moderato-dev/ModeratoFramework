@@ -41,7 +41,7 @@ public static class AzureServiceBusMessagingExtensions
             provider.GetRequiredService<IOptions<AzureServiceBusOptions>>(),
             provider.GetService<IConfiguration>(),
             provider.GetService<TokenCredential>()));
-        services.AddSingleton(provider => new MessageReceiving(provider.GetRequiredService<IOptions<AzureServiceBusOptions>>().Value.IsReceivingEnabled));
+        services.AddSingleton(provider => new MessageReceiving(provider.GetRequiredService<IOptions<AzureServiceBusOptions>>().Value.IsReceivingEnabled, IsCrossProcess: true));
         services.TryAddSingleton(provider => new ServiceBusMetrics(provider.GetService<IMeterFactory>()));
         services.TryAddSingleton(provider => ServiceBusTopology.FromRegistry(
             provider.GetRequiredService<IMessagingRegistry>(),

@@ -13,6 +13,10 @@ public sealed class RunningEveryBackgroundWork
 {
     private const string Unused = "Server=unused;Database=unused;Integrated Security=true;TrustServerCertificate=true";
 
+    /// <summary>
+    /// With the default in-process adapters this proves the wiring only (the host receives and processes its own work), not
+    /// cross-process coverage: that needs out-of-process adapters and a second host.
+    /// </summary>
     [Fact]
     public void Every_subscription_and_job_has_a_host()
     {

@@ -35,6 +35,35 @@ public sealed class AddingTheReferencedModules
         """;
 
     [Fact]
+    public void The_static_call_form_adds_the_modules_too()
+    {
+        const string host = """
+            using Microsoft.Extensions.Hosting;
+            using static Moderato.Modularity.ReferencedModulesHostApplicationBuilderExtensions;
+
+            namespace Shop.Host;
+
+            internal static class AppModules
+            {
+                public static void Add(IHostApplicationBuilder builder) => AddReferencedModules(builder);
+            }
+            """;
+
+        var run = GeneratorHarness.Run(host, ("Shop.Catalog.Module", Catalog));
+
+        Assert.Equal(["builder.AddModule<global::Shop.Catalog.Module.CatalogModule>();"], run.AddModuleLines);
+    }
+
+    [Fact]
+    public void The_generated_code_names_the_generator_assembly_version()
+    {
+        var run = GeneratorHarness.Run(GeneratorHarness.CallingHost, ("Shop.Catalog.Module", Catalog));
+
+        var version = typeof(ReferencedModulesGenerator).Assembly.GetName().Version!.ToString();
+        Assert.Contains($"GeneratedCode(\"Moderato.Modularity.Generators\", \"{version}\")", run.Source(ReferencedModulesGenerator.HintName), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_host_that_calls_it_adds_every_referenced_module_in_name_order()
     {
         var run = GeneratorHarness.Run(GeneratorHarness.CallingHost, ("Shop.Orders.Module", Orders), ("Shop.Catalog.Module", Catalog));

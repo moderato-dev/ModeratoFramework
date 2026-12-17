@@ -5,4 +5,6 @@ namespace Moderato.Messaging;
 /// Bus: <c>IsReceivingEnabled</c>). A host that only sends leaves them to another host (ADR-0044); the convention tests read it.
 /// </summary>
 /// <param name="IsEnabled"><see langword="true"/> when the host runs its subscriptions.</param>
-public sealed record MessageReceiving(bool IsEnabled);
+/// <param name="IsCrossProcess"><see langword="true"/> when the transport delivers between processes (Azure Service Bus);
+/// <see langword="false"/> for in-process delivery, which never reaches another host.</param>
+public sealed record MessageReceiving(bool IsEnabled, bool IsCrossProcess);

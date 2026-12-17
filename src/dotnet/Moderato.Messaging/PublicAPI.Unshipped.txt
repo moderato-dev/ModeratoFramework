@@ -29,11 +29,13 @@ Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>
 Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>.HandleWith<THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.MessageReceiving
 Moderato.Messaging.MessageReceiving.<Clone>$() -> Moderato.Messaging.MessageReceiving!
-Moderato.Messaging.MessageReceiving.Deconstruct(out bool IsEnabled) -> void
+Moderato.Messaging.MessageReceiving.IsCrossProcess.get -> bool
+Moderato.Messaging.MessageReceiving.IsCrossProcess.init -> void
+Moderato.Messaging.MessageReceiving.Deconstruct(out bool IsEnabled, out bool IsCrossProcess) -> void
 Moderato.Messaging.MessageReceiving.Equals(Moderato.Messaging.MessageReceiving? other) -> bool
 Moderato.Messaging.MessageReceiving.IsEnabled.get -> bool
 Moderato.Messaging.MessageReceiving.IsEnabled.init -> void
-Moderato.Messaging.MessageReceiving.MessageReceiving(bool IsEnabled) -> void
+Moderato.Messaging.MessageReceiving.MessageReceiving(bool IsEnabled, bool IsCrossProcess) -> void
 Moderato.Messaging.MessageTypeName
 Moderato.Messaging.MessagingHostApplicationBuilderExtensions
 Moderato.Messaging.MessagingServiceCollectionExtensions
