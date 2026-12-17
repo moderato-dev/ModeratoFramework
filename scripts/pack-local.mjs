@@ -18,12 +18,12 @@ const packages = join(root, LOCAL_PACKAGES);
 const dotnet = (...args) => execFileSync('dotnet', args, { cwd: root, stdio: 'inherit' });
 const dotnetOut = (...args) => execFileSync('dotnet', args, { cwd: root, encoding: 'utf8' });
 
-// 1. Fresh feed with only this pack; the stamp (hash of the inputs before packing) lets template-smoke reuse it (#128).
+// 1. Fresh feed with only this pack; the stamp (hash of the inputs before packing, written last so a failed clear or seed
+// leaves no stamp) lets template-smoke reuse it (#128).
 const inputs = currentPackInputsHash(root);
 rmSync(feed, { recursive: true, force: true });
 mkdirSync(feed, { recursive: true });
 dotnet('pack', 'Moderato.slnx', '-c', 'Release', '-o', feed, '-nologo');
-writePackStamp(feed, inputs);
 
 // 2. MSBuild nodes and build servers keep resolved SDKs (the NuGet SDK resolver caches per process) and loaded analyzers.
 dotnet('build-server', 'shutdown');
@@ -66,5 +66,6 @@ if (existsSync(global)) {
 // NUGET_PACKAGES overrides globalPackagesFolder of every nuget.config (the smoke scripts set it to the isolated folder themselves).
 if (process.env.NUGET_PACKAGES) console.warn(`NUGET_PACKAGES is set: restores outside the smoke scripts use ${process.env.NUGET_PACKAGES}, not ${packages}. Unset it.`);
 
+writePackStamp(feed, inputs);
 const packed = readdirSync(feed).filter((f) => f.endsWith('.nupkg'));
 console.log(`Packed ${packed.length} packages into ${feed}; removed ${stale.length} Moderato packages from ${packages}, seeded ${seeded} package versions from ${global}.`);

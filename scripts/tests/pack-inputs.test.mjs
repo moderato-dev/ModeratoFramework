@@ -8,6 +8,9 @@ describe('isPackInput', () => {
       assert.equal(isPackInput(f), true, f);
     }
   });
+  test('the package references are inputs: they are the packed package READMEs', () => {
+    assert.equal(isPackInput('claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md'), true);
+  });
   test('docs, skills, samples, tests, scripts and CI are not inputs', () => {
     for (const f of ['docs/MAINTAINING.md', 'claude/plugins/x/SKILL.md', 'samples/Ticketing/a.cs', 'tests/Banking/a.cs', 'scripts/template-smoke.mjs', '.github/workflows/ci.yml', 'src/devcontainer/Dockerfile', 'README.md', 'llms.txt']) {
       assert.equal(isPackInput(f), false, f);

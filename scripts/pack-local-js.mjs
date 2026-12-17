@@ -16,8 +16,9 @@ const out = join(root, '.npm-local');
 const pnpm = (args, cwd) => execFileSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
 
 // The stamp (hash of the inputs before packing) lets template-smoke reuse this pack (#128).
+const build = !process.argv.includes('--no-build');
 const inputs = currentPackInputsHash(root);
-if (!process.argv.includes('--no-build')) pnpm(['exec', 'turbo', 'run', 'build', '--filter=@moderato/*'], root);
+if (build) pnpm(['exec', 'turbo', 'run', 'build', '--filter=@moderato/*'], root);
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -27,5 +28,6 @@ for (const { dir } of packages) pnpm(['pack', '--pack-destination', out], join(r
 const packed = new Set(readdirSync(out));
 const missing = packages.filter(({ name, version }) => !packed.has(tarballName(name, version)));
 if (missing.length > 0) throw new Error(`Not packed: ${missing.map((p) => p.name).join(', ')}`);
-writePackStamp(out, inputs);
+// --no-build packs an existing dist/ (ignored by git, so the hash cannot vouch for it): no stamp.
+if (build) writePackStamp(out, inputs);
 console.log(`Packed ${packages.length} packages into ${out}.`);
