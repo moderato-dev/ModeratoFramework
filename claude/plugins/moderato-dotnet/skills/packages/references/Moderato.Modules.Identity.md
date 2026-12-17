@@ -6,12 +6,12 @@ The identity module (ADR-0036): ASP.NET Core Identity accounts (`IdentityUser`) 
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity" />` in the host; `Moderato.Modules.Identity.Migrations` in the Migrator.
-2. After `builder.AddModeratoBff()`: `builder.AddIdentityModule(i => i.UseSqlServerConnectionString("Identity"))`, then `builder.AddModeratoBffLocalSignIn<IdentityUser>()`.
+2. After `builder.AddModeratoBff()`: `builder.AddIdentityModule(i => i.UseSqlServerConnectionString("Identity", "Default"))`, then `builder.AddModeratoBffLocalSignIn<IdentityUser>()`.
 
 ## Use
 ```csharp
 builder.AddModeratoBff();
-builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString("Identity"));   // Identity + EF Core store, schema identity
+builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString("Identity", "Default"));   // Identity + EF Core store, schema identity
 builder.AddModeratoBffLocalSignIn<IdentityUser>();                                            // /bff/login?scheme=local
 builder.Services.Configure<IdentityOptions>(o => o.Password.RequiredLength = 12);              // Identity's options stay native
 ```
@@ -26,7 +26,7 @@ Hooks (the app's endpoints, no framework UI yet): register = `UserManager.Create
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
-|`UseSqlServer(connectionString)` · `UseSqlServerConnectionString(name)`|required|The module's database (often the app's, one schema per module); the name is read when the first DbContext is built|
+|`UseSqlServer(connectionString)` · `UseSqlServerConnectionString(name, fallbackName?)`|required|The module's database (convention: connection string `Identity`, else `Default` = the app's database, one schema per module); the name is read when the first DbContext is built|
 |`IdentityOptions`|ASP.NET Core's|Password rules, lockout (5 failures → 5 min), `RequireConfirmedAccount`, user name characters|
 
 ## Rules

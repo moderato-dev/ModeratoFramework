@@ -70,6 +70,9 @@ public static class HostSettings
     /// <summary>The audit module's database.</summary>
     public const string AuditConnectionStringName = "Audit";
 
+    /// <summary>The identity module's database (local sign-in accounts, schema <c>identity</c>).</summary>
+    public const string IdentityConnectionStringName = "Identity";
+
     /// <summary>Hangfire's database.</summary>
     public const string JobsConnectionStringName = "Jobs";
 

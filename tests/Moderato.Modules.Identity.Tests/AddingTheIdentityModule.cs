@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -56,9 +57,33 @@ public sealed class AddingTheIdentityModule
     public void Without_a_database_the_module_refuses_to_be_added() =>
         Assert.Throws<InvalidOperationException>(() => Build(_ => { }));
 
-    private static ServiceProvider Build(Action<IdentityModuleBuilder> configure)
+    [Fact]
+    public void A_connection_string_without_its_own_setting_falls_back_to_the_named_default()
+    {
+        using var services = Build(
+            identity => identity.UseSqlServerConnectionString("Identity", fallbackName: "Default"),
+            new() { ["ConnectionStrings:Default"] = ConnectionString });
+        using var scope = services.CreateScope();
+
+        Assert.Contains("identity-tests", scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_connection_string_with_its_own_setting_wins_over_the_fallback()
+    {
+        using var services = Build(
+            identity => identity.UseSqlServerConnectionString("Identity", fallbackName: "Default"),
+            new() { ["ConnectionStrings:Default"] = "Server=localhost;Database=default-database;Integrated Security=true", ["ConnectionStrings:Identity"] = ConnectionString });
+        using var scope = services.CreateScope();
+
+        Assert.Contains("identity-tests", scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(), StringComparison.Ordinal);
+    }
+
+    private static ServiceProvider Build(Action<IdentityModuleBuilder> configure, Dictionary<string, string?>? settings = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
+        if (settings is not null)
+            builder.Configuration.AddInMemoryCollection(settings);
         builder.Services.AddAuthentication();   // the host's, as AddModeratoBff adds it
         builder.AddIdentityModule(configure);
         return builder.Services.BuildServiceProvider();

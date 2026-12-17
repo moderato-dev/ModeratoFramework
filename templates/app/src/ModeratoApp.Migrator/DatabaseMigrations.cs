@@ -19,6 +19,9 @@ public static class DatabaseMigrations
     /// <summary>The audit module's database (the host's <c>HostSettings.AuditConnectionStringName</c>).</summary>
     public const string AuditConnectionStringName = "Audit";
 
+    /// <summary>The identity module's database (the host's <c>HostSettings.IdentityConnectionStringName</c>).</summary>
+    public const string IdentityConnectionStringName = "Identity";
+
     /// <summary>Hangfire's database (the host's <c>HostSettings.JobsConnectionStringName</c>).</summary>
     public const string JobsConnectionStringName = "Jobs";
 
@@ -45,8 +48,8 @@ public static class DatabaseMigrations
         AuditMigrations.MigrateUp(ConnectionString(configuration, AuditConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();
 #if (authLocal)
-        // The local accounts (identity module, schema identity) in the app's database, as the host reads them.
-        IdentityMigrations.MigrateUp(ConnectionString(configuration, DefaultConnectionStringName), loggerFactory);
+        // The local accounts (identity module, schema identity) in their own database (connection string Identity, else Default), as the host reads them.
+        IdentityMigrations.MigrateUp(ConnectionString(configuration, IdentityConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();
 #endif
         if (string.Equals(configuration[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))

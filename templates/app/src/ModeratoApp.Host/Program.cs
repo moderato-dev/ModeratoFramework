@@ -49,10 +49,10 @@ if (isBff)
     builder.AddModeratoBffWindowsSignIn();
 #endif
 #if (authLocal)
-    // local: ASP.NET Core Identity accounts (identity module, schema identity in the app's database). /bff/login?scheme=local
+    // local: ASP.NET Core Identity accounts (identity module, schema identity; connection string Identity, else Default). /bff/login?scheme=local
     // serves the BFF's sign-in form, then the same session cookie. Without Moderato:Bff:Authority (production) it is the only
     // sign-in; Development and Testing also sign in through the fake provider. Identity's options: services.Configure<IdentityOptions>.
-    builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString(HostSettings.DefaultConnectionStringName));
+    builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString(HostSettings.IdentityConnectionStringName, HostSettings.DefaultConnectionStringName));
     builder.AddModeratoBffLocalSignIn<IdentityUser>();
 #endif
 }
