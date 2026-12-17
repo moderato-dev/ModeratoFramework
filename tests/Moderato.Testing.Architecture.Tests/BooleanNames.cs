@@ -10,7 +10,7 @@ public sealed class BooleanNames : IDisposable
     public void Dispose() => _sample.Dispose();
 
     [Fact]
-    public void Booleans_starting_with_Is_Has_or_Can_conform()
+    public void Booleans_starting_with_Is_Has_Can_Was_or_Had_conform()
     {
         var domain = _sample.Add("Banking.Domain", """
             namespace Banking.Domain
@@ -25,6 +25,7 @@ public sealed class BooleanNames : IDisposable
                     public bool Check(string name) => name.Length > 0;
                 }
                 public sealed record Limit(bool IsEnforced);
+                public sealed record LimitRaised(bool WasExceeded, bool HadOverride);
             }
             """);
 

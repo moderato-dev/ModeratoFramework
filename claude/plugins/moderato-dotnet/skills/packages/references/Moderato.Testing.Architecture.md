@@ -68,7 +68,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
-|Booleans start with `Is`/`Has`/`Can`|`BooleansUseIsHasCanPrefix()`|Assemblies. Also MOD0201|
+|Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseIsHasCanPrefix()`|Assemblies. Also MOD0201|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
 |Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|

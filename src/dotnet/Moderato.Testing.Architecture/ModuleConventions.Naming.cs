@@ -6,12 +6,12 @@ namespace Moderato.Testing.Architecture;
 
 public sealed partial class ModuleConventions
 {
-    private const string BooleansRule = "Booleans start with Is, Has or Can.";
+    private const string BooleansRule = "Booleans start with Is, Has, Can, Was or Had.";
 
-    private static readonly string[] BooleanPrefixes = ["Is", "Has", "Can"];
+    private static readonly string[] BooleanPrefixes = ["Is", "Has", "Can", "Was", "Had"];
 
     /// <summary>
-    /// Rule: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and method or constructor parameters start with <c>Is</c>, <c>Has</c> or <c>Can</c>
+    /// Rule: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and method or constructor parameters start with <c>Is</c>, <c>Has</c>, <c>Can</c>, <c>Was</c> or <c>Had</c>
     /// (<c>IsBlocked</c>, <c>isBlocked</c>, <c>_isBlocked</c>). Skipped: names a base type or interface chose, record properties (their constructor parameter is checked),
     /// extension receivers, <c>disposing</c>, compiler-generated members, and code of source generators (<c>[GeneratedCode]</c> types and
     /// <c>file</c>-local types, e.g. the OpenAPI XML-comment and regex generators). Locals are not reflected. Also enforced while typing by analyzer MOD0201,

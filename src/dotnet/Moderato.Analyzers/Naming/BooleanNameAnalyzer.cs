@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Moderato.Analyzers.Naming;
 
 /// <summary>
-/// MOD0201: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and parameters start with Is, Has or Can
+/// MOD0201: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and parameters start with Is, Has, Can, Was or Had
 /// (<c>IsBlocked</c>, <c>isBlocked</c>, <c>_isBlocked</c>). Skipped: names the declaration does not choose (overrides,
 /// interface implementations, <c>disposing</c>, extension receivers, extern methods) and record positional properties
 /// (their parameter is checked). Locals and lambda parameters are not checked.
@@ -14,7 +14,7 @@ namespace Moderato.Analyzers.Naming;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class BooleanNameAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly string[] Prefixes = ["Is", "Has", "Can"];
+    private static readonly string[] Prefixes = ["Is", "Has", "Can", "Was", "Had"];
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
         ImmutableArray.Create(Descriptors.BooleanName);

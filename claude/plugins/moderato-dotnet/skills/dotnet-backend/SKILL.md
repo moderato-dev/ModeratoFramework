@@ -23,7 +23,7 @@ paths:
 9. Explicit wiring: `IModule.Install` + extension methods. One `SaveChanges` per use case.
 10. Handlers, subscribers and jobs are idempotent: delivery is at least once, maybe out of order.
 11. Data annotations + `/// <example>` on every contract property.
-12. Booleans `Is`/`Has`/`Can`; auto-properties, `field` for setter logic.
+12. Booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter logic.
 
 ## References
 |Need|File|

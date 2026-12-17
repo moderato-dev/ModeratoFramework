@@ -31,6 +31,18 @@ public sealed class NamingABoolean
             public bool {|MOD0201:Island|} { get; init; }
             public bool {|MOD0201:Cancelled|} { get; init; }
             public bool {|MOD0201:Hash|} { get; init; }
+            public bool {|MOD0201:Washed|} { get; init; }
+            public bool {|MOD0201:Hadron|} { get; init; }
+        }
+        """);
+
+    [Fact]
+    public Task Starting_with_Was_or_Had_reads_as_a_past_tense_question_and_is_not_reported() => Verify.VerifyAsync("""
+        public sealed record TicketCancelled(bool WasOnSale, bool hadRefund)
+        {
+            private bool _wasRefunded = hadRefund;
+            public bool HadDiscount { get; init; } = WasOnSale;
+            public void Refund(bool wasPartial) => _wasRefunded = !wasPartial;
         }
         """);
 

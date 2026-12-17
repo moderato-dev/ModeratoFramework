@@ -17,7 +17,7 @@
 - Moderato packages: per-layer `Moderato.Layer.*` or individual packages; Domain(.Shared) only BCL-only packages. Versions come from the SDK, never set in a project.
 
 ## Style
-- One class per file; booleans `Is`/`Has`/`Can`; auto-properties, `field` for setter checks. XML docs on public types (summary, params, returns).
+- One class per file; booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter checks. XML docs on public types (summary, params, returns).
 
 ## Async
 - `CancellationToken` everywhere (CA2016). No `ConfigureAwait(false)` in ASP.NET Core; yes in reusable libraries.

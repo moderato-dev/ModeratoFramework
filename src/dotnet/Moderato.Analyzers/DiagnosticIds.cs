@@ -24,7 +24,7 @@ public static class DiagnosticIds
     /// <summary>A domain error derives from no error kind.</summary>
     public const string DomainErrorWithoutKind = "MOD0107";
 
-    /// <summary>A boolean does not start with Is, Has or Can.</summary>
+    /// <summary>A boolean does not start with Is, Has, Can, Was or Had.</summary>
     public const string BooleanName = "MOD0201";
 
     /// <summary>The system clock is read instead of a <c>TimeProvider</c>.</summary>

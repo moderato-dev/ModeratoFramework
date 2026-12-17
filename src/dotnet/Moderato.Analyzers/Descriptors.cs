@@ -86,12 +86,12 @@ internal static class Descriptors
 
     public static readonly DiagnosticDescriptor BooleanName = new(
         DiagnosticIds.BooleanName,
-        "Boolean name does not start with Is, Has or Can",
-        "Boolean {0} '{1}' must start with Is, Has or Can",
+        "Boolean name does not start with Is, Has, Can, Was or Had",
+        "Boolean {0} '{1}' must start with Is, Has, Can, Was or Had",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        "Booleans read as a question: IsBlocked, HasAccounts, CanOpenAccount. Checked on properties, fields and parameters; "
+        "Booleans read as a question: IsBlocked, HasAccounts, CanOpenAccount, WasOnSale. Checked on properties, fields and parameters; "
         + "overrides, interface implementations and 'disposing' are skipped.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.BooleanName));
 

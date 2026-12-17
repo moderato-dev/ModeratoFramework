@@ -6,7 +6,7 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |Package|Contents|Depends on|
 |-|-|-|
 |`Moderato.Sdk`|MSBuild SDK: strict props, `.globalconfig`, lock files, `Moderato.*` versions, adds `Moderato.Analyzers` (opt out: `<ModeratoAnalyzers>false</ModeratoAnalyzers>`)|—|
-|`Moderato.Analyzers`|`MOD0xxx`: results (never discard, exhaustive switches), `Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer and module references; code fixes (`Moderato.Analyzers.CodeFixes`, same package)|analyzer only|
+|`Moderato.Analyzers`|`MOD0xxx`: results (never discard, exhaustive switches), `Is`/`Has`/`Can`/`Was`/`Had`, no `IQueryable` from repositories, no `DateTime.Now`, layer and module references; code fixes (`Moderato.Analyzers.CodeFixes`, same package)|analyzer only|
 |`Moderato.Templates`|`dotnet new` template pack: `moderato-app`, `moderato-module`, `moderato-feature` (installed, not referenced)|—|
 
 ## Core (BCL only)
