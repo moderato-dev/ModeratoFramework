@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Moderato.Jobs.Abstractions;
 using Moderato.Messaging.InProcess;
 using Moderato.Messaging.Tests.Fixtures;
 
@@ -58,5 +59,51 @@ public sealed class ValidatingTheTopologyOnStart
 
         Assert.Contains("shipping", error.Message, StringComparison.Ordinal);
         Assert.Contains("IInboxStore", error.Message, StringComparison.Ordinal);
+    }
+
+    private static void ExpireOrder(HostApplicationBuilder builder) =>
+        builder.Services.AddMessaging("orders", m => m
+            .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId)
+            .UseInMemoryStores());
+
+    [Fact]
+    public async Task Fails_when_a_timeout_has_no_job_scheduler()
+    {
+        var error = await StartFailsAsync(builder =>
+        {
+            ExpireOrder(builder);
+            builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
+        });
+
+        Assert.Contains("orders.sales.order-placed.v1", error.Message, StringComparison.Ordinal);
+        Assert.Contains("IJobScheduler", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Fails_when_the_job_of_a_timeout_is_not_registered()
+    {
+        var error = await StartFailsAsync(builder =>
+        {
+            ExpireOrder(builder);
+            builder.Services.AddSingleton<IJobScheduler>(new RecordingJobScheduler());
+            builder.Services.AddSingleton<IJobRegistry>(new FixedJobRegistry("orders.other-job"));
+            builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
+        });
+
+        Assert.Contains("orders.expire-order", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Starts_when_the_job_of_a_timeout_is_registered()
+    {
+        var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        ExpireOrder(builder);
+        builder.Services.AddSingleton<IJobScheduler>(new RecordingJobScheduler());
+        builder.Services.AddSingleton<IJobRegistry>(new FixedJobRegistry(ExpireOrderJob.Name));
+        builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
+        using var host = builder.Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.StopAsync(TestContext.Current.CancellationToken);
     }
 }

@@ -19,8 +19,6 @@ Moderato.Jobs.IJobBackend.EnqueueAsync(Moderato.Jobs.JobEnvelope! envelope, Syst
 Moderato.Jobs.IJobExecutor
 Moderato.Jobs.IJobExecutor.ExecuteAsync(Moderato.Jobs.JobEnvelope! envelope, string! jobId, int attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Jobs.JobAttemptOutcome>!
 Moderato.Jobs.IJobExecutor.TriggerRecurringAsync(Moderato.Jobs.RecurringJobDefinition! definition, System.DateTimeOffset occurrence, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Moderato.Jobs.IJobRegistry
-Moderato.Jobs.IJobRegistry.JobNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Jobs.IRecurringJobBackend
 Moderato.Jobs.IRecurringJobBackend.AddOrUpdateAsync(Moderato.Jobs.RecurringJobDefinition! definition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Jobs.IRecurringJobBackend.GetIdsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyCollection<string!>!>!

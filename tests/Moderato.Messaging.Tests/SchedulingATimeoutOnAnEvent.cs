@@ -80,6 +80,51 @@ public sealed class SchedulingATimeoutOnAnEvent
         }));
 
     [Fact]
+    public void Refuses_a_timeout_after_a_handler_on_the_same_event() =>
+        Assert.Throws<InvalidOperationException>(() => Services(m =>
+        {
+            m.On<OrderPlacedIntegrationEvent>().HandleWith<NotifyOrderPlaced>();
+            ExpireOrder(m);
+        }));
+
+    [Fact]
+    public async Task Passes_a_due_time_in_the_past_to_the_scheduler_as_it_is()
+    {
+        using var provider = Services(ExpireOrder).AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport())).Build();
+
+        var result = await DeliverAsync(provider, """{"orderId":7,"expiresAt":"2026-12-01T00:00:00+00:00"}""");
+
+        Assert.Equal(DeliveryStatus.Handled, result.Status);
+        Assert.Equal(new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), Assert.Single(_jobs.Calls).RunAt);
+    }
+
+    [Fact]
+    public async Task Throws_naming_the_subscription_when_the_correlation_is_empty()
+    {
+        using var provider = Services(m => m.On<OrderPlacedIntegrationEvent>()
+            .ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, _ => ""))
+            .AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()))
+            .Build();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => DeliverAsync(provider, """{"orderId":7,"expiresAt":"2026-12-10T09:15:00+00:00"}"""));
+
+        Assert.Contains(Subscription, error.Message, StringComparison.Ordinal);
+        Assert.Empty(_jobs.Calls);
+    }
+
+    private static Task<DeliveryResult> DeliverAsync(IServiceProvider provider, string body) =>
+        provider.GetRequiredService<IMessagePump>().DeliverAsync(Subscription, new MessageEnvelope
+        {
+            MessageId = Guid.CreateVersion7(MessagingTestHost.Start),
+            Type = OrderPlacedIntegrationEvent.MessageType,
+            Source = "sales",
+            OccurredAt = MessagingTestHost.Start,
+            Body = Encoding.UTF8.GetBytes(body),
+            Headers = new Dictionary<string, string>(),
+        }, 1, TestContext.Current.CancellationToken);
+
+    [Fact]
     public void Rejects_a_job_of_another_module()
     {
         var error = Assert.Throws<ArgumentException>(() => Services(m =>

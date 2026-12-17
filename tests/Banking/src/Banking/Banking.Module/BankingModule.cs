@@ -79,7 +79,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
             .Handles<AccountOpened, PublishAccountOpened>()
             .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
             // <snippet:schedule-welcome-bonus>
-            // a timeout: no subscriber class; args, due time, correlation
+            // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
             .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
                 e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
             // </snippet:schedule-welcome-bonus>

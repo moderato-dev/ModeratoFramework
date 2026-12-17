@@ -1,3 +1,4 @@
+using Moderato.Jobs.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Moderato.Jobs;

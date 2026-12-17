@@ -39,11 +39,12 @@ public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWe
 The scheduler is not transactional with the database. A job caused by a state change is scheduled when its integration event arrives: the use case publishes the event (with the due time), the module's timeout schedules the job (ADR-0041):
 <!-- snippet: schedule-welcome-bonus -->
 ```csharp
-// Banking.Module/BankingModule.cs — a timeout: no subscriber class; args, due time, correlation
+// Banking.Module/BankingModule.cs — a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
 .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
     e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
 ```
 - `On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)` in the module's `AddMessaging`: wire name and job name come from the types; it is the module's one subscription to the event (listed in `IMessagingRegistry` with `TimeoutJob`). The job belongs to the module (`AddJobs`).
+- One subscription per event (ADR-0041): for a second reaction to the same fact, publish a dedicated `…Due` event and schedule the timeout on it. A missing `IJobScheduler` or unregistered job fails the host start.
 - Deduplication key `<job name>:<correlation>` (scoped by tenant): a redelivered event schedules once while the job is pending. Best effort; idempotency stays the guarantee. A later event that makes the timeout moot needs nothing: the job checks the state and returns `Succeeded`.
 - A subscriber that also changes state schedules itself: `IJobScheduler.ScheduleAsync(args, runAt, JobOptions.Deduplicate(key), ct)` before its save.
 

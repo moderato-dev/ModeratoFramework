@@ -86,7 +86,7 @@ services.AddMessaging(Name, messaging => messaging
     .Publishes<WelcomeBonusDueIntegrationEvent>()
     .Handles<AccountOpened, PublishAccountOpened>()
     .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
-    // a timeout: no subscriber class; args, due time, correlation
+    // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
     .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
         e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
     .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)

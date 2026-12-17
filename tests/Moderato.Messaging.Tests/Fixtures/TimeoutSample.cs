@@ -1,3 +1,4 @@
+using Moderato.Messaging.Abstractions;
 using Moderato.Contracts;
 using Moderato.Jobs.Abstractions;
 
@@ -52,4 +53,17 @@ public sealed class RecordingJobScheduler : IJobScheduler
     }
 
     public Task<bool> CancelAsync(string jobId, CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
+/// <summary>Lists the registered job names, as <c>AddJobs</c> does.</summary>
+public sealed class FixedJobRegistry(params string[] names) : IJobRegistry
+{
+    public IReadOnlyList<string> JobNames { get; } = names;
+}
+
+/// <summary>A handler of the order placed event.</summary>
+public sealed class NotifyOrderPlaced : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
+{
+    public Task<MessageOutcome> HandleAsync(OrderPlacedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+        Task.FromResult(MessageOutcome.Handled);
 }

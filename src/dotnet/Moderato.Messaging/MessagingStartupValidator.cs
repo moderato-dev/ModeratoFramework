@@ -1,8 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>Checks on start what DI cannot: one transport, an outbox store per publishing module, an inbox store per subscribing module.</summary>
+/// <summary>Checks on start what DI cannot: one transport, an outbox store per publishing module, an inbox store per subscribing module, a job scheduler and the registered job for every timeout.</summary>
 internal sealed class MessagingStartupValidator(IServiceProvider services, MessagingRegistry registry)
 {
     public void Validate()
@@ -25,6 +26,33 @@ internal sealed class MessagingStartupValidator(IServiceProvider services, Messa
             {
                 throw new InvalidOperationException(
                     $"Module '{module}' subscribes to messages but has no {nameof(IInboxStore)} keyed \"{module}\": add the EF Core outbox, or m.UseInMemoryStores() in tests.");
+            }
+        }
+
+        ValidateTimeouts();
+    }
+
+    private void ValidateTimeouts()
+    {
+        var timeouts = registry.Timeouts.ToList();
+        if (timeouts.Count == 0)
+        {
+            return;
+        }
+
+        if (!services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IJobScheduler)))
+        {
+            throw new InvalidOperationException(
+                $"Timeout subscription '{timeouts[0].Subscription.Name}' schedules a job but no {nameof(IJobScheduler)} is registered: add the jobs runtime (AddModeratoJobs and an adapter).");
+        }
+
+        var jobNames = services.GetService<IJobRegistry>()?.JobNames ?? [];
+        foreach (var (subscription, jobName) in timeouts)
+        {
+            if (!jobNames.Contains(jobName))
+            {
+                throw new InvalidOperationException(
+                    $"Timeout subscription '{subscription.Name}' schedules job '{jobName}', which is not registered: add it to the module's AddJobs(..., jobs => jobs.AddJob<T>()).");
             }
         }
     }

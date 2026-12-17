@@ -1,4 +1,4 @@
-namespace Moderato.Jobs;
+namespace Moderato.Jobs.Abstractions;
 
 /// <summary>The jobs the host's modules registered with <c>AddJob</c>; read by convention tests and tools. Nothing is scanned.</summary>
 public interface IJobRegistry

@@ -101,3 +101,5 @@ override Moderato.Jobs.Abstractions.JobOutcome.GetHashCode() -> int
 static Moderato.Jobs.Abstractions.JobOutcome.operator !=(Moderato.Jobs.Abstractions.JobOutcome left, Moderato.Jobs.Abstractions.JobOutcome right) -> bool
 static Moderato.Jobs.Abstractions.JobOutcome.operator ==(Moderato.Jobs.Abstractions.JobOutcome left, Moderato.Jobs.Abstractions.JobOutcome right) -> bool
 ~override Moderato.Jobs.Abstractions.JobOutcome.Equals(object obj) -> bool
+Moderato.Jobs.Abstractions.IJobRegistry
+Moderato.Jobs.Abstractions.IJobRegistry.JobNames.get -> System.Collections.Generic.IReadOnlyList<string!>!

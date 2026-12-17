@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Jobs;
+using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
 using Moderato.Testing.Architecture.Tests.Fixtures;
 using Xunit;

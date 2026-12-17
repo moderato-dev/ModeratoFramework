@@ -3,6 +3,7 @@ using System.Runtime.Loader;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Jobs;
+using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
 
 namespace Moderato.Testing.Architecture;

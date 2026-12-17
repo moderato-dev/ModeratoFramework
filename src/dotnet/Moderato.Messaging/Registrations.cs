@@ -11,6 +11,9 @@ internal abstract class SubscriptionEntry(MessageSubscription descriptor)
 {
     public MessageSubscription Descriptor { get; } = descriptor;
 
+    /// <summary>The name of the job a timeout schedules; otherwise <see langword="null"/>.</summary>
+    public virtual string? TimeoutJobName => null;
+
     public abstract object? Deserialize(ReadOnlyMemory<byte> body, JsonSerializerOptions options);
 
     public abstract Task<MessageOutcome> InvokeAsync(IServiceProvider scope, object message, MessageContext context, CancellationToken cancellationToken);

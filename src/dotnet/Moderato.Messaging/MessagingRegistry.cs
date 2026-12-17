@@ -61,6 +61,10 @@ internal sealed class MessagingRegistry : IMessagingRegistry
 
     public IReadOnlyList<MessageSubscription> Subscriptions { get; }
 
+    /// <summary>The timeout subscriptions with the name of the job each schedules.</summary>
+    public IEnumerable<(MessageSubscription Subscription, string JobName)> Timeouts =>
+        _subscriptionsByName.Values.Where(entry => entry.TimeoutJobName is not null).Select(entry => (entry.Descriptor, entry.TimeoutJobName!));
+
     public IReadOnlyList<DomainEventHandlerRegistration> DomainEventHandlers { get; }
 
     /// <summary>Modules with an outbox to relay.</summary>
