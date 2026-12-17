@@ -218,6 +218,7 @@ describe('registrationNameViolation: a DI registration on the services or a host
     ['static Moderato.Jobs.InMemory.InMemoryJobsBuilderExtensions.UseInMemory(this Moderato.Jobs.ModeratoJobsBuilder! jobs, System.Action<Moderato.Jobs.InMemory.InMemoryJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!', 'Use* on a Moderato builder (picks the one implementation)'],
     ['Moderato.Jobs.ModeratoJobsBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'a member that is not an extension method'],
   ];
+  allowed.push(['Moderato.Jobs.JobsServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddModeratoJobs() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'Add* in a C# 14 extension block']);
   for (const [line, why] of allowed) test(`allows ${why}`, () => assert.equal(registrationNameViolation(line), undefined));
   const refused = [
     ['static X.Ext.RegisterJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'RegisterJobs'],
@@ -225,6 +226,7 @@ describe('registrationNameViolation: a DI registration on the services or a host
     ['static X.Ext.ConfigureIdentity<T>(this Microsoft.AspNetCore.Builder.WebApplicationBuilder! builder) -> Microsoft.AspNetCore.Builder.WebApplicationBuilder!', 'ConfigureIdentity'],
     ['static X.Ext.WithHangfire(this Microsoft.Extensions.Hosting.IHostBuilder! builder) -> Microsoft.Extensions.Hosting.IHostBuilder!', 'WithHangfire'],
   ];
+  refused.push(['X.Ext.extension(Microsoft.Extensions.Hosting.IHostApplicationBuilder!).RegisterBff() -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!', 'RegisterBff']);
   for (const [line, name] of refused) test(`refuses ${name} and names the method and the rule`, () => assert.match(registrationNameViolation(line) ?? '', new RegExp(`X\\.Ext\\.${name}\\b.*Add\\*`)));
 });
 

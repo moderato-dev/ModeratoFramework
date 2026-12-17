@@ -148,9 +148,12 @@ export const publicApiFile = '#nullable enable\n';
 // Map*/Use* on the built app or the endpoints and Use* on a Moderato builder are other receivers, so not checked.
 const registrationReceiver = /^static ([\w.]+?)\.(\w+)(?:<[^>]*>)?\(this (?:Microsoft\.Extensions\.DependencyInjection\.IServiceCollection|Microsoft\.Extensions\.Hosting\.IHostApplicationBuilder|Microsoft\.AspNetCore\.Builder\.WebApplicationBuilder|Microsoft\.Extensions\.Hosting\.IHostBuilder)!? /;
 
+// A C# 14 extension block on the same receivers: `X.extension(IServiceCollection!).M(...)`.
+const extensionBlockRegistration = /^([\w.]+?)\.extension\((?:Microsoft\.Extensions\.DependencyInjection\.IServiceCollection|Microsoft\.Extensions\.Hosting\.IHostApplicationBuilder|Microsoft\.AspNetCore\.Builder\.WebApplicationBuilder|Microsoft\.Extensions\.Hosting\.IHostBuilder)!?\)\.(\w+)(?:<[^>]*>)?\(/;
+
 /** A PublicAPI.*.txt line that registers services under another name than Add*: the message, else undefined. */
 export function registrationNameViolation(line) {
-  const match = registrationReceiver.exec(line);
+  const match = registrationReceiver.exec(line) ?? extensionBlockRegistration.exec(line);
   if (!match || /^(Add|Get)[A-Z]/.test(match[2])) return undefined;
   return `${match[1]}.${match[2]}: a registration on the services or a host builder is named Add* (#28), like AddDbContext`;
 }

@@ -12,7 +12,7 @@
 - [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations.
 - [ ] Expand → contract: no drop or rename of a column/table the running release still uses; a new NOT NULL column has a default.
 - [ ] Changed rows or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
-- [ ] Explicit wiring; no scanning or generated registration.
+- [ ] Explicit wiring; no scanning or generated registration; registration extensions are `Add*` (`Add<M>Database`).
 - [ ] No excluded package (ADR-0006); new package justified.
 - [ ] `ModeratoAnalyzers=false` only with a reason in the project file.
 - [ ] `ModeratoLockFiles=false` only with a reason in the project file; changed versions come with updated `packages.lock.json`.
