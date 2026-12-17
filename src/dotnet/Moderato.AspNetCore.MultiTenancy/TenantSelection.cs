@@ -1,5 +1,6 @@
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.MultiTenancy;
 

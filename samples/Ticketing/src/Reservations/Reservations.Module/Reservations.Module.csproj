@@ -5,10 +5,6 @@
   <ItemGroup>
     <ProjectReference Include="../Reservations.Api/Reservations.Api.csproj" />
     <ProjectReference Include="../Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
-    <PackageReference Include="Moderato.Modularity" />
-    <PackageReference Include="Moderato.Messaging" />
-    <PackageReference Include="Moderato.Jobs" />
-    <PackageReference Include="Moderato.Auditing" />
-    <PackageReference Include="Moderato.Localization" />
+    <PackageReference Include="Moderato.Layer.Module" />
   </ItemGroup>
 </Project>

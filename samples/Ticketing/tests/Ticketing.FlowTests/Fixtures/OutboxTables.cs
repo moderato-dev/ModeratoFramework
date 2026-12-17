@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 
 namespace Ticketing.FlowTests.Fixtures;
 

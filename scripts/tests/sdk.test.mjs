@@ -1,7 +1,9 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const project = fileURLToPath(new URL('../../src/dotnet/Moderato.Results/Moderato.Results.csproj', import.meta.url));
@@ -55,5 +57,47 @@ describe('Moderato.Sdk', () => {
   test('turns CA2000 off in test projects only', () => {
     assert.match(sdkFile('Moderato.Tests.globalconfig'), /^dotnet_diagnostic\.CA2000\.severity = none$/m);
     assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000/);
+  });
+
+  // ADR-0042: one switch per app adds the multitenancy package that matches each layer package (like UseWPF).
+  describe('ModeratoMultiTenancy', () => {
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    // A consumer project outside the repo: Moderato.Sdk props, the given layer package, Moderato.Project.targets after the body.
+    const references = (layer, args = []) => {
+      const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
+      try {
+        const csproj = join(dir, 'Consumer.csproj');
+        writeFileSync(csproj, `<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="${sdkProps}" />
+  <ItemGroup><PackageReference Include="${layer}" /></ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>`);
+        const out = execFileSync('dotnet', ['msbuild', csproj, '-getItem:PackageReference', ...args], { encoding: 'utf8' });
+        return JSON.parse(out).Items.PackageReference.map((i) => i.Identity).filter((id) => id.startsWith('Moderato.') && id !== 'Moderato.Analyzers').sort();
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    test('is off by default: a layer package brings no multitenancy package', () => {
+      assert.deepEqual(references('Moderato.Layer.Domain.Shared'), ['Moderato.Layer.Domain.Shared']);
+    });
+
+    for (const [layer, family] of [
+      ['Moderato.Layer.Domain.Shared', 'Moderato.MultiTenancy.Primitives'],
+      ['Moderato.Layer.Domain', 'Moderato.MultiTenancy.Primitives'],
+      ['Moderato.Layer.Contracts', 'Moderato.MultiTenancy.Primitives'],
+      ['Moderato.Layer.Application', 'Moderato.MultiTenancy.Abstractions'],
+      ['Moderato.Layer.Api', 'Moderato.AspNetCore.MultiTenancy'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.MultiTenancy'],
+      ['Moderato.Layer.Host', 'Moderato.MultiTenancy'],
+    ]) test(`when on, adds ${family} next to ${layer}`, () => {
+      assert.deepEqual(references(layer, ['-p:ModeratoMultiTenancy=true']), [layer, family].sort());
+    });
+
+    test('when on, adds nothing next to a package that is no layer package', () => {
+      assert.deepEqual(references('Moderato.Results', ['-p:ModeratoMultiTenancy=true']), ['Moderato.Results']);
+    });
   });
 });

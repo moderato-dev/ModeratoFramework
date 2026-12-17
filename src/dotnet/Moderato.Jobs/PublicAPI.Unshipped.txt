@@ -103,3 +103,6 @@ static Moderato.Jobs.JobsServiceCollectionExtensions.AddModeratoJobs(this Micros
 static Moderato.Jobs.RecurringJobDefinition.operator !=(Moderato.Jobs.RecurringJobDefinition? left, Moderato.Jobs.RecurringJobDefinition? right) -> bool
 static Moderato.Jobs.RecurringJobDefinition.operator ==(Moderato.Jobs.RecurringJobDefinition? left, Moderato.Jobs.RecurringJobDefinition? right) -> bool
 ~override Moderato.Jobs.JobAttemptOutcome.Equals(object obj) -> bool
+Moderato.Jobs.IRecurringJobs
+Moderato.Jobs.IRecurringJobs.AddOrUpdateAsync<TArgs>(string! id, TArgs args, Moderato.Jobs.Abstractions.JobSchedule schedule, string! ianaTimeZone, Moderato.Jobs.Abstractions.RecurringScope scope, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.IRecurringJobs.RemoveAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

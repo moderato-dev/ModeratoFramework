@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Moderato.Contracts;
+using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Testing.Architecture;

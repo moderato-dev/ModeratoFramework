@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 
 namespace Moderato.AspNetCore.Auditing.Tests;
 

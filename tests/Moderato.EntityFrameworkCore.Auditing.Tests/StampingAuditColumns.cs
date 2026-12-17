@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing.Tests.Fixtures;
 

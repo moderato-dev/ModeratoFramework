@@ -1,11 +1,11 @@
 using Catalog.Application.Contracts;
+using Moderato.MultiTenancy.Primitives;
 using Reservations.Application.Contracts;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared;
 using Reservations.Infrastructure.Database.Seatings;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy;
-using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
 using Ticketing.Host;
 using Ticketing.Migrator;
@@ -34,7 +34,7 @@ public sealed class ReservationsApi(TestSqlServer sqlServer) : ApiFixture<Progra
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
         var scope = Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenant));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
         return scope;
     }
 

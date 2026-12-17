@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy.Tests;
 
@@ -40,7 +41,7 @@ public sealed class TheConfiguredTenantCatalog
 
         var tenants = await provider.GetRequiredService<ITenantCatalog>().GetAllAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal([new TenantInfo(new TenantId("acme"), "Acme"), new TenantInfo(new TenantId("globex"), "Globex")], tenants);
+        Assert.Equal([new TenantInfo(TenantId.From("acme"), "Acme"), new TenantInfo(TenantId.From("globex"), "Globex")], tenants);
     }
 
     [Fact]
@@ -48,9 +49,9 @@ public sealed class TheConfiguredTenantCatalog
     {
         using var provider = Build(TwoTenants);
 
-        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(new TenantId("acme"), TestContext.Current.CancellationToken);
+        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(TenantId.From("acme"), TestContext.Current.CancellationToken);
 
-        Assert.Equal(new TenantInfo(new TenantId("acme"), "Acme"), tenant);
+        Assert.Equal(new TenantInfo(TenantId.From("acme"), "Acme"), tenant);
     }
 
     [Fact]
@@ -58,7 +59,7 @@ public sealed class TheConfiguredTenantCatalog
     {
         using var provider = Build(TwoTenants);
 
-        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(new TenantId("initech"), TestContext.Current.CancellationToken);
+        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(TenantId.From("initech"), TestContext.Current.CancellationToken);
 
         Assert.Null(tenant);
     }

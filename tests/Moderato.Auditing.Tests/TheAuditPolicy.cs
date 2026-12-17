@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 
 namespace Moderato.Auditing.Tests;
 

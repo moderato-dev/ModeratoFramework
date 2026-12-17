@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 using Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 

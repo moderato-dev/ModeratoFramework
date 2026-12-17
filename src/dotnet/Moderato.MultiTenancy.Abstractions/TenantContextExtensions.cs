@@ -1,3 +1,5 @@
+using Moderato.MultiTenancy.Primitives;
+
 namespace Moderato.MultiTenancy.Abstractions;
 
 /// <summary>Host scope versus tenant scope, made explicit.</summary>

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.Idempotency;
+using Moderato.Idempotency.Abstractions;
 using Moderato.Modularity;
 
 namespace Moderato.EntityFrameworkCore.Idempotency;

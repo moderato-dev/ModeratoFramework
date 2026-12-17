@@ -1,4 +1,5 @@
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency;
 

@@ -2,7 +2,9 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Auditing.Tests;

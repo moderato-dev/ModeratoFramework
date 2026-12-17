@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
 using Moderato.Context;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 

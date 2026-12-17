@@ -8,7 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="../Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" PrivateAssets="none" />

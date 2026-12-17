@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 

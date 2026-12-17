@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Moderato.Messaging.Contract;
 using Moderato.Testing.Integration;
 

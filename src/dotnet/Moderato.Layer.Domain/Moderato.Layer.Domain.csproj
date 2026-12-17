@@ -4,16 +4,9 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
-  <!--
-    For <M>.Domain. Not for <M>.Domain.Shared: it would see Moderato.Domain (MOD0504); reference the parts there
-    (Results, StronglyTypedValues, StronglyTypedValues.Generators, Localization.Generators). PrivateAssets="none": the generators reach the consumer as
-    analyzers, and Localization.Generators its buildTransitive props (locale files as AdditionalFiles/resources).
-  -->
+  <!-- For <M>.Domain: the Layer.Domain.Shared set + Moderato.Domain (ADR-0042). -->
   <ItemGroup>
-    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Layer.Domain.Shared/Moderato.Layer.Domain.Shared.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

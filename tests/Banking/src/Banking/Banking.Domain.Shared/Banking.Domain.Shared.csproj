@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Constants, strongly typed IDs, domain errors and their translations (locales/*.json). BCL-only: never Moderato.Domain (MOD0504).
-    App: <PackageReference Include="Moderato.Results" />, "Moderato.StronglyTypedValues", "Moderato.StronglyTypedValues.Generators", "Moderato.Localization.Generators".
+    App: <PackageReference Include="Moderato.Layer.Domain.Shared" />.
   -->
   <Import Project="$(ModeratoSource)Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
 

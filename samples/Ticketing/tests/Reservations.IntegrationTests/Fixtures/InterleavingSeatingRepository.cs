@@ -1,3 +1,4 @@
+using Moderato.MultiTenancy.Primitives;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;

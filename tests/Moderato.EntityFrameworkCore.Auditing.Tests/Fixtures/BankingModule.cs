@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Migrations;
-using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.Auditing.Tests.Fixtures;
@@ -96,7 +96,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options)
 /// <summary>The tenant of the scope (the MultiTenancy package sets it from the request in a real host).</summary>
 public sealed class FakeTenantContext(string? tenantId) : ITenantContext
 {
-    public TenantId? TenantId { get; } = tenantId is null ? null : new TenantId(tenantId);
+    public TenantId? TenantId { get; } = tenantId is null ? null : Moderato.MultiTenancy.Primitives.TenantId.From(tenantId);
 }
 
 /// <summary>The banking module's database, migrated as its FluentMigrator migration would.</summary>

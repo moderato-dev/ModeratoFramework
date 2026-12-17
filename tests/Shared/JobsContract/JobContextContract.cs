@@ -2,7 +2,8 @@ using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing.Abstractions;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.Auditing.Primitives;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Contract;
 
@@ -17,7 +18,7 @@ public abstract class JobContextContract : JobsContract
         await EnqueueAsync("order-42", tenant: "acme");
         await Host.RunDueJobsAsync();
 
-        Assert.Equal(new TenantId("acme"), Assert.Single(Probe.Runs).TenantId);
+        Assert.Equal(TenantId.From("acme"), Assert.Single(Probe.Runs).TenantId);
     }
 
     [Fact]

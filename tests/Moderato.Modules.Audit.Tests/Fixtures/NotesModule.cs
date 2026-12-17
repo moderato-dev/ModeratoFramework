@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;

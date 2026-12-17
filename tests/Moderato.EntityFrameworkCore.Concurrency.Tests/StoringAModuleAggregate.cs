@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.EntityFrameworkCore.Concurrency.Tests.Example;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
 using Moderato.Testing;
 using SqlServerTests = Moderato.EntityFrameworkCore.Concurrency.Tests.Fixtures.SqlServerTests;
@@ -16,7 +16,7 @@ namespace Moderato.EntityFrameworkCore.Concurrency.Tests;
 [Trait("Category", "slow")]
 public sealed class StoringAModuleAggregate(BankingDatabase database) : IClassFixture<BankingDatabase>
 {
-    private static readonly TenantId Acme = new("acme");
+    private static readonly TenantId Acme = TenantId.From("acme");
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -75,6 +75,6 @@ public sealed class StoringAModuleAggregate(BankingDatabase database) : IClassFi
     {
         var customerId = await AddCustomerAsync(Acme);
 
-        Assert.Null(await GetAsync(new TenantId("globex"), customerId));
+        Assert.Null(await GetAsync(TenantId.From("globex"), customerId));
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing;
 using Moderato.Context;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy;
@@ -78,7 +79,7 @@ public sealed class JobsTestHost : IAsyncDisposable
         await using var scope = Provider.CreateAsyncScope();
         if (tenant is not null)
         {
-            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenant));
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
         }
 
         if (user is not null)

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Domain;
 using Moderato.EntityFrameworkCore.Auditing;

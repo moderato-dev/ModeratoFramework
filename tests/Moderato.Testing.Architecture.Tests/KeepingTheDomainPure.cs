@@ -30,6 +30,15 @@ public sealed class KeepingTheDomainPure : IDisposable
     }
 
     [Fact]
+    public void A_domain_shared_using_a_family_primitives_package_is_pure()
+    {
+        _sample.Add("Moderato.Billing.Primitives", "namespace Moderato.Billing.Primitives { public readonly record struct InvoiceNumber(string Value); }");
+        var shared = _sample.Add("Banking.Domain.Shared", "namespace Banking { public sealed class Invoice { public Moderato.Billing.Primitives.InvoiceNumber Number { get; set; } } }");
+
+        ModuleConventions.For(module => module.DomainShared(shared)).DomainIsPure();
+    }
+
+    [Fact]
     public void A_domain_using_entity_framework_and_aspnet_core_is_not_pure_and_both_are_listed()
     {
         var domain = _sample.Add("Banking.Domain", """

@@ -4,7 +4,6 @@ using Moderato.Contracts;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 
 namespace Moderato.Testing.Integration.Tests;

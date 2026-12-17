@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Moderato.Auditing;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 
 namespace Moderato.AspNetCore.Auditing.Tests;
 

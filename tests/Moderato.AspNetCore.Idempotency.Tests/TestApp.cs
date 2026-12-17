@@ -8,7 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Context;
 using Moderato.MultiTenancy;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Idempotency.Tests;
@@ -80,7 +80,7 @@ internal sealed class TestApp : IAsyncDisposable
         if (context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value is { } userId)
             context.RequestServices.GetRequiredService<CurrentUserAccessor>().Set(userId);
         if (context.User.FindFirst("tenant_id")?.Value is { } tenantId)
-            context.RequestServices.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenantId));
+            context.RequestServices.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
         return next(context);
     }
 }

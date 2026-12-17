@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
 using Payments.Domain.Shared;
@@ -39,7 +39,7 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
         var scope = Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenant));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
         return scope;
     }
 

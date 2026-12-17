@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Modularity;

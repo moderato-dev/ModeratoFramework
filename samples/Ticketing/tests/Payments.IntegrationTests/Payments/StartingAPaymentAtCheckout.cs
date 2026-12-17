@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts.Orders;

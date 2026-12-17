@@ -4,6 +4,17 @@ Moderato.Auditing.AuditEntityBuilder.ExcludeValue(string! field) -> Moderato.Aud
 Moderato.Auditing.AuditEntityBuilder.Ignore(string! field) -> Moderato.Auditing.AuditEntityBuilder!
 Moderato.Auditing.AuditingServiceCollectionExtensions
 Moderato.Auditing.AuditModuleBuilder
-Moderato.Auditing.AuditModuleBuilder.Entity(string! entityType, Moderato.Auditing.Abstractions.AuditLevel level, System.Action<Moderato.Auditing.AuditEntityBuilder!>? configure = null) -> Moderato.Auditing.AuditModuleBuilder!
-static Moderato.Auditing.AuditingServiceCollectionExtensions.AddAuditPolicy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! moduleName, Moderato.Auditing.Abstractions.AuditLevel level, System.Action<Moderato.Auditing.AuditModuleBuilder!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Auditing.AuditModuleBuilder.Entity(string! entityType, Moderato.Auditing.Primitives.AuditLevel level, System.Action<Moderato.Auditing.AuditEntityBuilder!>? configure = null) -> Moderato.Auditing.AuditModuleBuilder!
+static Moderato.Auditing.AuditingServiceCollectionExtensions.AddAuditPolicy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! moduleName, Moderato.Auditing.Primitives.AuditLevel level, System.Action<Moderato.Auditing.AuditModuleBuilder!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Auditing.AuditingServiceCollectionExtensions.AddModeratoAuditing(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Auditing.AuditFieldMode
+Moderato.Auditing.AuditFieldMode.Ignored = 2 -> Moderato.Auditing.AuditFieldMode
+Moderato.Auditing.AuditFieldMode.Recorded = 0 -> Moderato.Auditing.AuditFieldMode
+Moderato.Auditing.AuditFieldMode.ValueExcluded = 1 -> Moderato.Auditing.AuditFieldMode
+Moderato.Auditing.IAuditContext
+Moderato.Auditing.IAuditContext.Current.get -> Moderato.Auditing.Abstractions.IAuditScope?
+Moderato.Auditing.IAuditPolicy
+Moderato.Auditing.IAuditPolicy.GetFieldMode(string! moduleName, string! entityType, string! field) -> Moderato.Auditing.AuditFieldMode
+Moderato.Auditing.IAuditPolicy.GetLevel(string! moduleName, string! entityType) -> Moderato.Auditing.Primitives.AuditLevel
+Moderato.Auditing.IAuditRecordSink
+Moderato.Auditing.IAuditRecordSink.Add(Moderato.Auditing.Primitives.AuditRecord! record) -> void

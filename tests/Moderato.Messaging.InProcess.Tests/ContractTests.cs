@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.Contract;
 
 namespace Moderato.Messaging.InProcess.Tests;

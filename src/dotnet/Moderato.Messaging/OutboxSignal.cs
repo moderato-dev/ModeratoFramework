@@ -1,5 +1,4 @@
 using System.Threading.Channels;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 

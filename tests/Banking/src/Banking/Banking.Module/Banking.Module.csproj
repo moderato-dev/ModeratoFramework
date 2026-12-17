@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     The IModule: the module's whole registration, explicit (no scanning), and its endpoints. The host adds only this.
-    App: <PackageReference Include="Moderato.Modularity" />, "Moderato.Messaging", "Moderato.Jobs", "Moderato.Auditing",
-    "Moderato.Localization" (no layer package for .Module projects).
+    App: <PackageReference Include="Moderato.Layer.Module" />.
   -->
   <ItemGroup>
     <ProjectReference Include="../Banking.Api/Banking.Api.csproj" />

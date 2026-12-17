@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 

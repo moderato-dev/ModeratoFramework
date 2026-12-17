@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency;
 

@@ -5,6 +5,7 @@ using Catalog.Infrastructure.Database.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
 
 namespace Catalog.IntegrationTests.Fixtures;

@@ -35,7 +35,7 @@ Moderato.Messaging.ModeratoMessagingBuilder
 Moderato.Messaging.ModeratoMessagingBuilder.ConfigurePump(System.Action<Moderato.Messaging.MessagePumpOptions!>! configure) -> Moderato.Messaging.ModeratoMessagingBuilder!
 Moderato.Messaging.ModeratoMessagingBuilder.ConfigureRelay(System.Action<Moderato.Messaging.OutboxRelayOptions!>! configure) -> Moderato.Messaging.ModeratoMessagingBuilder!
 Moderato.Messaging.ModeratoMessagingBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-Moderato.Messaging.ModeratoMessagingBuilder.UseTransport(System.Func<System.IServiceProvider!, Moderato.Messaging.Abstractions.IMessageTransport!>! factory) -> Moderato.Messaging.ModeratoMessagingBuilder!
+Moderato.Messaging.ModeratoMessagingBuilder.UseTransport(System.Func<System.IServiceProvider!, Moderato.Messaging.IMessageTransport!>! factory) -> Moderato.Messaging.ModeratoMessagingBuilder!
 Moderato.Messaging.ModuleMessagingBuilder
 Moderato.Messaging.ModuleMessagingBuilder.Handles<TEvent, THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.ModuleMessagingBuilder.Module.get -> string!
@@ -71,3 +71,165 @@ static Moderato.Messaging.MessageTypeName.IsValid(string? messageType) -> bool
 static Moderato.Messaging.MessagingHostApplicationBuilderExtensions.AddModeratoMessaging(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.Messaging.MessagingServiceCollectionExtensions.AddMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! module, System.Action<Moderato.Messaging.ModuleMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Messaging.MessagingServiceCollectionExtensions.AddModeratoMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Messaging.DeliveryResult
+Moderato.Messaging.DeliveryResult.DeliveryResult() -> void
+Moderato.Messaging.DeliveryResult.Equals(Moderato.Messaging.DeliveryResult other) -> bool
+Moderato.Messaging.DeliveryResult.Reason.get -> string?
+Moderato.Messaging.DeliveryResult.Status.get -> Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DeliveryStatus.Duplicate = 2 -> Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DeliveryStatus.Handled = 1 -> Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DeliveryStatus.NoHandler = 3 -> Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DeliveryStatus.None = 0 -> Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DeliveryStatus.Rejected = 4 -> Moderato.Messaging.DeliveryStatus
+Moderato.Messaging.DomainEventHandlerRegistration
+Moderato.Messaging.DomainEventHandlerRegistration.<Clone>$() -> Moderato.Messaging.DomainEventHandlerRegistration!
+Moderato.Messaging.DomainEventHandlerRegistration.Deconstruct(out string! Module, out System.Type! EventType, out System.Type! HandlerType) -> void
+Moderato.Messaging.DomainEventHandlerRegistration.DomainEventHandlerRegistration(string! Module, System.Type! EventType, System.Type! HandlerType) -> void
+Moderato.Messaging.DomainEventHandlerRegistration.Equals(Moderato.Messaging.DomainEventHandlerRegistration? other) -> bool
+Moderato.Messaging.DomainEventHandlerRegistration.EventType.get -> System.Type!
+Moderato.Messaging.DomainEventHandlerRegistration.EventType.init -> void
+Moderato.Messaging.DomainEventHandlerRegistration.HandlerType.get -> System.Type!
+Moderato.Messaging.DomainEventHandlerRegistration.HandlerType.init -> void
+Moderato.Messaging.DomainEventHandlerRegistration.Module.get -> string!
+Moderato.Messaging.DomainEventHandlerRegistration.Module.init -> void
+Moderato.Messaging.IInboxStore
+Moderato.Messaging.IInboxStore.CompleteAsync(string! subscription, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.IInboxStore.TryBeginAsync(string! subscription, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Messaging.IMessagePump
+Moderato.Messaging.IMessagePump.DeliverAsync(string! subscription, Moderato.Messaging.MessageEnvelope! envelope, int deliveryCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Messaging.DeliveryResult>!
+Moderato.Messaging.IMessageTransport
+Moderato.Messaging.IMessageTransport.SendAsync(System.Collections.Generic.IReadOnlyList<Moderato.Messaging.MessageEnvelope!>! batch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.SendFailure!>!>!
+Moderato.Messaging.IMessagingRegistry
+Moderato.Messaging.IMessagingRegistry.DomainEventHandlers.get -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DomainEventHandlerRegistration!>!
+Moderato.Messaging.IMessagingRegistry.Modules.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Messaging.IMessagingRegistry.Publications.get -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.MessagePublication!>!
+Moderato.Messaging.IMessagingRegistry.Subscriptions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.MessageSubscription!>!
+Moderato.Messaging.IMessagingRegistry.SubscriptionsFor(string! messageType) -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.MessageSubscription!>!
+Moderato.Messaging.IOutboxSignal
+Moderato.Messaging.IOutboxSignal.Notify() -> void
+Moderato.Messaging.IOutboxStore
+Moderato.Messaging.IOutboxStore.Append(Moderato.Messaging.MessageEnvelope! envelope) -> void
+Moderato.Messaging.IOutboxStore.GetBacklogAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Messaging.OutboxBacklog>!
+Moderato.Messaging.IOutboxStore.LeaseBatchAsync(int maxCount, System.TimeSpan leaseDuration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.OutboxMessage!>!>!
+Moderato.Messaging.IOutboxStore.MarkFailedAsync(System.Guid messageId, string! lastError, System.DateTimeOffset? retryAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.IOutboxStore.MarkSentAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! messageIds, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.MessageEnvelope
+Moderato.Messaging.MessageEnvelope.<Clone>$() -> Moderato.Messaging.MessageEnvelope!
+Moderato.Messaging.MessageEnvelope.Body.get -> System.ReadOnlyMemory<byte>
+Moderato.Messaging.MessageEnvelope.Body.init -> void
+Moderato.Messaging.MessageEnvelope.Equals(Moderato.Messaging.MessageEnvelope? other) -> bool
+Moderato.Messaging.MessageEnvelope.Headers.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Messaging.MessageEnvelope.Headers.init -> void
+Moderato.Messaging.MessageEnvelope.MessageEnvelope() -> void
+Moderato.Messaging.MessageEnvelope.MessageId.get -> System.Guid
+Moderato.Messaging.MessageEnvelope.MessageId.init -> void
+Moderato.Messaging.MessageEnvelope.OccurredAt.get -> System.DateTimeOffset
+Moderato.Messaging.MessageEnvelope.OccurredAt.init -> void
+Moderato.Messaging.MessageEnvelope.PartitionKey.get -> string?
+Moderato.Messaging.MessageEnvelope.PartitionKey.init -> void
+Moderato.Messaging.MessageEnvelope.Source.get -> string!
+Moderato.Messaging.MessageEnvelope.Source.init -> void
+Moderato.Messaging.MessageEnvelope.Type.get -> string!
+Moderato.Messaging.MessageEnvelope.Type.init -> void
+Moderato.Messaging.MessagePublication
+Moderato.Messaging.MessagePublication.<Clone>$() -> Moderato.Messaging.MessagePublication!
+Moderato.Messaging.MessagePublication.Deconstruct(out string! Module, out string! MessageType, out System.Type! EventType) -> void
+Moderato.Messaging.MessagePublication.Equals(Moderato.Messaging.MessagePublication? other) -> bool
+Moderato.Messaging.MessagePublication.EventType.get -> System.Type!
+Moderato.Messaging.MessagePublication.EventType.init -> void
+Moderato.Messaging.MessagePublication.MessagePublication(string! Module, string! MessageType, System.Type! EventType) -> void
+Moderato.Messaging.MessagePublication.MessageType.get -> string!
+Moderato.Messaging.MessagePublication.MessageType.init -> void
+Moderato.Messaging.MessagePublication.Module.get -> string!
+Moderato.Messaging.MessagePublication.Module.init -> void
+Moderato.Messaging.MessageSubscription
+Moderato.Messaging.MessageSubscription.<Clone>$() -> Moderato.Messaging.MessageSubscription!
+Moderato.Messaging.MessageSubscription.Deconstruct(out string! Name, out string! Module, out string! MessageType, out System.Type! EventType, out System.Type! HandlerType) -> void
+Moderato.Messaging.MessageSubscription.Equals(Moderato.Messaging.MessageSubscription? other) -> bool
+Moderato.Messaging.MessageSubscription.EventType.get -> System.Type!
+Moderato.Messaging.MessageSubscription.EventType.init -> void
+Moderato.Messaging.MessageSubscription.HandlerType.get -> System.Type!
+Moderato.Messaging.MessageSubscription.HandlerType.init -> void
+Moderato.Messaging.MessageSubscription.MessageSubscription(string! Name, string! Module, string! MessageType, System.Type! EventType, System.Type! HandlerType) -> void
+Moderato.Messaging.MessageSubscription.MessageType.get -> string!
+Moderato.Messaging.MessageSubscription.MessageType.init -> void
+Moderato.Messaging.MessageSubscription.Module.get -> string!
+Moderato.Messaging.MessageSubscription.Module.init -> void
+Moderato.Messaging.MessageSubscription.Name.get -> string!
+Moderato.Messaging.MessageSubscription.Name.init -> void
+Moderato.Messaging.OutboxBacklog
+Moderato.Messaging.OutboxBacklog.DeadLetteredCount.get -> int
+Moderato.Messaging.OutboxBacklog.DeadLetteredCount.init -> void
+Moderato.Messaging.OutboxBacklog.Deconstruct(out int PendingCount, out int DeadLetteredCount, out System.DateTimeOffset? OldestPendingAt) -> void
+Moderato.Messaging.OutboxBacklog.Equals(Moderato.Messaging.OutboxBacklog other) -> bool
+Moderato.Messaging.OutboxBacklog.OldestPendingAt.get -> System.DateTimeOffset?
+Moderato.Messaging.OutboxBacklog.OldestPendingAt.init -> void
+Moderato.Messaging.OutboxBacklog.OutboxBacklog() -> void
+Moderato.Messaging.OutboxBacklog.OutboxBacklog(int PendingCount, int DeadLetteredCount, System.DateTimeOffset? OldestPendingAt) -> void
+Moderato.Messaging.OutboxBacklog.PendingCount.get -> int
+Moderato.Messaging.OutboxBacklog.PendingCount.init -> void
+Moderato.Messaging.OutboxMessage
+Moderato.Messaging.OutboxMessage.<Clone>$() -> Moderato.Messaging.OutboxMessage!
+Moderato.Messaging.OutboxMessage.Deconstruct(out Moderato.Messaging.MessageEnvelope! Envelope, out int FailedAttempts) -> void
+Moderato.Messaging.OutboxMessage.Envelope.get -> Moderato.Messaging.MessageEnvelope!
+Moderato.Messaging.OutboxMessage.Envelope.init -> void
+Moderato.Messaging.OutboxMessage.Equals(Moderato.Messaging.OutboxMessage? other) -> bool
+Moderato.Messaging.OutboxMessage.FailedAttempts.get -> int
+Moderato.Messaging.OutboxMessage.FailedAttempts.init -> void
+Moderato.Messaging.OutboxMessage.OutboxMessage(Moderato.Messaging.MessageEnvelope! Envelope, int FailedAttempts) -> void
+Moderato.Messaging.SendFailure
+Moderato.Messaging.SendFailure.<Clone>$() -> Moderato.Messaging.SendFailure!
+Moderato.Messaging.SendFailure.Deconstruct(out System.Guid MessageId, out string! Error, out bool IsPermanent) -> void
+Moderato.Messaging.SendFailure.Equals(Moderato.Messaging.SendFailure? other) -> bool
+Moderato.Messaging.SendFailure.Error.get -> string!
+Moderato.Messaging.SendFailure.Error.init -> void
+Moderato.Messaging.SendFailure.IsPermanent.get -> bool
+Moderato.Messaging.SendFailure.IsPermanent.init -> void
+Moderato.Messaging.SendFailure.MessageId.get -> System.Guid
+Moderato.Messaging.SendFailure.MessageId.init -> void
+Moderato.Messaging.SendFailure.SendFailure(System.Guid MessageId, string! Error, bool IsPermanent = false) -> void
+override Moderato.Messaging.DeliveryResult.GetHashCode() -> int
+override Moderato.Messaging.DomainEventHandlerRegistration.Equals(object? obj) -> bool
+override Moderato.Messaging.DomainEventHandlerRegistration.GetHashCode() -> int
+override Moderato.Messaging.DomainEventHandlerRegistration.ToString() -> string!
+override Moderato.Messaging.MessageEnvelope.Equals(object? obj) -> bool
+override Moderato.Messaging.MessageEnvelope.GetHashCode() -> int
+override Moderato.Messaging.MessageEnvelope.ToString() -> string!
+override Moderato.Messaging.MessagePublication.Equals(object? obj) -> bool
+override Moderato.Messaging.MessagePublication.GetHashCode() -> int
+override Moderato.Messaging.MessagePublication.ToString() -> string!
+override Moderato.Messaging.MessageSubscription.Equals(object? obj) -> bool
+override Moderato.Messaging.MessageSubscription.GetHashCode() -> int
+override Moderato.Messaging.MessageSubscription.ToString() -> string!
+override Moderato.Messaging.OutboxBacklog.GetHashCode() -> int
+override Moderato.Messaging.OutboxMessage.Equals(object? obj) -> bool
+override Moderato.Messaging.OutboxMessage.GetHashCode() -> int
+override Moderato.Messaging.OutboxMessage.ToString() -> string!
+override Moderato.Messaging.SendFailure.Equals(object? obj) -> bool
+override Moderato.Messaging.SendFailure.GetHashCode() -> int
+override Moderato.Messaging.SendFailure.ToString() -> string!
+static Moderato.Messaging.DeliveryResult.Duplicate.get -> Moderato.Messaging.DeliveryResult
+static Moderato.Messaging.DeliveryResult.Handled.get -> Moderato.Messaging.DeliveryResult
+static Moderato.Messaging.DeliveryResult.NoHandler.get -> Moderato.Messaging.DeliveryResult
+static Moderato.Messaging.DeliveryResult.operator !=(Moderato.Messaging.DeliveryResult left, Moderato.Messaging.DeliveryResult right) -> bool
+static Moderato.Messaging.DeliveryResult.operator ==(Moderato.Messaging.DeliveryResult left, Moderato.Messaging.DeliveryResult right) -> bool
+static Moderato.Messaging.DeliveryResult.Rejected(string! reason) -> Moderato.Messaging.DeliveryResult
+static Moderato.Messaging.DomainEventHandlerRegistration.operator !=(Moderato.Messaging.DomainEventHandlerRegistration? left, Moderato.Messaging.DomainEventHandlerRegistration? right) -> bool
+static Moderato.Messaging.DomainEventHandlerRegistration.operator ==(Moderato.Messaging.DomainEventHandlerRegistration? left, Moderato.Messaging.DomainEventHandlerRegistration? right) -> bool
+static Moderato.Messaging.MessageEnvelope.operator !=(Moderato.Messaging.MessageEnvelope? left, Moderato.Messaging.MessageEnvelope? right) -> bool
+static Moderato.Messaging.MessageEnvelope.operator ==(Moderato.Messaging.MessageEnvelope? left, Moderato.Messaging.MessageEnvelope? right) -> bool
+static Moderato.Messaging.MessagePublication.operator !=(Moderato.Messaging.MessagePublication? left, Moderato.Messaging.MessagePublication? right) -> bool
+static Moderato.Messaging.MessagePublication.operator ==(Moderato.Messaging.MessagePublication? left, Moderato.Messaging.MessagePublication? right) -> bool
+static Moderato.Messaging.MessageSubscription.operator !=(Moderato.Messaging.MessageSubscription? left, Moderato.Messaging.MessageSubscription? right) -> bool
+static Moderato.Messaging.MessageSubscription.operator ==(Moderato.Messaging.MessageSubscription? left, Moderato.Messaging.MessageSubscription? right) -> bool
+static Moderato.Messaging.OutboxBacklog.operator !=(Moderato.Messaging.OutboxBacklog left, Moderato.Messaging.OutboxBacklog right) -> bool
+static Moderato.Messaging.OutboxBacklog.operator ==(Moderato.Messaging.OutboxBacklog left, Moderato.Messaging.OutboxBacklog right) -> bool
+static Moderato.Messaging.OutboxMessage.operator !=(Moderato.Messaging.OutboxMessage? left, Moderato.Messaging.OutboxMessage? right) -> bool
+static Moderato.Messaging.OutboxMessage.operator ==(Moderato.Messaging.OutboxMessage? left, Moderato.Messaging.OutboxMessage? right) -> bool
+static Moderato.Messaging.SendFailure.operator !=(Moderato.Messaging.SendFailure? left, Moderato.Messaging.SendFailure? right) -> bool
+static Moderato.Messaging.SendFailure.operator ==(Moderato.Messaging.SendFailure? left, Moderato.Messaging.SendFailure? right) -> bool
+~override Moderato.Messaging.DeliveryResult.Equals(object obj) -> bool
+~override Moderato.Messaging.DeliveryResult.ToString() -> string
+~override Moderato.Messaging.OutboxBacklog.Equals(object obj) -> bool
+~override Moderato.Messaging.OutboxBacklog.ToString() -> string

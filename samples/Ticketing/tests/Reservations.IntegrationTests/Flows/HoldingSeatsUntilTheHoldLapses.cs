@@ -1,4 +1,5 @@
 using Catalog.Application.Contracts.Performances;
+using Moderato.Messaging;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;

@@ -2,7 +2,6 @@ using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 using Moderato.Messaging.Tests.Fixtures;
 

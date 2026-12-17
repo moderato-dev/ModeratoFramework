@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 using Moderato.Messaging.Tests.Fixtures;
 

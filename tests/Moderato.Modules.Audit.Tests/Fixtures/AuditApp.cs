@@ -6,14 +6,15 @@ using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.Messaging;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
@@ -90,7 +91,7 @@ public sealed class AuditApp : IAsyncDisposable
     public async Task<long> WriteNoteAsync(string tenantId, string userId, string text)
     {
         await using var scope = _app.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenantId));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
         var note = new NoteRow { Text = text };
@@ -139,7 +140,7 @@ public sealed class AuditApp : IAsyncDisposable
 
     private sealed class TestTenants : ITenantCatalog
     {
-        private static readonly TenantInfo[] Tenants = [new(new TenantId("acme"), "Acme"), new(new TenantId("globex"), "Globex")];
+        private static readonly TenantInfo[] Tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<TenantInfo>>(Tenants);
 

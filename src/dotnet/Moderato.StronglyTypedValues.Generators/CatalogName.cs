@@ -11,7 +11,7 @@ namespace Moderato.StronglyTypedValues.Generators;
 internal static class CatalogName
 {
     private static readonly HashSet<string> LayerSegments =
-        new(["Domain", "Contracts", "Application", "Infrastructure", "Api", "Host"], StringComparer.Ordinal);
+        new(["Domain", "Contracts", "Application", "Infrastructure", "Api", "Host", "Primitives"], StringComparer.Ordinal);
 
     public static (string Namespace, string ClassName) For(string assemblyName)
     {

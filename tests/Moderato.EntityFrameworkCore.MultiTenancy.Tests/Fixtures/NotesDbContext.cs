@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests.Fixtures;
 

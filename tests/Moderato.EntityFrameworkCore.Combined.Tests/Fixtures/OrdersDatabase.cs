@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
+using Moderato.Auditing.Primitives;
 using Moderato.Migrations;
-using Moderato.Modules.Audit.Contracts;
 using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;

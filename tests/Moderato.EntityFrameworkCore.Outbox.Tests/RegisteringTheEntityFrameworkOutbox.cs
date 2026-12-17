@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Outbox.Tests.Fixtures;
 using Moderato.Messaging;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 

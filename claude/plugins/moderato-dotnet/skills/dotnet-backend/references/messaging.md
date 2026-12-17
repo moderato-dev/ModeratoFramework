@@ -96,7 +96,7 @@ services.AddMessaging(Name, messaging => messaging
 - Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
 
 ## Audit records travel the same way
-`UseEntityFrameworkAuditing` publishes `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Modules.Audit.Contracts`); the host's `AddAuditModule` subscribes. See [audit.md](audit.md).
+`UseEntityFrameworkAuditing` publishes `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`); the host's `AddAuditModule` subscribes. See [audit.md](audit.md).
 
 ## Tests
 Convention tests over the app's registry (`factory.Services.GetRequiredService<IMessagingRegistry>()`, `Moderato.Testing.Architecture`): `MessagingConventions.EveryHandlerIsRegistered(registry, applicationAssemblies)` and `MessagingConventions.EverySubscribedEventIsPublished(registry, typeof(<EventPublishedOutsideTheApp>))`.

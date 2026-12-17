@@ -16,6 +16,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <!-- End to end: the handler's aggregate and outbox message commit with the idempotency record. -->
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />

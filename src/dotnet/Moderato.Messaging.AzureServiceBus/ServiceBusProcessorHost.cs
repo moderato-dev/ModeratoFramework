@@ -2,7 +2,6 @@ using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus;
 

@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
-using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;

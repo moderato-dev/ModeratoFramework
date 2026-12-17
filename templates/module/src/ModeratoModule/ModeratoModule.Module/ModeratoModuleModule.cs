@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;

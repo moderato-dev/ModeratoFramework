@@ -14,6 +14,18 @@ public sealed class ReferencingOtherAssemblies
         VerifyAsync("Banking.Domain", ["Banking.Domain.Shared", "Moderato.StronglyTypedValues", "Moderato.Domain", "Moderato.Layer.Domain", "Microsoft.Bcl.TimeProvider"]);
 
     [Fact]
+    public Task Domain_Shared_on_its_layer_package_and_any_family_primitives_is_not_reported() =>
+        VerifyAsync("Banking.Domain.Shared", ["Moderato.Layer.Domain.Shared", "Moderato.MultiTenancy.Primitives", "Moderato.Billing.Primitives"]);
+
+    [Fact]
+    public Task A_domain_project_seeing_a_family_abstractions_package_is_reported() =>
+        VerifyAsync(
+            "Banking.Domain",
+            ["Moderato.MultiTenancy.Abstractions", "Acme.Primitives"],
+            Expected(DiagnosticIds.DomainReference, "Banking.Domain", "Moderato.MultiTenancy.Abstractions"),
+            Expected(DiagnosticIds.DomainReference, "Banking.Domain", "Acme.Primitives"));
+
+    [Fact]
     public Task A_domain_project_referencing_EF_Core_ASP_NET_Core_or_other_packages_is_reported() =>
         VerifyAsync(
             "Banking.Domain",

@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Idempotency.Abstractions;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Idempotency.Tests;

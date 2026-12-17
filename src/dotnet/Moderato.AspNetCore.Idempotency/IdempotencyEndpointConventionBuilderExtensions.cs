@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency;
 

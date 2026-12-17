@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy;
 

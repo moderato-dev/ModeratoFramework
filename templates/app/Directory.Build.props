@@ -14,6 +14,9 @@
   <PropertyGroup>
     <!-- Project-specific settings only. Everything else comes from Moderato.Sdk. -->
 
+    <!-- Multi-tenant app (ADR-0042): Moderato.Sdk adds the multitenancy package next to each Moderato.Layer.* package. -->
+    <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
+
     <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath Condition="'$(MODERATO_ARTIFACTS_PATH)' != ''">$(MODERATO_ARTIFACTS_PATH)</ArtifactsPath>

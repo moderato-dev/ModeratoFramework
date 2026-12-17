@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 using Moderato.EntityFrameworkCore.MultiTenancy;
-using Moderato.Modules.Audit.Contracts;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 
@@ -69,7 +69,7 @@ public sealed class AuditingATenantDatabase(OrdersDatabase database) : IClassFix
             {
                 var row = new OrderRow { Customer = "Default order" };
                 db.Orders.Add(row);
-                db.Entry(row).Property(TenantOwnership.TenantIdProperty).CurrentValue = new TenantId("acme");
+                db.Entry(row).Property(TenantOwnership.TenantIdProperty).CurrentValue = TenantId.From("acme");
                 await db.SaveChangesAsync(Token);
                 return row.Id;
             }

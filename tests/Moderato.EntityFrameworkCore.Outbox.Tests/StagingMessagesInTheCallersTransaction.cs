@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.EntityFrameworkCore.Outbox.Tests.Fixtures;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 
 namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 

@@ -1,8 +1,9 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Auditing.Primitives;
 using Moderato.Messaging.Abstractions;
-using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
 
 namespace Moderato.Modules.Audit;

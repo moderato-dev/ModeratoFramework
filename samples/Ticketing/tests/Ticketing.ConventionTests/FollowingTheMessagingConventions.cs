@@ -1,6 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Moderato.Testing.Architecture;
 
 namespace Ticketing.ConventionTests;

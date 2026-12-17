@@ -2,10 +2,12 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
 
 namespace Moderato.Jobs.Contract;
@@ -138,13 +140,13 @@ public sealed record ContractRun(
 /// <summary>A tenant catalog the tests change while the host runs.</summary>
 public sealed class ContractTenants : ITenantCatalog
 {
-    private readonly Collection<TenantInfo> _tenants = [new(new TenantId("acme"), "Acme"), new(new TenantId("globex"), "Globex")];
+    private readonly Collection<TenantInfo> _tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
 
     public void Add(string tenantId)
     {
         lock (_tenants)
         {
-            _tenants.Add(new TenantInfo(new TenantId(tenantId), tenantId));
+            _tenants.Add(new TenantInfo(TenantId.From(tenantId), tenantId));
         }
     }
 

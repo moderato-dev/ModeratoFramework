@@ -1,11 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy.Tests;
 
 public sealed class ATenantContextAccessor
 {
-    private static readonly TenantId Acme = new("acme");
+    private static readonly TenantId Acme = TenantId.From("acme");
 
     [Fact]
     public void Is_in_host_scope_until_a_tenant_is_set() => Assert.True(new TenantContextAccessor().IsHostScope);
@@ -26,7 +27,7 @@ public sealed class ATenantContextAccessor
         var accessor = new TenantContextAccessor();
         accessor.Set(Acme);
 
-        accessor.Set(new TenantId("acme"));
+        accessor.Set(TenantId.From("acme"));
 
         Assert.Equal(Acme, accessor.TenantId);
     }
@@ -37,7 +38,7 @@ public sealed class ATenantContextAccessor
         var accessor = new TenantContextAccessor();
         accessor.Set(Acme);
 
-        Assert.Throws<InvalidOperationException>(() => accessor.Set(new TenantId("globex")));
+        Assert.Throws<InvalidOperationException>(() => accessor.Set(TenantId.From("globex")));
     }
 
     [Fact]

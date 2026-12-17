@@ -1,4 +1,4 @@
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Auditing.Primitives;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 

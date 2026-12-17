@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- AuditLevel, AuditScopeId: the record model travels; the interfaces stay here. -->
+    <ProjectReference Include="../Moderato.Auditing.Primitives/Moderato.Auditing.Primitives.csproj" />
+  </ItemGroup>
 </Project>

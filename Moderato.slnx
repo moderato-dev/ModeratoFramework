@@ -6,13 +6,17 @@
     <Project Path="tests/Moderato.Analyzers.Tests/Moderato.Analyzers.Tests.csproj" />
   </Folder>
   <Folder Name="/Level0/">
+    <Project Path="src/dotnet/Moderato.Auditing.Primitives/Moderato.Auditing.Primitives.csproj" />
     <Project Path="src/dotnet/Moderato.Contracts/Moderato.Contracts.csproj" />
     <Project Path="src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" />
+    <Project Path="src/dotnet/Moderato.MultiTenancy.Primitives/Moderato.MultiTenancy.Primitives.csproj" />
     <Project Path="src/dotnet/Moderato.Results/Moderato.Results.csproj" />
     <Project Path="src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" />
     <Project Path="src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <Project Path="tests/Moderato.Auditing.Primitives.Tests/Moderato.Auditing.Primitives.Tests.csproj" />
     <Project Path="tests/Moderato.Contracts.Tests/Moderato.Contracts.Tests.csproj" />
     <Project Path="tests/Moderato.Localization.Generators.Tests/Moderato.Localization.Generators.Tests.csproj" />
+    <Project Path="tests/Moderato.MultiTenancy.Primitives.Tests/Moderato.MultiTenancy.Primitives.Tests.csproj" />
     <Project Path="tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj" />
     <Project Path="tests/Moderato.StronglyTypedValues.Generators.Tests/Moderato.StronglyTypedValues.Generators.Tests.csproj" />
     <Project Path="tests/Moderato.StronglyTypedValues.Tests/Moderato.StronglyTypedValues.Tests.csproj" />
@@ -22,6 +26,7 @@
     <Project Path="src/dotnet/Moderato.Auditing/Moderato.Auditing.csproj" />
     <Project Path="src/dotnet/Moderato.Context/Moderato.Context.csproj" />
     <Project Path="src/dotnet/Moderato.Domain/Moderato.Domain.csproj" />
+    <Project Path="src/dotnet/Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs/Moderato.Jobs.csproj" />
@@ -32,10 +37,10 @@
     <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <Project Path="tests/Moderato.Auditing.Abstractions.Tests/Moderato.Auditing.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
     <Project Path="tests/Moderato.Domain.Tests/Moderato.Domain.Tests.csproj" />
+    <Project Path="tests/Moderato.Idempotency.Abstractions.Tests/Moderato.Idempotency.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Abstractions.Tests/Moderato.Jobs.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.InMemory.Tests/Moderato.Jobs.InMemory.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Tests/Moderato.Jobs.Tests.csproj" />
@@ -111,9 +116,11 @@
     <Project Path="src/dotnet/Moderato.Layer.Api/Moderato.Layer.Api.csproj" />
     <Project Path="src/dotnet/Moderato.Layer.Application/Moderato.Layer.Application.csproj" />
     <Project Path="src/dotnet/Moderato.Layer.Contracts/Moderato.Layer.Contracts.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Domain.Shared/Moderato.Layer.Domain.Shared.csproj" />
     <Project Path="src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj" />
     <Project Path="src/dotnet/Moderato.Layer.Host/Moderato.Layer.Host.csproj" />
     <Project Path="src/dotnet/Moderato.Layer.Infrastructure.EfCore/Moderato.Layer.Infrastructure.EfCore.csproj" />
+    <Project Path="src/dotnet/Moderato.Layer.Module/Moderato.Layer.Module.csproj" />
     <Project Path="src/dotnet/Moderato.Layer.Testing/Moderato.Layer.Testing.csproj" />
   </Folder>
   <Folder Name="/Templates/">

@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Moderato.Messaging.Abstractions;
+using Moderato.Auditing.Primitives;
+using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Audit.Contracts;
 

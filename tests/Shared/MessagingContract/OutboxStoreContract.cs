@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Time.Testing;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.Contract;
 

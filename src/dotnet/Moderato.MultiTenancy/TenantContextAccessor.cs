@@ -1,4 +1,5 @@
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy;
 

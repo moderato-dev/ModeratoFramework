@@ -2,7 +2,6 @@ using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.Contract;
 using Moderato.Messaging.InProcess;
 

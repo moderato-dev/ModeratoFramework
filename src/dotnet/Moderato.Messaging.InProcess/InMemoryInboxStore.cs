@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.InProcess;
 

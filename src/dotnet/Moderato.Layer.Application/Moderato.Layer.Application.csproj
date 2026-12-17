@@ -8,7 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" PrivateAssets="none" />

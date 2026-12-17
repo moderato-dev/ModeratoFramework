@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.EntityFrameworkCore.Idempotency.Tests.Fixtures;
+using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 

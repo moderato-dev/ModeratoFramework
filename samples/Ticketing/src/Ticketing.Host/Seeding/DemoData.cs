@@ -9,6 +9,7 @@ using Catalog.Domain.Shared.Performances;
 using Moderato.Messaging;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes.CreateDiscountCode;
 using Reservations.Domain.Shared.DiscountCodes;

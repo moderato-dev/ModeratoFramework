@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.MultiTenancy;
 
@@ -12,7 +14,8 @@ public static class MultiTenancyServiceCollectionExtensions
 {
     /// <summary>
     /// Adds the scoped <see cref="ITenantContext"/> (<see cref="TenantContextAccessor"/>) and the tenant carrier, after the
-    /// context propagation (<see cref="ContextServiceCollectionExtensions.AddModeratoContext"/>). No catalog: use the overload
+    /// context propagation (<see cref="ContextServiceCollectionExtensions.AddModeratoContext"/>), and the strongly typed value catalog
+    /// with <see cref="TenantId"/> (OpenAPI schema, EF Core converter). No tenant catalog: use the overload
     /// with configuration, or register the <see cref="ITenantCatalog"/> of a tenant management module.
     /// </summary>
     /// <param name="services">The services.</param>
@@ -22,6 +25,7 @@ public static class MultiTenancyServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddModeratoContext();
+        services.AddStronglyTypedValues(MultiTenancyStronglyTypedValues.Catalog);
         services.TryAddScoped<TenantContextAccessor>();
         services.TryAddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantContextAccessor>());
         return services.AddContextCarrier(provider => new TenantContextCarrier(provider.GetRequiredService<ITenantContext>()));

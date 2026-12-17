@@ -64,6 +64,6 @@ static Moderato.Testing.Architecture.ModuleConventions.For(System.Action<Moderat
 static Moderato.Testing.Architecture.SchemaProperty.operator !=(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
 static Moderato.Testing.Architecture.SchemaProperty.operator ==(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
 Moderato.Testing.Architecture.MessagingConventions
-static Moderato.Testing.Architecture.MessagingConventions.EveryHandlerIsRegistered(Moderato.Messaging.Abstractions.IMessagingRegistry! registry, System.Collections.Generic.IEnumerable<System.Reflection.Assembly!>! assemblies) -> void
-static Moderato.Testing.Architecture.MessagingConventions.EverySubscribedEventIsPublished(Moderato.Messaging.Abstractions.IMessagingRegistry! registry, params System.Type![]! publishedElsewhere) -> void
+static Moderato.Testing.Architecture.MessagingConventions.EveryHandlerIsRegistered(Moderato.Messaging.IMessagingRegistry! registry, System.Collections.Generic.IEnumerable<System.Reflection.Assembly!>! assemblies) -> void
+static Moderato.Testing.Architecture.MessagingConventions.EverySubscribedEventIsPublished(Moderato.Messaging.IMessagingRegistry! registry, params System.Type![]! publishedElsewhere) -> void
 Moderato.Testing.Architecture.ModuleConventions.PermissionNamesFollowTheFormat(string! module) -> Moderato.Testing.Architecture.ModuleConventions!

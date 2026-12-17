@@ -4,7 +4,7 @@ using Banking.Domain.Shared.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 
 namespace Banking.IntegrationTests.Flows;
 

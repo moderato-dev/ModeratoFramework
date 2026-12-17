@@ -25,13 +25,13 @@ public sealed class SerializingIdsAsJson
     public void Guid_and_string_ids_are_json_strings()
     {
         Assert.Equal("\"0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47\"", JsonSerializer.Serialize(Account, Options));
-        Assert.Equal("\"acme\"", JsonSerializer.Serialize(new TenantId("acme"), Options));
+        Assert.Equal("\"acme\"", JsonSerializer.Serialize(TenantId.From("acme"), Options));
     }
 
     [Fact]
     public void A_payload_with_ids_round_trips()
     {
-        var transfer = new Transfer(Account, new CustomerId(42), new BranchId(7), new TenantId("acme"), Approver: null);
+        var transfer = new Transfer(Account, new CustomerId(42), new BranchId(7), TenantId.From("acme"), Approver: null);
 
         var json = JsonSerializer.Serialize(transfer, Options);
 

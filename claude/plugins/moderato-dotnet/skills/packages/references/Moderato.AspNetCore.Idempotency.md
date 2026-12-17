@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Idempotency
 
-`Idempotency-Key` for create endpoints (ADR-0021): the same request again gets the stored response without a second effect; the key, request hash and response commit in the same transaction as the business change. Storage is a port; an in-memory store is included.
+`Idempotency-Key` for create endpoints (ADR-0021): the same request again gets the stored response without a second effect; the key, request hash and response commit in the same transaction as the business change. The store port `IIdempotencyStore` lives in [Moderato.Idempotency.Abstractions](Moderato.Idempotency.Abstractions.md); an in-memory store is included.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Idempotency" />` (or via `Moderato.Layer.Api`)
@@ -36,15 +36,8 @@ request.WithIdempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9324");
 
 Stored and replayed: 2xx (the effect happened) and the handler's final business answers 404, 410, 422 (nothing changed; a retry of the same attempt keeps its answer instead of succeeding later). Not stored, so a retry runs again and the transaction is rolled back: 400 (shape; the client may fix the body under the same key), 409/412/429 (transient conflicts), 5xx (rolled back, safe to retry), anything else.
 
-## Port: `IIdempotencyStore` (contract for store adapters)
-```csharp
-Task<IdempotencyClaim> BeginAsync(IdempotencyRequest request, CancellationToken cancellationToken);   // Claimed | Completed(response) | InFlight | KeyReused
-Task CompleteAsync(IdempotencyKey key, IdempotentResponse response, CancellationToken cancellationToken);
-Task AbandonAsync(IdempotencyKey key, CancellationToken cancellationToken);
-// IdempotencyRequest(Key, RequestHash, ExpiresAt) · IdempotencyKey(TenantId?, UserId?, Endpoint, Key).Id = 64 hex (PK)
-// IdempotentResponse(StatusCode, IReadOnlyDictionary<string,string> Headers, ReadOnlyMemory<byte> Body)
-```
-Resolved per request from `RequestServices`: keyed by `WithIdempotencyStore(key)`; else, on an endpoint of `MapModules()`, keyed by the module name when the module registered one; else unkeyed, so a database store shares the module's scoped DbContext with the handler. Outside Development the start fails (`InvalidOperationException`, after the server started) when an idempotent `MapModules()` endpoint's module has no keyed store: the unkeyed fallback would not commit with the module's changes. Sequence of a database store (EF Core):
+## Store resolution and sequence
+The port ([Moderato.Idempotency.Abstractions](Moderato.Idempotency.Abstractions.md)) is resolved per request from `RequestServices`: keyed by `WithIdempotencyStore(key)`; else, on an endpoint of `MapModules()`, keyed by the module name when the module registered one; else unkeyed, so a database store shares the module's scoped DbContext with the handler. Outside Development the start fails (`InvalidOperationException`, after the server started) when an idempotent `MapModules()` endpoint's module has no keyed store: the unkeyed fallback would not commit with the module's changes. Sequence of a database store (EF Core):
 
 1. `BeginAsync`: on the module DbContext begin a transaction (read committed); delete the row of `Key.Id` if `ExpiresAt <= now`; INSERT the pending row (`Id`, tenant, user, endpoint, key, `RequestHash`, `ExpiresAt`, no response) with a short lock timeout.
    - Inserted → `Claimed`; the transaction stays open.

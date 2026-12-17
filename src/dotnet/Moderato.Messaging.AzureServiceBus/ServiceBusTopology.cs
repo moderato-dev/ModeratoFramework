@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus;
 

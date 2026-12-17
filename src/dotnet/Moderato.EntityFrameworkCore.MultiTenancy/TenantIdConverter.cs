@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
@@ -8,7 +8,7 @@ public sealed class TenantIdConverter : ValueConverter<TenantId, string>
 {
     /// <summary>Creates the converter.</summary>
     public TenantIdConverter()
-        : base(id => id.Value, value => new TenantId(value))
+        : base(id => id.Value, value => TenantId.Parse(value, null))
     {
     }
 }

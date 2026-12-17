@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 
 namespace Moderato.AspNetCore.Auditing;
 

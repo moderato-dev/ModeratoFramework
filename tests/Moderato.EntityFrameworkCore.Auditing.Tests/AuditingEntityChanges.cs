@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing.Tests.Fixtures;
-using Moderato.Modules.Audit.Contracts;
 
 namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 

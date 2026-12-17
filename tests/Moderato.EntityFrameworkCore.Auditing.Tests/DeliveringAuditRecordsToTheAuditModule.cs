@@ -5,13 +5,13 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing.Tests.Fixtures;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
-using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Auditing.Tests;

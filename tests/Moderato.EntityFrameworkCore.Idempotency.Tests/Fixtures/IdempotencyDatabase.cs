@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.Idempotency.Contract;
+using Moderato.Idempotency.Abstractions;
 using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests.Fixtures;

@@ -11,7 +11,7 @@ public sealed class AnId
     public void Is_created_from_its_value_with_From() => Assert.Equal(new CustomerId(42), CustomerId.From(42));
 
     [Fact]
-    public void Is_equal_to_an_id_with_the_same_value() => Assert.Equal(new TenantId("acme"), TenantId.From("acme"));
+    public void Is_equal_to_an_id_with_the_same_value() => Assert.Equal(TenantId.From("acme"), TenantId.From("acme"));
 
     [Fact]
     public void Formats_as_the_raw_value()
@@ -20,7 +20,7 @@ public sealed class AnId
 
         Assert.Equal("42", new CustomerId(42).ToString());
         Assert.Equal("7", new BranchId(7).ToString());
-        Assert.Equal("acme", new TenantId("acme").ToString());
+        Assert.Equal("acme", TenantId.From("acme").ToString());
         Assert.Equal("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47", new AccountId(account).ToString());
     }
 
@@ -53,7 +53,7 @@ public sealed class AnId
         Assert.Equal(new CustomerId(long.MaxValue), CustomerId.Parse(new CustomerId(long.MaxValue).ToString(), null));
         Assert.Equal(new BranchId(-1), BranchId.Parse(new BranchId(-1).ToString(), null));
         Assert.Equal(account, AccountId.Parse(account.ToString(), null));
-        Assert.Equal(new TenantId("acme"), TenantId.Parse("acme", null));
+        Assert.Equal(TenantId.From("acme"), TenantId.Parse("acme", null));
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class AnId
     {
         Assert.Equal(new CustomerId(42), CustomerId.Parse("/42".AsSpan(1), null));
         Assert.True(TenantId.TryParse("t:acme".AsSpan(2), null, out var tenant));
-        Assert.Equal(new TenantId("acme"), tenant);
+        Assert.Equal(TenantId.From("acme"), tenant);
     }
 
     [Theory]

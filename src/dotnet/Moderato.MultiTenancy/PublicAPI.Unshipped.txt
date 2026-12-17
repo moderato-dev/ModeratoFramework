@@ -5,9 +5,9 @@ Moderato.MultiTenancy.MultiTenancyOptions.MultiTenancyOptions() -> void
 Moderato.MultiTenancy.MultiTenancyOptions.Tenants.get -> System.Collections.Generic.IList<Moderato.MultiTenancy.TenantOptions!>!
 Moderato.MultiTenancy.MultiTenancyServiceCollectionExtensions
 Moderato.MultiTenancy.TenantContextAccessor
-Moderato.MultiTenancy.TenantContextAccessor.Set(Moderato.MultiTenancy.Abstractions.TenantId tenantId) -> void
+Moderato.MultiTenancy.TenantContextAccessor.Set(Moderato.MultiTenancy.Primitives.TenantId tenantId) -> void
 Moderato.MultiTenancy.TenantContextAccessor.TenantContextAccessor() -> void
-Moderato.MultiTenancy.TenantContextAccessor.TenantId.get -> Moderato.MultiTenancy.Abstractions.TenantId?
+Moderato.MultiTenancy.TenantContextAccessor.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId?
 Moderato.MultiTenancy.TenantOptions
 Moderato.MultiTenancy.TenantOptions.Id.get -> string!
 Moderato.MultiTenancy.TenantOptions.Id.set -> void

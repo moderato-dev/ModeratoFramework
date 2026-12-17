@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Logging;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus;
 

@@ -7,7 +7,8 @@ namespace Moderato.Analyzers.Architecture;
 /// Assemblies Domain and Domain.Shared may see (ADR-0012: BCL-only packages): the shared framework
 /// (everything from the Microsoft.NETCore.App reference pack, which on net11.0 includes the pruned
 /// Microsoft.Extensions.*.Abstractions, Options and Primitives), well-known BCL names as a fallback, BCL
-/// polyfills (<c>Microsoft.Bcl.*</c>), the BCL-only Moderato packages, and the names listed in the .globalconfig key
+/// polyfills (<c>Microsoft.Bcl.*</c>), the level-0 Moderato packages (ADR-0042: named, plus every <c>Moderato.*.Primitives</c>),
+/// <c>Moderato.Domain</c> and the layer packages of Domain.Shared, Domain and Contracts, and the names listed in the .globalconfig key
 /// <c>moderato.domain_allowed_references</c> (comma separated; a trailing <c>*</c> matches a prefix).
 /// </summary>
 internal sealed class BclOnlyReferences
@@ -26,10 +27,17 @@ internal sealed class BclOnlyReferences
         "Microsoft.VisualBasic",
         "Moderato.Results",
         "Moderato.StronglyTypedValues",
-        "Moderato.Domain",
+        "Moderato.StronglyTypedValues.Generators",
         "Moderato.Contracts",
+        "Moderato.Localization.Generators",
+        "Moderato.Domain",
+        "Moderato.Layer.Domain.Shared",
         "Moderato.Layer.Domain",
         "Moderato.Layer.Contracts");
+
+    // Every family's .Primitives package is level 0 (ADR-0042): a new family needs no list change.
+    private const string FrameworkPrefix = "Moderato.";
+    private const string PrimitivesSuffix = ".Primitives";
 
     private static readonly ImmutableArray<string> Prefixes =
         ImmutableArray.Create("System.", "Microsoft.VisualBasic.", "Microsoft.Win32.", "Microsoft.Bcl.");
@@ -64,6 +72,7 @@ internal sealed class BclOnlyReferences
     public bool IsAllowed(string name, bool isSharedFramework) =>
         isSharedFramework
         || Names.Contains(name)
+        || (name.StartsWith(FrameworkPrefix, StringComparison.Ordinal) && name.EndsWith(PrimitivesSuffix, StringComparison.Ordinal))
         || StartsWithAny(name, Prefixes)
         || _extraNames.Contains(name, StringComparer.Ordinal)
         || StartsWithAny(name, _extraPrefixes);

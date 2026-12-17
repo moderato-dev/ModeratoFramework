@@ -1,7 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 
 namespace Moderato.EntityFrameworkCore.Outbox;
 

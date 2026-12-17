@@ -1,4 +1,5 @@
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy;
 
@@ -8,7 +9,7 @@ internal sealed class ConfigurationTenantCatalog(MultiTenancyOptions options) : 
     private readonly TenantInfo[] _tenants =
     [
         .. options.Tenants
-            .Select(tenant => new TenantInfo(new TenantId(tenant.Id), tenant.Name))
+            .Select(tenant => new TenantInfo(TenantId.From(tenant.Id), tenant.Name))
             .OrderBy(tenant => tenant.Id.Value, StringComparer.Ordinal),
     ];
 

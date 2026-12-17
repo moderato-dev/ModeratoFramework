@@ -1,47 +1,12 @@
 #nullable enable
 const Moderato.Modules.Audit.Contracts.AuditPermissions.RecordsRead = "audit.records.read" -> string!
-const Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.MessageTypeSuffix = "audit-recorded.v1" -> string!
 Moderato.Modules.Audit.Contracts.AuditPermissions
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Action.get -> string!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Action.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.AuditRecordedIntegrationEvent() -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.AuditRecordedIntegrationEvent(Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent! original) -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Changes.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Audit.Contracts.AuditWireFieldChange!>!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Changes.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EntityId.get -> string!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EntityId.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EntityType.get -> string!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EntityType.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EventKey.get -> string?
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EventKey.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Module.get -> string!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Module.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.OccurredAt.get -> System.DateTimeOffset
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.OccurredAt.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ParentScopeId.get -> System.Guid?
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ParentScopeId.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.RecordId.get -> System.Guid
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.RecordId.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ScopeId.get -> System.Guid
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ScopeId.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ScopeKey.get -> string!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ScopeKey.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ScopeParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Modules.Audit.Contracts.AuditWireValue!>!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ScopeParameters.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.TenantId.get -> string?
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.TenantId.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ToAuditRecord() -> Moderato.Auditing.Abstractions.AuditRecord!
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.TraceId.get -> string?
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.TraceId.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.UserId.get -> string?
-Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.UserId.init -> void
 Moderato.Modules.Audit.Contracts.AuditRecordItem
 Moderato.Modules.Audit.Contracts.AuditRecordItem.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditRecordItem!
 Moderato.Modules.Audit.Contracts.AuditRecordItem.Action.get -> string!
 Moderato.Modules.Audit.Contracts.AuditRecordItem.Action.init -> void
 Moderato.Modules.Audit.Contracts.AuditRecordItem.AuditRecordItem() -> void
-Moderato.Modules.Audit.Contracts.AuditRecordItem.Changes.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Audit.Contracts.AuditWireFieldChange!>!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Changes.get -> System.Collections.Generic.IReadOnlyList<Moderato.Auditing.Primitives.AuditWireFieldChange!>!
 Moderato.Modules.Audit.Contracts.AuditRecordItem.Changes.init -> void
 Moderato.Modules.Audit.Contracts.AuditRecordItem.EntityId.get -> string!
 Moderato.Modules.Audit.Contracts.AuditRecordItem.EntityId.init -> void
@@ -62,7 +27,7 @@ Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeId.get -> System.Guid
 Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeId.init -> void
 Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeKey.get -> string!
 Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeKey.init -> void
-Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Modules.Audit.Contracts.AuditWireValue!>!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditWireValue!>!
 Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeParameters.init -> void
 Moderato.Modules.Audit.Contracts.AuditRecordItem.TraceId.get -> string?
 Moderato.Modules.Audit.Contracts.AuditRecordItem.TraceId.init -> void
@@ -89,33 +54,6 @@ Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TraceId.get -> string?
 Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TraceId.init -> void
 Moderato.Modules.Audit.Contracts.AuditRecordsQuery.UserId.get -> string?
 Moderato.Modules.Audit.Contracts.AuditRecordsQuery.UserId.init -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditWireFieldChange!
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.AuditWireFieldChange(string! Field, Moderato.Modules.Audit.Contracts.AuditWireValue? OldValue, Moderato.Modules.Audit.Contracts.AuditWireValue? NewValue, bool IsValueExcluded) -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.Deconstruct(out string! Field, out Moderato.Modules.Audit.Contracts.AuditWireValue? OldValue, out Moderato.Modules.Audit.Contracts.AuditWireValue? NewValue, out bool IsValueExcluded) -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.Equals(Moderato.Modules.Audit.Contracts.AuditWireFieldChange? other) -> bool
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.Field.get -> string!
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.Field.init -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.IsValueExcluded.get -> bool
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.IsValueExcluded.init -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.NewValue.get -> Moderato.Modules.Audit.Contracts.AuditWireValue?
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.NewValue.init -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.OldValue.get -> Moderato.Modules.Audit.Contracts.AuditWireValue?
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.OldValue.init -> void
-Moderato.Modules.Audit.Contracts.AuditWireFieldChange.ToAuditFieldChange() -> Moderato.Auditing.Abstractions.AuditFieldChange!
-Moderato.Modules.Audit.Contracts.AuditWireValue
-Moderato.Modules.Audit.Contracts.AuditWireValue.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditWireValue!
-Moderato.Modules.Audit.Contracts.AuditWireValue.AuditWireValue(string! Kind, string! Value) -> void
-Moderato.Modules.Audit.Contracts.AuditWireValue.Deconstruct(out string! Kind, out string! Value) -> void
-Moderato.Modules.Audit.Contracts.AuditWireValue.Equals(Moderato.Modules.Audit.Contracts.AuditWireValue? other) -> bool
-Moderato.Modules.Audit.Contracts.AuditWireValue.Kind.get -> string!
-Moderato.Modules.Audit.Contracts.AuditWireValue.Kind.init -> void
-Moderato.Modules.Audit.Contracts.AuditWireValue.ToAuditValue() -> Moderato.Auditing.Abstractions.AuditValue
-Moderato.Modules.Audit.Contracts.AuditWireValue.Value.get -> string!
-Moderato.Modules.Audit.Contracts.AuditWireValue.Value.init -> void
-override Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Equals(object? obj) -> bool
-override Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.GetHashCode() -> int
-override Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.ToString() -> string!
 override Moderato.Modules.Audit.Contracts.AuditRecordItem.Equals(object? obj) -> bool
 override Moderato.Modules.Audit.Contracts.AuditRecordItem.GetHashCode() -> int
 override Moderato.Modules.Audit.Contracts.AuditRecordItem.ToString() -> string!
@@ -123,29 +61,9 @@ override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.<Clone>$() -> Modera
 override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Equals(object? obj) -> bool
 override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.GetHashCode() -> int
 override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.ToString() -> string!
-override Moderato.Modules.Audit.Contracts.AuditWireFieldChange.Equals(object? obj) -> bool
-override Moderato.Modules.Audit.Contracts.AuditWireFieldChange.GetHashCode() -> int
-override Moderato.Modules.Audit.Contracts.AuditWireFieldChange.ToString() -> string!
-override Moderato.Modules.Audit.Contracts.AuditWireValue.Equals(object? obj) -> bool
-override Moderato.Modules.Audit.Contracts.AuditWireValue.GetHashCode() -> int
-override Moderato.Modules.Audit.Contracts.AuditWireValue.ToString() -> string!
 override sealed Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
 static Moderato.Modules.Audit.Contracts.AuditPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
-static Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.From(Moderato.Auditing.Abstractions.AuditRecord! record) -> Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent!
-static Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.MessageTypeOf(string! module) -> string!
-static Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent? left, Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent? right) -> bool
-static Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent? left, Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordItem? left, Moderato.Modules.Audit.Contracts.AuditRecordItem? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordItem? left, Moderato.Modules.Audit.Contracts.AuditRecordItem? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
-static Moderato.Modules.Audit.Contracts.AuditWireFieldChange.From(Moderato.Auditing.Abstractions.AuditFieldChange! change) -> Moderato.Modules.Audit.Contracts.AuditWireFieldChange!
-static Moderato.Modules.Audit.Contracts.AuditWireFieldChange.operator !=(Moderato.Modules.Audit.Contracts.AuditWireFieldChange? left, Moderato.Modules.Audit.Contracts.AuditWireFieldChange? right) -> bool
-static Moderato.Modules.Audit.Contracts.AuditWireFieldChange.operator ==(Moderato.Modules.Audit.Contracts.AuditWireFieldChange? left, Moderato.Modules.Audit.Contracts.AuditWireFieldChange? right) -> bool
-static Moderato.Modules.Audit.Contracts.AuditWireValue.From(Moderato.Auditing.Abstractions.AuditValue value) -> Moderato.Modules.Audit.Contracts.AuditWireValue!
-static Moderato.Modules.Audit.Contracts.AuditWireValue.operator !=(Moderato.Modules.Audit.Contracts.AuditWireValue? left, Moderato.Modules.Audit.Contracts.AuditWireValue? right) -> bool
-static Moderato.Modules.Audit.Contracts.AuditWireValue.operator ==(Moderato.Modules.Audit.Contracts.AuditWireValue? left, Moderato.Modules.Audit.Contracts.AuditWireValue? right) -> bool
-virtual Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent!
-virtual Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.EqualityContract.get -> System.Type!
-virtual Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.Equals(Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent? other) -> bool
-virtual Moderato.Modules.Audit.Contracts.AuditRecordedIntegrationEvent.PrintMembers(System.Text.StringBuilder! builder) -> bool

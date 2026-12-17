@@ -5,10 +5,6 @@
   <ItemGroup>
     <ProjectReference Include="../Catalog.Api/Catalog.Api.csproj" />
     <ProjectReference Include="../Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
-    <PackageReference Include="Moderato.Modularity" />
-    <PackageReference Include="Moderato.Messaging" />
-    <PackageReference Include="Moderato.Jobs" />
-    <PackageReference Include="Moderato.Auditing" />
-    <PackageReference Include="Moderato.Localization" />
+    <PackageReference Include="Moderato.Layer.Module" />
   </ItemGroup>
 </Project>

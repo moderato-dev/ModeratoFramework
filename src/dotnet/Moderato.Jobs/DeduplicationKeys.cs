@@ -1,5 +1,5 @@
 using Moderato.Context;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs;
 

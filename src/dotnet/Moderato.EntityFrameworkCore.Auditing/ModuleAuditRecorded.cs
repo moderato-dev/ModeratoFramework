@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Auditing.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 

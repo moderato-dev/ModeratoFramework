@@ -1,3 +1,5 @@
+using Moderato.Auditing.Primitives;
+
 namespace Moderato.Auditing.Abstractions;
 
 /// <summary>Begins audit scopes: <c>.Audited(...)</c> on an endpoint, or explicitly in a handler.</summary>

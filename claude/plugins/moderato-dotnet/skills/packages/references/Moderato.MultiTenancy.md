@@ -9,7 +9,7 @@ Host-neutral multi-tenancy: the scoped, settable tenant context, the `tenant-id`
 ## Use
 ```csharp
 // Edge (HTTP adapter, job runner): once per scope
-scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId("acme"));
+scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From("acme"));
 
 // Infrastructure reads it
 var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId;   // null = host scope

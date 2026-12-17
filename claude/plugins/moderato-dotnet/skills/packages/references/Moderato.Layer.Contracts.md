@@ -15,7 +15,7 @@ Everything a module's `<M>.Application.Contracts` project needs: results, IDs, p
 |Part|Why here|
 |-|-|
 |[Moderato.Results](Moderato.Results.md)|Errors in the contract|
-|[Moderato.StronglyTypedValues](Moderato.StronglyTypedValues.md)|Typed IDs from Domain.Shared in requests and responses|
+|[Moderato.StronglyTypedValues](Moderato.StronglyTypedValues.md) + [Moderato.StronglyTypedValues.Generators](Moderato.StronglyTypedValues.Generators.md)|Typed IDs and value objects in requests, responses and messages|
 |[Moderato.Contracts](Moderato.Contracts.md)|`PageRequest`, `PagedResult`|
 
 ## Rules

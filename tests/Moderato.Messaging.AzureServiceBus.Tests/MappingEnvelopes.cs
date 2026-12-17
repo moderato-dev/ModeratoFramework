@@ -1,6 +1,5 @@
 using Azure.Messaging.ServiceBus;
 using Moderato.Context;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests;
 

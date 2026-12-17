@@ -43,7 +43,6 @@ var next = schedule.GetNextOccurrence(after, TimeZoneInfo.FindSystemTimeZoneById
 |`JobContext`|`JobId` (same for every attempt), `Name`, `Attempt` (from 1), `ScheduledFor`|
 |`IJobScheduler`|`EnqueueAsync`, `ScheduleAsync(runAt)`, both with optional `JobOptions`, returning the job ID; `CancelAsync(jobId)` → `bool`|
 |`JobOptions`|`DeduplicationKey` (≤ 200 characters); `JobOptions.Deduplicate(key)`, `JobOptions.Default`|
-|`IRecurringJobs`|`AddOrUpdateAsync(id, args, schedule, ianaZone, scope)`, `RemoveAsync(id)`: the port the runtime applies declarations through|
 |`JobSchedule`|`Cron(fiveField)`, `Every(interval)`, `Expression`, `GetNextOccurrence(after, zone)`|
 |`RecurringScope`|`Host` (no tenant) or `PerTenant` (one job per tenant of `ITenantCatalog`, each with its tenant)|
 |`JobRetryPolicy`|`MaxAttempts`, `InitialDelay`, `BackoffFactor`, `MaxDelay`, `Jitter`; `Default`, `None`; `GetRetryDelay(failedAttempt, random)`|

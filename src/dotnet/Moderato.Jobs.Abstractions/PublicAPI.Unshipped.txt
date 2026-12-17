@@ -4,9 +4,6 @@ Moderato.Jobs.Abstractions.IJobScheduler
 Moderato.Jobs.Abstractions.IJobScheduler.CancelAsync(string! jobId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Jobs.Abstractions.IJobScheduler.EnqueueAsync<TArgs>(TArgs args, Moderato.Jobs.Abstractions.JobOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 Moderato.Jobs.Abstractions.IJobScheduler.ScheduleAsync<TArgs>(TArgs args, System.DateTimeOffset runAt, Moderato.Jobs.Abstractions.JobOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
-Moderato.Jobs.Abstractions.IRecurringJobs
-Moderato.Jobs.Abstractions.IRecurringJobs.AddOrUpdateAsync<TArgs>(string! id, TArgs args, Moderato.Jobs.Abstractions.JobSchedule schedule, string! ianaTimeZone, Moderato.Jobs.Abstractions.RecurringScope scope, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Moderato.Jobs.Abstractions.IRecurringJobs.RemoveAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Jobs.Abstractions.JobContext
 Moderato.Jobs.Abstractions.JobContext.<Clone>$() -> Moderato.Jobs.Abstractions.JobContext!
 Moderato.Jobs.Abstractions.JobContext.Attempt.get -> int

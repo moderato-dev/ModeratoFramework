@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Moderato.Messaging.AzureServiceBus;
 
 namespace ModeratoApp.ConventionTests;

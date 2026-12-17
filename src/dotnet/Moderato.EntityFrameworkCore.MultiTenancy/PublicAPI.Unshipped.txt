@@ -8,7 +8,7 @@ Moderato.EntityFrameworkCore.MultiTenancy.TenantIdConverter.TenantIdConverter() 
 Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolation
 Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolation.BypassForHostMaintenance(string! reason) -> System.IDisposable!
 Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolation.IsBypassed.get -> bool
-Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolation.TenantId.get -> Moderato.MultiTenancy.Abstractions.TenantId?
+Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolation.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId?
 Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolation.TenantIsolation(Moderato.MultiTenancy.Abstractions.ITenantContext! tenantContext) -> void
 Moderato.EntityFrameworkCore.MultiTenancy.TenantIsolationDbContextOptionsBuilderExtensions
 Moderato.EntityFrameworkCore.MultiTenancy.TenantOwnership

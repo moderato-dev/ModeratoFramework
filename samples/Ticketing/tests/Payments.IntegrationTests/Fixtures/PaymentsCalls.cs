@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;

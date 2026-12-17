@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy.Tests;
 
@@ -16,7 +17,7 @@ public sealed class PropagatingTheTenant : IDisposable
     public void Captures_the_tenant_of_the_scope()
     {
         using var scope = _provider.CreateScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId("acme"));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From("acme"));
 
         var headers = PropagatorOf(scope).Capture();
 
@@ -41,7 +42,7 @@ public sealed class PropagatingTheTenant : IDisposable
         using var restored = PropagatorOf(scope)
             .Restore(new Dictionary<string, string> { [ContextHeaders.TenantId] = "acme" }, scope.ServiceProvider);
 
-        Assert.Equal(new TenantId("acme"), scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId);
+        Assert.Equal(TenantId.From("acme"), scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId);
     }
 
     [Fact]

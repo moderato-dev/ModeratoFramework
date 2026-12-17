@@ -2,8 +2,9 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Moderato.Auditing.Abstractions;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.Auditing;
+using Moderato.Auditing.Primitives;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 

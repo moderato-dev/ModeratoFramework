@@ -17,7 +17,7 @@ Everything a module's `<M>.Application` handlers need: results and the abstracti
 |-|-|
 |[Moderato.Results](Moderato.Results.md)|Handlers return `Result`|
 |[Moderato.Context](Moderato.Context.md)|`ICurrentUser`|
-|[Moderato.MultiTenancy.Abstractions](Moderato.MultiTenancy.Abstractions.md)|`ITenantContext`|
+|[Moderato.MultiTenancy.Abstractions](Moderato.MultiTenancy.Abstractions.md)|`ITenantContext`; added by `ModeratoMultiTenancy=true` (Moderato.Sdk), not bundled|
 |[Moderato.Auditing.Abstractions](Moderato.Auditing.Abstractions.md)|Audit scopes, `IAuditRecordSink`|
 |[Moderato.Jobs.Abstractions](Moderato.Jobs.Abstractions.md)|`IJobScheduler`|
 |[Moderato.Messaging.Abstractions](Moderato.Messaging.Abstractions.md)|`IOutbox`, event handlers|

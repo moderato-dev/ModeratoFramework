@@ -1,3 +1,5 @@
+using Moderato.Auditing.Primitives;
+
 namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>

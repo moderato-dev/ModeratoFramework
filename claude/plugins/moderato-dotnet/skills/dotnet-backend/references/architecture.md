@@ -9,7 +9,7 @@
 ## Projects per module (`dotnet new moderato-module` creates them)
 |Project|Contains|Packages (Layer)|
 |-|-|-|
-|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Results`, `StronglyTypedValues`, `StronglyTypedValues.Generators`, `Localization.Generators`|
+|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
 |`<M>.Domain`|Aggregates, value objects, domain events, ports (repository, integration)|`Layer.Domain`|
 |`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
 |`<M>.Application`|Handlers, event handlers, subscribers, jobs: `<Area>/<UseCase>/`|`Layer.Application`|
@@ -17,7 +17,7 @@
 |`<M>.Database.Migrations`|FluentMigrator migrations of the schema; referenced only by the app's Migrator and tests|`Migrations`|
 |`<M>.Infrastructure.<Integration>`|One adapter per outbound integration|`Moderato.Http`|
 |`<M>.Api`|One `IEndpoint` class per use case, `<Area>/<UseCase>/`|`Layer.Api`|
-|`<M>.Module`|`IModule` implementation|`Modularity`, `Messaging`, `Jobs`, `Auditing`, `Localization`|
+|`<M>.Module`|`IModule` implementation|`Layer.Module`|
 
 Keep projects small (cacheable builds); a change should touch few projects. Layer direction and module isolation are enforced by analyzers MOD05xx and the module's convention tests ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
 

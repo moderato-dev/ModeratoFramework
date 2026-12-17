@@ -11,12 +11,6 @@ import { packageLevel, levelRuleViolation } from '../lib/packages.mjs';
 
 const root = join(repoRoot(import.meta.url), '..');
 
-// Temporary: the two violations ADR-0042 found; #118 moves the types and removes these entries.
-const EXCEPTIONS = new Set([
-  'Moderato.EntityFrameworkCore.Auditing -> Moderato.Modules.Audit.Contracts', // upward: AuditRecordedIntegrationEvent moves to Auditing.Primitives (#118)
-  'Moderato.EntityFrameworkCore.Idempotency -> Moderato.AspNetCore.Idempotency', // sideways: IIdempotencyStore moves to Idempotency.Abstractions (#118)
-]);
-
 // Only the csproj itself: the Moderato.Analyzers reference from Directory.Build.targets is tooling and not read.
 function dotnetGraph() {
   const dir = join(root, 'src', 'dotnet');
@@ -60,11 +54,27 @@ describe('every framework package has a level (scripts/lib/packages.mjs)', () =>
 
 describe('a package references only lower levels (ADR-0042)', () => {
   for (const [from, refs] of graph) test(`${from} keeps the level rule`, () => {
-    const violations = refs.filter((to) => !EXCEPTIONS.has(`${from} -> ${to}`)).map((to) => levelRuleViolation(from, to)).filter(Boolean);
+    const violations = refs.map((to) => levelRuleViolation(from, to)).filter(Boolean);
     assert.deepEqual(violations, []);
   });
-  test('every temporary exception still occurs (remove it once fixed)', () => {
-    const edges = new Set([...graph].flatMap(([from, refs]) => refs.map((to) => `${from} -> ${to}`)));
-    assert.deepEqual([...EXCEPTIONS].filter((e) => !edges.has(e) || !levelRuleViolation(...e.split(' -> '))), []);
-  });
+});
+
+// MOD0503/MOD0504 (analyzer) and ModuleConventions (architecture tests) cannot read this table at run time: they accept
+// `Moderato.*.Primitives` by pattern and name the rest; the named packages must be level 0 + Moderato.Domain + the bundles.
+describe('the allowed lists of Domain and Domain.Shared follow the level table (ADR-0042)', () => {
+  const expected = [
+    ...[...graph.keys()].filter((id) => id.startsWith('Moderato.') && packageLevel(id) === 0 && !id.endsWith('.Primitives')),
+    'Moderato.Domain', 'Moderato.Layer.Domain.Shared', 'Moderato.Layer.Domain', 'Moderato.Layer.Contracts',
+  ].sort();
+  const named = (file, start) => {
+    const text = readFileSync(join(root, file), 'utf8');
+    const from = text.indexOf(start);
+    assert.ok(from >= 0, `${start} not found in ${file}`);
+    const list = text.slice(from, text.indexOf(';', from));
+    return [...list.matchAll(/"(Moderato\.[^"*]+)"/g)].map(([, name]) => name).sort();
+  };
+  test('BclOnlyReferences (MOD0503/MOD0504) names level 0 without .Primitives, Moderato.Domain and the bundles', () =>
+    assert.deepEqual(named('src/dotnet/Moderato.Analyzers/Architecture/BclOnlyReferences.cs', 'Names ='), expected));
+  test('ModuleConventions names level 0 without .Primitives, Moderato.Domain and the bundles', () =>
+    assert.deepEqual(named('src/dotnet/Moderato.Testing.Architecture/ModuleConventions.References.cs', 'BclOnlyNames ='), expected));
 });

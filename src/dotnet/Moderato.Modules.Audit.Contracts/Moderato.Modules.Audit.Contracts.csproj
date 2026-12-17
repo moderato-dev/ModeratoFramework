@@ -6,7 +6,7 @@
   <ItemGroup>
     <!-- IIntegrationEvent, PageRequest, PagedResult. -->
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
-    <!-- AuditRecord ↔ wire form (From, ToAuditRecord). -->
-    <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <!-- AuditRecordedIntegrationEvent, AuditAction: the audit wire contract the module consumes. -->
+    <ProjectReference Include="../Moderato.Auditing.Primitives/Moderato.Auditing.Primitives.csproj" />
   </ItemGroup>
 </Project>

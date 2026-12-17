@@ -4,6 +4,6 @@
   -->
   <ItemGroup>
     <ProjectReference Include="../Reservations.Domain.Shared/Reservations.Domain.Shared.csproj" />
-    <PackageReference Include="Moderato.Contracts" />
+    <PackageReference Include="Moderato.Layer.Contracts" />
   </ItemGroup>
 </Project>

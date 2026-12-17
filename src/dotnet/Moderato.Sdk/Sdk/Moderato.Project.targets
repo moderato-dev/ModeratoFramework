@@ -11,4 +11,20 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
   </PropertyGroup>
+
+  <!-- Opt-in multitenancy (ADR-0042): <ModeratoMultiTenancy>true</ModeratoMultiTenancy> in the app's Directory.Build.props adds
+       the family package that matches the layer package a project references (like UseWPF in Microsoft.NET.Sdk). NuGet
+       dependencies are static, so the layer packages leave the family out; an MSBuild project SDK is resolved before restore. -->
+  <ItemGroup Condition="'$(ModeratoMultiTenancy)' == 'true'">
+    <PackageReference Include="Moderato.MultiTenancy.Primitives"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy.Primitives'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain.Shared'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Contracts'))' == 'true')" />
+    <PackageReference Include="Moderato.MultiTenancy.Abstractions"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy.Abstractions'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Application'))' == 'true')" />
+    <PackageReference Include="Moderato.AspNetCore.MultiTenancy"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.AspNetCore.MultiTenancy'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Api'))' == 'true')" />
+    <PackageReference Include="Moderato.EntityFrameworkCore.MultiTenancy"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.EntityFrameworkCore.MultiTenancy'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Infrastructure.EfCore'))' == 'true')" />
+    <PackageReference Include="Moderato.MultiTenancy"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Host'))' == 'true')" />
+  </ItemGroup>
 </Project>

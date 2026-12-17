@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency.Contract;
 

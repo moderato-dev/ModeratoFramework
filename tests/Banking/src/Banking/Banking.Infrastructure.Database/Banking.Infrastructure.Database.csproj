@@ -2,11 +2,12 @@
   <!--
     Storage model, repositories, read stores and database jobs. The DbContext maps the tables the module's migrations
     create (Banking.Database.Migrations, ADR-0005); it never creates them.
-    App: <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />, "Microsoft.EntityFrameworkCore.SqlServer".
+    App: <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" /> (+ Moderato.EntityFrameworkCore.MultiTenancy through ModeratoMultiTenancy), "Microsoft.EntityFrameworkCore.SqlServer".
   -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Infrastructure.EfCore/Moderato.Layer.Infrastructure.EfCore.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
   </ItemGroup>
 </Project>

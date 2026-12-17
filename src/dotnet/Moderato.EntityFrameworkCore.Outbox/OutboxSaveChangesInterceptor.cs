@@ -2,7 +2,7 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 
 namespace Moderato.EntityFrameworkCore.Outbox;
 

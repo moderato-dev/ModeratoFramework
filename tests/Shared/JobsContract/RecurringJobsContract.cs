@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Jobs.Abstractions;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Contract;
 
@@ -61,20 +61,20 @@ public abstract class RecurringJobsContract : JobsContract
         Tenants.Add("initech");
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
-        Assert.Single(Probe.RunsOf(TenantTick), r => r.TenantId == new TenantId("initech"));
+        Assert.Single(Probe.RunsOf(TenantTick), r => r.TenantId == TenantId.From("initech"));
     }
 
     [Fact]
     public async Task Keeps_running_the_other_tenants_when_one_tenant_fails()
     {
         await StartWithTenantTickAsync();
-        Probe.Script = (run, _) => run.TenantId == new TenantId("acme") ? throw new InvalidOperationException("Acme database down.") : Task.CompletedTask;
+        Probe.Script = (run, _) => run.TenantId == TenantId.From("acme") ? throw new InvalidOperationException("Acme database down.") : Task.CompletedTask;
 
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
         var runs = Probe.RunsOf(TenantTick);
-        Assert.Single(runs, r => r.TenantId == new TenantId("globex"));
-        Assert.Contains(runs, r => r.TenantId == new TenantId("acme") && r.Context.Attempt == 2);
+        Assert.Single(runs, r => r.TenantId == TenantId.From("globex"));
+        Assert.Contains(runs, r => r.TenantId == TenantId.From("acme") && r.Context.Attempt == 2);
     }
 
     [Fact]

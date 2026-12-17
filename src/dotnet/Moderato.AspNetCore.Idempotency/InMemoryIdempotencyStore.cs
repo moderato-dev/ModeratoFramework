@@ -1,3 +1,5 @@
+using Moderato.Idempotency.Abstractions;
+
 namespace Moderato.AspNetCore.Idempotency;
 
 /// <summary>

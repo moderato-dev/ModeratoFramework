@@ -5,6 +5,7 @@ using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Contract;
 
@@ -74,7 +75,7 @@ public abstract class JobsContract : IAsyncDisposable
         await using var scope = Host.Services.CreateAsyncScope();
         if (tenant is not null)
         {
-            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenant));
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
         }
 
         if (user is not null)

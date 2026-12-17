@@ -1,6 +1,5 @@
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests;

@@ -10,7 +10,8 @@ public sealed partial class ModuleConventions
     private static readonly HashSet<string> BclOnlyNames = new(StringComparer.Ordinal)
     {
         "mscorlib", "netstandard", "System", "WindowsBase", "Microsoft.CSharp", "Microsoft.VisualBasic",
-        "Moderato.Results", "Moderato.StronglyTypedValues", "Moderato.Domain", "Moderato.Contracts", "Moderato.Layer.Domain", "Moderato.Layer.Contracts",
+        "Moderato.Results", "Moderato.StronglyTypedValues", "Moderato.StronglyTypedValues.Generators", "Moderato.Contracts", "Moderato.Localization.Generators",
+        "Moderato.Domain", "Moderato.Layer.Domain.Shared", "Moderato.Layer.Domain", "Moderato.Layer.Contracts",
     };
 
     private static readonly string[] BclOnlyPrefixes = ["System.", "Microsoft.VisualBasic.", "Microsoft.Win32.", "Microsoft.Bcl."];
@@ -89,8 +90,13 @@ public sealed partial class ModuleConventions
 
     private bool IsBclOnly(string name) =>
         BclOnlyNames.Contains(name)
+        || IsPrimitives(name)
         || BclOnlyPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal))
         || _assemblies.AllowedDomainReferences.Any(allowed => Matches(allowed, name));
+
+    // Every family's .Primitives package is level 0 (ADR-0042): a new family needs no list change.
+    private static bool IsPrimitives(string name) =>
+        name.StartsWith("Moderato.", StringComparison.Ordinal) && name.EndsWith(".Primitives", StringComparison.Ordinal);
 
     private static bool Matches(string allowed, string name) =>
         allowed is [.., '*'] ? name.StartsWith(allowed[..^1], StringComparison.Ordinal) : string.Equals(allowed, name, StringComparison.Ordinal);

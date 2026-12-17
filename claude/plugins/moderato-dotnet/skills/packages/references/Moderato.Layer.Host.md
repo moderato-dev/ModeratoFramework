@@ -18,7 +18,7 @@ Everything the host needs to wire the implementations once: modules, service def
 |[Moderato.Modularity](Moderato.Modularity.md)|`AddModule<T>()`|
 |[Moderato.ServiceDefaults](Moderato.ServiceDefaults.md)|OpenTelemetry, health checks, `ValidateOnBuild`|
 |[Moderato.Context](Moderato.Context.md)|Context propagation over requests, jobs, messages|
-|[Moderato.MultiTenancy](Moderato.MultiTenancy.md)|`ITenantContext` implementation|
+|[Moderato.MultiTenancy](Moderato.MultiTenancy.md)|`ITenantContext` implementation; added by `ModeratoMultiTenancy=true` (Moderato.Sdk), not bundled|
 |[Moderato.Auditing](Moderato.Auditing.md)|Audit scopes, policy|
 |[Moderato.Messaging](Moderato.Messaging.md) + [Moderato.Messaging.InProcess](Moderato.Messaging.InProcess.md)|Dispatch, relay, in-process transport|
 |[Moderato.Jobs](Moderato.Jobs.md) + [Moderato.Jobs.InMemory](Moderato.Jobs.InMemory.md)|Job runtime, in-memory provider|

@@ -20,7 +20,7 @@ Everything a module's `<M>.Api` endpoints need: endpoint conventions and the HTT
 |[Moderato.AspNetCore.OpenApi](Moderato.AspNetCore.OpenApi.md)|OpenAPI documents|
 |[Moderato.AspNetCore.ETags](Moderato.AspNetCore.ETags.md)|`ETag` / `If-Match`|
 |[Moderato.AspNetCore.Idempotency](Moderato.AspNetCore.Idempotency.md)|`Idempotency-Key`|
-|[Moderato.AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md)|Tenant from the request|
+|[Moderato.AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md)|Tenant from the request; added by `ModeratoMultiTenancy=true` (Moderato.Sdk), not bundled|
 |[Moderato.AspNetCore.Auditing](Moderato.AspNetCore.Auditing.md)|Audit scope per endpoint|
 
 ## Rules

@@ -1,10 +1,10 @@
 # Moderato.Modules.Audit.Contracts
 
-The audit module's published language (BCL-only): the wire contract audited modules publish, and the query, item and permission of `QUERY /api/moderato/audit/records`.
+For hosts and clients of the audit module (BCL-only): the query, item and permission of `QUERY /api/moderato/audit/records`. The wire contract audited modules publish (`AuditRecordedIntegrationEvent`) lives in [Moderato.Auditing.Primitives](Moderato.Auditing.Primitives.md) (ADR-0042).
 
 ## Install
-1. `<PackageReference Include="Moderato.Modules.Audit.Contracts" />`; arrives with [Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md) (publisher) and [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (consumer).
-2. Nothing to register: types only. References `Moderato.Contracts` and `Moderato.Auditing.Abstractions`.
+1. `<PackageReference Include="Moderato.Modules.Audit.Contracts" />`; arrives with [Moderato.Modules.Audit](Moderato.Modules.Audit.md).
+2. Nothing to register: types only. References `Moderato.Contracts` and `Moderato.Auditing.Primitives`.
 
 ## Use
 ```json
@@ -17,8 +17,6 @@ The audit module's published language (BCL-only): the wire contract audited modu
 
 |Type|Meaning|
 |-|-|
-|`AuditRecordedIntegrationEvent`|Wire contract of `<module>.audit-recorded.v1`: `From(AuditRecord)`, `ToAuditRecord()`, `MessageTypeOf(module)`; not sealed (the publisher derives one CLR type per module)|
-|`AuditWireValue` · `AuditWireFieldChange`|Typed value (`kind` + invariant `value`) · field change (old/new or `isValueExcluded`)|
 |`AuditRecordsQuery : PageRequest`|Filters, all optional, combined: `module`, `entityType`, `entityId`, `userId`, `scopeId`, `traceId`, `occurredFrom` (inclusive), `occurredBefore` (exclusive), `action`|
 |`AuditRecordItem`|One record: IDs, scope key + typed parameters, trace, user, `occurredAt`, module, entity type/ID, action, event key, changes. No tenant (always the caller's)|
 |`AuditPermissions.RecordsRead` · `All`|`audit.records.read` · for `AddPermissions`|

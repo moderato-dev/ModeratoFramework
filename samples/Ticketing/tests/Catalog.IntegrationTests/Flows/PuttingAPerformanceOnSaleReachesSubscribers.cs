@@ -2,7 +2,7 @@ using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 
 namespace Catalog.IntegrationTests.Flows;
 

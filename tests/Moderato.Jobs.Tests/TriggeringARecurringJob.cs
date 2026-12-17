@@ -3,6 +3,7 @@ using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.Jobs.Tests.Fixtures;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Tests;
 
@@ -59,7 +60,7 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
     public async Task Reads_the_tenants_at_every_occurrence()
     {
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence, Cancel);
-        _host.Tenants.Tenants.Add(new TenantInfo(new TenantId("initech"), "Initech"));
+        _host.Tenants.Tenants.Add(new TenantInfo(TenantId.From("initech"), "Initech"));
 
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence.AddMinutes(5), Cancel);
 

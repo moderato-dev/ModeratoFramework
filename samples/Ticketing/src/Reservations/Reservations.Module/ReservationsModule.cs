@@ -1,4 +1,5 @@
 using Catalog.Application.Contracts.Performances;
+using Moderato.Auditing.Primitives;
 using Payments.Application.Contracts.Payments;
 using Reservations.Api.DiscountCodes.CreateDiscountCode;
 using Reservations.Api.DiscountCodes.DeactivateDiscountCode;
@@ -43,7 +44,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
-using Moderato.Auditing.Abstractions;
 using Moderato.StronglyTypedValues;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;

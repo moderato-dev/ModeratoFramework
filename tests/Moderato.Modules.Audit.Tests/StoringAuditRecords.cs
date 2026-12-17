@@ -1,4 +1,4 @@
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Moderato.Modules.Audit.Tests.Fixtures;
 
 namespace Moderato.Modules.Audit.Tests;

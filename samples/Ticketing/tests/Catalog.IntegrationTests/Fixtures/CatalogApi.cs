@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.MultiTenancy;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Ticketing.Host;
 using Ticketing.Migrator;
@@ -44,7 +44,7 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     public AsyncServiceScope TenantScope(string tenant)
     {
         var scope = Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenant));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
         return scope;
     }
 

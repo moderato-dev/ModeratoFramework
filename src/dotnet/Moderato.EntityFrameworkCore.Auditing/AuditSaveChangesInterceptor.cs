@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Auditing.Abstractions;
+using Moderato.Auditing;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
 

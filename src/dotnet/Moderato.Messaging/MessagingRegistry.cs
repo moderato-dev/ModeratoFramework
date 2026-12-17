@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 

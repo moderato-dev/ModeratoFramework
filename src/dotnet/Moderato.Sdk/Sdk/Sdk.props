@@ -20,6 +20,8 @@
     <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</EnableSourceControlManagerQueries>
     <!-- Gate-only analyzer rules (Moderato.Strict.globalconfig): on in CI, locally with -p:ModeratoStrictAnalysis=true (verify). -->
     <ModeratoStrictAnalysis Condition="'$(ModeratoStrictAnalysis)' == ''">$([MSBuild]::ValueOrDefault('$(ContinuousIntegrationBuild)', 'false'))</ModeratoStrictAnalysis>
+    <!-- Opt-in multitenancy (ADR-0042; items in Moderato.Project.targets): the app template sets it to true. -->
+    <ModeratoMultiTenancy Condition="'$(ModeratoMultiTenancy)' == ''">false</ModeratoMultiTenancy>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
@@ -48,8 +50,10 @@
     <PackageVersion Include="Moderato.Context" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.MultiTenancy.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.MultiTenancy" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.MultiTenancy.Primitives" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Auditing.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Auditing" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Auditing.Primitives" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Jobs.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Jobs" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Jobs.InMemory" Version="$(ModeratoVersion)" />
@@ -90,6 +94,9 @@
     <PackageVersion Include="Moderato.Layer.Infrastructure.EfCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Host" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Testing" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Domain.Shared" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Layer.Module" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

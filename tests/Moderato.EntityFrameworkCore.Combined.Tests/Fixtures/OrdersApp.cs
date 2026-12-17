@@ -5,7 +5,7 @@ using Moderato.Context;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.MultiTenancy;
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 
@@ -47,7 +47,7 @@ public sealed class OrdersApp : IAsyncDisposable
     public async Task<T> InTenantAsync<T>(string tenantId, Func<OrdersDbContext, IServiceProvider, Task<T>> work, string userId = "user-42")
     {
         await using var scope = _host.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(new TenantId(tenantId));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         return await work(scope.ServiceProvider.GetRequiredService<OrdersDbContext>(), scope.ServiceProvider);
     }

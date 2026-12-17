@@ -12,6 +12,8 @@
   <Sdk Name="Moderato.Sdk" />
 
   <PropertyGroup>
+    <!-- Multi-tenant app (ADR-0042): Moderato.Sdk adds the multitenancy package next to each Moderato.Layer.* package. -->
+    <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
     <!-- Project-specific settings only. Everything else comes from Moderato.Sdk. -->
 
     <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->

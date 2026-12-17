@@ -4,6 +4,7 @@ using Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 

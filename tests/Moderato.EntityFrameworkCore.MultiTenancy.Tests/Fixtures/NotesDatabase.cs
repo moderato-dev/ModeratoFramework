@@ -1,4 +1,4 @@
-using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests.Fixtures;

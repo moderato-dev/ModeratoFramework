@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.MultiTenancy.Tests;
@@ -51,7 +52,7 @@ internal sealed class TestApp : IAsyncDisposable
 
     private sealed class TestTenants : ITenantCatalog
     {
-        private static readonly TenantInfo[] Tenants = [new(new TenantId("acme"), "Acme"), new(new TenantId("globex"), "Globex")];
+        private static readonly TenantInfo[] Tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<TenantInfo>>(Tenants);

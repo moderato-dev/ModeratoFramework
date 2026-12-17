@@ -21,14 +21,14 @@ public sealed class AnIdHasNoValidation
     public void Parsing_accepts_an_empty_string_and_an_empty_guid()
     {
         Assert.True(TenantId.TryParse(string.Empty, null, out var tenant));
-        Assert.Equal(new TenantId(string.Empty), tenant);
+        Assert.Equal(TenantId.From(string.Empty), tenant);
         Assert.Equal(new AccountId(Guid.Empty), AccountId.Parse(Guid.Empty.ToString(), null));
     }
 
     [Fact]
     public void Json_accepts_an_empty_string_and_an_empty_guid()
     {
-        Assert.Equal(new TenantId(string.Empty), JsonSerializer.Deserialize<TenantId>("\"\""));
+        Assert.Equal(TenantId.From(string.Empty), JsonSerializer.Deserialize<TenantId>("\"\""));
         Assert.Equal(new AccountId(Guid.Empty), JsonSerializer.Deserialize<AccountId>($"\"{Guid.Empty}\""));
     }
 }

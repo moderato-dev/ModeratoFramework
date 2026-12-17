@@ -1,6 +1,6 @@
 # Moderato.Auditing
 
-The ambient audit scope (`AsyncLocal`), its context carrier for messages and jobs, and the explicit per-module audit policy (entity levels, personal-data fields). Host-neutral.
+For the Module project and the host: the ambient audit scope (`AsyncLocal`), its context carrier for messages and jobs, and the explicit per-module audit policy (entity levels, personal-data fields). Host-neutral.
 
 ## Install
 1. `<PackageReference Include="Moderato.Auditing" />`
@@ -27,6 +27,16 @@ using var child = scopes.Begin("audit.customers.checked");   // child.ParentId =
 |`IAuditPolicy` (all `AddAuditPolicy` calls)|Singleton|
 |Audit scope carrier (after trace, culture, user; calls `AddModeratoContext`)|Scoped|
 |`TimeProvider`|`TimeProvider.System` unless one is registered|
+
+## Runtime ports
+Used by `Moderato.EntityFrameworkCore.Auditing` and `Moderato.AspNetCore.Auditing`; app code never calls them (ADR-0042).
+
+|Type|Meaning|
+|-|-|
+|`IAuditContext`|`Current`: innermost open scope of this flow|
+|`AuditFieldMode`|`Recorded` (default), `ValueExcluded` (personal data), `Ignored`|
+|`IAuditPolicy`|`GetLevel(moduleName, entityType)`, `GetFieldMode(moduleName, entityType, field)`|
+|`IAuditRecordSink`|`void Add(AuditRecord)`: enlists in the module's outbox; the save commits (same transaction)|
 
 ## Behaviour
 |Case|Result|

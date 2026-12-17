@@ -34,7 +34,7 @@ internal sealed class Sample : IDisposable
             MetadataReference.CreateFromFile(typeof(DomainError).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(AggregateRoot).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(PagedResult).Assembly.Location),
-            MetadataReference.CreateFromFile(typeof(Moderato.Messaging.Abstractions.IMessagingRegistry).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(Moderato.Messaging.Abstractions.IOutbox).Assembly.Location),
         };
         references.AddRange(_assemblies.Values.Select(a => a.Reference));
 

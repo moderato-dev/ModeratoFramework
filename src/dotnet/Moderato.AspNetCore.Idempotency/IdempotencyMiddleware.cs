@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Context;
+using Moderato.Idempotency.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency;

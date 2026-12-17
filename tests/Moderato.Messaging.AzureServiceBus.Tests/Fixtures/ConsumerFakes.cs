@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 

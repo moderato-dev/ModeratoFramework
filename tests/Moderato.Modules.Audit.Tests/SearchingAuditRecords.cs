@@ -1,8 +1,9 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Tests.Fixtures;
 using Moderato.Testing.Integration;

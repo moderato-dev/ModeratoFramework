@@ -2,12 +2,11 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <!-- The wire contract (AuditRecordedIntegrationEvent) lives in Auditing.Primitives, which Auditing.Abstractions brings. -->
     <!-- AddModeratoAuditing (ambient scope, policy) and the audit scope carrier. -->
     <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
     <!-- Records go to the module's outbox (IOutbox); m.UseEntityFrameworkAuditing<TDbContext>() registers their publication. -->
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
-    <!-- The wire contract (AuditRecordedIntegrationEvent) is the audit module's published language; BCL-only. -->
-    <ProjectReference Include="../Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
   </ItemGroup>
 </Project>

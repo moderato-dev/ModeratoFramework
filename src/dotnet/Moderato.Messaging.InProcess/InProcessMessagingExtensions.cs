@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.InProcess;
 

@@ -1,5 +1,5 @@
 using System.Reflection;
-using Moderato.Messaging.Abstractions;
+using Moderato.Messaging;
 using Moderato.Testing.Architecture.Tests.Fixtures;
 using Xunit;
 

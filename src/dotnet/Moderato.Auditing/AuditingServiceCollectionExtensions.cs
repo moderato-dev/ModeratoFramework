@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Context;
 
 namespace Moderato.Auditing;
