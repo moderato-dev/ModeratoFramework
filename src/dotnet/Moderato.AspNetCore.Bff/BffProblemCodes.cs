@@ -14,4 +14,7 @@ public static class BffProblemCodes
 
     /// <summary>403: the sign-in scheme authenticated a user the session cannot hold (a Windows user without a SID).</summary>
     public const string SignInFailed = "bff.sign-in-failed";
+
+    /// <summary>400: a local sign-in post without a valid antiforgery token (not from the app's own sign-in form).</summary>
+    public const string SignInFormInvalid = "bff.sign-in-form-invalid";
 }

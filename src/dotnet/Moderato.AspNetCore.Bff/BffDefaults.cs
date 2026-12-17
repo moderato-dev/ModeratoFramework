@@ -18,6 +18,19 @@ public static class BffDefaults
     /// </summary>
     public const string WindowsScheme = "windows";
 
+    /// <summary>
+    /// The local sign-in scheme (ASP.NET Core Identity accounts, ADR-0036), added by
+    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>: <c>/bff/login?scheme=local</c> redirects
+    /// to the sign-in form at <see cref="LocalSignInPath"/>.
+    /// </summary>
+    public const string LocalScheme = "local";
+
+    /// <summary>
+    /// The local sign-in form: <c>GET</c> serves it (with an antiforgery token), <c>POST</c> (form fields <c>userName</c>,
+    /// <c>password</c>, <c>returnUrl</c>, the token) checks the password and signs into the session cookie.
+    /// </summary>
+    public const string LocalSignInPath = "/bff/login/local";
+
     /// <summary>The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.</summary>
     public const string CsrfHeaderName = "X-CSRF";
 

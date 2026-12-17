@@ -1,10 +1,12 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
@@ -12,7 +14,7 @@ using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c> and <c>/bff/schemes</c>.</summary>
+/// <summary>Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c> and, with the local scheme, <c>/bff/login/local</c>.</summary>
 public static class BffEndpointRouteBuilderExtensions
 {
     /// <summary>
@@ -29,6 +31,12 @@ public static class BffEndpointRouteBuilderExtensions
         group.MapGet("/logout", Logout);
         group.MapGet("/user", User).RequireBffCsrfHeader();
         group.MapGet("/schemes", Schemes).RequireBffCsrfHeader();
+        if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
+        {
+            group.MapGet("/login/local", LocalSignInForm);
+            group.MapPost("/login/local", LocalSignInPost);
+        }
+
         return group;
     }
 
@@ -58,6 +66,45 @@ public static class BffEndpointRouteBuilderExtensions
         }
 
         return TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, [signInScheme]);
+    }
+
+    private static IResult LocalSignInForm(HttpContext context, IAntiforgery antiforgery, string? returnUrl, string? error)
+    {
+        var target = LocalPath(returnUrl);
+        if (IsSignedIn(context.User))
+            return TypedResults.LocalRedirect(target);
+
+        var tokens = antiforgery.GetAndStoreTokens(context);
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+        return TypedResults.Content(
+            Bff.LocalSignInForm.Render($"{context.Request.PathBase}{BffDefaults.LocalSignInPath}", tokens.FormFieldName, tokens.RequestToken!, target, error is not null),
+            "text/html; charset=utf-8");
+    }
+
+    /// <summary>
+    /// The form's post: antiforgery first (login CSRF), then Identity's password check with lockout; a failure goes back to the
+    /// form with one message for every reason (no account enumeration) and logs the reason, never the user name or password.
+    /// </summary>
+    private static async Task<IResult> LocalSignInPost(HttpContext context, IAntiforgery antiforgery, LocalSignIn localSignIn, IOptions<BffOptions> bff,
+        IOptions<PermissionOptions> permissions, ILoggerFactory logger)
+    {
+        if (!context.Request.HasFormContentType || !await antiforgery.IsRequestValidAsync(context))
+            return Problems.Create(StatusCodes.Status400BadRequest, BffProblemCodes.SignInFormInvalid, "The sign-in post needs the antiforgery token of the sign-in form.");
+
+        var form = await context.Request.ReadFormAsync(context.RequestAborted);
+        var target = LocalPath(form[Bff.LocalSignInForm.ReturnUrlField]);
+        var outcome = await localSignIn.CheckPasswordAsync(form[Bff.LocalSignInForm.UserNameField].ToString(), form[Bff.LocalSignInForm.PasswordField].ToString());
+        if (outcome.Account is not { } account)
+        {
+            var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
+            BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
+            return TypedResults.LocalRedirect($"{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}&returnUrl={Uri.EscapeDataString(target)}");
+        }
+
+        await context.SignInAsync(BffDefaults.CookieScheme,
+            BffClaims.ToLocalSessionPrincipal(account, BffDefaults.LocalScheme, bff.Value, permissions.Value.ClaimType), new AuthenticationProperties());
+        return TypedResults.LocalRedirect(target);
     }
 
     private static async Task<IResult> Schemes(HttpContext context, IOptions<BffOptions> bff, IAuthenticationSchemeProvider schemes)

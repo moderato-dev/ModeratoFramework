@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -76,6 +77,33 @@ public static class BffHostApplicationBuilderExtensions
         services.Configure<IISServerOptions>(iis => iis.AutomaticAuthentication = false);
         services.Configure<IISOptions>(iis => iis.AutomaticAuthentication = false);
         services.Configure<HttpSysOptions>(httpSys => httpSys.Authentication.AutomaticAuthentication = false);
+        return builder;
+    }
+
+    /// <summary>
+    /// Adds the <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts. <c>/bff/login?scheme=local</c> redirects to
+    /// the BFF's sign-in form (<see cref="BffDefaults.LocalSignInPath"/>, antiforgery-protected); its post checks the password with
+    /// <see cref="SignInManager{TUser}.CheckPasswordSignInAsync"/> (lockout on failure, Identity's options) and signs the account into
+    /// the BFF cookie (<c>sub</c> = Identity user id, permissions from its role claims through
+    /// <see cref="BffOptions.RolePermissions"/>). Identity's own cookies are never used. The app registers Identity and its store
+    /// first (<c>AddIdentityCore&lt;TUser&gt;().AddSignInManager()</c> + a store, e.g. the identity module's). Without
+    /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme.
+    /// </summary>
+    /// <typeparam name="TUser">The Identity user type, e.g. <see cref="IdentityUser"/>.</typeparam>
+    /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
+    /// <returns>The same builder.</returns>
+    public static IHostApplicationBuilder AddModeratoBffLocalSignIn<TUser>(this IHostApplicationBuilder builder)
+        where TUser : class
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var services = builder.Services;
+        services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, LocalSignInHandler>(BffDefaults.LocalScheme, "Local account", _ => { });
+        services.AddAntiforgery();
+        services.TryAddScoped<LocalSignIn, LocalSignIn<TUser>>();
+        services.Configure<BffOptions>(bff =>
+        {
+            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.LocalScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.LocalScheme);
+        });
         return builder;
     }
 
