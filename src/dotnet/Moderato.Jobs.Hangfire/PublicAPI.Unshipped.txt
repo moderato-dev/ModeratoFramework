@@ -1,0 +1,32 @@
+#nullable enable
+Moderato.Jobs.Hangfire.HangfireDashboardEndpointRouteBuilderExtensions
+Moderato.Jobs.Hangfire.HangfireJobRunner
+Moderato.Jobs.Hangfire.HangfireJobRunner.HangfireJobRunner(Moderato.Jobs.IJobExecutor! executor) -> void
+Moderato.Jobs.Hangfire.HangfireJobRunner.RunAsync(string! name, string! argsJson, string! context, string! scheduledFor, Hangfire.Server.PerformContext? performContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.Hangfire.HangfireJobsBuilderExtensions
+Moderato.Jobs.Hangfire.HangfireJobsOptions
+Moderato.Jobs.Hangfire.HangfireJobsOptions.HangfireJobsOptions() -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.IsSchemaInstalledAtStart.get -> bool
+Moderato.Jobs.Hangfire.HangfireJobsOptions.IsSchemaInstalledAtStart.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.IsServerEnabled.get -> bool
+Moderato.Jobs.Hangfire.HangfireJobsOptions.IsServerEnabled.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.Queue.get -> string!
+Moderato.Jobs.Hangfire.HangfireJobsOptions.Queue.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.QueuePollInterval.get -> System.TimeSpan
+Moderato.Jobs.Hangfire.HangfireJobsOptions.QueuePollInterval.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.SchedulePollingInterval.get -> System.TimeSpan
+Moderato.Jobs.Hangfire.HangfireJobsOptions.SchedulePollingInterval.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.SchemaName.get -> string!
+Moderato.Jobs.Hangfire.HangfireJobsOptions.SchemaName.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.ServerQueues.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Jobs.Hangfire.HangfireJobsOptions.ServerQueues.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.StopTimeout.get -> System.TimeSpan
+Moderato.Jobs.Hangfire.HangfireJobsOptions.StopTimeout.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsOptions.WorkerCount.get -> int?
+Moderato.Jobs.Hangfire.HangfireJobsOptions.WorkerCount.set -> void
+Moderato.Jobs.Hangfire.HangfireJobsSchema
+static Moderato.Jobs.Hangfire.HangfireDashboardEndpointRouteBuilderExtensions.MapModeratoJobsDashboard(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! authorizationPolicy, string! pattern = "/hangfire") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static Moderato.Jobs.Hangfire.HangfireJobsBuilderExtensions.UseHangfire(this Moderato.Jobs.ModeratoJobsBuilder! jobs, string! connectionStringName, System.Action<Moderato.Jobs.Hangfire.HangfireJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!
+static Moderato.Jobs.Hangfire.HangfireJobsSchema.GetInstallScript(string! schemaName = "hangfire") -> string!
+static Moderato.Jobs.Hangfire.HangfireJobsSchema.InstallAsync(string! connectionString, string! schemaName = "hangfire", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Moderato.Jobs.Hangfire.HangfireJobsSchema.RequiredVersion.get -> int

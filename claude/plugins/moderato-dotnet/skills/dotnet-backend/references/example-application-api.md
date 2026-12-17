@@ -1,131 +1,109 @@
-# Example: contracts, handler, endpoints, lookup
+# Example: contracts, handler, endpoint, lookup
 
-Contents: request/response/event · handler · POST endpoint · GET with ETag · QUERY lookup.
+Source: `tests/Banking/src/Banking/Banking.Application.Contracts`, `Banking.Application`, `Banking.Api`. Contents: request/response · handler · POST · QUERY lookup. GET with ETag, PUT with If-Match, PATCH: [example-http-versions.md](example-http-versions.md).
 
+<!-- snippet: open-account-request open-account-response -->
 ```csharp
 // Banking.Application.Contracts/Accounts/OpenAccountRequest.cs
+/// <summary>Opens an account for a customer.</summary>
 public sealed record OpenAccountRequest
 {
+    /// <summary>The account's name.</summary>
     /// <example>Holiday savings</example>
     [Required, MaxLength(AccountConstants.NameMaxLength), RegularExpression(AccountConstants.NamePattern)]
     public required string Name { get; init; }
 }
 
+// Banking.Application.Contracts/Accounts/OpenAccountResponse.cs
+/// <summary>The opened account.</summary>
 public sealed record OpenAccountResponse
 {
+    /// <summary>The new account's ID.</summary>
     /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47</example>
-    public required Guid AccountId { get; init; }
+    public required AccountId AccountId { get; init; } // typed in code, a plain string on the wire
 }
-
-/// <summary>Account opened. Consumer: Notifications (welcome mail). In AsyncAPI.
-/// Infrastructure adds tenant, trace context, audit scope to the envelope.</summary>
-public sealed record AccountOpenedIntegrationEvent(CustomerId CustomerId, AccountId AccountId);
 ```
 
+<!-- snippet: open-account-handler -->
 ```csharp
-// Banking.Application/Accounts/OpenAccount/OpenAccountHandler.cs — coordinates only
-public sealed class OpenAccountHandler(ICustomerAccountsRepository repository, TimeProvider time)
+// Banking.Application/Accounts/OpenAccount/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
+public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRepository accounts, TimeProvider time)
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
         CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(request);
         var name = AccountName.Create(request.Name);
         if (name.IsFailure) return (OpenAccountError)name.Error;
 
-        var customer = await repository.GetAsync(customerId, cancellationToken);
+        var customer = await customers.GetAsync(customerId, cancellationToken);
         if (customer is null) return (OpenAccountError)new CustomerNotFoundError(customerId);
 
-        var opened = customer.OpenAccount(name.Value, time);
-        if (opened.IsFailure)
-            return opened.Error switch
-            {
-                MaxAccountsReachedError e => (OpenAccountError)e,
-                CustomerBlockedError e => (OpenAccountError)e,
-            };
+        var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
+        var opened = Account.Open(customer, openAccounts, name.Value, time);
+        if (opened.IsFailure) return (OpenAccountError)opened.Error;   // widening operator on the union
 
-        var saved = await repository.SaveAsync(customer, cancellationToken);
-        if (saved.IsFailure) return (OpenAccountError)saved.Error;
-
-        return new OpenAccountResponse { AccountId = opened.Value.Id.Value };
+        var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
+        return saved.IsFailure
+            ? throw new InvalidOperationException("A new account cannot conflict: its ID is new.")
+            : new OpenAccountResponse { AccountId = opened.Value.Id };
     }
 }
 ```
 
+<!-- snippet: open-account-endpoint -->
 ```csharp
 // Banking.Api/Accounts/OpenAccount/OpenAccountEndpoint.cs
-public static class OpenAccountEndpoint
+public sealed class OpenAccountEndpoint : IEndpoint
 {
-    public static RouteHandlerBuilder Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/customers/{customerId:long}/accounts", HandleAsync)
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapPost("/customers/{customerId}/accounts", HandleAsync)
            .WithName("OpenAccount")
            .WithSummary("Opens a new bank account for a customer.")
-           .RequireAuthorization(BankingPermissions.Accounts.Open)
-           .Audited("audit.accounts.opened")
+           .RequireAuthorization(BankingPermissions.AccountsOpen)
            .RequireIdempotencyKey()
-           .Produces<OpenAccountResponse>(StatusCodes.Status201Created)
+           .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
            .ProducesValidationProblem()
-           .ProducesProblem(404).ProducesProblem(409).ProducesProblem(422);
+           .ProducesProblem(StatusCodes.Status404NotFound)
+           .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-    private static async Task<IResult> HandleAsync(long customerId, OpenAccountRequest request,
-        OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken)
-    {
-        var result = await handler.HandleAsync(new CustomerId(customerId), request, cancellationToken);
-        return result.Match(
-            ok => Results.Created($"/banking/accounts/{ok.AccountId}", ok),
-            error => error switch   // exhaustive: unmapped error = build error
+    private static async Task<IResult> HandleAsync(
+        CustomerId customerId, OpenAccountRequest request, OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(customerId, request, cancellationToken)).Match(
+            ok => TypedResults.CreatedAtRoute(ok, "GetAccount", new { accountId = ok.AccountId }),
+            error => error switch
             {
-                InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-                CustomerNotFoundError e => problems.Create(e, 404),
-                MaxAccountsReachedError e => problems.Create(e, 422),
-                CustomerBlockedError e => problems.Create(e, 422),
-                ConcurrencyConflictError e => problems.Create(e, 409),
+                InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
+                _ => problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
             });
-    }
 }
 ```
 
+<!-- snippet: eligible-customers-query eligible-customers-endpoint -->
 ```csharp
-// Banking.Api/Accounts/GetAccount/GetAccountEndpoint.cs — ETag, HEAD, 304
-public static class GetAccountEndpoint
-{
-    public static void Map(IEndpointRouteBuilder app)
-    {
-        app.MapGet("/accounts/{accountId:guid}", HandleAsync)
-           .WithName("GetAccount")
-           .RequireAuthorization(BankingPermissions.Accounts.Read)
-           .Produces<AccountResponse>().Produces(304).ProducesProblem(404);
-        app.MapMethods("/accounts/{accountId:guid}", [HttpMethods.Head], HandleAsync)
-           .RequireAuthorization(BankingPermissions.Accounts.Read);
-    }
-
-    // Other tenant or no read right → 404 too.
-    private static async Task<IResult> HandleAsync(Guid accountId, GetAccountHandler handler,
-        IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(new AccountId(accountId), cancellationToken)).Match(
-            ok => Results.Ok(ok).WithETag(ok.Version, context),   // 304 on match, no body for HEAD
-            error => problems.Create(error, 404));
-}
-```
-
-```csharp
-// Lookup: same rule as the aggregate, paged, HTTP QUERY
+// Banking.Application.Contracts/Customers/EligibleCustomersQuery.cs
+/// <summary>Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.</summary>
 public sealed record EligibleCustomersQuery : PageRequest
 {
-    /// <example>jans</example>
-    [MaxLength(100)] public string? Search { get; init; }
+    /// <summary>Part of the name, case-insensitive.</summary>
+    /// <example>love</example>
+    [MaxLength(CustomerConstants.NameMaxLength)]
+    public string? Search { get; init; }
 }
 
-public sealed class EligibleCustomersLookupHandler(IEligibleCustomersReadStore store)
+// Banking.Api/Customers/EligibleCustomers/EligibleCustomersEndpoint.cs — lookup: the same rule as the aggregate, paged, HTTP QUERY with the search in the body.
+public sealed class EligibleCustomersEndpoint : IEndpoint
 {
-    // Default sort: Name, CustomerId.
-    public Task<PagedResult<CustomerLookupItem>> HandleAsync(EligibleCustomersQuery query, CancellationToken cancellationToken) =>
-        store.GetEligibleAsync(query, AccountConstants.MaxAccountsPerCustomer, cancellationToken);
-}
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapQuery("/customers/eligible-for-account", HandleAsync)
+           .WithName("EligibleCustomersForAccount")
+           .WithSummary("Customers who can open an account now.")
+           .RequireAuthorization(BankingPermissions.AccountsOpen)
+           .ProducesValidationProblem();
 
-app.MapMethods("/customers/eligible-for-account", ["QUERY"],
-        async (EligibleCustomersQuery query, EligibleCustomersLookupHandler handler, CancellationToken ct) =>
-            Results.Ok(await handler.HandleAsync(query, ct)))
-   .WithName("EligibleCustomersForAccount")
-   .RequireAuthorization(BankingPermissions.Accounts.Open)
-   .Produces<PagedResult<CustomerLookupItem>>();
+    private static async Task<Ok<PagedResult<CustomerLookupItem>>> HandleAsync(
+        EligibleCustomersQuery query, EligibleCustomersLookupHandler handler, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
+}
 ```
+GET list: `CustomerAccountsEndpoint` binds `[AsParameters] CustomerAccountsQuery query` (a `PageRequest`) → `TypedResults.Ok(page)`.

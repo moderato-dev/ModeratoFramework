@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    One outbound integration: the sanctions screening service, behind the domain port ISanctionsScreening.
+    App: <PackageReference Include="Moderato.Http" />.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Banking.Domain/Banking.Domain.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Http/Moderato.Http.csproj" />
+  </ItemGroup>
+</Project>

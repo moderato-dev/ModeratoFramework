@@ -1,0 +1,76 @@
+# CI for this app. .NET from global.json, pnpm from package.json (packageManager), Node 22.
+# Add the `moderato` feed credentials (NuGet and npm, Azure Artifacts) as service connections before the first run.
+trigger:
+  branches:
+    include: [main, 'release/*']
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+resources:
+  containers:
+    - container: sql
+      image: mcr.microsoft.com/mssql/server:2022-latest
+      ports: ['1433:1433']
+      env:
+        ACCEPT_EULA: 'Y'
+        MSSQL_SA_PASSWORD: $(SQL_SA_PASSWORD) # secret pipeline variable
+
+variables:
+  DOTNET_NOLOGO: true
+
+stages:
+  - stage: Verify
+    jobs:
+      - job: Backend
+        services:
+          sql: sql
+        steps:
+          - task: UseDotNet@2
+            inputs: { useGlobalJson: true }
+          - task: NuGetAuthenticate@1
+          - script: dotnet build ModeratoApp.slnx -c Release
+            displayName: Build (warnings are errors)
+          - script: dotnet test --solution ModeratoApp.slnx -c Release --no-build
+            displayName: Test (fast)
+          - script: dotnet test --solution ModeratoApp.slnx -c Release -p:ModeratoSlowTests=true
+            displayName: Test (slow, SQL Server)
+            env:
+              MODERATO_TEST_SQL: Server=localhost,1433;User Id=sa;Password=$(SQL_SA_PASSWORD);TrustServerCertificate=True
+          - script: |
+              dotnet build ModeratoApp.slnx -c Release
+              git diff --exit-code -- 'src/ModeratoApp.Host/openapi/*.json'
+            displayName: OpenAPI drift (build regenerates the document)
+
+      - job: Frontend
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: 22.x }
+          - task: npmAuthenticate@0
+            inputs: { workingFile: .npmrc }
+          - script: corepack enable && pnpm install --frozen-lockfile
+            displayName: Install
+          - script: pnpm api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm size
+            displayName: API client drift, typecheck, lint, test, size budget
+
+  # Present but disabled: enable each when its service connection or variable exists.
+  - stage: Scans
+    dependsOn: Verify
+    jobs:
+      - job: Saas
+        displayName: SaaS checks (disabled)
+        steps:
+          - script: pnpm exec chromatic --project-token=$CHROMATIC_PROJECT_TOKEN
+            displayName: Chromatic
+            condition: false  # enable: secret variable CHROMATIC_PROJECT_TOKEN and the chromatic dev dependency
+            env: { CHROMATIC_PROJECT_TOKEN: $(CHROMATIC_PROJECT_TOKEN) }
+          - task: SonarQubePrepare@7
+            displayName: SonarQube prepare
+            condition: false  # enable: SonarQube service connection `sonarqube`, then add SonarQubeAnalyze/Publish after the build
+            inputs: { SonarQube: sonarqube, scannerMode: dotnet, projectKey: ModeratoApp }
+          - script: echo "run the Aikido CI scan here"
+            displayName: Aikido
+            condition: false  # enable: secret variable AIKIDO_TOKEN and the scan command from Aikido's docs

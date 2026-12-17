@@ -7,9 +7,10 @@
 |`CancellationToken` everywhere|CA2016 + convention test|
 |Lists paged|Convention test|
 |OpenAPI complete with examples|Convention test + contract check|
-|Integration events in AsyncAPI|Convention test|
+|Integration events in AsyncAPI|Convention rule exists; no AsyncAPI generator yet: review|
 |Error codes documented + translated|Analyzer + convention test|
 |All texts translated|Analyzer (backend), CI check (frontend)|
+|Edit forms guard unsaved changes (`<UnsavedChangesGuard form={form} />`)|Review|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|

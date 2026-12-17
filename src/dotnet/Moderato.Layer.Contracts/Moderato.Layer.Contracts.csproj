@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!-- For <M>.Application.Contracts and message contracts: BCL-only (level 0), other modules and clients reference it. -->
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

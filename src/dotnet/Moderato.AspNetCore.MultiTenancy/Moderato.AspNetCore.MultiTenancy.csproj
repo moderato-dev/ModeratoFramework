@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <!-- Translations of the problem codes (locales/*.json), registered with AddModeratoTenantResolution. -->
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+</Project>

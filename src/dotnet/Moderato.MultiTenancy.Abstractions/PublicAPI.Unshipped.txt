@@ -1,0 +1,26 @@
+#nullable enable
+Moderato.MultiTenancy.Abstractions.ITenantCatalog
+Moderato.MultiTenancy.Abstractions.ITenantCatalog.FindAsync(Moderato.MultiTenancy.Primitives.TenantId tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.MultiTenancy.Abstractions.TenantInfo?>!
+Moderato.MultiTenancy.Abstractions.ITenantCatalog.GetAllAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.MultiTenancy.Abstractions.TenantInfo!>!>!
+Moderato.MultiTenancy.Abstractions.ITenantContext
+Moderato.MultiTenancy.Abstractions.ITenantContext.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId?
+Moderato.MultiTenancy.Abstractions.TenantContextExtensions
+Moderato.MultiTenancy.Abstractions.TenantContextExtensions.extension(Moderato.MultiTenancy.Abstractions.ITenantContext!)
+Moderato.MultiTenancy.Abstractions.TenantContextExtensions.extension(Moderato.MultiTenancy.Abstractions.ITenantContext!).IsHostScope.get -> bool
+Moderato.MultiTenancy.Abstractions.TenantContextExtensions.extension(Moderato.MultiTenancy.Abstractions.ITenantContext!).RequiredTenantId.get -> Moderato.MultiTenancy.Primitives.TenantId
+Moderato.MultiTenancy.Abstractions.TenantInfo
+Moderato.MultiTenancy.Abstractions.TenantInfo.<Clone>$() -> Moderato.MultiTenancy.Abstractions.TenantInfo!
+Moderato.MultiTenancy.Abstractions.TenantInfo.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantId Id, out string! Name) -> void
+Moderato.MultiTenancy.Abstractions.TenantInfo.Equals(Moderato.MultiTenancy.Abstractions.TenantInfo? other) -> bool
+Moderato.MultiTenancy.Abstractions.TenantInfo.Id.get -> Moderato.MultiTenancy.Primitives.TenantId
+Moderato.MultiTenancy.Abstractions.TenantInfo.Id.init -> void
+Moderato.MultiTenancy.Abstractions.TenantInfo.Name.get -> string!
+Moderato.MultiTenancy.Abstractions.TenantInfo.Name.init -> void
+Moderato.MultiTenancy.Abstractions.TenantInfo.TenantInfo(Moderato.MultiTenancy.Primitives.TenantId Id, string! Name) -> void
+override Moderato.MultiTenancy.Abstractions.TenantInfo.Equals(object? obj) -> bool
+override Moderato.MultiTenancy.Abstractions.TenantInfo.GetHashCode() -> int
+override Moderato.MultiTenancy.Abstractions.TenantInfo.ToString() -> string!
+static Moderato.MultiTenancy.Abstractions.TenantContextExtensions.get_IsHostScope(Moderato.MultiTenancy.Abstractions.ITenantContext! context) -> bool
+static Moderato.MultiTenancy.Abstractions.TenantContextExtensions.get_RequiredTenantId(Moderato.MultiTenancy.Abstractions.ITenantContext! context) -> Moderato.MultiTenancy.Primitives.TenantId
+static Moderato.MultiTenancy.Abstractions.TenantInfo.operator !=(Moderato.MultiTenancy.Abstractions.TenantInfo? left, Moderato.MultiTenancy.Abstractions.TenantInfo? right) -> bool
+static Moderato.MultiTenancy.Abstractions.TenantInfo.operator ==(Moderato.MultiTenancy.Abstractions.TenantInfo? left, Moderato.MultiTenancy.Abstractions.TenantInfo? right) -> bool

@@ -1,0 +1,176 @@
+# The PR gate: fast feedback from a fresh clone (no cached build output, only the NuGet/pnpm stores).
+# Required check: "PR gate" only. Jobs a pull request does not affect are skipped (scripts/ci/changes.mjs) and a skipped job
+# counts as passed, so the gate aggregates them: it fails when a job failed or was cancelled, also when the change detection did.
+name: CI
+
+# Actions minutes (Free plan, 2,000/month; #133, estimate in docs/MAINTAINING.md): ready (non-draft) pull requests and on
+# demand only, never on push.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NODE_VERSION: '26'
+
+jobs:
+  changes:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    name: Affected jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      dotnet: ${{ steps.changes.outputs.dotnet }}
+      frontend: ${{ steps.changes.outputs.frontend }}
+      pack: ${{ steps.changes.outputs.pack }}
+      template: ${{ steps.changes.outputs.template }}
+      e2e: ${{ steps.changes.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the merge commit and the base branch it was merged onto
+      - id: changes
+        run: node scripts/ci/changes.mjs >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: changes
+    name: Version, docs, scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: node scripts/sync-version.mjs --check
+      - run: node scripts/docs-check.mjs
+      - run: node --test "scripts/tests/*.test.mjs"
+
+  dotnet:
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true'
+    name: .NET build and fast tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-ci-dotnet-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: nuget-ci-dotnet-${{ runner.os }}-
+      - name: Restore (once, static graph)
+        run: dotnet restore Moderato.slnx -p:RestoreUseStaticGraphEvaluation=true
+      - name: Whitespace as .editorconfig says (code style is already enforced by the build)
+        run: dotnet format whitespace Moderato.slnx --verify-no-changes --no-restore
+      - name: Build (warnings are errors; CI turns the gate-only rules on; regenerates the OpenAPI documents)
+        run: dotnet build Moderato.slnx -c Release --no-restore
+      - name: Test (fast)
+        run: dotnet test --solution Moderato.slnx -c Release --no-build
+      - name: OpenAPI documents are committed as built
+        run: git diff --exit-code -- 'tests/Banking/src/Banking.Host/openapi/*.json'
+      - name: Pack smoke (a package, the SDK or the packing changed)
+        if: needs.changes.outputs.pack == 'true'
+        run: node scripts/pack-smoke.mjs
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    name: Frontend (pnpm, turbo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm size
+
+  template-smoke:
+    needs: changes
+    if: needs.changes.outputs.template == 'true'
+    name: Template smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-ci-template-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: nuget-ci-template-${{ runner.os }}-
+      - name: SQL Server for the generated module's slow tests (random password per run)
+        run: bash scripts/ci/start-sql.sh
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/template-smoke.mjs
+
+  e2e-fast:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    name: E2E-fast
+    uses: ./.github/workflows/e2e-fast.yml
+
+  pr-title:
+    # ADR-0015: the PR title becomes the changelog line, so it must be a Conventional Commit. No checkout, seconds of runtime.
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Title: $TITLE"
+          [[ "$TITLE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|decide)(\([a-z0-9/-]+\))?!?:\ .+ ]] || { echo "::error::PR title is not a Conventional Commit (ADR-0015)"; exit 1; }
+
+  gate:
+    needs: [changes, pr-title, checks, dotnet, frontend, template-smoke, e2e-fast]
+    # Skipped on a draft like every other job (no billed minute per draft push); marking it ready runs CI again.
+    # always(), not !cancelled(): a job over its timeout-minutes ends as failure (cancelled in some runner versions), which
+    # both conditions catch, but a cancelled run (by hand) would skip the gate under !cancelled(), and a skipped required
+    # check counts as passed. always() makes a cancelled run fail the gate instead; it costs one billed minute per cancel.
+    if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false)
+    name: PR gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every affected job passed (skipped = not affected)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1;; esac

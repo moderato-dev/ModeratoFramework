@@ -1,0 +1,70 @@
+#nullable enable
+Moderato.Idempotency.Abstractions.IdempotencyClaim
+Moderato.Idempotency.Abstractions.IdempotencyClaim.<Clone>$() -> Moderato.Idempotency.Abstractions.IdempotencyClaim!
+Moderato.Idempotency.Abstractions.IdempotencyClaim.Equals(Moderato.Idempotency.Abstractions.IdempotencyClaim? other) -> bool
+Moderato.Idempotency.Abstractions.IdempotencyClaim.Response.get -> Moderato.Idempotency.Abstractions.IdempotentResponse?
+Moderato.Idempotency.Abstractions.IdempotencyClaim.Status.get -> Moderato.Idempotency.Abstractions.IdempotencyClaimStatus
+Moderato.Idempotency.Abstractions.IdempotencyClaimStatus
+Moderato.Idempotency.Abstractions.IdempotencyClaimStatus.Claimed = 0 -> Moderato.Idempotency.Abstractions.IdempotencyClaimStatus
+Moderato.Idempotency.Abstractions.IdempotencyClaimStatus.Completed = 1 -> Moderato.Idempotency.Abstractions.IdempotencyClaimStatus
+Moderato.Idempotency.Abstractions.IdempotencyClaimStatus.InFlight = 2 -> Moderato.Idempotency.Abstractions.IdempotencyClaimStatus
+Moderato.Idempotency.Abstractions.IdempotencyClaimStatus.KeyReused = 3 -> Moderato.Idempotency.Abstractions.IdempotencyClaimStatus
+Moderato.Idempotency.Abstractions.IdempotencyKey
+Moderato.Idempotency.Abstractions.IdempotencyKey.<Clone>$() -> Moderato.Idempotency.Abstractions.IdempotencyKey!
+Moderato.Idempotency.Abstractions.IdempotencyKey.Endpoint.get -> string!
+Moderato.Idempotency.Abstractions.IdempotencyKey.Equals(Moderato.Idempotency.Abstractions.IdempotencyKey? other) -> bool
+Moderato.Idempotency.Abstractions.IdempotencyKey.Id.get -> string!
+Moderato.Idempotency.Abstractions.IdempotencyKey.IdempotencyKey(string? tenantId, string? userId, string! endpoint, string! key) -> void
+Moderato.Idempotency.Abstractions.IdempotencyKey.Key.get -> string!
+Moderato.Idempotency.Abstractions.IdempotencyKey.TenantId.get -> string?
+Moderato.Idempotency.Abstractions.IdempotencyKey.UserId.get -> string?
+Moderato.Idempotency.Abstractions.IdempotencyRequest
+Moderato.Idempotency.Abstractions.IdempotencyRequest.<Clone>$() -> Moderato.Idempotency.Abstractions.IdempotencyRequest!
+Moderato.Idempotency.Abstractions.IdempotencyRequest.Deconstruct(out Moderato.Idempotency.Abstractions.IdempotencyKey! Key, out string! RequestHash, out System.DateTimeOffset ExpiresAt) -> void
+Moderato.Idempotency.Abstractions.IdempotencyRequest.Equals(Moderato.Idempotency.Abstractions.IdempotencyRequest? other) -> bool
+Moderato.Idempotency.Abstractions.IdempotencyRequest.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Idempotency.Abstractions.IdempotencyRequest.ExpiresAt.init -> void
+Moderato.Idempotency.Abstractions.IdempotencyRequest.IdempotencyRequest(Moderato.Idempotency.Abstractions.IdempotencyKey! Key, string! RequestHash, System.DateTimeOffset ExpiresAt) -> void
+Moderato.Idempotency.Abstractions.IdempotencyRequest.Key.get -> Moderato.Idempotency.Abstractions.IdempotencyKey!
+Moderato.Idempotency.Abstractions.IdempotencyRequest.Key.init -> void
+Moderato.Idempotency.Abstractions.IdempotencyRequest.RequestHash.get -> string!
+Moderato.Idempotency.Abstractions.IdempotencyRequest.RequestHash.init -> void
+Moderato.Idempotency.Abstractions.IdempotentResponse
+Moderato.Idempotency.Abstractions.IdempotentResponse.<Clone>$() -> Moderato.Idempotency.Abstractions.IdempotentResponse!
+Moderato.Idempotency.Abstractions.IdempotentResponse.Body.get -> System.ReadOnlyMemory<byte>
+Moderato.Idempotency.Abstractions.IdempotentResponse.Body.init -> void
+Moderato.Idempotency.Abstractions.IdempotentResponse.Deconstruct(out int StatusCode, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers, out System.ReadOnlyMemory<byte> Body) -> void
+Moderato.Idempotency.Abstractions.IdempotentResponse.Equals(Moderato.Idempotency.Abstractions.IdempotentResponse? other) -> bool
+Moderato.Idempotency.Abstractions.IdempotentResponse.Headers.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Idempotency.Abstractions.IdempotentResponse.Headers.init -> void
+Moderato.Idempotency.Abstractions.IdempotentResponse.IdempotentResponse(int StatusCode, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers, System.ReadOnlyMemory<byte> Body) -> void
+Moderato.Idempotency.Abstractions.IdempotentResponse.StatusCode.get -> int
+Moderato.Idempotency.Abstractions.IdempotentResponse.StatusCode.init -> void
+Moderato.Idempotency.Abstractions.IIdempotencyStore
+Moderato.Idempotency.Abstractions.IIdempotencyStore.AbandonAsync(Moderato.Idempotency.Abstractions.IdempotencyKey! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Idempotency.Abstractions.IIdempotencyStore.BeginAsync(Moderato.Idempotency.Abstractions.IdempotencyRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Idempotency.Abstractions.IdempotencyClaim!>!
+Moderato.Idempotency.Abstractions.IIdempotencyStore.CompleteAsync(Moderato.Idempotency.Abstractions.IdempotencyKey! key, Moderato.Idempotency.Abstractions.IdempotentResponse! response, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Moderato.Idempotency.Abstractions.IdempotencyClaim.Equals(object? obj) -> bool
+override Moderato.Idempotency.Abstractions.IdempotencyClaim.GetHashCode() -> int
+override Moderato.Idempotency.Abstractions.IdempotencyClaim.ToString() -> string!
+override Moderato.Idempotency.Abstractions.IdempotencyKey.Equals(object? obj) -> bool
+override Moderato.Idempotency.Abstractions.IdempotencyKey.GetHashCode() -> int
+override Moderato.Idempotency.Abstractions.IdempotencyKey.ToString() -> string!
+override Moderato.Idempotency.Abstractions.IdempotencyRequest.Equals(object? obj) -> bool
+override Moderato.Idempotency.Abstractions.IdempotencyRequest.GetHashCode() -> int
+override Moderato.Idempotency.Abstractions.IdempotencyRequest.ToString() -> string!
+override Moderato.Idempotency.Abstractions.IdempotentResponse.Equals(object? obj) -> bool
+override Moderato.Idempotency.Abstractions.IdempotentResponse.GetHashCode() -> int
+override Moderato.Idempotency.Abstractions.IdempotentResponse.ToString() -> string!
+static Moderato.Idempotency.Abstractions.IdempotencyClaim.Claimed.get -> Moderato.Idempotency.Abstractions.IdempotencyClaim!
+static Moderato.Idempotency.Abstractions.IdempotencyClaim.Completed(Moderato.Idempotency.Abstractions.IdempotentResponse! response) -> Moderato.Idempotency.Abstractions.IdempotencyClaim!
+static Moderato.Idempotency.Abstractions.IdempotencyClaim.InFlight.get -> Moderato.Idempotency.Abstractions.IdempotencyClaim!
+static Moderato.Idempotency.Abstractions.IdempotencyClaim.KeyReused.get -> Moderato.Idempotency.Abstractions.IdempotencyClaim!
+static Moderato.Idempotency.Abstractions.IdempotencyClaim.operator !=(Moderato.Idempotency.Abstractions.IdempotencyClaim? left, Moderato.Idempotency.Abstractions.IdempotencyClaim? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotencyClaim.operator ==(Moderato.Idempotency.Abstractions.IdempotencyClaim? left, Moderato.Idempotency.Abstractions.IdempotencyClaim? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotencyKey.operator !=(Moderato.Idempotency.Abstractions.IdempotencyKey? left, Moderato.Idempotency.Abstractions.IdempotencyKey? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotencyKey.operator ==(Moderato.Idempotency.Abstractions.IdempotencyKey? left, Moderato.Idempotency.Abstractions.IdempotencyKey? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotencyRequest.operator !=(Moderato.Idempotency.Abstractions.IdempotencyRequest? left, Moderato.Idempotency.Abstractions.IdempotencyRequest? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotencyRequest.operator ==(Moderato.Idempotency.Abstractions.IdempotencyRequest? left, Moderato.Idempotency.Abstractions.IdempotencyRequest? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotentResponse.operator !=(Moderato.Idempotency.Abstractions.IdempotentResponse? left, Moderato.Idempotency.Abstractions.IdempotentResponse? right) -> bool
+static Moderato.Idempotency.Abstractions.IdempotentResponse.operator ==(Moderato.Idempotency.Abstractions.IdempotentResponse? left, Moderato.Idempotency.Abstractions.IdempotentResponse? right) -> bool

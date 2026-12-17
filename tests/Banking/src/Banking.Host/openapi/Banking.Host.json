@@ -1,0 +1,2237 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Banking.Host | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/banking/customers": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Registers a customer after the sanctions screening.",
+        "operationId": "RegisterCustomer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterCustomerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/customers/{customerId}": {
+      "get": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads a customer.",
+        "operationId": "GetCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads a customer.",
+        "operationId": "HeadCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/customers/{customerId}/block": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Blocks a customer: no new accounts.",
+        "operationId": "BlockCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/customers/eligible-for-account": {
+      "query": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Customers who can open an account now.",
+        "operationId": "EligibleCustomersForAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EligibleCustomersQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfCustomerLookupItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/customers/{customerId}/accounts": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Opens a new bank account for a customer.",
+        "operationId": "OpenAccount",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Lists a customer's accounts, oldest first.",
+        "operationId": "CustomerAccounts",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "IsClosedIncluded",
+            "in": "query",
+            "description": "Whether closed accounts are listed too.",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "example": false
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAccountListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/accounts/{accountId}": {
+      "get": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads an account.",
+        "operationId": "GetAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads an account.",
+        "operationId": "HeadAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Renames an account (If-Match required).",
+        "operationId": "RenameAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Changes an account's settings with JSON Patch (test before replace).",
+        "operationId": "ChangeAccountSettings",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatchDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/accounts/{accountId}/deposits": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Deposits money into an account.",
+        "operationId": "Deposit",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoneyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/accounts/{accountId}/withdrawals": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Withdraws money from an account.",
+        "operationId": "Withdraw",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoneyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/accounts/{accountId}/close": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Closes an empty account.",
+        "operationId": "CloseAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/records": {
+      "query": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditRecords",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditRecordsQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAuditRecordItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountListItem": {
+        "required": [
+          "accountId",
+          "name",
+          "balance",
+          "isClosed"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "type": "string",
+            "description": "The name."
+          },
+          "balance": {
+            "examples": [
+              125.40
+            ],
+            "type": "number",
+            "description": "The balance in euro.",
+            "format": "double"
+          },
+          "isClosed": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the account is closed."
+          }
+        },
+        "description": "An account in a customer's list."
+      },
+      "AccountResponse": {
+        "required": [
+          "accountId",
+          "customerId",
+          "name",
+          "balance",
+          "withdrawalLimit",
+          "isClosed",
+          "openedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "customerId": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The holder.",
+            "format": "int64"
+          },
+          "name": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "type": "string",
+            "description": "The name."
+          },
+          "balance": {
+            "examples": [
+              125.40
+            ],
+            "type": "number",
+            "description": "The balance in euro.",
+            "format": "double"
+          },
+          "withdrawalLimit": {
+            "examples": [
+              1000
+            ],
+            "type": "number",
+            "description": "The most the holder can withdraw at once, in euro.",
+            "format": "double"
+          },
+          "isClosed": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the account is closed."
+          },
+          "openedAt": {
+            "examples": [
+              "2026-03-02T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the account was opened.",
+            "format": "date-time"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the ETag, and the If-Match of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "An account."
+      },
+      "AuditRecordItem": {
+        "required": [
+          "recordId",
+          "scopeId",
+          "scopeKey",
+          "scopeParameters",
+          "occurredAt",
+          "module",
+          "entityType",
+          "entityId",
+          "action",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The record ID (unique; the idempotency key of the delivery).",
+            "format": "uuid"
+          },
+          "scopeId": {
+            "examples": [
+              "0193a6f2-7c40-7a11-8c3e-1d2f4b6a8e90"
+            ],
+            "type": "string",
+            "description": "The audit scope (business action) the change belongs to.",
+            "format": "uuid"
+          },
+          "parentScopeId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The parent of that scope, if any.",
+            "format": "uuid"
+          },
+          "scopeKey": {
+            "examples": [
+              "audit.customers.registered"
+            ],
+            "type": "string",
+            "description": "The scope's key; audit.unscoped for changes outside a scope."
+          },
+          "scopeParameters": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AuditWireValue"
+            },
+            "description": "The scope's typed parameters."
+          },
+          "traceId": {
+            "examples": [
+              "4bf92f3577b34da6a3ce929d0e0e4736"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The OpenTelemetry trace ID, if any."
+          },
+          "userId": {
+            "examples": [
+              "user-42"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user ID; null for system work."
+          },
+          "occurredAt": {
+            "examples": [
+              "2026-12-10T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the change was saved.",
+            "format": "date-time"
+          },
+          "module": {
+            "examples": [
+              "banking"
+            ],
+            "type": "string",
+            "description": "The module that owns the entity."
+          },
+          "entityType": {
+            "examples": [
+              "customer"
+            ],
+            "type": "string",
+            "description": "The entity type key."
+          },
+          "entityId": {
+            "examples": [
+              "17"
+            ],
+            "type": "string",
+            "description": "The entity ID as invariant text."
+          },
+          "action": {
+            "examples": [
+              "created"
+            ],
+            "type": "string",
+            "description": "created, changed, deleted or read."
+          },
+          "eventKey": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The domain event's meaning as a key, if any."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditWireFieldChange"
+            },
+            "description": "The field changes (keys, typed old and new values); empty below level Full."
+          }
+        },
+        "description": "One stored audit record, as QUERY /audit/records returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+      },
+      "AuditRecordsQuery": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "examples": [
+              "banking"
+            ],
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The module that owns the object (banking)."
+          },
+          "entityType": {
+            "examples": [
+              "customer"
+            ],
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The object's entity type key (customer)."
+          },
+          "entityId": {
+            "examples": [
+              "17"
+            ],
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The object's ID as invariant text (17); with EntityType: one object's history."
+          },
+          "userId": {
+            "examples": [
+              "user-42"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user who made the changes (user ID, never a name)."
+          },
+          "scopeId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The audit scope (business action) the records belong to.",
+            "format": "uuid"
+          },
+          "traceId": {
+            "examples": [
+              "4bf92f3577b34da6a3ce929d0e0e4736"
+            ],
+            "pattern": "^[0-9a-f]{32}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The OpenTelemetry trace ID (32 lowercase hex characters)."
+          },
+          "occurredFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Records at or after this moment.",
+            "format": "date-time"
+          },
+          "occurredBefore": {
+            "examples": [
+              "2026-12-11T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Records before this moment (exclusive), so consecutive ranges never overlap.",
+            "format": "date-time"
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "pattern": "^(created|changed|deleted|read)$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "created, changed, deleted or read."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "The body of QUERY /audit/records: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (occurredAt, then store order)."
+      },
+      "AuditWireFieldChange": {
+        "required": [
+          "field",
+          "oldValue",
+          "newValue",
+          "isValueExcluded"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "examples": [
+              "name"
+            ],
+            "type": "string",
+            "description": "The field key, translated on read."
+          },
+          "oldValue": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AuditWireValue"
+              }
+            ]
+          },
+          "newValue": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AuditWireValue"
+              }
+            ]
+          },
+          "isValueExcluded": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Personal data: only the field is recorded, never its values."
+          }
+        },
+        "description": "A field change on the wire."
+      },
+      "AuditWireValue": {
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "examples": [
+              "text"
+            ],
+            "type": "string",
+            "description": "The value kind."
+          },
+          "value": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "type": "string",
+            "description": "The value as invariant text."
+          }
+        },
+        "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
+      },
+      "BalanceResponse": {
+        "required": [
+          "accountId",
+          "balance",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account.",
+            "format": "uuid"
+          },
+          "balance": {
+            "examples": [
+              175.65
+            ],
+            "type": "number",
+            "description": "The balance in euro.",
+            "format": "double"
+          },
+          "version": {
+            "examples": [
+              4
+            ],
+            "type": "integer",
+            "description": "The account's version after the change.",
+            "format": "int64"
+          }
+        },
+        "description": "An account's balance after money moved."
+      },
+      "CustomerLookupItem": {
+        "required": [
+          "customerId",
+          "name",
+          "openAccounts"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The ID.",
+            "format": "int64"
+          },
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string",
+            "description": "The full name."
+          },
+          "openAccounts": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "How many accounts the customer has open.",
+            "format": "int32"
+          }
+        },
+        "description": "A customer in a lookup."
+      },
+      "CustomerResponse": {
+        "required": [
+          "customerId",
+          "name",
+          "isBlocked",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The ID.",
+            "format": "int64"
+          },
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string",
+            "description": "The full name."
+          },
+          "isBlocked": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the bank blocked the customer: no new accounts."
+          },
+          "primaryAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first account the customer opened, once recorded.",
+            "format": "uuid"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the ETag.",
+            "format": "int64"
+          }
+        },
+        "description": "A customer."
+      },
+      "EligibleCustomersQuery": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "examples": [
+              "love"
+            ],
+            "maxLength": 200,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Part of the name, case-insensitive."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP QUERY."
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/accounts.max-reached"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The account name is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/banking/customers/42/accounts"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "errors": {
+            "examples": [
+              {
+                "Name": [
+                  "The account name is not valid."
+                ]
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The validation errors by field."
+          },
+          "code": {
+            "examples": [
+              "accounts.name-invalid"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "accounts.name-invalid"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "reason": "invalidCharacters"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "JsonPatchDocument": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "required": [
+                "op",
+                "path",
+                "value"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "add",
+                    "replace",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "value": { }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path",
+                "from"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "move",
+                    "copy"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "remove"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "MoneyRequest": {
+        "required": [
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "examples": [
+              50.25
+            ],
+            "maximum": 1000000,
+            "minimum": 0.01,
+            "type": "number",
+            "description": "The amount in euro, in whole cents.",
+            "format": "double"
+          }
+        },
+        "description": "A deposit or a withdrawal."
+      },
+      "OpenAccountRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "maxLength": 100,
+            "pattern": "^[\\p{L}\\p{N} .'-]+$",
+            "type": "string",
+            "description": "The account's name."
+          }
+        },
+        "description": "Opens an account for a customer."
+      },
+      "PagedResultOfAccountListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PagedResultOfAuditRecordItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRecordItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PagedResultOfCustomerLookupItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerLookupItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/accounts.max-reached"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "A customer can have at most 5 accounts."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/banking/customers/42/accounts"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "code": {
+            "examples": [
+              "accounts.max-reached"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "accounts.max-reached"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "actual": 6,
+                "maximum": 5
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "RegisterCustomerRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "maxLength": 200,
+            "pattern": "^[\\p{L}\\p{M} .'-]+$",
+            "type": "string",
+            "description": "The customer's full name."
+          },
+          "onlineBankingUserId": {
+            "examples": [
+              "3f1c9a52-8e0b-4c7d-9a61-2b5e7d0c4f18"
+            ],
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identity provider's user ID of the customer's own online banking login, if the customer has one."
+          }
+        },
+        "description": "Registers a customer."
+      },
+      "RenameAccountRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Rainy day"
+            ],
+            "maxLength": 100,
+            "pattern": "^[\\p{L}\\p{N} .'-]+$",
+            "type": "string",
+            "description": "The new name."
+          }
+        },
+        "description": "Renames an account (PUT with If-Match)."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Audit"
+    },
+    {
+      "name": "Banking"
+    }
+  ]
+}

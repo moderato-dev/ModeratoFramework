@@ -1,0 +1,8 @@
+<Project>
+  <!--
+    Pack smoke test: a consumer of the packed Moderato.Sdk, set up like templates/project/Directory.Build.props.
+    Own Directory.Build.props/.targets/Packages.props stop MSBuild from picking up the repo's files above.
+    Run: node scripts/pack-smoke.mjs (packs first; never restore this folder against a stale pack).
+  -->
+  <Sdk Name="Moderato.Sdk" />
+</Project>

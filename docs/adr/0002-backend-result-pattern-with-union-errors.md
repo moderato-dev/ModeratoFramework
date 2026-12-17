@@ -7,11 +7,11 @@ Accepted · backend · 2026-12-07
 - C# 15 (.NET 11) has `union` types with compiler-checked exhaustive switches.
 
 ## Decision
-- Every business operation returns `Result`, `Result<T>` or `Result<T, TError>`; `TError` is a `union` of its specific errors.
+- Every business operation returns `Result<T, TError>` (with a value) or `Result<TError>` (without); `TError` is a `union` of its specific errors. The API is ADR-0018 (one explicit cast per return, widening operator in the use-case union, results never discarded).
 - Errors: records deriving from `DomainError(string Code)`, extra typed parameters; code = translation key.
 - Expected failure → result. Unexpected (unreachable after retries, bug) → exception → generic 500.
 - Guards at the edge return results; inside the domain a violation throws.
-- HTTP: 400 validation, 422 business rule, 404/409/403 where fitting; Problem Details with code, parameters, key, message.
+- HTTP: 400 validation, 422 business rule, 404/409/403 where fitting, 412 for a stale `If-Match` (`StaleVersionError`) next to 409 for a save conflict (`ConcurrencyConflictError`); Problem Details with code, parameters, key, translated message.
 
 ## Rejected
 |Alternative|Why|
@@ -21,4 +21,4 @@ Accepted · backend · 2026-12-07
 |Result libraries (OneOf, ...)|Native `union` suffices|
 
 ## Consequences
-- Exhaustive `switch` in endpoints: an unmapped error fails the build.
+- Exhaustive `switch` over a union: an unmapped error fails the build. Endpoints map by error kind (`problems.From`, ADR-0018 amendment).

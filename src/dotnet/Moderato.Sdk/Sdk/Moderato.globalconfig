@@ -16,6 +16,10 @@ dotnet_diagnostic.CA1062.severity = none
 # Modules expose public contracts across assemblies
 dotnet_diagnostic.CA1515.severity = none
 
+# Reserved keywords: not on namespaces, so the module layer <Module>.Domain.Shared ('Shared' is a VB keyword) builds.
+# Types and members still get CA1716.
+dotnet_code_quality.CA1716.analyzed_symbol_kinds = NamedType, Method, Property, Event, Parameter
+
 # Logging: constant message templates (log injection, performance)
 dotnet_diagnostic.CA2254.severity = error
 dotnet_diagnostic.CA1848.severity = warning

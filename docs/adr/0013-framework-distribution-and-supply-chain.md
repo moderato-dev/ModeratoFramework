@@ -2,6 +2,8 @@
 
 Accepted · framework · 2026-12-08
 
+Amendment decided 2026-12-16: GitHub (moderato-dev, public later) instead of Azure DevOps; scanning and updates per ADR-0037, releases per ADR-0038
+
 ## Context
 - Moderato is internal and proprietary, hosted in Azure DevOps.
 - A private feed with public upstreams is open to dependency confusion: someone publishes `Moderato.Results` on nuget.org.

@@ -1,41 +1,42 @@
 # Architecture
 
 ## Modules
-- Split by business domain; module owns its schema (camelCase, e.g. `banking`) and migrations.
-- Need data from another module → call its contract. Something happened others react to → integration event (documented in AsyncAPI).
+- Split by business domain; the module owns its schema (camelCase, e.g. `banking`), migrations, DbContext, outbox and idempotency store.
+- Need data from another module → call its contract. Something happened others react to → integration event ([messaging.md](messaging.md)).
 - A module can later become a service: contracts → HTTP, events → broker.
+- Module names: one constant class per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`, `Schema`, `ConnectionStringName`). The name keys the outbox, idempotency store, jobs, audit policy and message types: lowercase, kebab-case if several words.
 
-## Projects per module
-|Project|Contains|
-|-|-|
-|`<M>.Domain.Shared`|Constants, strongly typed IDs, domain errors|
-|`<M>.Domain`|Aggregates, value objects, domain events, ports (repository/integration interfaces)|
-|`<M>.Application.Contracts`|Requests, responses, integration events, public interface|
-|`<M>.Application`|Handlers, `<Area>/<UseCase>/`|
-|`<M>.Infrastructure.Database`|Repositories, storage model, migrations|
-|`<M>.Infrastructure.<Integration>`|One adapter per integration|
-|`<M>.Api`|Endpoints, `<Area>/<UseCase>/`|
-|`<M>.Module`|`IModule` implementation|
+## Projects per module (`dotnet new moderato-module` creates them)
+|Project|Contains|Packages (Layer)|
+|-|-|-|
+|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
+|`<M>.Domain`|Aggregates, value objects, domain events, ports (repository, integration)|`Layer.Domain`|
+|`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
+|`<M>.Application`|Handlers, event handlers, subscribers, jobs: `<Area>/<UseCase>/`|`Layer.Application`|
+|`<M>.Infrastructure.Database`|Rows, DbContext, repositories, read stores (ports in `Application`)|`Layer.Infrastructure.EfCore`|
+|`<M>.Database.Migrations`|FluentMigrator migrations of the schema; referenced only by the app's Migrator and tests|`Migrations`|
+|`<M>.Infrastructure.<Integration>`|One adapter per outbound integration|`Moderato.Http`|
+|`<M>.Api`|One `IEndpoint` class per use case, `<Area>/<UseCase>/`|`Layer.Api`|
+|`<M>.Module`|`IModule` implementation|`Layer.Module`|
 
-Keep projects small (cacheable builds); a change should touch few projects.
+Keep projects small (cacheable builds); a change should touch few projects. Layer direction and module isolation are enforced by analyzers MOD05xx and the module's convention tests ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
 
 ## Wiring
-- `IModule.Install(services, configuration)` (`Moderato.Modularity`), `IModuleWithEndpoints.MapEndpoints(app)` (`Moderato.AspNetCore.Endpoints`); host: `builder.AddModule<BankingModule>()`.
-- Packages per project: `Moderato.Layer.*` (Domain, Contracts, Application, Api, Infrastructure.EfCore, Host, Testing) or their parts.
-- Explicit extension methods; no scanning, no generated registration, no mediator. See [example-infrastructure.md](example-infrastructure.md).
+- `IModule.Install(services, configuration)` (`Moderato.Modularity`) + `IModuleWithEndpoints.MapEndpoints(app)` chaining `.Map<XEndpoint>()` (`Moderato.AspNetCore.Endpoints`); `MapModules()` mounts the module's relative routes at `/api/banking` (framework modules `/api/moderato/<x>`, `Moderato:Modules:<module>:RoutePrefix` overrides) with its tag.
+- Core + edges (ADR-0044): `Install` is the core every host runs (also the messaging and job declarations); the web edge is `MapEndpoints`; the worker edge is the subscriptions and jobs, run by whichever host receives (`Host:BackgroundWork`).
+- Host: `builder.AddModule<BankingModule>()` (template: in `<App>.Composition/AppComposition.cs`, shared by the web and the optional worker host; per-host `AppModules.cs` replaces it with #131, ADR-0044); host pipeline: [api.md](api.md#host-pipeline).
+- `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedValues` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
+- Explicit extension methods; no runtime scanning; generated registration only at compile time through `AddReferencedModules()` (ADR-0044, #131); no mediator.
+- Names (#28): a registration on `IServiceCollection` or a host builder is `Add*` (`AddModeratoJobs`, `Add<M>Database`); `Map*`/`Use*` on the app and endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set.
 
 ## Handlers
-- One per use case; only coordinates: convert input, load, call domain, save.
+- One per use case; only coordinates: convert input, load, call domain, save. Returns `Result<TResponse, TError>`.
 - No business logic, no generic services/managers. Reuse via value objects or small classes named after the rule.
 
-## Events and commands
-- Event = past tense (`RolePermissionsChanged`); command = imperative (`ClearPermissionCache`); an event may trigger a command.
-- Domain events stay in the module (and tenant). Integration events leave it; infrastructure adds tenant, trace context, audit scope to the envelope.
-
-## Outbox and jobs
-- Outbox/messaging behind ports; tooling not chosen yet.
-- Jobs via the Moderato job wrapper, adapter per hosting profile (Hangfire on App Service, triggers on Functions). Wrapper carries tenant, trace context, audit scope.
+## Events
+- Event = past tense (`AccountOpened`); command = imperative. Domain events stay in the module ([messaging.md](messaging.md)); integration events leave it.
+- Jobs: [jobs.md](jobs.md). Delivery and retry rules: [reliability.md](reliability.md).
 
 ## Lookups
-- Live in the module that owns the rule (author lookup for books → Books), reading other modules if needed.
-- Lookup and write operation share constants; the backend validates again on write.
+- Live in the module that owns the rule, reading other modules' contracts if needed; paged `QUERY` ([api.md](api.md)).
+- Lookup and write operation share constants and the rule; the backend validates again on write.

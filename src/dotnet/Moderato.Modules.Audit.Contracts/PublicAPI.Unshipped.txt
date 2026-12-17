@@ -1,0 +1,69 @@
+#nullable enable
+const Moderato.Modules.Audit.Contracts.AuditPermissions.RecordsRead = "audit.records.read" -> string!
+Moderato.Modules.Audit.Contracts.AuditPermissions
+Moderato.Modules.Audit.Contracts.AuditRecordItem
+Moderato.Modules.Audit.Contracts.AuditRecordItem.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditRecordItem!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Action.get -> string!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Action.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.AuditRecordItem() -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Changes.get -> System.Collections.Generic.IReadOnlyList<Moderato.Auditing.Primitives.AuditWireFieldChange!>!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Changes.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.EntityId.get -> string!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.EntityId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.EntityType.get -> string!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.EntityType.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Equals(Moderato.Modules.Audit.Contracts.AuditRecordItem? other) -> bool
+Moderato.Modules.Audit.Contracts.AuditRecordItem.EventKey.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.EventKey.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Module.get -> string!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.Module.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.OccurredAt.get -> System.DateTimeOffset
+Moderato.Modules.Audit.Contracts.AuditRecordItem.OccurredAt.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ParentScopeId.get -> System.Guid?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ParentScopeId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.RecordId.get -> System.Guid
+Moderato.Modules.Audit.Contracts.AuditRecordItem.RecordId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeId.get -> System.Guid
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeKey.get -> string!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeKey.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditWireValue!>!
+Moderato.Modules.Audit.Contracts.AuditRecordItem.ScopeParameters.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.TraceId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.TraceId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.UserId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.UserId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Action.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Action.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.AuditRecordsQuery() -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.EntityId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.EntityId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.EntityType.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.EntityType.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Equals(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? other) -> bool
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Module.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Module.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.OccurredBefore.get -> System.DateTimeOffset?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.OccurredBefore.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.OccurredFrom.get -> System.DateTimeOffset?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.OccurredFrom.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.ScopeId.get -> System.Guid?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.ScopeId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TraceId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TraceId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.UserId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.UserId.init -> void
+override Moderato.Modules.Audit.Contracts.AuditRecordItem.Equals(object? obj) -> bool
+override Moderato.Modules.Audit.Contracts.AuditRecordItem.GetHashCode() -> int
+override Moderato.Modules.Audit.Contracts.AuditRecordItem.ToString() -> string!
+override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditRecordsQuery!
+override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Equals(object? obj) -> bool
+override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.GetHashCode() -> int
+override Moderato.Modules.Audit.Contracts.AuditRecordsQuery.ToString() -> string!
+override sealed Moderato.Modules.Audit.Contracts.AuditRecordsQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
+static Moderato.Modules.Audit.Contracts.AuditPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordItem? left, Moderato.Modules.Audit.Contracts.AuditRecordItem? right) -> bool
+static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordItem? left, Moderato.Modules.Audit.Contracts.AuditRecordItem? right) -> bool
+static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
+static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool

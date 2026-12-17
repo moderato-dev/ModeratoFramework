@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For store adapters (Infrastructure): the idempotency store port IIdempotencyStore and its key, request, response and claim.</Description>
+  </PropertyGroup>
+</Project>

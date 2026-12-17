@@ -1,0 +1,103 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const project = fileURLToPath(new URL('../../src/dotnet/Moderato.Results/Moderato.Results.csproj', import.meta.url));
+
+const sdkFile = (name) => readFileSync(new URL(`../../src/dotnet/Moderato.Sdk/Sdk/${name}`, import.meta.url), 'utf8');
+
+// Evaluates a project built with Moderato.Sdk, with CI markers removed unless given.
+const evaluate = (args, ci = {}) => {
+  const env = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' };
+  delete env.CI;
+  delete env.TF_BUILD;
+  delete env.GITHUB_ACTIONS;
+  return execFileSync('dotnet', ['msbuild', project, ...args], { env: { ...env, ...ci }, encoding: 'utf8' }).trim();
+};
+const property = (name, ci = {}) => evaluate([`-getProperty:${name}`], ci);
+const globalConfigs = (args = [], ci = {}) =>
+  JSON.parse(evaluate(['-getItem:GlobalAnalyzerConfigFiles', ...args], ci)).Items.GlobalAnalyzerConfigFiles.map((i) => i.Filename);
+
+describe('Moderato.Sdk', () => {
+  // The commit hash in AssemblyInformationalVersion changes every assembly on every commit: a full rebuild each time.
+  test('leaves the commit hash out of local builds, so they stay incremental across commits', () => {
+    assert.equal(property('IncludeSourceRevisionInInformationalVersion'), 'false');
+  });
+
+  test('keeps the commit hash in CI builds, so released packages and apps stay traceable', () => {
+    assert.equal(property('IncludeSourceRevisionInInformationalVersion', { CI: 'true' }), 'true');
+  });
+
+  // SourceLink writes the commit into *.sourcelink.json, a compiler input: same full rebuild per commit.
+  test('asks git for source control data only in CI builds', () => {
+    assert.equal(property('EnableSourceControlManagerQueries'), 'false');
+    assert.equal(property('EnableSourceControlManagerQueries', { CI: 'true' }), 'true');
+  });
+
+  // Gate-only rules (#91): expensive checks that a skill prevents run at the gate (CI, local verify), not every build.
+  test('leaves gate-only analyzer rules out of local builds', () => {
+    assert.equal(property('ModeratoStrictAnalysis'), 'false');
+    assert.ok(!globalConfigs().includes('Moderato.Strict'));
+  });
+
+  test('runs gate-only analyzer rules in CI builds', () => {
+    assert.equal(property('ModeratoStrictAnalysis', { CI: 'true' }), 'true');
+    assert.ok(globalConfigs([], { CI: 'true' }).includes('Moderato.Strict'));
+  });
+
+  test('runs gate-only analyzer rules locally on request (verify)', () => {
+    assert.ok(globalConfigs(['-p:ModeratoStrictAnalysis=true']).includes('Moderato.Strict'));
+  });
+
+  // Dispose analysis is noise in tests (fixtures and hosts own disposal) and costs the most analyzer time there.
+  test('turns CA2000 off in test projects only', () => {
+    assert.match(sdkFile('Moderato.Tests.globalconfig'), /^dotnet_diagnostic\.CA2000\.severity = none$/m);
+    assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000/);
+  });
+
+  // ADR-0042: one switch per app adds the multitenancy package that matches each layer package (like UseWPF).
+  describe('ModeratoMultiTenancy', () => {
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    // A consumer project outside the repo: Moderato.Sdk props, the given layer package, Moderato.Project.targets after the body.
+    const references = (layer, args = []) => {
+      const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
+      try {
+        const csproj = join(dir, 'Consumer.csproj');
+        writeFileSync(csproj, `<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="${sdkProps}" />
+  <ItemGroup><PackageReference Include="${layer}" /></ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>`);
+        const out = execFileSync('dotnet', ['msbuild', csproj, '-getItem:PackageReference', ...args], { encoding: 'utf8' });
+        return JSON.parse(out).Items.PackageReference.map((i) => i.Identity).filter((id) => id.startsWith('Moderato.') && id !== 'Moderato.Analyzers').sort();
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    test('is off by default: a layer package brings no multitenancy package', () => {
+      assert.deepEqual(references('Moderato.Layer.Domain.Shared'), ['Moderato.Layer.Domain.Shared']);
+    });
+
+    for (const [layer, family] of [
+      ['Moderato.Layer.Domain.Shared', 'Moderato.MultiTenancy.Primitives'],
+      ['Moderato.Layer.Domain', 'Moderato.MultiTenancy.Primitives'],
+      ['Moderato.Layer.Contracts', 'Moderato.MultiTenancy.Primitives'],
+      ['Moderato.Layer.Application', 'Moderato.MultiTenancy.Abstractions'],
+      ['Moderato.Layer.Api', 'Moderato.AspNetCore.MultiTenancy'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.MultiTenancy'],
+      ['Moderato.Layer.Host', 'Moderato.MultiTenancy'],
+    ]) test(`when on, adds ${family} next to ${layer}`, () => {
+      assert.deepEqual(references(layer, ['-p:ModeratoMultiTenancy=true']), [layer, family].sort());
+    });
+
+    test('when on, adds nothing next to a package that is no layer package', () => {
+      assert.deepEqual(references('Moderato.Results', ['-p:ModeratoMultiTenancy=true']), ['Moderato.Results']);
+    });
+  });
+});

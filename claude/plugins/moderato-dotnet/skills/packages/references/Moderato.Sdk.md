@@ -12,9 +12,12 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |Ships|Detail|
 |-|-|
 |Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off), deterministic|
+|Versions|Commit hash (`AssemblyInformationalVersion`, SourceLink) only in CI (`CI`/`TF_BUILD` → `ContinuousIntegrationBuild`): local builds stay incremental across commits, released builds stay traceable|
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
-|Rules|`Moderato.globalconfig`; `Moderato.Tests.globalconfig` for test projects|
+|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
+|Multitenancy|`ModeratoMultiTenancy` (default `false`; the app template sets `true`) adds the multitenancy package next to each layer package (below)|
+|Gate rules|`ModeratoStrictAnalysis` (default `ContinuousIntegrationBuild`) adds `Moderato.Strict.globalconfig`: expensive rules a skill already prevents run in CI and in a local verify (`dotnet build -p:ModeratoStrictAnalysis=true`), not every build. None yet|
 
 ## Analyzers
 `Moderato.Analyzers` is added to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>`, only with a reason in the project file and human approval.
@@ -25,6 +28,19 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
   <ModeratoAnalyzers>false</ModeratoAnalyzers>
 </PropertyGroup>
 ```
+
+## Multitenancy (opt-in)
+Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`. Like `UseWPF` in `Microsoft.NET.Sdk`, the property adds references (ADR-0042); NuGet dependencies of a layer package are static, so the layer packages leave the family out.
+
+|Project references|Gets|
+|-|-|
+|`Moderato.Layer.Domain.Shared` · `.Domain` · `.Contracts`|`Moderato.MultiTenancy.Primitives` (`TenantId`)|
+|`Moderato.Layer.Application`|`Moderato.MultiTenancy.Abstractions`|
+|`Moderato.Layer.Api`|`Moderato.AspNetCore.MultiTenancy`|
+|`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.MultiTenancy`|
+|`Moderato.Layer.Host`|`Moderato.MultiTenancy`|
+
+`Moderato.Layer.Module` gets nothing: the `<M>.Module` project has the family through its `<M>.Api` and `<M>.Infrastructure` references. A project that lists packages by hand, or already references the family package, gets nothing extra. Proof: `scripts/tests/sdk.test.mjs`.
 
 ## Lock files
 - Every project gets `packages.lock.json`; commit it. CI restores in locked mode: a stale lock file fails the build.

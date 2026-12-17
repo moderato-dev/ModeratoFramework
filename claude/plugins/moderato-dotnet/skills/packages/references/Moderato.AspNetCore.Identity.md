@@ -1,0 +1,73 @@
+# Moderato.AspNetCore.Identity
+
+Status: first slice of #83 (app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in). Not yet: database store and identity module, events, merge, `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
+
+Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
+
+## Install
+1. `<PackageReference Include="Moderato.AspNetCore.Identity" />` in the host, next to `Moderato.AspNetCore.Bff`.
+2. After `builder.AddModeratoBff()`: `builder.AddModeratoIdentity(i => i.UseAppUserStore<TStore>())` (binds `Moderato:Identity`). The pipeline is the BFF's; nothing more to map.
+
+## Use
+```csharp
+builder.AddModeratoBff();
+builder.AddModeratoIdentity(i => i
+    .UseAppUserStore<IdentityModuleStore>()          // required; UseInMemoryAppUserStore() in tests
+    .UseAppUserResolver<StudentNumberResolver>()     // optional: unknown login → existing app user
+    .AddRole("admin", BankingPermissions.All)        // Code role provider (fixed system roles)
+    .AddPersonaSignIn());                            // integration tests: /bff/login?scheme=persona&persona=<id>
+```
+```json
+"Moderato": { "Identity": {
+  "Schemes": { "Moderato.Bff.OpenIdConnect": { "SignIn": "Open", "DefaultRoles": [ "customer" ] } },
+  "RoleSource": { "Kind": "Claims", "Schemes": [ "Moderato.Bff.OpenIdConnect" ], "ClaimType": "roles" },
+  "RoleMap": { "bank-teller": [ "teller" ] },
+  "RolePermissions": { "teller": [ "banking.accounts.read", "banking.accounts.open" ] } } }
+```
+
+## Sign-in
+|Step|What happens|
+|-|-|
+|Login|OpenID Connect: provider `<scheme>\|<iss>`, key `oid` (Entra ID) else `sub`. Persona: provider `persona`, key = persona id|
+|Known login|Its app user|
+|Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
+|Disabled app user / refused|403 `identity.sign-in-refused`, no session|
+|Roles|Role source at each sign-in, copied onto the app user; personas take the roles of `personas.json`|
+|Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
+
+Every sign-in scheme goes through the app users: an additional BFF sign-in scheme that does not (only OpenID Connect and `persona` do) stops the host at start, and a cookie sign-in past `AppUserSignIn` throws.
+
+Resolvers match only verified claims (ADR-0036): an e-mail only with `email_verified = true`, a student number only from the issuer that owns it. An unverified claim lets anyone who can set it at their identity provider take over that app user.
+
+Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's.
+
+`sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id`: filter "my" items on `ICurrentUser.UserId` in the handler (object-level authorization).
+
+## Role source and refresh
+|`RoleSource:Kind`|Roles from|
+|-|-|
+|`Database` (default)|`AppUser.Roles` in the store, managed in the app|
+|`Claims`|`ClaimType` values of a sign-in through a scheme in `Schemes`, mapped by `RoleMap`; other schemes and refreshes keep the roles copied at the last sign-in|
+|Own (`UseRoleSource<T>()`)|Anything else; wins over `Kind`|
+
+`GetRolesAsync(user, scheme, signIn, ct)`: `scheme` is set by the framework (never an identity provider claim); `signIn` is the scheme's principal at sign-in, `null` at a refresh.
+
+Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min, re-issues the cookie each check) or `EveryRequest` (re-issues the cookie only when the claims changed). A changed role reaches the session then; a deleted or disabled app user loses the session.
+
+## Persona sign-in
+`personas.json` in the content root (the fake OIDC provider reads the same file): `[{ "id", "name", "tenant", "roles": [], "email" }]`. `GET /bff/login?scheme=persona&persona=<id>&returnUrl=/x` signs in and redirects; unknown id 400 `identity.unknown-persona`. Allowed only in `Personas:Environments` (default `Development`, `Testing`) and never in Production, whatever the list says: elsewhere the host refuses to start (`OptionsValidationException`). The sign-in is a plain `GET`, so a link on another site can sign a test environment's browser in as a persona (login CSRF): acceptable for test environments only, one more reason it never runs in Production.
+
+## Configure (`Moderato:Identity`)
+|Setting|Default|Meaning|
+|-|-|-|
+|`Schemes:<scheme>:SignIn`|`InviteOnly` (`persona`: `Open`)|Sign-in policy of a first sign-in|
+|`Schemes:<scheme>:DefaultRoles`|—|Roles of an app user `Open` creates|
+|`RoleSource:Kind` · `ClaimType` · `Schemes`|`Database` · `roles` · —|The role source; `Claims` needs `Schemes`|
+|`RoleMap`|—|External role → Moderato roles|
+|`RolePermissions`|—|Configuration role provider: role → permissions|
+|`RoleRefresh` · `RoleRefreshInterval`|`Interval` · 15 min|Role refresh|
+|`Personas:Environments` · `Personas:File`|`Development`, `Testing` · `personas.json`|Persona sign-in (Production never)|
+
+## Rules
+- [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0036 · ADR-0039 · ADR-0026
+- Modules key on the app user id (`ICurrentUser.UserId`), never on the store.

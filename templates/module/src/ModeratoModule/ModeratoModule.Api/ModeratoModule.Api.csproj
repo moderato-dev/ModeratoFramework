@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HTTP endpoints, one class per use case in <Area>/<UseCase>/ (IEndpoint). Maps results to HTTP; no logic.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../ModeratoModule.Application/ModeratoModule.Application.csproj" />
+    <PackageReference Include="Moderato.Layer.Api" />
+  </ItemGroup>
+</Project>

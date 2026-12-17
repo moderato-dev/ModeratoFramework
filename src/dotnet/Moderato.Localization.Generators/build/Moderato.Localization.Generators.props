@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    Moderato.Localization.Generators: every locales/<language>.json of the project is
+    - build input for the generator (AdditionalFiles: keys, placeholders and ICU are checked at build time), and
+    - an embedded resource named locales/<language>.json (keeping its folder), loaded by Moderato.Localization at runtime.
+    Packed as build/ and buildTransitive/. Opt out of the item wiring with <ModeratoLocaleFiles>false</ModeratoLocaleFiles>.
+  -->
+  <PropertyGroup>
+    <ModeratoBaseLanguage Condition="'$(ModeratoBaseLanguage)' == ''">en</ModeratoBaseLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="ModeratoBaseLanguage" />
+  </ItemGroup>
+
+  <!-- Item conditions and globs are evaluated after all properties: project-file values count. -->
+  <ItemGroup Condition="'$(ModeratoLocaleFiles)' != 'false'">
+    <AdditionalFiles Include="**/locales/*.json" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <EmbeddedResource Include="**/locales/*.json" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+                      LogicalName="%(RelativeDir)%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+</Project>

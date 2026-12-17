@@ -1,0 +1,24 @@
+; Unshipped analyzer release
+; https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.Analyzers/ReleaseTrackingAnalyzers.Help.md
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+MOD0101 | Moderato | Warning | DiscardedResultAnalyzer
+MOD0102 | Moderato | Warning | UncheckedResultValueAnalyzer
+MOD0103 | Moderato | Warning | ErrorUnionSwitchAnalyzer
+MOD0104 | Moderato | Warning | ErrorUnionSwitchAnalyzer
+MOD0105 | Moderato | Warning | ResultErrorTypeAnalyzer
+MOD0106 | Moderato | Warning | DomainErrorShapeAnalyzer
+MOD0107 | Moderato | Warning | DomainErrorShapeAnalyzer
+MOD0201 | Moderato | Warning | BooleanNameAnalyzer
+MOD0301 | Moderato | Warning | SystemClockAnalyzer
+MOD0302 | Moderato | Warning | TestSystemClockAnalyzer
+MOD0401 | Moderato | Warning | QueryableExposureAnalyzer
+MOD0501 | Moderato | Warning | LayerReferenceAnalyzer
+MOD0502 | Moderato | Warning | LayerReferenceAnalyzer
+MOD0503 | Moderato | Warning | LayerReferenceAnalyzer
+MOD0504 | Moderato | Warning | LayerReferenceAnalyzer
+MOD0601 | Moderato | Warning | MessageTypeNameAnalyzer
+MOD0701 | Moderato | Warning | RequiredValueObjectMemberAnalyzer

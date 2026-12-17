@@ -1,0 +1,108 @@
+#nullable enable
+const Moderato.Jobs.JobsTelemetry.ActivitySourceName = "Moderato.Jobs" -> string!
+const Moderato.Jobs.JobsTelemetry.AttemptTag = "job.attempt" -> string!
+const Moderato.Jobs.JobsTelemetry.DeadInstrument = "moderato.jobs.dead" -> string!
+const Moderato.Jobs.JobsTelemetry.DurationInstrument = "moderato.jobs.duration" -> string!
+const Moderato.Jobs.JobsTelemetry.ExecuteActivityName = "job.execute" -> string!
+const Moderato.Jobs.JobsTelemetry.ExecutedInstrument = "moderato.jobs.executed" -> string!
+const Moderato.Jobs.JobsTelemetry.FailedInstrument = "moderato.jobs.failed" -> string!
+const Moderato.Jobs.JobsTelemetry.JobIdTag = "job.id" -> string!
+const Moderato.Jobs.JobsTelemetry.JobNameTag = "job.name" -> string!
+const Moderato.Jobs.JobsTelemetry.MeterName = "Moderato.Jobs" -> string!
+const Moderato.Jobs.JobsTelemetry.OutcomeTag = "job.outcome" -> string!
+const Moderato.Jobs.JobsTelemetry.RecurringIdTag = "job.recurring_id" -> string!
+const Moderato.Jobs.JobsTelemetry.RetriedInstrument = "moderato.jobs.retried" -> string!
+const Moderato.Jobs.JobsTelemetry.TriggerActivityName = "job.trigger" -> string!
+Moderato.Jobs.IJobBackend
+Moderato.Jobs.IJobBackend.CancelAsync(string! jobId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Jobs.IJobBackend.EnqueueAsync(Moderato.Jobs.JobEnvelope! envelope, System.DateTimeOffset? runAt, string? deduplicationKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+Moderato.Jobs.IJobExecutor
+Moderato.Jobs.IJobExecutor.ExecuteAsync(Moderato.Jobs.JobEnvelope! envelope, string! jobId, int attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Jobs.JobAttemptOutcome>!
+Moderato.Jobs.IJobExecutor.TriggerRecurringAsync(Moderato.Jobs.RecurringJobDefinition! definition, System.DateTimeOffset occurrence, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.IRecurringJobBackend
+Moderato.Jobs.IRecurringJobBackend.AddOrUpdateAsync(Moderato.Jobs.RecurringJobDefinition! definition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.IRecurringJobBackend.GetIdsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyCollection<string!>!>!
+Moderato.Jobs.IRecurringJobBackend.RemoveAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.JobEnvelope
+Moderato.Jobs.JobEnvelope.<Clone>$() -> Moderato.Jobs.JobEnvelope!
+Moderato.Jobs.JobEnvelope.ArgsJson.get -> string!
+Moderato.Jobs.JobEnvelope.ArgsJson.init -> void
+Moderato.Jobs.JobEnvelope.Context.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Jobs.JobEnvelope.Context.init -> void
+Moderato.Jobs.JobEnvelope.Deconstruct(out string! Name, out string! ArgsJson, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Context, out System.DateTimeOffset ScheduledFor) -> void
+Moderato.Jobs.JobEnvelope.Equals(Moderato.Jobs.JobEnvelope? other) -> bool
+Moderato.Jobs.JobEnvelope.JobEnvelope(string! Name, string! ArgsJson, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Context, System.DateTimeOffset ScheduledFor) -> void
+Moderato.Jobs.JobEnvelope.Name.get -> string!
+Moderato.Jobs.JobEnvelope.Name.init -> void
+Moderato.Jobs.JobEnvelope.ScheduledFor.get -> System.DateTimeOffset
+Moderato.Jobs.JobEnvelope.ScheduledFor.init -> void
+Moderato.Jobs.JobAttemptOutcome
+Moderato.Jobs.JobAttemptOutcome.Equals(Moderato.Jobs.JobAttemptOutcome other) -> bool
+Moderato.Jobs.JobAttemptOutcome.Error.get -> string?
+Moderato.Jobs.JobAttemptOutcome.JobAttemptOutcome() -> void
+Moderato.Jobs.JobAttemptOutcome.Kind.get -> Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobAttemptOutcome.RetryAfter.get -> System.TimeSpan
+Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobAttemptOutcomeKind.Dead = 3 -> Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobAttemptOutcomeKind.Interrupted = 4 -> Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobAttemptOutcomeKind.None = 0 -> Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobAttemptOutcomeKind.Retry = 2 -> Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobAttemptOutcomeKind.Succeeded = 1 -> Moderato.Jobs.JobAttemptOutcomeKind
+Moderato.Jobs.JobsHostApplicationBuilderExtensions
+Moderato.Jobs.JobsServiceCollectionExtensions
+Moderato.Jobs.JobsTelemetry
+Moderato.Jobs.ModeratoJobsBuilder
+Moderato.Jobs.ModeratoJobsBuilder.ConfigureJson(System.Action<System.Text.Json.JsonSerializerOptions!>! configure) -> Moderato.Jobs.ModeratoJobsBuilder!
+Moderato.Jobs.ModeratoJobsBuilder.DefaultRetryPolicy.get -> Moderato.Jobs.Abstractions.JobRetryPolicy!
+Moderato.Jobs.ModeratoJobsBuilder.DefaultRetryPolicy.set -> void
+Moderato.Jobs.ModeratoJobsBuilder.RandomSource.get -> System.Func<double>!
+Moderato.Jobs.ModeratoJobsBuilder.RandomSource.set -> void
+Moderato.Jobs.ModeratoJobsBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Jobs.ModeratoJobsBuilder.UseAdapter(string! name, System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! register) -> Moderato.Jobs.ModeratoJobsBuilder!
+Moderato.Jobs.ModuleJobsBuilder
+Moderato.Jobs.ModuleJobsBuilder.AddJob<TJob>(Moderato.Jobs.Abstractions.JobRetryPolicy? retryPolicy = null) -> Moderato.Jobs.ModuleJobsBuilder!
+Moderato.Jobs.ModuleJobsBuilder.AddRecurring<TArgs>(string! id, TArgs args, Moderato.Jobs.Abstractions.JobSchedule schedule, string! ianaTimeZone, Moderato.Jobs.Abstractions.RecurringScope scope) -> Moderato.Jobs.ModuleJobsBuilder!
+Moderato.Jobs.ModuleJobsBuilder.ModuleName.get -> string!
+Moderato.Jobs.RecurringJobDefinition
+Moderato.Jobs.RecurringJobDefinition.<Clone>$() -> Moderato.Jobs.RecurringJobDefinition!
+Moderato.Jobs.RecurringJobDefinition.ArgsJson.get -> string!
+Moderato.Jobs.RecurringJobDefinition.ArgsJson.init -> void
+Moderato.Jobs.RecurringJobDefinition.Cron.get -> string!
+Moderato.Jobs.RecurringJobDefinition.Cron.init -> void
+Moderato.Jobs.RecurringJobDefinition.Deconstruct(out string! Id, out string! JobName, out string! ArgsJson, out string! Cron, out string! TimeZoneId, out Moderato.Jobs.Abstractions.RecurringScope Scope) -> void
+Moderato.Jobs.RecurringJobDefinition.Equals(Moderato.Jobs.RecurringJobDefinition? other) -> bool
+Moderato.Jobs.RecurringJobDefinition.GetNextOccurrence(System.DateTimeOffset after) -> System.DateTimeOffset
+Moderato.Jobs.RecurringJobDefinition.Id.get -> string!
+Moderato.Jobs.RecurringJobDefinition.Id.init -> void
+Moderato.Jobs.RecurringJobDefinition.JobName.get -> string!
+Moderato.Jobs.RecurringJobDefinition.JobName.init -> void
+Moderato.Jobs.RecurringJobDefinition.RecurringJobDefinition(string! Id, string! JobName, string! ArgsJson, string! Cron, string! TimeZoneId, Moderato.Jobs.Abstractions.RecurringScope Scope) -> void
+Moderato.Jobs.RecurringJobDefinition.Scope.get -> Moderato.Jobs.Abstractions.RecurringScope
+Moderato.Jobs.RecurringJobDefinition.Scope.init -> void
+Moderato.Jobs.RecurringJobDefinition.TimeZoneId.get -> string!
+Moderato.Jobs.RecurringJobDefinition.TimeZoneId.init -> void
+override Moderato.Jobs.JobEnvelope.Equals(object? obj) -> bool
+override Moderato.Jobs.JobEnvelope.GetHashCode() -> int
+override Moderato.Jobs.JobEnvelope.ToString() -> string!
+override Moderato.Jobs.JobAttemptOutcome.GetHashCode() -> int
+override Moderato.Jobs.JobAttemptOutcome.ToString() -> string!
+override Moderato.Jobs.RecurringJobDefinition.Equals(object? obj) -> bool
+override Moderato.Jobs.RecurringJobDefinition.GetHashCode() -> int
+override Moderato.Jobs.RecurringJobDefinition.ToString() -> string!
+static Moderato.Jobs.JobEnvelope.operator !=(Moderato.Jobs.JobEnvelope? left, Moderato.Jobs.JobEnvelope? right) -> bool
+static Moderato.Jobs.JobEnvelope.operator ==(Moderato.Jobs.JobEnvelope? left, Moderato.Jobs.JobEnvelope? right) -> bool
+static Moderato.Jobs.JobAttemptOutcome.Dead(string! error) -> Moderato.Jobs.JobAttemptOutcome
+static Moderato.Jobs.JobAttemptOutcome.Interrupted.get -> Moderato.Jobs.JobAttemptOutcome
+static Moderato.Jobs.JobAttemptOutcome.operator !=(Moderato.Jobs.JobAttemptOutcome left, Moderato.Jobs.JobAttemptOutcome right) -> bool
+static Moderato.Jobs.JobAttemptOutcome.operator ==(Moderato.Jobs.JobAttemptOutcome left, Moderato.Jobs.JobAttemptOutcome right) -> bool
+static Moderato.Jobs.JobAttemptOutcome.Retry(System.TimeSpan after, string! error) -> Moderato.Jobs.JobAttemptOutcome
+static Moderato.Jobs.JobAttemptOutcome.Succeeded.get -> Moderato.Jobs.JobAttemptOutcome
+static Moderato.Jobs.JobsHostApplicationBuilderExtensions.AddModeratoJobs(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Jobs.ModeratoJobsBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Jobs.JobsServiceCollectionExtensions.AddJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! moduleName, System.Action<Moderato.Jobs.ModuleJobsBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Jobs.JobsServiceCollectionExtensions.AddModeratoJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Jobs.ModeratoJobsBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Jobs.RecurringJobDefinition.operator !=(Moderato.Jobs.RecurringJobDefinition? left, Moderato.Jobs.RecurringJobDefinition? right) -> bool
+static Moderato.Jobs.RecurringJobDefinition.operator ==(Moderato.Jobs.RecurringJobDefinition? left, Moderato.Jobs.RecurringJobDefinition? right) -> bool
+~override Moderato.Jobs.JobAttemptOutcome.Equals(object obj) -> bool
+Moderato.Jobs.IRecurringJobs
+Moderato.Jobs.IRecurringJobs.AddOrUpdateAsync<TArgs>(string! id, TArgs args, Moderato.Jobs.Abstractions.JobSchedule schedule, string! ianaTimeZone, Moderato.Jobs.Abstractions.RecurringScope scope, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Jobs.IRecurringJobs.RemoveAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

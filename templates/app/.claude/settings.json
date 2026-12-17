@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "moderato": {
+      "source": {
+        "source": "git",
+        "url": "<git-url-of-the-moderato-repository>"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "moderato@moderato": true
+  }
+}

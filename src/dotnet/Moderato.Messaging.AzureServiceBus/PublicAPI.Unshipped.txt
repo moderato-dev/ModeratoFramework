@@ -1,0 +1,94 @@
+#nullable enable
+const Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.SectionName = "Moderato:Messaging:AzureServiceBus" -> string!
+const Moderato.Messaging.AzureServiceBus.ServiceBusNames.MaxSessionIdLength = 128 -> int
+const Moderato.Messaging.AzureServiceBus.ServiceBusNames.MaxSubscriptionNameLength = 50 -> int
+const Moderato.Messaging.AzureServiceBus.ServiceBusNames.MaxTopicNameLength = 260 -> int
+const Moderato.Messaging.AzureServiceBus.ServiceBusTopology.EmulatorNamespace = "sbemulatorns" -> string!
+const Moderato.Messaging.AzureServiceBus.ServiceBusTopology.RuleName = "$Default" -> string!
+Moderato.Messaging.AzureServiceBus.AzureServiceBusMessagingExtensions
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.AdministrationConnectionStringName.get -> string?
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.AdministrationConnectionStringName.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.AzureServiceBusOptions() -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.ConnectionStringName.get -> string?
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.ConnectionStringName.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.Credential.get -> Azure.Core.TokenCredential?
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.Credential.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.FullyQualifiedNamespace.get -> string?
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.FullyQualifiedNamespace.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsProvisioningEnabled.get -> bool
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsProvisioningEnabled.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsReceivingEnabled.get -> bool
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.IsReceivingEnabled.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxAutoLockRenewalDuration.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxAutoLockRenewalDuration.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxConcurrentSessions.get -> int
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.MaxConcurrentSessions.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.PrefetchCount.get -> int
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.PrefetchCount.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.RetryBaseDelay.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.RetryBaseDelay.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.RetryMaxDelay.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.RetryMaxDelay.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.SessionIdleTimeout.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.SessionIdleTimeout.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.Topology.get -> Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings!
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.Topology.set -> void
+Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
+Moderato.Messaging.AzureServiceBus.ServiceBusNames
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.<Clone>$() -> Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition!
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Deconstruct(out string! Topic, out string! Name, out string! Subscription, out string! Module, out string! MessageType) -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Equals(Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition? other) -> bool
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.MessageType.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.MessageType.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Module.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Module.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Name.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Name.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.ServiceBusSubscriptionDefinition(string! Topic, string! Name, string! Subscription, string! Module, string! MessageType) -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Subscription.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Subscription.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Topic.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Topic.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.<Clone>$() -> Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Deconstruct(out string! Name, out string! Module) -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Equals(Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition? other) -> bool
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Module.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Module.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Name.get -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Name.init -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.ServiceBusTopicDefinition(string! Name, string! Module) -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.FindDifferences(string! declaredJson) -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.FindSubscription(string! subscription) -> Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition?
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.Settings.get -> Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.Subscriptions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition!>!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.ToEmulatorConfig() -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.ToJson() -> string!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopology.Topics.get -> System.Collections.Generic.IReadOnlyList<Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition!>!
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.DuplicateDetectionWindow.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.DuplicateDetectionWindow.set -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.LockDuration.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.LockDuration.set -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.MaxDeliveryCount.get -> int
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.MaxDeliveryCount.set -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.MessageTimeToLive.get -> System.TimeSpan
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.MessageTimeToLive.set -> void
+Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings.ServiceBusTopologySettings() -> void
+override Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.Equals(object? obj) -> bool
+override Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.GetHashCode() -> int
+override Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.ToString() -> string!
+override Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.Equals(object? obj) -> bool
+override Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.GetHashCode() -> int
+override Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.ToString() -> string!
+static Moderato.Messaging.AzureServiceBus.AzureServiceBusMessagingExtensions.UseAzureServiceBus(this Moderato.Messaging.ModeratoMessagingBuilder! builder, System.Action<Moderato.Messaging.AzureServiceBus.AzureServiceBusOptions!>? configure = null) -> Moderato.Messaging.ModeratoMessagingBuilder!
+static Moderato.Messaging.AzureServiceBus.ServiceBusNames.Fit(string! name, int maxLength) -> string!
+static Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.operator !=(Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition? left, Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition? right) -> bool
+static Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition.operator ==(Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition? left, Moderato.Messaging.AzureServiceBus.ServiceBusSubscriptionDefinition? right) -> bool
+static Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.operator !=(Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition? left, Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition? right) -> bool
+static Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition.operator ==(Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition? left, Moderato.Messaging.AzureServiceBus.ServiceBusTopicDefinition? right) -> bool
+static Moderato.Messaging.AzureServiceBus.ServiceBusTopology.FromRegistry(Moderato.Messaging.IMessagingRegistry! registry, Moderato.Messaging.AzureServiceBus.ServiceBusTopologySettings! settings) -> Moderato.Messaging.AzureServiceBus.ServiceBusTopology!
+static Moderato.Messaging.AzureServiceBus.ServiceBusTopology.TopicFor(string! messageType) -> string!

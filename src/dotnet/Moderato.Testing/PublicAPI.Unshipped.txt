@@ -1,0 +1,12 @@
+#nullable enable
+Moderato.Testing.DomainEventAssertions
+Moderato.Testing.FailureAssertion
+Moderato.Testing.FailureAssertion.Actual.get -> Moderato.Results.DomainError!
+Moderato.Testing.FailureAssertion.Is<TCase>() -> TCase!
+Moderato.Testing.ResultAssertions
+static Moderato.Testing.DomainEventAssertions.AssertNoEventsRaised(this Moderato.Domain.AggregateRoot! aggregate) -> void
+static Moderato.Testing.DomainEventAssertions.AssertRaised<TEvent>(this Moderato.Domain.AggregateRoot! aggregate) -> TEvent
+static Moderato.Testing.ResultAssertions.AssertFailure<T, TError>(this Moderato.Results.Result<T, TError> result) -> Moderato.Testing.FailureAssertion!
+static Moderato.Testing.ResultAssertions.AssertFailure<TError>(this Moderato.Results.Result<TError> result) -> Moderato.Testing.FailureAssertion!
+static Moderato.Testing.ResultAssertions.AssertSuccess<T, TError>(this Moderato.Results.Result<T, TError> result) -> T
+static Moderato.Testing.ResultAssertions.AssertSuccess<TError>(this Moderato.Results.Result<TError> result) -> void

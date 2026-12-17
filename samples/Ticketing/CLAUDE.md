@@ -1,0 +1,52 @@
+# Ticketing
+
+Ticketing for event organisers (tenants `acme-events`, `globex-live`): halls with seating, performances with price lists, seat holds and orders, payments at a PSP. Moderato sample app.
+
+Moderato 0.1.0. Conventions come from the Moderato plugins (`.claude/settings.json`); don't derive them elsewhere.
+
+## Choices
+|Choice|Value|
+|-|-|
+|Hosting|<App Service / Container Apps / Functions>|
+|Database|Azure SQL; one database, one schema per module|
+|Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
+|Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
+|Identity provider · sign-in|<Entra ID> · <BFF>|
+|Languages|base en; nl (`locales/*.json` per module)|
+|Default time zone|Europe/Brussels|
+|Tickets|<Azure Boards>, key <1234>|
+
+## Modules
+|Module|Responsibility|
+|-|-|
+|Catalog|halls (zones → rows → seats), performances (schedule, price list per zone × ticket type, on sale → cancelled/completed)|
+|Reservations|seatings per performance on sale (free/held/sold, demand price levels), orders (hold 15 min → checkout → paid/cancelled/expired), discount codes (`src/Reservations/README.md`)|
+|Payments|one payment per order at the PSP (FakePsp locally): pending → succeeded/failed/cancelled → refunded, signed webhook, refunds (`src/Payments/README.md`)|
+
+## Commands
+```bash
+dotnet build                          # 0 warnings: warnings are errors
+dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
+dotnet test --project tests/Ticketing.FlowTests -p:ModeratoSlowTests=true   # the flows through all modules; + -p:ModeratoServiceBusTests=true and MODERATO_TEST_SERVICEBUS: on the Service Bus emulator + Hangfire
+eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
+dotnet run --project src/Ticketing.Migrator   # deploy step: migrates every database
+dotnet run --project src/Ticketing.Host -- seed      # local demo data (after the Migrator): 2 tenants × hall, 2 performances on sale, codes
+dotnet run --project tools/FakePsp                   # the stand-in PSP on http://localhost:5280 (not a module)
+dotnet run --project tools/FakeOidc                  # the local identity provider on http://localhost:5290 (personas.json; no Keycloak)
+node scripts/e2e/run.mjs --affected                  # E2E-fast for the areas a change touches (after every ticket); all: no option
+SQL_PORT=14333 docker compose up -d   # Docker host: SQL Server on another host port when 1433 is taken (then override ConnectionStrings__Default)
+dotnet new moderato-module -n <Module> --app Ticketing
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+pnpm install && pnpm api:generate && pnpm -r run generate   # frontend clients (web + features): after `dotnet build` wrote src/Ticketing.Host/openapi/Ticketing.Host.json
+pnpm build | lint | typecheck | test | size      # turbo over src/js; `pnpm api:check` fails on a drifted API client
+pnpm gen:feature --args <name>        # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
+pnpm --filter @ticketing/web dev   # Vite dev server; proxies /bff and the API to https://localhost:7180
+```
+
+## Workflow
+1. `feature/<ticket>-<summary>` from `develop`.
+2. Generate, then implement test-driven (the generated tests fail first, on purpose).
+3. `/moderato-engineering:review` before the PR.
+4. General feedback → `/moderato-engineering:framework-feedback`.
+
+File-scoped project rules: `.claude/rules/*.md` with `paths` frontmatter.

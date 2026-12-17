@@ -1,0 +1,13 @@
+<Project>
+  <Import Project="../src/dotnet/Directory.Build.targets" />
+
+  <!--
+    A skeleton test project has no source files yet; Microsoft.Testing.Platform fails it with exit code 8 (zero tests).
+    Ignore that exit code only while the project folder holds no .cs file (obj/ lives under artifacts/), so a project
+    with test files whose tests all vanish still fails.
+  -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <_ModeratoTestSources>$([System.IO.Directory]::GetFiles($(MSBuildProjectDirectory), '*.cs', System.IO.SearchOption.AllDirectories))</_ModeratoTestSources>
+    <TestingPlatformCommandLineArguments Condition="'$(_ModeratoTestSources)' == ''">$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+</Project>

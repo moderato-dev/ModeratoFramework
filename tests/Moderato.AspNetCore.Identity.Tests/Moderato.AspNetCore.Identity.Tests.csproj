@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <!-- Problem Details for refusals, as the app template wires it. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <!-- ITenantContext implementation and the tenant catalog. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <!-- FakeOidcProvider and AssertProblemAsync. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The BFF tests' cookie-keeping browser. -->
+    <Compile Include="../Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Browser.cs" />
+    <None Include="personas.json" CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="Xunit" />
+    <Using Include="Moderato.Testing.Integration" />
+    <Using Include="Moderato.AspNetCore.Bff.Tests" />
+  </ItemGroup>
+</Project>

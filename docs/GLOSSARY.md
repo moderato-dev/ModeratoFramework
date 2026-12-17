@@ -1,0 +1,93 @@
+# Glossary
+
+Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms and APIs over custom ones (less custom code and packages = less maintenance and fewer vulnerabilities); a new term is added here in the same commit.
+
+## Identity and access
+|Term|Meaning|Native .NET term / API|Where|
+|-|-|-|-|
+|App user|The person in the app; owns roles, logins, references; its id is the session `sub`|Current user = `ClaimsPrincipal` (`HttpContext.User`)|ADR-0036, ADR-0024|
+|Login|One way to sign in: provider + key (Google account, Entra account, `DOMAIN\user`); belongs to one app user. Adding one = adding a login|`UserLoginInfo` (`LoginProvider`, `ProviderKey`), `UserManager.AddLoginAsync`|ADR-0036|
+|Sign-in scheme|A named authentication handler per app (`oidc`, `windows`, `local`, `persona`)|Authentication scheme (`AddOpenIdConnect`, `AddNegotiate`, `SignInManager`)|ADR-0036, ADR-0026|
+|Role|Named set of permissions; belongs to the app user, never to a login|`ClaimTypes.Role`|ADR-0036, #83|
+|Permission|Right to run a use case or action (`<module>.<area>.<action>`), defined in code per module; granularity is the module's choice, framework modules one per use case|Authorization policy + requirement (`RequireAuthorization`)|ADR-0039, `security`|
+|Permission category / level|Display group of permissions (like Azure DevOps PAT scopes) / optional preset of dependent permissions; storage stays explicit permissions|-|ADR-0039, #83|
+|Role source|The one origin of an app user's roles per app/environment (claims, groups, database, own)|-|ADR-0036 (`IRoleSource`)|
+|Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`)|
+|Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
+|App user store|Where app users and their logins live (`IAppUserStore`): the identity module's database; in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0036, `Moderato.AspNetCore.Identity`|
+|Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
+|Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
+|Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
+|Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
+|Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|
+|Fake OIDC provider|Local OIDC provider for tests (`FakeOidcProvider`), real code flow, reads `personas.json`; replaces Keycloak|-|ADR-0036, #95|
+|`IAppUserResolver`|Extension point that resolves (finds or creates) the app user for an unknown login|-|ADR-0036|
+|Tenant / tenant id|Customer partition of data / its DNS-label id; null = host scope|-|ADR-0024 (`ITenantContext`)|
+
+## Architecture
+|Term|Meaning|Native .NET term / API|Where|
+|-|-|-|-|
+|Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
+|Edge|What a host serves from a module: web edge = its endpoints (`IModuleWithEndpoints`), worker edge = the subscriptions and jobs its core declares; raw input → typed values, errors → responses. Core = `IModule.Install`, needed by every host|Minimal API endpoints|ADR-0002, ADR-0012, ADR-0044|
+|Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|
+|App composition|`<App>.Composition`: today's template project that adds platform, adapters and modules for every host (`AddAppComposition(HostKind)`); replaced by App modules with #131|Composition root|ADR-0044|
+|App modules|A host's `AppModules.cs`: the explicit list of modules (and adapters) that host runs, called from `Program.cs` as `builder.AddAppModules()`; `AddReferencedModules()` generates it at compile time from the referenced `IModule`s (eject: copy `AppModules.g.cs`)|Composition root, `<App>.Composition` (replaced)|ADR-0044|
+|Background work|A module's subscriptions and jobs; `Host:BackgroundWork` = `InProcess` (web host) or `Worker` (worker host)|`BackgroundService`|ADR-0044|
+|Route prefix (module mount)|Path the host mounts a module's relative routes under: `/api/<module>`, framework modules (`IFrameworkModule`) `/api/moderato/<module>`, overridable per module|`MapGroup`|ADR-0044|
+|Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
+|Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
+|Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
+|Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
+|Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
+|Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()`, named `<module>.<message type>`|-|ADR-0019|
+|Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
+|Handler|Use-case handler (one command/query) or integration-event handler (one message type)|-|`dotnet-backend`|
+|Job|Queued or recurring background work, name `<module>.<kebab-name>` as the job's `static Name`, args = ids only|-|ADR-0020 (`IJob<TArgs>`)|
+|Job outcome|What a job returns: `JobOutcome.Succeeded`, `Retry(error)`, `Reject(error)` or `From(error)` by error kind; the runtime turns it into the adapter's `JobAttemptOutcome` (`Succeeded`, `Retry(delay)`, `Dead`, `Interrupted`)|-|ADR-0020, #22|
+|Long-running process|Business flow over several steps and transactions, waiting minutes to months (order → payment → seats); never one transaction|-|ADR-0041|
+|Choreography|Long-running process without a coordinator: aggregates own their state, modules react to integration events|-|ADR-0041|
+|Timeout (process)|Delayed job scheduled from an event that calls an idempotent aggregate method at a deadline (hold expiry)|-|ADR-0041, ADR-0020|
+|Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes `…Requested` integration events (as `OrderCheckoutRequested`). Not called saga here: "saga" means different things per library|-|ADR-0041|
+|Durable workflow|Orchestration as code replayed from its history by an engine (Durable Task, Durable Functions, Dapr Workflow, Temporal)|Durable Task SDK (`Microsoft.DurableTask`)|ADR-0041|
+|Error kinds|`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`: base of every domain error; the boundary maps kind → status (`problems.From`) or retry/reject (`MessageOutcome.From`)|Problem Details (`IProblemDetailsService`)|ADR-0018, #15|
+|Strongly typed id|`[StronglyTypedId] readonly partial record struct CustomerId(long Value)`; primitive on the wire; no validation|`IParsable` (route binding)|ADR-0023|
+|Guid kind|How a Guid ID makes new values: `GuidKind.V4` (random), `V7` (time-ordered), `SqlServerSequential`; required on a Guid ID|RFC 9562 versions 4 and 7|ADR-0023|
+|SQL Server sequential Guid|Guid with the millisecond timestamp in the last 6 bytes, which SQL Server compares first: insert order in a clustered key (`SqlServerSequentialGuid`)|`SqlGuid` comparison order|ADR-0023|
+|Value object|Immutable typed value; `Create` validates, `From`/`FromStorage` skips. Single-value ones are generated: `[ValueObject<TValue>] readonly partial record struct X;` with own `Validate` → error kind; `Create` → `Result`, `TryCreate`, `TryParse`, `From` (trusted), validating `[JsonConverter]`|`IParsable`/`ISpanParsable` (`TryParse` binding)|`dotnet-backend`, ADR-0042|
+|Strongly typed value|Umbrella for strongly typed IDs and generated value objects: a `readonly partial record struct` wrapping one primitive; `IStronglyTypedValue<TSelf, TValue>`, one catalog and visitor per assembly (`<Module>StronglyTypedValues.Catalog`, `AddStronglyTypedValues`), generated `[JsonConverter]`; package `Moderato.StronglyTypedValues`|-|ADR-0042|
+|ID owned elsewhere|A module's own ID type for an ID another module or external system assigns, marked `[StronglyTypedId(Owner = "reservations")]`: no `New`, no `GuidKind`, never value-generated; the catalog passes the owner; converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043|
+|Migration|Forward-only schema change of one module, `[Migration(yyyy_MM_dd_nnnn)]` class in `<M>.Database.Migrations`; history in `<schema>.VersionInfo`|FluentMigrator `Migration` (not EF Core migrations)|ADR-0005|
+|Migrator|The app's console app `<App>.Migrator`: runs every module's migrations before the new version starts, with DDL rights; any runner (pipeline step, container job) starts it|`Host.CreateApplicationBuilder`|ADR-0005|
+|Frozen script|Framework table DDL that never changes once shipped (`OutboxTableScripts.CreateV1`); a new layout is a new `V2` script|-|ADR-0005|
+|Expand → contract|Schema change in two releases: add first (old and new code both work), drop or rename only after the code stopped using it|-|ADR-0005|
+|Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
+|Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
+
+## Framework work
+|Term|Meaning|Native .NET term / API|Where|
+|-|-|-|-|
+|Package level|Reusability rank of a framework package, numbered: 0 = no dependencies beyond the BCL (every app, incl. `Domain.Shared` and contracts; also the families' `.Primitives`), 1 = building blocks without third-party technology, 2 = integrations binding a technology (ASP.NET Core, EF Core, Azure, test frameworks), 3 = modules; a package depends only on lower levels. Not "layer" (module project layers, `Moderato.Layer.*`)|-|ADR-0042|
+|Abstractions package (`.Abstractions`)|The interfaces app code calls (or implements) of a package family, level 1, for `Application` and up: `MultiTenancy.Abstractions` with `ITenantContext`; references the family's `.Primitives`. Ports only adapters implement live in the runtime package (`Moderato.Messaging`)|`Microsoft.Extensions.*.Abstractions`|ADR-0042 (owner, 2026-12-16)|
+|Primitives package (`.Primitives`)|The primitive and value types of a package family, usable in domain and contracts: level 0, allowed in `Domain.Shared`, contracts and messages (`MultiTenancy.Primitives` with `TenantId`, `Auditing.Primitives`); only where a family has such types. Replaces "contract-safe package"|`Microsoft.Extensions.Primitives`|ADR-0042 (owner, 2026-12-16)|
+|Runtime package|The family package without suffix (`Moderato.Messaging`, `Moderato.Auditing`, `Moderato.Jobs`): default implementation plus the ports only adapters and the runtime use (`IOutboxStore`, `IMessageTransport`, `IAuditRecordSink`, `IRecurringJobs`); for `Module`, host and adapters|-|ADR-0042, ADR-0020|
+|Opt-in family|A package family an app switches on as a whole with one MSBuild property read by `Moderato.Sdk` (`<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`): the SDK adds the family package next to each layer package; default off, the app template sets it|`UseWPF` (property adds references)|ADR-0042, `Moderato.Sdk.md`|
+|Bundle (layer package)|`Moderato.Layer.<ProjectLayer>` meta-package: no code, bundles the packages a module project layer may use (`Layer.Domain.Shared`/`Layer.Contracts`: level 0 incl. `.Primitives`; `Layer.Application`: `.Abstractions`); one per project. Opt-in families come through an SDK property (`ModeratoMultiTenancy`)|NuGet meta-package|ADR-0012, ADR-0042|
+|Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|
+|ADR|Decision record: the why; skills cite the number|-|`docs/adr/`|
+|Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
+|Shared vectors|Test cases in one JSON file that the .NET and the JavaScript test suites both run, so both stacks behave the same (ICU formatting: `tests/Shared/LocalizationContract`)|-|ADR-0045|
+|Harness|`samples/Ticketing`: built from skills + templates only to find gaps|-|`README.md`|
+|Gap|Missing or wrong framework piece found while building; becomes an issue, never a sample workaround|-|`framework-feedback`|
+|Gate|Check that must pass: build (0 warnings), CI on ready PRs (tests, docs-check), on-demand nightly (slow tests, pack/template smokes)|-|`docs/MAINTAINING.md`|
+|PR gate|The one required check of a pull request (`ci.yml` job `PR gate`): passes when every job the change affects passed; unaffected jobs are skipped|GitHub required status check|`docs/MAINTAINING.md`|
+
+## Releases and dependencies
+|Term|Meaning|Native .NET term / API|Where|
+|-|-|-|-|
+|Release branch|`release/N.x`: the previous major, patched during its support window; never merged back|-|ADR-0038|
+|Upstream first|A fix lands on `main` with a test first, then is backported|-|ADR-0038|
+|Backport|Cherry-pick of a merged `main` fix onto a release branch, opened by `korthout/backport-action` on the label `backport release/N.x`|-|ADR-0038|
+|Preview|Pre-release `vX.Y.0-preview.N` from `main`; npm `next`, image `edge`|NuGet prerelease version|ADR-0038|
+|Weekly release|Pending fixes batched into one release per week; critical and high CVEs ship immediately|-|ADR-0038|
+|Vulnerability PR|Renovate PR fixing a CVE from a Dependabot alert; ignores the schedule|-|ADR-0037|
+|Suppression file|Per-tool list of accepted findings, each with a reason and expiry (`.trivyignore`, `.gitleaksignore`, …)|-|ADR-0037|

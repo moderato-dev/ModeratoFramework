@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- SQL Server only: the claim relies on SET LOCK_TIMEOUT and SQL Server's duplicate-key and lock-timeout errors. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <!-- IIdempotencyStore: the store port, no ASP.NET Core (ADR-0042). -->
+    <ProjectReference Include="../Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
+    <!-- ModuleName: the store is keyed by module name. -->
+    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,103 @@
+# Messaging (ADR-0019)
+
+Integration events leave the module through its outbox; other modules (or the module itself) subscribe. Domain events never leave. Package docs: [Moderato.Messaging](../../packages/references/Moderato.Messaging.md), [Abstractions](../../packages/references/Moderato.Messaging.Abstractions.md), [Outbox](../../packages/references/Moderato.EntityFrameworkCore.Outbox.md). Contents: flow · contracts · publish · subscribe · register · audit · tests.
+
+## Flow
+`aggregate.Raise(domainEvent)` → repository `dispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)` → `IDomainEventHandler<T>` calls `outbox.Publish(integrationEvent, partitionKey)` → one `SaveChanges` commits row + outbox row + audit records → relay → transport → subscribers (new scope, context restored, inbox, handler).
+
+## Contracts (in `<M>.Application.Contracts`)
+<!-- snippet: account-opened-integration-event -->
+```csharp
+// Banking.Application.Contracts/Accounts/AccountOpenedIntegrationEvent.cs
+public sealed record AccountOpenedIntegrationEvent(AccountId AccountId, CustomerId CustomerId, DateTimeOffset OpenedAt, bool IsFirstAccount)
+    : IIntegrationEvent<AccountOpenedIntegrationEvent>
+{
+    public static string MessageType => "banking.account-opened.v1";
+}
+```
+- Wire name on the contract: `static string MessageType` from `IIntegrationEvent<TSelf>`, `<module>.<kebab-name>.v<n>` (MOD0601 checks the shape, `Publishes<T>()` the module prefix on start). Publisher and subscribers never repeat it as a string.
+- Body: IDs and facts only (typed IDs serialise as primitives); never tokens. The envelope carries tenant, trace, user ID, audit scope, culture.
+- Breaking body change → new type (`AccountOpenedV2IntegrationEvent`, `.v2`); consumers of v1 keep working until removed. Never rename a published `MessageType`.
+
+## Publish: domain event → integration event
+<!-- snippet: publish-account-opened -->
+```csharp
+// Banking.Application/Accounts/OpenAccount/PublishAccountOpened.cs — next to the use case; it only translates.
+public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
+{
+    public ValueTask HandleAsync(AccountOpened domainEvent, IOutbox outbox, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
+        ArgumentNullException.ThrowIfNull(outbox);
+        outbox.Publish(
+            new AccountOpenedIntegrationEvent(domainEvent.AccountId, domainEvent.CustomerId, domainEvent.OpenedAt, domainEvent.IsFirstAccount),
+            domainEvent.CustomerId.ToString());   // partition: one customer's events in order
+        return ValueTask.CompletedTask;
+    }
+}
+```
+A domain event handler only translates; it never changes another aggregate. A domain event type handled in two modules fails the start.
+
+## Subscribe
+<!-- snippet: record-account-opened -->
+```csharp
+// Banking.Application/Customers/PrimaryAccount/RecordAccountOpened.cs
+public sealed class RecordAccountOpened(ICustomerRepository customers, IJobScheduler jobs, TimeProvider time)
+    : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
+{
+    public async Task<MessageOutcome> HandleAsync(
+        AccountOpenedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
+        if (customer is null)
+            return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
+
+        if (integrationEvent.IsFirstAccount)
+        {
+            var runAt = time.GetUtcNow().AddDays(AccountConstants.WelcomeBonusDelayInDays);
+            await jobs.ScheduleAsync(
+                new PayWelcomeBonusArgs(integrationEvent.AccountId), runAt,
+                JobOptions.Deduplicate(integrationEvent.AccountId.ToString()), cancellationToken);
+        }
+
+        customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
+        var saved = await customers.SaveAsync(customer, cancellationToken);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError: retried (reload, run again)
+    }
+}
+```
+|Outcome|Meaning|
+|-|-|
+|`Handled`|Done; inbox row committed with the handler's save; a redelivery is `Duplicate`|
+|`From(error)`|By error kind: `ConcurrencyError` → `Retry` (not `StaleVersionError`), every other kind → `Reject`; override single errors in a switch above `_ => MessageOutcome.From(error)`|
+|`Retry(error)`|Retryable business outcome (`ConcurrencyConflictError`): run again in a fresh scope, max 3, then an exception|
+|`Reject(error)`|Permanent: dead letter at once with the reason|
+|exception|Transient: redelivered with backoff, dead letter after `MaxAttempts`|
+
+Never discard a `MessageOutcome` (MOD0101). Handlers tolerate repeats and out-of-order delivery: compare version or event time, upsert, ignore stale.
+
+## Register (per module, in `Install`)
+<!-- snippet: module-messaging -->
+```csharp
+// Banking.Module/BankingModule.cs
+services.AddMessaging(Name, messaging => messaging
+    .Publishes<AccountOpenedIntegrationEvent>()
+    .Publishes<DailyBalanceSummaryIntegrationEvent>()
+    .Handles<AccountOpened, PublishAccountOpened>()
+    .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
+    .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
+```
+- `Publishes<TEvent>()` and `On<TEvent>().HandleWith<THandler>()` read the wire name from the contract; `THandler : IIntegrationEventHandler<TEvent>` is checked by the compiler. `On<T>()` without `HandleWith` fails at registration. No lambda handlers: the handler class translates the event into the use case, errors included.
+- A module may subscribe to its own integration events (`Publishes<T>()` and `On<T>()` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
+- The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
+- One subscription per module per message type (`<module>.<type>`). Another module subscribes to the publisher's contract type with its own handler.
+- Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (default) or `m.UseAzureServiceBus()`, chosen by configuration (`Host:MessagingTransport`). Exactly one transport.
+- Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
+
+## Audit records travel the same way
+`UseEntityFrameworkAuditing` publishes `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`); the host's `AddAuditModule` subscribes. See [audit.md](audit.md).
+
+## Tests
+Convention tests over the app's registry (`factory.Services.GetRequiredService<IMessagingRegistry>()`, `Moderato.Testing.Architecture`): `MessagingConventions.EveryHandlerIsRegistered(registry, applicationAssemblies)` and `MessagingConventions.EverySubscribedEventIsPublished(registry, typeof(<EventPublishedOutsideTheApp>))`.
+Flow tests run the relay and the handlers by hand: `await api.RelayAsync(ct)`; duplicate and reject paths through `IMessagePump.DeliverAsync("<module>.<messageType>", ...)` (the subscription name, not the module: a module name returns `NoHandler`) ([example-tests.md](example-tests.md)).

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The IModule: the module's whole registration, explicit (no scanning), and its endpoints. The host adds only this.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Payments.Api/Payments.Api.csproj" />
+    <ProjectReference Include="../Payments.Infrastructure.Database/Payments.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../Payments.Infrastructure.FakePsp/Payments.Infrastructure.FakePsp.csproj" />
+    <PackageReference Include="Moderato.Layer.Module" />
+  </ItemGroup>
+</Project>

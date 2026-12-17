@@ -1,0 +1,29 @@
+#nullable enable
+const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantRequired = "tenancy.tenant-required" -> string!
+const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantUnknown = "tenancy.tenant-unknown" -> string!
+Moderato.AspNetCore.MultiTenancy.CurrentUserOptions
+Moderato.AspNetCore.MultiTenancy.CurrentUserOptions.CurrentUserOptions() -> void
+Moderato.AspNetCore.MultiTenancy.CurrentUserOptions.UserIdClaimTypes.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.MultiTenancy.ITenantResolver
+Moderato.AspNetCore.MultiTenancy.ITenantResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Moderato.AspNetCore.MultiTenancy.RequestContextApplicationBuilderExtensions
+Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions
+Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata
+Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes
+Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions
+Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions
+Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions.ClaimType.get -> string!
+Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions.ClaimType.set -> void
+Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions.TenantResolutionOptions() -> void
+Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions.UnknownTenantStatusCode.get -> int
+Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions.UnknownTenantStatusCode.set -> void
+Moderato.AspNetCore.MultiTenancy.TenantSelection
+Moderato.AspNetCore.MultiTenancy.TenantSelection.TenantSelection(Moderato.MultiTenancy.TenantContextAccessor! accessor, Moderato.MultiTenancy.Abstractions.ITenantCatalog! catalog) -> void
+Moderato.AspNetCore.MultiTenancy.TenantSelection.TrySelectAsync(string? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+static Moderato.AspNetCore.MultiTenancy.RequestContextApplicationBuilderExtensions.UseModeratoCurrentUser(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.MultiTenancy.RequestContextApplicationBuilderExtensions.UseModeratoTenantResolution(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions.AddModeratoCurrentUser(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.MultiTenancy.CurrentUserOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions.AddModeratoTenantResolution(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions.AddModeratoTenantResolution<TResolver>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata.Instance.get -> Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata!
+static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.SkipTenantResolution<TBuilder>(this TBuilder builder) -> TBuilder

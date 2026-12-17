@@ -1,0 +1,70 @@
+using Banking.Domain.Shared;
+using Banking.Domain.Shared.Accounts;
+using Banking.Domain.Shared.Customers;
+using Banking.Infrastructure.Database.Accounts;
+using Banking.Infrastructure.Database.Customers;
+using Microsoft.EntityFrameworkCore;
+using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.EntityFrameworkCore.Concurrency;
+using Moderato.EntityFrameworkCore.Idempotency;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.StronglyTypedValues;
+using Moderato.MultiTenancy.Abstractions;
+
+namespace Banking.Infrastructure.Database;
+
+// <snippet:banking-db-context>
+/// <summary>
+/// The module's DbContext: schema <c>banking</c>, typed IDs, one version per aggregate root, tenant-owned rows, audit columns,
+/// and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations, never by EF Core.
+/// </summary>
+public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
+    : DbContext(options), ITenantIsolatedDbContext
+{
+    // <snippet-hide> DbSets
+    /// <summary>Customers.</summary>
+    internal DbSet<CustomerRow> Customers => Set<CustomerRow>();
+
+    /// <summary>Accounts.</summary>
+    internal DbSet<AccountRow> Accounts => Set<AccountRow>();
+    // </snippet-hide>
+
+    /// <inheritdoc />
+    public TenantIsolation TenantIsolation { get; } = new(tenantContext);
+
+    /// <inheritdoc />
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
+
+    /// <inheritdoc />
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema(BankingNames.Schema);
+        modelBuilder.ApplyModeratoOutbox();
+        modelBuilder.ApplyModeratoIdempotency();
+        // <snippet-hide> CustomerRow: the same shape
+        modelBuilder.Entity<CustomerRow>(customer =>
+        {
+            customer.ToTable("Customers");
+            customer.Property(c => c.Name).HasMaxLength(CustomerConstants.NameMaxLength);
+            customer.Property(c => c.OnlineBankingUserId).HasMaxLength(CustomerConstants.OnlineBankingUserIdMaxLength);
+            customer.HasVersion(c => c.Version);
+            customer.IsTenantOwned();
+            customer.HasAuditColumns();
+        });
+        // </snippet-hide>
+        modelBuilder.Entity<AccountRow>(account =>
+        {
+            account.ToTable("Accounts");
+            account.Property(a => a.Name).HasMaxLength(AccountConstants.NameMaxLength);
+            account.Property(a => a.Balance).HasPrecision(19, 2);
+            account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2);
+            account.HasIndex(a => a.CustomerId);
+            account.HasVersion(a => a.Version); // application-incremented bigint
+            account.IsTenantOwned();            // TenantId column, query filter, save guard
+            account.HasAuditColumns();
+        });
+    }
+}
+// </snippet:banking-db-context>

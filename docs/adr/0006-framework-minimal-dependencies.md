@@ -2,6 +2,8 @@
 
 Accepted · framework · 2026-12-07
 
+Amendment decided 2026-12-16: devDependency minors automerge on green CI (ADR-0037)
+
 ## Context
 - Popular libraries are often unneeded, add hidden complexity, and some became commercial.
 - Major upgrades can change licenses and behaviour.
@@ -17,7 +19,7 @@ Accepted · framework · 2026-12-07
 |FluentAssertions|xUnit `Assert` + extensions|
 |Polly directly|`Microsoft.Extensions.Http.Resilience`|
 |ArchUnitNET / NetArchTest|Analyzers + `Moderato.Testing.Architecture`|
-|Duende BFF / IdentityServer|`Microsoft.Identity.Web`, own light BFF (cookie + YARP), own token `DelegatingHandler`|
+|Duende BFF / IdentityServer|`Microsoft.Identity.Web`, own BFF on the ASP.NET Core cookie + OpenID Connect handlers (`Moderato.AspNetCore.Bff`; YARP only for a separately hosted API), own token `DelegatingHandler`|
 
 - Patch updates auto-merge when green; minor later; major always human.
 

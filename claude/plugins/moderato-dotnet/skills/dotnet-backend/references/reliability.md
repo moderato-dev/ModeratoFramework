@@ -1,0 +1,34 @@
+# Reliability (ADR-0021)
+
+Every hop can fail or repeat. Effects must be exactly-once; deliveries are at least once. Write handlers for that.
+
+## Transaction boundary
+- One use case = one `SaveChanges` of the module's DbContext: aggregate + outbox rows + audit records + inbox row + idempotency record commit together. Handlers never begin or commit transactions.
+- Never a transaction across modules. Cross-module calls are read-only; changes in another module go through an integration event.
+- Side effects outside the database (mail, external APIs, job scheduling) run in a subscriber or job, never before the commit.
+
+## Idempotency of HTTP requests
+- `.RequireIdempotencyKey()`: the store claims the key in the request's transaction (`BeginAsync`), the handler's `SaveChanges` joins it, `CompleteAsync` stores the response and commits. Same key + same request → stored response, `Idempotent-Replayed: true`; other body → 422; in flight → 409.
+- Store: `services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module)`, keyed per module; `IdempotencyTableScripts.CreateV1` in the first migration; a recurring job deletes expired rows (`DeleteExpiredIdempotencyRecordsAsync`).
+- The DbContext must not use `EnableRetryOnFailure`; the client's retry with the same key is the retry. Outside Development the host fails to start when an idempotent endpoint's module has no store.
+- Which answers are stored: [api.md](api.md#idempotency).
+
+## Concurrency
+|Where|Rule|
+|-|-|
+|Save|Version guard: `SaveAggregateAsync` → `ConcurrencyConflictError` (409)|
+|`If-Match` stale|Handler compares first → `StaleVersionError` (412)|
+|Subscriber|`saved.Match(() => MessageOutcome.Handled, MessageOutcome.From)` (`ConcurrencyError` → retry)|
+|Job|Conflict → throw; the retry reloads|
+|Business limit without a hard invariant (max accounts)|Aggregates stay separate; document the race, no customer-wide lock|
+
+## Retry and backoff
+- Outbox relay: `min(max, base·2^(n-1))·(1−jitter·rnd)`, dead letter after `MaxAttempts` (20 ≈ 1.5–2 h). Dead letters stay (replay: reset `RetryAt`); gauges `outbox.dead_letters`, `backlog`, `oldest_age` drive alerts.
+- Jobs: [jobs.md](jobs.md). Outbound HTTP: `Moderato.Http` (resilience; retries only idempotent calls or calls with a key), never Polly directly.
+- Infinite retries never: poison message → dead letter + alert.
+
+## Ordering
+- Messages with the same partition key (aggregate ID) are sent in publish order; a retried message may arrive after later ones. Compare version or event time, upsert, ignore stale.
+
+## Tests (every receiver)
+Same `Idempotency-Key` twice (one effect); two interleaved writes (one 409); an event delivered twice (`Duplicate`); a job run twice (one effect). See [example-tests.md](example-tests.md).

@@ -8,7 +8,7 @@
 
 ## Use
 ```csharp
-// minimal snippet, taken from the Banking sample
+// minimal example; Banking code: a region + `<!-- snippet: name -->` (docs/MAINTAINING.md, Snippets)
 ```
 
 ## Configure

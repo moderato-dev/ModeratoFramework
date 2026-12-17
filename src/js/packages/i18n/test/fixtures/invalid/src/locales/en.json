@@ -1,0 +1,5 @@
+{
+  "accounts.title": "Accounts",
+  "accounts.count": "{count, plural, one {# account} other {# accounts}}",
+  "accounts.greeting": "Hello {name}"
+}

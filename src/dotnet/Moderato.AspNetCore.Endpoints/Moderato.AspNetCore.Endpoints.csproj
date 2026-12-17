@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <!-- Paging defaults (PageRequest). -->
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "sdk": {
+    "version": "11.0.101",
+    "rollForward": "latestFeature"
+  },
+  "msbuild-sdks": {
+    "Moderato.Sdk": "MODERATO_VERSION"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}

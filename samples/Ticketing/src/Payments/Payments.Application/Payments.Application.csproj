@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Use cases: one handler per use case in <Area>/<UseCase>/; they only coordinate (convert input, load, call the domain, save).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Payments.Domain/Payments.Domain.csproj" />
+    <ProjectReference Include="../Payments.Application.Contracts/Payments.Application.Contracts.csproj" />
+    <ProjectReference Include="../../Reservations/Reservations.Application.Contracts/Reservations.Application.Contracts.csproj" />
+    <PackageReference Include="Moderato.Layer.Application" />
+  </ItemGroup>
+</Project>

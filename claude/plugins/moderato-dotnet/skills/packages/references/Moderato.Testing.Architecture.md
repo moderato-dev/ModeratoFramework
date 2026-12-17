@@ -1,0 +1,115 @@
+# Moderato.Testing.Architecture
+
+Convention tests for a module's test project: reflection over the module's assemblies, no external architecture library (ADR-0012). Every rule is one method; a failure lists all offenders.
+
+## Install
+1. `<PackageReference Include="Moderato.Testing.Architecture" />` (or via `Moderato.Layer.Testing`)
+2. `using Moderato.Testing.Architecture;`
+
+## Use
+<!-- snippet: module-conventions -->
+```csharp
+// Banking.ConventionTests/FollowingTheModuleConventions.cs
+public sealed class FollowingTheModuleConventions
+{
+    private static readonly ModuleConventions Banking = ModuleConventions.For(module => module
+        .DomainShared(typeof(BankingNames).Assembly)
+        .Domain(typeof(Account).Assembly)
+        .ApplicationContracts(typeof(BankingPermissions).Assembly)
+        .Application(typeof(DepositHandler).Assembly)
+        .Infrastructure(typeof(BankingDbContext).Assembly, typeof(SanctionsScreeningClient).Assembly)
+        .Api(typeof(Banking.Api.BankingPolicies).Assembly)
+        .Module(typeof(Banking.Module.BankingModule).Assembly));
+
+    [Fact]
+    public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Banking.DomainIsPure();
+
+    [Fact]
+    public void Other_modules_are_reached_only_through_their_contracts() => Banking.ModulesReferenceOnlyContracts();
+
+    [Fact]
+    public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
+
+    [Fact]
+    public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
+
+    [Fact]
+    public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
+
+    [Fact]
+    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
+        Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
+        {
+            ["en"] = KeysOf("en"),
+            ["nl"] = KeysOf("nl"),
+        });
+
+    // … KeysOf(locale): the keys of locales/<locale>.json
+}
+```
+
+A failure reads:
+```
+Convention violated: Handlers take a CancellationToken.
+  - Banking.Application.Accounts.CloseAccountHandler.HandleAsync
+  - Banking.Application.Accounts.CloseAccountHandler.ReopenAsync
+2 violation(s).
+```
+
+## Rules
+Assemblies must be named like the projects (`Banking.Domain`, `Banking.Application.Contracts`, `Banking.Infrastructure.Database`, ...). A rule whose layer is not configured throws `InvalidOperationException` instead of passing.
+
+|Rule (`convention-tests.md`)|Method|Input|
+|-|-|-|
+|Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
+|Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
+|Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
+|Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
+|Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
+|Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
+|Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
+|Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
+|Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
+|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|Aggregate types that are configured (waits for `Moderato.Auditing`)|
+|Every message handler is registered|`MessagingConventions.EveryHandlerIsRegistered(registry, assemblies)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`)|
+|Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
+|List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|
+|Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
+|The host loads no migrations (ADR-0005)|`HostConventions.HostLoadsNoMigrations(typeof(Program).Assembly)`|Host assembly; walks its references (not System/Microsoft) and reads its `deps.json` when present; fails on `FluentMigrator*` or `*.Migrations` with the reference path|
+|Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato/*`), `.claude/settings.json` marketplace `ref`|
+
+Analyzer-owned only (not repeated): `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), `CancellationToken` forwarding (CA2016), own-module layer direction (MOD0501).
+
+API rules take plain values, so this package stays free of ASP.NET Core; map the app's own descriptions in the test (`host` = the app's test host):
+<!-- snippet: api-conventions -->
+```csharp
+// Banking.ConventionTests/FollowingTheApiConventions.cs — endpoints from Moderato.AspNetCore.Endpoints, the document from Moderato.AspNetCore.OpenApi.
+public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture<BankingHost>
+{
+    [Fact]
+    public void Every_list_endpoint_answers_a_page() =>
+        ApiConventions.ListEndpointsReturnPagedResult(EndpointCatalog.Describe(host.Services)
+            .Select(endpoint => new EndpointDescriptor(endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.ResponseType, endpoint.IsList)));
+
+    [Fact]
+    public async Task Every_contract_property_has_an_example()
+    {
+        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+
+        ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
+            .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
+    }
+}
+```
+
+## Limits
+- References: direct assembly references only. Booleans: locals are not reflected; source-generator output (`[GeneratedCode]` and `file`-local types, e.g. OpenAPI XML comments, `[GeneratedRegex]`) is skipped.
+- An error's code is read by building the error once with default arguments.
+- A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
+
+## Rules
+- [Convention tests](../../dotnet-testing/references/convention-tests.md)
+- [Architecture](../../dotnet-backend/references/architecture.md)

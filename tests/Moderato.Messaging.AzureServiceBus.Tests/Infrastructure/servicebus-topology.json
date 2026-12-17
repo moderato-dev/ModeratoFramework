@@ -1,0 +1,70 @@
+{
+  "topics": [
+    {
+      "name": "orders",
+      "module": "orders",
+      "properties": {
+        "requiresDuplicateDetection": true,
+        "duplicateDetectionHistoryTimeWindow": "PT10M",
+        "defaultMessageTimeToLive": "P14D",
+        "supportOrdering": true
+      }
+    },
+    {
+      "name": "payments",
+      "module": "payments",
+      "properties": {
+        "requiresDuplicateDetection": true,
+        "duplicateDetectionHistoryTimeWindow": "PT10M",
+        "defaultMessageTimeToLive": "P14D",
+        "supportOrdering": true
+      }
+    }
+  ],
+  "subscriptions": [
+    {
+      "topic": "orders",
+      "name": "shipping.orders.order-paid.v1",
+      "subscription": "shipping.orders.order-paid.v1",
+      "module": "shipping",
+      "messageType": "orders.order-paid.v1",
+      "properties": {
+        "requiresSession": true,
+        "maxDeliveryCount": 10,
+        "lockDuration": "PT1M",
+        "defaultMessageTimeToLive": "P14D",
+        "deadLetteringOnMessageExpiration": true,
+        "deadLetteringOnFilterEvaluationExceptions": true
+      },
+      "rule": {
+        "name": "$Default",
+        "properties": {
+          "filterType": "CorrelationFilter",
+          "correlationFilter": { "label": "orders.order-paid.v1" }
+        }
+      }
+    },
+    {
+      "topic": "payments",
+      "name": "orders.payments.payment-succeeded.v1",
+      "subscription": "orders.payments.payment-succeeded.v1",
+      "module": "orders",
+      "messageType": "payments.payment-succeeded.v1",
+      "properties": {
+        "requiresSession": true,
+        "maxDeliveryCount": 10,
+        "lockDuration": "PT1M",
+        "defaultMessageTimeToLive": "P14D",
+        "deadLetteringOnMessageExpiration": true,
+        "deadLetteringOnFilterEvaluationExceptions": true
+      },
+      "rule": {
+        "name": "$Default",
+        "properties": {
+          "filterType": "CorrelationFilter",
+          "correlationFilter": { "label": "payments.payment-succeeded.v1" }
+        }
+      }
+    }
+  ]
+}

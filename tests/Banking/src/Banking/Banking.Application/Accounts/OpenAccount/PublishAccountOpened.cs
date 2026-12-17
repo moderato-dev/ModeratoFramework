@@ -1,0 +1,23 @@
+using Banking.Application.Contracts.Accounts;
+using Banking.Domain.Accounts;
+using Moderato.Messaging.Abstractions;
+
+namespace Banking.Application.Accounts.OpenAccount;
+
+// <snippet:publish-account-opened>
+// next to the use case; it only translates.
+/// <summary>Domain event to integration event, inside the transaction that opened the account (the repository dispatches it).</summary>
+public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
+{
+    /// <inheritdoc />
+    public ValueTask HandleAsync(AccountOpened domainEvent, IOutbox outbox, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
+        ArgumentNullException.ThrowIfNull(outbox);
+        outbox.Publish(
+            new AccountOpenedIntegrationEvent(domainEvent.AccountId, domainEvent.CustomerId, domainEvent.OpenedAt, domainEvent.IsFirstAccount),
+            domainEvent.CustomerId.ToString());   // partition: one customer's events in order
+        return ValueTask.CompletedTask;
+    }
+}
+// </snippet:publish-account-opened>

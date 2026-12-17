@@ -1,0 +1,26 @@
+using Reservations.Application.Contracts.Orders;
+using Reservations.Domain.Shared.Orders;
+using Moderato.Results;
+
+namespace Payments.IntegrationTests.Fixtures;
+
+/// <summary>Reservations' synchronous contract, scripted per test (Payments' tests fake the other module's port; the flow tests use the real one).</summary>
+public sealed class ScriptedPayableOrders : IPayableOrders
+{
+    private readonly Dictionary<OrderId, PayableOrder> _orders = [];
+    private readonly Lock _lock = new();
+
+    public void Add(PayableOrder order)
+    {
+        lock (_lock) _orders[order.OrderId] = order;
+    }
+
+    public Task<Result<PayableOrder, OrderNotFoundError>> GetAsync(OrderId orderId, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            return Task.FromResult<Result<PayableOrder, OrderNotFoundError>>(
+                _orders.TryGetValue(orderId, out var order) ? order : new OrderNotFoundError(orderId));
+        }
+    }
+}

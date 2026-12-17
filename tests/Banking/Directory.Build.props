@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    Banking: the compiled, tested source of the skill snippets (docs/MAINTAINING.md, Snippets). Built as an application on
+    the packages would be (templates/project), inside the framework repo, so it compiles against the current source.
+
+    Differences from an application repo (what moderato-app generates instead):
+    - Moderato.Sdk: imported by path through src/dotnet/Directory.Build.props; an app has <Sdk Name="Moderato.Sdk" /> in its
+      Directory.Build.props and the version in global.json (msbuild-sdks).
+    - Moderato.* packages: ProjectReferences to src/dotnet/<Package>; an app has <PackageReference Include="Moderato.X" />
+      without a version. Each csproj shows the app's PackageReference in a comment next to the ProjectReference.
+    - Source generators: a ProjectReference with OutputItemType="Analyzer", and Moderato.Localization.Generators' props
+      imported by path; the package brings both by itself.
+    - Lock files: off, as in the whole repo (src/dotnet/Directory.Build.props); an app commits packages.lock.json.
+    Own file instead of tests/Directory.Build.props: the libraries here are not test executables.
+  -->
+  <Import Project="../../src/dotnet/Directory.Build.props" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <ModeratoSource>$(ModeratoRepoRoot)src/dotnet/</ModeratoSource>
+  </PropertyGroup>
+</Project>

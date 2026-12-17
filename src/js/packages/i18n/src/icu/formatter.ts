@@ -1,0 +1,94 @@
+import { IntlMessageFormat, type Formats } from 'intl-messageformat';
+
+export type MessageValue = string | number | boolean | Date | null | undefined;
+export type MessageValues = Readonly<Record<string, MessageValue>>;
+
+export interface FormatOptions {
+  /** BCP 47 locale of the request (`nl-BE`): numbers, dates and plural rules. */
+  locale: string;
+  /** IANA time zone for dates and times; default: the browser's. */
+  timeZone?: string;
+}
+
+const numeric = { year: 'numeric', month: 'numeric', day: 'numeric' } as const;
+const written = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' } as const;
+const withSeconds = { hour: 'numeric', minute: 'numeric', second: 'numeric', timeZoneName: undefined } as const;
+
+/**
+ * The date and time styles of Moderato.Localization (.NET `d`, `D`, `t`, `T`), so a message formats identically in
+ * the browser and in a ProblemDetails `detail` (tests/Shared/LocalizationContract).
+ */
+const formats: Partial<Formats> = {
+  date: { short: numeric, medium: numeric, long: written, full: written },
+  time: { medium: withSeconds, long: withSeconds, full: withSeconds },
+};
+
+const maxCached = 2000;
+const cache = new Map<string, IntlMessageFormat>();
+const intlCache = new Map<string, unknown>();
+
+/** One Intl formatter per locale and options (they are expensive to create). */
+function memoized<T>(kind: string, create: () => T, ...key: unknown[]): T {
+  const id = `${kind}\u0000${JSON.stringify(key)}`;
+  let formatter = intlCache.get(id) as T | undefined;
+  if (!formatter) {
+    if (intlCache.size >= maxCached) intlCache.clear();
+    formatter = create();
+    intlCache.set(id, formatter);
+  }
+  return formatter;
+}
+
+function compile(pattern: string, { locale, timeZone }: FormatOptions): IntlMessageFormat {
+  const key = `${locale}\u0000${timeZone ?? ''}\u0000${pattern}`;
+  let compiled = cache.get(key);
+  if (!compiled) {
+    if (cache.size >= maxCached) cache.clear();
+    compiled = new IntlMessageFormat(pattern, locale, formats, {
+      ignoreTag: true,
+      formatters: {
+        getNumberFormat: (locales, options) =>
+          // FormatJS's option type is a superset of the DOM lib's (ES2025 `trailingZeroDisplay` values).
+          memoized(
+            'number',
+            () => new Intl.NumberFormat(locales, options as Intl.NumberFormatOptions),
+            locales,
+            options,
+          ),
+        getDateTimeFormat: (locales, options) =>
+          memoized(
+            'date',
+            () => new Intl.DateTimeFormat(locales, { timeZone, ...options }),
+            locales,
+            timeZone,
+            options,
+          ),
+        getPluralRules: (locales, options) =>
+          memoized('plural', () => new Intl.PluralRules(locales, options), locales, options),
+      },
+    });
+    cache.set(key, compiled);
+  }
+  return compiled;
+}
+
+/** FormatJS prints a falsy value that is no number or string as '' (`false`); the backend prints `true`/`false`. */
+function withBooleansAsText(values: MessageValues): MessageValues {
+  if (!Object.values(values).some((value) => typeof value === 'boolean')) return values;
+  return Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [name, typeof value === 'boolean' ? String(value) : value]),
+  );
+}
+
+/**
+ * Formats an ICU message with FormatJS `intl-messageformat`. Never throws: an invalid message, or one with a missing
+ * argument, is returned unformatted (the generated parameter types prevent the latter).
+ */
+export function formatIcu(pattern: string, values: MessageValues, options: FormatOptions): string {
+  try {
+    const result = compile(pattern, options).format(withBooleansAsText(values));
+    return Array.isArray(result) ? result.join('') : String(result);
+  } catch {
+    return pattern;
+  }
+}

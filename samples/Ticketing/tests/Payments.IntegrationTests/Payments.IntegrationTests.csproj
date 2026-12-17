@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HTTP tests of the whole host against real SQL Server (one database per test class): every row of the scenario table
+    (integration-tests.md), the subscribers with messages delivered as a transport would, and the webhook as the PSP posts it.
+    The PSP is in memory behind the real adapter; Reservations' IPayableOrders is scripted (the flow tests use the real modules).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    These tests need SQL Server (MODERATO_TEST_SQL or Docker): [Trait("Category", "slow")], left out by default.
+    Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Moderato.Layer.Testing" />
+    <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
+    <!-- The fixture migrates each test database with the Migrator's own code. -->
+    <ProjectReference Include="../../src/Ticketing.Migrator/Ticketing.Migrator.csproj" />
+    <ProjectReference Include="../../src/Payments/Payments.Infrastructure.Database/Payments.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../../src/Payments/Payments.Infrastructure.FakePsp/Payments.Infrastructure.FakePsp.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

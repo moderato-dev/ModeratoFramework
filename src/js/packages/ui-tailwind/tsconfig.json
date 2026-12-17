@@ -1,0 +1,9 @@
+{
+  "extends": "@moderato/tsconfig/library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node", "@testing-library/jest-dom/vitest", "vite/client"]
+  },
+  "include": ["src", "test", "stories", ".storybook/*.ts", ".storybook/*.tsx", "*.ts"]
+}

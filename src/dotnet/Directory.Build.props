@@ -5,4 +5,29 @@
     <Version>$(ModeratoVersion)</Version>
     <Authors>Moderato</Authors>
   </PropertyGroup>
+
+  <!--
+    The framework builds with its own SDK, imported by path (no msbuild-sdks entry; it is not packed yet).
+    Shared by src/dotnet and tests/ (tests/Directory.Build.props imports this file).
+  -->
+  <PropertyGroup>
+    <ModeratoRepoRoot>$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory), '..', '..'))</ModeratoRepoRoot>
+    <ModeratoPackageDocs>$(ModeratoRepoRoot)claude/plugins/moderato-dotnet/skills/packages/references/</ModeratoPackageDocs>
+
+    <!-- All bin/obj/package output in one place, outside the source tree. MODERATO_ARTIFACTS_PATH moves it (e.g. a container volume). -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(MODERATO_ARTIFACTS_PATH)' != ''">$(MODERATO_ARTIFACTS_PATH)</ArtifactsPath>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == ''">$(ModeratoRepoRoot)artifacts</ArtifactsPath>
+
+    <!--
+      Lock files off in this repo (consumers keep them on; tests/PackSmoke verifies that path).
+      Reason: Moderato.* are project references here, third-party versions are exact central pins with transitive pinning
+      and come from nuget.org only (nuget.config source mapping). A lock file lists the packages of every referenced
+      project, so one package adding a dependency would rewrite the lock files of all its dependents and make parallel
+      package work collide. Revisit (ADR) once the package set is stable.
+    -->
+    <ModeratoLockFiles>false</ModeratoLockFiles>
+  </PropertyGroup>
+
+  <Import Project="Moderato.Sdk/Sdk/Sdk.props" />
 </Project>

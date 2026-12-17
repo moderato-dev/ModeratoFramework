@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    What every host of the app runs (web host, optional worker host): platform, adapters chosen by configuration, the modules.
+    Modules are referenced by pattern: `dotnet new moderato-module` only adds projects, never edits this file.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Modules.Audit" />
+    <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
+    <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <ProjectReference Include="../*/*.Module/*.Module.csproj" />
+  </ItemGroup>
+</Project>

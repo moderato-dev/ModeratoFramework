@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json.schemastore.org/dotnetcli.host",
+  "symbolInfo": {
+    "module": {
+      "longName": "module",
+      "shortName": ""
+    },
+    "aggregate": {
+      "longName": "aggregate",
+      "shortName": ""
+    },
+    "area": {
+      "longName": "area",
+      "shortName": ""
+    },
+    "kind": {
+      "longName": "kind",
+      "shortName": ""
+    },
+    "app": {
+      "longName": "app",
+      "shortName": ""
+    }
+  }
+}

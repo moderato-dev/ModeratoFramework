@@ -1,0 +1,12 @@
+// Moderato devcontainer (ADR-0017). Editor settings, shared NuGet/pnpm volumes and post-create come from the base
+// image's devcontainer.metadata label; this file keeps only the name and the per-project volumes.
+{
+  "name": "ModeratoApp",
+  "build": { "dockerfile": "Dockerfile" },
+  "mounts": [
+    // node_modules off the Windows/macOS bind mount: Linux binaries, faster installs.
+    { "type": "volume", "source": "moderatoapp-node-modules-${devcontainerId}", "target": "${containerWorkspaceFolder}/node_modules" },
+    // Build output (MODERATO_ARTIFACTS_PATH) survives container rebuilds; never shared between projects.
+    { "type": "volume", "source": "moderatoapp-artifacts-${devcontainerId}", "target": "/home/dev/.moderato/artifacts" }
+  ]
+}

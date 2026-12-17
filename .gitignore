@@ -1,0 +1,27 @@
+# .NET
+bin/
+# JS package CLI entry points (bin/ above is for .NET output)
+!src/js/packages/*/bin/
+obj/
+artifacts/
+*.user
+.vs/
+TestResults/
+.nuget-local/
+.nuget-local-packages/
+.npm-local/
+
+# Node / frontend
+node_modules/
+.turbo/
+dist/
+coverage/
+storybook-static/
+playwright-report/
+test-results/
+
+# Pack smoke test: lock file pins the content hash of the last local pack (scripts/pack-smoke.mjs recreates it)
+tests/PackSmoke/**/packages.lock.json
+
+# Claude Code agent worktrees (local)
+.claude/worktrees/

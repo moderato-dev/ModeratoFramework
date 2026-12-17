@@ -1,0 +1,55 @@
+#nullable enable
+const Moderato.Http.HttpRequestMessageExtensions.IdempotencyKeyHeader = "Idempotency-Key" -> string!
+const Moderato.Http.ModeratoHttpClientOptions.SectionName = "Moderato:Http:Clients" -> string!
+Moderato.Http.HttpRequestMessageExtensions
+Moderato.Http.IOutboundTokenProvider
+Moderato.Http.IOutboundTokenProvider.GetTokenAsync(string! clientName, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Http.OutboundToken!>
+Moderato.Http.ModeratoHttpClientBuilderExtensions
+Moderato.Http.ModeratoHttpClientOptions
+Moderato.Http.ModeratoHttpClientOptions.AttemptTimeout.get -> System.TimeSpan
+Moderato.Http.ModeratoHttpClientOptions.AttemptTimeout.set -> void
+Moderato.Http.ModeratoHttpClientOptions.BaseAddress.get -> System.Uri?
+Moderato.Http.ModeratoHttpClientOptions.BaseAddress.set -> void
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerBreakDuration.get -> System.TimeSpan
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerBreakDuration.set -> void
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerFailureRatio.get -> double
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerFailureRatio.set -> void
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerMinimumThroughput.get -> int
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerMinimumThroughput.set -> void
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerSamplingDuration.get -> System.TimeSpan
+Moderato.Http.ModeratoHttpClientOptions.CircuitBreakerSamplingDuration.set -> void
+Moderato.Http.ModeratoHttpClientOptions.IsContextPropagated.get -> bool
+Moderato.Http.ModeratoHttpClientOptions.IsContextPropagated.set -> void
+Moderato.Http.ModeratoHttpClientOptions.IsIdempotencyKeyAdded.get -> bool
+Moderato.Http.ModeratoHttpClientOptions.IsIdempotencyKeyAdded.set -> void
+Moderato.Http.ModeratoHttpClientOptions.MaxRetryAttempts.get -> int
+Moderato.Http.ModeratoHttpClientOptions.MaxRetryAttempts.set -> void
+Moderato.Http.ModeratoHttpClientOptions.ModeratoHttpClientOptions() -> void
+Moderato.Http.ModeratoHttpClientOptions.RetryDelay.get -> System.TimeSpan
+Moderato.Http.ModeratoHttpClientOptions.RetryDelay.set -> void
+Moderato.Http.ModeratoHttpClientOptions.TotalTimeout.get -> System.TimeSpan
+Moderato.Http.ModeratoHttpClientOptions.TotalTimeout.set -> void
+Moderato.Http.ModeratoHttpServiceCollectionExtensions
+Moderato.Http.OutboundCircuitOpenException
+Moderato.Http.OutboundCircuitOpenException.ClientName.get -> string!
+Moderato.Http.OutboundCircuitOpenException.OutboundCircuitOpenException(string! clientName, System.Exception? inner = null) -> void
+Moderato.Http.OutboundToken
+Moderato.Http.OutboundToken.<Clone>$() -> Moderato.Http.OutboundToken!
+Moderato.Http.OutboundToken.Deconstruct(out string! Value, out string! Scheme) -> void
+Moderato.Http.OutboundToken.Equals(Moderato.Http.OutboundToken? other) -> bool
+Moderato.Http.OutboundToken.OutboundToken(string! Value, string! Scheme = "Bearer") -> void
+Moderato.Http.OutboundToken.Scheme.get -> string!
+Moderato.Http.OutboundToken.Scheme.init -> void
+Moderato.Http.OutboundToken.Value.get -> string!
+Moderato.Http.OutboundToken.Value.init -> void
+override Moderato.Http.OutboundToken.Equals(object? obj) -> bool
+override Moderato.Http.OutboundToken.GetHashCode() -> int
+override Moderato.Http.OutboundToken.ToString() -> string!
+static Moderato.Http.HttpRequestMessageExtensions.IsRepeatable(this System.Net.Http.HttpRequestMessage! request) -> bool
+static Moderato.Http.HttpRequestMessageExtensions.WithContext(this System.Net.Http.HttpRequestMessage! request, Moderato.Context.IContextPropagator! propagator) -> System.Net.Http.HttpRequestMessage!
+static Moderato.Http.HttpRequestMessageExtensions.WithIdempotencyKey(this System.Net.Http.HttpRequestMessage! request, string? key = null) -> System.Net.Http.HttpRequestMessage!
+static Moderato.Http.ModeratoHttpClientBuilderExtensions.AddApiKeyAuthentication(this Microsoft.Extensions.DependencyInjection.IHttpClientBuilder! builder, string! headerName, System.Func<System.IServiceProvider!, string!>! apiKey) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static Moderato.Http.ModeratoHttpClientBuilderExtensions.AddOutboundTokenAuthentication(this Microsoft.Extensions.DependencyInjection.IHttpClientBuilder! builder) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static Moderato.Http.ModeratoHttpServiceCollectionExtensions.AddModeratoHttpClient<TClient>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name, System.Action<Moderato.Http.ModeratoHttpClientOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static Moderato.Http.OutboundToken.operator !=(Moderato.Http.OutboundToken? left, Moderato.Http.OutboundToken? right) -> bool
+static Moderato.Http.OutboundToken.operator ==(Moderato.Http.OutboundToken? left, Moderato.Http.OutboundToken? right) -> bool

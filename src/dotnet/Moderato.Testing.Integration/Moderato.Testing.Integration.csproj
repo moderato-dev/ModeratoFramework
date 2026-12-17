@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- Not pinned centrally yet: same version as Microsoft.EntityFrameworkCore.SqlServer 11.0.1 brings in. Move to Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="xunit.v3.assert" />
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- RelayAsync (one relay pass) and Jobs (the in-memory job adapter): the background work a test runs by hand. -->
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <InternalsVisibleTo Include="Moderato.Testing.Integration.Tests" />
+  </ItemGroup>
+</Project>

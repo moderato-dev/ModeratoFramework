@@ -1,0 +1,93 @@
+@reference '../styles/theme.css';
+
+.spinner {
+  @apply inline-flex items-center gap-2 text-text-muted;
+}
+.spinner__circle {
+  @apply size-5 rounded-full border-2 border-current;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+.spinner--sm .spinner__circle {
+  @apply size-4;
+}
+.spinner--lg .spinner__circle {
+  @apply size-8 border-4;
+}
+
+.progress {
+  @apply flex flex-col gap-1;
+}
+.progress__label {
+  @apply text-sm font-medium;
+}
+.progress__bar {
+  @apply h-2 w-full overflow-hidden rounded-full;
+  accent-color: var(--color-primary);
+}
+
+.alert {
+  @apply flex flex-col gap-1 rounded-md border-l-4 p-4;
+}
+.alert--info {
+  @apply border-info bg-info-subtle;
+}
+.alert--success {
+  @apply border-success bg-success-subtle;
+}
+.alert--warning {
+  @apply border-warning bg-warning-subtle;
+}
+.alert--danger {
+  @apply border-danger bg-danger-subtle;
+}
+.alert__title {
+  @apply font-bold;
+}
+.alert__actions {
+  @apply mt-2 flex gap-2;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-sm font-medium;
+}
+.badge--neutral {
+  @apply bg-neutral-subtle text-text;
+}
+.badge--info {
+  @apply bg-info-subtle text-info;
+}
+.badge--success {
+  @apply bg-success-subtle text-success;
+}
+.badge--warning {
+  @apply bg-warning-subtle text-warning;
+}
+.badge--danger {
+  @apply bg-danger-subtle text-danger;
+}
+
+.toast-region {
+  @apply fixed right-4 bottom-4 z-50 flex flex-col gap-2 outline-none;
+}
+.toast {
+  @apply flex w-80 items-start gap-3 rounded-md border-l-4 bg-surface-raised p-4 shadow-overlay outline-none;
+}
+.toast[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+.toast__content {
+  @apply flex flex-1 flex-col gap-1;
+}
+.toast__title {
+  @apply font-bold;
+}
+.toast__close {
+  @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-text-muted;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

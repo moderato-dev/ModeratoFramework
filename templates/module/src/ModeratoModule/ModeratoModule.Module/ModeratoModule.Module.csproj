@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The IModule: the module's whole registration, explicit (no scanning), and its endpoints. The host adds only this.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../ModeratoModule.Api/ModeratoModule.Api.csproj" />
+    <ProjectReference Include="../ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj" />
+    <!--#if (hasIntegration)-->
+    <ProjectReference Include="../ModeratoModule.Infrastructure.ModeratoIntegration/ModeratoModule.Infrastructure.ModeratoIntegration.csproj" />
+    <!--#endif-->
+    <PackageReference Include="Moderato.Layer.Module" />
+  </ItemGroup>
+</Project>

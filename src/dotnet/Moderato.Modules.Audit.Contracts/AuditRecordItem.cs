@@ -1,0 +1,64 @@
+using Moderato.Auditing.Primitives;
+
+namespace Moderato.Modules.Audit.Contracts;
+
+/// <summary>
+/// One stored audit record, as <c>QUERY /audit/records</c> returns it: keys and typed values (translated by the client), the
+/// user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
+/// </summary>
+public sealed record AuditRecordItem
+{
+    /// <summary>The record ID (unique; the idempotency key of the delivery).</summary>
+    /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47</example>
+    public required Guid RecordId { get; init; }
+
+    /// <summary>The audit scope (business action) the change belongs to.</summary>
+    /// <example>0193a6f2-7c40-7a11-8c3e-1d2f4b6a8e90</example>
+    public required Guid ScopeId { get; init; }
+
+    /// <summary>The parent of that scope, if any.</summary>
+    /// <example>null</example>
+    public Guid? ParentScopeId { get; init; }
+
+    /// <summary>The scope's key; <c>audit.unscoped</c> for changes outside a scope.</summary>
+    /// <example>audit.customers.registered</example>
+    public required string ScopeKey { get; init; }
+
+    /// <summary>The scope's typed parameters.</summary>
+    public required IReadOnlyDictionary<string, AuditWireValue> ScopeParameters { get; init; }
+
+    /// <summary>The OpenTelemetry trace ID, if any.</summary>
+    /// <example>4bf92f3577b34da6a3ce929d0e0e4736</example>
+    public string? TraceId { get; init; }
+
+    /// <summary>The user ID; <see langword="null"/> for system work.</summary>
+    /// <example>user-42</example>
+    public string? UserId { get; init; }
+
+    /// <summary>When the change was saved.</summary>
+    /// <example>2026-12-10T09:00:00+00:00</example>
+    public required DateTimeOffset OccurredAt { get; init; }
+
+    /// <summary>The module that owns the entity.</summary>
+    /// <example>banking</example>
+    public required string Module { get; init; }
+
+    /// <summary>The entity type key.</summary>
+    /// <example>customer</example>
+    public required string EntityType { get; init; }
+
+    /// <summary>The entity ID as invariant text.</summary>
+    /// <example>17</example>
+    public required string EntityId { get; init; }
+
+    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c> or <c>read</c>.</summary>
+    /// <example>created</example>
+    public required string Action { get; init; }
+
+    /// <summary>The domain event's meaning as a key, if any.</summary>
+    /// <example>null</example>
+    public string? EventKey { get; init; }
+
+    /// <summary>The field changes (keys, typed old and new values); empty below level <c>Full</c>.</summary>
+    public required IReadOnlyList<AuditWireFieldChange> Changes { get; init; }
+}

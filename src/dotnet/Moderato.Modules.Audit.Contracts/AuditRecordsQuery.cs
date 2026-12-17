@@ -1,0 +1,53 @@
+using System.ComponentModel.DataAnnotations;
+using Moderato.Contracts;
+
+namespace Moderato.Modules.Audit.Contracts;
+
+/// <summary>
+/// The body of <c>QUERY /audit/records</c>: every filter is optional and they combine (AND). Only the caller's tenant's records
+/// are searched (host scope: records without a tenant). Sorted newest first, stable (<c>occurredAt</c>, then store order).
+/// </summary>
+public sealed record AuditRecordsQuery : PageRequest
+{
+    /// <summary>The module that owns the object (<c>banking</c>).</summary>
+    /// <example>banking</example>
+    [StringLength(100)]
+    public string? Module { get; init; }
+
+    /// <summary>The object's entity type key (<c>customer</c>).</summary>
+    /// <example>customer</example>
+    [StringLength(100)]
+    public string? EntityType { get; init; }
+
+    /// <summary>The object's ID as invariant text (<c>17</c>); with <see cref="EntityType"/>: one object's history.</summary>
+    /// <example>17</example>
+    [StringLength(200)]
+    public string? EntityId { get; init; }
+
+    /// <summary>The user who made the changes (user ID, never a name).</summary>
+    /// <example>user-42</example>
+    [StringLength(128)]
+    public string? UserId { get; init; }
+
+    /// <summary>The audit scope (business action) the records belong to.</summary>
+    /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47</example>
+    public Guid? ScopeId { get; init; }
+
+    /// <summary>The OpenTelemetry trace ID (32 lowercase hex characters).</summary>
+    /// <example>4bf92f3577b34da6a3ce929d0e0e4736</example>
+    [RegularExpression("^[0-9a-f]{32}$")]
+    public string? TraceId { get; init; }
+
+    /// <summary>Records at or after this moment.</summary>
+    /// <example>2026-12-01T00:00:00+00:00</example>
+    public DateTimeOffset? OccurredFrom { get; init; }
+
+    /// <summary>Records before this moment (exclusive), so consecutive ranges never overlap.</summary>
+    /// <example>2026-12-11T00:00:00+00:00</example>
+    public DateTimeOffset? OccurredBefore { get; init; }
+
+    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c> or <c>read</c>.</summary>
+    /// <example>changed</example>
+    [RegularExpression("^(created|changed|deleted|read)$")]
+    public string? Action { get; init; }
+}

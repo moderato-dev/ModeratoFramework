@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- MSBuild project SDK: ships only the files in Sdk/. -->
+  <!-- MSBuild project SDK: ships only the files in Sdk/. README: the package doc (src/dotnet/Directory.Build.targets). -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <PackageId>Moderato.Sdk</PackageId>
@@ -13,9 +13,5 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="Sdk/**" Pack="true" PackagePath="Sdk/" />
-    <None Include="$(MSBuildThisFileDirectory)../../../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Sdk.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
-  <PropertyGroup>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-  </PropertyGroup>
 </Project>

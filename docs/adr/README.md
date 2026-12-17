@@ -9,7 +9,7 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0002](0002-backend-result-pattern-with-union-errors.md)|Result pattern with union errors|backend|Accepted|
 |[0003](0003-backend-repository-without-iqueryable.md)|Repository without IQueryable|backend|Accepted|
 |[0004](0004-backend-audit-via-module-outbox.md)|Audit via module outbox|backend|Accepted|
-|[0005](0005-backend-database-migrations.md)|Migrations: EF code-first or FluentMigrator|backend|Proposed|
+|[0005](0005-backend-database-migrations.md)|Migrations: FluentMigrator per module|backend|Accepted|
 |[0006](0006-framework-minimal-dependencies.md)|Minimal dependencies, nothing paid|framework|Accepted|
 |[0007](0007-framework-monorepo-lockstep-versioning.md)|Monorepo, one version, Moderato.Sdk|framework|Accepted|
 |[0008](0008-framework-deterministic-generators-first.md)|Generators before AI|framework|Accepted|
@@ -21,3 +21,32 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0014](0014-framework-documentation.md)|Documentation|framework|Accepted|
 |[0015](0015-framework-changelog-and-upgrades.md)|Changelog and upgrades|framework|Accepted|
 |[0016](0016-framework-docs-site-and-mcp.md)|Docs site and MCP|framework|Accepted|
+|[0017](0017-framework-devcontainer-and-local-dependencies.md)|Devcontainer and local dependencies|framework|Accepted|
+|[0018](0018-backend-result-api.md)|Result API|backend|Accepted|
+|[0019](0019-backend-messaging-abstraction.md)|Messaging behind ports|backend|Accepted|
+|[0020](0020-backend-jobs-abstraction.md)|Background jobs behind ports|backend|Accepted|
+|[0021](0021-backend-reliability.md)|Reliability: transactions, idempotency, retry|backend|Accepted|
+|[0022](0022-framework-build-bootstrap-and-self-consumption.md)|Build bootstrap, self-consumption, lock files|framework|Accepted|
+|[0023](0023-backend-typed-ids.md)|Typed IDs: attribute, catalog, JSON|backend|Accepted|
+|[0024](0024-backend-context-propagation-and-names.md)|Context propagation, module names, tenant id|backend|Accepted|
+|[0025](0025-backend-idempotency-transaction-design.md)|Idempotency: one transaction, stored answers|backend|Accepted|
+|[0026](0026-security-frontend-sign-in-via-own-bff.md)|Frontend sign-in through the host's own BFF|security|Accepted|
+|[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port (i18n: see ADR-0045, proposed), QUERY codegen, size budget|frontend|Accepted|
+|[0028](0028-frontend-in-the-app-template.md)|Frontend in the app template: local tarballs, host-served build|frontend|Accepted|
+|[0029](0029-testing-fixtures-refuse-unstubbed-outbound-http.md)|Test fixtures refuse outbound HTTP unless stubbed|testing|Accepted|
+|[0030](0030-backend-startup-validation-skipped-at-build-time-openapi.md)|Start-up validation is skipped during the build-time OpenAPI run|backend|Accepted|
+|[0031](0031-backend-schema-name-collisions-fail-the-document.md)|Schema name collisions fail the OpenAPI document|backend|Accepted|
+|[0032](0032-security-csp-chosen-by-response-content-type.md)|Content Security Policy chosen by response content type|security|Accepted|
+|[0033](0033-framework-a-host-with-zero-modules-is-valid.md)|A host with zero modules is valid|framework|Accepted|
+|[0034](0034-framework-factory-job-runtime.md)|Factory job runtime (moved to ModeratoFactory ADR-0001)|framework|Moved|
+|[0035](0035-framework-factory-pricing-and-scaling.md)|Factory pricing and scaling (moved to ModeratoFactory ADR-0002)|framework|Moved|
+|[0036](0036-security-authentication-schemes-and-identities.md)|Authentication schemes, logins, one role source|security|Accepted|
+|[0037](0037-framework-security-scanning-and-dependency-updates.md)|Security scanning and dependency updates: GitHub vs Aikido vs OSS, Renovate, Dependabot alerts|framework|Accepted|
+|[0038](0038-framework-branching-and-release-strategy.md)|Branching and release: trunk, release branches, upstream-first backports|framework|Accepted|
+|[0039](0039-security-permission-granularity.md)|Permission granularity: the module decides, framework modules go fine-grained|security|Accepted|
+|[0040](0040-frontend-ui-contract-binding-and-micro-frontends.md)|UI contract binding: build time, one shareable binding module for micro frontends|frontend|Accepted|
+|[0041](0041-backend-long-running-processes.md)|Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps documented|backend|Accepted|
+|[0042](0042-framework-package-levels-and-value-objects.md)|Package dependency levels, generated value objects, no error shortcuts|framework|Accepted|
+|[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type naming its owner, no `New`|backend|Accepted|
+|[0044](0044-backend-module-edges-hosts-and-route-prefixes.md)|Module edges, web and worker hosts, route prefixes owned by the host|backend|Accepted|
+|[0045](0045-frontend-icu-via-formatjs-and-shared-vectors.md)|ICU via FormatJS in the frontend, vectors shared with the backend|frontend|Proposed|

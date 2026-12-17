@@ -1,0 +1,9 @@
+#nullable enable
+Moderato.Auditing.Abstractions.IAuditScope
+Moderato.Auditing.Abstractions.IAuditScope.Id.get -> Moderato.Auditing.Primitives.AuditScopeId
+Moderato.Auditing.Abstractions.IAuditScope.Key.get -> string!
+Moderato.Auditing.Abstractions.IAuditScope.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>!
+Moderato.Auditing.Abstractions.IAuditScope.ParentId.get -> Moderato.Auditing.Primitives.AuditScopeId?
+Moderato.Auditing.Abstractions.IAuditScope.TraceId.get -> string?
+Moderato.Auditing.Abstractions.IAuditScopeFactory
+Moderato.Auditing.Abstractions.IAuditScopeFactory.Begin(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>? parameters = null) -> Moderato.Auditing.Abstractions.IAuditScope!

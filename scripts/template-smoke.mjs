@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+// Slow gate for the dotnet new templates: packs everything locally, installs Moderato.Templates into an isolated template hive,
+// generates app (with the worker host) -> module -> features in a temp folder OUTSIDE the repo (no parent Directory.Build.props leaks in), applies the
+// manual wiring the templates print, and builds and tests the result against the packed packages.
+// Usage: node scripts/template-smoke.mjs [--pack | --no-pack] [--keep]
+//   (default)  pack .nuget-local/ and .npm-local/ unless their stamp matches the pack inputs (scripts/lib/pack-inputs.mjs, #128)
+//   --pack     always pack
+//   --no-pack  reuse the current .nuget-local/, repack the templates only
+//   --keep     keep the generated folder (its path is printed)
+// Frontend: the generated app's pnpm workspace resolves @moderato/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
+// installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
+// Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers; then one SQL Server
+// container (scripts/lib/test-sql.mjs) serves every slow stage through MODERATO_TEST_SQL instead of a Testcontainers start per stage (#114).
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { repoRoot, toPosix } from './lib/paths.mjs';
+import { LOCAL_PACKAGES } from './lib/nuget.mjs';
+import { startTestSqlServer } from './lib/test-sql.mjs';
+import { phaseTimer, formatDuration } from './lib/phases.mjs';
+import { currentPackInputsHash, readPackStamp, packIsCurrent } from './lib/pack-inputs.mjs';
+import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
+
+const root = repoRoot(import.meta.url);
+const feed = join(root, '.nuget-local');
+const jsFeed = join(root, '.npm-local');
+const keep = process.argv.includes('--keep');
+// The generated nuget.config (--local-feed) sets <feed>-packages as packages folder; NUGET_PACKAGES would override it, so it is pinned to the same folder.
+const consumer = { ...process.env, NUGET_PACKAGES: join(root, LOCAL_PACKAGES) };
+const work = mkdtempSync(join(tmpdir(), 'moderato-template-smoke-'));
+const hive = join(work, 'hive');
+const app = join(work, 'Ticketing');
+mkdirSync(hive);
+
+const APP = 'Ticketing';
+const MODULE = 'Catalog';
+const INTEGRATION = 'Sanctions';
+const features = [
+  { name: 'AddProduct', aggregate: 'Product', area: 'Products', kind: 'command', action: 'add' },
+  { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
+];
+
+const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
+const FRONTEND_FEATURE = 'products';
+const timer = phaseTimer();
+const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
+/** Runs fn and returns [its result, ' 12s'] for the progress lines. */
+const timed = (fn) => { const at = performance.now(); const result = fn(); return [result, ` ${formatDuration(performance.now() - at)}`]; };
+function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = consumer } = {}) {
+  const result = spawnSync(cmd, args, { cwd, shell, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  const failed = result.status !== 0;
+  if (failed !== expectFailure) {
+    console.error(output);
+    throw Object.assign(new Error(`${cmd} ${args.join(' ')} ${expectFailure ? 'should have failed' : `failed (exit ${result.status})`}`), { output });
+  }
+  return output;
+}
+const isWindows = process.platform === 'win32';
+/** pnpm is a .cmd shim on Windows. */
+const pnpm = (args, cwd = app) => run(isWindows ? 'pnpm.cmd' : 'pnpm', args, { cwd, shell: isWindows });
+const dotnetNew = (args, cwd) => run('dotnet', ['new', ...args, '--debug:custom-hive', hive], { cwd });
+const read = (...p) => readFileSync(join(app, ...p), 'utf8');
+const write = (p, text) => writeFileSync(join(app, ...p), text);
+const lockFree = ['-p:RestoreLockedMode=false', '-nologo'];   // no lock files yet; CI would otherwise restore locked
+const built = '--no-build';   // the tree was just built with the same properties (#128): test without a second build
+
+function buildHasNoWarnings(label, args = []) {
+  const [out, took] = timed(() => run('dotnet', ['build', ...lockFree, ...args], { cwd: app }));
+  if (!/\b0 Warning\(s\)/.test(out)) { console.error(out); throw new Error(`${label}: build has warnings`); }
+  console.log(`   build: 0 warnings (${label})${took}`);
+}
+function passes(label, args, expected) {
+  const [out, took] = timed(() => run('dotnet', ['test', ...lockFree, ...args], { cwd: app }));
+  const succeeded = Number(/succeeded:\s*(\d+)/.exec(out)?.[1] ?? 0);
+  if (expected !== undefined && succeeded !== expected) { console.error(out); throw new Error(`${label}: expected ${expected} passing tests, got ${succeeded}`); }
+  console.log(`   test: ${succeeded} passed (${label})${took}`);
+}
+function isRed(label, args, mustMention) {
+  const [out, took] = timed(() => run('dotnet', ['test', ...lockFree, ...args], { cwd: app, expectFailure: true }));
+  for (const text of mustMention) if (!out.includes(text)) { console.error(out); throw new Error(`${label}: red, but the output lacks "${text}"`); }
+  console.log(`   test: red first, as designed (${label})${took}`);
+}
+const hasDocker = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
+let sqlContainer;
+
+try {
+  if (!process.argv.includes('--no-pack')) {
+    // A pack whose stamp matches the working tree is the output of the same inputs (pack-local, pack-smoke or an earlier smoke run).
+    const inputs = currentPackInputsHash(root);
+    const force = process.argv.includes('--pack');
+    for (const [what, script, out] of [['the packages and the templates', 'pack-local.mjs', feed], ['the JavaScript packages', 'pack-local-js.mjs', jsFeed]]) {
+      if (!force && packIsCurrent(readPackStamp(out), inputs)) { console.log(`\n== ${what}: current pack reused (inputs unchanged; --pack forces)`); continue; }
+      step(`pack ${what}`);
+      execFileSync(process.execPath, [join(root, 'scripts', script)], { cwd: root, stdio: 'inherit' });
+    }
+  }
+  else {
+    step('repack the templates only');
+    for (const f of readdirSync(feed)) if (/^Moderato\.Templates\./.test(f)) rmSync(join(feed, f));
+    execFileSync('dotnet', ['pack', 'src/dotnet/Moderato.Templates', '-c', 'Release', '-o', feed, '-nologo'], { cwd: root, stdio: 'ignore' });
+  }
+  const templatesPackage = readdirSync(feed).find((f) => /^Moderato\.Templates\.[\d.]+.*\.nupkg$/.test(f));
+  if (!templatesPackage) throw new Error(`No Moderato.Templates package in ${feed}`);
+
+  step(`install ${templatesPackage} into an isolated hive`);
+  dotnetNew(['install', join(feed, templatesPackage)]);
+  const listed = run('dotnet', ['new', 'list', 'moderato', '--debug:custom-hive', hive]);
+  for (const shortName of ['moderato-app', 'moderato-module', 'moderato-feature']) {
+    if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
+  }
+
+  step(`moderato-app -n ${APP} --worker`);
+  dotnetNew(['moderato-app', '-n', APP, '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  run('dotnet', ['build-server', 'shutdown'], { cwd: app });
+  buildHasNoWarnings('app, no modules');
+  passes('app', [built], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)
+
+  step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
+  const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
+  if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
+  const hostDir = ['src', `${APP}.Host`];
+  const compositionDir = ['src', `${APP}.Composition`];
+  const wiredHost = wireModuleIntoHost({ module: MODULE }, {
+    composition: read(...compositionDir, 'AppComposition.cs'),
+    settings: read(...compositionDir, 'HostSettings.cs'),
+    migrations: read('src', `${APP}.Migrator`, 'DatabaseMigrations.cs'),
+  });
+  write([...compositionDir, 'AppComposition.cs'], wiredHost.composition);
+  write([...compositionDir, 'HostSettings.cs'], wiredHost.settings);
+  write(['src', `${APP}.Migrator`, 'DatabaseMigrations.cs'], wiredHost.migrations);
+  write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
+  buildHasNoWarnings('app + module');
+  // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
+  isRed('stale emulator config', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date']);
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  passes('app + module', [], APP_TESTS + 1 + 7 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 7; module domain tests: 2
+
+  // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
+  write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
+  const moduleFile = ['src', MODULE, `${MODULE}.Module`, `${MODULE}Module.cs`];
+  write(moduleFile, 'using Moderato.StronglyTypedValues;\n' + read(...moduleFile).replace(`// services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`));
+  for (const feature of features) {
+    step(`moderato-feature -n ${feature.name} --module ${MODULE} --aggregate ${feature.aggregate} --kind ${feature.kind}`);
+    dotnetNew(['moderato-feature', '-n', feature.name, '--module', MODULE, '--aggregate', feature.aggregate, '--kind', feature.kind, '--app', APP], app);
+    const moduleDir = ['src', MODULE];
+    // ADR-0039: <module>.<area>.<action>, the action without the area noun (catalog.products.add, not .add-product).
+    const permission = `${kebab(MODULE)}.${kebab(feature.area)}.${feature.action}`;
+    if (!read(...moduleDir, `${MODULE}.Application.Contracts`, feature.area, `${feature.name}Permissions.cs`).includes(`"${permission}"`)) throw new Error(`${feature.name}: the generated permission is not ${permission}`);
+    const wired = wireFeatureIntoModule({ module: MODULE, area: feature.area, feature: feature.name }, {
+      module: read(...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`),
+      permissions: read(...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`),
+    });
+    write([...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`], wired.module);
+    write([...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`], wired.permissions);
+    if (feature.kind === 'command') {
+      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;
+      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+        const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
+        write(file, addTranslation(read(...file), key, text));
+      }
+    }
+  }
+  buildHasNoWarnings('app + module + features', ['--no-restore']);   // features add sources only: the module's restore still holds
+  passes('conventions with the features mapped', [built, '--project', join('tests', `${APP}.ConventionTests`)]);
+  isRed('domain tests', [built, '--project', join('tests', `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
+
+  step('frontend: install, generate the API client from the host OpenAPI document');
+  pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
+  const apiDocument = read('src', `${APP}.Host`, 'openapi', `${APP}.Host.json`);
+  if (!apiDocument.includes('"paths"')) throw new Error('The host did not write its OpenAPI document at build.');
+  pnpm(['api:generate']);
+  pnpm(['api:check']);
+  console.log('   api: client generated, no drift');
+  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument.replace('"paths": {', '"paths": {\n    "/smoke-drift": { "get": { "responses": { "200": { "description": "OK" } } } },'));
+  run(isWindows ? 'pnpm.cmd' : 'pnpm', ['api:check'], { cwd: app, shell: isWindows, expectFailure: true });
+  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument);
+  console.log('   api: a changed OpenAPI document is reported as drift, as designed');
+
+  step(`pnpm gen:feature --args ${FRONTEND_FEATURE}`);
+  pnpm(['gen:feature', '--args', FRONTEND_FEATURE]);
+  const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
+    packageJson: read('src', 'js', 'apps', 'web', 'package.json'),
+    features: read('src', 'js', 'apps', 'web', 'src', 'features.ts'),
+  });
+  write(['src', 'js', 'apps', 'web', 'package.json'], wiredWeb.packageJson);
+  write(['src', 'js', 'apps', 'web', 'src', 'features.ts'], wiredWeb.features);
+  pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
+  for (const script of ['build', 'lint', 'typecheck', 'test', 'size']) {
+    const at = performance.now();
+    try { pnpm([script]); }
+    catch (error) {
+      // vitest gives its worker 90 s to start: a loaded machine can miss it (not a test failure); one retry.
+      if (script !== 'test' || !/Timeout waiting for worker/.test(String(error.output))) throw error;
+      console.log('   pnpm test: a vitest worker did not start in time, retrying once');
+      pnpm([script]);
+    }
+    console.log(`   pnpm ${script}: ok ${formatDuration(performance.now() - at)}`);
+  }
+  buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
+  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 7);
+
+  if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
+    step('one SQL Server container for every slow stage');
+    sqlContainer = startTestSqlServer();
+    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { sqlContainer.stop(); process.exit(130); });
+    consumer.MODERATO_TEST_SQL = sqlContainer.connectionString;
+  }
+  if ((consumer.MODERATO_TEST_SQL ?? '').trim()) {
+    step('slow tests of the generated module (SQL Server available)');
+    passes('the host is ready on the migrated database', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
+    passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
+    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 3);   // + the settings check
+    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
+  } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
+
+  console.log('\nTemplate smoke test passed: moderato-app, moderato-module and moderato-feature generate a tree that builds and tests against the packed packages.');
+} catch (error) {
+  console.error(`\nTemplate smoke test failed: ${error.message}`);
+  console.error(`Generated folder kept for inspection: ${work}`);
+  process.exitCode = 1;
+} finally {
+  sqlContainer?.stop();
+  timer.stop();
+  console.log(`\n${timer.summary()}`);
+}
+if (process.exitCode) process.exit();
+if (keep) console.log(`Generated folder: ${work}`);
+else rmSync(work, { recursive: true, force: true });

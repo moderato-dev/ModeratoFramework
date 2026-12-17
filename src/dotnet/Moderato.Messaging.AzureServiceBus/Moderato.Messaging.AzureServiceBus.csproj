@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Azure.Messaging.ServiceBus" />
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <InternalsVisibleTo Include="Moderato.Messaging.AzureServiceBus.Tests" />
+  </ItemGroup>
+</Project>

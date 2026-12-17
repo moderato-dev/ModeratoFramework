@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Storage model, repositories, read stores and database jobs. The DbContext maps the tables the module's migrations
+    create (Payments.Database.Migrations, ADR-0005); it never creates them.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../Payments.Application/Payments.Application.csproj" />
+    <PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />
+  </ItemGroup>
+</Project>

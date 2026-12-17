@@ -1,0 +1,7 @@
+{
+  "accounts.title": "Rekeningen",
+  "accounts.count": "{count, plural, =0 {Geen rekeningen} one {# rekening} other {# rekeningen}}",
+  "accounts.opened": "{name} geopend op {date, date, long}",
+  "accounts.status": "{status, select, open {Open} closed {Gesloten} other {Onbekend}}",
+  "accounts.balance": "Saldo: {amount, number}"
+}

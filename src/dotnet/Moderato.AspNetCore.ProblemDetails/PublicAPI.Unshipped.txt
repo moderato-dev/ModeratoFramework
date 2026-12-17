@@ -1,0 +1,21 @@
+#nullable enable
+const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Code = "code" -> string!
+const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Exception = "exception" -> string!
+const Moderato.AspNetCore.ProblemDetails.ProblemMembers.MessageKey = "messageKey" -> string!
+const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Parameters = "parameters" -> string!
+const Moderato.AspNetCore.ProblemDetails.ProblemMembers.TraceId = "traceId" -> string!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.Create<TError>(TError domainError, int statusCode) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.From<TError>(TError domainError) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.Validation<TError>(TError domainError, string! field) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions
+Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.ErrorTypeBaseUri.get -> System.Uri?
+Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.ErrorTypeBaseUri.set -> void
+Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.IsExceptionDetailIncluded.get -> bool?
+Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.IsExceptionDetailIncluded.set -> void
+Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.ModeratoProblemDetailsOptions() -> void
+Moderato.AspNetCore.ProblemDetails.ProblemDetailsApplicationBuilderExtensions
+Moderato.AspNetCore.ProblemDetails.ProblemDetailsServiceCollectionExtensions
+Moderato.AspNetCore.ProblemDetails.ProblemMembers
+static Moderato.AspNetCore.ProblemDetails.ProblemDetailsApplicationBuilderExtensions.UseModeratoProblemDetails(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.ProblemDetails.ProblemDetailsServiceCollectionExtensions.AddModeratoProblemDetails(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

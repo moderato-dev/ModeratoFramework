@@ -1,0 +1,134 @@
+import type { I18n } from '@moderato/i18n';
+import { I18nProvider } from '@moderato/i18n';
+import { UiProvider, type DeepPartial, type UiComponents, type UiMessages } from '@moderato/ui-contracts';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
+import { StrictMode, useMemo, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { configureApi } from './api.js';
+import { watchColorScheme } from './color-scheme.js';
+import { AuthProvider } from './auth-react.js';
+import { createBffAuth, type BffAuth } from './auth.js';
+import { loadRuntimeConfig, type RuntimeConfig } from './config.js';
+import { ShellContext, type ShellContextValue } from './context.js';
+import { ErrorBoundary } from './errors.js';
+import { defaultShellMessages, type ShellMessages } from './messages.js';
+import { LayoutContext, type LayoutComponent } from './routing.js';
+import {
+  createTelemetrySink,
+  errorLogger,
+  problemLogger,
+  reportWebVitals,
+  withTraceparent,
+  type TelemetrySink,
+} from './telemetry.js';
+
+export interface ShellProviderProps {
+  config: RuntimeConfig;
+  auth: BffAuth;
+  queryClient: QueryClient;
+  components: UiComponents;
+  navigate: (to: string) => void;
+  telemetry?: TelemetrySink;
+  i18n?: I18n;
+  messages?: { ui?: DeepPartial<UiMessages>; shell?: DeepPartial<ShellMessages> };
+  layout?: LayoutComponent;
+  /** Rendered while the user loads (and while redirecting to login). */
+  loading?: ReactNode;
+  children: ReactNode;
+}
+
+const mergeShell = (overrides: DeepPartial<ShellMessages> | undefined): ShellMessages => ({
+  ...defaultShellMessages,
+  ...overrides,
+  error: { ...defaultShellMessages.error, ...overrides?.error },
+  unsavedChanges: { ...defaultShellMessages.unsavedChanges, ...overrides?.unsavedChanges },
+  pageNotFound: { ...defaultShellMessages.pageNotFound, ...overrides?.pageNotFound },
+  colorScheme: { ...defaultShellMessages.colorScheme, ...overrides?.colorScheme },
+});
+
+/** Every provider in its order; `startApp` uses it, tests and Storybook can too. */
+export function ShellProvider({
+  config,
+  auth,
+  queryClient,
+  components,
+  navigate,
+  telemetry = createTelemetrySink(undefined),
+  i18n,
+  messages,
+  layout,
+  loading = null,
+  children,
+}: ShellProviderProps) {
+  const shell = useMemo<ShellContextValue>(
+    () => ({ config, auth, telemetry, messages: mergeShell(messages?.shell) }),
+    [config, auth, telemetry, messages?.shell],
+  );
+  const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
+  const content = (
+    <ShellContext value={shell}>
+      <UiProvider components={components} navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
+        <ErrorBoundary onError={onError}>
+          <QueryClientProvider client={queryClient}>
+            <components.ToastProvider>
+              <AuthProvider loading={loading}>
+                <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
+              </AuthProvider>
+            </components.ToastProvider>
+          </QueryClientProvider>
+        </ErrorBoundary>
+      </UiProvider>
+    </ShellContext>
+  );
+  return i18n ? <I18nProvider i18n={i18n}>{content}</I18nProvider> : content;
+}
+
+export interface StartAppOptions extends Pick<
+  ShellProviderProps,
+  'components' | 'i18n' | 'messages' | 'layout' | 'loading'
+> {
+  /** The app's router (`createAppRouter(routeTree, queryClient)`), registered for type-safe links. */
+  router: AnyRouter;
+  queryClient: QueryClient;
+  /** Element to render into; default `#root`. */
+  container?: Element;
+  configUrl?: string;
+}
+
+/**
+ * Boots an app: applies and watches the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
+ * 401 → login, problem logging), reports Core Web Vitals and renders the providers and router.
+ */
+export async function startApp({ router, queryClient, container, configUrl, ...rest }: StartAppOptions): Promise<void> {
+  watchColorScheme();
+  const config = await loadRuntimeConfig(configUrl);
+  const telemetry = createTelemetrySink(config.telemetryEndpoint);
+  const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl });
+  const logProblem = problemLogger(telemetry);
+  configureApi({
+    baseUrl: config.apiBaseUrl,
+    fetch: withTraceparent((request) => fetch(request)),
+    onProblem: (problem) => {
+      logProblem(problem);
+      if (problem.kind === 'unauthorized') auth.login();
+    },
+  });
+  reportWebVitals(telemetry);
+  const root = container ?? document.getElementById('root');
+  if (!root) throw new Error('startApp needs a container element (default #root).');
+  createRoot(root).render(
+    <StrictMode>
+      <ShellProvider
+        config={config}
+        auth={auth}
+        queryClient={queryClient}
+        telemetry={telemetry}
+        navigate={(to) => void router.navigate({ to })}
+        {...rest}
+      >
+        <RouterProvider router={router} />
+      </ShellProvider>
+    </StrictMode>,
+  );
+}

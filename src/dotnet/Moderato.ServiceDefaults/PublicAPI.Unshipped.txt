@@ -1,0 +1,82 @@
+#nullable enable
+const Moderato.ServiceDefaults.ModeratoHealth.LivePath = "/health/live" -> string!
+const Moderato.ServiceDefaults.ModeratoHealth.ReadyPath = "/health/ready" -> string!
+const Moderato.ServiceDefaults.ModeratoHealth.ReadyTag = "ready" -> string!
+const Moderato.ServiceDefaults.ModeratoPolicies.Cors = "moderato-cors" -> string!
+const Moderato.ServiceDefaults.ModeratoPolicies.LongRequestTimeout = "moderato-long" -> string!
+const Moderato.ServiceDefaults.ModeratoPolicies.StrictRateLimit = "moderato-strict" -> string!
+const Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.SectionName = "Moderato:ServiceDefaults" -> string!
+Moderato.ServiceDefaults.ModeratoHealth
+Moderato.ServiceDefaults.ModeratoPolicies
+Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.Cors.get -> Moderato.ServiceDefaults.ServiceDefaultsCorsOptions!
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.Limits.get -> Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions!
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.LogBuffering.get -> Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions!
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ModeratoServiceDefaultsOptions() -> void
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.RateLimiting.get -> Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions!
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.SecurityHeaders.get -> Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions!
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceName.get -> string?
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceName.set -> void
+Moderato.ServiceDefaults.RequestLimitsEndpointExtensions
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.AllowedHeaders.get -> string![]!
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.AllowedHeaders.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.AllowedMethods.get -> string![]!
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.AllowedMethods.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.AllowedOrigins.get -> string![]!
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.AllowedOrigins.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.ExposedHeaders.get -> string![]!
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.ExposedHeaders.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsCorsOptions.ServiceDefaultsCorsOptions() -> void
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.LongRequestTimeout.get -> System.TimeSpan
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.LongRequestTimeout.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.MaxRequestBodySize.get -> long
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.MaxRequestBodySize.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.RequestTimeout.get -> System.TimeSpan
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.RequestTimeout.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.ServiceDefaultsLimitsOptions() -> void
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.ShutdownTimeout.get -> System.TimeSpan
+Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions.ShutdownTimeout.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.BufferedLevel.get -> Microsoft.Extensions.Logging.LogLevel
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.BufferedLevel.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.FlushFromStatusCode.get -> int
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.FlushFromStatusCode.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.IsEnabled.get -> bool
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.IsEnabled.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.MaxBufferSizeInBytes.get -> int
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.MaxBufferSizeInBytes.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.ServiceDefaultsLogBufferingOptions() -> void
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.IsEnabled.get -> bool
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.IsEnabled.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.PermitLimit.get -> int
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.PermitLimit.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.ServiceDefaultsRateLimitingOptions() -> void
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictPermitLimit.get -> int
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictPermitLimit.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictWindow.get -> System.TimeSpan
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictWindow.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.Window.get -> System.TimeSpan
+Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.Window.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ContentSecurityPolicy.get -> string!
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ContentSecurityPolicy.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.HstsMaxAge.get -> System.TimeSpan
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.HstsMaxAge.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.HtmlContentSecurityPolicy.get -> string!
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.HtmlContentSecurityPolicy.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.PermissionsPolicy.get -> string!
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.PermissionsPolicy.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ReferrerPolicy.get -> string!
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ReferrerPolicy.set -> void
+Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ServiceDefaultsSecurityHeadersOptions() -> void
+static Moderato.ServiceDefaults.ModeratoHealth.AddReadinessCheck(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! name, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult>!>! check) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Moderato.ServiceDefaults.ModeratoHealth.AddReadinessCheck<THealthCheck>(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! name) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.AddModeratoServiceDefaults<TBuilder>(this TBuilder builder, System.Action<Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions!>? configure = null) -> TBuilder
+static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.MapModeratoHealthEndpoints(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
+static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.UseModeratoServiceDefaults(this Microsoft.AspNetCore.Builder.WebApplication! app) -> Microsoft.AspNetCore.Builder.WebApplication!
+static Moderato.ServiceDefaults.RequestLimitsEndpointExtensions.WithLongRequestTimeout<TBuilder>(this TBuilder builder) -> TBuilder
+static Moderato.ServiceDefaults.RequestLimitsEndpointExtensions.WithMaxRequestBodySize<TBuilder>(this TBuilder builder, long bytes) -> TBuilder

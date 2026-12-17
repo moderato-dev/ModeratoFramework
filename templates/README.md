@@ -1,12 +1,12 @@
 # Templates
 
-`project/`: copy into a new repo until `moderato-app` exists; replace `<...>` and `YOUR-ORG` / `YOUR-FEED`.
+`project/`: the copyable project folder (`moderato-app` generates the same files, plus the host, the tests and the frontend); replace `<...>` and `YOUR-ORG` / `YOUR-FEED`.
 
 |File|Purpose|
 |-|-|
 |`CLAUDE.md`|Project choices; conventions come from plugins|
 |`.claude/settings.json`|Marketplace + enabled plugins|
-|`global.json`|.NET SDK + `Moderato.Sdk` version (= framework version)|
+|`global.json`|.NET SDK 11.0.101, `Moderato.Sdk` version (= framework version), Microsoft.Testing.Platform runner|
 |`Directory.Build.props`|Applies `Moderato.Sdk`|
 |`Directory.Packages.props`|Versions of non-Moderato packages|
 |`.editorconfig`|IDE formatting only|
@@ -14,10 +14,20 @@
 |`docs/adr/README.md`|Project ADR index|
 |`nuget.config`, `.npmrc`|Moderato packages only from the Moderato feed (ADR-0013)|
 
-## Planned generators
+## Generators
+`dotnet new install Moderato.Templates`; built from `templates/{app,module,feature}` (derived from `tests/Banking`), tested by `node scripts/template-smoke.mjs`. Details: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).
+
 |Command|Creates|
 |-|-|
-|`dotnet new moderato-app`|Solution: host, Aspire AppHost, tests, files above|
-|`dotnet new moderato-module --name <M>`|All module projects with correct references|
-|`dotnet new moderato-feature --module <M> --name <UseCase>`|Request, response, handler, endpoint, error union, tests|
-|`turbo gen moderato-feature`|Frontend feature package|
+|`dotnet new moderato-app -n <App>`|Solution: composition (modules + adapters for every host), web host (serves the built web app; modules at `/api/<module>`), `--worker`: worker host, convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
+|`dotnet new moderato-module -n <M> --app <App>`|All module projects and tests|
+|`dotnet new moderato-feature -n <UseCase> --module <M> --aggregate <A> --kind command\|query`|Contract, errors, handler, endpoint, failing-first tests|
+|`pnpm gen:feature --args <name>` (`turbo gen moderato-feature`)|Frontend feature package in `src/js/features` (`@moderato/generators`)|
+
+- Local dependencies: devcontainer (one container, no Docker inside, SQL Server on demand via `scripts/dev/start-sql.sh`) in every project; `compose.yaml` on a Docker host. No Aspire (ADR-0017).
+- Skills: `new-module`, `new-feature` (`moderato-dotnet`) drive these commands and the manual wiring.
+
+## Frontend of the app template
+- `@moderato/*` are not published yet: pack them with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` has the Azure Artifacts placeholder (ADR-0013).
+- First run: `dotnet build` (writes the OpenAPI document), `pnpm install`, `pnpm api:generate`, `pnpm build`. Dev: `pnpm --filter @<app>/web dev` with the host on `https://localhost:7180`.
+- The host serves `src/js/apps/web/dist`: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).

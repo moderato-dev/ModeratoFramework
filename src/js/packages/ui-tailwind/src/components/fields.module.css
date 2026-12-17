@@ -1,0 +1,127 @@
+@reference '../styles/theme.css';
+
+.textarea {
+  @apply min-h-24;
+}
+.select {
+  @apply appearance-auto;
+}
+
+.check {
+  @apply flex items-start gap-2;
+}
+.check__input {
+  @apply mt-0.5 size-5 shrink-0;
+  accent-color: var(--color-primary);
+}
+.check__input[aria-invalid='true'] {
+  @apply outline-2 outline-danger;
+}
+.check__text {
+  @apply flex flex-col gap-1;
+}
+
+.switch {
+  @apply relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-border bg-surface-muted;
+}
+.switch::after {
+  @apply absolute top-0.5 left-0.5 size-4 rounded-full bg-border;
+  content: '';
+  @apply transition-transform;
+}
+.switch:checked {
+  @apply border-primary bg-primary;
+}
+.switch:checked::after {
+  @apply bg-surface;
+  @apply translate-x-5;
+}
+
+.radio-group {
+  @apply flex flex-col gap-2 border-0 p-0;
+}
+.radio-group__options {
+  @apply flex flex-col gap-2;
+}
+.radio-group__options--horizontal {
+  @apply flex-row flex-wrap gap-4;
+}
+
+.group {
+  @apply flex min-h-10 w-full items-center gap-1 rounded-md border border-border bg-surface px-3;
+}
+.group[data-invalid] {
+  @apply border-2 border-danger;
+}
+.group[data-focus-within] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.group__input {
+  @apply min-w-0 flex-1 bg-transparent py-2 text-base outline-none;
+}
+.group__button {
+  @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-text-muted;
+}
+.group__button[data-hovered] {
+  @apply bg-surface-muted;
+}
+.date-input {
+  @apply flex flex-1 py-2;
+}
+.date-segment {
+  @apply rounded-sm px-0.5 tabular-nums;
+}
+.date-segment[data-placeholder] {
+  @apply text-text-muted;
+}
+.date-segment[data-focused] {
+  @apply bg-primary text-text-inverse outline-none;
+}
+
+.popover {
+  @apply rounded-md border border-border-subtle bg-surface-raised shadow-overlay;
+}
+.listbox {
+  @apply max-h-72 overflow-auto p-1 outline-none;
+}
+.option {
+  @apply flex cursor-pointer flex-col rounded-sm px-3 py-2 outline-none;
+}
+.option[data-focused] {
+  @apply bg-primary-subtle;
+}
+.option[data-selected] {
+  @apply font-bold;
+}
+.option__description {
+  @apply text-sm text-text-muted;
+}
+.empty {
+  @apply px-3 py-2 text-sm text-text-muted;
+}
+
+.calendar {
+  @apply p-3;
+}
+.calendar__header {
+  @apply mb-2 flex items-center justify-between gap-2;
+}
+.calendar__heading {
+  @apply text-base font-medium;
+}
+.calendar__cell {
+  @apply flex size-9 cursor-pointer items-center justify-center rounded-sm text-sm outline-none;
+}
+.calendar__cell[data-outside-month] {
+  @apply hidden;
+}
+.calendar__cell[data-selected] {
+  @apply bg-primary text-text-inverse;
+}
+.calendar__cell[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+.calendar__cell[data-disabled] {
+  @apply cursor-not-allowed text-text-muted;
+}

@@ -1,0 +1,5 @@
+[
+  { "id": "alice", "name": "Alice Admin", "tenant": "acme-events", "roles": ["admin"], "email": "alice@acme.example" },
+  { "id": "bob", "name": "Bob Buyer", "tenant": "globex-live", "roles": ["viewer"], "email": "bob@globex.example" },
+  { "id": "carol", "name": "Carol Buyer", "tenant": "globex-live", "roles": ["viewer"], "email": "carol@globex.example" }
+]

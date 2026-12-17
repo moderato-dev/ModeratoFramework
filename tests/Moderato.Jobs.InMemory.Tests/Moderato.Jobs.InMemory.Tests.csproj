@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Tests only: the DI container, logging and host implementations. The package itself stays host-neutral. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <!-- The contract restores tenant and audit scope. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <!-- The adapter contract, shared with every job adapter (Hangfire links the same files). -->
+    <Compile Include="../Shared/JobsContract/**/*.cs" LinkBase="Contract" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

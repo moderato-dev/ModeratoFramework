@@ -1,0 +1,10 @@
+{
+  "idempotency.key-missing": "This request requires an Idempotency-Key header.",
+  "@idempotency.key-missing": { "description": "400: RequireIdempotencyKey, no header." },
+  "idempotency.key-invalid": "Idempotency-Key must be one value of 1 to 255 visible ASCII characters.",
+  "@idempotency.key-invalid": { "description": "400: key too long, empty, other characters, or sent twice." },
+  "idempotency.key-reused": "This Idempotency-Key was used for another request. Use a new key for a new request.",
+  "@idempotency.key-reused": { "description": "422: same key, other method, path, query or body." },
+  "idempotency.in-flight": "A request with this Idempotency-Key is still being processed. Retry later.",
+  "@idempotency.in-flight": { "description": "409 with Retry-After: the first request with this key is still running." }
+}

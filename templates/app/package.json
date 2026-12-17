@@ -1,0 +1,47 @@
+{
+  "name": "moderatoapp",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=9.15.9 <10"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "size": "turbo run size",
+    "gen:feature": "turbo gen moderato-feature",
+    "api:generate": "pnpm --filter @moderatoapp/web run api:generate",
+    "api:check": "pnpm --filter @moderatoapp/web run api:check"
+  },
+  "devDependencies": {
+    "@moderato/generators": "MODERATO_VERSION",
+    "@turbo/gen": "2.11.14",
+    "openapi-typescript": "7.13.0",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+//#if (hasLocalJs)
+    "overrides": {
+      "@moderato/api": "file:LOCAL_JS_PATH/moderato-api-MODERATO_VERSION.tgz",
+      "@moderato/eslint-config": "file:LOCAL_JS_PATH/moderato-eslint-config-MODERATO_VERSION.tgz",
+      "@moderato/generators": "file:LOCAL_JS_PATH/moderato-generators-MODERATO_VERSION.tgz",
+      "@moderato/i18n": "file:LOCAL_JS_PATH/moderato-i18n-MODERATO_VERSION.tgz",
+      "@moderato/shell": "file:LOCAL_JS_PATH/moderato-shell-MODERATO_VERSION.tgz",
+      "@moderato/size-budget": "file:LOCAL_JS_PATH/moderato-size-budget-MODERATO_VERSION.tgz",
+      "@moderato/tsconfig": "file:LOCAL_JS_PATH/moderato-tsconfig-MODERATO_VERSION.tgz",
+      "@moderato/ui-contracts": "file:LOCAL_JS_PATH/moderato-ui-contracts-MODERATO_VERSION.tgz",
+      "@moderato/ui-tailwind": "file:LOCAL_JS_PATH/moderato-ui-tailwind-MODERATO_VERSION.tgz"
+    },
+//#endif
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "openapi-typescript>typescript": "6"
+      }
+    }
+  }
+}

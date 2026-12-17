@@ -1,0 +1,6 @@
+{
+  "accounts.title": "Rekeningen",
+  "accounts.count": "{count, plural, one {# rekening}}",
+  "accounts.extra": "Extra",
+  "@accounts.title": { "description": "metadata belongs in the base file" }
+}

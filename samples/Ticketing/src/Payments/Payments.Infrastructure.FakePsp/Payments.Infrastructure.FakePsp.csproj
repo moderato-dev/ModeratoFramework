@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    One outbound integration (FakePsp), behind the domain port IPaymentProvider: sessions, cancellations and refunds over HTTP
+    (Moderato.Http), and the signed webhook notifications. Configuration: Moderato:Http:Clients:fake-psp:BaseAddress and
+    Payments:FakePsp:WebhookSecret.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Payments.Domain/Payments.Domain.csproj" />
+    <PackageReference Include="Moderato.Http" />
+    <PackageReference Include="Moderato.MultiTenancy.Abstractions" />
+  </ItemGroup>
+</Project>

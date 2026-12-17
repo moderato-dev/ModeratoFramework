@@ -1,0 +1,8 @@
+{
+  "accounts.title": "Accounts",
+  "@accounts.title": { "description": "Page title of the account list" },
+  "accounts.count": "{count, plural, =0 {No accounts} one {# account} other {# accounts}}",
+  "accounts.opened": "{name} opened on {date, date, long}",
+  "accounts.status": "{status, select, open {Open} closed {Closed} other {Unknown}}",
+  "accounts.balance": "Balance: {amount, number}"
+}

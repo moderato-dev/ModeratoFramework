@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HTTP tests of the whole host against real SQL Server (one database per test class): every row of the scenario table
+    (integration-tests.md), and the asynchronous flows with the relay and the jobs run by hand on a fake clock.
+    App: <PackageReference Include="Moderato.Layer.Testing" /> instead of the Moderato.Testing* ProjectReferences.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    These tests need SQL Server (MODERATO_TEST_SQL or Docker): [Trait("Category", "slow")], left out by default.
+    Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <ProjectReference Include="../../src/Banking.Host/Banking.Host.csproj" />
+    <!-- The fixture migrates each test database with the Migrator's own code. -->
+    <ProjectReference Include="../../src/Banking.Migrator/Banking.Migrator.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

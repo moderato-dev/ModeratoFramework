@@ -1,0 +1,6 @@
+#nullable enable
+Moderato.EntityFrameworkCore.Concurrency.VersionedSaveExtensions
+Moderato.EntityFrameworkCore.Concurrency.VersionEntityTypeBuilderExtensions
+static Moderato.EntityFrameworkCore.Concurrency.VersionedSaveExtensions.SaveAggregateAsync<TRow>(this Microsoft.EntityFrameworkCore.DbContext! context, TRow! row, Moderato.Domain.AggregateRoot! aggregate, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Results.ConcurrencyConflictError!>>!
+static Moderato.EntityFrameworkCore.Concurrency.VersionedSaveExtensions.SaveVersionedAsync<TRow>(this Microsoft.EntityFrameworkCore.DbContext! context, TRow! row, long loadedVersion, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<long, Moderato.Results.ConcurrencyConflictError!>>!
+static Moderato.EntityFrameworkCore.Concurrency.VersionEntityTypeBuilderExtensions.HasVersion<TRow>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>! builder, System.Linq.Expressions.Expression<System.Func<TRow!, long>!>! version) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>!

@@ -1,6 +1,6 @@
 ---
 name: dotnet-backend
-description: Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
+description: Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, messaging, jobs, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
 paths:
   - "**/*.cs"
   - "**/*.csproj"
@@ -9,34 +9,40 @@ paths:
 
 # Moderato backend
 
-.NET 11, C# 15. Strict build via `Moderato.Sdk`. Standard ASP.NET Core; no mediator, no AutoMapper, no scanning.
+.NET 11, C# 15. Strict build via `Moderato.Sdk`. Standard ASP.NET Core; no mediator, no AutoMapper, no scanning. Examples: `tests/Banking` (every example is injected from its compiled code). New code: start from `dotnet new moderato-module` / `moderato-feature` (skills `new-module`, `new-feature`).
 
 ## Rules
-1. Modules use only each other's `Application.Contracts`; own schema and migrations.
+1. Modules use only each other's `Application.Contracts`; own schema, migrations, DbContext, outbox.
 2. One folder per use case in `Application` and `Api`; one class per file.
 3. One business action changes one aggregate; aggregates are always valid.
-4. Business operations return `Result` with a `union` of their errors; unexpected failures throw.
-5. Repositories: fully materialized, never `IQueryable`, no lazy loading.
+4. Business operations return `Result<T, TError>` / `Result<TError>`, `TError` a `union` of their errors; one explicit cast per `return`; never discard a result (MOD0101); unexpected failures throw.
+5. Repositories: whole aggregates, fully materialized, never `IQueryable`, no lazy loading; `public sealed`.
 6. `CancellationToken` on and forwarded by every async method.
 7. Every list paged (25 default, 100 max), stable default sort.
 8. `TimeProvider`, `DateTimeOffset` (UTC), `DateOnly` for dates.
-9. Explicit wiring: `IModule.Install` + extension methods.
-10. Data annotations + `/// <example>` on every contract property.
-11. Booleans `Is`/`Has`/`Can`; auto-properties, `field` for setter logic.
+9. Explicit wiring: `IModule.Install` + extension methods. One `SaveChanges` per use case.
+10. Handlers, subscribers and jobs are idempotent: delivery is at least once, maybe out of order.
+11. Data annotations + `/// <example>` on every contract property.
+12. Booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter logic.
 
 ## References
 |Need|File|
 |-|-|
-|Projects, wiring, events, jobs, lookups|[architecture.md](references/architecture.md)|
+|Projects, wiring, lookups|[architecture.md](references/architecture.md)|
 |Aggregates, value objects, guards, IDs|[domain-modelling.md](references/domain-modelling.md)|
 |Result, errors, status codes, Problem Details|[results-and-errors.md](references/results-and-errors.md)|
-|Endpoints, OpenAPI, QUERY, paging, ETag, PATCH, idempotency|[api.md](references/api.md)|
-|Repositories, migrations, DB conventions, caching, seeding|[data-access.md](references/data-access.md)|
+|Endpoints, host pipeline, OpenAPI, QUERY, paging, ETag, PATCH, idempotency|[api.md](references/api.md)|
+|Repositories, DbContext, migrations, DB conventions, caching, seeding|[data-access.md](references/data-access.md)|
+|Integration events, outbox, subscribers|[messaging.md](references/messaging.md)|
+|Background jobs, recurring, adapters|[jobs.md](references/jobs.md)|
+|Transactions, idempotency, retry, concurrency|[reliability.md](references/reliability.md)|
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
 |Build, packages, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
-|Example: domain + errors + translations|[example-domain.md](references/example-domain.md)|
-|Example: contracts, handler, endpoints, lookup|[example-application-api.md](references/example-application-api.md)|
-|Example: repository, module wiring|[example-infrastructure.md](references/example-infrastructure.md)|
-|Example: builder, unit and integration tests|[example-tests.md](references/example-tests.md)|
+|Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|
+|Example: contracts, handler, endpoint, lookup|[example-application-api.md](references/example-application-api.md)|
+|Example: GET with ETag, PUT with If-Match, PATCH|[example-http-versions.md](references/example-http-versions.md)|
+|Example: repository, DbContext, registration, migration|[example-infrastructure.md](references/example-infrastructure.md)|
+|Example: module wiring|[example-module.md](references/example-module.md)|
+|Example: domain, integration and flow tests|[example-tests.md](references/example-tests.md)|

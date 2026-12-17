@@ -1,8 +1,49 @@
 # Shell (`@moderato/shell`)
 
-- Providers: query client, router, i18n, auth, telemetry.
-- Auth: usually BFF (cookie, no tokens in JS); partial authorization.
-- Global error boundary; unsaved-changes guard; auto logout.
-- Runtime config loaded at startup (backend URLs; feature flags later: from a backend endpoint per user/tenant, via a hook).
-- OpenTelemetry: one trace browser → backend; Core Web Vitals to Application Insights.
-- Later pluggable features: roles, users, notification center.
+Source: `src/js/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
+```ts
+// templates/app/src/js/apps/web/src/main.tsx
+await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n: await createAppI18n() });
+```
+It watches the colour scheme (other tabs' picks), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
+
+## Runtime config (`public/config.json`)
+|Key|Meaning|
+|-|-|
+|`apiBaseUrl`|Base URL of the API (non-empty); `/` when the host serves API and app on one origin|
+|`bffBaseUrl`|Base URL of the BFF; `''` = same origin|
+|`idleTimeoutMinutes`|Idle sign-out; `0` disables; default 30. Equal to the host's `Moderato:Bff:IdleTimeout` (the cookie's sliding timeout)|
+|`telemetryEndpoint`|Optional beacon target for web vitals and client errors|
+
+## BFF contract (no tokens in JavaScript)
+Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
+- `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, permissions[], logoutUrl }`; `401` = no session.
+- Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
+- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `auth.login()` with the current location.
+- `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
+- `useAuth()` → `{ user, logout }`; `user.id` (BFF `sub`) is the backend's `ICurrentUser.UserId` (the app user id, ADR-0036): a "my orders" list needs no user filter in the request, the handler filters on the current user; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
+
+## Hosting the built app
+The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
+
+## Building blocks
+|Need|Use|
+|-|-|
+|Routes, navigation|`rootRoute`, `defineFeature`, `routesOf`, `useNavigation`, `createAppRouter`|
+|Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`, `defineSearch`, `listSearch`, `searchParam`|
+|API client|`appApi<paths>()`, `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
+|Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`|
+|Colour scheme (light, dark, system)|`<ColorSchemeSelect />` (label "Colour scheme") in the layout; `useColorScheme()`; remembered per browser. Before the first paint `public/color-scheme.js` (loaded in `index.html` `<head>`; a file, not inline, because of the CSP) sets `data-color-scheme`; `startApp` re-applies it and follows other tabs (`watchColorScheme`)|
+|Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
+|Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
+|Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
+|Texts of the shell|`messages: { shell, ui }` of `ShellProvider`: translate them from the app's namespace|
+
+## Testing a feature: `testApp()`
+```ts
+// src/js/packages/generators/src/feature.ts (generated test)
+import { testApp } from '@moderato/shell/testing';
+const { element, router } = testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
+render(element);
+```
+Real router, query client and providers; fake `fetch` (or MSW's), fake signed-in user, no retries, `baseUrl` `http://localhost`: the fake sees the OpenAPI path (`/api/orders`).

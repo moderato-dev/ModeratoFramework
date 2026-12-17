@@ -1,0 +1,34 @@
+{
+  "name": "@moderato/size-budget",
+  "version": "0.1.0",
+  "description": "Bundle-size budget: fails the build when gzipped output grows past the limits in size-budget.json.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "bin": {
+    "moderato-size": "bin/moderato-size.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@moderato/eslint-config": "workspace:*",
+    "@moderato/tsconfig": "workspace:*",
+    "@types/node": "24.19.5",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

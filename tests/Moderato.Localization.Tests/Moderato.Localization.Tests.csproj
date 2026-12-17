@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What a consumer gets from the generator package (build/ props): locale files as AdditionalFiles + embedded resources. -->
+  <Import Project="../../src/dotnet/Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <!--
+      MODL007 (key missing in a translation) is off on purpose: locales/nl.json and nl-BE.json leave keys untranslated so
+      the runtime fallback (nl-BE → nl → en) can be tested. Moderato.Localization.Generators.Tests covers MODL007.
+    -->
+    <NoWarn>$(NoWarn);MODL007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <!-- A real host container (ServiceCollection.BuildServiceProvider) for the registration tests; no extra package. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Results/Moderato.Results.csproj" />
+    <!-- End-to-end: this project is a real consumer of the generator (sample errors in Fixtures/), under the repo's strict settings. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- ICU vectors shared with @moderato/i18n: both stacks format a message identically. -->
+    <None Include="../Shared/LocalizationContract/icu-formatting.json" Link="LocalizationContract/icu-formatting.json" CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="Xunit" />
+    <Using Include="System.Globalization" />
+  </ItemGroup>
+</Project>

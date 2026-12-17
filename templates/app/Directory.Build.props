@@ -1,0 +1,25 @@
+<Project>
+  <!--
+    Moderato.Sdk (version pinned in global.json) brings:
+    - Nullable, TreatWarningsAsErrors, AnalysisLevel latest-all, deterministic builds
+    - Analyzer rule severities as .globalconfig
+    - ManagePackageVersionsCentrally and the PackageVersion items of all Moderato.* packages
+    - Moderato.Analyzers in every project. Opt out in a project file with
+      <ModeratoAnalyzers>false</ModeratoAnalyzers>, only with a reason and human approval.
+    - packages.lock.json per project, locked mode in CI. Opt out in a project file with
+      <ModeratoLockFiles>false</ModeratoLockFiles>, only with a reason and human approval.
+  -->
+  <Sdk Name="Moderato.Sdk" />
+
+  <PropertyGroup>
+    <!-- Project-specific settings only. Everything else comes from Moderato.Sdk. -->
+
+    <!-- Multi-tenant app (ADR-0042): Moderato.Sdk adds the multitenancy package next to each Moderato.Layer.* package. -->
+    <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
+
+    <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(MODERATO_ARTIFACTS_PATH)' != ''">$(MODERATO_ARTIFACTS_PATH)</ArtifactsPath>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == ''">$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

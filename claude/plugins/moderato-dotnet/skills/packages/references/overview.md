@@ -1,65 +1,93 @@
 # Package overview
 
-Small packages, each with one job and only the dependencies of its layer. `Moderato.Layer.*` packages bundle them per layer for a quick start; replace a layer package by its parts when a project needs control. Versions always come from `Moderato.Sdk`.
+Small packages, each with one job and only the dependencies of its layer. `Moderato.Layer.*` packages bundle them per layer for a quick start; replace a layer package by its parts when a project needs control. Versions always come from `Moderato.Sdk`. Every package has a doc `<Package>.md` in this folder (also its nupkg README).
 
-## Build
+## Build tooling (outside the levels)
 |Package|Contents|Depends on|
 |-|-|-|
-|`Moderato.Sdk`|MSBuild SDK: strict props, `.globalconfig`, `Moderato.*` versions, adds `Moderato.Analyzers` (opt out: `<ModeratoAnalyzers>false</ModeratoAnalyzers>`)|—|
-|`Moderato.Analyzers`|`Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer references|analyzer only|
+|`Moderato.Sdk`|MSBuild SDK: strict props, `.globalconfig`, lock files, `Moderato.*` versions, adds `Moderato.Analyzers` (opt out: `<ModeratoAnalyzers>false</ModeratoAnalyzers>`)|—|
+|`Moderato.Analyzers`|`MOD0xxx`: results (never discard, exhaustive switches), `Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer and module references; code fixes (`Moderato.Analyzers.CodeFixes`, same package)|analyzer only|
+|`Moderato.Templates`|`dotnet new` template pack: `moderato-app`, `moderato-module`, `moderato-feature` (installed, not referenced)|—|
 
-## Core (BCL only)
+## Package levels (ADR-0042)
+A package depends only on lower levels. The suffix shows the project layer: `.Primitives` (level 0) → `Domain.Shared`, contracts, messages; `.Abstractions` (level 1) → `Application` and up; no suffix (runtime package, level 1) → `Module`, host, adapters; a technology segment (level 2) → `Api`, `Infrastructure.*`, host. Each package's `<Description>` starts with its project layer. An opt-in family (multitenancy: `ModeratoMultiTenancy`, [Moderato.Sdk](Moderato.Sdk.md)) is referenced only by apps that use it.
+
+## Level 0: no dependencies beyond the BCL
 |Package|Contents|
 |-|-|
-|`Moderato.Results`|`Result`, `DomainError`, `ConcurrencyConflictError`|
-|`Moderato.Ids`|`IId<TSelf, TValue>` (static `From`), `IIdCatalog`, `IIdVisitor`|
-|`Moderato.Ids.Generators`|Per ID: `IParsable`, `IId` implementation; per assembly: ID catalog|
-|`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
+|`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFoundError`, `RuleViolationError`, …), `ConcurrencyConflictError`, `StaleVersionError`|
+|`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, `[ValueObject<TValue>]`, `IValueObject`, JSON converter bases|
+|`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per value object: `Create`, `TryCreate`, `From`, parsing, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
-|`Moderato.Localization.Generators`|Translation keys from `DomainError`, analyzer for locale files|
+|`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
+|`Moderato.MultiTenancy.Primitives`|`TenantId` (generated value object), `InvalidTenantIdError`; opt-in|
+|`Moderato.Auditing.Primitives`|Audit record model (`AuditLevel`, `AuditValue`, `AuditRecord`, …) and wire contract `AuditRecordedIntegrationEvent`|
 
-## Application (abstractions only)
+## Level 1: building blocks without third-party technology
+Handlers see only `.Abstractions`; runtime packages hold the default implementation and the ports only adapters implement; the host wires them once.
+
 |Package|Contents|
 |-|-|
-|`Moderato.MultiTenancy.Abstractions`|`ITenantContext`|
-|`Moderato.Auditing.Abstractions`|`IAuditScope`|
-|`Moderato.Jobs.Abstractions`|`IJobScheduler`|
-|`Moderato.Messaging.Abstractions`|`IOutbox`, integration event envelope|
+|`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
+|`Moderato.Context`|Execution context (trace, culture, user, tenant, audit scope) shared by requests, jobs and messages|
+|`Moderato.Modularity`|`IModule`, `AddModule<T>()`|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
+|`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
+|`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
+|`Moderato.Idempotency.Abstractions`|`IIdempotencyStore` port and its key, request, response, claim (a store exists without ASP.NET Core)|
+|`Moderato.Jobs.Abstractions` · `Moderato.Jobs`|`IJob<TArgs>`, `IJobScheduler`, schedules · job runtime, adapter ports (`IJobBackend`, `IRecurringJobs`)|
+|`Moderato.Jobs.InMemory`|In-memory job adapter (tests, local)|
+|`Moderato.Messaging.Abstractions` · `Moderato.Messaging`|`IOutbox`, handlers, `MessageOutcome` · registration, relay, pump, adapter ports (`IMessageTransport`, `IOutboxStore`, `IMessagingRegistry`)|
+|`Moderato.Messaging.InProcess`|In-process transport (modular monolith, tests)|
 
-## Edges
+## Level 2: integrations that bind a technology
+Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metadata, module group) and `Moderato.Localization` (translated problems).
+
 |Package|Contents|Depends on|
 |-|-|-|
-|`Moderato.Modularity`|`IModule`, `AddModule<T>()`|DI, Configuration abstractions|
-|`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi` · `.Endpoints`|One concern each; `.Endpoints` = `IModuleWithEndpoints`|ASP.NET Core|
-|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.Ids`|One concern each|EF Core|
-|`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`|
-|`Moderato.ServiceDefaults`|OpenTelemetry, log buffering, health checks, `ValidateOnBuild`|ASP.NET Core, OpenTelemetry|
-|`Moderato.Functions`|Explicit HTTP triggers calling handlers (later)|Azure Functions worker|
+|`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
+|`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
+|`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
+|`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
+|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency`|One concern each|EF Core (SQL Server)|
+|`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
+|`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
+|`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
+|`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
+|`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
+|`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
+|`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005)|EF Core (SQL Server)|
+|`Moderato.Testing.Architecture`|Reflection-based layer, module and API rules (no external library)|—|
 
-## Testing
-|Package|Contents|Depends on|
-|-|-|-|
-|`Moderato.Testing`|`Assert` extensions, time helpers|xUnit v3|
-|`Moderato.Testing.Integration`|Testcontainers + `WebApplicationFactory` fixtures|Testcontainers, ASP.NET Core|
-|`Moderato.Testing.Architecture`|Reflection-based layer and module rules (no external library)|—|
+## Level 3: modules
+|Package|Contents|
+|-|-|
+|`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
 
-## Layer packages
+## Layer packages (bundles, outside the levels)
+One per module project; multitenancy packages come through `ModeratoMultiTenancy`, not the bundles.
+
 |Package|Includes|
 |-|-|
-|`….Domain`|Results, Ids (+generator), Domain, Localization.Generators|
-|`….Contracts`|Results, Ids, Contracts|
-|`….Application`|Results, all `*.Abstractions`, Localization|
-|`….Api`|all `AspNetCore.*`, Modularity|
-|`….Infrastructure.EfCore`|all `EntityFrameworkCore.*`|
-|`….Host`|ServiceDefaults|
-|`….Testing`|all `Testing.*`|
+|`….Domain.Shared`|Results, StronglyTypedValues (+generator), Localization.Generators|
+|`….Domain`|`Layer.Domain.Shared` + Domain|
+|`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
+|`….Application`|Results, Context, `Auditing`/`Jobs`/`Messaging.Abstractions`, Localization|
+|`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
+|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency) + Messaging|
+|`….Module`|Modularity, Messaging, Jobs, Auditing, Localization|
+|`….Host`|Modularity, ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
+|`….Testing`|all `Testing.*` + xunit.v3|
 
-## JavaScript
+## JavaScript (`src/js/packages`)
 |Package|Contents|
 |-|-|
 |`@moderato/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|
-|`@moderato/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter|
-|`@moderato/shell` · `i18n`|Shell building blocks; ICU, typed keys|
+|`@moderato/api`|OpenAPI types and client (ProblemDetails, ETag, idempotency key, `QUERY`), query key factory, `moderato-api` generator|
+|`@moderato/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
+|`@moderato/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
+|`@moderato/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
+|`@moderato/generators`|`turbo gen moderato-feature`|
+|`@moderato/size-budget`|Gzipped bundle budgets that fail the build|
 
-Reusable business modules: `Moderato.Modules.<Name>.*` (e.g. `Moderato.Modules.Audit.Contracts`). `IModule` lives in `Moderato.Modularity`.
+Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

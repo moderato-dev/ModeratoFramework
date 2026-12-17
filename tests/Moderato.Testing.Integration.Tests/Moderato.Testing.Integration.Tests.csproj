@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <!-- TestApp/ is its own project: the app under test for the host fixture. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);TestApp/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!--
+    Tests that need SQL Server (MODERATO_TEST_SQL or Docker) carry [Trait("Category", "slow")] and are left out by default,
+    so a run without Docker passes quickly. Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The frozen DDL of the framework tables, as a module's migration runs it. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
+    <ProjectReference Include="TestApp/Moderato.Testing.Integration.TestApp.csproj" />
+    <!-- The in-process transport for the relay pass; the outbox DDL for reading the outbox. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

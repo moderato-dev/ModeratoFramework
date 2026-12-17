@@ -1,0 +1,87 @@
+# Maintaining Moderato
+
+How the framework stays in sync, green and cheap to change. Workflow and commands: `CLAUDE.md`. Work and open decisions: GitHub Issues.
+
+## Sync table
+Everything an AI builds from must agree. Each row: the source of truth, what must match it, and what proves it.
+
+|Source of truth|Must match|Check|
+|-|-|-|
+|Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`|
+|Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
+|Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
+|Templates and generators|`new-feature`/`new-module` skills, Ticketing|`template-smoke`; harness change requests (#61)|
+|`version.json`|SDK, `@moderato/*`, plugins|`sync-version --check`|
+|Skills and plugins|`llms.txt`|`build-llms-txt --check`|
+|ADRs|ADR numbers cited anywhere in the framework|docs-check|
+|Analyzers and generators|rule ids named in skills and docs; convention checks named in `convention-tests.md`|docs-check; help-link tests (each diagnostic → its doc row)|
+|OpenAPI document of a host|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
+
+## Snippets
+Code in skills comes from `tests/Banking`, never typed by hand. Banking holds only what a skill shows and the tests that prove it.
+- Banking: `// <snippet:name>` … `// </snippet:name>` around the code (`<!-- … -->` in project files). Inside: `// <snippet-hide> text` … `// </snippet-hide>` shows one `// … text` line (`<snippet-hide:name>`: only in region `name`). XML doc comments are left out unless the start marker says `keep-docs`; a first `//` line becomes the caption after the file path.
+- Doc: `<!-- snippet: name [name…] -->` on the line before a fenced block; `node scripts/snippets.mjs` rewrites the block. `--check` (docs-check) fails on drift, an unknown name or a region no doc uses.
+- JSON (locales) cannot hold markers: those blocks stay hand-written.
+
+## Checks: where each runs
+A rule lives in a skill (prevention in the plan) and in a check (catching). Cheap checks run on every build; expensive ones may run later, as long as something catches them before code lands (#91).
+
+|Where|Runs|
+|-|-|
+|IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
+|Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
+|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates)|
+|On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
+|On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
+|On demand|harness change requests on Ticketing (#61)|
+
+### Actions minutes (Free plan: 2,000 private Linux minutes/month, #133)
+Guards: `cancel-in-progress` per workflow and PR/ref, no push triggers (release tags only), drafts run nothing, path-based jobs, NuGet + pnpm store caches, `timeout-minutes` on every job. Branch protection requires only `PR gate`: a skipped (unaffected) job counts as passed, a failed or cancelled one (also the change detection) fails the gate.
+
+Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 2026-12-16 (template-smoke from the nightly step, E2E-full not measured yet):
+
+|Workflow: jobs|Run|Billed min|
+|-|-|-|
+|CI, docs/skills only: changes, PR title, checks, gate|~1 min|4|
+|CI, .NET package: + .NET build/tests (5 min) + pack-smoke|~6 min|9|
+|CI, JS package: + frontend (3 min) + E2E-fast (6 min)|~7 min|13|
+|CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|25|
+|E2E-fast on demand|6 min|6|
+|Devcontainer image (PR touching it, or tag)|5 min|6|
+|Nightly on demand: slow + smokes (11), Ticketing (8), E2E-full (~10)|~11 min|~29|
+|Evals on demand (capped `EVALS_RUNS_PER_WEEK`, timeout 300)|not measured|the run's full length|
+
+Budget: 60 ready-PR runs a month at ~15 min (pushes to a ready PR re-run it; a superseded run is cancelled) = 900, 4 nightlies = 120, a few devcontainer builds = 20: ~1,050, leaving ~950 for evals (the one unbounded item: measure the first runs, lower the cap if needed). Keep PRs draft while iterating; mark ready to run the gate.
+
+Until the first merge to `main` (no pull requests yet), the heavy workflows are dispatched by hand at the end of each milestone; dispatched from `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`. Devcontainer image: built on ready pull requests, published on release tags or on demand.
+
+## Cadence
+|When|What|
+|-|-|
+|Every issue|test first; `status/implemented` with commits + how it was verified; owner closes|
+|Every milestone|summary on its lead issue, self-review, questions to the owner|
+|Weekly|patch release; Dependabot PRs (Monday); triage new issues and gap entries|
+|Critical CVE|patch release as fast as possible|
+|Feature|ships with the next weekly release once verified|
+|.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
+
+Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
+
+## Environment
+- Reference environment: the devcontainer (`.devcontainer/`, ADR-0017). Measured: build + all tests with its SQL Server peak at 3.06 GiB on 2 vCPU.
+- Its base image comes from `src/devcontainer/Dockerfile` (published to GHCR by `devcontainer-image.yml` on changes, version bumps and tags); `.devcontainer/` only builds `FROM` it. Testing a base change locally: `docker build -t ghcr.io/moderato-dev/moderato-devcontainer:<version> src/devcontainer`, then rebuild the devcontainer.
+- SQL Server tests: `MODERATO_TEST_SQL`, else Testcontainers (2 GiB cap, 3 start attempts); in the devcontainer `eval "$(bash scripts/dev/start-sql.sh)"`. On a small host with parallel builds, start one SQL Server and set `MODERATO_TEST_SQL` for all runs: each test project otherwise starts its own container, and `sqlservr` exits at start (fatal error 0x2 / 0xC0000001) when memory runs out (#114). `template-smoke` already starts one container for all its slow stages (`scripts/lib/test-sql.mjs`). Service Bus emulator tests need a Docker host (`-p:ModeratoServiceBusTests=true`).
+- Local builds stay incremental across commits: the SDK embeds the commit hash only in CI (`ContinuousIntegrationBuild`).
+- Inner loop (#128): build and test only the affected projects, with `--no-restore` (after one restore; again after changing a package reference) and `-p:RunAnalyzers=false` (source generators still run). Measured on a full rebuild of `tests/Banking/tests/Banking.IntegrationTests` and its references: 18-20 s, 10 s with both. Keep the build server warm (no `build-server shutdown` without a feed change). Analyzers run in the gate: the strict solution build before committing.
+- `template-smoke` reuses `.nuget-local/` and `.npm-local/` when their stamp (`.inputs-sha256`, written by `pack-local`/`pack-local-js`) matches the pack inputs in the working tree (everything except docs, skills, samples, tests, scripts and CI; `scripts/lib/pack-inputs.mjs`); `--pack` always packs. It tests with `--no-build` after a build of the same tree and properties.
+- Windows machines: put the repo on a Dev Drive, or exclude the repo, `~/.nuget/packages` and `dotnet`/`VBCSCompiler` from real-time scanning; builds are I/O-bound.
+- A package change that the sample or templates need: `node scripts/pack-local.mjs` (+ `pack-local-js.mjs`), then `dotnet restore --force-evaluate` in `samples/Ticketing`. After changing feeds: `dotnet build-server shutdown`.
+- Local packs keep the version of `version.json` with new content, so whatever consumes `.nuget-local/` (PackSmoke, Ticketing, apps generated with `--local-feed`, evals) extracts into `.nuget-local-packages/` next to it (`globalPackagesFolder` in its `nuget.config`), never into the shared `~/.nuget/packages`: parallel worktrees and agents don't collide. `pack-local` clears its Moderato packages and seeds third-party ones by hard link from the global folder. `NUGET_PACKAGES` overrides `globalPackagesFolder`: leave it unset. Hard links need one file system: when the global folder is elsewhere (devcontainer volume, repo on another Windows drive) there is no seed and the first restore downloads. Once, after upgrading from the old scripts: delete `~/.nuget/packages/moderato.*` (apps generated earlier with `--local-feed` keep resolving those stale packs until regenerated or given `globalPackagesFolder`).
+
+## Working with agents
+- One issue per step; commit after each green step, so an interrupted session loses at most one step.
+- Long runs in the background with output to a log file; search the log instead of reading it.
+- An agent's "all green" is not evidence: rerun the gates yourself after the last change.
+- Report what did not run as "not run".
+- Build a small consumer right after a new package; let the harness touch at least two modules and one production adapter before calling templates done.
+- Heavy verification belongs in CI or the devcontainer, not on a machine where an IDE fights for memory.

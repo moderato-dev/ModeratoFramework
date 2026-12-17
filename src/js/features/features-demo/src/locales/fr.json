@@ -1,0 +1,9 @@
+{
+  "title": "Demo",
+  "description": "Tous les demo auxquels vous avez accès.",
+  "search": "Rechercher",
+  "column.name": "Nom",
+  "count": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
+  "empty.title": "Rien pour l’instant",
+  "detail.title": "Détails"
+}

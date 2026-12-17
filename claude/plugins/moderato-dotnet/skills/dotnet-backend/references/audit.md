@@ -1,23 +1,27 @@
 # Audit and personal data (ADR-0004)
 
 ## Scope
-- Always: created/changed by and when, per aggregate.
-- Full field history only where the domain needs it. Reads of sensitive data: configurable.
+- Always: created/changed by and when, per aggregate (`HasAuditColumns()`).
+- Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`).
 
 ## Audit scopes
-1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); `.Audited(...)` on the endpoint or explicit in a handler; ambient (AsyncLocal).
-2. Changes = children: repository snapshot diff + domain event meaning.
+1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit)) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).
+2. Changes = children: the `SaveChanges` interceptor diffs registered rows (snapshot) into records.
 3. Scope ID, parent ID, OTel trace ID.
 4. Sync calls inherit as child scope; events and jobs carry the scope ID.
-5. Stored as keys + typed parameters (field names too); translated on read.
-6. Level per module/entity (off, basic, full, reads) and per field.
+5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`).
+6. Level per module/entity (`AddAuditPolicy(module, level, audit => audit.Entity("customer", AuditLevel.Full, c => c.ExcludeValue("name")))`) and per field.
+
+## Wiring (per module)
+`modelBuilder`: `HasAuditColumns()` per row. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<AccountRow>("account", row => row.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit"))`; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
 
 ## Storage
-- Module outbox, same transaction → relay → central audit module (at least once, idempotent). Broker later, same outbox.
-- Indexed on scope/trace, user, object; queried via the audit module's contracts.
+- Records go to the module's outbox in the same transaction → relay → wire contract `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`) → central audit module (at least once, stored once by `RecordId`). Broker later, same outbox.
+- Indexed on scope/trace, user, object; queried with `QUERY /api/moderato/audit/records` (permission `audit.records.read`).
+- The audit module has its own schema, DbContext, outbox/inbox and a nullable tenant column (host work has no tenant).
 
 ## Privacy and GDPR
-- Store user ID, not names; restricted access; configurable retention; per-field value exclusion.
-- Personal-data fields configured per module outside the domain (attribute optional); used by audit, logging, export, anonymisation.
-- Forget (anonymise/delete) and export: per project. Export = each module returns a standard tree (sections, items, keys, typed values), default from configured fields, overridable; bundled to JSON + readable document.
+- Store user ID, not names; restricted access; configurable retention; per-field value exclusion (`ExcludeValue`).
+- Personal-data fields configured per module outside the domain; used by audit, logging, export, anonymisation.
+- Forget (anonymise/delete) and export: per project. Export = each module returns a standard tree (sections, items, keys, typed values), bundled to JSON + readable document.
 - No personal data or secrets in logs.

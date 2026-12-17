@@ -1,35 +1,65 @@
 # API
 
 ## Endpoints
-- Minimal APIs; endpoint calls the handler. One class per use case in `<M>.Api/<Area>/<UseCase>/`.
-- Declare name, summary, authorization, responses, problems. Map every error explicitly.
+- Minimal APIs; one `public sealed class XEndpoint : IEndpoint` per use case in `<M>.Api/<Area>/<UseCase>/` with `public static void Map(IEndpointRouteBuilder app)` and a private static `HandleAsync`. The module lists them: `MapEndpoints(app) => app.Map<A>().Map<B>()`; Routes are relative: the host mounts the module (`MapModules()`, `/api/banking`; framework modules `/api/moderato/<x>`; `Moderato:Modules:<module>:RoutePrefix` overrides, ADR-0044). A location to an own endpoint: `TypedResults.CreatedAtRoute(value, "GetAccount", new { accountId })`, never a written path.
+- Declare `WithName`, `WithSummary`, `RequireAuthorization(permission)`, every response (`Produces…`, `ProducesProblem(StatusCodes.*)`). Map every error explicitly ([results-and-errors.md](results-and-errors.md)); return `TypedResults`.
+- Typed IDs in route parameters (`CustomerId customerId`, bound via `IParsable`; invalid → 400); no route constraints.
+- Permissions (ADR-0039): `<module>.<area>.<action>`, kebab-case, flat constants in `<M>.Application.Contracts` (`BankingPermissions.AccountsOpen = "banking.accounts.open"`) plus `All`. Granularity is the module's choice: default one per use case (the feature template); coarser per area (`manage`/`read`) only in an app module whose roles never split them; a framework module always one per use case or action. Modules ship permissions, never roles; `services.AddPermissions(BankingPermissions.All)` makes each a policy. Nested classes trip CA1034. Composite policies in `<M>.Api` (`BankingPolicies`). An endpoint open to several permissions: `.RequireAnyPermission(a, b)` (two `RequireAuthorization` calls require both). Object-level checks: `IAuthorizationService` in the endpoint, handler narrows; a resource of one owner (an order) is for the owner or the back office (manage permission): anyone else gets 404, not 403, so existence does not leak. A list for buyers returns only the caller's own rows (the endpoint sets the owner filter from `ICurrentUser`).
+- Code: [example-application-api.md](example-application-api.md).
+
+## Host pipeline
+Order matters (copy `tests/Banking/src/Banking.Host/Program.cs`; the template's `Program.cs` has it):
+```csharp
+app.UseModeratoServiceDefaults();
+app.UseRequestLocalization(...);      // before problems: the culture is AsyncLocal, outer 404/401/500 problems stay translated
+app.UseModeratoProblemDetails();
+app.UseAuthentication();
+app.UseModeratoCurrentUser();
+app.UseModeratoTenantResolution();
+app.UseAuthorization();
+app.UseModeratoIdempotency();
+app.MapModules(); app.MapModeratoOpenApi(); app.MapModeratoHealthEndpoints();
+```
+The template host also supports `Host:Authentication=Bff` (default): `UseModeratoBff()` right after `UseAuthentication()`, `MapModeratoBff()`, and `RequireBffCsrfHeader()` on the module group; `JwtBearer` as above (Banking).
+Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoAuditing` (the template: in `AppComposition.AddAppComposition`, shared with the worker host), `AddModeratoProblemDetails`, `AddModeratoEndpoints` (also `AddAuthorization`), `AddModeratoETags`, `AddModeratoIdempotency`, `AddModeratoOpenApi`, authentication, `AddModeratoCurrentUser`, `AddModeratoTenantResolution`, then messaging, jobs, modules, `AddAuditModule`. Cookie BFF hosts: [security skill](../../../../moderato-engineering/skills/security/SKILL.md).
 
 ## OpenAPI
-- Complete spec, Scalar UI, example on every property, data annotations for constraints.
-- Frontend client generated from the spec; CI fails when they differ.
+- OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; contract projects `GenerateDocumentationFile`.
+- Written at build to `<Host>/openapi/<Host>.json` (committed; the build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy).
+- Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); schema names are the simple type name and must be unique across modules: a collision fails the build, so give contract types of different modules different names (`ReservationsTicketType`) or set `CreateSchemaReferenceId`.
+- Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared`; the document then lists the names.
+- Error records must not have a parameter named `Code` (it hides `DomainError.Code`, MODL003): use `EnteredCode`.
+- A JSON Patch `test` compares the serialized text: a client sends the value exactly as it read it (a `DateTimeOffset` re-formatted with `:O` fails with 409). CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from the file.
+- Header metadata (`ETag`, `If-Match`, `Idempotency-Key`, `Idempotent-Replayed`, `Retry-After`) comes from `IRequestHeaderMetadata`/`IResponseHeaderMetadata` (`Moderato.AspNetCore.Endpoints`); attached by `ProducesETag()`, `RequireIfMatch()`, `RequireIdempotencyKey()`.
 
 ## Validation
-- Backend validates everything. Shape → data annotations (400). Rules → domain (422).
-- Helper endpoints (e.g. uniqueness check) for async form validation.
+- Backend validates everything. Shape → data annotations (400, `ProducesValidationProblem()`); value objects at the edge → `problems.Validation(e, field)` (400); rules → domain (422).
+- Helper endpoints (e.g. uniqueness check) for async form validation, behind the strict rate-limit policy.
 
 ## QUERY
-Complex searches use HTTP `QUERY`, not `POST /search`: `app.MapMethods(path, ["QUERY"], ...)`.
+Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, HandleAsync)`, request type derives `PageRequest`; response `PagedResult<T>`.
 
 ## Paging
 - Always; default 25, max 100 (more → 400); out-of-range page → 200 empty list + correct metadata.
-- Response: items, page, pageSize, totalItems, totalPages (`hasNext`/`hasPrevious` optional).
-- Stable default sort per type, unique key as tiebreaker.
-- Offset paging; cursor only with a reason (sync, infinite scroll).
+- `PagedResult`: items, page, pageSize, totalItems, totalPages. GET lists bind `[AsParameters] <X>Query : PageRequest`.
+- Stable default sort per type, unique key as tiebreaker. Offset paging; cursor only with a reason.
 
 ## Concurrency
-- Aggregate version → `ETag`. `HEAD` = headers only. `GET` + matching `If-None-Match` → 304.
+- Aggregate `Version` → strong `ETag`. Read: `MapGetAndHead(...).ProducesETag()`, `TypedResults.Ok(x).WithETag(x.Version, context)` (304 on `If-None-Match`, no body on HEAD).
 |Update style|Rule|
 |-|-|
-|PUT + `If-Match` (default)|Mismatch 412, missing 428|
-|PATCH (JSON Patch)|`test` per changed field on its original value, then `replace`; conflicting field → 409 listing fields; rules re-validated (422); no `If-Match`; list items by ID or whole list as one field|
+|PUT + `If-Match` (default)|`.RequireIfMatch()`, parameter `IfMatchVersion expected`; missing 428, malformed 400; handler returns `StaleVersionError` (412) before changing anything; save conflict `ConcurrencyConflictError` (409)|
+|PATCH (JSON Patch)|Operations `test` + `replace` only: a `test` of the original value before every `replace`; a list is one field (`test` + `replace` the whole list); `add`/`remove`/`move`/`copy` → 400. `ApplyWithTests` → failing test 409 listing fields; patched model re-validated by the domain (422); no `If-Match`: the version read with the patch model guards the save (409)|
 
-## Idempotency and limits
-- Create endpoints: `.RequireIdempotencyKey()` (`Idempotency-Key` header).
-- Strict request timeout, max body size, graceful shutdown; relax per endpoint (uploads).
+## Idempotency
+- Create endpoints and others a client may retry: `.RequireIdempotencyKey()` (`Idempotency-Key`, 1–255 ASCII). Key + request hash + response commit in the use case's transaction ([reliability.md](reliability.md)).
+- Stored and replayed: 2xx and the final business answers 404, 410, 422. Not stored (a retry runs again): 400, 409/412/429, 5xx. So a 409/412 never sticks to a key.
+- The module's store is picked by `MapModules()`; outside Development the host refuses to start without one.
 
-Versioning: per project, not standardised. Code: [example-application-api.md](example-application-api.md).
+## Audit
+`.Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })` on every write endpoint; the author chooses the parameters (no personal data unless chosen). Details: [audit.md](audit.md).
+
+## Limits
+- Strict request timeout, max body size, graceful shutdown from `Moderato.ServiceDefaults`; relax per endpoint (`WithMaxRequestBodySize`, `WithLongRequestTimeout`).
+
+Versioning: per project, not standardised.

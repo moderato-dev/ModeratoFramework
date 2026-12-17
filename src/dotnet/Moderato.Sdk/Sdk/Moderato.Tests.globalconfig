@@ -4,3 +4,6 @@ global_level = 101
 # Behavioural test names use underscores
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1848.severity = none
+
+# Dispose analysis is noise in tests: xUnit fixtures and test hosts own disposal (35 s analyzer CPU, #91). Stays an error in src.
+dotnet_diagnostic.CA2000.severity = none

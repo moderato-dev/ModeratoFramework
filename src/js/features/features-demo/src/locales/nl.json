@@ -1,0 +1,9 @@
+{
+  "title": "Demo",
+  "description": "Alle demo waartoe je toegang hebt.",
+  "search": "Zoeken",
+  "column.name": "Naam",
+  "count": "{count, plural, =0 {Geen items} one {# item} other {# items}}",
+  "empty.title": "Nog niets hier",
+  "detail.title": "Details"
+}

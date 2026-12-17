@@ -11,7 +11,7 @@ Accepted · backend · 2026-12-07
 - Modules use only each other's `Application.Contracts`: data via sync calls, consequences via integration events.
 - One folder per use case.
 - Projects: `Domain.Shared`, `Domain`, `Application.Contracts`, `Application`, `Infrastructure.Database`, `Infrastructure.<Integration>`, `Api`, `Module`.
-- Module implements `IModule`; host registers it explicitly. No scanning, no generated registration, no mediator.
+- Module implements `IModule`; host registers it explicitly (core + edges, web and worker hosts: ADR-0044). No runtime scanning, no mediator; generated registration only at compile time through `AddReferencedModules()` (amended by ADR-0044, #131).
 - Source generators only for translations and strongly typed IDs (ADR-0012).
 
 ## Rejected

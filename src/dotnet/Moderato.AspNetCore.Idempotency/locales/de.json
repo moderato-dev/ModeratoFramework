@@ -1,0 +1,6 @@
+{
+  "idempotency.key-missing": "Diese Anfrage erfordert einen Idempotency-Key-Header.",
+  "idempotency.key-invalid": "Idempotency-Key muss genau ein Wert aus 1 bis 255 sichtbaren ASCII-Zeichen sein.",
+  "idempotency.key-reused": "Dieser Idempotency-Key wurde für eine andere Anfrage verwendet. Verwenden Sie für eine neue Anfrage einen neuen Schlüssel.",
+  "idempotency.in-flight": "Eine Anfrage mit diesem Idempotency-Key wird noch verarbeitet. Versuchen Sie es später erneut."
+}

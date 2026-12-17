@@ -1,0 +1,66 @@
+{
+  "name": "@moderato/ui-tailwind",
+  "version": "0.1.0",
+  "description": "Reference UI adapter: implements every @moderato/ui-contracts component with native HTML and React Aria; BEM + CSS modules on Tailwind v4 tokens.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "size": "moderato-size",
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build --quiet -o storybook-static"
+  },
+  "dependencies": {
+    "@internationalized/date": "3.12.4",
+    "react-aria-components": "1.23.0"
+  },
+  "peerDependencies": {
+    "@moderato/ui-contracts": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@moderato/eslint-config": "workspace:*",
+    "@moderato/size-budget": "workspace:*",
+    "@moderato/tsconfig": "workspace:*",
+    "@moderato/ui-contracts": "workspace:*",
+    "@storybook/addon-a11y": "11.0.4",
+    "@storybook/react-vite": "11.0.4",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "axe-core": "4.14.1",
+    "eslint": "9.39.5",
+    "jsdom": "31.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

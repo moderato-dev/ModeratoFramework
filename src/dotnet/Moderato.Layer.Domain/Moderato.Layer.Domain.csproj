@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!-- For <M>.Domain: the Layer.Domain.Shared set + Moderato.Domain (ADR-0042). -->
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Layer.Domain.Shared/Moderato.Layer.Domain.Shared.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

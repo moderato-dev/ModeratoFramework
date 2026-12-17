@@ -1,0 +1,12 @@
+{
+  "accounts.max-reached": "At most {maximum} accounts; you have {actual}.",
+  "@accounts.max-reached": {
+    "description": "A customer has too many accounts.",
+    "placeholders": { "actual": { "type": "int" }, "maximum": { "type": "int" } }
+  },
+  "accounts.name-invalid": "{reason, select, empty {The account name is required.} tooLong {The account name is too long.} other {The account name is not valid.}}",
+  "customers.not-found": "Customer {customerId} does not exist.",
+  "inbox.summary": "Hello {0}, you have {1, plural, one {# message} other {# messages}}.",
+  "fallback.base-only": "Only in the base language.",
+  "overlay.replaced": "Text from the build."
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Tests only: the DI container, configuration and host implementations. The package itself stays host-neutral. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <!-- The in-memory stores (proven by the shared contract tests) instead of copies of them as fakes. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- A real strongly typed ID in a message body: proves the ID catalogs reach the serializer. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

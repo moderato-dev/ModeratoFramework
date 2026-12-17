@@ -1,0 +1,45 @@
+{
+  "name": "ticketing",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=9.15.9 <10"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "size": "turbo run size",
+    "gen:feature": "turbo gen moderato-feature",
+    "api:generate": "pnpm --filter @ticketing/web run api:generate",
+    "api:check": "pnpm --filter @ticketing/web run api:check"
+  },
+  "devDependencies": {
+    "@moderato/generators": "0.1.0",
+    "@turbo/gen": "2.11.14",
+    "openapi-typescript": "7.13.0",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@moderato/api": "file:../../.npm-local/moderato-api-0.1.0.tgz",
+      "@moderato/eslint-config": "file:../../.npm-local/moderato-eslint-config-0.1.0.tgz",
+      "@moderato/generators": "file:../../.npm-local/moderato-generators-0.1.0.tgz",
+      "@moderato/i18n": "file:../../.npm-local/moderato-i18n-0.1.0.tgz",
+      "@moderato/shell": "file:../../.npm-local/moderato-shell-0.1.0.tgz",
+      "@moderato/size-budget": "file:../../.npm-local/moderato-size-budget-0.1.0.tgz",
+      "@moderato/tsconfig": "file:../../.npm-local/moderato-tsconfig-0.1.0.tgz",
+      "@moderato/ui-contracts": "file:../../.npm-local/moderato-ui-contracts-0.1.0.tgz",
+      "@moderato/ui-tailwind": "file:../../.npm-local/moderato-ui-tailwind-0.1.0.tgz"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "openapi-typescript>typescript": "6"
+      }
+    }
+  }
+}

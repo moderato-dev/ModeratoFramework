@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The IModule: the module's whole registration, explicit (no scanning), and its endpoints. The host adds only this.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Reservations.Api/Reservations.Api.csproj" />
+    <ProjectReference Include="../Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
+    <PackageReference Include="Moderato.Layer.Module" />
+  </ItemGroup>
+</Project>

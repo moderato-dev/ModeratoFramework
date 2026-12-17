@@ -1,0 +1,55 @@
+{
+  "UserConfig": {
+    "Namespaces": [
+      {
+        "Name": "sbemulatorns",
+        "Queues": [],
+        "Topics": [
+          {
+            "Name": "orders",
+            "Properties": { "DefaultMessageTimeToLive": "PT1H", "DuplicateDetectionHistoryTimeWindow": "PT5M", "RequiresDuplicateDetection": true },
+            "Subscriptions": [
+              {
+                "Name": "shipping.orders.order-paid.v1",
+                "Properties": {
+                  "DeadLetteringOnMessageExpiration": true,
+                  "DefaultMessageTimeToLive": "PT1H",
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 10,
+                  "ForwardDeadLetteredMessagesTo": "",
+                  "ForwardTo": "",
+                  "RequiresSession": true
+                },
+                "Rules": [
+                  { "Name": "$Default", "Properties": { "FilterType": "Correlation", "CorrelationFilter": { "Label": "orders.order-paid.v1" } } }
+                ]
+              }
+            ]
+          },
+          {
+            "Name": "payments",
+            "Properties": { "DefaultMessageTimeToLive": "PT1H", "DuplicateDetectionHistoryTimeWindow": "PT5M", "RequiresDuplicateDetection": true },
+            "Subscriptions": [
+              {
+                "Name": "orders.payments.payment-succeeded.v1",
+                "Properties": {
+                  "DeadLetteringOnMessageExpiration": true,
+                  "DefaultMessageTimeToLive": "PT1H",
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 10,
+                  "ForwardDeadLetteredMessagesTo": "",
+                  "ForwardTo": "",
+                  "RequiresSession": true
+                },
+                "Rules": [
+                  { "Name": "$Default", "Properties": { "FilterType": "Correlation", "CorrelationFilter": { "Label": "payments.payment-succeeded.v1" } } }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "Logging": { "Type": "Console" }
+  }
+}

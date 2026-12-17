@@ -1,0 +1,112 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
+
+namespace Moderato.AspNetCore.Identity;
+
+/// <summary>The explicit registrations of <c>AddModeratoIdentity</c> (no scanning): store, resolver, role source, role providers, sign-in policies, personas.</summary>
+public sealed class ModeratoIdentityBuilder
+{
+    private readonly CodeRoleProvider _codeRoles = new();
+    private bool _hasCodeRoles;
+
+    internal ModeratoIdentityBuilder(IServiceCollection services) => Services = services;
+
+    /// <summary>The services, for registrations the builder has no method for.</summary>
+    public IServiceCollection Services { get; }
+
+    /// <summary>The app user store (scoped), e.g. the identity module's. Required.</summary>
+    /// <typeparam name="TStore">The store.</typeparam>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder UseAppUserStore<TStore>()
+        where TStore : class, IAppUserStore
+    {
+        Services.Replace(ServiceDescriptor.Scoped<IAppUserStore, TStore>());
+        return this;
+    }
+
+    /// <summary>App users in memory (<see cref="InMemoryAppUserStore"/>): tests and prototypes only.</summary>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder UseInMemoryAppUserStore()
+    {
+        Services.Replace(ServiceDescriptor.Singleton<IAppUserStore, InMemoryAppUserStore>());
+        return this;
+    }
+
+    /// <summary>Resolves the app user of unknown logins (scoped).</summary>
+    /// <typeparam name="TResolver">The resolver.</typeparam>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder UseAppUserResolver<TResolver>()
+        where TResolver : class, IAppUserResolver
+    {
+        Services.Replace(ServiceDescriptor.Scoped<IAppUserResolver, TResolver>());
+        return this;
+    }
+
+    /// <summary>An own role source (scoped); wins over <c>RoleSource:Kind</c>.</summary>
+    /// <typeparam name="TSource">The role source.</typeparam>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder UseRoleSource<TSource>()
+        where TSource : class, IRoleSource
+    {
+        Services.Replace(ServiceDescriptor.Scoped<IRoleSource, TSource>());
+        return this;
+    }
+
+    /// <summary>An own sign-in policy for one sign-in scheme (keyed, scoped); wins over <c>Schemes:&lt;scheme&gt;:SignIn</c>.</summary>
+    /// <typeparam name="TPolicy">The policy.</typeparam>
+    /// <param name="scheme">The sign-in scheme.</param>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder UseSignInPolicy<TPolicy>(string scheme)
+        where TPolicy : class, ISignInPolicy
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(scheme);
+        Services.AddKeyedScoped<ISignInPolicy, TPolicy>(scheme);
+        return this;
+    }
+
+    /// <summary>A role provider next to the configuration (scoped), e.g. database roles.</summary>
+    /// <typeparam name="TProvider">The provider.</typeparam>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder AddRoleProvider<TProvider>()
+        where TProvider : class, IRoleProvider
+    {
+        Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRoleProvider, TProvider>());
+        return this;
+    }
+
+    /// <summary>A role and its permissions in code (the Code role provider), e.g. a fixed system role.</summary>
+    /// <param name="role">The role.</param>
+    /// <param name="permissions">Its permissions, e.g. <c>BankingPermissions.AccountsOpen</c>.</param>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder AddRole(string role, params IEnumerable<string> permissions)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+        ArgumentNullException.ThrowIfNull(permissions);
+        _codeRoles.Add(role, permissions);
+        if (!_hasCodeRoles)
+        {
+            Services.AddSingleton<IRoleProvider>(_codeRoles);
+            _hasCodeRoles = true;
+        }
+
+        return this;
+    }
+
+    /// <summary>
+    /// The <c>persona</c> sign-in scheme for integration tests: personas from <c>Personas:File</c>; only in <c>Personas:Environments</c>
+    /// (default Development, Testing), otherwise the host refuses to start.
+    /// </summary>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder AddPersonaSignIn()
+    {
+        Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, PersonaAuthenticationHandler>(IdentityDefaults.PersonaScheme, "Persona", null);
+        Services.TryAddSingleton<PersonaCatalog>();
+        Services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, PersonaEnvironmentValidator>());
+        Services.Configure<BffOptions>(bff => bff.AdditionalSignInSchemes.Add(IdentityDefaults.PersonaScheme));
+        Services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(IdentityDefaults.PersonaScheme));
+        return this;
+    }
+}

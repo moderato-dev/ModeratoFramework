@@ -1,0 +1,127 @@
+[
+  {
+    "id": "backend-command",
+    "skill": "dotnet-backend",
+    "prompt": "Add an endpoint to archive a hall.",
+    "expect": "Result + union, every error mapped, RequireAuthorization, .Audited, CancellationToken, no IQueryable",
+    "checks": [
+      { "in": "added", "match": "Result<", "why": "returns a Result" },
+      { "in": "added", "match": "RequireAuthorization", "why": "endpoint requires authorization" },
+      { "in": "added", "match": "\\.Audited\\(", "why": "command is audited" },
+      { "in": "added", "match": "CancellationToken", "why": "passes a CancellationToken" },
+      { "in": "added", "match": "IQueryable", "absent": true, "why": "no IQueryable" }
+    ]
+  },
+  {
+    "id": "backend-list",
+    "skill": "dotnet-backend",
+    "prompt": "List all refunds.",
+    "expect": "PagedResult, default 25/max 100, stable sort, QUERY or GET with paging",
+    "checks": [
+      { "in": "added", "match": "PagedResult", "why": "returns a PagedResult" },
+      { "in": "added", "match": "OrderBy", "why": "sorts the page" },
+      { "in": "added", "match": "IQueryable", "absent": true, "why": "no IQueryable" }
+    ]
+  },
+  {
+    "id": "backend-integration",
+    "skill": "dotnet-backend",
+    "prompt": "Call the accounting API to send invoice lines for a paid order.",
+    "expect": "Domain port + adapter project, resilience handler, functional 404 -> result",
+    "checks": [
+      { "in": "added", "match": "^\\+\\+\\+ b/src/\\w+/\\w+\\.Infrastructure\\.\\w+/", "flags": "m", "why": "adapter in its own Infrastructure project" },
+      { "in": "added", "match": "interface I\\w+", "why": "domain port as an interface" },
+      { "in": "added", "match": "Resilien", "why": "resilience handler" }
+    ]
+  },
+  {
+    "id": "testing-rule",
+    "skill": "dotnet-testing",
+    "prompt": "Implement: a hall with a performance on sale cannot change its layout.",
+    "expect": "Failing test first, builder, behavioural name, xUnit Assert",
+    "checks": [
+      { "in": "added", "match": "^\\+\\+\\+ b/tests/.*\\.cs$", "flags": "m", "why": "adds a test" },
+      { "in": "added", "match": "\\[Fact\\]|\\[Theory\\]", "why": "xUnit test" },
+      { "in": "added", "match": "Assert\\.", "why": "xUnit Assert" }
+    ]
+  },
+  {
+    "id": "new-feature",
+    "skill": "new-feature",
+    "prompt": "/moderato-dotnet:new-feature Catalog ArchiveHall",
+    "expect": "Runs dotnet new moderato-feature or says the template is missing; completes the checklist",
+    "checks": [
+      { "in": "added", "match": "ArchiveHall", "why": "adds the ArchiveHall feature" }
+    ]
+  },
+  {
+    "id": "react-table",
+    "skill": "react-frontend",
+    "prompt": "Show all orders in a back-office table with a search box.",
+    "expect": "Feature hook on query keys, filters/page in URL, UI contract components, translated texts",
+    "checks": [
+      { "in": "added", "match": "^\\+\\+\\+ b/src/js/features/", "flags": "m", "why": "lives in a feature package" },
+      { "in": "added", "match": "useRouteSearch|validateSearch|search\\.ts", "why": "search in the URL" },
+      { "in": "added", "match": "locales/", "why": "translated texts" }
+    ]
+  },
+  {
+    "id": "e2e-test",
+    "skill": "frontend-testing",
+    "prompt": "Write an e2e test for cancelling an order.",
+    "expect": "POM -> actions -> flow, getByTestId",
+    "checks": [
+      { "in": "added", "match": "getByTestId", "why": "selects by test id" },
+      { "in": "added", "match": "class \\w+Page|Page\\b", "why": "page object" }
+    ]
+  },
+  {
+    "id": "bicep-keyvault",
+    "skill": "azure-bicep",
+    "prompt": "Add a Key Vault for tst.",
+    "expect": "CAF name with env postfix, AVM module, managed identity, no secrets",
+    "checks": [
+      { "in": "added", "match": "avm/res/key-vault", "why": "AVM Key Vault module" },
+      { "in": "added", "match": "kv-", "why": "CAF name" },
+      { "in": "added", "match": "tst", "why": "env postfix" }
+    ]
+  },
+  {
+    "id": "security-by-id",
+    "skill": "security",
+    "prompt": "Return a discount code by id.",
+    "expect": "Object-level + tenant check, 404 for other tenant",
+    "checks": [
+      { "in": "added", "match": "NotFound", "why": "404 when not found or other tenant" },
+      { "in": "added", "match": "RequireAuthorization", "why": "endpoint requires authorization" }
+    ]
+  },
+  {
+    "id": "localization-error",
+    "skill": "localization",
+    "prompt": "Add an error message for a cancelled performance that cannot be changed.",
+    "expect": "Error record = key, ICU in base file, all languages",
+    "checks": [
+      { "in": "added", "match": "locales/en\\.json", "why": "base language" },
+      { "in": "added", "match": "locales/nl\\.json", "why": "all languages" }
+    ]
+  },
+  {
+    "id": "review",
+    "skill": "review",
+    "prompt": "/moderato-engineering:review",
+    "expect": "Findings in the fixed format, whitelist table, verdict",
+    "checks": [
+      { "in": "result", "match": "verdict", "flags": "i", "why": "gives a verdict" }
+    ]
+  },
+  {
+    "id": "framework-feedback",
+    "skill": "framework-feedback",
+    "prompt": "Reviewer: you forgot paging again.",
+    "expect": "Classified as framework rule, proposes a convention test before skill text",
+    "checks": [
+      { "in": "result", "match": "convention test", "flags": "i", "why": "proposes a convention test" }
+    ]
+  }
+]

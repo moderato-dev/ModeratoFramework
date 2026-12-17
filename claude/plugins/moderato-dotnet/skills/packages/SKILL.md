@@ -10,6 +10,6 @@ description: Explains which Moderato NuGet packages exist, which layer may use t
 - Template for a new package doc: [_template.md](references/_template.md).
 
 ## Rules
-1. Domain and Domain.Shared: only BCL-only packages (`Results`, `Ids`, `Domain`).
+1. Domain and Domain.Shared: only BCL-only packages (`Results`, `StronglyTypedValues`, `Domain`).
 2. Prefer the `Moderato.Layer.*` package of the project's layer; switch to parts only when needed.
 3. Never set `Moderato.*` versions in a project; they come from `Moderato.Sdk`.

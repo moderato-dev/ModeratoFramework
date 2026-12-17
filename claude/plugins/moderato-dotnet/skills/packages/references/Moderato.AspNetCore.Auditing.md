@@ -1,0 +1,46 @@
+# Moderato.AspNetCore.Auditing
+
+Declarative audit scopes on endpoints (ADR-0004): `.Audited("audit.accounts.opened", ...)` runs the handler inside an audit scope with typed parameters bound by an explicit lambda; `.AuditedRead(...)` only where the policy audits reads.
+
+## Install
+1. `<PackageReference Include="Moderato.AspNetCore.Auditing" />` (or via `Moderato.Layer.Api`)
+2. Host: `services.AddModeratoAuditing()` ([Moderato.Auditing](Moderato.Auditing.md)); no middleware.
+
+## Use
+```csharp
+// Key only
+app.MapPost("/accounts", handler).Audited("audit.accounts.opened");
+
+// Parameters from the endpoint's one argument of that type (body, route value)
+app.MapPost("/customers/{customerId:long}/accounts", HandleAsync)
+   .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name });
+
+// Parameters from several arguments: by position
+   .Audited("audit.accounts.opened", call => new()
+   {
+       ["customerId"] = call.GetArgument<long>(0),
+       ["accountName"] = call.GetArgument<OpenAccountRequest>(1).Name,
+   });
+
+// Reads: a scope only when the module's policy sets the entity to Reads
+app.MapGet("/statements/{statementId:long}", HandleAsync)
+   .AuditedRead("audit.statements.viewed", "banking", "statement", (long statementId) => new() { ["statementId"] = statementId });
+```
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Request|`IAuditScopeFactory.Begin(key, parameters)` before the handler; current (AsyncLocal) while it runs|
+|Handler returns or throws|Scope disposed; the result is written after it|
+|Scopes the handler begins|Children (`ParentId`); events and jobs carry the scope ID (context carrier)|
+|Key not `audit.<something>`|`ArgumentException` when mapping|
+|`TArgument` not exactly once among the arguments|`InvalidOperationException` naming the type; use the `call =>` overload|
+|`AuditedRead`, entity level below `Reads`|No filter at all (decided when the endpoint is built)|
+|Idempotent replay|No scope: the handler does not run|
+
+Why a lambda, not route-value names or reflection: the author decides what is audited (personal data stays out unless chosen), values stay typed (`AuditValue`: long ≠ text), renames are compile errors, nothing is reflected per request.
+
+Endpoint metadata: `AuditedMetadata` (`Key`, `IsRead`), for convention tests ("every write endpoint is audited") and documentation.
+
+## Rules
+- [Audit and personal data](../../dotnet-backend/references/audit.md) · ADR-0004

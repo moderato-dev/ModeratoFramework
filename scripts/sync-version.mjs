@@ -3,8 +3,11 @@
 // Usage: node scripts/sync-version.mjs [--check]   (--check: report mismatches, exit 1, change nothing)
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { repoRoot } from './lib/paths.mjs';
+import { jsManifests, withManifestVersion } from './lib/jspackages.mjs';
+import { sameIgnoringEol, matchEol, normalizeEol } from './lib/frontmatter.mjs';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = repoRoot(import.meta.url);
 const check = process.argv.includes('--check');
 const { version } = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8'));
 const mismatches = [];
@@ -13,10 +16,10 @@ function update(file, transform) {
   const path = join(root, file);
   if (!existsSync(path)) return;
   const before = readFileSync(path, 'utf8');
-  const after = transform(before);
-  if (after === before) return;
+  const after = transform(normalizeEol(before));
+  if (sameIgnoringEol(after, before)) return;
   mismatches.push(file);
-  if (!check) writeFileSync(path, after);
+  if (!check) writeFileSync(path, matchEol(after, before));
 }
 
 const json = (fn) => (text) => {
@@ -34,7 +37,12 @@ for (const plugin of readdirSync(join(root, 'claude/plugins'))) {
   }));
 }
 
+for (const manifest of jsManifests(root)) update(manifest, (text) => withManifestVersion(text, version));
+
 update('templates/project/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
+update('templates/app/.template.config/template.json', json((t) => (t.symbols.moderatoVersion.defaultValue = version)));
+update('tests/PackSmoke/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
+update('.devcontainer/Dockerfile', (t) => t.replace(/^(FROM ghcr\.io\/moderato-dev\/moderato-devcontainer:).*$/m, `$1${version}`));
 update('src/dotnet/Directory.Build.props', (t) => t.replace(/<ModeratoVersion>[^<]*<\/ModeratoVersion>/, `<ModeratoVersion>${version}</ModeratoVersion>`));
 update('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => t.replace(/(<ModeratoVersion Condition="[^"]*">)[^<]*(<\/ModeratoVersion>)/, `$1${version}$2`));
 

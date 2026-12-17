@@ -9,11 +9,14 @@ Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md)
 |Why|ADR in `docs/adr/` (skills cite the number only)|
 |Package use: install, adopt, configure|`moderato-dotnet/skills/packages/references/<Package>.md` (packed as the package README)|
 |API detail|XML doc comments|
-|Example|Banking sample code; snippets match it|
+|Example|A region in the Banking code (`tests/Banking`), compiled and proven by a test; skills inject it (`docs/MAINTAINING.md`, Snippets)|
 |Behaviour|Test names|
 |What changed|`CHANGELOG.md` (generated from PR titles)|
 |Breaking change, upgrade steps|`moderato-engineering/skills/upgrade/versions/<version>.md`|
 |Project-specific|Project `CLAUDE.md` and project ADRs|
+|Work to do, open decisions|GitHub Issues (milestones, labels); the decision itself goes in an ADR|
+|How the framework is kept in sync and green|`docs/MAINTAINING.md`|
+|Term / vocabulary|`docs/GLOSSARY.md`|
 
 ## Skills
 |Area|Skill|
@@ -29,15 +32,4 @@ Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md)
 |Upgrades|`moderato-engineering/upgrade`|
 
 ## Roadmap
-Order: foundation → templates → Banking sample on templates + packages. TDD throughout; tests are the living documentation.
-
-|Item|Status|
-|-|-|
-|`Moderato.Sdk` build in CI, publish to feed|Next|
-|Core packages (`src/README.md`)|Next|
-|`dotnet new moderato-app/-module/-feature`|Next|
-|Banking sample (validates the example feature)|Next|
-|`turbo gen` generators, `@moderato/*` packages|Next|
-|Versioned docs site + remote MCP (ADR-0016)|Next|
-|Deterministic outer harness (headless Claude)|Later|
-|Security deep dive (OWASP ASVS 5.0)|Later|
+GitHub milestones are the roadmap: `M1 Baseline green` → `M2 Sync and docs` → `M3 Decisions applied` → `M4 Ready for the first app` (then one PR per issue) → `Later`. What is built: `README.md` (Contents).

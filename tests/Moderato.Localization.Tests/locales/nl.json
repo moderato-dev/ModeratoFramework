@@ -1,0 +1,7 @@
+{
+  "accounts.max-reached": "Maximaal {maximum} rekeningen; u hebt er {actual}.",
+  "accounts.name-invalid": "{reason, select, empty {De rekeningnaam is verplicht.} tooLong {De rekeningnaam is te lang.} other {De rekeningnaam is ongeldig.}}",
+  "customers.not-found": "Klant {customerId} bestaat niet.",
+  "inbox.summary": "Hallo {0}, u hebt {1, plural, one {# bericht} other {# berichten}}.",
+  "overlay.replaced": "Tekst uit de build."
+}

@@ -1,0 +1,37 @@
+#nullable enable
+const Moderato.AspNetCore.Idempotency.IdempotencyHeaders.Key = "Idempotency-Key" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyHeaders.Replayed = "Idempotent-Replayed" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.InFlight = "idempotency.in-flight" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.KeyInvalid = "idempotency.key-invalid" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.KeyMissing = "idempotency.key-missing" -> string!
+const Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes.KeyReused = "idempotency.key-reused" -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyApplicationBuilderExtensions
+Moderato.AspNetCore.Idempotency.IdempotencyEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Idempotency.IdempotencyHeaders
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.Description.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.HeaderName.get -> string!
+Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.IsRequired.get -> bool
+Moderato.AspNetCore.Idempotency.IdempotencyOptions
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.IdempotencyOptions() -> void
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.InFlightRetryAfter.get -> System.TimeSpan
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.InFlightRetryAfter.set -> void
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.ReplayedHeaders.get -> System.Collections.Generic.ISet<string!>!
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.Retention.get -> System.TimeSpan
+Moderato.AspNetCore.Idempotency.IdempotencyOptions.Retention.set -> void
+Moderato.AspNetCore.Idempotency.IdempotencyProblemCodes
+Moderato.AspNetCore.Idempotency.IdempotencyServiceCollectionExtensions
+Moderato.AspNetCore.Idempotency.IdempotencyStoreMetadata
+Moderato.AspNetCore.Idempotency.IdempotencyStoreMetadata.IdempotencyStoreMetadata(object! serviceKey) -> void
+Moderato.AspNetCore.Idempotency.IdempotencyStoreMetadata.ServiceKey.get -> object!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.AbandonAsync(Moderato.Idempotency.Abstractions.IdempotencyKey! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.BeginAsync(Moderato.Idempotency.Abstractions.IdempotencyRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Idempotency.Abstractions.IdempotencyClaim!>!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.CompleteAsync(Moderato.Idempotency.Abstractions.IdempotencyKey! key, Moderato.Idempotency.Abstractions.IdempotentResponse! response, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Idempotency.InMemoryIdempotencyStore.InMemoryIdempotencyStore(System.TimeProvider! time) -> void
+static Moderato.AspNetCore.Idempotency.IdempotencyApplicationBuilderExtensions.UseModeratoIdempotency(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.Idempotency.IdempotencyEndpointConventionBuilderExtensions.RequireIdempotencyKey(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static Moderato.AspNetCore.Idempotency.IdempotencyEndpointConventionBuilderExtensions.WithIdempotencyStore<TBuilder>(this TBuilder builder, object! serviceKey) -> TBuilder
+static Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata.Instance.get -> Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata!
+static Moderato.AspNetCore.Idempotency.IdempotencyServiceCollectionExtensions.AddInMemoryIdempotencyStore(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Idempotency.IdempotencyServiceCollectionExtensions.AddModeratoIdempotency(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.Idempotency.IdempotencyOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -1,0 +1,45 @@
+@reference '../styles/theme.css';
+
+.tabs {
+  @apply flex flex-col gap-4;
+}
+.tabs__list {
+  @apply flex gap-1 border-b border-border-subtle;
+}
+.tabs__tab {
+  @apply -mb-px cursor-pointer border-b-2 border-transparent px-4 py-2 text-sm font-medium text-text-muted outline-none;
+}
+.tabs__tab[data-selected] {
+  @apply border-primary text-primary;
+}
+.tabs__tab[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+.tabs__tab[data-disabled] {
+  @apply cursor-not-allowed opacity-60;
+}
+.tabs__panel[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+
+.pagination {
+  @apply flex flex-wrap items-center justify-between gap-4;
+}
+.pagination__range {
+  @apply text-sm text-text-muted;
+}
+.pagination__pages {
+  @apply flex flex-wrap items-center gap-1;
+}
+.pagination__page[aria-current='page'] {
+  @apply bg-primary text-text-inverse;
+}
+.pagination__gap {
+  @apply px-2 text-text-muted;
+}
+.pagination__size {
+  @apply flex items-center gap-2 text-sm;
+}
+.pagination__select {
+  @apply min-h-10 rounded-md border border-border bg-surface px-2;
+}

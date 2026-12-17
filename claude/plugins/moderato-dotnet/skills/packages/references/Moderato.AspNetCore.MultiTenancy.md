@@ -1,0 +1,65 @@
+# Moderato.AspNetCore.MultiTenancy
+
+The request's user and tenant: fills `ICurrentUser` from the signed-in principal and resolves the tenant (claim `tenant_id` by default, or the project's `ITenantResolver`) into the scoped tenant context of [Moderato.MultiTenancy](Moderato.MultiTenancy.md), checked against `ITenantCatalog`.
+
+## Install
+1. `<PackageReference Include="Moderato.AspNetCore.MultiTenancy" />` (or via `Moderato.Layer.Api`)
+2. `services.AddModeratoCurrentUser()`; multi-tenant apps also `services.AddModeratoTenantResolution()` and an `ITenantCatalog` (`AddModeratoMultiTenancy(configuration)` or the tenant module's).
+
+## Middleware order
+```csharp
+app.UseExceptionHandler();          // problems for everything below
+app.UseAuthentication();
+app.UseModeratoCurrentUser();       // ICurrentUser = user ID claim
+app.UseModeratoTenantResolution();  // tenant context, 403/404
+app.UseAuthorization();             // policies may read user and tenant
+app.UseModeratoIdempotency();       // keys scoped per tenant + user; only authorized requests claim
+// endpoints (audit scopes and If-Match are endpoint filters)
+```
+
+## Use
+```csharp
+// Default strategy: claim tenant_id. Another strategy per project:
+services.AddModeratoTenantResolution<HeaderTenantResolver>(options => options.UnknownTenantStatusCode = 404);
+
+public sealed class HeaderTenantResolver : ITenantResolver
+{
+    public ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
+        ValueTask.FromResult<string?>(context.Request.Headers["X-Tenant"].FirstOrDefault());
+}
+
+// Webhook: anonymous, no tenant from the request; the payload names it
+app.MapPost("/webhooks/payments", PaymentWebhookAsync).AllowAnonymous().SkipTenantResolution();
+
+private static async Task<IResult> PaymentWebhookAsync(PaymentNotification notification, TenantSelection tenant, CancellationToken cancellationToken)
+{
+    if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken)) return TypedResults.NotFound();
+    ...   // runs in the payload's tenant from here
+}
+```
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Signed in, claim `tenant_id` of a catalog tenant|Request runs in that tenant (`ITenantContext`)|
+|Anonymous request|Host scope; authorization answers 401 on protected endpoints|
+|Signed in, no tenant|403 `tenancy.tenant-required`|
+|Not a `TenantId`, or not in the catalog|403 `tenancy.tenant-unknown` (404 with `UnknownTenantStatusCode = 404`)|
+|Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; tenant management and cross-tenant administration use it too|
+|`TrySelectAsync` with an invalid or unknown ID|`false`, tenant not set: answer 404|
+|Signed in|`ICurrentUser.UserId` = first of `UserIdClaimTypes` the principal has|
+
+- 403 for the claim strategy: the tenant comes from the user's own token, nothing to hide. A client-chosen tenant (URL, header, host) → 404, and the resolver checks the user's membership (return `null` otherwise).
+- The user lives here, not in its own package: every API host that resolves the request context references this package (`Moderato.Layer.Api`); `Moderato.Context` stays host-neutral.
+
+## Configure
+|Setting|Default|Meaning|
+|-|-|-|
+|`TenantResolutionOptions.ClaimType`|`tenant_id`|Claim of the default resolver (test sign-in: `TestAuthenticationOptions.TenantIdClaimType`)|
+|`TenantResolutionOptions.UnknownTenantStatusCode`|403|403 or 404 (validated on start)|
+|`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
+
+Problem codes: `TenancyProblemCodes`; written through `IProblemDetailsService`; translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered, in the culture known at that point (run `UseRequestLocalization` before tenant resolution for `Accept-Language`). Also translated: `tenancy.tenant-id-invalid` (`InvalidTenantIdError` from `TenantId.Create`, 400).
+
+## Rules
+- [Multitenancy](../../dotnet-backend/references/multitenancy.md) · [Security: 403 vs 404](../../../../moderato-engineering/skills/security/SKILL.md)

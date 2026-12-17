@@ -1,41 +1,85 @@
 # Results and errors
 
-## Result
-- `Result` · `Result<T>` · `Result<T, TError>`; `TError` = C# 15 `union` of the operation's errors → compiler-checked exhaustive `switch`.
-- Expected failure (rule, external 404) → result. Unexpected (unreachable after retries, bug) → exception → generic 500.
+## Result (ADR-0002, ADR-0018)
+- `Result<T, TError>` (with value) and `Result<TError>` (without); `TError` = C# 15 `union` of the operation's errors → compiler-checked exhaustive `switch`. No untyped `Result`.
+- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerNotFoundError(id);`.
+- Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms, except `_ => problems.From(error)` / `MessageOutcome.From(error)`). Check `IsFailure`, return early; `Match` for the final mapping.
+- Expected failure (rule, external 404) → result. Unexpected (bug, unreachable after retries) → exception → generic 500.
 
+## Unions: rule union and use-case union
+<!-- snippet: open-account-rule-error open-account-error -->
 ```csharp
-public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
-    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError);
+// Banking.Domain.Shared/Accounts/OpenAccountRuleError.cs — the aggregate's rules.
+public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
+
+// Banking.Domain.Shared/Accounts/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
+public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, CustomerBlockedError, MaxAccountsReachedError)
+{
+    // Widening: a new rule error fails the build here until it is added above.
+    public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
+    {
+        CustomerBlockedError e => e,
+        MaxAccountsReachedError e => e,
+    };
+}
 ```
+- Handler: `if (opened.IsFailure) return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
+- Union → union only through the widening operator, never an inline `switch` in a handler: after `x is { } broken` on a nullable union, CA1508 calls every inline arm "always true" (a false positive); `return (OpenAccountError)broken;` is clean.
+- Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none).
 
 ## Domain errors
-- `record X(...) : DomainError("area.code")`; code = translation key; extra typed parameters (`Actual`, `Maximum`).
-- Generator derives keys and placeholders; convention test: docs + translation per code.
+- `sealed record X(...) : <Kind>("<area>.<kebab-code>")`; code = translation key (`customers.blocked`); extra typed parameters (`Actual`, `Maximum`). A reason parameter is an enum.
+- Every error derives from one error kind (MOD0107). The kind says what went wrong in domain terms; the boundary decides the answer. Parameters carry domain identity (`AccountId`), never request field names.
+
+|Kind|When|`problems.From`|`MessageOutcome.From`|
+|-|-|-|-|
+|`NotFoundError`|The object of the operation is missing, or the caller may not know it (authorization, other tenant)|404|Reject|
+|`InvalidReferenceError`|An object the input refers to is missing or hidden|422|Reject|
+|`StateConflictError`|The object's state does not allow it (closed, not pending)|409|Reject|
+|`RuleViolationError`|A business rule forbids it (limit, policy)|422|Reject|
+|`InvalidError`|A value is not valid (the boundary names the field)|400|Reject|
+|`ConcurrencyError`|Changed since read: `ConcurrencyConflictError`, `StaleVersionError`|409 (`StaleVersionError` 412)|Retry (`StaleVersionError`: Reject)|
+- The localization generator derives keys and placeholders; `MODL0xx` build diagnostics fail on a missing key, wrong placeholder or invalid ICU ([localization skill](../../../../moderato-engineering/skills/localization/SKILL.md)); convention test: every error translated in every language.
+
+## Framework errors
+|Error|Kind|Code|Status|Use|
+|-|-|-|-|-|
+|`ConcurrencyConflictError`|`ConcurrencyError`|`concurrency.conflict`|409|Repository `SaveAsync`: changed or deleted since loaded|
+|`StaleVersionError(Expected, Actual)`|`ConcurrencyError`|`concurrency.stale-version`|412|Handler, before changing anything: `If-Match` is not the current version|
+|`PatchConflictError` / `InvalidPatchError`|`StateConflictError` / `InvalidError`|`patch.conflict` / `patch.invalid`|409 / 400|`ApplyWithTests`|
+
+Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`, `patch.*`) are translated by `Moderato.AspNetCore.ProblemDetails` (en, nl, fr, de) when registered.
 
 ## Status codes
 |Case|Status|
 |-|-|
 |OK / created / no content|200 / 201 + `Location` / 204|
-|Request validation|400|
+|Request validation (shape, `Validation(e, field)`)|400|
 |Unauthenticated / forbidden|401 / 403|
 |Not found, or may not know it exists (other tenant)|404|
-|Conflict (concurrency, PATCH field)|409|
-|ETag mismatch / `If-Match` missing|412 / 428|
+|Conflict (save conflict, PATCH `test` failed)|409|
+|`If-Match` stale / missing|412 / 428|
 |Business rule|422|
 |Unexpected|500|
 
 403 vs 404: existence sensitive → 404; otherwise 403.
 
-## Problem Details (RFC 9457 + ASP.NET Core)
-- Documented per endpoint in OpenAPI.
-- Business error adds `code`, `parameters`, `messageKey`, translated `detail`; `type` links to the error docs.
-
+## Problem Details (RFC 9457)
+- Endpoint maps by kind: `error => problems.From(error)` (`IProblemFactory`). Override single errors in a switch, the rest by kind; the boundary names the field:
+```csharp
+error => error switch
+{
+    InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // 400 on the field
+    _ => problems.From(error),
+}
+```
+- Other overrides: `problems.Create(e, StatusCodes.Status422UnprocessableEntity)` (e.g. a PATCH value the domain refuses). Keep `.ProducesProblem(...)` in step with the kinds the union holds.
+- Business error adds `code`, `parameters`, `messageKey`, translated `detail` (`Accept-Language`), `traceId`.
 ```json
 {"type":"https://docs.example.com/errors/accounts.max-reached","status":422,
- "detail":"A customer can have at most 5 accounts.","code":"accounts.max-reached",
+ "detail":"A customer can have at most 5 open accounts.","code":"accounts.max-reached",
  "messageKey":"accounts.max-reached","parameters":{"actual":6,"maximum":5},"traceId":"00-…"}
 ```
 
 ## Leak prevention
-- 500 = generic + `traceId` only; developer page only locally; never echo raw input; pipeline check for leaks.
+- 500 = generic + `traceId` only; developer page only locally; never echo raw input. Tests run in environment `Testing` (production rules).

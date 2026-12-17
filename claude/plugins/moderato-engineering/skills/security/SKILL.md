@@ -8,17 +8,17 @@ description: Applies the Moderato security baseline - object-level authorization
 Security by design, not by obscurity.
 
 ## Access
-- ASP.NET Core policies; permissions on roles; resource-based via `IAuthorizationService`.
+- ASP.NET Core policies; permissions on roles (the app maps roles; modules ship only permissions, framework modules one per use case: ADR-0039); resource-based via `IAuthorizationService`.
 - Authorize **every object**, not only the endpoint (IDs are guessable).
 - May not know it exists (other tenant) → 404; else missing rights → 403.
-- Frontend sign-in: usually BFF (no tokens in JS).
+- Frontend sign-in: cookie BFF in the API host (`Moderato.AspNetCore.Bff`; no tokens in JS): `__Host-bff` session cookie; with it every request (any method) needs `X-CSRF: 1` (`RequireBffCsrfHeader()` on the module group, 400 otherwise); the API answers 401/403 Problem Details, never a redirect; the identity provider's roles become permissions only through `Moderato:Bff:RolePermissions`, or with `Moderato.AspNetCore.Identity` (ADR-0036) through app users: every sign-in scheme (OIDC, persona) is a login of an app user, `sub` = app user id = `ICurrentUser.UserId` = shell `user.id`, roles from the one role source, permissions from the role providers, refreshed by cookie re-validation; resolvers match only verified claims (`email_verified`); persona sign-in never in Production; "my" items filter on `ICurrentUser.UserId` in the handler. Bearer-only hosts: `Host:Authentication=JwtBearer`.
 
 ## Errors and logs
 - 500 = generic + `traceId`; developer page only locally; never echo raw input.
 - Message templates only (no interpolation); no personal data or secrets in logs or audit values.
 
 ## Transport
-- HTTPS + HSTS; strict CSP with `frame-ancestors`; `Permissions-Policy`; `nosniff`; `Referrer-Policy`.
+- HTTPS + HSTS; strict CSP with `frame-ancestors`, chosen by response content type: API responses `SecurityHeaders:ContentSecurityPolicy` (nothing loads), HTML (the SPA the host serves) `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts and styles; no override needed for a standard Vite build); `Permissions-Policy`; `nosniff`; `Referrer-Policy`.
 - CORS: explicit origins per env. Rate limiter, stricter on login and uniqueness checks.
 
 ## Secrets and tokens

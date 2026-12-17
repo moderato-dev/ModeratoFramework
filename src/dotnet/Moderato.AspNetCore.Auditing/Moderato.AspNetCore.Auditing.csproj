@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- IAuditPolicy (runtime port) lives in the runtime package. -->
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
+  </ItemGroup>
+</Project>

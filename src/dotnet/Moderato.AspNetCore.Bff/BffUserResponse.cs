@@ -1,0 +1,18 @@
+using System.Text.Json.Serialization;
+
+namespace Moderato.AspNetCore.Bff;
+
+/// <summary>The body of <c>GET /bff/user</c>: <c>BffUserResponse</c> of <c>@moderato/shell</c>.</summary>
+/// <param name="Sub">The user id (<c>sub</c>).</param>
+/// <param name="Name">The display name.</param>
+/// <param name="Email">The e-mail address; left out when unknown.</param>
+/// <param name="TenantId">The tenant id; left out when the user has none.</param>
+/// <param name="Permissions">The permissions, ordered (partial authorization in the UI; the API enforces).</param>
+/// <param name="LogoutUrl">The logout URL with this session's id; the shell appends <c>&amp;returnUrl=</c>.</param>
+public sealed record BffUserResponse(
+    string Sub,
+    string Name,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Email,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TenantId,
+    IReadOnlyList<string> Permissions,
+    Uri LogoutUrl);

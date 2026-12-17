@@ -1,0 +1,67 @@
+{
+  "name": "@moderato/api",
+  "version": "0.1.0",
+  "description": "Typed API layer over openapi-fetch: ProblemDetails errors, Idempotency-Key, ETag/If-Match, QUERY, paging and TanStack Query helpers; codegen with drift check.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "bin": {
+    "moderato-api": "./bin/moderato-api.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0",
+    "openapi-typescript-helpers": "0.1.0"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.0",
+    "openapi-typescript": "^7.13.0",
+    "react": "^19.0.0",
+    "typescript": ">=5.9.0 <6.1.0"
+  },
+  "peerDependenciesMeta": {
+    "openapi-typescript": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@moderato/eslint-config": "workspace:*",
+    "@moderato/tsconfig": "workspace:*",
+    "@tanstack/react-query": "5.108.7",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "jsdom": "31.1.0",
+    "openapi-typescript": "7.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

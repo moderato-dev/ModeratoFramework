@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Code fixes for Moderato.Analyzers. Own assembly because it needs Workspaces, which an analyzer assembly must not
+       reference (RS1038: the command-line compiler does not load it). Not a package: ships inside Moderato.Analyzers. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <ProjectReference Include="../Moderato.Analyzers/Moderato.Analyzers.csproj" />
+  </ItemGroup>
+</Project>

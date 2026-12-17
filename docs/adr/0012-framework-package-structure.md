@@ -7,15 +7,16 @@ Accepted · framework · 2026-12-08
 - Projects want a quick start, and sometimes fine-grained control.
 
 ## Decision
-- Small packages, one concern each, only the dependencies of their layer (`src/README.md`).
+- Small packages, one concern each, only the dependencies of their layer (`src/README.md`). Base framework `net11.0`, set by `Moderato.Sdk`.
 - Domain and Domain.Shared see BCL-only packages; Domain.Shared does not see `Moderato.Domain`.
-- Layer packages bundle them per layer; a project can replace one by its parts ("eject"). Versions come from `Moderato.Sdk`.
+- Layer packages bundle them per layer (`Layer.Api` = `AspNetCore.*` except the opt-in `.Bff`; `Layer.Infrastructure.EfCore` = `EntityFrameworkCore.*` + `Messaging`; `Layer.Host` = Modularity, ServiceDefaults, Context, MultiTenancy, Auditing, Messaging + InProcess, Jobs + InMemory); a project can replace one by its parts ("eject"). Versions come from `Moderato.Sdk`.
+- Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (module group, endpoint catalog, request/response header metadata that OpenAPI reads) and `Moderato.Localization` (translated problems).
 - Source generators allowed for translations and strongly typed IDs only. Wiring stays explicit.
 - `Moderato.Sdk` adds `Moderato.Analyzers` to every project; opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
 - Architecture rules: analyzers first (fastest feedback), then reflection-based tests in `Moderato.Testing.Architecture`. No external architecture library until IL-level rules (e.g. cycles) are needed.
-- Hosting: Container Apps (scale to zero) first; `Moderato.Functions` later as a separate package.
+- Hosting: Container Apps (scale to zero). Serverless (Azure Functions) stays possible later as a module edge; no package until an app needs it.
 - Names: layer packages `Moderato.Layer.*`; reusable business modules `Moderato.Modules.<Name>.*`; the `IModule` package is `Moderato.Modularity`.
-- Strongly typed IDs: the generator writes a catalog per Domain.Shared assembly; the module registers it explicitly (`services.AddIds(BankingIds.Catalog)`); each layer walks the catalog with a generic visitor (`Visit<TId, TValue>()`, no reflection): JSON + OpenAPI in the API, EF converters in the database, own visitor for new hosts. Route binding uses the generated `IParsable`.
+- Strongly typed IDs: the generator writes a catalog per Domain.Shared assembly, named `<Module>StronglyTypedIds.Catalog`; the module registers it explicitly (`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`); each layer walks the catalog with a generic visitor (`Visit<TId, TValue>()`, no reflection): JSON + OpenAPI in the API, EF converters in the database, own visitor for new hosts. Route binding uses the generated `IParsable`.
 
 ## Consequences
 - Many packages, manageable because all share one version.

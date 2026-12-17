@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsRoslynComponent>true</IsRoslynComponent>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Diagnostic release tracking (RS2008). -->
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+    <InternalsVisibleTo Include="Moderato.Localization.Generators.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One ICU parser: the runtime's source files, linked, so build-time checks and runtime formatting parse identically. -->
+    <Compile Include="../Moderato.Localization/MessageFormat/IcuMessage.cs" Link="MessageFormat/IcuMessage.cs" />
+    <Compile Include="../Moderato.Localization/MessageFormat/IcuParser.cs" Link="MessageFormat/IcuParser.cs" />
+    <Compile Include="../Moderato.Localization/MessageFormat/IcuNames.cs" Link="MessageFormat/IcuNames.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Consumer wiring: locale files as AdditionalFiles + embedded resources, base language. Also for transitive consumers. -->
+    <None Include="build/Moderato.Localization.Generators.props" Pack="true" PackagePath="build;buildTransitive" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Help links of the diagnostics: one base for all Roslyn components. -->
+    <Compile Include="../Shared/HelpLinks.cs" Link="Shared/HelpLinks.cs" />
+  </ItemGroup>
+</Project>

@@ -2,13 +2,17 @@
 - [ ] Cross-module references only to `Application.Contracts`.
 - [ ] Code in the right project; one folder per use case; one class per file.
 - [ ] One action changes one aggregate; rule lives there; aggregate stays valid.
-- [ ] Operations return `Result` with a `union` of errors; every error mapped in the endpoint.
+- [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint maps by kind (`problems.From(error)`), overrides above `_ => problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
 - [ ] Integrations behind a domain port; adapter in its own project.
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
-- [ ] Events past tense + in AsyncAPI; commands imperative.
-- [ ] Explicit wiring; no scanning or generated registration.
+- [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
+- [ ] One `SaveChanges` per use case; subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
+- [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations.
+- [ ] Expand → contract: no drop or rename of a column/table the running release still uses; a new NOT NULL column has a default.
+- [ ] Changed rows or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
+- [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`).
 - [ ] No excluded package (ADR-0006); new package justified.
 - [ ] `ModeratoAnalyzers=false` only with a reason in the project file.
 - [ ] `ModeratoLockFiles=false` only with a reason in the project file; changed versions come with updated `packages.lock.json`.

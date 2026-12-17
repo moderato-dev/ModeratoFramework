@@ -1,0 +1,4 @@
+<Project>
+  <!-- Moderato.Sdk targets and the analyzers (MOD####) as a project reference: see Directory.Build.props. -->
+  <Import Project="../../src/dotnet/Directory.Build.targets" />
+</Project>

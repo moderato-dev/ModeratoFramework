@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    End-to-end flows across Catalog, Reservations and Payments in one host on real SQL Server (one database per test class):
+    HTTP in, the relay and the jobs run by the test on a fake clock, the PSP in memory behind the real adapter, its webhook
+    posted as the PSP would. A second fixture runs the same flows on the Azure Service Bus emulator and Hangfire (opt-in).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    These tests need SQL Server (MODERATO_TEST_SQL or Docker): [Trait("Category", "slow")], left out by default.
+    Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <!--
+    The flows on Azure Service Bus (the emulator: compose profile servicebus) and Hangfire: [Trait("Category", "servicebus")],
+    left out unless -p:ModeratoServiceBusTests=true and MODERATO_TEST_SERVICEBUS holds the emulator's connection string.
+  -->
+  <PropertyGroup Condition="'$(ModeratoServiceBusTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=servicebus"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Moderato.Layer.Testing" />
+    <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
+    <!-- The fixture migrates each test database with the Migrator's own code. -->
+    <ProjectReference Include="../../src/Ticketing.Migrator/Ticketing.Migrator.csproj" />
+    <ProjectReference Include="../../src/Payments/Payments.Infrastructure.FakePsp/Payments.Infrastructure.FakePsp.csproj" />
+    <Compile Include="../Payments.IntegrationTests/Fixtures/FakePspServer.cs" Link="Fixtures/FakePspServer.cs" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

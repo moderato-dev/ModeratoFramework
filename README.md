@@ -2,17 +2,37 @@
 
 Opinionated framework for business apps on .NET 11, React and Azure. Everything versions together (`version.json`).
 
+## Goal
+- Technical decisions are made once, here: an AI planning a story builds most of it from the skills, templates, generators and packages; only new or special requirements need input. Later: the ModeratoFactory ([own repository](https://github.com/moderato-dev/ModeratoFactory)), an AI factory that builds apps from specs on this framework.
+- Self-improving: the framework guides the Factory, and every Factory project feeds back what is missing, wrong, unclear or token-expensive in the framework (#98).
+- The main consumer is an AI working from the skills, so skills, templates, packages and examples stay in sync, enforced by checks.
+- Low token cost to maintain, for the framework and for the apps built on it: rules go into generators, analyzers, convention tests and codemods; skills only explain what cannot be enforced.
+- `tests/Banking` is compiled source for skill snippets, not a full app. `samples/Ticketing` is the harness: built from the skills and templates, it proves an app can be generated fast and stays maintainable and extendable; what is missing goes into its gap log.
+
 ## Contents
 |Part|Where|Status|
 |-|-|-|
-|Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|0.1.0|
-|Decisions|`docs/adr/`|0.1.0|
-|Project template|`templates/project/`|0.1.0|
-|MSBuild SDK `Moderato.Sdk`|`src/dotnet/Moderato.Sdk/`|0.1.0, not yet built|
-|Version sync / check|`node scripts/sync-version.mjs [--check]`|0.1.0|
-|Skill evals|`claude/EVALS.md`|0.1.0|
-|Docs check · AI index · changelog|`node scripts/docs-check.mjs` · `llms.txt` (`build-llms-txt.mjs`) · `CHANGELOG.md` (`npx git-cliff -o CHANGELOG.md`)|0.1.0|
-|Packages, `dotnet new` / `turbo gen` templates|`src/`, `templates/`|Planned (`docs/README.md`)|
+|Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|Built: dotnet, react, engineering, azure|
+|Decisions|`docs/adr/`|ADR-0001 to 0045, Accepted except 0011 (Experiment), 0045 (Proposed) and 0034, 0035 (moved to the ModeratoFactory repo)|
+|MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
+|.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
+|JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
+|`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/js/packages/generators`|Built, gated by `template-smoke`|
+|Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
+|Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
+|Project template (copyable files)|`templates/project/`|Built|
+|Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt`, `CHANGELOG.md`|Built|
+|Skill evals|`claude/EVALS.md`|Built|
+|CI|`.github/workflows/` (CI on ready PRs; on demand: nightly slow tests + smoke gates + Ticketing, evals, E2E), Dependabot; apps: `templates/app/azure-pipelines.yml`|Framework CI on GitHub Actions; the app template's Azure Pipelines file has not run|
+|Docs site, remote MCP (ADR-0016)|—|Planned|
+
+## Not yet verified
+- Nothing deployed to real Azure: Bicep, Service Bus roles.
+- The app template's devcontainer image is not built.
+- The BFF is not tested against Entra.
+- Hangfire with several processes.
+- `dotnet publish` with the frontend.
+- The app template's Azure Pipelines file has not run.
 
 ## Principles
 1. Platform first: standard .NET / ASP.NET Core / React; nothing paid by default.

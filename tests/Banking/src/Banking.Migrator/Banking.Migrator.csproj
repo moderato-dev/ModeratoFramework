@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The app's Migrator (ADR-0005): a small console app that migrates every database of the app, the deploy step before the
+    new version starts, run with an identity that may run DDL. Runner-agnostic: a pipeline step (dotnet Banking.Migrator.dll),
+    a container job, or locally: dotnet run, project src/Banking.Migrator. The integration tests run its code too.
+    App: <PackageReference Include="Moderato.Modules.Audit.Migrations" />, "Moderato.Jobs.Hangfire" and ProjectReferences to
+    the modules' *.Database.Migrations projects.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Host.CreateApplicationBuilder: appsettings, environment variables, user secrets and the command line, like the host. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
+    <!-- Hangfire's own schema, when Hangfire runs the jobs. -->
+    <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
+  </ItemGroup>
+</Project>

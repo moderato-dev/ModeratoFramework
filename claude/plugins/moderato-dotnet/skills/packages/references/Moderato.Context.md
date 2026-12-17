@@ -1,0 +1,61 @@
+# Moderato.Context
+
+Carries the ambient context (trace, culture, user, tenant, audit scope) across a hop where the DI scope ends: an outbox message, a job, an outbound call. Used by Messaging, Jobs and Http; host-neutral.
+
+## Install
+1. `<PackageReference Include="Moderato.Context" />` (or via `Moderato.Layer.Application`)
+2. `services.AddModeratoContext()`; `AddModeratoMultiTenancy` and `AddModeratoAuditing` call it too.
+3. OpenTelemetry: `tracing.AddSource(ContextTelemetry.ActivitySourceName)`.
+
+## Use
+```csharp
+// Where work is scheduled or published (the request's scope)
+var headers = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
+
+// Where it runs: a NEW scope, before the handler
+using var scope = provider.CreateScope();
+using (scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, scope.ServiceProvider))
+{
+    // handler runs here: Activity.Current, culture, ICurrentUser, tenant and audit scope are restored
+}
+
+// A carrier per concern; registered explicitly, runs in registration order
+services.AddContextCarrier(provider => new FirstCarrier(provider.GetRequiredService<Log>()));
+services.AddContextCarrier<TypeRegisteredCarrier>();
+```
+
+|Type|Meaning|
+|-|-|
+|`IContextCarrier`|`Capture(IDictionary<string,string> headers)`; `IDisposable Restore(headers, IServiceProvider scope)`|
+|`IContextPropagator`|Runs all carriers: `Capture()` → headers; `Restore(...)` → undone in reverse order on dispose|
+|`ContextHeaders`|Header names, see below|
+|`ContextTelemetry`|`ActivitySourceName` = `Moderato.Context`, `RestoreActivityName` = `context.restore`|
+|`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work|
+|`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`; the ASP.NET Core adapter fills it from the claims|
+
+## Headers
+|Constant|Header|Carrier|
+|-|-|-|
+|`TraceParent` · `TraceState`|`traceparent` · `tracestate`|Built in: W3C, from `Activity.Current`; never baggage|
+|`Culture` · `UICulture`|`culture` · `ui-culture`|Built in: `CultureInfo.CurrentCulture` / `CurrentUICulture`|
+|`UserId`|`user-id`|Built in: `ICurrentUser.UserId`, never a token|
+|`TenantId`|`tenant-id`|`Moderato.MultiTenancy`|
+|`AuditScopeId` · `AuditScopeKey`|`audit-scope-id` · `audit-scope-key`|`Moderato.Auditing`|
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Carrier order|Registration order: trace, culture, user (`AddModeratoContext`), then tenant, audit scope|
+|A carrier's `Restore` throws|Carriers restored before it are undone, exception rethrown|
+|Restore disposed twice|Undone once|
+|Trace restored|New `Consumer` activity `context.restore`, remote parent = captured span; stopped on dispose. No activity when no listener samples `Moderato.Context`|
+|No or invalid `traceparent`|No activity|
+|Unknown culture name|Current culture kept|
+|User or tenant restored|Set on the new scope; ends with the scope|
+|`CurrentUserAccessor.Set` with another user|`InvalidOperationException` (a scope has one user)|
+|Same carrier type added twice|Registered once|
+
+## Rules
+- [Observability](../../../../moderato-engineering/skills/observability/SKILL.md)
+- [Architecture: events, jobs](../../dotnet-backend/references/architecture.md)
+- Never tokens in messages or the outbox: pass the user ID.

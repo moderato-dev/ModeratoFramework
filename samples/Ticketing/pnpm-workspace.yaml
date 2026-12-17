@@ -1,0 +1,4 @@
+# One workspace for all JavaScript of the app (ADR-0007): apps and the feature packages the generator creates.
+packages:
+  - src/js/apps/*
+  - src/js/features/*

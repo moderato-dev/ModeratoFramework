@@ -1,0 +1,49 @@
+{
+  "name": "@moderatoapp/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The web app: shell, Tailwind adapter and the feature packages, served by the host.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api:generate": "moderato-api generate --input ../../../ModeratoApp.Host/openapi/ModeratoApp.Host.json --output src/api/schema.gen.ts",
+    "api:check": "moderato-api check --input ../../../ModeratoApp.Host/openapi/ModeratoApp.Host.json --output src/api/schema.gen.ts",
+    "generate": "moderato-i18n generate --namespace app",
+    "build": "pnpm run api:check && moderato-i18n check --namespace app && tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && moderato-i18n validate --namespace app --sources src",
+    "test": "vitest run",
+    "size": "moderato-size"
+  },
+  "dependencies": {
+    "@moderato/api": "MODERATO_VERSION",
+    "@moderato/i18n": "MODERATO_VERSION",
+    "@moderato/shell": "MODERATO_VERSION",
+    "@moderato/ui-contracts": "MODERATO_VERSION",
+    "@moderato/ui-tailwind": "MODERATO_VERSION",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@moderato/eslint-config": "MODERATO_VERSION",
+    "@moderato/size-budget": "MODERATO_VERSION",
+    "@moderato/tsconfig": "MODERATO_VERSION",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "9.39.5",
+    "jsdom": "31.1.0",
+    "msw": "3.0.10",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

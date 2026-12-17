@@ -1,0 +1,59 @@
+namespace Moderato.Analyzers;
+
+/// <summary>Rule ids: <c>MOD</c> + area (hundreds) + rule. Suppressions: <c>MODS</c> + number.</summary>
+public static class DiagnosticIds
+{
+    /// <summary>A <c>[MustUse]</c> value (a result) is discarded.</summary>
+    public const string DiscardedResult = "MOD0101";
+
+    /// <summary><c>Value</c> is read without a preceding success check.</summary>
+    public const string UncheckedResultValue = "MOD0102";
+
+    /// <summary>A switch expression over an error union has a catch-all arm.</summary>
+    public const string CatchAllErrorArm = "MOD0103";
+
+    /// <summary>A switch statement over an error union.</summary>
+    public const string ErrorUnionSwitchStatement = "MOD0104";
+
+    /// <summary>The error type of a result is not a domain error.</summary>
+    public const string InvalidResultErrorType = "MOD0105";
+
+    /// <summary>A domain error is not a sealed record.</summary>
+    public const string DomainErrorNotSealedRecord = "MOD0106";
+
+    /// <summary>A domain error derives from no error kind.</summary>
+    public const string DomainErrorWithoutKind = "MOD0107";
+
+    /// <summary>A boolean does not start with Is, Has, Can, Was or Had.</summary>
+    public const string BooleanName = "MOD0201";
+
+    /// <summary>The system clock is read instead of a <c>TimeProvider</c>.</summary>
+    public const string SystemClock = "MOD0301";
+
+    public const string TestSystemClock = "MOD0302";
+
+    /// <summary>A repository, domain port or public contract exposes <c>IQueryable</c>.</summary>
+    public const string QueryableExposed = "MOD0401";
+
+    /// <summary>A project references a layer of its own module it must not see.</summary>
+    public const string LayerReference = "MOD0501";
+
+    /// <summary>A project references another module's project other than its Application.Contracts.</summary>
+    public const string ModuleReference = "MOD0502";
+
+    /// <summary>Domain or Domain.Shared references an assembly that is not BCL-only.</summary>
+    public const string DomainReference = "MOD0503";
+
+    /// <summary>Domain.Shared references Moderato.Domain.</summary>
+    public const string DomainSharedSeesDomain = "MOD0504";
+
+    /// <summary>The <c>MessageType</c> of an integration event is not <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>.</summary>
+    public const string MessageTypeName = "MOD0601";
+    public const string RequiredValueObjectMember = "MOD0701";
+
+    /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
+    public const string UnionEqualitySuppression = "MODS0001";
+
+    /// <summary>Suppresses CA2225 (named alternate) on a conversion operator inside a <c>union</c>.</summary>
+    public const string UnionOperatorSuppression = "MODS0002";
+}

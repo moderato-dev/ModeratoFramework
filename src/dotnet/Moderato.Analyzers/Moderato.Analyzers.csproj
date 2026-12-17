@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <ModeratoPackRoslynComponentDependsOn>ModeratoAddCodeFixes</ModeratoPackRoslynComponentDependsOn>
+  </PropertyGroup>
+
+  <!-- Release tracking (RS2008): every rule is listed in AnalyzerReleases.Unshipped.md until a release ships it. -->
+  <ItemGroup>
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
+  <!-- The package also ships the code fix assembly (Moderato.Analyzers.CodeFixes references this project, so build it here). -->
+  <Target Name="ModeratoAddCodeFixes">
+    <MSBuild Projects="../Moderato.Analyzers.CodeFixes/Moderato.Analyzers.CodeFixes.csproj" Targets="Build">
+      <Output TaskParameter="TargetOutputs" ItemName="ModeratoRoslynPackFile" />
+    </MSBuild>
+  </Target>
+  <ItemGroup>
+    <!-- Help links of the diagnostics: one base for all Roslyn components. -->
+    <Compile Include="../Shared/HelpLinks.cs" Link="Shared/HelpLinks.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,53 @@
+import { useTranslation } from '@moderato/i18n';
+import { useAuth, useRouteSearch } from '@moderato/shell';
+import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn, type Tone } from '@moderato/ui-contracts';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { findMyOrders } from '../api/index.js';
+import type { components } from '../api/schema.gen.js';
+import { formatMoney } from '../format.js';
+import { myOrdersRoute as route } from '../routes.js';
+
+type Item = components['schemas']['OrderListItem'];
+const stateTone: Record<Item['state'], Tone> = { Pending: 'info', AwaitingPayment: 'warning', Paid: 'success', Cancelled: 'neutral', Expired: 'neutral', Refunded: 'neutral' };
+
+export function MyOrdersPage() {
+  const { t, language } = useTranslation('booking');
+  const { user } = useAuth();
+  const { page } = useRouteSearch(route);
+  const navigate = useNavigate();
+  // The list endpoint answers for the whole tenant: the buyer asks for their own customer id.
+  const { data, isPending } = useQuery({ ...findMyOrders(user.id, page), placeholderData: keepPreviousData });
+  const columns: TableColumn<Item>[] = [
+    {
+      id: 'order',
+      header: t('orders.column.order'),
+      isRowHeader: true,
+      cell: (o) => <Link to={`/booking/orders/${o.orderId}`}>{t('orders.link', { amount: formatMoney(language, o.totalInCents), tickets: o.tickets })}</Link>,
+    },
+    { id: 'placed', header: t('orders.column.placed'), cell: (o) => t('orders.placed', { when: new Date(o.placedAt) }) },
+    { id: 'state', header: t('orders.column.state'), cell: (o) => <Badge tone={stateTone[o.state]}>{t(`state.${o.state}`)}</Badge> },
+  ];
+  return (
+    <Stack gap="lg">
+      <PageHeader title={t('orders.title')} description={t('orders.description')} />
+      <Table
+        caption={t('orders.caption')}
+        columns={columns}
+        rows={data?.items ?? []}
+        getRowId={(o) => o.orderId}
+        isLoading={isPending}
+        emptyState={<EmptyState title={t('orders.empty.title')} description={t('orders.empty.description')} />}
+      />
+      {data && data.totalPages !== undefined && data.totalPages > 1 ? (
+        <Pagination
+          page={data.page}
+          pageSize={data.pageSize}
+          totalItems={data.totalItems}
+          totalPages={data.totalPages}
+          onPageChange={(next) => void navigate({ to: route.fullPath, search: { page: next } })}
+        />
+      ) : null}
+    </Stack>
+  );
+}
