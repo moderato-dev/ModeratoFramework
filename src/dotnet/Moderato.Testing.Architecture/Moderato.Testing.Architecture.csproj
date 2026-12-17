@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="xunit.v3.assert" />
-    <!-- The rules name framework types: AggregateRoot, DomainError, IIntegrationEvent, PagedResult, IMessagingRegistry. -->
+    <!-- The rules name framework types: AggregateRoot, DomainError, IIntegrationEvent, PagedResult, IMessagingRegistry, IJobRegistry. -->
     <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" />
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../Moderato.Jobs/Moderato.Jobs.csproj" />
   </ItemGroup>
 </Project>

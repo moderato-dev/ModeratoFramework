@@ -60,4 +60,16 @@ public sealed class TheInMemoryWorker : JobsContract
 
         Assert.Equal(hostedServices, services.Count(d => d.ServiceType == typeof(IHostedService)));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Tells_whether_this_host_processes_the_jobs(bool isEnabled)
+    {
+        var services = new ServiceCollection();
+
+        services.AddModeratoJobs(jobs => jobs.UseInMemory(options => options.IsWorkerEnabled = isEnabled));
+
+        Assert.Equal(isEnabled, services.BuildServiceProvider().GetRequiredService<JobProcessing>().IsEnabled);
+    }
 }

@@ -94,6 +94,7 @@ What transport and store adapters implement (namespace `Moderato.Messaging`; ADR
 |`IInboxStore`|Store adapter, keyed scoped by module|`TryBeginAsync(subscription, id)` (false = duplicate) · `CompleteAsync` (persists if the handler's save did not)|
 |`IOutboxSignal`|Store adapter|`Notify()` after a commit that appended: the relay runs now instead of at the next poll|
 |`IMessagingRegistry`|Transports, AsyncAPI, convention tests|`Modules`, `Publications`, `Subscriptions`, `DomainEventHandlers`, `SubscriptionsFor(type)`|
+|`MessageReceiving`|Registered by the transport adapter; convention tests|`IsEnabled`: this host runs its subscriptions (in-process: always; Azure Service Bus: `IsReceivingEnabled`)|
 
 ## Adapter contract tests
 Shared source in `tests/Shared/MessagingContract/` (namespace `Moderato.Messaging.Contract`). Link it into the adapter's test project:

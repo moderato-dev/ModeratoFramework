@@ -16,6 +16,7 @@ public static class InProcessMessagingExtensions
     public static ModeratoMessagingBuilder UseInProcess(this ModeratoMessagingBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        builder.Services.AddSingleton(new MessageReceiving(IsEnabled: true));   // delivers inside the sending host
         return builder.UseTransport(provider => new InProcessTransport(
             provider.GetRequiredService<IMessagePump>(),
             provider.GetRequiredService<IMessagingRegistry>(),

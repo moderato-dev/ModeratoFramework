@@ -30,6 +30,7 @@ public static class HangfireJobsBuilderExtensions
         {
             services.TryAddSingleton(TimeProvider.System);
             services.AddSingleton(options);
+            services.AddSingleton(new JobProcessing(options.IsServerEnabled));
             services.AddSingleton(provider => new HangfireJobsStorage(
                 ConnectionString(provider, connectionStringName), options, provider.GetRequiredService<TimeProvider>()));
             services.AddSingleton(provider => new HangfireJobBackend(provider.GetRequiredService<HangfireJobsStorage>(), provider.GetRequiredService<TimeProvider>()));

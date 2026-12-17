@@ -1,0 +1,8 @@
+namespace Moderato.Messaging;
+
+/// <summary>
+/// Whether this host receives its modules' subscriptions: registered by the transport adapter (in-process: always; Azure Service
+/// Bus: <c>IsReceivingEnabled</c>). A host that only sends leaves them to another host (ADR-0044); the convention tests read it.
+/// </summary>
+/// <param name="IsEnabled"><see langword="true"/> when the host runs its subscriptions.</param>
+public sealed record MessageReceiving(bool IsEnabled);

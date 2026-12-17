@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Moderato.Jobs.Hangfire.Tests;
 
 /// <summary>The options of the Hangfire adapter: safe defaults, invalid values refused when set.</summary>
@@ -11,6 +13,18 @@ public sealed class ConfiguringTheHangfireAdapter
         Assert.Equal(("hangfire", false, "default", true), (options.SchemaName, options.IsSchemaInstalledAtStart, options.Queue, options.IsServerEnabled));
         Assert.Equal((TimeSpan.FromSeconds(15), TimeSpan.Zero, TimeSpan.Zero), (options.SchedulePollingInterval, options.QueuePollInterval, options.StopTimeout));
         Assert.Null(options.WorkerCount);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Tells_whether_this_host_processes_the_jobs(bool isServerEnabled)
+    {
+        var services = new ServiceCollection();
+
+        services.AddModeratoJobs(jobs => jobs.UseHangfire("jobs", options => options.IsServerEnabled = isServerEnabled));
+
+        Assert.Equal(isServerEnabled, services.BuildServiceProvider().GetRequiredService<JobProcessing>().IsEnabled);
     }
 
     [Fact]

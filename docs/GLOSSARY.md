@@ -33,6 +33,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |App composition|`<App>.Composition`: today's template project that adds platform, adapters and modules for every host (`AddAppComposition(HostKind)`); replaced by App modules with #131|Composition root|ADR-0044|
 |App modules|A host's `AppModules.cs`: the explicit list of modules (and adapters) that host runs, called from `Program.cs` as `builder.AddAppModules()`; `AddReferencedModules()` generates it at compile time from the referenced `IModule`s (eject: copy `AppModules.g.cs`)|Composition root, `<App>.Composition` (replaced)|ADR-0044|
 |Background work|A module's subscriptions and jobs; `Host:BackgroundWork` = `InProcess` (web host) or `Worker` (worker host)|`BackgroundService`|ADR-0044|
+|Message receiving, job processing|Whether a host runs its modules' subscriptions (`MessageReceiving`) and jobs (`JobProcessing`), registered by the adapters; `HostConventions.EverySubscriptionAndJobHasAHost` checks that each has a host|`IsReceivingEnabled`, `IsServerEnabled`, `IsWorkerEnabled`|ADR-0044|
 |Route prefix (module mount)|Path the host mounts a module's relative routes under: `/api/<module>`, framework modules (`IFrameworkModule`) `/api/moderato/<module>`, overridable per module|`MapGroup`|ADR-0044|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|

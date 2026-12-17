@@ -1,10 +1,13 @@
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Jobs;
+using Moderato.Messaging;
 
 namespace Moderato.Testing.Architecture;
 
-/// <summary>Convention tests of the app's host.</summary>
+/// <summary>Convention tests of the app's hosts.</summary>
 public static class HostConventions
 {
     private const string MigrationsRule =
@@ -47,6 +50,36 @@ public static class HostConventions
         offenders.AddRange(DepsFileOffenders(hostAssembly));
         Convention.Require(MigrationsRule, offenders);
     }
+
+    /// <summary>
+    /// Rule (ADR-0044): every subscription and job a host declares runs in at least one of the app's hosts: a host whose transport
+    /// receives (<see cref="MessageReceiving"/>) has the subscription, a host whose job adapter processes (<see cref="JobProcessing"/>)
+    /// has the job. Catches a module left out of the host that runs the background work (a worker with a subset of the modules) and a
+    /// web host that only sends while no worker exists. Build each host as deployed (its own settings), e.g. the web host's
+    /// <c>Services</c> and the worker's <c>Program.CreateBuilder(args).Build().Services</c>; nothing connects.
+    /// </summary>
+    /// <param name="hosts">The built service providers of every host of the app.</param>
+    public static void EverySubscriptionAndJobHasAHost(params IEnumerable<IServiceProvider> hosts)
+    {
+        ArgumentNullException.ThrowIfNull(hosts);
+        var all = hosts.ToList();
+        var subscriptions = all.SelectMany(host => Subscriptions(host).Select(name => (Name: name, Runs: host.GetService<MessageReceiving>()?.IsEnabled ?? false)));
+        var jobs = all.SelectMany(host => Jobs(host).Select(name => (Name: name, Runs: host.GetService<JobProcessing>()?.IsEnabled ?? false)));
+        Convention.Require(
+            "Every subscription and job runs in at least one host: a host whose transport receives, or whose job adapter processes, registers its module (ADR-0044).",
+            [
+                .. NotRun(subscriptions).Select(name => $"subscription {name}: no host receives it"),
+                .. NotRun(jobs).Select(name => $"job {name}: no host processes it"),
+            ]);
+    }
+
+    private static IEnumerable<string> Subscriptions(IServiceProvider host) =>
+        host.GetService<IMessagingRegistry>()?.Subscriptions.Select(subscription => subscription.Name) ?? [];
+
+    private static IEnumerable<string> Jobs(IServiceProvider host) => host.GetService<IJobRegistry>()?.JobNames ?? [];
+
+    private static IEnumerable<string> NotRun(IEnumerable<(string Name, bool Runs)> declared) =>
+        declared.GroupBy(item => item.Name, StringComparer.Ordinal).Where(group => !group.Any(item => item.Runs)).Select(group => group.Key);
 
     private static IEnumerable<string> DepsFileOffenders(Assembly hostAssembly)
     {

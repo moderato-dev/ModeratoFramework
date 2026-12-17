@@ -39,7 +39,7 @@ public static IHostApplicationBuilder AddReferencedModules(this IHostApplication
 |Module added twice (generated and by hand)|`AddModule` throws at start|
 
 ## Eject
-A host that runs a subset of the modules: copy the generated body into `AppModules.cs` in place of the `AddReferencedModules()` call and delete the lines it does not run.
+A host that runs a subset of the modules: copy the generated body into `AppModules.cs` in place of the `AddReferencedModules()` call and delete the lines it does not run. `HostConventions.EverySubscriptionAndJobHasAHost` (`Moderato.Testing.Architecture`) checks that every subscription and job still has a host.
 
 ## Rules
 - [Architecture: wiring](../../dotnet-backend/references/architecture.md)

@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Moderato.Jobs;
 
 /// <summary>All jobs and recurring declarations of the host, by name and by arguments type.</summary>
-internal sealed class JobRegistry
+internal sealed class JobRegistry : IJobRegistry
 {
     private readonly Dictionary<string, JobRegistration> _byName = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, JobRegistration> _byArgs = [];
@@ -17,9 +17,14 @@ internal sealed class JobRegistry
             _byArgs.Add(job.ArgsType, job);
         }
 
+        JobNames = [.. list.SelectMany(m => m.Jobs).Select(job => job.Name)];
+
         Recurring = [.. list.SelectMany(m => m.Recurring)];
         ModuleNames = list.Select(m => m.ModuleName).ToHashSet(StringComparer.Ordinal);
     }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> JobNames { get; }
 
     /// <summary>The recurring declarations of all modules.</summary>
     public IReadOnlyList<RecurringDeclaration> Recurring { get; }
