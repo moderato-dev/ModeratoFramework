@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Endpoints;
 using Moderato.Messaging;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared;
@@ -31,7 +31,7 @@ public static class PaymentsCalls
     }
 
     public static Task<HttpResponseMessage> QueryAsync(this HttpClient client, string route, object query) =>
-        client.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), route, query);
+        client.SendAsync(new HttpMethod(HttpMethods.Query), route, query);
 
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<T>(PaymentsJson.Options, Cancellation) ?? throw new InvalidOperationException("Empty body.");

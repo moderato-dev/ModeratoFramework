@@ -1,5 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints.Tests.Fixtures;
 using Moderato.Testing.Integration;
 
@@ -50,6 +53,17 @@ public sealed class QueryingWithTheQueryMethod : IAsyncLifetime
         using var response = await _client.DeleteAsync(Eligible, TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.MethodNotAllowed);
+    }
+
+    [Fact]
+    public void The_endpoint_answers_the_native_QUERY_method()
+    {
+        var methods = _app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/banking/customers/eligible-for-account")
+            .Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods;
+
+        Assert.Equal([HttpMethods.Query], methods);
+        Assert.True(HttpMethods.IsQuery(methods.Single()));
     }
 
     private static Uri Eligible { get; } = new("/api/banking/customers/eligible-for-account", UriKind.Relative);

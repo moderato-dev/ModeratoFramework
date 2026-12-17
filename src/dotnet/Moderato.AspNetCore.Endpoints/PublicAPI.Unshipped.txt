@@ -1,5 +1,4 @@
 #nullable enable
-const Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.Query = "QUERY" -> string!
 Moderato.AspNetCore.Endpoints.AnyPermissionEndpointConventionBuilderExtensions
 Moderato.AspNetCore.Endpoints.EndpointCatalog
 Moderato.AspNetCore.Endpoints.EndpointInfo

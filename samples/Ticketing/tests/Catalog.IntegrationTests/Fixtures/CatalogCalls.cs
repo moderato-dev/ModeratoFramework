@@ -4,7 +4,7 @@ using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
-using Moderato.AspNetCore.Endpoints;
+using Microsoft.AspNetCore.Http;
 using Moderato.Testing.Integration;
 
 namespace Catalog.IntegrationTests.Fixtures;
@@ -58,7 +58,7 @@ public static class CatalogCalls
         client.SendAsync(HttpMethod.Post, route, body, request => request.WithIdempotencyKey(key ?? Guid.NewGuid().ToString()));
 
     public static Task<HttpResponseMessage> QueryAsync(this HttpClient client, string route, object query) =>
-        client.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), route, query);
+        client.SendAsync(new HttpMethod(HttpMethods.Query), route, query);
 
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<T>(CatalogJson.Options, Cancellation) ?? throw new InvalidOperationException("Empty body.");

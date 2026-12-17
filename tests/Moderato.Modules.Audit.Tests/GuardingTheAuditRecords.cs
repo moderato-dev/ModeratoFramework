@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Http;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Tests.Fixtures;
@@ -25,7 +26,7 @@ public sealed class GuardingTheAuditRecords : IAsyncLifetime
     {
         var endpoint = Assert.Single(EndpointCatalog.Describe(_app.Services), e => e.Module == AuditModule.ModuleName);
 
-        Assert.Equal(("SearchAuditRecords", EndpointRouteBuilderExtensions.Query, "/api/moderato/audit/records", true), (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
+        Assert.Equal(("SearchAuditRecords", HttpMethods.Query, "/api/moderato/audit/records", true), (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
     }
 
     [Fact]

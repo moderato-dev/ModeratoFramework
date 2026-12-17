@@ -1,7 +1,7 @@
 using System.Net;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
-using Moderato.AspNetCore.Endpoints;
+using Microsoft.AspNetCore.Http;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts.DiscountCodes;
@@ -32,7 +32,7 @@ public sealed class SeedingTheDemoData(TicketingApi api) : IClassFixture<Ticketi
             using var programmer = api.Programmer(tenant);
             using var office = api.BackOffice(tenant);
             using var buyer = api.Customer($"seed-check@{tenant}", tenant);
-            using var found = await programmer.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/api/catalog/performances",
+            using var found = await programmer.SendAsync(new HttpMethod(HttpMethods.Query), "/api/catalog/performances",
                 new FindPerformancesQuery { State = PerformanceState.OnSale });
             var performances = (await found.ReadAsync<PagedResult<PerformanceListItem>>()).Items;
             Assert.Equal(2, performances.Count);
@@ -44,7 +44,7 @@ public sealed class SeedingTheDemoData(TicketingApi api) : IClassFixture<Ticketi
                 Assert.Equal((60, 3), (seats.Count, seats.Select(seat => seat.Zone).Distinct().Count()));
             }
 
-            using var codes = await office.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/api/reservations/discount-codes", new FindDiscountCodesQuery());
+            using var codes = await office.SendAsync(new HttpMethod(HttpMethods.Query), "/api/reservations/discount-codes", new FindDiscountCodesQuery());
             Assert.Equal(["PREMIERE25", "WELCOME10"], (await codes.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(code => code.Code).Order());
         }
     }
