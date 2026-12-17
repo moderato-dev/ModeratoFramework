@@ -61,6 +61,24 @@ public sealed class PlanningTheStart
         Assert.DoesNotContain("--modules", plan[1], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void With_modules_and_the_build_the_emulator_topology_is_regenerated_right_after_the_dotnet_build()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog" }""");
+
+        var build = Array.IndexOf(plan, "dotnet build Ticketing.slnx");
+        Assert.Equal("MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/Ticketing.ConventionTests", plan[build + 1]);
+        Assert.Equal("pnpm install --no-frozen-lockfile", plan[build + 2]);
+    }
+
+    [Fact]
+    public void Without_modules_or_without_the_build_the_topology_is_not_regenerated()
+    {
+        Assert.DoesNotContain(Plan("""{ "name": "Ticketing", "auth": "fake" }"""), step => step.Contains("MODERATO_WRITE_EMULATOR_CONFIG", StringComparison.Ordinal));
+        Assert.DoesNotContain(Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog" }""", isBuildIncluded: false),
+            step => step.Contains("MODERATO_WRITE_EMULATOR_CONFIG", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("fake")]
     [InlineData("windows")]

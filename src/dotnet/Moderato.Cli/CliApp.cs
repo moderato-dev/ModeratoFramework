@@ -187,7 +187,11 @@ internal static class CliApp
         }
 
         if (exit == 0)
+        {
             env.Out.WriteLine($"{answers["name"]} is ready in {root}. Open Claude Code there; CLAUDE.md lists the choices still to make.");
+            if (!request.IsBuildIncluded && !string.IsNullOrEmpty((string?)answers["modules"]))
+                env.Out.WriteLine($"The modules register messages: after the first build run {StartPlan.TopologyHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} to regenerate compose/servicebus-emulator.json.");
+        }
         return exit;
     }
 

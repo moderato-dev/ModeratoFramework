@@ -64,6 +64,15 @@ public sealed class RunningTheCommandLine : IDisposable
     }
 
     [Fact]
+    public void Modules_without_the_build_tell_how_to_regenerate_the_emulator_topology()
+    {
+        var exit = Run(new RecordingProcesses { OnRun = GenerateApp }, ["new", "Ticketing", "--auth", "fake", "--modules", "Catalog", "--yes", "--no-build"]);
+
+        Assert.Equal(0, exit);
+        Assert.Contains("MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/Ticketing.ConventionTests", _out.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Flags_override_the_answers_file()
     {
         var file = _folder.Write("answers/app.json", """{ "name": "Ticketing", "hosting": "app-service", "worker": true }""");

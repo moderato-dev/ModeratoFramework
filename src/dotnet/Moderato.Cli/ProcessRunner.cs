@@ -5,13 +5,13 @@ namespace Moderato.Cli;
 /// <summary>Runs a command and returns its exit code; the seam the tests replace, so they assert commands without running them.</summary>
 internal interface IProcessRunner
 {
-    int Run(string command, IReadOnlyList<string> arguments, string workingDirectory);
+    int Run(string command, IReadOnlyList<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null);
 }
 
 /// <summary>Runs commands with the console of the tool, so their output streams through.</summary>
 internal sealed class ProcessRunner : IProcessRunner
 {
-    public int Run(string command, IReadOnlyList<string> arguments, string workingDirectory)
+    public int Run(string command, IReadOnlyList<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null)
     {
         // pnpm is a .cmd shim on Windows, which only the command processor starts.
         var shim = OperatingSystem.IsWindows() && command == "pnpm";
@@ -22,6 +22,8 @@ internal sealed class ProcessRunner : IProcessRunner
             start.ArgumentList.Add(command);
         }
 
+        foreach (var (key, value) in environment ?? new Dictionary<string, string>())
+            start.Environment[key] = value;
         foreach (var argument in arguments)
             start.ArgumentList.Add(argument);
         using var process = Process.Start(start) ?? throw new InvalidOperationException($"{command} did not start.");
@@ -79,7 +81,7 @@ internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, Te
         switch (step)
         {
             case RunStep run:
-                return processes.Run(run.Command, run.Arguments, run.WorkingDirectory);
+                return processes.Run(run.Command, run.Arguments, run.WorkingDirectory, run.Environment);
             case MoveGeneratedStep move:
                 TargetDirectory.MoveGenerated(move.From, move.To);
                 return 0;
