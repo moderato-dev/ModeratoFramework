@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
@@ -26,6 +27,7 @@ public sealed class DocumentingHeaders : IAsyncLifetime
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
         builder.Services.AddModeratoProblemDetails();
+        builder.Services.AddOpenApi("v1");
         builder.Services.AddModeratoOpenApi();
         _app = builder.Build();
         _app.MapGetAndHead("/accounts/{accountId:long}", (long accountId) => TypedResults.Ok("Savings"))

@@ -25,6 +25,7 @@ builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
 // Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).
+builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
 builder.Services.AddModeratoOpenApi(configure: options =>
 {
     var defaultName = options.CreateSchemaReferenceId;

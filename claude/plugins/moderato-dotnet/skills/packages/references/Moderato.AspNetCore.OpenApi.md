@@ -1,11 +1,11 @@
 # Moderato.AspNetCore.OpenApi
 
-The OpenAPI 3.2 document the frontend client is generated from, on `Microsoft.AspNetCore.OpenApi`, plus the Scalar UI: typed IDs as primitives, XML `<summary>`/`<example>` from contract assemblies, Problem Details with the Moderato members, `QUERY` operations, paging defaults, and the schema-property list for the example convention test.
+The OpenAPI 3.2 document the frontend client is generated from, on `Microsoft.AspNetCore.OpenApi`, plus the Scalar UI: typed IDs as primitives, XML `<summary>`/`<example>` from ASP.NET Core's own XML comment generator, Problem Details with the Moderato members, `QUERY` operations, paging defaults, and the schema-property list for the example convention test.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.OpenApi" />` (or via `Moderato.Layer.Api`)
-2. Host: `services.AddModeratoOpenApi()` (after modules register their `IStronglyTypedValueCatalog`s, order does not matter) and `app.MapModeratoOpenApi()` (`/openapi/v1.json`, `/scalar/v1`).
-3. Contract projects: `<GenerateDocumentationFile>true</GenerateDocumentationFile>` (the `.xml` must sit next to the `.dll`).
+2. Host: `services.AddOpenApi("v1")` (ASP.NET Core's; the XML comment generator intercepts that call in the host project, so the Moderato method cannot make it; start-up fails without it) then `services.AddModeratoOpenApi()` (after modules register their `IStronglyTypedValueCatalog`s, order does not matter) and `app.MapModeratoOpenApi()` (`/openapi/v1.json`, `/scalar/v1`).
+3. Contract projects: `<GenerateDocumentationFile>true</GenerateDocumentationFile>` (Moderato.Sdk sets it; the host gets the `.xml` of project references and Moderato packages as generator input).
 
 ## Types
 |Type|Use|
@@ -34,6 +34,7 @@ public sealed record OpenAccountRequest
 // Host
 builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
+builder.Services.AddOpenApi("v1");
 builder.Services.AddModeratoOpenApi();
 builder.AddModule<BankingModule>();
 var app = builder.Build();
@@ -78,7 +79,7 @@ Host `.csproj`:
 |Two contract types with one simple name (two modules' `TicketType`)|Building the document fails naming both types: rename one (module prefix) or set `CreateSchemaReferenceId` in `configure`|
 |`SchemaProperties`|Every component property, ordered; a `$ref`, or a list or map of one, counts as having an example|
 
-ASP.NET Core's own XML comment generator only reads the compilation that calls `AddOpenApi` and its project references; module contracts in packages would be missed, so this package reads the XML files at runtime (cached per assembly).
+Descriptions and examples (types, properties, query parameters, endpoint summaries) are ASP.NET Core's own XML comment generator; Moderato.Sdk wires its inputs (`InterceptorsNamespaces`, the XML docs of project references and Moderato packages).
 
 ## Configure
 |Setting|Default|Meaning|

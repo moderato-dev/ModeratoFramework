@@ -36,6 +36,7 @@ public static class BankingApi
         builder.Logging.ClearProviders();
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
+        builder.Services.AddOpenApi("v1");
         builder.Services.AddModeratoOpenApi(configure: configure);
         builder.AddModule<BankingModule>();
 

@@ -35,6 +35,7 @@ builder.Services.AddModeratoProblemDetails();
 builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
+builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
 builder.Services.AddModeratoOpenApi();
 #if (signIn)
 var isBff = HostSettings.IsBff(builder.Configuration);

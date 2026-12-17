@@ -9,9 +9,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- Needed for IDE0005 and OpenAPI <example>; missing XML docs are not an error. -->
+    <!-- Needed for IDE0005 and the OpenAPI descriptions and examples; missing XML docs are not an error. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- ASP.NET Core's OpenAPI XML comment generator intercepts the host's AddOpenApi call (descriptions and examples from XML docs). -->
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true' or '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <!-- The commit hash (AssemblyInformationalVersion, SourceLink's *.sourcelink.json) changes every compilation on every commit:

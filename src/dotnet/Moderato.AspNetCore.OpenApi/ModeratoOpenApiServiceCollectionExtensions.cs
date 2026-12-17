@@ -10,11 +10,11 @@ namespace Moderato.AspNetCore.OpenApi;
 public static class ModeratoOpenApiServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds the OpenAPI document (<c>AddOpenApi</c>, OpenAPI 3.2) with: typed IDs as their primitive (from every registered
-    /// <see cref="IStronglyTypedValueCatalog"/>, inline, also in routes and query strings); XML doc <c>&lt;summary&gt;</c> and
-    /// <c>&lt;example&gt;</c> of contract types and properties, read at runtime from the XML files next to the assemblies;
-    /// Problem Details schemas with <c>code</c>, <c>messageKey</c>, <c>parameters</c>, <c>traceId</c>; <c>[AsParameters]</c>
-    /// paging parameters optional with their defaults; numbers typed as numbers only. Serve it with
+    /// Adds the Moderato conventions to the OpenAPI document (OpenAPI 3.2) the host adds with <c>AddOpenApi(documentName)</c>: typed IDs as
+    /// their primitive (from every registered <see cref="IStronglyTypedValueCatalog"/>, inline, also in routes and query strings); Problem
+    /// Details schemas with <c>code</c>, <c>messageKey</c>, <c>parameters</c>, <c>traceId</c>; <c>[AsParameters]</c> paging parameters
+    /// optional with their defaults; numbers typed as numbers only. Descriptions and examples come from ASP.NET Core's XML comment
+    /// generator, which only works on the host's own <c>AddOpenApi</c> call: the host fails at start-up without it. Serve the document with
     /// <see cref="ModeratoOpenApiEndpointRouteBuilderExtensions.MapModeratoOpenApi"/>.
     /// </summary>
     /// <param name="services">The services.</param>
@@ -42,7 +42,6 @@ public static class ModeratoOpenApiServiceCollectionExtensions
 #pragma warning restore SYSLIB0066
         }
 
-        services.AddOpenApi(documentName);
         services.AddOptions<OpenApiOptions>(documentName).Configure<IEnumerable<IStronglyTypedValueCatalog>>((options, catalogs) =>
         {
             var ids = IdSchemas.From(catalogs);
@@ -56,7 +55,6 @@ public static class ModeratoOpenApiServiceCollectionExtensions
 
             options.AddSchemaTransformer(new IdSchemaTransformer(ids));
             options.AddSchemaTransformer(new NumberSchemaTransformer());
-            options.AddSchemaTransformer(new XmlDocSchemaTransformer());
             options.AddSchemaTransformer(new ProblemSchemaTransformer());
             options.AddOperationTransformer(new IdParameterTransformer(ids));
             options.AddOperationTransformer(new QueryParameterTransformer());
@@ -64,6 +62,10 @@ public static class ModeratoOpenApiServiceCollectionExtensions
             options.AddOperationTransformer(new HeadOperationIdTransformer());
             configure?.Invoke(options);
         });
+        services.AddOptions<OpenApiOptions>(documentName)
+            .Validate(NativeXmlComments.IsRegistered, $"The OpenAPI document '{documentName}' has no XML comment transformer, so it would have no descriptions and examples. "
+                + $"Call builder.Services.AddOpenApi(\"{documentName}\") in the host (ASP.NET Core's XML comment generator intercepts that call in the host project) next to AddModeratoOpenApi.")
+            .ValidateOnStart();
         return services;
     }
 }
