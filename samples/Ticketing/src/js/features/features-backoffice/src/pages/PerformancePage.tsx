@@ -1,6 +1,6 @@
 import { isApiProblem, useApiMutation } from '@moderato/api';
 import { useTranslation } from '@moderato/i18n';
-import { canSave, useRouteParams } from '@moderato/shell';
+import { canSave, UnsavedChangesGuard, useRouteParams } from '@moderato/shell';
 import { Alert, Badge, Button, Card, DescriptionList, Dialog, Form, NumberField, PageHeader, Stack } from '@moderato/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -21,7 +21,7 @@ export function PerformancePage() {
   const { data: hall } = useSuspenseQuery(getHall(performance.hallId));
   const [failure, setFailure] = useState<string | undefined>();
   const invalidates = [getPerformance(performanceId).queryKey];
-  const putOnSale = useApiMutation(api, 'post', '/catalog/performances/{performanceId}/put-on-sale', { invalidates });
+  const putOnSale = useApiMutation(api, 'post', '/api/catalog/performances/{performanceId}/put-on-sale', { invalidates });
   const act = async (run: () => Promise<unknown>) => {
     setFailure(undefined);
     try {
@@ -63,7 +63,7 @@ export function PerformancePage() {
 function CancelPerformance({ performanceId, onFailure }: { performanceId: string; onFailure: (message: string) => void }) {
   const { t } = useTranslation('backoffice');
   const [isOpen, setOpen] = useState(false);
-  const cancel = useApiMutation(api, 'post', '/catalog/performances/{performanceId}/cancel', { invalidates: [getPerformance(performanceId).queryKey] });
+  const cancel = useApiMutation(api, 'post', '/api/catalog/performances/{performanceId}/cancel', { invalidates: [getPerformance(performanceId).queryKey] });
   return (
     <>
       <Button variant="danger" onPress={() => { setOpen(true); }} testId="cancel-performance">
@@ -103,7 +103,7 @@ type Performance = components['schemas']['PerformanceResponse'];
 function PriceList({ performance, zones, onFailure }: { performance: Performance; zones: string[]; onFailure: (message: string | undefined) => void }) {
   const { t } = useTranslation('backoffice');
   const cells = zones.flatMap((zone) => ticketTypes.map((type) => ({ zone, type })));
-  const save = useApiMutation(api, 'put', '/catalog/performances/{performanceId}/price-list', {
+  const save = useApiMutation(api, 'put', '/api/catalog/performances/{performanceId}/price-list', {
     setData: (_data, variables) => getPerformance(variables.params.path.performanceId).queryKey,
   });
   const form = useForm({
@@ -162,6 +162,7 @@ function PriceList({ performance, zones, onFailure }: { performance: Performance
             </form.Subscribe>
           </Stack>
         </Stack>
+        <UnsavedChangesGuard form={form} />
       </Form>
     </Card>
   );

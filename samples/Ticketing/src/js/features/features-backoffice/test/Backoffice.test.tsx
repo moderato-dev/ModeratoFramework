@@ -35,23 +35,23 @@ function fakeHost(overrides: { performanceState?: string; payments?: unknown[] }
     const path = new URL(request.url).pathname.replace('/api', '');
     const text = request.method === 'GET' ? '' : await request.clone().text();
     calls.push({ method: request.method, path, headers: request.headers, body: text ? (JSON.parse(text) as unknown) : undefined });
-    if (request.method === 'GET' && path === '/catalog/halls') return paged([{ hallId, name: 'Main Hall', capacity: 60 }]);
-    if (request.method === 'GET' && path === `/catalog/halls/${hallId}`) {
+    if (request.method === 'GET' && path === '/api/catalog/halls') return paged([{ hallId, name: 'Main Hall', capacity: 60 }]);
+    if (request.method === 'GET' && path === `/api/catalog/halls/${hallId}`) {
       return Response.json({ hallId, name: 'Main Hall', capacity: 4, zones: [{ name: 'Stalls', rows: [{ label: 'A', seats: ['A1', 'A2'] }] }, { name: 'Balcony', rows: [{ label: 'B', seats: ['B1', 'B2'] }] }], version: 1 });
     }
-    if (request.method === 'POST' && path === '/catalog/halls') return Response.json({ hallId }, { status: 201 });
-    if (request.method === 'QUERY' && path === '/catalog/performances') {
+    if (request.method === 'POST' && path === '/api/catalog/halls') return Response.json({ hallId }, { status: 201 });
+    if (request.method === 'QUERY' && path === '/api/catalog/performances') {
       return paged([{ performanceId, hallId, title: 'Spring Gala', startsAt: soon, endsAt: soon, state: overrides.performanceState ?? 'Draft' }]);
     }
-    if (request.method === 'POST' && path === '/catalog/performances') return Response.json({ performanceId }, { status: 201 });
-    if (request.method === 'GET' && path === `/catalog/performances/${performanceId}`) return Response.json(performance(), { headers: { ETag: '"4"' } });
+    if (request.method === 'POST' && path === '/api/catalog/performances') return Response.json({ performanceId }, { status: 201 });
+    if (request.method === 'GET' && path === `/api/catalog/performances/${performanceId}`) return Response.json(performance(), { headers: { ETag: '"4"' } });
     if (request.method === 'PUT' && path.endsWith('/price-list')) return Response.json(performance(), { headers: { ETag: '"5"' } });
     if (request.method === 'POST' && /\/(put-on-sale|cancel|deactivate)$/.test(path)) return new Response(null, { status: 204 });
-    if (request.method === 'QUERY' && path === '/reservations/discount-codes') {
+    if (request.method === 'QUERY' && path === '/api/reservations/discount-codes') {
       return paged([{ discountCodeId: 'dc1', code: 'WELCOME10', percentage: 10, validFrom: soon, validUntil: soon, maxRedemptions: 100, redemptions: 3, performanceId: null, isActive: true }]);
     }
-    if (request.method === 'POST' && path === '/reservations/discount-codes') return Response.json({ discountCodeId: 'dc2', code: 'SPRING20' }, { status: 201 });
-    if (request.method === 'QUERY' && path === '/payments') {
+    if (request.method === 'POST' && path === '/api/reservations/discount-codes') return Response.json({ discountCodeId: 'dc2', code: 'SPRING20' }, { status: 201 });
+    if (request.method === 'QUERY' && path === '/api/payments') {
       return paged(overrides.payments ?? [{ paymentId, orderId: hallId, customerId: 'u1', state: 'Succeeded', amountInCents: 9000, currency: 'EUR', startedAt: soon }]);
     }
     if (request.method === 'POST' && path.endsWith('/refund')) return Response.json({ paymentId }, { status: 202 });
@@ -81,8 +81,8 @@ describe('Halls', () => {
     await userEvent.type(screen.getByLabelText(/Number of rows/), '2');
     await userEvent.type(screen.getByLabelText(/Seats per row/), '3');
     await userEvent.click(screen.getByRole('button', { name: 'Create hall' }));
-    await waitFor(() => { expect(host.calls.some((c) => c.method === 'POST' && c.path === '/catalog/halls')).toBe(true); });
-    const post = host.calls.find((c) => c.method === 'POST' && c.path === '/catalog/halls');
+    await waitFor(() => { expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(true); });
+    const post = host.calls.find((c) => c.method === 'POST' && c.path === '/api/catalog/halls');
     expect(post?.body).toEqual({
       name: 'Studio',
       zones: [{ name: 'Floor', rows: [{ label: 'A', seats: ['A1', 'A2', 'A3'] }, { label: 'B', seats: ['B1', 'B2', 'B3'] }] }],
@@ -114,7 +114,7 @@ describe('Performances', () => {
     await userEvent.type(screen.getByLabelText(/End time/), '22:30');
     await userEvent.click(screen.getByRole('button', { name: 'Schedule performance' }));
     expect((await screen.findAllByText('Choose a hall.')).length).toBeGreaterThan(0);
-    expect(host.calls.some((c) => c.method === 'POST' && c.path === '/catalog/performances')).toBe(false);
+    expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/performances')).toBe(false);
   });
 
   it('edits the price list of a draft with If-Match and puts it on sale', async () => {
@@ -129,6 +129,16 @@ describe('Performances', () => {
     expect(put?.body).toEqual({ prices: [{ zone: 'Stalls', ticketType: 'Adult', priceInCents: 5000 }, { zone: 'Balcony', ticketType: 'Student', priceInCents: 2500 }] });
     await userEvent.click(screen.getByRole('button', { name: 'Put on sale' }));
     await waitFor(() => { expect(host.calls.some((c) => c.path.endsWith('/put-on-sale'))).toBe(true); });
+  });
+
+  it('asks before leaving a price list with unsaved changes', async () => {
+    const { router } = await renderAt(`/backoffice/performances/${performanceId}`);
+    await userEvent.type(await screen.findByLabelText(/Balcony · Student/), '25');
+    await userEvent.tab(); // a number field commits on blur
+    void router.navigate({ to: '/backoffice/performances' });
+    const dialog = await screen.findByRole('alertdialog', { name: 'Leave without saving?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Stay' }));
+    expect(router.state.location.pathname).toBe(`/backoffice/performances/${performanceId}`);
   });
 
   it('cancels a performance on sale only after confirmation', async () => {
@@ -146,7 +156,7 @@ describe('Discount codes', () => {
     expect(await screen.findByRole('rowheader', { name: 'WELCOME10' })).toBeInTheDocument();
     expect(screen.getByRole('gridcell', { name: '3 / 100' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Deactivate WELCOME10' }));
-    await waitFor(() => { expect(host.calls.some((c) => c.path === '/reservations/discount-codes/dc1/deactivate')).toBe(true); });
+    await waitFor(() => { expect(host.calls.some((c) => c.path === '/api/reservations/discount-codes/dc1/deactivate')).toBe(true); });
   });
 
   it('refuses a code with unusual characters inline', async () => {

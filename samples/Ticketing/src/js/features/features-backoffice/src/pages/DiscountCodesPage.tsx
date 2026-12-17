@@ -18,7 +18,7 @@ export function DiscountCodesPage() {
   const { t } = useTranslation('backoffice');
   const { page } = useRouteSearch(route);
   const { data, isPending } = useQuery({ ...findDiscountCodes(page), placeholderData: keepPreviousData });
-  const deactivate = useApiMutation(api, 'post', '/reservations/discount-codes/{discountCodeId}/deactivate', { invalidates: [backofficeQueries.all()] });
+  const deactivate = useApiMutation(api, 'post', '/api/reservations/discount-codes/{discountCodeId}/deactivate', { invalidates: [backofficeQueries.all()] });
   const columns: TableColumn<Item>[] = [
     { id: 'code', header: t('codes.column.code'), isRowHeader: true, cell: (c) => c.code },
     { id: 'percentage', header: t('codes.column.percentage'), cell: (c) => t('codes.percentage', { percentage: c.percentage }) },
@@ -48,7 +48,7 @@ export function DiscountCodesPage() {
 
 function CreateCode() {
   const { t } = useTranslation('backoffice');
-  const create = useApiMutation(api, 'post', '/reservations/discount-codes', { invalidates: [backofficeQueries.all()] });
+  const create = useApiMutation(api, 'post', '/api/reservations/discount-codes', { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { code: '', percentage: null as number | null, validFrom: null as string | null, validUntil: null as string | null, maxRedemptions: null as number | null },

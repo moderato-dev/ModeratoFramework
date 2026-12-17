@@ -35,7 +35,7 @@ export function SeatPickerPage() {
   const { data: seatMap } = useSuspenseQuery({ ...getSeatMap(performanceId), refetchInterval: 15_000 });
   const [selection, setSelection] = useState<Record<string, TicketType>>({});
   const [problem, setProblem] = useState<{ conflict: boolean; detail: string } | undefined>();
-  const hold = useApiMutation(api, 'post', '/reservations/orders');
+  const hold = useApiMutation(api, 'post', '/api/reservations/orders');
 
   const price = (zone: string, type: TicketType) => seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;
   const typesOf = (zone: string) => seatMap.prices.filter((p) => p.zone === zone).map((p) => p.ticketType);

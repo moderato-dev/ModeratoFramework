@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 /** The .NET host (launchSettings.json): sign-in (/bff) and the API are proxied to it in development. */
 const host = 'https://localhost:7180';
 
-/** The host writes its OpenAPI document at build: the first path segment of every operation is an API prefix (`/catalog/products` → `/catalog`). */
+/** The host writes its OpenAPI document at build: the first path segment of every operation is an API prefix (`/api/catalog/products` → `/api`). */
 function apiPrefixes(): string[] {
   const file = new URL('../../../Ticketing.Host/openapi/Ticketing.Host.json', import.meta.url);
   if (!existsSync(file)) return [];

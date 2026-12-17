@@ -48,7 +48,7 @@ export function PaymentsPage() {
 
 function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
   const { t } = useTranslation('backoffice');
-  const refund = useApiMutation(api, 'post', '/payments/{paymentId}/refund', { invalidates: [backofficeQueries.all()] });
+  const refund = useApiMutation(api, 'post', '/api/payments/{paymentId}/refund', { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { reason: '' },

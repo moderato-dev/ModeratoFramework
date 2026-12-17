@@ -118,8 +118,8 @@ const codePattern = /^[A-Za-z0-9-]+$/;
 function DiscountSection({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
   const invalidates = [getOrder(order.orderId).queryKey];
-  const apply = useApiMutation(api, 'post', '/reservations/orders/{orderId}/discount-code', { invalidates });
-  const remove = useApiMutation(api, 'delete', '/reservations/orders/{orderId}/discount-code', { invalidates });
+  const apply = useApiMutation(api, 'post', '/api/reservations/orders/{orderId}/discount-code', { invalidates });
+  const remove = useApiMutation(api, 'delete', '/api/reservations/orders/{orderId}/discount-code', { invalidates });
   const [codeError, setCodeError] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { code: '' },
@@ -186,7 +186,7 @@ const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function BuyerForm({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
   const { user } = useAuth();
-  const checkout = useApiMutation(api, 'post', '/reservations/orders/{orderId}/checkout', { invalidates: [getOrder(order.orderId).queryKey] });
+  const checkout = useApiMutation(api, 'post', '/api/reservations/orders/{orderId}/checkout', { invalidates: [getOrder(order.orderId).queryKey] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
@@ -238,7 +238,7 @@ function BuyerForm({ order }: { order: Order }) {
 function CancelOrder({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
   const [isOpen, setOpen] = useState(false);
-  const cancel = useApiMutation(api, 'post', '/reservations/orders/{orderId}/cancel', { invalidates: [getOrder(orderId).queryKey] });
+  const cancel = useApiMutation(api, 'post', '/api/reservations/orders/{orderId}/cancel', { invalidates: [getOrder(orderId).queryKey] });
   return (
     <Stack direction="row">
       <Button variant="ghost" onPress={() => { setOpen(true); }} testId="cancel-order">

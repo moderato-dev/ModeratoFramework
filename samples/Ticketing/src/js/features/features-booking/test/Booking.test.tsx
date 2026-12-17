@@ -65,7 +65,7 @@ describe('Choosing seats', () => {
     await userEvent.click(await seatBox('A1'));
     await userEvent.click(screen.getByRole('button', { name: 'Hold seats' }));
     await waitFor(() => { expect(router.state.location.pathname).toBe(`/booking/orders/${orderId}`); });
-    const post = backend.recorded.find((r) => r.method === 'POST' && r.path === '/reservations/orders');
+    const post = backend.recorded.find((r) => r.method === 'POST' && r.path === '/api/reservations/orders');
     expect(post?.body).toEqual({ performanceId, seats: [{ seat: 'A1', ticketType: 'Adult' }] });
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
@@ -117,7 +117,7 @@ describe('An order', () => {
     const { backend } = await renderAt(path, state);
     await userEvent.type(await screen.findByLabelText(/Discount code/), 'WELCOME10');
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    await waitFor(() => { expect(backend.recorded.some((r) => r.path === `/reservations/orders/${orderId}/discount-code`)).toBe(true); });
+    await waitFor(() => { expect(backend.recorded.some((r) => r.path === `/api/reservations/orders/${orderId}/discount-code`)).toBe(true); });
   });
 
   it('shows a refused discount code inline at the field', async () => {

@@ -9,7 +9,7 @@ export const api = appApi<paths>();
 export const catalogQueries = queryScope(api, 'catalog');
 
 /** The lookup has no state filter: the page keeps what is on sale (100 is the largest page). */
-export const findPerformances = catalogQueries.query('performances', '/catalog/performances', { body: { page: 1, pageSize: 100 } });
+export const findPerformances = catalogQueries.query('performances', '/api/catalog/performances', { body: { page: 1, pageSize: 100 } });
 
 export const getPerformance = (performanceId: string) =>
-  catalogQueries.get('performance', '/catalog/performances/{performanceId}', { params: { path: { performanceId } } });
+  catalogQueries.get('performance', '/api/catalog/performances/{performanceId}', { params: { path: { performanceId } } });

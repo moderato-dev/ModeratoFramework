@@ -42,7 +42,7 @@ export function HallsPage() {
 
 function CreateHall() {
   const { t } = useTranslation('backoffice');
-  const create = useApiMutation(api, 'post', '/catalog/halls', { invalidates: [backofficeQueries.all()] });
+  const create = useApiMutation(api, 'post', '/api/catalog/halls', { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { name: '', zone: '', rows: null as number | null, seatsPerRow: null as number | null },

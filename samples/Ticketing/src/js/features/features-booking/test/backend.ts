@@ -66,19 +66,19 @@ export function createBackend(state: FakeState) {
     const intercepted = state.intercept?.(request, body);
     if (intercepted) return intercepted;
 
-    if (request.method === 'GET' && path === `/catalog/performances/${performanceId}`) {
+    if (request.method === 'GET' && path === `/api/catalog/performances/${performanceId}`) {
       return Response.json({ performanceId, hallId: performanceId, title: 'Spring Gala', startsAt: state.seatMap.startsAt, endsAt: state.seatMap.startsAt, state: 'OnSale', prices: [], version: 1 });
     }
-    if (request.method === 'GET' && path === `/reservations/performances/${performanceId}/seat-map`) return Response.json(state.seatMap);
-    if (request.method === 'POST' && path === '/reservations/orders') return Response.json({ orderId, totalInCents: 9000, expiresAt: state.order.expiresAt }, { status: 201 });
-    if (request.method === 'GET' && path === `/reservations/orders/${orderId}`) return Response.json(state.order);
-    if (request.method === 'QUERY' && path === '/reservations/orders') return Response.json({ items: state.orders, page: 1, pageSize: 25, totalItems: state.orders.length, totalPages: 1 });
-    if (request.method === 'POST' && path === `/reservations/orders/${orderId}/checkout`) {
+    if (request.method === 'GET' && path === `/api/reservations/performances/${performanceId}/seat-map`) return Response.json(state.seatMap);
+    if (request.method === 'POST' && path === '/api/reservations/orders') return Response.json({ orderId, totalInCents: 9000, expiresAt: state.order.expiresAt }, { status: 201 });
+    if (request.method === 'GET' && path === `/api/reservations/orders/${orderId}`) return Response.json(state.order);
+    if (request.method === 'QUERY' && path === '/api/reservations/orders') return Response.json({ items: state.orders, page: 1, pageSize: 25, totalItems: state.orders.length, totalPages: 1 });
+    if (request.method === 'POST' && path === `/api/reservations/orders/${orderId}/checkout`) {
       state.order = orderOf({ state: 'AwaitingPayment' });
       return new Response(null, { status: 204 });
     }
     if (request.method === 'POST' && /\/(cancel|discount-code)$/.test(path)) return new Response(null, { status: 204 });
-    if (request.method === 'GET' && path === `/payments/orders/${orderId}/payment`) return state.payment ? Response.json(state.payment) : problem(404, 'Not Found', 'No payment yet.');
+    if (request.method === 'GET' && path === `/api/payments/orders/${orderId}/payment`) return state.payment ? Response.json(state.payment) : problem(404, 'Not Found', 'No payment yet.');
     return problem(404, 'Not Found', `Unexpected ${request.method} ${path}`);
   }
   return { fetch, recorded, problem };

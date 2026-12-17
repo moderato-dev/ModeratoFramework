@@ -9,15 +9,15 @@ export const api = appApi<paths>();
 export const bookingQueries = queryScope(api, 'booking');
 
 export const getSeatMap = (performanceId: string) =>
-  bookingQueries.get('seat-map', '/reservations/performances/{performanceId}/seat-map', { params: { path: { performanceId } } });
+  bookingQueries.get('seat-map', '/api/reservations/performances/{performanceId}/seat-map', { params: { path: { performanceId } } });
 
 export const getPerformance = (performanceId: string) =>
-  bookingQueries.get('performance', '/catalog/performances/{performanceId}', { params: { path: { performanceId } } });
+  bookingQueries.get('performance', '/api/catalog/performances/{performanceId}', { params: { path: { performanceId } } });
 
-export const getOrder = (orderId: string) => bookingQueries.get('order', '/reservations/orders/{orderId}', { params: { path: { orderId } } });
+export const getOrder = (orderId: string) => bookingQueries.get('order', '/api/reservations/orders/{orderId}', { params: { path: { orderId } } });
 
 export const getPayment = (orderId: string) =>
-  bookingQueries.get('payment', '/payments/orders/{orderId}/payment', { params: { path: { orderId } } });
+  bookingQueries.get('payment', '/api/payments/orders/{orderId}/payment', { params: { path: { orderId } } });
 
 export const findMyOrders = (customerId: string, page: number) =>
-  bookingQueries.query('my-orders', '/reservations/orders', { body: { customerId, page, pageSize: 25 } });
+  bookingQueries.query('my-orders', '/api/reservations/orders', { body: { customerId, page, pageSize: 25 } });

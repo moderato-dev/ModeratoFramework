@@ -9,17 +9,17 @@ export const api = appApi<paths>();
 export const backofficeQueries = queryScope(api, 'backoffice');
 
 export const listHalls = (page: number) =>
-  backofficeQueries.get('halls', '/catalog/halls', { params: { query: { Page: page, PageSize: 25 } } });
-export const getHall = (hallId: string) => backofficeQueries.get('hall', '/catalog/halls/{hallId}', { params: { path: { hallId } } });
+  backofficeQueries.get('halls', '/api/catalog/halls', { params: { query: { Page: page, PageSize: 25 } } });
+export const getHall = (hallId: string) => backofficeQueries.get('hall', '/api/catalog/halls/{hallId}', { params: { path: { hallId } } });
 
 export const findPerformances = (page: number) =>
-  backofficeQueries.query('performances', '/catalog/performances', { body: { page, pageSize: 25 } });
+  backofficeQueries.query('performances', '/api/catalog/performances', { body: { page, pageSize: 25 } });
 /** Halls for the hall picker of the schedule form. */
-export const allHalls = backofficeQueries.get('halls-all', '/catalog/halls', { params: { query: { Page: 1, PageSize: 100 } } });
+export const allHalls = backofficeQueries.get('halls-all', '/api/catalog/halls', { params: { query: { Page: 1, PageSize: 100 } } });
 export const getPerformance = (performanceId: string) =>
-  backofficeQueries.get('performance', '/catalog/performances/{performanceId}', { params: { path: { performanceId } } });
+  backofficeQueries.get('performance', '/api/catalog/performances/{performanceId}', { params: { path: { performanceId } } });
 
 export const findDiscountCodes = (page: number) =>
-  backofficeQueries.query('discount-codes', '/reservations/discount-codes', { body: { page, pageSize: 25 } });
+  backofficeQueries.query('discount-codes', '/api/reservations/discount-codes', { body: { page, pageSize: 25 } });
 
-export const findPayments = (page: number) => backofficeQueries.query('payments', '/payments', { body: { page, pageSize: 25 } });
+export const findPayments = (page: number) => backofficeQueries.query('payments', '/api/payments', { body: { page, pageSize: 25 } });

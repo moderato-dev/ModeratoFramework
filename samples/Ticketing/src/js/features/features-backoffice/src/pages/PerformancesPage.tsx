@@ -39,7 +39,7 @@ function SchedulePerformance() {
   const { t } = useTranslation('backoffice');
   const navigate = useNavigate();
   const { data: halls } = useQuery(allHalls);
-  const schedule = useApiMutation(api, 'post', '/catalog/performances', { invalidates: [backofficeQueries.all()] });
+  const schedule = useApiMutation(api, 'post', '/api/catalog/performances', { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { hallId: null as string | null, title: '', date: null as string | null, startTime: '', endTime: '' },
