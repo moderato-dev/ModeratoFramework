@@ -105,3 +105,4 @@ const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInPath = "/bff/login/local" -
 const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInRateLimiterPolicy = "moderato-bff-local-sign-in" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFormInvalid = "bff.sign-in-form-invalid" -> string!
 static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn<TUser>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+const Moderato.AspNetCore.Bff.BffDefaults.SessionStoreKey = "Moderato.Bff.Session" -> string!

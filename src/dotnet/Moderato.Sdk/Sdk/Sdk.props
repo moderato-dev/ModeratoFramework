@@ -75,6 +75,8 @@
     <PackageVersion Include="Moderato.AspNetCore.Endpoints" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Bff" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Identity" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Bff.SqlServer" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Bff.SqlServer.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />

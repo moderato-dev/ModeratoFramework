@@ -4,6 +4,9 @@ using Microsoft.Extensions.Logging;
 using Moderato.Jobs.Hangfire;
 using Moderato.Migrations;
 using Moderato.Modules.Audit.Migrations;
+#if (signIn)
+using Moderato.AspNetCore.Bff.SqlServer.Migrations;
+#endif
 #if (authLocal)
 using Moderato.Modules.Identity.Migrations;
 #endif
@@ -47,6 +50,11 @@ public static class DatabaseMigrations
         cancellationToken.ThrowIfCancellationRequested();
         AuditMigrations.MigrateUp(ConnectionString(configuration, AuditConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();
+#if (signIn)
+        // The BFF sessions (bff.Sessions, ADR-0047) in the database of the host's connection string Default.
+        BffSessionStoreMigrations.MigrateUp(ConnectionString(configuration, DefaultConnectionStringName), loggerFactory);
+        cancellationToken.ThrowIfCancellationRequested();
+#endif
 #if (authLocal)
         // The local accounts (identity module, schema identity) in their own database (connection string Identity, else Default), as the host reads them.
         IdentityMigrations.MigrateUp(ConnectionString(configuration, IdentityConnectionStringName), loggerFactory);

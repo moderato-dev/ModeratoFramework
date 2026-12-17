@@ -1,0 +1,87 @@
+using System.Text;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Moderato.AspNetCore.Bff.Tests;
+
+/// <summary>The session lives server side (ADR-0047): the cookie holds a key, the keyed cache holds the encrypted ticket.</summary>
+public sealed class StoringTheSession
+{
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
+
+    [Fact]
+    public async Task The_cookie_carries_only_the_session_key()
+    {
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+
+        using var browser = await app.SignedInBrowserAsync(Jan);
+
+        var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        Assert.Single(sessions.Keys);
+        Assert.True(cookie.Value.Length < 400, "a key, not a ticket");
+        Assert.DoesNotContain("u-1", cookie.Value, StringComparison.Ordinal);
+        Assert.NotNull(cookie.Expires);
+    }
+
+    [Fact]
+    public async Task The_stored_ticket_is_encrypted()
+    {
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+
+        using var browser = await app.SignedInBrowserAsync(Jan);
+
+        var stored = Encoding.Latin1.GetString(Assert.Single(sessions.Values));
+        Assert.DoesNotContain("u-1", stored, StringComparison.Ordinal);
+        Assert.DoesNotContain("Jan", stored, StringComparison.Ordinal);
+        Assert.DoesNotContain("id_token", stored, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_session_store_does_not_use_the_apps_own_cache()
+    {
+        var appCache = new FakeTimeCache(new FakeTimeProvider());
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(arrange: builder =>
+        {
+            builder.Services.AddSingleton<IDistributedCache>(appCache);
+            builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions);
+        });
+
+        using var browser = await app.SignedInBrowserAsync(Jan);
+
+        Assert.Empty(appCache.Keys);
+        Assert.StartsWith("bff:", Assert.Single(sessions.Keys), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Every_sign_in_gets_a_new_session_key()
+    {
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+
+        using var first = await app.SignedInBrowserAsync(Jan);
+        using var second = await app.SignedInBrowserAsync(Jan);
+
+        Assert.Equal(2, sessions.Keys.Distinct().Count());
+        Assert.All(sessions.Keys, key => Assert.Equal(4 + 43, key.Length));   // "bff:" + 256 bits, base64url
+    }
+
+    [Fact]
+    public async Task Logout_removes_the_stored_session()
+    {
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        using var browser = await app.SignedInBrowserAsync(Jan);
+        using var user = await browser.FetchAsync("/bff/user");
+        var logoutUrl = System.Text.Json.JsonElement.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).GetProperty("logoutUrl").GetString()!;
+
+        using var logout = await browser.NavigateAsync(logoutUrl + "&returnUrl=%2F");
+
+        Assert.Empty(sessions.Keys);
+    }
+
+    private static string BffTicketStoreKeyOf(string cacheKey) => cacheKey["bff:".Length..];
+}

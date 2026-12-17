@@ -2,12 +2,10 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -204,9 +202,7 @@ public sealed partial class SigningInWithLocalAccounts
         using var browser = app.CreateBrowser();
         using var signIn = await SignInAsync(browser, UserName, Password);
 
-        var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
-        var ticket = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme)
-            .TicketDataFormat.Unprotect(cookie.Value)!;
+        var ticket = await app.StoredTicketAsync(browser);
 
         Assert.Equal([BffDefaults.SignInSchemeClaimType, BffDefaults.SessionIdClaimType, "email", "name", "permission", "sub"],
             ticket.Principal.Claims.Select(claim => claim.Type).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));

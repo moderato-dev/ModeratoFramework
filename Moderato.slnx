@@ -56,6 +56,8 @@
   </Folder>
   <Folder Name="/Level2/">
     <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Bff.SqlServer.Migrations/Moderato.AspNetCore.Bff.SqlServer.Migrations.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Bff.SqlServer/Moderato.AspNetCore.Bff.SqlServer.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
@@ -76,6 +78,7 @@
     <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Bff.SqlServer.Tests/Moderato.AspNetCore.Bff.SqlServer.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Bff.Tests/Moderato.AspNetCore.Bff.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Endpoints.Tests/Moderato.AspNetCore.Endpoints.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />

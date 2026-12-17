@@ -1,0 +1,8 @@
+#nullable enable
+const Moderato.AspNetCore.Bff.SqlServer.Migrations.BffSessionStoreMigrations.Schema = "bff" -> string!
+Moderato.AspNetCore.Bff.SqlServer.Migrations.BffSessionStoreMigrations
+Moderato.AspNetCore.Bff.SqlServer.Migrations.CreateSessions
+Moderato.AspNetCore.Bff.SqlServer.Migrations.CreateSessions.CreateSessions() -> void
+override Moderato.AspNetCore.Bff.SqlServer.Migrations.CreateSessions.Down() -> void
+override Moderato.AspNetCore.Bff.SqlServer.Migrations.CreateSessions.Up() -> void
+static Moderato.AspNetCore.Bff.SqlServer.Migrations.BffSessionStoreMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

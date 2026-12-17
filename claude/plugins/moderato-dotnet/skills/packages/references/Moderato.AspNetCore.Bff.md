@@ -4,7 +4,7 @@ The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID C
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff" />` in the host (opt-in, not in `Moderato.Layer.Host`: JWT-bearer-only hosts don't need the OIDC handler).
-2. `builder.AddModeratoBff()` (binds `Moderato:Bff`), `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()`, and `RequireBffCsrfHeader()` on the group of the module endpoints.
+2. `builder.AddModeratoBff()` (binds `Moderato:Bff`) and a session store: `builder.AddModeratoBffSqlServerSessionStore("Default")` ([package](Moderato.AspNetCore.Bff.SqlServer.md); the Migrator creates the table), `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()`, and `RequireBffCsrfHeader()` on the group of the module endpoints.
 3. Windows sign-in (`--auth windows`): `builder.AddModeratoBffWindowsSignIn()` after `AddModeratoBff()` adds the `windows` scheme (`AddNegotiate`: Kerberos/NTLM). Windows hosts only (IIS, HTTP.sys, Kestrel on Windows); Linux (Kerberos keytab) needs objectSid over LDAP: #166. IIS: Windows authentication on and Anonymous authentication enabled; HTTP.sys: `Authentication.AllowAnonymous = true` (`AutomaticAuthentication` is turned off: no Windows user per request, so the login endpoint challenges). `NegotiateOptions` stay ASP.NET Core's. Without `Authority` OpenID Connect is off and `windows` is the only sign-in. With `Moderato.AspNetCore.Identity` not yet: its validator stops the host (every sign-in must be an app user's).
 4. Local sign-in (`--auth local`, in-app accounts): register ASP.NET Core Identity and a store (`AddIdentityCore<TUser>().AddSignInManager()` + a store; the identity module's EF Core store: [`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)), then `builder.AddModeratoBffLocalSignIn<TUser>()` adds the `local` scheme and the sign-in form at `/bff/login/local`. Identity's options apply (password rules, lockout: 5 failures → 5 min by default, `RequireConfirmedAccount`); Identity's own cookies are never used. Without `Authority` `local` is the only sign-in. Not with `Moderato.AspNetCore.Identity` yet (#123), like `windows`. The sign-in post carries a fixed-window rate limit (10 per minute per remote IP, policy `BffDefaults.LocalSignInRateLimiterPolicy`, 429): add `app.UseRateLimiter()` before `UseModeratoBff()` (behind a proxy: `UseForwardedHeaders` first), or replace the policy under that name. A timing-equal check hashes for unknown users too; accounts with two-factor enabled are refused (`two-factor-unsupported` in the log: no second step yet). Register and password reset are the app's endpoints on Identity's `UserManager<TUser>` (`CreateAsync`, `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync`, an `IEmailSender<TUser>` for the link): no UI in the framework yet. The session does not follow a password change until it expires (no security-stamp re-validation yet: #123).
 
@@ -55,12 +55,12 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 ## Session
 |Aspect|Choice|
 |-|-|
-|Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, browser-session (no `Expires`)|
+|Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, persistent (`Expires`; ADR-0047). It holds only the session key|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
 |Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token. `windows`: `sub` = SID (required: the login's provider key, ADR-0036), `name` = account name (`CONTOSO\alice`), `permission` per mapped group (the identity's role claims: group SIDs). `local`: `sub` = Identity user id (the login's provider key), `name` = user name, `email`, `permission` per mapped role claim of the account (Identity's `IUserClaimsPrincipalFactory`, e.g. `UserManager.AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`)|
 |Tokens|Only the ID token (for `id_token_hint`: logout without a confirmation prompt). No access or refresh token: same-host API calls need none|
-|Lifetime|Sliding `IdleTimeout` (30 min = shell `idleTimeoutMinutes`), plus `AbsoluteLifetime` (8 h) from sign-in|
-|Store|In the cookie (no server-side store); change `CookieAuthenticationOptions.SessionStore` for one|
+|Lifetime|Sliding `IdleTimeout` (30 days), plus `AbsoluteLifetime` (90 days) from sign-in (ticket property, checked in `OnValidatePrincipal`); the store entry expires with the ticket (ADR-0047)|
+|Store|Server side, always: `BffTicketStore` (`ITicketStore`) over the keyed `IDistributedCache` `BffDefaults.SessionStoreKey`, keys `bff:<256-bit random, new per sign-in>`, the serialized ticket encrypted with Data Protection (purpose `Moderato.Bff.Session`); the app's own cache never holds sessions. [`Moderato.AspNetCore.Bff.SqlServer`](Moderato.AspNetCore.Bff.SqlServer.md) registers it (table `bff.Sessions`); Redis or own: register another keyed cache. Development and Testing fall back to memory; elsewhere the host refuses to start without a keyed cache|
 
 ## Configure (`Moderato:Bff`)
 |Setting|Default|Meaning|
@@ -73,7 +73,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`RoleClaimType`|`roles`|Claim or JSON path: `roles` (Entra ID app roles), `realm_access.roles`, `resource_access.<client>.roles` (Keycloak)|
 |`RolePermissions`|empty|Role (or Windows group, or local account role claim) → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
 |`TenantClaimType`|`tenant_id`|ID token claim with the tenant id|
-|`IdleTimeout` · `AbsoluteLifetime`|30 min · 8 h|Validated: positive, absolute ≥ idle|
+|`IdleTimeout` · `AbsoluteLifetime`|30 days · 90 days|Validated: positive, absolute ≥ idle|
 |`CookieName`|`__Host-bff`|Must start with `__Host-`; cookies ignore ports: one name per app on localhost|
 
 Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).

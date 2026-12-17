@@ -36,6 +36,7 @@
     <PackageReference Include="Moderato.Layer.Api" />
     <!--#if (signIn) -->
     <PackageReference Include="Moderato.AspNetCore.Bff" />
+    <PackageReference Include="Moderato.AspNetCore.Bff.SqlServer" />
     <!--#endif -->
     <PackageReference Include="Moderato.Layer.Host" />
     <PackageReference Include="Moderato.Modules.Audit" />

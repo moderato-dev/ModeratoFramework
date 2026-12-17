@@ -3,6 +3,9 @@ namespace Moderato.AspNetCore.Bff;
 /// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato-dev/shell</c> (<c>auth.ts</c>).</summary>
 public static class BffDefaults
 {
+    /// <summary>The service key of the <see cref="Microsoft.Extensions.Caching.Distributed.IDistributedCache"/> that holds the server-side sessions (ADR-0047).</summary>
+    public const string SessionStoreKey = "Moderato.Bff.Session";
+
     /// <summary>The configuration section of <see cref="BffOptions"/>.</summary>
     public const string SectionName = "Moderato:Bff";
 

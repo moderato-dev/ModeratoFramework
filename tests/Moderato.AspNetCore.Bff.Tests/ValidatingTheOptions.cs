@@ -24,6 +24,15 @@ public sealed class ValidatingTheOptions
     }
 
     [Fact]
+    public async Task An_in_memory_session_store_is_refused_in_production()
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => BffApp.StartAsync(environmentName: "Production", hasSessionStore: false));
+
+        Assert.Contains("session store", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Production", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task An_additional_sign_in_scheme_that_is_not_a_registered_authentication_scheme_refuses_to_start()
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => BffApp.StartAsync(configure: bff => bff.AdditionalSignInSchemes.Add("windwos")));

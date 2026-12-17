@@ -5,9 +5,11 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Server.HttpSys;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -21,7 +23,7 @@ namespace Moderato.AspNetCore.Bff;
 /// <summary>Registers the cookie BFF: ASP.NET Core's cookie and OpenID Connect handlers, configured from <c>Moderato:Bff</c>.</summary>
 public static class BffHostApplicationBuilderExtensions
 {
-    private const string AbsoluteExpiryItem = ".moderato.bff.absolute-expiry";
+    private const string AbsoluteExpiryItem = BffTicketStore.AbsoluteExpiryItem;
     private static readonly string[] DefaultScopes = ["openid", "profile", "email"];
 
     /// <summary>
@@ -45,7 +47,15 @@ public static class BffHostApplicationBuilderExtensions
 
         services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
         AddOpenIdConnectWhenOn(services);
-        services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme).Configure<IOptions<BffOptions>>((cookie, bff) => ConfigureCookie(cookie, bff.Value));
+        services.TryAddSingleton(_ => new InMemorySessionCache());
+        services.TryAddSingleton(provider => new BffTicketStore(
+            SessionCache(provider), provider.GetRequiredService<IDataProtectionProvider>(), provider.GetRequiredService<IOptions<BffOptions>>().Value, provider.GetRequiredService<TimeProvider>()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
+        services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme).Configure<IOptions<BffOptions>, BffTicketStore>((cookie, bff, store) =>
+        {
+            ConfigureCookie(cookie, bff.Value);
+            cookie.SessionStore = store;
+        });
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)
             .Configure<IOptions<BffOptions>, IOptions<TenantResolutionOptions>, IOptions<PermissionOptions>>((oidc, bff, tenancy, permissions) =>
                 ConfigureOpenIdConnect(oidc, bff.Value, tenancy.Value.ClaimType, permissions.Value.ClaimType));
@@ -141,6 +151,11 @@ public static class BffHostApplicationBuilderExtensions
             });
     }
 
+    /// <summary>The keyed session cache; the in-memory fallback only where <see cref="BffSessionStoreValidator"/> allows it.</summary>
+    private static IDistributedCache SessionCache(IServiceProvider provider) =>
+        provider.GetKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey)
+        ?? provider.GetRequiredService<InMemorySessionCache>().Cache;
+
     private static void ConfigureCookie(CookieAuthenticationOptions cookie, BffOptions bff)
     {
         cookie.Cookie.Name = bff.CookieName;
@@ -155,7 +170,7 @@ public static class BffHostApplicationBuilderExtensions
         cookie.Events.OnRedirectToAccessDenied = context => Status(context.Response, StatusCodes.Status403Forbidden);
         cookie.Events.OnSigningIn = context =>
         {
-            context.Properties.IsPersistent = false;   // a browser-session cookie; the ticket expires on its own
+            context.Properties.IsPersistent = true;   // survives closing the browser (ADR-0047); the store entry expires with the ticket
             var expiry = context.Options.TimeProvider!.GetUtcNow() + bff.AbsoluteLifetime;
             context.Properties.Items[AbsoluteExpiryItem] = expiry.ToString("O", CultureInfo.InvariantCulture);
             return Task.CompletedTask;

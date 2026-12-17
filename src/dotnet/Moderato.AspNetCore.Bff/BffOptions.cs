@@ -52,11 +52,11 @@ public sealed class BffOptions
     /// <summary>The ID token claim with the user's tenant id; it becomes the tenant claim of tenant resolution. Default <c>tenant_id</c>.</summary>
     public string TenantClaimType { get; set; } = "tenant_id";
 
-    /// <summary>The session ends after this long without a request (sliding). Default 30 minutes, the shell's <c>idleTimeoutMinutes</c>.</summary>
-    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromMinutes(30);
+    /// <summary>The session ends after this long without a request (sliding). Default 30 days (ADR-0047): the app-like sign-in.</summary>
+    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromDays(30);
 
-    /// <summary>The session ends this long after sign-in, active or not. Default 8 hours. At least <see cref="IdleTimeout"/>.</summary>
-    public TimeSpan AbsoluteLifetime { get; set; } = TimeSpan.FromHours(8);
+    /// <summary>The session ends this long after sign-in, active or not. Default 90 days. At least <see cref="IdleTimeout"/>.</summary>
+    public TimeSpan AbsoluteLifetime { get; set; } = TimeSpan.FromDays(90);
 
     /// <summary>
     /// The session cookie's name; starts with <c>__Host-</c> (Secure, path <c>/</c>, no domain). Cookies ignore the port: give

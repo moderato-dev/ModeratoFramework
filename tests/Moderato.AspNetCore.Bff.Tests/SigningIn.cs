@@ -1,9 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -61,7 +59,7 @@ public sealed class SigningIn
         Assert.Contains("; SAMESITE=STRICT", cookie, StringComparison.Ordinal);
         Assert.Contains("; PATH=/", cookie, StringComparison.Ordinal);
         Assert.DoesNotContain("DOMAIN=", cookie, StringComparison.Ordinal);
-        Assert.DoesNotContain("EXPIRES=", cookie, StringComparison.Ordinal);   // a session cookie: closing the browser ends it
+        Assert.Contains("; EXPIRES=", cookie, StringComparison.Ordinal);   // persistent: the app-like sign-in survives closing the browser (ADR-0047)
     }
 
     [Fact]
@@ -74,8 +72,7 @@ public sealed class SigningIn
 
         var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
         Assert.True(cookie.Value.Length < 4000, $"The session cookie is {cookie.Value.Length} characters: it would be split into chunks.");
-        var ticket = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme)
-            .TicketDataFormat.Unprotect(cookie.Value)!;
+        var ticket = await app.StoredTicketAsync(browser);
         Assert.Equal(["id_token"], ticket.Properties.GetTokens().Select(token => token.Name));
         Assert.Equal(["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission"], ticket.Principal.Claims.Select(claim => claim.Type));
     }

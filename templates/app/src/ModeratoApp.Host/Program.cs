@@ -42,6 +42,9 @@ var isBff = HostSettings.IsBff(builder.Configuration);
 if (isBff)
 {
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
+    // The session lives server side (ADR-0047): the cookie holds a key, the encrypted ticket sits in SQL Server (bff.Sessions, connection
+    // string Default; the Migrator creates the table). Development and Testing fall back to memory; production needs this or another keyed cache.
+    builder.AddModeratoBffSqlServerSessionStore(HostSettings.DefaultConnectionStringName);
 #if (authWindows)
     // windows: Negotiate (Kerberos/NTLM) once at /bff/login?scheme=windows, then the same session cookie. Without
     // Moderato:Bff:Authority (production) it is the only sign-in; Development and Testing also sign in through the fake provider.

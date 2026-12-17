@@ -86,7 +86,7 @@ public sealed class SigningInWithWindows
 
         using var claims = await browser.FetchAsync("/session-claims");
 
-        Assert.Null(Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Expires);
+        Assert.NotNull(Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Expires);
 
         Assert.Equal(HttpStatusCode.OK, claims.StatusCode);
         using var json = JsonDocument.Parse(await claims.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
