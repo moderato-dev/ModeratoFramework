@@ -49,6 +49,7 @@ public static class DiagnosticIds
 
     /// <summary>The <c>MessageType</c> of an integration event is not <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>.</summary>
     public const string MessageTypeName = "MOD0601";
+    public const string RequiredValueObjectMember = "MOD0701";
 
     /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
     public const string UnionEqualitySuppression = "MODS0001";

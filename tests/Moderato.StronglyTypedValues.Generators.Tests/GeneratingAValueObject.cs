@@ -112,6 +112,48 @@ public sealed class GeneratingAValueObject
     }
 
     [Fact]
+    public void An_author_overload_with_another_signature_does_not_suppress_the_generated_member()
+    {
+        var run = Run("""
+            [ValueObject<string>]
+            public readonly partial record struct EmailAddress
+            {
+                private static InvalidEmailAddressError? Validate(string value) => value.Contains('@') ? null : new InvalidEmailAddressError();
+
+                public static EmailAddress Parse(string s) => Parse(s, null);
+
+                public static EmailAddress Create(string user, string domain) => Create(user + "@" + domain).Value;
+            }
+            """);
+
+        var type = run.Compilation.GetTypeByMetadataName("Banking.Customers.EmailAddress")!;
+
+        Assert.Empty(run.GeneratorDiagnostics);
+        Assert.Empty(run.CompilationProblems);
+        Assert.Equal(3, type.GetMembers("Parse").Length);
+        Assert.Equal(2, type.GetMembers("Create").Length);
+    }
+
+    [Fact]
+    public void MODVO008_Normalize_with_the_wrong_signature()
+    {
+        var run = Run("""
+            [ValueObject<string>]
+            public readonly partial record struct EmailAddress
+            {
+                private static InvalidEmailAddressError? Validate(string value) => null;
+
+                private static string Normalize(string value, bool lower) => value;
+            }
+            """);
+
+        var diagnostic = Assert.Single(run.GeneratorDiagnostics);
+        Assert.Equal("MODVO008", diagnostic.Id);
+        Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.DoesNotContain("Banking.Customers.EmailAddress.g.cs", run.HintNames);
+    }
+
+    [Fact]
     public void Catalog_visits_ids_and_value_objects_in_name_order()
     {
         var run = Run(EmailAddress + """

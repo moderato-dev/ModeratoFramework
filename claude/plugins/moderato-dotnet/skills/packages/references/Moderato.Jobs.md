@@ -5,7 +5,7 @@ The adapter-agnostic job runtime: explicit registration per module, `IJobSchedul
 ## Install
 1. `<PackageReference Include="Moderato.Jobs" />` in the module project and the host, plus one adapter package in the host.
 2. Module, in `Install`: `services.AddJobs(Name, j => …)`. Host: `builder.AddModeratoJobs(j => j.UseInMemory())` (or `UseHangfire(…)`); exactly one adapter.
-3. Multi-tenancy (`PerTenant`, tenant restore): `AddModeratoMultiTenancy`; audit scope: `AddModeratoAuditing`. Strongly typed values in arguments need no registration (generated `[JsonConverter]`); arguments respect required constructor parameters and nullable annotations.
+3. Multi-tenancy (`PerTenant`, tenant restore): `AddModeratoMultiTenancy`; audit scope: `AddModeratoAuditing`. Strongly typed values in arguments need no registration (generated `[JsonConverter]`); arguments respect required constructor parameters and nullable annotations (read: the job fails; write: a `null` in a non-nullable member throws on enqueue).
 4. OpenTelemetry: `tracing.AddSource(JobsTelemetry.ActivitySourceName)`, `metrics.AddMeter(JobsTelemetry.MeterName)`.
 
 ## Use

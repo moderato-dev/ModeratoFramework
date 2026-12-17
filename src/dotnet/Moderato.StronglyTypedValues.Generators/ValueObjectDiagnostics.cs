@@ -46,6 +46,11 @@ internal static class ValueObjectDiagnostics
         "Value object '{0}' validates with '{1}', which is not an InvalidError: an invalid format is usually InvalidError (400)",
         DiagnosticSeverity.Info);
 
+    public static readonly DiagnosticDescriptor WrongNormalize = Create(
+        "MODVO008",
+        "Normalize has the wrong signature",
+        "Value object '{0}' declares Normalize, but not as 'private static {1} Normalize({1} value)': it would never run");
+
     private static DiagnosticDescriptor Create(string id, string title, string message, DiagnosticSeverity severity = DiagnosticSeverity.Error) =>
         new(id, title, message, Category, severity, isEnabledByDefault: true,
             description: "Value objects: [ValueObject<string>] public readonly partial record struct EmailAddress { private static InvalidEmailAddressError? Validate(string value) => ...; }",

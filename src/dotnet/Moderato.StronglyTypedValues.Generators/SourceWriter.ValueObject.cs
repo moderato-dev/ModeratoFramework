@@ -37,14 +37,23 @@ internal static partial class SourceWriter
                 """);
         }
 
-        if (model.Generates("Parse"))
+        if (model.Generates("Parse:string"))
         {
-            members.Add(ValueObjectParse(model, self));
+            members.Add(ValueObjectParseString(model, self));
         }
 
-        if (model.Generates("TryParse"))
+        if (model.Generates("Parse:span"))
+        {
+            members.Add(ValueObjectParseSpan(model, self));
+        }
+
+        if (model.Generates("TryParse:string"))
         {
             members.Add(ValueObjectTryParse(model.Kind, self, "string?", "[global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] "));
+        }
+
+        if (model.Generates("TryParse:span"))
+        {
             members.Add(ValueObjectTryParse(model.Kind, self, "global::System.ReadOnlySpan<char>", string.Empty));
         }
 
@@ -143,7 +152,7 @@ internal static partial class SourceWriter
         (model.Kind == IdValueKind.String ? "    global::System.ArgumentNullException.ThrowIfNull(value);\n" : string.Empty)
         + (model.HasNormalize ? "    value = Normalize(value);\n" : string.Empty);
 
-    private static string ValueObjectParse(ValueObjectModel model, string self)
+    private static string ValueObjectParseString(ValueObjectModel model, string self)
     {
         var guard = model.Kind == IdValueKind.String ? "global::System.ArgumentNullException.ThrowIfNull(s);\n    " : string.Empty;
         return $$"""
@@ -153,13 +162,15 @@ internal static partial class SourceWriter
             {
                 {{guard}}return TryParse(s, provider, out var result) ? result : throw new global::System.FormatException("The value is not a valid {{model.Name}}.");
             }
-
-            /// <inheritdoc/>
-            {{GeneratedCode}}
-            public static {{self}} Parse(global::System.ReadOnlySpan<char> s, global::System.IFormatProvider? provider) =>
-                TryParse(s, provider, out var result) ? result : throw new global::System.FormatException("The value is not a valid {{model.Name}}.");
             """;
     }
+
+    private static string ValueObjectParseSpan(ValueObjectModel model, string self) => $$"""
+        /// <inheritdoc/>
+        {{GeneratedCode}}
+        public static {{self}} Parse(global::System.ReadOnlySpan<char> s, global::System.IFormatProvider? provider) =>
+            TryParse(s, provider, out var result) ? result : throw new global::System.FormatException("The value is not a valid {{model.Name}}.");
+        """;
 
     /// <summary><c>TryParse</c>: the raw value in the invariant culture, then <c>TryCreate</c> (normalizes and validates).</summary>
     private static string ValueObjectTryParse(IdValueKind kind, string self, string input, string attribute)
@@ -169,7 +180,7 @@ internal static partial class SourceWriter
             IdValueKind.String when input == "string?" => ("s is not null && ", "s"),
             IdValueKind.String => (string.Empty, "s.ToString()"),
             IdValueKind.Int32 or IdValueKind.Int64 => ($"{Keyword(kind)}.TryParse(s, global::System.Globalization.NumberStyles.Integer, {Invariant}, out var value) && ", "value"),
-            IdValueKind.Decimal => ($"decimal.TryParse(s, global::System.Globalization.NumberStyles.Number, {Invariant}, out var value) && ", "value"),
+            IdValueKind.Decimal => ($"decimal.TryParse(s, global::System.Globalization.NumberStyles.AllowLeadingSign | global::System.Globalization.NumberStyles.AllowDecimalPoint, {Invariant}, out var value) && ", "value"),
             IdValueKind.Guid => ("global::System.Guid.TryParse(s, out var value) && ", "value"),
             _ => ($"global::System.DateOnly.TryParseExact(s, {IsoDate}, {Invariant}, global::System.Globalization.DateTimeStyles.None, out var value) && ", "value"),
         };

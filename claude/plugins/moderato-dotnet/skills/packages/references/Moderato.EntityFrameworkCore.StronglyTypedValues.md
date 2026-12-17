@@ -42,6 +42,8 @@ var id = row.Id;                                   // identity value, read back 
 |Any, with `Owner`|As its value type|Never generated, also `int`/`long` (assigned elsewhere, ADR-0043)|
 |Value object|As its value type (`decimal`, `date`, …)|Read back with `From` (no validation: stored data was valid when written; a rule change is a data migration)|
 
+A `decimal` value object maps to `decimal(18,2)` with an EF Core warning unless you set precision: `configurationBuilder.Properties<Price>().HavePrecision(18, 2)` in `ConfigureConventions`, next to `UseStronglyTypedValues` (or `HasPrecision` per property).
+
 LINQ over a converted member's `Value` (`c.Email.Value.StartsWith(…)`) does not translate: compare whole values (`c.Email == email`) or map a separate column.
 
 - `StronglyTypedValueConverter<TSelf, TValue>`: `x.Value` ↔ `TSelf.From(value)` (no validation) (through a generic helper: expression trees cannot call static abstract members).

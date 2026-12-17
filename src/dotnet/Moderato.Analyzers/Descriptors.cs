@@ -184,4 +184,15 @@ internal static class Descriptors
         "The wire name of an integration event starts with the publishing module's name, then one or more kebab-case segments "
         + "and a version (ADR-0019). It is stored with every message: never rename it; a breaking body change is a new type with the next version.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.MessageTypeName));
+
+    public static readonly DiagnosticDescriptor RequiredValueObjectMember = new(
+        DiagnosticIds.RequiredValueObjectMember,
+        "Value object in a contract is not required",
+        "'{0}' of {1} is a non-nullable {2} that is neither a constructor parameter nor required",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "System.Text.Json never calls a converter for an absent member: a value object it leaves out stays an unvalidated default. "
+        + "Make it a constructor parameter (positional record) or 'required'; optional is 'EmailAddress?' (ADR-0042).",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.RequiredValueObjectMember));
 }

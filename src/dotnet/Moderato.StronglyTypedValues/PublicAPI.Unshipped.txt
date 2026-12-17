@@ -40,3 +40,4 @@ Moderato.StronglyTypedValues.Json.ValueObjectJsonException.ValueObjectJsonExcept
 Moderato.StronglyTypedValues.ValueObjectAttribute<TValue>
 Moderato.StronglyTypedValues.ValueObjectAttribute<TValue>.ValueObjectAttribute() -> void
 override Moderato.StronglyTypedValues.Json.ValueObjectJsonConverter<TSelf, TValue>.Wrap(TValue value) -> TSelf
+override Moderato.StronglyTypedValues.Json.ValueObjectJsonConverter<TSelf, TValue>.Write(System.Text.Json.Utf8JsonWriter! writer, TSelf value, System.Text.Json.JsonSerializerOptions! options) -> void

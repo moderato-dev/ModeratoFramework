@@ -47,6 +47,11 @@ internal static class IdDiagnostics
         "An ID owned elsewhere takes no GuidKind",
         "ID '{0}' names an Owner, so another party makes its values; remove the GuidKind from [StronglyTypedId]");
 
+    public static readonly DiagnosticDescriptor EmptyOwner = Create(
+        "MODID009",
+        "Owner must name a module or system",
+        "ID '{0}' has an empty Owner; name the module (\"reservations\") or system (\"psp\") that assigns it, or remove Owner");
+
     private static DiagnosticDescriptor Create(string id, string title, string message) =>
         new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
             description: "Strongly typed IDs: [StronglyTypedId] public readonly partial record struct CustomerId(long Value);",

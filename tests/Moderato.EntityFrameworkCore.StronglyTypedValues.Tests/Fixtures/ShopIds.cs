@@ -31,3 +31,13 @@ public readonly partial record struct CustomerEmail
 
 /// <summary>The email address is not valid.</summary>
 public sealed record InvalidCustomerEmailError() : Moderato.Results.InvalidError("shop.email-invalid");
+
+/// <summary>A decimal value object: its precision is set in <c>ConfigureConventions</c>.</summary>
+[ValueObject<decimal>]
+public readonly partial record struct InvoiceAmount
+{
+    private static InvalidInvoiceAmountError? Validate(decimal value) => value >= 0m ? null : new InvalidInvoiceAmountError();
+}
+
+/// <summary>The amount is negative.</summary>
+public sealed record InvalidInvoiceAmountError() : Moderato.Results.InvalidError("shop.invoice-amount-invalid");

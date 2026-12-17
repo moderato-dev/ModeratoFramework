@@ -48,6 +48,31 @@ public sealed class NamingTheOwner
         Assert.Contains("visitor.VisitId<global::Payments.Payments.PaymentNumber, long>(null);", catalog, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("\"\"")]
+    [InlineData("\"  \"")]
+    public void MODID009_empty_owner(string owner)
+    {
+        var run = GeneratorHarness.Run($$"""
+            [Moderato.StronglyTypedValues.StronglyTypedId(Owner = {{owner}})]
+            public readonly partial record struct OrderId(long Value);
+            """);
+
+        Assert.Equal("MODID009", Assert.Single(run.GeneratorDiagnostics).Id);
+        Assert.Empty(run.HintNames);
+    }
+
+    [Fact]
+    public void MODID008_any_GuidKind_argument_with_an_owner_also_an_undefined_one()
+    {
+        var run = GeneratorHarness.Run("""
+            [Moderato.StronglyTypedValues.StronglyTypedId((Moderato.StronglyTypedValues.GuidKind)0, Owner = "reservations")]
+            public readonly partial record struct OrderId(System.Guid Value);
+            """);
+
+        Assert.Equal("MODID008", Assert.Single(run.GeneratorDiagnostics).Id);
+    }
+
     [Fact]
     public void MODID008_owned_id_with_a_GuidKind()
     {

@@ -50,7 +50,11 @@ internal static class IdParser
 
         var guidKind = GuidKindOf(context.Attributes[0]);
         var owner = OwnerOf(context.Attributes[0]);
-        if (owner is not null && guidKind is not null)
+        if (HasEmptyOwner(context.Attributes[0]))
+        {
+            Report(IdDiagnostics.EmptyOwner);
+        }
+        else if (owner is not null && guidKind is not null)
         {
             Report(IdDiagnostics.GuidKindWithOwner);
         }
@@ -123,9 +127,12 @@ internal static class IdParser
             ? value is >= (int)IdGuidKind.V4 and <= (int)IdGuidKind.SqlServerSequential ? (IdGuidKind)value : IdGuidKind.None
             : null;
 
-    /// <summary>The <c>Owner</c> named argument; <see langword="null"/> when absent or empty.</summary>
+    /// <summary>The <c>Owner</c> named argument; <see langword="null"/> when absent or blank (blank: MODID009).</summary>
     private static string? OwnerOf(AttributeData attribute) =>
-        attribute.NamedArguments.FirstOrDefault(argument => argument.Key == "Owner").Value.Value is string { Length: > 0 } owner ? owner : null;
+        attribute.NamedArguments.FirstOrDefault(argument => argument.Key == "Owner").Value.Value is string owner && owner.Trim().Length > 0 ? owner : null;
+
+    private static bool HasEmptyOwner(AttributeData attribute) =>
+        attribute.NamedArguments.Any(argument => argument.Key == "Owner" && (argument.Value.Value is not string owner || owner.Trim().Length == 0));
 
     private static IdValueKind? KindOf(ITypeSymbol type) => type switch
     {

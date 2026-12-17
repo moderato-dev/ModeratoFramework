@@ -55,6 +55,10 @@ public sealed class MappingIdsToColumns : IDisposable
     }
 
     [Fact]
+    public void A_decimal_value_object_takes_the_precision_set_in_ConfigureConventions() =>
+        Assert.Equal("decimal(18,2)", Property<InvoiceRow>(nameof(InvoiceRow.Amount)).GetColumnType());
+
+    [Fact]
     public void Never_generates_a_key_of_an_id_owned_elsewhere()
     {
         var key = Property<InvoiceRow>(nameof(InvoiceRow.Id));

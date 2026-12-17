@@ -70,7 +70,8 @@ static TId Create<TId, TValue>(TValue value)
 |`Accept(null)`|`ArgumentNullException`|
 |Value object in JSON (body, message, job argument)|Raw value; reading calls `TryCreate` (normalize + validate); invalid → `ValueObjectJsonException` (`Error`, `Path`); wrong token → plain `JsonException`|
 |Value object absent from JSON|System.Text.Json never calls the converter (leaves `default`): contract members are required (positional parameter or `required`); API, message and job serializers set `RespectRequiredConstructorParameters` and `RespectNullableAnnotations`. Optional = `EmailAddress?`|
-|`default(EmailAddress)`|`Value` = `""` (the type's default for others), `IsDefault` true; `Create` never returns it when `Validate` rejects it|
+|`default(EmailAddress)`|`Value` = `""` (the type's default for others), `IsDefault` true; `Create` never returns it when `Validate` rejects it. Writing it to JSON throws `JsonException` when `Validate` rejects that value (it could not be read back)|
+|Value object as a dictionary key|Read through `TryParse`: an invalid key is a plain `JsonException`, so the API answers the generic 400 (`$.…` key, fixed message), not the error's translation|
 |`JsonSerializerContext` in the same assembly as the type|Does not see the generated `[JsonConverter]` (source generators do not see each other's output): declare contexts in another assembly (Api, Host, a client)|
 
 ## Rules

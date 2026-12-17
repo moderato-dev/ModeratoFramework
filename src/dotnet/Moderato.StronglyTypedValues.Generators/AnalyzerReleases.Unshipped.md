@@ -20,3 +20,5 @@ MODVO004 | Moderato.StronglyTypedValues | Error | The generator owns the constru
 MODVO005 | Moderato.StronglyTypedValues | Error | Value object must be a top-level, non-generic, non-file-local type
 MODVO006 | Moderato.StronglyTypedValues | Error | Value object needs Validate returning a domain error
 MODVO007 | Moderato.StronglyTypedValues | Info | Validate returns an error that is not an InvalidError
+MODVO008 | Moderato.StronglyTypedValues | Error | Normalize has the wrong signature
+MODID009 | Moderato.StronglyTypedValues | Error | Owner must name a module or system

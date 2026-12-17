@@ -46,6 +46,21 @@ public sealed class AValueObject
         Assert.Throws<FormatException>(() => Price.Parse("-1", CultureInfo.InvariantCulture));
     }
 
+    [Theory]
+    [InlineData("1,5", false)]
+    [InlineData("1,000.50", false)]
+    [InlineData("1.50", true)]
+    [InlineData("-1", false)]
+    public void Decimal_text_takes_a_sign_and_a_point_but_no_thousands_separator(string text, bool isValid) =>
+        Assert.Equal(isValid, Price.TryParse(text, CultureInfo.InvariantCulture, out _));
+
+    [Fact]
+    public void Create_and_TryCreate_reject_null_with_an_ArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => EmailAddress.Create(null!));
+        Assert.Throws<ArgumentNullException>(() => EmailAddress.TryCreate(null!, out _, out _));
+    }
+
     [Fact]
     public void Parsing_and_ToString_round_trip_in_the_invariant_culture()
     {

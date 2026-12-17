@@ -47,7 +47,7 @@ EmailAddress.From(row.Email);                // storage: no validation
 |-|-|
 |ID|`From(TValue)`; `Parse`/`TryParse` for `string` and `ReadOnlySpan<char>`; `ToString()`; `[JsonConverter(typeof(<Id>JsonConverter))]` + the closed converter class (same accessibility; skipped when the author put a `[JsonConverter]` on the type)|
 |`Guid` ID|`New` per `GuidKind`: `V4` → `New()` (`Guid.NewGuid()`); `V7` → `New(TimeProvider)` (`Guid.CreateVersion7`); `SqlServerSequential` → `New(TimeProvider)` (`SqlServerSequentialGuid.Create`). Not generated when the author wrote a `static New` with the same parameters (another overload does not count), nor for an ID with an `Owner`|
-|Value object|Private field + private constructor, `public TValue Value { get; }` (so neither `new` nor `with` bypasses `Validate`), `IsDefault`, `static Result<TSelf, TError> Create(TValue)` (`Normalize` then `Validate`; `string`: `null` throws), `TryCreate`, `From(TValue)` (trusted), `Parse`/`TryParse` (raw value in the invariant culture, then `TryCreate`; `DateOnly` as `yyyy-MM-dd`), `ToString()`, `string`: ordinal `Equals`/`GetHashCode` (`default` equals `From("")`); `[JsonConverter(typeof(<Type>JsonConverter))]` deriving `ValueObjectJsonConverter`. A member the author writes (by name) is never generated|
+|Value object|Private field + private constructor, `public TValue Value { get; }` (so neither `new` nor `with` bypasses `Validate`), `IsDefault`, `static Result<TSelf, TError> Create(TValue)` (`Normalize` then `Validate`; `string`: `null` throws), `TryCreate`, `From(TValue)` (trusted), `Parse`/`TryParse` (raw value in the invariant culture, then `TryCreate`; `DateOnly` as `yyyy-MM-dd`), `ToString()`, `string`: ordinal `Equals`/`GetHashCode` (`default` equals `From("")`); `[JsonConverter(typeof(<Type>JsonConverter))]` deriving `ValueObjectJsonConverter`. A member the author writes with the same signature is never generated; an overload with other parameters (`Parse(string)`, `Create(string, string)`) does not count. `Create`/`TryCreate` throw `ArgumentNullException` for a `null` string (JSON `null` and `TryParse(null)` never reach them: plain `JsonException` / `false`). Decimal text: sign and decimal point only, no thousands separator (`"1,5"` is rejected)|
 |Assembly with ≥ 1 valid ID or value object|`public sealed class <Module>StronglyTypedValues : IStronglyTypedValueCatalog` with `static IStronglyTypedValueCatalog Catalog`; `VisitId<TId, TValue>(owner)` passes the `Owner` (or `null`); `VisitValueObject<TValueObject, TValue>()`; ordered by full type name|
 
 - Parsing and formatting always use the invariant culture (the `provider` argument is ignored): `long`/`int` with `NumberStyles.Integer`, `Guid` as `D`, `string` as is.
@@ -75,7 +75,8 @@ All errors; an invalid ID gets no code and is left out of the catalog.
 |<a id="MODID005"></a>`MODID005`|Nested, generic or `file`-local|
 |<a id="MODID006"></a>`MODID006`|`Guid` ID must state a defined `GuidKind`: there is no default, say `V4`, `V7` or `SqlServerSequential` (ADR-0023); an ID with an `Owner` needs none|
 |<a id="MODID007"></a>`MODID007`|`GuidKind` on an `int`, `long` or `string` ID|
-|<a id="MODID008"></a>`MODID008`|`GuidKind` together with `Owner`: the owner makes the values (ADR-0043)|
+|<a id="MODID008"></a>`MODID008`|Any `GuidKind` argument together with `Owner`, also an undefined one (`(GuidKind)0`): the owner makes the values (ADR-0043)|
+|<a id="MODID009"></a>`MODID009`|`Owner` is empty or white space: name the module or system, or remove it|
 
 Value objects (ADR-0042); errors skip generation, MODVO007 is information:
 
@@ -88,6 +89,7 @@ Value objects (ADR-0042); errors skip generation, MODVO007 is information:
 |<a id="MODVO005"></a>`MODVO005`|Nested, generic or `file`-local|
 |<a id="MODVO006"></a>`MODVO006`|No `static TError? Validate(TValue value)` returning a record that derives from an error kind|
 |<a id="MODVO007"></a>`MODVO007`|Info: `Validate`'s error is not an `InvalidError` (an invalid format usually is: 400)|
+|<a id="MODVO008"></a>`MODVO008`|A `Normalize` that is not `static TValue Normalize(TValue value)`: it would silently never run|
 
 ## Configure
 |Setting|Default|Meaning|

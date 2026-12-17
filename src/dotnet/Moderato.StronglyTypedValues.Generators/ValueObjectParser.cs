@@ -7,10 +7,6 @@ namespace Moderato.StronglyTypedValues.Generators;
 /// <summary>Turns one <c>[ValueObject&lt;TValue&gt;]</c> type into a <see cref="ValueObjectCandidate"/>.</summary>
 internal static class ValueObjectParser
 {
-    /// <summary>Members the generator writes unless the author did (by name).</summary>
-    private static readonly string[] GeneratedMembers =
-        ["IsDefault", "Create", "TryCreate", "From", "Parse", "TryParse", "ToString", "Equals", "GetHashCode"];
-
     public static ValueObjectCandidate Parse(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
     {
         var type = (INamedTypeSymbol)context.TargetSymbol;
@@ -59,6 +55,12 @@ internal static class ValueObjectParser
             {
                 Report(ValueObjectDiagnostics.NotInvalidError, error.ToDisplayString());
             }
+
+            var normalizers = type.GetMembers("Normalize").OfType<IMethodSymbol>().ToList();
+            if (normalizers.Count > 0 && !normalizers.Any(method => IsNormalize(method, valueType)))
+            {
+                Report(ValueObjectDiagnostics.WrongNormalize, valueType.ToDisplayString());
+            }
         }
 
         var all = new EquatableArray<DiagnosticInfo>(diagnostics);
@@ -74,8 +76,8 @@ internal static class ValueObjectParser
             type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             kind.Value,
             error.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            HasNormalize: type.GetMembers("Normalize").OfType<IMethodSymbol>().Any(method => IsHook(method, valueType!) && SymbolEqualityComparer.Default.Equals(method.ReturnType, valueType)),
-            new EquatableArray<string>(GeneratedMembers.Where(name => type.GetMembers(name).Any(member => !member.IsImplicitlyDeclared))),
+            HasNormalize: type.GetMembers("Normalize").OfType<IMethodSymbol>().Any(method => IsNormalize(method, valueType!)),
+            AuthorMembers(type, valueType!),
             GeneratesJsonConverter: !type.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == "System.Text.Json.Serialization.JsonConverterAttribute"));
         return new ValueObjectCandidate(model, all);
     }
@@ -86,6 +88,48 @@ internal static class ValueObjectParser
             .Where(method => IsHook(method, valueType) && method.ReturnType.IsReferenceType && DerivesFrom(method.ReturnType, "Moderato.Results.DomainError"))
             .Select(method => method.ReturnType)
             .FirstOrDefault();
+
+    private static bool IsNormalize(IMethodSymbol method, ITypeSymbol valueType) =>
+        IsHook(method, valueType) && SameType(method.ReturnType, valueType);
+
+    /// <summary>
+    /// The generated members the author already wrote, matched by signature (an overload with other parameters does not
+    /// count): <c>IsDefault</c>, <c>Create</c>, <c>TryCreate</c>, <c>From</c>, <c>Parse:string</c>, <c>Parse:span</c>,
+    /// <c>TryParse:string</c>, <c>TryParse:span</c>, <c>ToString</c>, <c>Equals</c>, <c>GetHashCode</c>.
+    /// </summary>
+    private static EquatableArray<string> AuthorMembers(INamedTypeSymbol type, ITypeSymbol valueType)
+    {
+        bool Has(string name, int parameters, Func<IMethodSymbol, bool> match) =>
+            type.GetMembers(name).OfType<IMethodSymbol>().Any(method => !method.IsImplicitlyDeclared && method.Parameters.Length == parameters && match(method));
+
+        var keys = new List<string>();
+        void Add(string key, bool written)
+        {
+            if (written)
+            {
+                keys.Add(key);
+            }
+        }
+
+        Add("IsDefault", type.GetMembers("IsDefault").Any(member => !member.IsImplicitlyDeclared));
+        Add("Create", Has("Create", 1, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
+        Add("TryCreate", Has("TryCreate", 3, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
+        Add("From", Has("From", 1, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
+        Add("Parse:string", Has("Parse", 2, method => method.IsStatic && method.Parameters[0].Type.SpecialType == SpecialType.System_String));
+        Add("Parse:span", Has("Parse", 2, method => method.IsStatic && IsCharSpan(method.Parameters[0].Type)));
+        Add("TryParse:string", Has("TryParse", 3, method => method.IsStatic && method.Parameters[0].Type.SpecialType == SpecialType.System_String));
+        Add("TryParse:span", Has("TryParse", 3, method => method.IsStatic && IsCharSpan(method.Parameters[0].Type)));
+        Add("ToString", Has("ToString", 0, method => !method.IsStatic));
+        Add("Equals", Has("Equals", 1, method => !method.IsStatic && SameType(method.Parameters[0].Type, type)));
+        Add("GetHashCode", Has("GetHashCode", 0, method => !method.IsStatic));
+        return new EquatableArray<string>(keys);
+    }
+
+    private static bool IsCharSpan(ITypeSymbol type) =>
+        type is INamedTypeSymbol { Name: "ReadOnlySpan", TypeArguments.Length: 1 } span && span.TypeArguments[0].SpecialType == SpecialType.System_Char;
+
+    private static bool SameType(ITypeSymbol left, ITypeSymbol right) =>
+        SymbolEqualityComparer.Default.Equals(left.WithNullableAnnotation(NullableAnnotation.NotAnnotated), right.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
 
     private static bool IsHook(IMethodSymbol method, ITypeSymbol valueType) =>
         method is { IsStatic: true, Parameters.Length: 1 } && SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated), valueType.WithNullableAnnotation(NullableAnnotation.NotAnnotated));

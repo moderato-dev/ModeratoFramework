@@ -20,8 +20,11 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
     public static ShopDbContext Create(string connectionString = "Server=unused;Database=unused") =>
         new(new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options, [TestsStronglyTypedValues.Catalog]);
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
         configurationBuilder.UseStronglyTypedValues(idCatalogs);
+        configurationBuilder.Properties<InvoiceAmount>().HavePrecision(18, 2);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,5 +80,5 @@ public sealed class InvoiceRow
 {
     public InvoiceNumber Id { get; set; }
 
-    public decimal Amount { get; set; }
+    public InvoiceAmount Amount { get; set; }
 }

@@ -14,7 +14,7 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 - `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedValues(idCatalogs)`; `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per row: `ToTable`, `HasMaxLength` from constants, `HasVersion(r => r.Version)`, `IsTenantOwned()`, `HasAuditColumns()`.
 - Registration: `AddDbContext<…>(o => o.UseSqlServer(configuration.GetConnectionString(name) ?? throw …).UseTenantIsolation())`; no `EnableRetryOnFailure` (idempotency needs a user transaction). The connection string is read lazily (inside the options lambda): the build-time OpenAPI run starts `Program` without connection strings.
 - Tables are created by migrations, never by EF Core.
-- A strongly typed value is one column (`UseStronglyTypedValues`); LINQ over its `.Value` does not translate: compare whole values (`c.Email == email`) or map a separate column.
+- A strongly typed value is one column (`UseStronglyTypedValues`); LINQ over its `.Value` does not translate: compare whole values (`c.Email == email`) or map a separate column. A `decimal` value object states its precision in `ConfigureConventions`: `configurationBuilder.Properties<Price>().HavePrecision(18, 2)`.
 
 ## Versions
 - Version = application-incremented `bigint` on the root row (not `rowversion`); ETag = version. Writes past `SaveAggregateAsync` (raw SQL, `ExecuteUpdate`) must set `Version = Version + 1`.

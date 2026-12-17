@@ -59,6 +59,14 @@ public sealed class SerializingValueObjectsAsJson
     }
 
     [Fact]
+    public void Writing_a_default_that_the_reader_would_reject_throws()
+    {
+        Assert.ThrowsAny<JsonException>(() => JsonSerializer.Serialize(default(EmailAddress)));
+        Assert.ThrowsAny<JsonException>(() => JsonSerializer.Serialize(new Signup(default, Price.Create(1m).Value, null), JsonSerializerOptions.Web));
+        Assert.ThrowsAny<JsonException>(() => JsonSerializer.Serialize(default(Price)));
+    }
+
+    [Fact]
     public void Value_objects_are_dictionary_keys()
     {
         var prices = new Dictionary<EmailAddress, int> { [EmailAddress.Create("a@b").Value] = 1 };
