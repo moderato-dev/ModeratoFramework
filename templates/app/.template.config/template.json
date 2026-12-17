@@ -143,6 +143,10 @@
         "source": "languages",
         "steps": [
           {
+            "regex": "\\s+",
+            "replacement": ""
+          },
+          {
             "regex": "([^,]+)",
             "replacement": "\"$1\""
           },
@@ -161,6 +165,21 @@
         ]
       },
       "replaces": "{ \"base\": \"en\", \"extra\": [\"nl\"] }"
+    },
+    "baseLanguage": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "languages",
+        "steps": [
+          {
+            "regex": "^\\s*([^,\\s]+)[\\s\\S]*$",
+            "replacement": "lang=\"$1\""
+          }
+        ]
+      },
+      "replaces": "lang=\"en\""
     },
     "authFake": {
       "type": "computed",

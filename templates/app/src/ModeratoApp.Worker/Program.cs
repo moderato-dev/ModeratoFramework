@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Moderato.Auditing;
 using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
@@ -28,7 +29,14 @@ public static class Program
         builder.AddModeratoServiceDefaults();
         builder.Services.AddModeratoMultiTenancy(builder.Configuration);
         builder.Services.AddModeratoAuditing();
+        builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = BaseLanguage());   // languages.json
         builder.AddAppModules();
         return builder;
+    }
+
+    private static string BaseLanguage()
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "languages.json")));
+        return document.RootElement.GetProperty("base").GetString()!;
     }
 }

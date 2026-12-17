@@ -17,7 +17,7 @@
     <!-- Multi-tenant app (ADR-0042): Moderato.Sdk adds the multitenancy package next to each Moderato.Layer.* package. -->
     <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
 
-    <!-- The app's languages live in languages.json (ADR-0045): its base language is the one the locale files are checked against. -->
+    <!-- The app's languages live in languages.json (ADR-0009): its base language is the one the locale files are checked against. -->
     <ModeratoBaseLanguage>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)languages.json')), '"base"\s*:\s*"([^"]+)"').Groups[1].Value)</ModeratoBaseLanguage>
 
     <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->

@@ -11,4 +11,9 @@
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />
   </ItemGroup>
+
+  <!-- The app's languages (the base language of the localization), next to the worker's assembly. -->
+  <ItemGroup>
+    <Content Include="../../languages.json" Link="languages.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

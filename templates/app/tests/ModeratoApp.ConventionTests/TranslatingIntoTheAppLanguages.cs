@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -20,7 +21,7 @@ public sealed partial class TranslatingIntoTheAppLanguages
     [Fact]
     public void Every_locales_folder_has_one_file_per_app_language_and_no_other()
     {
-        var root = AppRoot();
+        var root = AppRootLocation.AppRoot();
         var languages = Languages(root);
         var isWriting = Environment.GetEnvironmentVariable("MODERATO_WRITE_LOCALES") is { Length: > 0 };
         List<string> problems = [];
@@ -88,20 +89,29 @@ public sealed partial class TranslatingIntoTheAppLanguages
             .Where(folder => !folder.Split(Path.DirectorySeparatorChar).Any(SkippedFolders.Contains));
 
     private static HashSet<string> LanguageFiles(string folder) =>
-        [.. Directory.EnumerateFiles(folder, "*.json").Select(file => Path.GetFileNameWithoutExtension(file)).Where(name => LanguageTag().IsMatch(name))];
+        [.. Directory.EnumerateFiles(folder, "*.json").Select(file => Path.GetFileNameWithoutExtension(file)).Where(IsLanguage)];
+
+    /// <summary>A language file is named by a language tag the platform knows: api.json or faq.json are not languages, and are never touched.</summary>
+    private static bool IsLanguage(string name)
+    {
+        if (!LanguageTag().IsMatch(name))
+            return false;
+        try
+        {
+            _ = CultureInfo.GetCultureInfo(name, predefinedOnly: true);
+            return true;
+        }
+        catch (CultureNotFoundException)
+        {
+            return false;
+        }
+    }
 
     private static string[] Languages(string root)
     {
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "languages.json")));
         var languages = document.RootElement;
         return [languages.GetProperty("base").GetString()!, .. languages.GetProperty("extra").EnumerateArray().Select(language => language.GetString()!)];
-    }
-
-    private static string AppRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && directory.GetFiles("*.slnx").Length == 0) directory = directory.Parent;
-        return directory?.FullName ?? throw new InvalidOperationException("The solution file was not found above the test output.");
     }
 
     [GeneratedRegex("^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")]
