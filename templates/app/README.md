@@ -65,7 +65,7 @@ With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority
   (the login endpoint challenges); register the host's SPN (`HTTP/<host>`).
 <!--#endif -->
 <!--#if (authLocal) -->
-- Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, schema `identity` in the app's database;
+- Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, connection string `Identity`, else `Default`, schema `identity`;
   the Migrator runs `IdentityMigrations`) and `AddModeratoBffLocalSignIn<IdentityUser>()`. `/bff/login?scheme=local` serves the BFF's
   sign-in form and signs the account into the same session cookie (`sub` = its Identity user id); `/bff/schemes` lists it. Production:
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the

@@ -32,15 +32,17 @@ public sealed class IdentityModuleBuilder
     /// <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI generation, tools).
     /// </summary>
     /// <param name="name">The connection string name, e.g. <c>Identity</c>.</param>
-    /// <param name="fallbackName">The connection string name to use when <paramref name="name"/> has no setting, e.g. <c>Default</c> (one database for the whole app).</param>
     /// <param name="sqlServer">SQL Server options.</param>
+    /// <param name="fallbackName">The connection string name to use when <paramref name="name"/> has no setting, e.g. <c>Default</c> (one database for the whole app).</param>
     /// <returns>The same builder.</returns>
-    public IdentityModuleBuilder UseSqlServerConnectionString(string name, string? fallbackName = null, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+    public IdentityModuleBuilder UseSqlServerConnectionString(string name, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null, string? fallbackName = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         Database = (provider, options) => options.UseSqlServer(
             ConnectionString(provider.GetRequiredService<IConfiguration>(), name, fallbackName)
-                ?? throw new InvalidOperationException($"The identity module's connection string '{name}' is missing."),
+                ?? throw new InvalidOperationException(fallbackName is null
+                    ? $"The identity module's connection string '{name}' is missing."
+                    : $"The identity module's connection string '{name}' (or '{fallbackName}') is missing."),
             sqlServer);
         return this;
     }
