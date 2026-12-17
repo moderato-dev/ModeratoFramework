@@ -76,6 +76,14 @@
       "default": "",
       "x-ask": "When tickets is set."
     },
+    "modules": {
+      "type": "string",
+      "description": "Business modules to create right after the app, comma separated PascalCase names (dotnet new moderato-module -n <Name> --app <App> per module, in order). Not the app name and not Audit. Empty: none; add them later with the new-module skill.",
+      "pattern": "^$|^[A-Z][A-Za-z0-9]*(,[A-Z][A-Za-z0-9]*)*$",
+      "default": "",
+      "x-unique-list": true,
+      "x-ask": "When the business areas are known (one module per bounded context)."
+    },
     "localFeed": {
       "type": "string",
       "description": "Framework development: folder of locally packed Moderato packages (node scripts/pack-local.mjs). Moderato.Templates is installed from it and the app's nuget.config uses it. No trailing slash, no < > & or quotes (it is written into nuget.config). Empty: the Moderato feed (ADR-0013).",

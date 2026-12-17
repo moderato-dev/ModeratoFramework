@@ -54,7 +54,7 @@ try {
   writeFileSync(join(app, 'README.md'), '# Ticketing (mine)\n');
   writeFileSync(join(app, '.gitignore'), '.idea/\n');
   writeFileSync(join(work, 'answers.json'), JSON.stringify({
-    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake',
+    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', modules: 'Catalog',
     localFeed: toPosix(feed), localJs: toPosix(jsFeed),
   }, null, 2));
 
@@ -85,6 +85,7 @@ try {
   check(claude.includes('|Hosting|Container Apps; background work in the web host') && claude.includes('|Identity provider · sign-in|Fake OIDC (choose a provider before production) · BFF|')
     && claude.includes('\nSupport tickets for the help desk.\n'), 'CLAUDE.md: choices filled');
   check(claude.includes('|Tickets|<Azure Boards>, key <1234>|'), 'CLAUDE.md: an undecided choice keeps its placeholder');
+  check(existsSync(join(app, 'src', 'Ticketing.Catalog')) || existsSync(join(app, 'src', 'modules', 'Catalog')) || read('Ticketing.slnx').includes('Catalog'), 'the Catalog module is generated and in the solution');
   check(existsSync(join(app, 'src', 'Ticketing.Host', 'openapi', 'Ticketing.Host.json')), 'first build: the host wrote its OpenAPI document');
   check(existsSync(join(app, 'src', 'js', 'apps', 'web', 'dist', 'index.html')), 'first build: the frontend is built');
 

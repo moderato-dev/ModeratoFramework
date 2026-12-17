@@ -55,6 +55,13 @@ internal sealed class AppSchema
                 problems.Add($"{name}: {problem}");
         }
 
+        if (answers["modules"] is JsonValue modules && modules.TryGetValue<string>(out var list))
+        {
+            var reserved = new[] { (string?)answers["name"], "Audit" };
+            problems.AddRange(list.Split(',').Where(m => reserved.Contains(m)).Distinct()
+                .Select(m => $"modules: '{m}' is the name of the app or a framework module"));
+        }
+
         if (isComplete)
             problems.AddRange(Required.Where(r => answers[r] is null).Select(r => $"{r}: required{Find(r)!.Pass()}"));
         return problems;

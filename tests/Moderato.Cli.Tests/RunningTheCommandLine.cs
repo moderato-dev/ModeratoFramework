@@ -55,6 +55,15 @@ public sealed class RunningTheCommandLine : IDisposable
     }
 
     [Fact]
+    public void The_modules_flag_adds_a_module_step_per_name_to_the_plan()
+    {
+        var exit = Run(new RecordingProcesses(), ["new", "Ticketing", "--auth", "fake", "--modules", "Catalog,Orders", "--dry-run", "--yes"]);
+
+        Assert.Equal(0, exit);
+        Assert.Contains("dotnet new moderato-module -n Orders --app Ticketing", _out.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Flags_override_the_answers_file()
     {
         var file = _folder.Write("answers/app.json", """{ "name": "Ticketing", "hosting": "app-service", "worker": true }""");

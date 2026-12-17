@@ -46,6 +46,21 @@ public sealed class PlanningTheStart
         Assert.Contains("--tenants contoso,fabrikam", plan[1], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Each_module_is_generated_in_order_after_the_files_are_moved()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Orders" }""", isBuildIncluded: false);
+
+        Assert.Equal(
+        [
+            "dotnet new moderato-module -n Catalog --app Ticketing",
+            "dotnet new moderato-module -n Orders --app Ticketing",
+            "write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework at v1.4.0, plugin moderato",
+        ], plan[3..6]);
+        Assert.StartsWith("move the generated files", plan[2], StringComparison.Ordinal);
+        Assert.DoesNotContain("--modules", plan[1], StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("fake")]
     [InlineData("windows")]

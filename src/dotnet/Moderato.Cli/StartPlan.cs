@@ -42,6 +42,8 @@ internal static class StartPlan
             new WriteClaudeSettingsStep(Path.Combine(output, ".claude", "settings.json"), settings.Version),
             new FillChoicesStep(Path.Combine(output, "CLAUDE.md"), answers),
         ];
+        steps.InsertRange(3, ((string?)answers["modules"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(module => new RunStep("dotnet", ["new", "moderato-module", "-n", module, "--app", name], output)));
         if (settings.IsBuildIncluded)
         {
             steps.AddRange(

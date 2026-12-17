@@ -58,6 +58,27 @@ public sealed class ValidatingTheAnswers
     }
 
     [Fact]
+    public void Modules_are_a_comma_separated_list_of_pascal_case_names()
+    {
+        Assert.Empty(Validate("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Orders" }"""));
+        Assert.Single(Validate("""{ "name": "Ticketing", "auth": "fake", "modules": "catalog" }"""));
+    }
+
+    [Fact]
+    public void A_module_listed_twice_is_refused()
+    {
+        Assert.Equal(["modules: 'Catalog' is listed twice"], Validate("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Catalog" }"""));
+    }
+
+    [Theory]
+    [InlineData("Ticketing,Orders", "Ticketing")]
+    [InlineData("Audit", "Audit")]
+    public void A_module_named_like_the_app_or_Audit_is_refused(string modules, string name)
+    {
+        Assert.Equal([$"modules: '{name}' is the name of the app or a framework module"], Validate($$"""{ "name": "Ticketing", "auth": "fake", "modules": "{{modules}}" }"""));
+    }
+
+    [Fact]
     public void A_value_that_misses_the_pattern_shows_the_pattern()
     {
         Assert.Equal(["name: 'ticketing app' does not match ^[A-Z][A-Za-z0-9]*$"], Validate("""{ "name": "ticketing app", "auth": "fake" }"""));
