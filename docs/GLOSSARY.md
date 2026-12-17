@@ -37,6 +37,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
+|Module host|Test host of one module without an app (`ModuleHostBuilder` in `Moderato.Testing.Integration`): the module, the platform defaults, test sign-in, fake clock, in-memory test server|-|ADR-0044 (Tests)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
 |Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|

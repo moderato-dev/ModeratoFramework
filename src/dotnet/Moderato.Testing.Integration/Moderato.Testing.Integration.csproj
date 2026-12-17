@@ -13,6 +13,17 @@
     <!-- RelayAsync (one relay pass) and Jobs (the in-memory job adapter): the background work a test runs by hand. -->
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <!-- ModuleHostBuilder: the framework pieces a host gives a module (the same extension methods the app's Program calls, ADR-0044). -->
+    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <InternalsVisibleTo Include="Moderato.Testing.Integration.Tests" />
   </ItemGroup>
 </Project>
