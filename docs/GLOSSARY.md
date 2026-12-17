@@ -76,6 +76,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |ADR|Decision record: the why; skills cite the number|-|`docs/adr/`|
 |Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
 |Shared vectors|Test cases in one JSON file that the .NET and the JavaScript test suites both run, so both stacks behave the same (ICU formatting: `tests/Shared/LocalizationContract`)|-|ADR-0045|
+|Start CLI|`Moderato.Cli`, the .NET tool `moderato`: `dnx Moderato.Cli new <App>` turns an empty repository into an app that builds (templates, Claude Code settings, choices, first build); never re-implements the template|.NET tool, `dnx` (`dotnet tool exec`), System.CommandLine|#147, `Moderato.Cli.md`|
+|App parameters schema|`moderato-app.schema.json` in the start CLI: JSON Schema 2020-12 of every `new` parameter; flags, help, prompts and the validation of answers files read it. `x-ask` = when to ask, `x-template-parameter` = passed to `dotnet new`|JSON Schema|`Moderato.Cli.md`|
+|Answers file|JSON with the parameters of `moderato new` (`--from <file.json>`), validated against the app parameters schema; makes the run non-interactive|-|`Moderato.Cli.md`|
+|Start plan|The ordered steps `moderato new` runs; deterministic from the answers, printed by `--dry-run`|-|`Moderato.Cli.md`|
 |Harness|`samples/Ticketing`: built from skills + templates only to find gaps|-|`README.md`|
 |Gap|Missing or wrong framework piece found while building; becomes an issue, never a sample workaround|-|`framework-feedback`|
 |Gate|Check that must pass: build (0 warnings), CI on ready PRs (tests, docs-check), on-demand nightly (slow tests, pack/template smokes)|-|`docs/MAINTAINING.md`|

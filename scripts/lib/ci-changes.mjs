@@ -27,12 +27,13 @@ const PACK = [
 ];
 
 const TEMPLATE = [
-  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/js/packages/generators/**',
+  // The template job also runs cli-smoke: the start CLI (#147) drives moderato-app and mirrors its parameters.
+  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/dotnet/Moderato.Cli/**', 'src/js/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
   'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
   'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.Audit*/**', 'src/dotnet/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
-  'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
+  'scripts/template-smoke.mjs', 'scripts/cli-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];
 
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.

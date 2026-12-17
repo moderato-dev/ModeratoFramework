@@ -1,0 +1,59 @@
+using System.Text.Json.Nodes;
+
+namespace Moderato.Cli.Tests;
+
+public sealed class PlanningTheStart
+{
+    private static readonly string Output = Path.Combine(Path.GetTempPath(), "Ticketing");
+
+    private static string[] Plan(string answers, string version = "1.4.0", bool isBuildIncluded = true)
+    {
+        var resolved = Answers.Resolve(AppSchema.Load(), JsonNode.Parse(answers)!.AsObject(), prompter: null);
+        return [.. StartPlan.Create(resolved, new StartSettings(Output, version, isBuildIncluded)).Select(step => step.Describe(Output))];
+    }
+
+    [Fact]
+    public void The_plan_installs_the_templates_of_the_tool_version_generates_configures_and_builds_in_this_order()
+    {
+        Assert.Equal(
+        [
+            "dotnet new install Moderato.Templates::1.4.0 --force",
+            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0",
+            "move the generated files from .moderato-new into . (an existing README or LICENSE is kept)",
+            "write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework at v1.4.0, plugin moderato",
+            "fill the choices in CLAUDE.md",
+            "dotnet build Ticketing.slnx",
+            "pnpm install --no-frozen-lockfile",
+            "pnpm api:generate",
+            "pnpm build",
+        ], Plan("""{ "name": "Ticketing" }"""));
+    }
+
+    [Fact]
+    public void Template_parameters_become_dotnet_new_options_and_a_local_feed_is_also_the_templates_source()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "worker": true, "localFeed": "/packs/nuget", "localJs": "/packs/npm" }""");
+
+        Assert.Equal("dotnet new install Moderato.Templates::1.4.0 --force --add-source /packs/nuget", plan[0]);
+        Assert.Equal("dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --local-feed /packs/nuget --local-js /packs/npm", plan[1]);
+    }
+
+    [Fact]
+    public void Without_the_build_the_plan_ends_after_the_files()
+    {
+        Assert.Equal("fill the choices in CLAUDE.md", Plan("""{ "name": "Ticketing" }""", isBuildIncluded: false)[^1]);
+    }
+
+    [Fact]
+    public void The_development_version_writes_the_marketplace_without_a_ref()
+    {
+        Assert.Contains("write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework (no ref: development version), plugin moderato",
+            Plan("""{ "name": "Ticketing" }""", version: "0.0.0-dev"));
+    }
+
+    [Fact]
+    public void The_same_answers_give_the_same_plan()
+    {
+        Assert.Equal(Plan("""{ "name": "Ticketing", "worker": true }"""), Plan("""{ "worker": true, "name": "Ticketing" }"""));
+    }
+}

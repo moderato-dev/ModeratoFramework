@@ -126,7 +126,9 @@
     <Project Path="src/dotnet/Moderato.Layer.Testing/Moderato.Layer.Testing.csproj" />
   </Folder>
   <Folder Name="/Templates/">
+    <Project Path="src/dotnet/Moderato.Cli/Moderato.Cli.csproj" />
     <Project Path="src/dotnet/Moderato.Templates/Moderato.Templates.csproj" />
+    <Project Path="tests/Moderato.Cli.Tests/Moderato.Cli.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Packages.props" />

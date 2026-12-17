@@ -18,6 +18,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
 |JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
 |`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/js/packages/generators`|Built, gated by `template-smoke`|
+|Start CLI `dnx Moderato.Cli new <App>` (empty repository → app that builds)|`src/dotnet/Moderato.Cli`|Built, gated by `cli-smoke`|
 |Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
 |Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
 |Project template (copyable files)|`templates/project/`|Built|
@@ -41,6 +42,12 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 4. Strict by default: nullable, warnings as errors, analyzers.
 5. Feedback close to the code: IDE → commit hook → build → PR.
 6. The framework grows: general feedback becomes a rule, check or skill.
+
+## Start an app
+```bash
+dnx Moderato.Cli new <App>                 # in an empty repository: generate, configure Claude Code, first build
+```
+Parameters, non-interactive use (`--yes`, `--from <file.json>`) and the plan (`--dry-run`): [Moderato.Cli](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md).
 
 ## Plugins
 ```bash

@@ -2,6 +2,8 @@
 
 `dotnet new` templates derived from the compiled Banking reference: `moderato-app`, `moderato-module`, `moderato-feature`.
 
+A new app: `dnx Moderato.Cli new <App>` does install + `moderato-app` + Claude Code settings + first build ([Moderato.Cli](Moderato.Cli.md)).
+
 ## Install
 1. `dotnet new install Moderato.Templates` (from the Moderato feed; locally: `dotnet new install .nuget-local/Moderato.Templates.<version>.nupkg`)
 2. Generate: app once, then modules and features inside the app root.

@@ -41,7 +41,7 @@ const LEVEL_TABLE = {
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
-const FAMILY_LEVEL = { AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling' };
+const FAMILY_LEVEL = { AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
 // Level-1 packages every level-1 package may use.
 const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 const JS_LEVEL = {
@@ -91,7 +91,7 @@ export const FOLDERS = ['/Build/', '/Level0/', '/Level1/', '/Level2/', '/Modules
 export function solutionFolder(id) {
   const level = packageLevel(id);
   if (level === undefined) throw new Error(`${id} has no package level: add it to the level table in scripts/lib/packages.mjs (ADR-0042)`);
-  if (level === 'tooling') return id === 'Moderato.Templates' ? '/Templates/' : '/Build/';
+  if (level === 'tooling') return ['Moderato.Templates', 'Moderato.Cli'].includes(id) ? '/Templates/' : '/Build/';
   if (level === 'bundle') return '/Layers/';
   if (level === 3) return '/Modules/';
   return family(id) === 'Testing' ? '/Testing/' : `/Level${level}/`;

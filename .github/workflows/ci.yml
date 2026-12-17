@@ -136,6 +136,7 @@ jobs:
         run: bash scripts/ci/start-sql.sh
       - run: pnpm install --frozen-lockfile
       - run: node scripts/template-smoke.mjs
+      - run: node scripts/cli-smoke.mjs
 
   e2e-fast:
     needs: changes

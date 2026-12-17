@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moderato:cli:moderato-app",
+  "title": "moderato new",
+  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Location of this schema, for editors; ignored."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the app: the solution, the host projects (<Name>.Host) and the frontend scope (@<name>/web). PascalCase, letters and digits.",
+      "pattern": "^[A-Z][A-Za-z0-9]*$",
+      "x-ask": "Always, unless the request names the app."
+    },
+    "description": {
+      "type": "string",
+      "description": "What the app does, for whom: one sentence under the title of CLAUDE.md.",
+      "default": "",
+      "x-ask": "Always: one sentence; an AI may draft it from the request and confirm it."
+    },
+    "worker": {
+      "type": "boolean",
+      "description": "Adds the worker host (src/<Name>.Worker): the modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire). Without it background work runs in the web host.",
+      "default": false,
+      "x-template-parameter": "worker",
+      "x-ask": "When the app has heavy or long-running background jobs; small apps start without it (ADR-0044)."
+    },
+    "hosting": {
+      "type": "string",
+      "description": "Azure hosting of the backend (CLAUDE.md choices table, Hosting).",
+      "enum": ["undecided", "app-service", "container-apps", "functions"],
+      "x-enum-titles": { "app-service": "App Service", "container-apps": "Container Apps", "functions": "Functions" },
+      "default": "undecided",
+      "x-ask": "When the hosting is known; App Service for a stable, larger app, Container Apps for a small one that scales to zero."
+    },
+    "identityProvider": {
+      "type": "string",
+      "description": "Who signs people in; every sign-in ends in the BFF cookie (ADR-0036). CLAUDE.md choices table, Identity provider.",
+      "enum": ["undecided", "entra-id", "entra-external-id", "google", "windows", "local"],
+      "x-enum-titles": { "entra-id": "Entra ID", "entra-external-id": "Entra External ID", "google": "Google", "windows": "Windows (Negotiate)", "local": "Local accounts (ASP.NET Core Identity)" },
+      "default": "undecided",
+      "x-ask": "Always: a business decision per app; never guess it."
+    },
+    "timeZone": {
+      "type": "string",
+      "description": "Default time zone of the app, an IANA id such as Europe/Brussels (CLAUDE.md choices table). Empty: undecided.",
+      "pattern": "^$|^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$",
+      "default": "",
+      "x-ask": "When dates are shown to people or deadlines matter."
+    },
+    "tickets": {
+      "type": "string",
+      "description": "Where the tickets of the app live (CLAUDE.md choices table, Tickets).",
+      "enum": ["undecided", "azure-boards", "github-issues", "jira"],
+      "x-enum-titles": { "azure-boards": "Azure Boards", "github-issues": "GitHub Issues", "jira": "Jira" },
+      "default": "undecided",
+      "x-ask": "When the team tracks work; branch names carry the ticket key."
+    },
+    "ticketKey": {
+      "type": "string",
+      "description": "Ticket key or an example of it (a Jira project key, an Azure Boards work item number); empty: a placeholder.",
+      "default": "",
+      "x-ask": "When tickets is set."
+    },
+    "localFeed": {
+      "type": "string",
+      "description": "Framework development: folder of locally packed Moderato packages (node scripts/pack-local.mjs). Moderato.Templates is installed from it and the app's nuget.config uses it. Empty: the Moderato feed (ADR-0013).",
+      "default": "",
+      "x-template-parameter": "localFeed"
+    },
+    "localJs": {
+      "type": "string",
+      "description": "Framework development: folder of locally packed @moderato/* tarballs (node scripts/pack-local-js.mjs). Empty: the Moderato npm registry (ADR-0013).",
+      "default": "",
+      "x-template-parameter": "localJs"
+    }
+  }
+}

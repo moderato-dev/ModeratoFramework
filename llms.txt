@@ -62,6 +62,7 @@
 - [Moderato.Auditing.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Abstractions.md)
 - [Moderato.Auditing.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Primitives.md)
 - [Moderato.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.md)
+- [Moderato.Cli](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md)
 - [Moderato.Context](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Context.md)
 - [Moderato.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Contracts.md)
 - [Moderato.Domain](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Domain.md)

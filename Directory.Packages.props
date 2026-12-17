@@ -74,6 +74,11 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
   </ItemGroup>
 
+  <!-- Start CLI (Moderato.Cli, #147): the native command-line parser. -->
+  <ItemGroup>
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
+  </ItemGroup>
+
   <!-- Testing (xunit.v3 4.x runs on Microsoft.Testing.Platform v2, see global.json) -->
   <ItemGroup>
     <PackageVersion Include="Bogus" Version="35.6.5" />

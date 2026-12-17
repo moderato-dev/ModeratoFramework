@@ -21,7 +21,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 |Convention (rule)|skill reference, checklist, Banking snippet, analyzer or convention test (help link → ADR)|tests, docs-check|
 |Banking code inside a snippet region|`node scripts/snippets.mjs` (rewrites the skill blocks)|Banking tests, docs-check|
 |Package public API|`PublicAPI.Unshipped.txt` (RS0016/RS0017 fail the build until it matches), `<Package>.md`, skills that use it, Banking snippet; breaking → `!` + upgrade guide|build, `pack-smoke`|
-|Template or generator|`new-feature`/`new-module` skill|`template-smoke`|
+|Template or generator|`new-feature`/`new-module` skill; an app template parameter → `moderato-app.schema.json` (`Moderato.Cli`)|`template-smoke`, `cli-smoke`|
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|
 |Skill or plugin|`llms.txt` (`build-llms-txt`)|docs-check|
@@ -45,6 +45,7 @@ dotnet test --solution Moderato.slnx -p:ModeratoSlowTests=true   # + SQL Server 
 dotnet test --project tests/Moderato.Messaging.AzureServiceBus.Tests -p:ModeratoServiceBusTests=true   # + Service Bus emulator (Docker host only)
 node scripts/pack-smoke.mjs               # gate for package changes: pack + build a consumer of the packed SDK
 node scripts/template-smoke.mjs           # gate for template changes (slow): generate app + module + feature, build, test; reuses current packs (--pack forces)
+node scripts/cli-smoke.mjs                # gate for Moderato.Cli: dnx the packed tool with --from in a fresh repo, first build
 (cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes

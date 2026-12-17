@@ -41,7 +41,7 @@ describe('packageLevel places every package on its ADR-0042 level', () => {
     'Moderato.Domain': 1, 'Moderato.Context': 1, 'Moderato.Modularity': 1, 'Moderato.Localization': 1, 'Moderato.Jobs': 1, 'Moderato.Jobs.InMemory': 1, 'Moderato.Messaging.InProcess': 1,
     'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2,
     'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
-    'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Layer.Host': 'bundle',
+    'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Cli': 'tooling', 'Moderato.Layer.Host': 'bundle',
     '@moderato/ui-contracts': 0, '@moderato/api': 1, '@moderato/shell': 2, '@moderato/generators': 'tooling',
   };
   for (const [id, level] of Object.entries(cases)) test(`${id} is on ${level}`, () => assert.equal(packageLevel(id), level));
@@ -90,7 +90,7 @@ describe('solutionFolder follows the package levels', () => {
     'Moderato.Results': '/Level0/', 'Moderato.StronglyTypedValues.Generators': '/Level0/', 'Moderato.Contracts': '/Level0/',
     'Moderato.Localization': '/Level1/', 'Moderato.Context': '/Level1/', 'Moderato.Messaging.Abstractions': '/Level1/', 'Moderato.Modularity': '/Level1/',
     'Moderato.AspNetCore.ETags': '/Level2/', 'Moderato.Jobs.Hangfire': '/Level2/', 'Moderato.Http': '/Level2/', 'Moderato.Migrations': '/Level2/',
-    'Moderato.Modules.Audit': '/Modules/', 'Moderato.Modules.Audit.Migrations': '/Modules/', 'Moderato.Testing.Integration': '/Testing/', 'Moderato.Testing.Integration.EntityFrameworkCore': '/Testing/', 'Moderato.Layer.Host': '/Layers/', 'Moderato.Templates': '/Templates/',
+    'Moderato.Modules.Audit': '/Modules/', 'Moderato.Modules.Audit.Migrations': '/Modules/', 'Moderato.Testing.Integration': '/Testing/', 'Moderato.Testing.Integration.EntityFrameworkCore': '/Testing/', 'Moderato.Layer.Host': '/Layers/', 'Moderato.Templates': '/Templates/', 'Moderato.Cli': '/Templates/',
   };
   for (const [id, folder] of Object.entries(cases)) test(`${id} goes to ${folder}`, () => assert.equal(solutionFolder(id), folder));
   test('a package without a level is refused and points to the level table', () => assert.throws(() => solutionFolder('Moderato.Unknown'), /no package level.*scripts\/lib\/packages\.mjs/));

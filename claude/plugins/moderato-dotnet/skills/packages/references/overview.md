@@ -8,6 +8,7 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |`Moderato.Sdk`|MSBuild SDK: strict props, `.globalconfig`, lock files, `Moderato.*` versions, adds `Moderato.Analyzers` (opt out: `<ModeratoAnalyzers>false</ModeratoAnalyzers>`)|—|
 |`Moderato.Analyzers`|`MOD0xxx`: results (never discard, exhaustive switches), `Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer and module references; code fixes (`Moderato.Analyzers.CodeFixes`, same package)|analyzer only|
 |`Moderato.Templates`|`dotnet new` template pack: `moderato-app`, `moderato-module`, `moderato-feature` (installed, not referenced)|—|
+|`Moderato.Cli`|Start CLI (.NET tool `moderato`): `dnx Moderato.Cli new <App>` installs the matching templates, generates, configures Claude Code and builds; parameters in a shipped JSON Schema (run, not referenced)|—|
 
 ## Package levels (ADR-0042)
 A package depends only on lower levels. The suffix shows the project layer: `.Primitives` (level 0) → `Domain.Shared`, contracts, messages; `.Abstractions` (level 1) → `Application` and up; no suffix (runtime package, level 1) → `Module`, host, adapters; a technology segment (level 2) → `Api`, `Infrastructure.*`, host. Each package's `<Description>` starts with its project layer. An opt-in family (multitenancy: `ModeratoMultiTenancy`, [Moderato.Sdk](Moderato.Sdk.md)) is referenced only by apps that use it.

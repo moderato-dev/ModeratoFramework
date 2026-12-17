@@ -15,6 +15,8 @@
 |`nuget.config`, `.npmrc`|Moderato packages only from the Moderato feed (ADR-0013)|
 
 ## Generators
+A new app in one command: `dnx Moderato.Cli new <App>` (installs the templates below, runs `moderato-app`, writes `.claude/settings.json`, fills the `CLAUDE.md` choices, first build): [Moderato.Cli](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md).
+
 `dotnet new install Moderato.Templates`; built from `templates/{app,module,feature}` (derived from `tests/Banking`), tested by `node scripts/template-smoke.mjs`. Details: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).
 
 |Command|Creates|
