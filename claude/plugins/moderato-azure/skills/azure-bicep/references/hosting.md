@@ -3,7 +3,7 @@
 |Profile|Backend|Data|Frontend|
 |-|-|-|-|
 |Stable, larger|App Service|Per project, often Azure SQL|Static Web App(s)|
-|Small, ~€0/month|Container Apps, scale to zero (Functions later via `Moderato.Functions`)|Table Storage / Cosmos serverless|Static Web App(s)|
+|Small, ~€0/month|Container Apps, scale to zero|Table Storage / Cosmos serverless|Static Web App(s)|
 
 - Container Apps run the same minimal APIs as App Service. Jobs: Hangfire adapter (`Host:JobsAdapter=Hangfire`) in the app; triggers once on Functions. Messaging: in-process while it is one app, Azure Service Bus (`Host:MessagingTransport=AzureServiceBus`) when modules split.
 - Background work, simple and cheap first (ADR-0044): small apps run it in the web host; heavy jobs → the worker host (`dotnet new moderato-app --worker`, its own Container App; web host `Host:BackgroundWork=Worker`, needs Service Bus + Hangfire); many or variable messages → scale the worker with KEDA on the Service Bus subscriptions. A module split: each service mounts its module, a gateway (YARP) or the BFF keeps the public `/api/<module>` paths.

@@ -14,7 +14,7 @@ Accepted · framework · 2026-12-08
 - Source generators allowed for translations and strongly typed IDs only. Wiring stays explicit.
 - `Moderato.Sdk` adds `Moderato.Analyzers` to every project; opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
 - Architecture rules: analyzers first (fastest feedback), then reflection-based tests in `Moderato.Testing.Architecture`. No external architecture library until IL-level rules (e.g. cycles) are needed.
-- Hosting: Container Apps (scale to zero) first; `Moderato.Functions` later as a separate package.
+- Hosting: Container Apps (scale to zero). Serverless (Azure Functions) stays possible later as a module edge; no package until an app needs it.
 - Names: layer packages `Moderato.Layer.*`; reusable business modules `Moderato.Modules.<Name>.*`; the `IModule` package is `Moderato.Modularity`.
 - Strongly typed IDs: the generator writes a catalog per Domain.Shared assembly, named `<Module>StronglyTypedIds.Catalog`; the module registers it explicitly (`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`); each layer walks the catalog with a generic visitor (`Visit<TId, TValue>()`, no reflection): JSON + OpenAPI in the API, EF converters in the database, own visitor for new hosts. Route binding uses the generated `IParsable`.
 

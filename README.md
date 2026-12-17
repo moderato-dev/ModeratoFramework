@@ -15,7 +15,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|Built: dotnet, react, engineering, azure|
 |Decisions|`docs/adr/`|ADR-0001 to 0033; 0017-0033 Proposed, awaiting review|
 |MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
-|.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc, except `Moderato.Functions` (not built)|
+|.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
 |JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
 |`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/js/packages/generators`|Built, gated by `template-smoke`|
 |Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
