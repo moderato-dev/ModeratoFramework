@@ -155,6 +155,16 @@ export function registrationNameViolation(line) {
   return `${match[1]}.${match[2]}: a registration on the services or a host builder is named Add* (#28), like AddDbContext`;
 }
 
+// PublicAPI files drop `where` clauses, so `this TBuilder` constrained to a host builder is read from the source.
+const genericRegistration = /public static [^(;{]*?\b(\w+)<[^>]*>\(\s*this (\w+) \w+(?:(?!=>)[^{;])*?\bwhere \2\s*:\s*(?:[\w.]+\.)?(IServiceCollection|IHostApplicationBuilder|WebApplicationBuilder|IHostBuilder)\b/g;
+
+/** C# source: one message per generic extension constrained to a host builder whose name is not Add* or Get*. */
+export function genericRegistrationViolations(source, file) {
+  return [...source.matchAll(genericRegistration)]
+    .filter(([, name]) => !/^(Add|Get)[A-Z]/.test(name))
+    .map(([, name, , receiver]) => `${file}: ${name} extends a ${receiver}: a registration is named Add* (#28), like AddDbContext`);
+}
+
 /** Package doc from `_template.md`: name filled in, other placeholders kept, skeleton status under the title. */
 export function packageDoc(template, id) {
   const text = normalizeEol(template).replaceAll('Moderato.<Name>', id);

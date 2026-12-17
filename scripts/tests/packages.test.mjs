@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   packageId, parseNewPackageArgs, solutionFolder, packageLevel, levelRuleViolation, packageCsproj, testCsproj, assemblyMarker,
-  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile, registrationNameViolation,
+  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile, registrationNameViolation, genericRegistrationViolations,
 } from '../lib/packages.mjs';
 
 describe('packageId', () => {
@@ -226,4 +226,23 @@ describe('registrationNameViolation: a DI registration on the services or a host
     ['static X.Ext.WithHangfire(this Microsoft.Extensions.Hosting.IHostBuilder! builder) -> Microsoft.Extensions.Hosting.IHostBuilder!', 'WithHangfire'],
   ];
   for (const [line, name] of refused) test(`refuses ${name} and names the method and the rule`, () => assert.match(registrationNameViolation(line) ?? '', new RegExp(`X\\.Ext\\.${name}\\b.*Add\\*`)));
+});
+
+describe('genericRegistrationViolations: a generic extension constrained to a host builder is a registration too (#28)', () => {
+  test('allows Add* with the constraint on the next line', () => assert.deepEqual(genericRegistrationViolations(`
+    public static TBuilder AddModeratoServiceDefaults<TBuilder>(this TBuilder builder, Action<Options>? configure = null)
+        where TBuilder : IHostApplicationBuilder
+    {`, 'A.cs'), []));
+  test('allows an endpoint convention on a TBuilder constrained to IEndpointConventionBuilder', () => assert.deepEqual(genericRegistrationViolations(
+    'public static TBuilder WithLongRequestTimeout<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder', 'A.cs'), []));
+  test('refuses another name on a TBuilder constrained to IHostApplicationBuilder and names file and method', () => {
+    const violations = genericRegistrationViolations(`
+      public static TBuilder ConfigureDefaults<TBuilder>(this TBuilder builder, Action<Options>? configure = null)
+          where TBuilder : Microsoft.Extensions.Hosting.IHostApplicationBuilder =>
+          builder;`, 'src/X/Ext.cs');
+    assert.equal(violations.length, 1);
+    assert.match(violations[0], /src\/X\/Ext\.cs.*ConfigureDefaults.*Add\*/);
+  });
+  test('refuses a TBuilder constrained to IServiceCollection', () => assert.equal(genericRegistrationViolations(
+    'public static T UseThing<T>(this T services) where T : IServiceCollection', 'A.cs').length, 1));
 });

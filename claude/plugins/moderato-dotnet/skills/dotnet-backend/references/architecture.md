@@ -27,6 +27,7 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
 - Host: `builder.AddModule<BankingModule>()` (template: in `<App>.Composition/AppComposition.cs`, shared by the web and the optional worker host); host pipeline: [api.md](api.md#host-pipeline).
 - `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedValues` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
 - Explicit extension methods; no scanning, no generated registration, no mediator.
+- Names (#28): a registration on `IServiceCollection` or a host builder is `Add*` (`AddModeratoJobs`, `Add<M>Database`); `Map*`/`Use*` on the app and endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set.
 
 ## Handlers
 - One per use case; only coordinates: convert input, load, call domain, save. Returns `Result<TResponse, TError>`.
