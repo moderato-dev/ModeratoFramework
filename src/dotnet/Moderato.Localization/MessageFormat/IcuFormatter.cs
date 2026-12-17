@@ -81,6 +81,7 @@ internal static class IcuFormatter
             (IcuArgumentType.Date or IcuArgumentType.Time, _) when CanFormat(argument.Type, value) =>
                 builder.Append(((IFormattable)value).ToString(DateFormat(argument), culture)),
             (_, string text) => builder.Append(text),
+            (_, bool flag) => builder.Append(flag ? "true" : "false"),
             (_, IFormattable formattable) => builder.Append(formattable.ToString(null, culture)),
             _ => builder.Append(value),
         };

@@ -72,13 +72,21 @@ function compile(pattern: string, { locale, timeZone }: FormatOptions): IntlMess
   return compiled;
 }
 
+/** FormatJS prints a falsy value that is no number or string as '' (`false`); the backend prints `true`/`false`. */
+function withBooleansAsText(values: MessageValues): MessageValues {
+  if (!Object.values(values).some((value) => typeof value === 'boolean')) return values;
+  return Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [name, typeof value === 'boolean' ? String(value) : value]),
+  );
+}
+
 /**
  * Formats an ICU message with FormatJS `intl-messageformat`. Never throws: an invalid message, or one with a missing
  * argument, is returned unformatted (the generated parameter types prevent the latter).
  */
 export function formatIcu(pattern: string, values: MessageValues, options: FormatOptions): string {
   try {
-    const result = compile(pattern, options).format(values);
+    const result = compile(pattern, options).format(withBooleansAsText(values));
     return Array.isArray(result) ? result.join('') : String(result);
   } catch {
     return pattern;

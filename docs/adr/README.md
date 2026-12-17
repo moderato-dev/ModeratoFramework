@@ -31,7 +31,7 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0024](0024-backend-context-propagation-and-names.md)|Context propagation, module names, tenant id|backend|Accepted|
 |[0025](0025-backend-idempotency-transaction-design.md)|Idempotency: one transaction, stored answers|backend|Accepted|
 |[0026](0026-security-frontend-sign-in-via-own-bff.md)|Frontend sign-in through the host's own BFF|security|Accepted|
-|[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget|frontend|Accepted|
+|[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port (i18n superseded by ADR-0045), QUERY codegen, size budget|frontend|Accepted|
 |[0028](0028-frontend-in-the-app-template.md)|Frontend in the app template: local tarballs, host-served build|frontend|Accepted|
 |[0029](0029-testing-fixtures-refuse-unstubbed-outbound-http.md)|Test fixtures refuse outbound HTTP unless stubbed|testing|Accepted|
 |[0030](0030-backend-startup-validation-skipped-at-build-time-openapi.md)|Start-up validation is skipped during the build-time OpenAPI run|backend|Accepted|

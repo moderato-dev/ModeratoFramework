@@ -76,14 +76,29 @@ function bundledBackend(namespaces: readonly NamespaceDefinition[]): BackendModu
   };
 }
 
+/** An invalid locale would make every message fall back to its unformatted text, silently. */
+function assertLocale(locale: string): void {
+  try {
+    Intl.getCanonicalLocales(locale);
+  } catch {
+    throw new RangeError(`@moderato/i18n: '${locale}' is not a BCP 47 locale (write 'en-US', not 'en_US').`);
+  }
+}
+
 /** i18next message format = ICU via FormatJS `intl-messageformat`; disables i18next's own plural/context suffixes. */
 export function icuFormat(options: { timeZone?: string | undefined } = {}): I18nFormatModule {
+  const validLocales = new Set<string>();
   return {
     type: 'i18nFormat',
     parse(res: unknown, opts: { values?: MessageValues } | undefined, lng: string | undefined) {
       if (typeof res !== 'string') return res;
+      const locale = lng ?? 'en';
+      if (!validLocales.has(locale)) {
+        assertLocale(locale);
+        validLocales.add(locale);
+      }
       return formatIcu(res, opts?.values ?? {}, {
-        locale: lng ?? 'en',
+        locale,
         ...(options.timeZone ? { timeZone: options.timeZone } : {}),
       });
     },

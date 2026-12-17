@@ -6,6 +6,7 @@ import {
   defineNamespace,
   getTranslator,
   I18nProvider,
+  icuFormat,
   pickLanguage,
   useTranslation,
   type NoParameters,
@@ -81,6 +82,24 @@ describe('createI18n', () => {
     const i18n = await createI18n({ language: 'en', namespaces: [demo] });
     await i18n.changeLanguage('nl');
     expect(getTranslator(i18n, 'demo')('demo.title')).toBe('Rekeningen');
+  });
+});
+
+describe('icuFormat', () => {
+  /** The call i18next makes for each message. */
+  function formatIn(language: string, pattern: string, values: Record<string, number>): unknown {
+    const format = icuFormat() as unknown as {
+      parse(res: string, options: { values: Record<string, number> }, lng: string): unknown;
+    };
+    return format.parse(pattern, { values }, language);
+  }
+
+  it('rejects a language that is not a BCP 47 locale instead of showing every message unformatted', () => {
+    expect(() => formatIn('en_US', '{n, number}', { n: 1 })).toThrow("'en_US' is not a BCP 47 locale");
+  });
+
+  it('formats in a valid BCP 47 locale', () => {
+    expect(formatIn('nl-BE', '{n, number}', { n: 1234.5 })).toBe('1.234,5');
   });
 });
 

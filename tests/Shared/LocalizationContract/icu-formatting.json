@@ -1,8 +1,10 @@
 {
-  "$comment": "One set of ICU vectors for both stacks: Moderato.Localization.Tests (FormattingAMessage) and @moderato/i18n (icu-formatting.test.ts). A message formats identically in a ProblemDetails detail and in the browser. Dates: {\"date\": ISO-8601}, shown in timeZone.",
+  "$comment": "One set of ICU vectors for both stacks: Moderato.Localization.Tests (FormattingTheSharedCases) and @moderato/i18n (icu-formatting.test.ts). A message formats identically in a ProblemDetails detail and in the browser. Dates: {\"date\": ISO-8601}, shown in timeZone.",
   "timeZone": "UTC",
   "cases": [
     { "name": "simple placeholders", "locale": "en", "pattern": "At most {maximum} accounts; you have {actual}.", "values": { "maximum": 5, "actual": 6 }, "expected": "At most 5 accounts; you have 6." },
+    { "name": "boolean true", "locale": "en", "pattern": "Active: {b}", "values": { "b": true }, "expected": "Active: true" },
+    { "name": "boolean false", "locale": "en", "pattern": "Active: {b}", "values": { "b": false }, "expected": "Active: false" },
     { "name": "null is empty text", "locale": "en", "pattern": "Hello {name}!", "values": { "name": null }, "expected": "Hello !" },
 
     { "name": "number en", "locale": "en", "pattern": "{n, number}", "values": { "n": 1234.5 }, "expected": "1,234.5" },

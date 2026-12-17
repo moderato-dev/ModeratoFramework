@@ -1,4 +1,4 @@
-# ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port, QUERY codegen, size budget
+# ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port (i18n superseded by ADR-0045), QUERY codegen, size budget
 
 Accepted · frontend · 2026-12-11
 
