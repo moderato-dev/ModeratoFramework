@@ -23,6 +23,8 @@ const jsFeed = join(root, '.npm-local');
 const version = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8')).version;
 const work = mkdtempSync(join(tmpdir(), 'moderato-cli-smoke-'));
 const app = join(work, 'repo');
+// An app lives in a git repository: MinVer (ADR-0046) warns outside one, and CI (CI=true) keeps that warning, an error.
+for (const args of [['init', '-q'], ['-c', 'user.name=smoke', '-c', 'user.email=smoke@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'smoke']]) execFileSync('git', args, { cwd: work });
 const env = { ...process.env, NUGET_PACKAGES: join(root, LOCAL_PACKAGES), DOTNET_CLI_HOME: join(work, 'cli-home'), DOTNET_NOLOGO: '1' };
 
 const step = (text) => console.log(`\n== ${text}`);

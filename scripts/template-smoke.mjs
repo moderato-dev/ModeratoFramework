@@ -32,6 +32,8 @@ const work = mkdtempSync(join(tmpdir(), 'moderato-template-smoke-'));
 const hive = join(work, 'hive');
 const app = join(work, 'Ticketing');
 mkdirSync(hive);
+// An app lives in a git repository: MinVer (ADR-0046) warns outside one, and CI (CI=true) keeps that warning, an error.
+for (const args of [['init', '-q'], ['-c', 'user.name=smoke', '-c', 'user.email=smoke@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'smoke']]) execFileSync('git', args, { cwd: work });
 
 const APP = 'Ticketing';
 const MODULE = 'Catalog';
