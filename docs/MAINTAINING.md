@@ -10,7 +10,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`|
 |Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
 |Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
-|Templates and generators|`new-feature`/`new-module` skills, Ticketing|`template-smoke`; harness change requests (#61)|
+|Templates and generators|`new-feature`/`new-module` skills, Ticketing; app template parameters → `moderato-app.schema.json`|`template-smoke`, `cli-smoke`; harness change requests (#61)|
 |`version.json` (committed: `0.0.0-dev`, ADR-0038)|SDK, `@moderato/*`, plugins, templates, devcontainer tag|`sync-version --check` (also fails on a committed real version)|
 |Skills and plugins|`llms.txt`|`build-llms-txt --check`|
 |ADRs|ADR numbers cited anywhere in the framework|docs-check|
@@ -30,8 +30,8 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
-|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates)|
-|On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
+|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); `cli-smoke` (`Moderato.Cli`, the app template's parameters, `CLAUDE.md` and `.claude/`; other template files: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates)|
+|On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, `cli-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |On demand|harness change requests on Ticketing (#61)|
 |Dispatched (`release.yml`, no schedule, no tag trigger)|the release: version, stamp, pack, publish, image, GitHub release ([Releases](#releases))|

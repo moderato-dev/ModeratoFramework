@@ -31,10 +31,16 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['tests/Shared/LocalizationContract/icu-formatting.json']), only('dotnet', 'frontend')));
   test('a package change runs the .NET job with pack-smoke', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Results/Result.cs']), only('dotnet', 'pack')));
-  test('the start CLI runs the template job (template-smoke + cli-smoke) with the .NET job and pack-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Cli/CliApp.cs']), only('dotnet', 'pack', 'template')));
-  test('the CLI smoke script runs the template job', () =>
-    assert.deepEqual(affectedJobs(['scripts/cli-smoke.mjs']), only('dotnet', 'template')));
+  test('the start CLI runs cli-smoke with the .NET job and pack-smoke, not template-smoke', () =>
+    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Cli/CliApp.cs']), only('dotnet', 'pack', 'cli')));
+  test('the CLI smoke script runs only cli-smoke', () =>
+    assert.deepEqual(affectedJobs(['scripts/cli-smoke.mjs']), only('cli')));
+  test('the app template files the CLI reads or edits also run cli-smoke', () => {
+    for (const file of ['templates/app/.template.config/template.json', 'templates/app/CLAUDE.md', 'templates/app/.claude/settings.json'])
+      assert.deepEqual(affectedJobs([file]), only('dotnet', 'template', 'e2e', 'cli'), file);
+  });
+  test('another app template file leaves cli-smoke to the nightly run', () =>
+    assert.deepEqual(affectedJobs(['templates/app/src/ModeratoApp.Host/Program.cs']), only('dotnet', 'template', 'e2e')));
   test('an SDK change also runs template-smoke', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Sdk/Sdk/Sdk.props']), only('dotnet', 'pack', 'template')));
   test('a template change runs the .NET job, template-smoke and E2E-fast', () =>

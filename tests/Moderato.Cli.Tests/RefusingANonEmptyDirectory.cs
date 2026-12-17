@@ -10,6 +10,9 @@ public sealed class RefusingANonEmptyDirectory
         folder.Write("README.md", "# Ticketing");
         folder.Write("LICENSE");
         folder.Write("LICENSE.md");
+        folder.Write(".gitignore", "bin/");
+        folder.Write(".gitattributes", "* text=auto");
+        folder.Write(".moderato-new/left-over.txt");
 
         Assert.Empty(TargetDirectory.Blockers(folder.Path));
     }
@@ -19,9 +22,9 @@ public sealed class RefusingANonEmptyDirectory
     {
         using var folder = new TempFolder();
         folder.Write("src/Program.cs");
-        folder.Write(".gitignore");
+        folder.Write(".editorconfig");
 
-        Assert.Equal([".gitignore", "src"], TargetDirectory.Blockers(folder.Path));
+        Assert.Equal([".editorconfig", "src"], TargetDirectory.Blockers(folder.Path));
     }
 
     [Fact]

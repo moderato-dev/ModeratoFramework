@@ -153,7 +153,7 @@ internal static class CliApp
         var blockers = TargetDirectory.Blockers(root);
         if (blockers.Count > 0 && !request.IsForced)
         {
-            env.Error.WriteLine($"{root} is not empty: {string.Join(", ", blockers)}. Start in an empty folder (a new repository with only .git, README and LICENSE is fine) or pass --force.");
+            env.Error.WriteLine($"{root} is not empty: {string.Join(", ", blockers)}. Start in an empty folder (a new repository with only .git, README, LICENSE, .gitignore and .gitattributes is fine) or pass --force.");
             return 1;
         }
 
@@ -167,8 +167,25 @@ internal static class CliApp
             return 0;
         }
 
+        if (env.Version == ClaudeSettings.DevelopmentVersion && (string?)answers["localFeed"] is not { Length: > 0 })
+        {
+            env.Error.WriteLine($"Moderato.Cli {env.Version} is a local build: no Moderato.Templates of that version is published. Pass --local-feed <folder> (node scripts/pack-local.mjs in the framework repo; for the frontend also --local-js), or run a released version.");
+            return 1;
+        }
+
         Directory.CreateDirectory(root);
-        var exit = new PlanRunner(env.Processes, env.Out, env.Error).Run(plan, root);
+        TargetDirectory.RemoveStaging(root);
+        var exit = 1;
+        try
+        {
+            exit = new PlanRunner(env.Processes, env.Out, env.Error).Run(plan, root);
+        }
+        finally
+        {
+            if (exit != 0)
+                TargetDirectory.RemoveStaging(root);
+        }
+
         if (exit == 0)
             env.Out.WriteLine($"{answers["name"]} is ready in {root}. Open Claude Code there; CLAUDE.md lists the choices still to make.");
         return exit;

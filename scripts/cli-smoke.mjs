@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gate for the start CLI (#147): packs locally, runs the packed Moderato.Cli the way people do (`dnx` = `dotnet tool exec`),
-// non-interactive with an answers file, in a fresh repository (only .git and README.md) in a temp folder outside the repo, and
+// non-interactive with an answers file, in a fresh repository (with README.md and an ignore file) in a temp folder outside the repo, and
 // checks the result: generated, README kept, .claude/settings.json, CLAUDE.md choices, first build (OpenAPI document, built frontend).
 // Usage: node scripts/cli-smoke.mjs [--pack | --no-pack] [--keep]
 //   (default)  pack .nuget-local/ and .npm-local/ unless their stamp matches the pack inputs (scripts/lib/pack-inputs.mjs, #128)
@@ -49,9 +49,10 @@ try {
     }
   }
 
-  step('a fresh repository: .git and README.md only');
+  step('a fresh repository: .git, README.md and an ignore file');
   mkdirSync(join(app, '.git'), { recursive: true });
   writeFileSync(join(app, 'README.md'), '# Ticketing (mine)\n');
+  writeFileSync(join(app, '.gitignore'), '.idea/\n');
   writeFileSync(join(work, 'answers.json'), JSON.stringify({
     name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', identityProvider: 'entra-id',
     localFeed: toPosix(feed), localJs: toPosix(jsFeed),
@@ -69,6 +70,7 @@ try {
 
   check(existsSync(join(app, 'Ticketing.slnx')) && !existsSync(join(app, '.moderato-new')), 'generated into the repository root, staging folder gone');
   check(read('README.md') === '# Ticketing (mine)\n', 'the existing README is kept');
+  check(read('.gitignore').includes('\n# Kept from the repository\n.idea/\n'), 'the existing ignore lines are kept after the generated ones');
   const settings = JSON.parse(read('.claude', 'settings.json'));
   const source = settings.extraKnownMarketplaces?.moderato?.source ?? {};
   const expectedRef = version === '0.0.0-dev' ? undefined : `v${version}`;

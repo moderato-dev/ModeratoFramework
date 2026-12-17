@@ -4,6 +4,8 @@ namespace Moderato.Cli.Tests;
 
 public sealed class ValidatingTheAnswers
 {
+    private static readonly string[] CheckedTypes = ["string", "boolean"];
+
     private static IReadOnlyList<string> Validate(string json, bool isComplete = true) =>
         AppSchema.Load().Validate(JsonNode.Parse(json)!.AsObject(), isComplete);
 
@@ -46,14 +48,33 @@ public sealed class ValidatingTheAnswers
     }
 
     [Fact]
-    public void The_schema_uses_only_the_keywords_the_validator_checks()
+    public void The_schema_uses_only_the_keywords_and_types_the_validator_checks()
     {
-        string[] checkedKeywords = ["type", "description", "default", "enum", "pattern"];
-        foreach (var property in AppSchema.Load().Properties)
+        var root = JsonNode.Parse(AppSchema.Load().Text)!.AsObject();
+        string[] rootKeywords = ["$schema", "$id", "title", "description", "type", "additionalProperties", "required", "properties"];
+        Assert.All(root.Select(k => k.Key), k => Assert.Contains(k, rootKeywords));
+        Assert.Equal("object", (string?)root["type"]);
+        Assert.False((bool)root["additionalProperties"]!);
+
+        string[] propertyKeywords = ["type", "description", "default", "enum", "pattern"];
+        foreach (var (name, property) in root["properties"]!.AsObject())
         {
-            var keywords = JsonNode.Parse(AppSchema.Load().Text)!["properties"]![property.Name]!.AsObject()
-                .Select(k => k.Key).Where(k => !k.StartsWith("x-", StringComparison.Ordinal));
-            Assert.All(keywords, k => Assert.Contains(k, checkedKeywords));
+            Assert.All(property!.AsObject().Select(k => k.Key).Where(k => !k.StartsWith("x-", StringComparison.Ordinal)), k => Assert.Contains(k, propertyKeywords));
+            Assert.Contains((string?)property["type"], CheckedTypes);
+            if (property["default"] is { } fallback)
+                Assert.Null(AppSchema.Load().Find(name)!.Problem(fallback));
         }
+    }
+
+    [Theory]
+    [InlineData("localFeed", "/packs/\"nuget")]
+    [InlineData("localFeed", "/packs/<nuget>")]
+    [InlineData("localFeed", "/packs/nuget/")]
+    [InlineData("localJs", "/packs/npm&more")]
+    public void A_local_feed_that_would_break_the_generated_files_is_refused(string property, string folder)
+    {
+        var answers = new JsonObject { ["name"] = "Ticketing", [property] = folder };
+
+        Assert.Single(AppSchema.Load().Validate(answers, isComplete: true));
     }
 }

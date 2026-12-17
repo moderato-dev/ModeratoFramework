@@ -2,7 +2,7 @@
 // A tiny glob list instead of a paths-filter action (ADR-0006, minimal dependencies); `ci.yml` skips a job through its `if`,
 // so the aggregating PR gate still reports. Unknown files count as affecting the .NET build: a miss costs minutes, not a gap.
 
-export const ALL_JOBS = ['dotnet', 'frontend', 'pack', 'template', 'e2e'];
+export const ALL_JOBS = ['dotnet', 'frontend', 'pack', 'template', 'e2e', 'cli'];
 
 // The PR gate and its change detection prove themselves: they run every job.
 const EVERYTHING = ['.github/workflows/ci.yml', '.github/workflows/e2e-fast.yml', 'scripts/ci/**', 'scripts/lib/ci-changes.mjs'];
@@ -15,7 +15,7 @@ const NOT_DOTNET = [
   'samples/**', 'src/devcontainer/**', '.devcontainer/**',
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
-  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs',
+  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs',
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
@@ -27,13 +27,18 @@ const PACK = [
 ];
 
 const TEMPLATE = [
-  // The template job also runs cli-smoke: the start CLI (#147) drives moderato-app and mirrors its parameters.
-  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/dotnet/Moderato.Cli/**', 'src/js/packages/generators/**',
+  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/js/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
   'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
   'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.Audit*/**', 'src/dotnet/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
-  'scripts/template-smoke.mjs', 'scripts/cli-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
+  'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
+];
+
+// cli-smoke: the start CLI (#147) and the app template files it reads or edits; any other template change: nightly.
+const CLI = [
+  'src/dotnet/Moderato.Cli/**', 'scripts/cli-smoke.mjs',
+  'templates/app/.template.config/**', 'templates/app/CLAUDE.md', 'templates/app/.claude/**',
 ];
 
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.
@@ -55,7 +60,7 @@ const matcher = (globs) => {
 
 const everything = matcher(EVERYTHING);
 const notDotnet = matcher(NOT_DOTNET);
-const jobs = { frontend: matcher(FRONTEND), pack: matcher(PACK), template: matcher(TEMPLATE), e2e: matcher(E2E) };
+const jobs = { frontend: matcher(FRONTEND), pack: matcher(PACK), template: matcher(TEMPLATE), e2e: matcher(E2E), cli: matcher(CLI) };
 
 export function affectedJobs(files) {
   const result = Object.fromEntries(ALL_JOBS.map((job) => [job, false]));

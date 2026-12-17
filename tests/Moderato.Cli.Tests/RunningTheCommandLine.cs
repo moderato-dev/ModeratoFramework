@@ -167,6 +167,67 @@ public sealed class RunningTheCommandLine : IDisposable
     }
 
     [Fact]
+    public void A_failing_build_says_which_commands_finish_the_first_build()
+    {
+        var processes = new RecordingProcesses { OnRun = (command, arguments, dir) => arguments[0] == "build" ? 3 : GenerateApp(command, arguments, dir) };
+
+        Run(processes, ["new", "Ticketing", "--yes"]);
+
+        Assert.Contains("finish the first build by hand: dotnet build Ticketing.slnx && pnpm install --no-frozen-lockfile && pnpm api:generate && pnpm build", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_failing_generation_leaves_no_staging_folder_and_can_simply_run_again()
+    {
+        var processes = new RecordingProcesses
+        {
+            OnRun = (command, arguments, dir) =>
+            {
+                GenerateApp(command, arguments, dir);
+                return arguments[1] == "moderato-app" ? 5 : 0;
+            },
+        };
+
+        var exit = Run(processes, ["new", "Ticketing", "--yes"]);
+
+        Assert.Equal(5, exit);
+        Assert.False(Directory.Exists(Path.Combine(_folder.Path, ".moderato-new")));
+        Assert.Contains("Nothing was moved: fix the cause and run the same command again.", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_staging_folder_left_by_an_earlier_run_is_removed_before_generating()
+    {
+        _folder.Write(".moderato-new/stale.txt");
+        var stalePresentAtGenerate = true;
+        var processes = new RecordingProcesses
+        {
+            OnRun = (command, arguments, dir) =>
+            {
+                if (arguments[1] == "moderato-app")
+                    stalePresentAtGenerate = File.Exists(Path.Combine(dir, ".moderato-new", "stale.txt"));
+                return GenerateApp(command, arguments, dir);
+            },
+        };
+
+        Assert.Equal(0, Run(processes, ["new", "Ticketing", "--yes", "--no-build"]));
+        Assert.False(stalePresentAtGenerate);
+        Assert.False(File.Exists(Path.Combine(_folder.Path, "stale.txt")));
+    }
+
+    [Fact]
+    public void The_development_version_without_a_local_feed_stops_before_anything_runs()
+    {
+        var processes = new RecordingProcesses();
+
+        var exit = CliApp.Run(["new", "Ticketing", "--yes"], new CliEnvironment(new NoInput(), _out, _error, false, _ => null, _folder.Path, processes, "0.0.0-dev"));
+
+        Assert.Equal(1, exit);
+        Assert.Empty(processes.Commands);
+        Assert.Contains("--local-feed", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_schema_command_prints_the_schema_shipped_with_the_tool()
     {
         Assert.Equal(0, Run(new RecordingProcesses(), ["schema"]));

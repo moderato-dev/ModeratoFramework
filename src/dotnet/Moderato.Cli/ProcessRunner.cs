@@ -39,15 +39,39 @@ internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, Te
         {
             var step = steps[i];
             output.WriteLine($"{i + 1}/{steps.Count} {step.Describe(root)}");
-            var exit = Execute(step);
+            int exit;
+            try
+            {
+                exit = Execute(step);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+            {
+                error.WriteLine(e.Message);
+                exit = 1;
+            }
+
             if (exit != 0)
             {
                 error.WriteLine($"Step {i + 1} failed (exit {exit}): {step.Describe(root)}");
+                error.WriteLine(RetryHint(steps, i, root));
                 return exit;
             }
         }
 
         return 0;
+    }
+
+    /// <summary>How to go on: before the move nothing changed; after it the files are in place, so only the rest remains.</summary>
+    private static string RetryHint(IReadOnlyList<PlanStep> steps, int failed, string root)
+    {
+        var moved = steps.Select((s, i) => (s, i)).First(x => x.s is MoveGeneratedStep).i;
+        var filled = steps.Select((s, i) => (s, i)).First(x => x.s is FillChoicesStep).i;
+        if (failed < moved)
+            return "Nothing was moved: fix the cause and run the same command again.";
+        if (failed <= filled)
+            return "The generated files are in place: fix the cause and run the same command again with --force.";
+        var rest = steps.Skip(failed).Select(s => s.Describe(root));
+        return $"The app is generated and configured; finish the first build by hand: {string.Join(" && ", rest)}";
     }
 
     private int Execute(PlanStep step)
