@@ -43,6 +43,7 @@ Amends ADR-0012 (package structure), ADR-0019 (where the messaging adapter ports
 |`EntityFrameworkCore.Auditing`|`Auditing(.Abstractions)`, `Messaging`, `MultiTenancy.Abstractions`, **`Modules.Audit.Contracts`**|EF Core|2|**violation: upward** (uses `AuditRecordedIntegrationEvent`)|
 |`EntityFrameworkCore.Idempotency`|**`AspNetCore.Idempotency`**, `Modularity`|EF Core SQL Server|2|**violation: sideways** (implements `IIdempotencyStore`)|
 |`Http`|`Context`|Http.Resilience|2|ok|
+|`Migrations` · `Modules.Audit.Migrations`|- · `Migrations`|FluentMigrator|2 · 3|ok (added with #119)|
 |`ServiceDefaults`|`Context`, `Messaging`, `Jobs`|ASP.NET Core, OpenTelemetry|2|ok|
 |`Jobs.Hangfire` · `Messaging.AzureServiceBus`|`Jobs` · `Messaging`|Hangfire · Service Bus|2|ok|
 |`Testing` · `Testing.Architecture` · `Testing.Integration`|`Domain`, `Results`, `Contracts` · same + `Messaging.Abstractions` (`MessagingConventions`, #17) · `Contracts`, `Messaging`, `Jobs.InMemory`|xUnit, Testcontainers, ASP.NET Core testing|2|ok|

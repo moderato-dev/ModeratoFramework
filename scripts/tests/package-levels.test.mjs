@@ -17,6 +17,7 @@ const EXCEPTIONS = new Set([
   'Moderato.EntityFrameworkCore.Idempotency -> Moderato.AspNetCore.Idempotency', // sideways: IIdempotencyStore moves to Idempotency.Abstractions (#118)
 ]);
 
+// Only the csproj itself: the Moderato.Analyzers reference from Directory.Build.targets is tooling and not read.
 function dotnetGraph() {
   const dir = join(root, 'src', 'dotnet');
   const graph = new Map();
@@ -25,8 +26,8 @@ function dotnetGraph() {
     if (!name.startsWith('Moderato.') || !existsSync(csproj)) continue;
     const text = readFileSync(csproj, 'utf8');
     const refs = [
-      ...[...text.matchAll(/<ProjectReference\s+Include="([^"]+)"/g)].map(([, path]) => basename(path.replaceAll('\\', '/'), '.csproj')),
-      ...[...text.matchAll(/<PackageReference\s+Include="([^"]+)"/g)].map(([, id]) => id),
+      ...[...text.matchAll(/<ProjectReference\b[^>]*\bInclude="([^"]+)"/g)].map(([, path]) => basename(path.replaceAll('\\', '/'), '.csproj')),
+      ...[...text.matchAll(/<PackageReference\b[^>]*\bInclude="([^"]+)"/g)].map(([, id]) => id),
     ].filter((ref) => ref.startsWith('Moderato.'));
     graph.set(name, [...new Set(refs)]);
   }
@@ -47,6 +48,11 @@ function jsGraph() {
 }
 
 const graph = new Map([...dotnetGraph(), ...jsGraph()]);
+
+test('the graph covers both ecosystems', () => {
+  assert.ok(graph.has('Moderato.Results'), 'src/dotnet read');
+  assert.ok(graph.has('@moderato/shell'), 'src/js/packages read');
+});
 
 describe('every framework package has a level (scripts/lib/packages.mjs)', () => {
   for (const id of graph.keys()) test(`${id} has a level`, () => assert.notEqual(packageLevel(id), undefined, `${id}: add it to the level table in scripts/lib/packages.mjs`));
