@@ -37,6 +37,13 @@ export {
   type ShellRouterContext,
 } from './routing.js';
 export { defineSearch, listSearch, searchParam, stripDefaults, type SearchOf, type SearchParam } from './search.js';
+export {
+  appVersionHeader,
+  createAppVersionWatch,
+  reloadPage,
+  withAppVersion,
+  type AppVersionWatch,
+} from './version.js';
 export { ShellProvider, startApp, type ShellProviderProps, type StartAppOptions } from './start.js';
 export {
   createTelemetrySink,

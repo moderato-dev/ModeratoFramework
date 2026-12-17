@@ -3,7 +3,8 @@
 Source: `src/js/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
 ```ts
 // templates/app/src/js/apps/web/src/main.tsx
-await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n: await createAppI18n() });
+const i18n = await createAppI18n();
+await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION, messages });
 ```
 It watches the colour scheme (other tabs' picks), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
@@ -37,6 +38,7 @@ The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.
 |Colour scheme (light, dark, system)|`<ColorSchemeSelect />` (label "Colour scheme") in the layout; `useColorScheme()`; remembered per browser. Before the first paint `public/color-scheme.js` (loaded in `index.html` `<head>`; a file, not inline, because of the CSP) sets `data-color-scheme`; `startApp` re-applies it and follows other tabs (`watchColorScheme`)|
 |Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
 |Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
+|New version (ADR-0046)|`startApp({ appVersion: import.meta.env.VITE_APP_VERSION })` (the template does): each API response's `Moderato-App-Version` header is compared with it; on a mismatch `ShellProvider` shows a non-blocking banner (`messages.shell.newVersion`) with a refresh. A local build (no `VITE_APP_VERSION`) never compares. Refresh = `refreshApp` (default `reloadPage`); unsaved changes still meet the guard's browser prompt. A PWA passes `refreshApp`: post `SKIP_WAITING` to `registration.waiting`, reload on `controllerchange` (the template has no service worker)|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
 |Texts of the shell|`messages: { shell, ui }` of `ShellProvider`: translate them from the app's namespace|
 

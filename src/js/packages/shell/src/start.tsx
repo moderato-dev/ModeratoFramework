@@ -14,6 +14,8 @@ import { ShellContext, type ShellContextValue } from './context.js';
 import { ErrorBoundary } from './errors.js';
 import { defaultShellMessages, type ShellMessages } from './messages.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
+import { NewVersionBanner } from './version-banner.js';
+import { createAppVersionWatch, reloadPage, withAppVersion, type AppVersionWatch } from './version.js';
 import {
   createTelemetrySink,
   errorLogger,
@@ -36,6 +38,10 @@ export interface ShellProviderProps {
   layout?: LayoutComponent;
   /** Rendered while the user loads (and while redirecting to login). */
   loading?: ReactNode;
+  /** Compares API response versions with the build's; on a mismatch the shell shows the new version banner (ADR-0046). */
+  versionWatch?: AppVersionWatch;
+  /** The banner's refresh action. Default: reload the page. A PWA activates its waiting service worker, then reloads. */
+  refreshApp?: () => void;
   children: ReactNode;
 }
 
@@ -46,6 +52,7 @@ const mergeShell = (overrides: DeepPartial<ShellMessages> | undefined): ShellMes
   unsavedChanges: { ...defaultShellMessages.unsavedChanges, ...overrides?.unsavedChanges },
   pageNotFound: { ...defaultShellMessages.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...defaultShellMessages.colorScheme, ...overrides?.colorScheme },
+  newVersion: { ...defaultShellMessages.newVersion, ...overrides?.newVersion },
 });
 
 /** Every provider in its order; `startApp` uses it, tests and Storybook can too. */
@@ -60,6 +67,8 @@ export function ShellProvider({
   messages,
   layout,
   loading = null,
+  versionWatch,
+  refreshApp = reloadPage,
   children,
 }: ShellProviderProps) {
   const shell = useMemo<ShellContextValue>(
@@ -67,7 +76,12 @@ export function ShellProvider({
     [config, auth, telemetry, messages?.shell],
   );
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
-  const framed = <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>;
+  const framed = (
+    <>
+      {versionWatch && <NewVersionBanner watch={versionWatch} refreshApp={refreshApp} />}
+      <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
+    </>
+  );
   const content = (
     <ShellContext value={shell}>
       <UiProvider components={components} navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
@@ -86,7 +100,7 @@ export function ShellProvider({
 
 export interface StartAppOptions extends Pick<
   ShellProviderProps,
-  'components' | 'i18n' | 'messages' | 'layout' | 'loading'
+  'components' | 'i18n' | 'messages' | 'layout' | 'loading' | 'refreshApp'
 > {
   /** The app's router (`createAppRouter(routeTree, queryClient)`), registered for type-safe links. */
   router: AnyRouter;
@@ -99,11 +113,16 @@ export interface StartAppOptions extends Pick<
    * a 401 is shown as a problem instead of sending to login. Default `true`. The template sets it, never a runtime probe.
    */
   signIn?: boolean;
+  /**
+   * The version this frontend was built with (`import.meta.env.VITE_APP_VERSION`, set by the pipeline from the git tag, ADR-0046).
+   * When an API response carries another `Moderato-App-Version`, the shell shows the new version banner. Absent (a local build): no check.
+   */
+  appVersion?: string | undefined;
 }
 
 /**
  * Boots an app: applies and watches the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
- * 401 → login, problem logging), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
+ * 401 → login, problem logging, app version check), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
  */
 export async function startApp({
   router,
@@ -111,6 +130,7 @@ export async function startApp({
   container,
   configUrl,
   signIn = true,
+  appVersion,
   ...rest
 }: StartAppOptions): Promise<void> {
   watchColorScheme();
@@ -118,9 +138,13 @@ export async function startApp({
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
   const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
   const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
+  const versionWatch = createAppVersionWatch(appVersion);
   configureApi({
     baseUrl: config.apiBaseUrl,
-    fetch: withTraceparent((request) => fetch(request)),
+    fetch: withAppVersion(
+      versionWatch,
+      withTraceparent((request) => fetch(request)),
+    ),
     onProblem: (problem) => {
       logProblem(problem);
       if (problem.kind === 'unauthorized' && auth) auth.login();
@@ -137,6 +161,7 @@ export async function startApp({
         queryClient={queryClient}
         telemetry={telemetry}
         navigate={(to) => void router.navigate({ to })}
+        versionWatch={versionWatch}
         {...rest}
       >
         <RouterProvider router={router} />
