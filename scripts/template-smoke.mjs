@@ -143,6 +143,13 @@ try {
   step('--auth none: module + anonymous feature build, conventions and the web app pass without sign-in');
   const noSignInWeb = noSignIn('src', 'js', 'apps', 'web', 'src');
   if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
+  // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
+    const locales = join(work, generated, 'src', 'js', 'apps', 'web', 'src', 'locales');
+    for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
+      try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
+    }
+  }
   const inNoSignIn = { cwd: noSignIn() };
   const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
   dotnetNew(['moderato-module', '-n', MODULE, '--app', 'NoSignIn'], noSignIn());
