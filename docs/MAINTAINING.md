@@ -30,7 +30,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
-|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates)|
+|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates)|
 |On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |On demand|harness change requests on Ticketing (#61)|
@@ -42,7 +42,7 @@ Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 
 
 |Workflow: jobs|Run|Billed min|
 |-|-|-|
-|CI, docs/skills only: changes, checks, gate|~1 min|3|
+|CI, docs/skills only: changes, PR title, checks, gate|~1 min|4|
 |CI, .NET package: + .NET build/tests (5 min) + pack-smoke|~6 min|9|
 |CI, JS package: + frontend (3 min) + E2E-fast (6 min)|~7 min|13|
 |CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|25|

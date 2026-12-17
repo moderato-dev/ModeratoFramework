@@ -1,6 +1,7 @@
 # Weekly updates, grouped so one PR per ecosystem covers the minor/patch bumps (ADR-0006: every version is a reviewed choice).
 version: 2
 updates:
+  # nuget/npm cover the framework only (/); the Ticketing sample is not covered yet (#134).
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: weekly, day: monday }
