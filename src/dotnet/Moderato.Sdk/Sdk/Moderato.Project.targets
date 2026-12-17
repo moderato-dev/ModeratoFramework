@@ -31,7 +31,7 @@
   <!-- OpenAPI descriptions and examples (ASP.NET Core's XML comment generator in the host's compilation): it reads the XML docs of
        project references only, and only through the targets of a directly referenced Microsoft.AspNetCore.OpenApi (the Moderato
        package references it transitively). Also hand it those of project references and of Moderato packages (PagedResult, ...). -->
-  <Target Name="ModeratoOpenApiXmlDocs" AfterTargets="ResolveReferences">
+  <Target Name="ModeratoOpenApiXmlDocs" AfterTargets="ResolveReferences;GenerateAdditionalXmlFilesForOpenApi">
     <ItemGroup>
       <_ModeratoXmlDocDll Include="@(ReferencePath)"
                           Condition="'%(Extension)' == '.dll' and ('%(ReferenceSourceTarget)' == 'ProjectReference' or $([System.String]::new('%(Filename)').StartsWith('Moderato.')))" />

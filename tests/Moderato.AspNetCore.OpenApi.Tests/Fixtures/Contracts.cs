@@ -28,6 +28,10 @@ public sealed record OpenAccountResponse
 
     /// <example>42</example>
     public required CustomerId CustomerId { get; init; }
+
+    /// <summary>The receipt number as invariant text.</summary>
+    /// <example>17</example>
+    public required string ReceiptNumber { get; init; }
 }
 
 public sealed record EligibleCustomersQuery : PageRequest

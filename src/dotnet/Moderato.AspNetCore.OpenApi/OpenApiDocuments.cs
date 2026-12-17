@@ -17,7 +17,7 @@ public static class OpenApiDocuments
     {
         ArgumentNullException.ThrowIfNull(services);
         var provider = services.GetKeyedService<IOpenApiDocumentProvider>(documentName)
-            ?? throw new InvalidOperationException($"No OpenAPI document '{documentName}'. Register it with services.AddModeratoOpenApi(\"{documentName}\").");
+            ?? throw new InvalidOperationException($"No OpenAPI document '{documentName}'. Register it with services.AddOpenApi(\"{documentName}\") and services.AddModeratoOpenApi(\"{documentName}\").");
         return provider.GetOpenApiDocumentAsync(cancellationToken);
     }
 

@@ -18,7 +18,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
            .ProducesProblem(404).ProducesProblem(409).ProducesProblem(422);
 
     private static Created<OpenAccountResponse> Handle(CustomerId customerId, OpenAccountRequest request) =>
-        TypedResults.Created("/banking/accounts/1", new OpenAccountResponse { AccountId = new AccountId(Guid.Empty), CustomerId = customerId });
+        TypedResults.Created("/banking/accounts/1", new OpenAccountResponse { AccountId = new AccountId(Guid.Empty), CustomerId = customerId, ReceiptNumber = "17" });
 }
 
 public sealed class EligibleCustomersEndpoint : IEndpoint

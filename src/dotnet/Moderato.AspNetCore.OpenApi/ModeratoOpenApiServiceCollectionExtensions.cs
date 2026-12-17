@@ -62,6 +62,8 @@ public static class ModeratoOpenApiServiceCollectionExtensions
             options.AddOperationTransformer(new HeadOperationIdTransformer());
             configure?.Invoke(options);
         });
+        // PostConfigure: after the host's AddOpenApi (the XML comment transformer) whichever call comes first.
+        services.AddOptions<OpenApiOptions>(documentName).PostConfigure(options => options.AddSchemaTransformer(new StringExampleSchemaTransformer()));
         services.AddOptions<OpenApiOptions>(documentName)
             .Validate(NativeXmlComments.IsRegistered, $"The OpenAPI document '{documentName}' has no XML comment transformer, so it would have no descriptions and examples. "
                 + $"Call builder.Services.AddOpenApi(\"{documentName}\") in the host (ASP.NET Core's XML comment generator intercepts that call in the host project) next to AddModeratoOpenApi.")

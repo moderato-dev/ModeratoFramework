@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.OpenApi;
@@ -31,6 +32,10 @@ public sealed class DocumentingContracts : IAsyncLifetime
         Assert.Equal(42, response.Property("customerId").FirstExample()?.GetValue<long>());
         Assert.Equal("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47", response.Property("accountId").FirstExample()?.GetValue<string>());
     }
+
+    [Fact]
+    public void A_string_property_gets_a_string_example() =>
+        Assert.Equal(JsonValueKind.String, _document.Component("OpenAccountResponse").Property("receiptNumber").FirstExample()?.GetValueKind());
 
     [Fact]
     public void Inherited_properties_get_the_examples_of_their_declaring_assembly()

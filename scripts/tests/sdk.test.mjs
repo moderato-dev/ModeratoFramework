@@ -59,6 +59,43 @@ describe('Moderato.Sdk', () => {
     assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000/);
   });
 
+  // The XML comment generator of Microsoft.AspNetCore.OpenApi only runs for interceptors in this namespace.
+  test('lets the OpenAPI XML comment generator intercept the host AddOpenApi call', () => {
+    assert.match(property('InterceptorsNamespaces'), /(^|;)Microsoft\.AspNetCore\.OpenApi\.Generated(;|$)/);
+  });
+
+  describe('ModeratoOpenApiXmlDocs', () => {
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    // Runs the target on fake resolved references: a Moderato package, a project reference and a third-party package, each with an XML file.
+    const additionalFiles = () => {
+      const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
+      try {
+        const reference = (name, source) => {
+          writeFileSync(join(dir, `${name}.dll`), '');
+          writeFileSync(join(dir, `${name}.xml`), '<doc />');
+          return `<ReferencePath Include="${join(dir, `${name}.dll`)}" ReferenceSourceTarget="${source}" />`;
+        };
+        const csproj = join(dir, 'Consumer.csproj');
+        writeFileSync(csproj, `<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="${sdkProps}" />
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Target Name="Seed" BeforeTargets="ModeratoOpenApiXmlDocs">
+    <ItemGroup>${reference('Moderato.Contracts', '')}${reference('Company.Shared', 'ProjectReference')}${reference('Other.Library', '')}</ItemGroup>
+  </Target>
+</Project>`);
+        const out = execFileSync('dotnet', ['msbuild', csproj, '-t:ModeratoOpenApiXmlDocs', '-getItem:AdditionalFiles'], { encoding: 'utf8' });
+        return JSON.parse(out).Items.AdditionalFiles.map((i) => i.Filename).sort();
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    test('adds the XML docs of Moderato packages and project references, not of other packages', () => {
+      assert.deepEqual(additionalFiles(), ['Company.Shared', 'Moderato.Contracts']);
+    });
+  });
+
   // ADR-0042: one switch per app adds the multitenancy package that matches each layer package (like UseWPF).
   describe('ModeratoMultiTenancy', () => {
     const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));

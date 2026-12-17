@@ -1323,7 +1323,7 @@
           },
           "entityId": {
             "examples": [
-              17
+              "17"
             ],
             "type": "string",
             "description": "The entity ID as invariant text."
@@ -1384,7 +1384,7 @@
           },
           "entityId": {
             "examples": [
-              17
+              "17"
             ],
             "maxLength": 200,
             "minLength": 0,

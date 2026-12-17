@@ -79,7 +79,7 @@ Host `.csproj`:
 |Two contract types with one simple name (two modules' `TicketType`)|Building the document fails naming both types: rename one (module prefix) or set `CreateSchemaReferenceId` in `configure`|
 |`SchemaProperties`|Every component property, ordered; a `$ref`, or a list or map of one, counts as having an example|
 
-Descriptions and examples (types, properties, query parameters, endpoint summaries) are ASP.NET Core's own XML comment generator; Moderato.Sdk wires its inputs (`InterceptorsNamespaces`, the XML docs of project references and Moderato packages).
+Descriptions and examples (types, properties, query parameters, endpoint summaries) are ASP.NET Core's own XML comment generator; Moderato.Sdk wires its inputs (`InterceptorsNamespaces`, the XML docs of project references and Moderato packages only: a third-party contract package needs its own `AdditionalFiles` entry for its `.xml`).
 
 ## Configure
 |Setting|Default|Meaning|

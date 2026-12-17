@@ -11,6 +11,7 @@ namespace Moderato.AspNetCore.OpenApi;
 /// </summary>
 internal static class NativeXmlComments
 {
+    // Internal field of OpenApiOptions: the start-up tests in RequiringTheNativeXmlComments are the guard if it changes.
     private static readonly FieldInfo? SchemaTransformers = typeof(OpenApiOptions).GetField("SchemaTransformers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
     /// <summary>Whether the document has the generator's transformer; true when the framework no longer exposes the list (cannot be checked).</summary>

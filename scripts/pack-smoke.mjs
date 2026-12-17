@@ -2,7 +2,7 @@
 // Gate: packs everything locally, then restores and builds tests/PackSmoke, a consumer of the packed Moderato.Sdk.
 // Usage: node scripts/pack-smoke.mjs [--no-pack]   (--no-pack: reuse the current .nuget-local/)
 import { execFileSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './lib/paths.mjs';
 import { walk } from './lib/walk.mjs';
@@ -16,6 +16,10 @@ const run = (cmd, args, cwd, env = process.env) => execFileSync(cmd, args, { cwd
 
 try {
   if (!process.argv.includes('--no-pack')) run(process.execPath, [join(root, 'scripts', 'pack-local.mjs')], root);
+  // The host's OpenAPI generator reads the XML docs of Moderato packages: the package must carry them.
+  const contracts = readdirSync(join(root, '.nuget-local')).find((n) => /^Moderato\.Contracts\.\d.*\.nupkg$/.test(n));
+  if (!contracts || !execFileSync('unzip', ['-Z1', join(root, '.nuget-local', contracts)], { encoding: 'utf8' }).split('\n').some((e) => /^lib\/[^/]+\/Moderato\.Contracts\.xml$/.test(e)))
+    throw new Error('Moderato.Contracts nupkg has no lib/*/Moderato.Contracts.xml');
   // Lock files and assets of the previous run pin the content hash of the previous pack.
   for (const rel of staleSmokeOutputs(walk(smoke))) rmSync(join(smoke, rel), { recursive: true, force: true });
   // cwd = tests/PackSmoke, so its global.json (msbuild-sdks) and nuget.config (local feed) apply.
