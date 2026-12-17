@@ -49,7 +49,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |-|-|
 |Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, browser-session (no `Expires`)|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
-|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (sign-in scheme other than OpenID Connect). Nothing else from the ID token|
+|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token|
 |Tokens|Only the ID token (for `id_token_hint`: logout without a confirmation prompt). No access or refresh token: same-host API calls need none|
 |Lifetime|Sliding `IdleTimeout` (30 min = shell `idleTimeoutMinutes`), plus `AbsoluteLifetime` (8 h) from sign-in|
 |Store|In the cookie (no server-side store); change `CookieAuthenticationOptions.SessionStore` for one|

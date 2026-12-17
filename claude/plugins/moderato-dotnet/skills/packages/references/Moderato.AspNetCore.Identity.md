@@ -30,10 +30,16 @@ builder.AddModeratoIdentity(i => i
 |-|-|
 |Login|OpenID Connect: provider `<scheme>\|<iss>`, key `oid` (Entra ID) else `sub`. Persona: provider `persona`, key = persona id|
 |Known login|Its app user|
-|Unknown login|`IAppUserResolver` (if registered) → existing app user, login added. Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
+|Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
 |Disabled app user / refused|403 `identity.sign-in-refused`, no session|
 |Roles|Role source at each sign-in, copied onto the app user; personas take the roles of `personas.json`|
-|Session|BFF claims (`name`, `email`, tenant, `bff_sid`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
+|Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
+
+Every sign-in scheme goes through the app users: an additional BFF sign-in scheme that does not (only OpenID Connect and `persona` do) stops the host at start, and a cookie sign-in past `AppUserSignIn` throws.
+
+Resolvers match only verified claims (ADR-0036): an e-mail only with `email_verified = true`, a student number only from the issuer that owns it. An unverified claim lets anyone who can set it at their identity provider take over that app user.
+
+Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's.
 
 `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id`: filter "my" items on `ICurrentUser.UserId` in the handler (object-level authorization).
 
@@ -44,10 +50,12 @@ builder.AddModeratoIdentity(i => i
 |`Claims`|`ClaimType` values of a sign-in through a scheme in `Schemes`, mapped by `RoleMap`; other schemes and refreshes keep the roles copied at the last sign-in|
 |Own (`UseRoleSource<T>()`)|Anything else; wins over `Kind`|
 
-Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min) or `EveryRequest`. A changed role reaches the session then; a deleted or disabled app user loses the session.
+`GetRolesAsync(user, scheme, signIn, ct)`: `scheme` is set by the framework (never an identity provider claim); `signIn` is the scheme's principal at sign-in, `null` at a refresh.
+
+Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min, re-issues the cookie each check) or `EveryRequest` (re-issues the cookie only when the claims changed). A changed role reaches the session then; a deleted or disabled app user loses the session.
 
 ## Persona sign-in
-`personas.json` in the content root (the fake OIDC provider reads the same file): `[{ "id", "name", "tenant", "roles": [], "email" }]`. `GET /bff/login?scheme=persona&persona=<id>&returnUrl=/x` signs in and redirects; unknown id 400 `identity.unknown-persona`. Allowed only in `Personas:Environments` (default `Development`, `Testing`): elsewhere the host refuses to start (`OptionsValidationException`).
+`personas.json` in the content root (the fake OIDC provider reads the same file): `[{ "id", "name", "tenant", "roles": [], "email" }]`. `GET /bff/login?scheme=persona&persona=<id>&returnUrl=/x` signs in and redirects; unknown id 400 `identity.unknown-persona`. Allowed only in `Personas:Environments` (default `Development`, `Testing`) and never in Production, whatever the list says: elsewhere the host refuses to start (`OptionsValidationException`). The sign-in is a plain `GET`, so a link on another site can sign a test environment's browser in as a persona (login CSRF): acceptable for test environments only, one more reason it never runs in Production.
 
 ## Configure (`Moderato:Identity`)
 |Setting|Default|Meaning|
@@ -58,7 +66,7 @@ Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (de
 |`RoleMap`|—|External role → Moderato roles|
 |`RolePermissions`|—|Configuration role provider: role → permissions|
 |`RoleRefresh` · `RoleRefreshInterval`|`Interval` · 15 min|Role refresh|
-|`Personas:Environments` · `Personas:File`|`Development`, `Testing` · `personas.json`|Persona sign-in|
+|`Personas:Environments` · `Personas:File`|`Development`, `Testing` · `personas.json`|Persona sign-in (Production never)|
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0036 · ADR-0039 · ADR-0026

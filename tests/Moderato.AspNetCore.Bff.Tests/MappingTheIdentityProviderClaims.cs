@@ -35,6 +35,17 @@ public sealed class MappingTheIdentityProviderClaims
     }
 
     [Fact]
+    public async Task The_session_names_the_OpenID_Connect_scheme_it_was_signed_in_through_not_an_identity_provider_claim()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-8", "Jan") { Tenant = "acme", Claims = new JsonObject { [BffDefaults.SignInSchemeClaimType] = "persona" } });
+
+        using var response = await browser.FetchAsync("/session-scheme");
+
+        Assert.Equal(BffDefaults.OpenIdConnectScheme, await response.Content.ReadFromJsonAsync<string>(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task The_tenant_claim_reaches_the_tenant_context_and_the_subject_the_current_user()
     {
         await using var app = await BffApp.StartAsync();

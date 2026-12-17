@@ -55,6 +55,7 @@ internal sealed class PersonaAuthenticationHandler(
         var session = claims.Where(claim => claim.Type != "sub").Append(new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
             .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
         var principal = appUsers.SessionFor(new ClaimsPrincipal(new ClaimsIdentity(session, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)), signedIn);
+        AppUserSignIn.Mark(properties);
         await Context.SignInAsync(BffDefaults.CookieScheme, principal, properties);
         Response.Redirect(properties.RedirectUri ?? "/");
     }

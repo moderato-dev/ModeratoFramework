@@ -37,6 +37,19 @@ public sealed class RefreshingTheRoles
     }
 
     [Fact]
+    public async Task With_every_request_an_unchanged_session_is_not_issued_again()
+    {
+        await using var app = await IdentityApp.StartAsync(settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
+        await SigningInWithOpenIdConnect.AddUserAsync(app, "r-4", roles: ["teller"]);
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("r-4", "Unchanged"));
+
+        using var response = await browser.FetchAsync(BffDefaults.UserPath);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Fact]
     public async Task A_disabled_app_user_loses_the_session_at_the_next_refresh()
     {
         await using var app = await IdentityApp.StartAsync(settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });

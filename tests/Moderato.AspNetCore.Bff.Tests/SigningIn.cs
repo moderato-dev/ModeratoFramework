@@ -77,7 +77,7 @@ public sealed class SigningIn
         var ticket = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme)
             .TicketDataFormat.Unprotect(cookie.Value)!;
         Assert.Equal(["id_token"], ticket.Properties.GetTokens().Select(token => token.Name));
-        Assert.Equal(["sub", "name", "bff_sid", "email", "tenant_id", "permission", "permission"], ticket.Principal.Claims.Select(claim => claim.Type));
+        Assert.Equal(["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission"], ticket.Principal.Claims.Select(claim => claim.Type));
     }
 
     [Theory]

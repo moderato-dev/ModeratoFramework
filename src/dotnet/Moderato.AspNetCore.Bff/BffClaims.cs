@@ -7,7 +7,7 @@ namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
 /// The session's principal from the ID token's: only the Moderato claims (<c>sub</c>, <c>name</c>, <c>email</c>, tenant,
-/// permissions) and the BFF session id. Keeps the cookie small and the identity provider's vocabulary out of the app.
+/// permissions), the BFF session id and the sign-in scheme. Keeps the cookie small and the identity provider's vocabulary out of the app.
 /// </summary>
 internal static class BffClaims
 {
@@ -15,7 +15,7 @@ internal static class BffClaims
     public const string Name = "name";
     public const string Email = "email";
 
-    public static ClaimsPrincipal? ToSessionPrincipal(ClaimsPrincipal idToken, BffOptions options, string tenantClaimType, string permissionClaimType)
+    public static ClaimsPrincipal? ToSessionPrincipal(ClaimsPrincipal idToken, string scheme, BffOptions options, string tenantClaimType, string permissionClaimType)
     {
         var subject = idToken.FindFirst(Subject)?.Value;
         if (string.IsNullOrEmpty(subject)) return null;
@@ -25,6 +25,7 @@ internal static class BffClaims
             new(Subject, subject),
             new(Name, idToken.FindFirst(Name)?.Value ?? idToken.FindFirst("preferred_username")?.Value ?? subject),
             new(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))),
+            new(BffDefaults.SignInSchemeClaimType, scheme),
         };
         if (idToken.FindFirst(Email)?.Value is { Length: > 0 } email) claims.Add(new Claim(Email, email));
         if (idToken.FindFirst(options.TenantClaimType)?.Value is { Length: > 0 } tenant) claims.Add(new Claim(tenantClaimType, tenant));

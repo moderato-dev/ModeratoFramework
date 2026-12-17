@@ -102,7 +102,7 @@ public static class BffHostApplicationBuilderExtensions
 
         oidc.Events.OnTokenValidated = context =>
         {
-            var principal = BffClaims.ToSessionPrincipal(context.Principal!, bff, tenantClaimType, permissionClaimType);
+            var principal = BffClaims.ToSessionPrincipal(context.Principal!, context.Scheme.Name, bff, tenantClaimType, permissionClaimType);
             if (principal is null)
             {
                 context.Fail("The ID token has no 'sub' claim.");

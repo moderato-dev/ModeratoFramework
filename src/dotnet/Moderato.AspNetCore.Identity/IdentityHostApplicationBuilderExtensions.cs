@@ -44,6 +44,8 @@ public static class IdentityHostApplicationBuilderExtensions
                 : ActivatorUtilities.CreateInstance<DatabaseRoleSource>(provider));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRoleProvider, ConfigurationRoleProvider>());
         services.TryAddScoped<AppUserSignIn>();
+        services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(BffDefaults.OpenIdConnectScheme));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, AppUserSignInSchemesValidator>());
 
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme).PostConfigure(WrapOpenIdConnectSignIn);
         services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme)
@@ -78,6 +80,7 @@ public static class IdentityHostApplicationBuilderExtensions
             }
 
             context.Principal = appUsers.SessionFor(context.Principal, signedIn);
+            AppUserSignIn.Mark(context.Properties!);
         };
     }
 
@@ -87,6 +90,9 @@ public static class IdentityHostApplicationBuilderExtensions
         var bffSigningIn = cookie.Events.OnSigningIn;
         cookie.Events.OnSigningIn = async context =>
         {
+            if (!context.Properties.Items.Remove(AppUserSignIn.SignedInItem))
+                throw new InvalidOperationException("A BFF session must be an app user's: sign in through AppUserSignIn (OpenID Connect, persona), not straight into the cookie.");
+
             await bffSigningIn(context);
             context.Properties.Items[RolesCheckedItem] = context.Options.TimeProvider!.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
         };
@@ -113,6 +119,10 @@ public static class IdentityHostApplicationBuilderExtensions
                 await context.HttpContext.SignOutAsync(BffDefaults.CookieScheme);
                 return;
             }
+
+            // EveryRequest renews the cookie only when the session changed; Interval also to store when the roles were checked.
+            if (options.RoleRefresh == RoleRefreshMode.EveryRequest && SessionClaims.AreSame(context.Principal, refreshed))
+                return;
 
             context.ReplacePrincipal(refreshed);
             context.Properties.Items[RolesCheckedItem] = now.ToString("O", CultureInfo.InvariantCulture);

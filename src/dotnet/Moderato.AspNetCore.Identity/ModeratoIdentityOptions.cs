@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -104,13 +105,42 @@ internal sealed class ModeratoIdentityOptionsValidator : IValidateOptions<Modera
     }
 }
 
-/// <summary>Persona sign-in only where <see cref="PersonaOptions.Environments"/> allows it: otherwise the host refuses to start.</summary>
+/// <summary>
+/// Persona sign-in only where <see cref="PersonaOptions.Environments"/> allows it, and never in Production (whatever the
+/// configuration says): otherwise the host refuses to start.
+/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
 internal sealed class PersonaEnvironmentValidator(IHostEnvironment environment) : IValidateOptions<ModeratoIdentityOptions>
 {
-    public ValidateOptionsResult Validate(string? name, ModeratoIdentityOptions options) =>
-        options.Personas.AllowedEnvironments.Contains(environment.EnvironmentName, StringComparer.OrdinalIgnoreCase)
+    public ValidateOptionsResult Validate(string? name, ModeratoIdentityOptions options)
+    {
+        if (environment.IsProduction())
+            return ValidateOptionsResult.Fail("Persona sign-in is registered, but the environment is Production: personas never sign in there (remove AddPersonaSignIn()).");
+
+        return options.Personas.AllowedEnvironments.Contains(environment.EnvironmentName, StringComparer.OrdinalIgnoreCase)
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail($"Persona sign-in is registered, but {IdentityDefaults.SectionName}:Personas:Environments "
                 + $"({string.Join(", ", options.Personas.AllowedEnvironments)}) does not allow the environment '{environment.EnvironmentName}'.");
+    }
+}
+
+/// <summary>The sign-in schemes that go through <see cref="AppUserSignIn"/>: OpenID Connect, and <c>persona</c> once added.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the options system.")]
+internal sealed class AppUserSignInSchemes
+{
+    public HashSet<string> Names { get; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>Every BFF sign-in scheme must go through the app users: an additional sign-in scheme that does not stops the host at start.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
+internal sealed class AppUserSignInSchemesValidator(IOptions<BffOptions> bff, IOptions<AppUserSignInSchemes> schemes) : IValidateOptions<ModeratoIdentityOptions>
+{
+    public ValidateOptionsResult Validate(string? name, ModeratoIdentityOptions options)
+    {
+        var unwrapped = bff.Value.AdditionalSignInSchemes.Where(scheme => !schemes.Value.Names.Contains(scheme)).ToList();
+        return unwrapped.Count == 0
+            ? ValidateOptionsResult.Success
+            : ValidateOptionsResult.Fail($"Moderato:Bff additional sign-in schemes {string.Join(", ", unwrapped)} do not go through the app users "
+                + "(sign-in policy, sub = app user id): with AddModeratoIdentity every sign-in scheme must (OpenID Connect, persona).");
+    }
 }

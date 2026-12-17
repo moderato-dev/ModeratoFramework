@@ -9,6 +9,7 @@ namespace Moderato.AspNetCore.Identity;
 /// </summary>
 public sealed class InMemoryAppUserStore : IAppUserStore
 {
+    private readonly Lock _gate = new();
     private readonly ConcurrentDictionary<AppUserId, AppUser> _users = new();
     private readonly ConcurrentDictionary<(string Provider, string Key), (AppUserId User, UserLoginInfo Login)> _logins = new();
 
@@ -21,13 +22,20 @@ public sealed class InMemoryAppUserStore : IAppUserStore
         ValueTask.FromResult(_logins.TryGetValue((loginProvider, providerKey), out var login) && _users.TryGetValue(login.User, out var user) ? user : null);
 
     /// <inheritdoc/>
-    public ValueTask CreateAsync(AppUser user, CancellationToken ct)
+    public ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(user);
-        if (!_users.TryAdd(user.Id, user))
-            throw new InvalidOperationException($"App user {user.Id} exists already.");
+        ArgumentNullException.ThrowIfNull(login);
+        lock (_gate)
+        {
+            if (_logins.ContainsKey((login.LoginProvider, login.ProviderKey)))
+                return ValueTask.FromResult(false);
+            if (!_users.TryAdd(user.Id, user))
+                throw new InvalidOperationException($"App user {user.Id} exists already.");
 
-        return ValueTask.CompletedTask;
+            _logins[(login.LoginProvider, login.ProviderKey)] = (user.Id, login);
+            return ValueTask.FromResult(true);
+        }
     }
 
     /// <inheritdoc/>
@@ -42,14 +50,11 @@ public sealed class InMemoryAppUserStore : IAppUserStore
     }
 
     /// <inheritdoc/>
-    public ValueTask AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct)
+    public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(login);
-        var existing = _logins.GetOrAdd((login.LoginProvider, login.ProviderKey), (user, login));
-        if (existing.User != user)
-            throw new InvalidOperationException("The login belongs to another app user.");
-
-        return ValueTask.CompletedTask;
+        lock (_gate)
+            return ValueTask.FromResult(_logins.GetOrAdd((login.LoginProvider, login.ProviderKey), (user, login)).User == user);
     }
 
     /// <inheritdoc/>

@@ -52,7 +52,9 @@ internal sealed class IdentityApp : IAsyncDisposable
     public static async Task<IdentityApp> StartAsync(
         Action<ModeratoIdentityBuilder>? identity = null,
         IReadOnlyDictionary<string, string?>? settings = null,
-        string environment = "Testing")
+        string environment = "Testing",
+        Action<WebApplicationBuilder>? arrange = null,
+        Action<WebApplication>? map = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
@@ -99,6 +101,7 @@ internal sealed class IdentityApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddModeratoTenantResolution();
+        arrange?.Invoke(builder);
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
@@ -112,6 +115,7 @@ internal sealed class IdentityApp : IAsyncDisposable
         var modules = app.MapGroup("").RequireBffCsrfHeader();
         modules.MapGet("/me", (ICurrentUser user) => TypedResults.Ok(new MeResponse(user.UserId))).RequireAuthorization();
         modules.MapPost("/accounts", () => TypedResults.NoContent()).RequireAuthorization(OpenAccounts);
+        map?.Invoke(app);
 
         await app.StartAsync(TestContext.Current.CancellationToken);
         return new IdentityApp(app, identityProvider, backchannel, time);

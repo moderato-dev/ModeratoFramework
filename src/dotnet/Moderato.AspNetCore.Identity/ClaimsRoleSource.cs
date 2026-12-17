@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -14,14 +13,10 @@ namespace Moderato.AspNetCore.Identity;
 public sealed class ClaimsRoleSource(IOptionsMonitor<ModeratoIdentityOptions> options, IAppUserStore store) : IRoleSource
 {
     /// <inheritdoc/>
-    public async ValueTask<IReadOnlyList<string>> GetRolesAsync(AppUserId user, ClaimsPrincipal signIn, CancellationToken ct)
+    public async ValueTask<IReadOnlyList<string>> GetRolesAsync(AppUserId user, string scheme, ClaimsPrincipal? signIn, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(signIn);
         var identity = options.CurrentValue;
-        var scheme = signIn.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value;
-        var isListedSignIn = !signIn.HasClaim(claim => claim.Type == BffDefaults.SessionIdClaimType)
-            && scheme is not null && identity.RoleSource.Schemes.Contains(scheme, StringComparer.Ordinal);
-        if (!isListedSignIn)
+        if (signIn is null || !identity.RoleSource.Schemes.Contains(scheme, StringComparer.Ordinal))
             return (await store.FindByIdAsync(user, ct).ConfigureAwait(false))?.Roles ?? [];
 
         return [.. signIn.FindAll(identity.RoleSource.ClaimType)

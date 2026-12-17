@@ -7,6 +7,6 @@ namespace Moderato.AspNetCore.Identity;
 public sealed class DatabaseRoleSource(IAppUserStore store) : IRoleSource
 {
     /// <inheritdoc/>
-    public async ValueTask<IReadOnlyList<string>> GetRolesAsync(AppUserId user, ClaimsPrincipal signIn, CancellationToken ct) =>
+    public async ValueTask<IReadOnlyList<string>> GetRolesAsync(AppUserId user, string scheme, ClaimsPrincipal? signIn, CancellationToken ct) =>
         (await store.FindByIdAsync(user, ct).ConfigureAwait(false))?.Roles ?? [];
 }

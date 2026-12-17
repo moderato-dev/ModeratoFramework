@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
@@ -90,7 +92,40 @@ public sealed class SigningInAsAPersona
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => IdentityApp.StartAsync(i => i.AddPersonaSignIn(), environment: environment));
 
-        Assert.Contains("Personas", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Persona sign-in", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_host_refuses_to_start_with_personas_in_Production_even_when_the_configuration_allows_it()
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => IdentityApp.StartAsync(
+            i => i.AddPersonaSignIn(),
+            new Dictionary<string, string?> { ["Moderato:Identity:Personas:Environments:0"] = "Production" },
+            environment: "Production"));
+
+        Assert.Contains("Production", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Concurrent_first_sign_ins_of_one_login_end_in_one_app_user()
+    {
+        using var lookups = new RacingLookups(2);
+        await using var app = await IdentityApp.StartAsync(i =>
+        {
+            i.Services.AddSingleton<InMemoryAppUserStore>();
+            i.Services.AddSingleton(lookups);
+            i.UseAppUserStore<RacingAppUserStore>();
+            i.AddPersonaSignIn();
+        });
+
+        var browsers = await Task.WhenAll(app.PersonaBrowserAsync("auditor"), app.PersonaBrowserAsync("auditor"));
+        var subs = await Task.WhenAll(browsers.Select(async browser => (await UserAsync(browser)).GetProperty("sub").GetString()));
+        foreach (var browser in browsers) browser.Dispose();
+
+        Assert.Equal(subs[0], subs[1]);
+        Assert.True(AppUserId.TryParse(subs[0], out var id));
+        Assert.Single(await app.Users.GetLoginsAsync(id, TestContext.Current.CancellationToken));
+        Assert.True(lookups.HasRaced);
     }
 
     [Fact]
@@ -110,5 +145,43 @@ public sealed class SigningInAsAPersona
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return json.RootElement.Clone();
+    }
+
+    /// <summary>The first <c>count</c> login lookups wait for each other, so concurrent first sign-ins all see an unknown login.</summary>
+    internal sealed class RacingLookups(int count) : IDisposable
+    {
+        private readonly Barrier _barrier = new(count);
+        private int _remaining = count;
+
+        public bool HasRaced { get; private set; }
+
+        public void Wait()
+        {
+            if (Interlocked.Decrement(ref _remaining) >= 0)
+                HasRaced = _barrier.SignalAndWait(TimeSpan.FromSeconds(10));
+        }
+
+        public void Dispose() => _barrier.Dispose();
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the DI container.")]
+    private sealed class RacingAppUserStore(InMemoryAppUserStore inner, RacingLookups lookups) : IAppUserStore
+    {
+        public ValueTask<AppUser?> FindByIdAsync(AppUserId id, CancellationToken ct) => inner.FindByIdAsync(id, ct);
+
+        public async ValueTask<AppUser?> FindByLoginAsync(string loginProvider, string providerKey, CancellationToken ct)
+        {
+            var user = await inner.FindByLoginAsync(loginProvider, providerKey, ct);
+            await Task.Run(lookups.Wait, ct);
+            return user;
+        }
+
+        public ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct) => inner.CreateAsync(user, login, ct);
+
+        public ValueTask UpdateAsync(AppUser user, CancellationToken ct) => inner.UpdateAsync(user, ct);
+
+        public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct) => inner.AddLoginAsync(user, login, ct);
+
+        public ValueTask<IReadOnlyList<UserLoginInfo>> GetLoginsAsync(AppUserId user, CancellationToken ct) => inner.GetLoginsAsync(user, ct);
     }
 }

@@ -89,6 +89,39 @@ public sealed class SigningInWithOpenIdConnect
     }
 
     [Fact]
+    public async Task A_resolved_app_user_that_is_disabled_is_refused_and_does_not_get_the_login()
+    {
+        await using var app = await IdentityApp.StartAsync(i => i.UseAppUserResolver<StudentNumberResolver>(), IdentityApp.OpenSignIn);
+        var student = await AddUserAsync(app, "other-login-2", isEnabled: false);
+        StudentNumberResolver.Students["S-43"] = student.Id;
+        using var browser = app.CreateBrowser();
+
+        using var callback = await app.SignInAsync(browser, new FakeOidcUser("s-9", "Disabled student") { Claims = new JsonObject { ["student_number"] = "S-43" } });
+
+        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.DoesNotContain(await app.Users.GetLoginsAsync(student.Id, TestContext.Current.CancellationToken), login => login.ProviderKey == "s-9");
+        Assert.Null(await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "s-9", TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task An_identity_provider_cannot_pick_the_scheme_the_claims_role_source_sees_with_a_bff_scheme_claim()
+    {
+        await using var app = await IdentityApp.StartAsync(settings: With(IdentityApp.OpenSignIn,
+            ("Moderato:Identity:RoleSource:Kind", "Claims"),
+            ("Moderato:Identity:RoleSource:Schemes:0", "another-scheme"),
+            ("Moderato:Identity:RoleMap:bank-teller:0", "teller")));
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("s-10", "Injector")
+        {
+            Roles = ["bank-teller"],
+            Claims = new JsonObject { [BffDefaults.SignInSchemeClaimType] = "another-scheme" },
+        });
+
+        var user = await SigningInAsAPersona.UserAsync(browser);
+
+        Assert.Empty(user.GetProperty("permissions").EnumerateArray());
+    }
+
+    [Fact]
     public async Task With_the_claims_role_source_mapped_identity_provider_roles_are_copied_onto_the_app_user_and_unmapped_ones_grant_nothing()
     {
         await using var app = await IdentityApp.StartAsync(settings: With(IdentityApp.OpenSignIn,
@@ -133,8 +166,7 @@ public sealed class SigningInWithOpenIdConnect
     internal static async Task<AppUser> AddUserAsync(IdentityApp app, string providerKey, IReadOnlyList<string>? roles = null, bool isEnabled = true)
     {
         var user = new AppUser(AppUserId.New(app.Time), providerKey) { Roles = roles ?? [], IsEnabled = isEnabled };
-        await app.Users.CreateAsync(user, TestContext.Current.CancellationToken);
-        await app.Users.AddLoginAsync(user.Id, new UserLoginInfo(IdentityApp.OidcLoginProvider(app), providerKey, null), TestContext.Current.CancellationToken);
+        Assert.True(await app.Users.CreateAsync(user, new UserLoginInfo(IdentityApp.OidcLoginProvider(app), providerKey, null), TestContext.Current.CancellationToken));
         return user;
     }
 

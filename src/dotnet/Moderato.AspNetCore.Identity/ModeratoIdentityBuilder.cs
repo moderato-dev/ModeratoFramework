@@ -106,6 +106,7 @@ public sealed class ModeratoIdentityBuilder
         Services.TryAddSingleton<PersonaCatalog>();
         Services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, PersonaEnvironmentValidator>());
         Services.Configure<BffOptions>(bff => bff.AdditionalSignInSchemes.Add(IdentityDefaults.PersonaScheme));
+        Services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(IdentityDefaults.PersonaScheme));
         return this;
     }
 }
