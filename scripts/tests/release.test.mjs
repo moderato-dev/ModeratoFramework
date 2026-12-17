@@ -2,6 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEV_VERSION, parseVersion, bumpLevel, nextVersion, releaseFromTag, floatingAliases, npmPublishTag, sliceChangelog, committedVersionProblem, releaseRefProblem, lastReleaseTag,
+  releaseBase, reachableReleases, releaseRange, pushedTagProblem,
 } from '../lib/release.mjs';
 
 // ADR-0038 / #106: version from the commits, immutable tags, floating aliases; the pipeline alone makes a version.
@@ -101,4 +102,26 @@ describe('releaseRefProblem allows releases from main and release/N.x only', () 
 describe('lastReleaseTag finds where the commits of the next release start', () => {
   test('the newest release tag, previews skipped', () => assert.equal(lastReleaseTag(['v1.2.0', 'v1.10.0', 'v1.11.0-preview.1', 'x']), 'v1.10.0'));
   test('none before the first release', () => assert.equal(lastReleaseTag(['v0.1.0-preview.1']), null));
+});
+
+// The stamped tag sits on a detached child of the released commit, so `git tag --merged` never lists it (#106).
+describe('a release tag counts as merged through the commit it released', () => {
+  const ancestors = (...refs) => (ref) => refs.includes(ref);
+  test('a stamped tag: its parent is an ancestor, the range starts there', () => assert.equal(releaseBase('v1.0.0', ancestors('v1.0.0^1')), 'v1.0.0^1'));
+  test('a hand-pushed tag on the branch: the tag itself is the base', () => assert.equal(releaseBase('v1.0.0', ancestors('v1.0.0', 'v1.0.0^1')), 'v1.0.0'));
+  test('a tag off this branch is not reachable', () => assert.equal(releaseBase('v1.0.0', ancestors()), null));
+  test('reachableReleases keeps only reachable tags with their base', () =>
+    assert.deepEqual(reachableReleases(['v1.0.0', 'v1.1.0', 'x'], ancestors('v1.0.0^1')), [{ tag: 'v1.0.0', base: 'v1.0.0^1' }]));
+  test('the next version counts from the stamped tag', () => {
+    const reachable = reachableReleases(['v1.0.0'], ancestors('v1.0.0^1')).map((r) => r.tag);
+    assert.equal(nextVersion({ tags: reachable, messages: ['fix: x'], channel: 'release' }), '1.0.1');
+  });
+  test('the release notes range runs from the previous release base to the tag', () =>
+    assert.equal(releaseRange('v1.1.0', ['v1.0.0', 'v1.1.0'], ancestors('v1.0.0^1')), 'v1.0.0^1..v1.1.0'));
+  test('the first release has no range start', () => assert.equal(releaseRange('v0.1.0', ['v0.1.0'], ancestors()), 'v0.1.0'));
+});
+
+describe('pushedTagProblem refuses a hand-pushed tag that was not stamped', () => {
+  test('a stamped tag passes', () => assert.equal(pushedTagProblem('v1.2.3', '1.2.3'), null));
+  test('a tag on the dev placeholder says to dispatch the workflow', () => assert.match(pushedTagProblem('v1.2.3', DEV_VERSION), /dispatch the release workflow/));
 });

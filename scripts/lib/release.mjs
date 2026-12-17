@@ -74,6 +74,38 @@ export function lastReleaseTag(tags) {
   return last ? `v${format(last)}` : null;
 }
 
+/**
+ * Where the commits after a release start. A stamped tag sits on a detached child of the released commit, so `<tag>^1` is the
+ * released commit; a hand-pushed tag sits on the branch itself. Null when the tag is not reachable.
+ * `isAncestor(ref)`: whether the ref is an ancestor of the branch (`git merge-base --is-ancestor`).
+ */
+export function releaseBase(tag, isAncestor) {
+  if (isAncestor(tag)) return tag;
+  return isAncestor(`${tag}^1`) ? `${tag}^1` : null;
+}
+
+/** The release tags (previews too) reachable from the branch, each with its base ref. */
+export function reachableReleases(tags, isAncestor) {
+  return tags.filter(parseVersion).flatMap((tag) => {
+    const base = releaseBase(tag, isAncestor);
+    return base ? [{ tag, base }] : [];
+  });
+}
+
+/** The git range of one release's notes: from the newest previous release (previews skipped) to the tag, or the tag alone for the first. */
+export function releaseRange(tag, allTags, isAncestor) {
+  const previous = reachableReleases(allTags.filter((t) => t !== tag), isAncestor);
+  const last = lastReleaseTag(previous.map((r) => r.tag));
+  return last ? `${previous.find((r) => r.tag === last).base}..${tag}` : tag;
+}
+
+/** Null when a pushed tag's tree carries the tag's version; otherwise why the tag cannot be released (a hand-pushed tag keeps 0.0.0-dev). */
+export function pushedTagProblem(tag, treeVersion) {
+  const expected = tag.replace(/^v/, '');
+  if (treeVersion === expected) return null;
+  return `${tag} carries version ${treeVersion} in version.json, not ${expected}: dispatch the release workflow instead, it stamps and tags.`;
+}
+
 /** Validates a pushed tag; refuses a version that already has a GitHub release (versions are immutable). */
 export function releaseFromTag(tag, { released }) {
   const v = parseVersion(tag);

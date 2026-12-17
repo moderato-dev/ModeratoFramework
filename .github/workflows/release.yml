@@ -85,6 +85,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit --all --message "chore(release): $TAG"
           git tag "$TAG"
+          # This push does not start this workflow again: it uses GITHUB_TOKEN (a PAT would trigger a second run).
           git push origin "refs/tags/$TAG"
 
   pack:
@@ -127,7 +128,9 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           ignore=(); [ "$PRERELEASE" = true ] || ignore=(--ignore-tags preview)
-          npx --yes git-cliff@2.14.2 --tag "$TAG" "${ignore[@]}" -o release/CHANGELOG.md
+          # An explicit range: the previous release's tag is on its own stamp commit, not in this tag's history.
+          range=$(node scripts/release.mjs range "$TAG")
+          npx --yes git-cliff@2.14.2 "$range" --tag "$TAG" "${ignore[@]}" -o release/CHANGELOG.md
           node scripts/release.mjs notes "$VERSION" release/CHANGELOG.md > release/notes.md
           cat release/notes.md
       - name: Provenance attestations (public repository; private ones need GitHub Enterprise Cloud)
@@ -171,7 +174,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: ${{ env.NPM_REGISTRY }}
-      # Off until the npm scope is decided: GitHub Packages accepts only @<owner>/* (@moderato-dev), not @moderato (#77).
+          scope: '@moderato' # only @moderato/* goes to GitHub Packages (setup-node writes @scope:registry), never to npmjs
+      # Off until the npm scope is decided: GitHub Packages accepts only @<owner>/* (@moderato-dev), not @moderato (#77);
+      # until then the scope line above (and this publish) may change with that decision.
       - name: npm to GitHub Packages, under its dist-tag (never latest by default), then the other aliases
         if: vars.MODERATO_NPM_PUBLISH == 'true'
         env:
@@ -182,7 +187,8 @@ jobs:
         run: |
           for tgz in release/npm/*.tgz; do
             name=$(tar -xOzf "$tgz" package/package.json | jq -r .name)
-            if npm view "$name@$VERSION" version >/dev/null 2>&1; then echo "$name@$VERSION is already published"; else npm publish "$tgz" --tag "$NPM_TAG"; fi
+            # npm view of a missing version exits 0 with empty output when the package exists: test the output
+            if [ -n "$(npm view "$name@$VERSION" version 2>/dev/null)" ]; then echo "$name@$VERSION is already published"; else npm publish "$tgz" --tag "$NPM_TAG"; fi
             for alias in $NPM_ALIASES; do npm dist-tag add "$name@$VERSION" "$alias"; done
           done
 

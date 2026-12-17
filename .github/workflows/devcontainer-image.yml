@@ -35,8 +35,9 @@ env:
 
 jobs:
   publish:
-    # A manual run publishes only from main; the release calls this as workflow_call, from any release branch.
-    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    # A manual run publishes only from main. The release calls this as workflow_call from any release branch; there
+    # github.event_name and github.ref are the caller's, so a call is recognised by its tags input (empty otherwise).
+    if: inputs.tags != '' || ((github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'))
     name: Build and push
     runs-on: ubuntu-latest
     timeout-minutes: 45

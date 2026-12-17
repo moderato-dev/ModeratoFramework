@@ -5,11 +5,12 @@
 //     pushed tag (GITHUB_EVENT_NAME=push, GITHUB_REF_NAME=vX.Y.Z): validates it;
 //     dispatched (GITHUB_REF_NAME=<branch>, CHANNEL=release|preview): computes the next version from the commits.
 //     Needs the full history with tags and GH_TOKEN (gh release list).
+//   node scripts/release.mjs range <tag>               prints the git range of that release's notes (previous release base..tag)
 //   node scripts/release.mjs notes <version> <changelog>   prints that version's section of a git-cliff changelog
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import {
-  parseVersion, nextVersion, releaseFromTag, floatingAliases, npmPublishTag, sliceChangelog, releaseRefProblem, lastReleaseTag,
+  parseVersion, nextVersion, releaseFromTag, floatingAliases, npmPublishTag, sliceChangelog, releaseRefProblem, lastReleaseTag, reachableReleases, releaseRange, pushedTagProblem,
 } from './lib/release.mjs';
 
 const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8' });
@@ -18,6 +19,8 @@ const fail = (message) => {
   console.error(`::error::${message}`);
   process.exit(1);
 };
+
+const isAncestorOf = (head) => (ref) => spawnSync('git', ['merge-base', '--is-ancestor', ref, head], { stdio: 'ignore' }).status === 0;
 
 function plan() {
   const ref = process.env.GITHUB_REF_NAME ?? '';
@@ -29,13 +32,17 @@ function plan() {
     const problem = releaseRefProblem(branches, parseVersion(ref)?.preview ? 'preview' : 'release');
     if (problem) fail(problem);
     release = releaseFromTag(ref, { released });
+    const tagProblem = pushedTagProblem(ref, JSON.parse(readFileSync('version.json', 'utf8')).version);
+    if (tagProblem) fail(tagProblem);
   } else {
     const channel = process.env.CHANNEL === 'preview' ? 'preview' : 'release';
     const problem = releaseRefProblem([ref], channel);
     if (problem) fail(problem);
-    const merged = lines(run('git', 'tag', '--list', 'v*', '--merged', 'HEAD'));
+    // A stamped tag is a detached child commit, never an ancestor of HEAD (`--merged` would miss it): each tag counts through its parent.
+    const reachable = reachableReleases(allTags, isAncestorOf('HEAD'));
+    const merged = reachable.map((r) => r.tag);
     const since = lastReleaseTag(merged);
-    const messages = run('git', 'log', '--format=%B%x1e', ...(since ? [`${since}..HEAD`] : ['HEAD'])).split('\x1e').map((m) => m.trim()).filter(Boolean);
+    const messages = run('git', 'log', '--format=%B%x1e', ...(since ? [`${reachable.find((r) => r.tag === since).base}..HEAD`] : ['HEAD'])).split('\x1e').map((m) => m.trim()).filter(Boolean);
     const version = nextVersion({ tags: merged, messages, channel, branch: ref });
     // A tag without a release (an earlier run that failed) also blocks: versions are never reused.
     release = releaseFromTag(`v${version}`, { released: [...released, ...allTags] });
@@ -57,8 +64,9 @@ function plan() {
 const [command, ...args] = process.argv.slice(2);
 try {
   if (command === 'plan') plan();
+  else if (command === 'range' && args.length === 1) console.log(releaseRange(args[0], lines(run('git', 'tag', '--list', 'v*')), isAncestorOf(args[0])));
   else if (command === 'notes' && args.length === 2) process.stdout.write(sliceChangelog(readFileSync(args[1], 'utf8'), args[0]));
-  else fail('Usage: node scripts/release.mjs plan | notes <version> <changelog>');
+  else fail('Usage: node scripts/release.mjs plan | range <tag> | notes <version> <changelog>');
 } catch (e) {
   fail(e.message);
 }
