@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
 import { LOCAL_PACKAGES } from './lib/nuget.mjs';
 import { startTestSqlServer } from './lib/test-sql.mjs';
+import { phaseTimer, formatDuration } from './lib/phases.mjs';
 import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
@@ -39,7 +40,10 @@ const features = [
 
 const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
 const FRONTEND_FEATURE = 'products';
-const step = (text) => console.log(`\n== ${text}`);
+const timer = phaseTimer();
+const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
+/** Runs fn and returns [its result, ' 12s'] for the progress lines. */
+const timed = (fn) => { const at = performance.now(); const result = fn(); return [result, ` ${formatDuration(performance.now() - at)}`]; };
 function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = consumer } = {}) {
   const result = spawnSync(cmd, args, { cwd, shell, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
@@ -59,20 +63,20 @@ const write = (p, text) => writeFileSync(join(app, ...p), text);
 const lockFree = ['-p:RestoreLockedMode=false', '-nologo'];   // no lock files yet; CI would otherwise restore locked
 
 function buildHasNoWarnings(label) {
-  const out = run('dotnet', ['build', ...lockFree], { cwd: app });
+  const [out, took] = timed(() => run('dotnet', ['build', ...lockFree], { cwd: app }));
   if (!/\b0 Warning\(s\)/.test(out)) { console.error(out); throw new Error(`${label}: build has warnings`); }
-  console.log(`   build: 0 warnings (${label})`);
+  console.log(`   build: 0 warnings (${label})${took}`);
 }
 function passes(label, args, expected) {
-  const out = run('dotnet', ['test', ...lockFree, ...args], { cwd: app });
+  const [out, took] = timed(() => run('dotnet', ['test', ...lockFree, ...args], { cwd: app }));
   const succeeded = Number(/succeeded:\s*(\d+)/.exec(out)?.[1] ?? 0);
   if (expected !== undefined && succeeded !== expected) { console.error(out); throw new Error(`${label}: expected ${expected} passing tests, got ${succeeded}`); }
-  console.log(`   test: ${succeeded} passed (${label})`);
+  console.log(`   test: ${succeeded} passed (${label})${took}`);
 }
 function isRed(label, args, mustMention) {
-  const out = run('dotnet', ['test', ...lockFree, ...args], { cwd: app, expectFailure: true });
+  const [out, took] = timed(() => run('dotnet', ['test', ...lockFree, ...args], { cwd: app, expectFailure: true }));
   for (const text of mustMention) if (!out.includes(text)) { console.error(out); throw new Error(`${label}: red, but the output lacks "${text}"`); }
-  console.log(`   test: red first, as designed (${label})`);
+  console.log(`   test: red first, as designed (${label})${took}`);
 }
 const hasDocker = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 let sqlContainer;
@@ -176,6 +180,7 @@ try {
   write(['src', 'js', 'apps', 'web', 'src', 'features.ts'], wiredWeb.features);
   pnpm(['install', '--no-frozen-lockfile']);
   for (const script of ['build', 'lint', 'typecheck', 'test', 'size']) {
+    const at = performance.now();
     try { pnpm([script]); }
     catch (error) {
       // vitest gives its worker 90 s to start: a loaded machine can miss it (not a test failure); one retry.
@@ -183,7 +188,7 @@ try {
       console.log('   pnpm test: a vitest worker did not start in time, retrying once');
       pnpm([script]);
     }
-    console.log(`   pnpm ${script}: ok`);
+    console.log(`   pnpm ${script}: ok ${formatDuration(performance.now() - at)}`);
   }
   buildHasNoWarnings('app + module + features, built frontend present');
   passes('conventions with the built frontend present', ['--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 7);
@@ -209,6 +214,8 @@ try {
   process.exitCode = 1;
 } finally {
   sqlContainer?.stop();
+  timer.stop();
+  console.log(`\n${timer.summary()}`);
 }
 if (process.exitCode) process.exit();
 if (keep) console.log(`Generated folder: ${work}`);
