@@ -96,6 +96,36 @@
       "valueTransform": "kebabCase",
       "replaces": "moderato-area"
     },
+    "featureWithNouns": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          { "type": "ref", "value": "name" },
+          { "type": "ref", "value": "aggregate" },
+          { "type": "ref", "value": "areaName" }
+        ],
+        "separator": "|"
+      }
+    },
+    "action": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "featureWithNouns",
+        "steps": [
+          { "regex": "^(.+?)([^|]+)\\|[^|]+\\|\\2$", "replacement": "$1" },
+          { "regex": "^(.+?)([^|]+)\\|\\2\\|[^|]+$", "replacement": "$1" },
+          { "regex": "^([^|]+)\\|.*$", "replacement": "$1" }
+        ]
+      }
+    },
+    "actionKebab": {
+      "type": "derived",
+      "valueSource": "action",
+      "valueTransform": "kebabCase",
+      "replaces": "moderato-action"
+    },
     "featureKebab": {
       "type": "derived",
       "valueSource": "name",

@@ -14,7 +14,7 @@ Accepted · security · 2026-12-16
 - #71 asked: coarse per area (`catalog.halls.manage`) or one per use case, as the feature template generates (`<module>.<area>.<feature>`)?
 - Owner, 2026-12-15: permissions per use case, defined in code per module with display-name keys, grouped in *permission categories* (like Azure DevOps PAT scopes), optional *permission levels* only where permissions depend on each other (presets; storage stays explicit permissions, no implicit inheritance). Roles and role→permission links in the database through the identity module (#83).
 - Owner, 2026-12-16: "This is for the app or modules to decide how fine grained they want to go. And it depends. For our modules: I would go quite fine grained, as different applications could use them and configure roles for them."
-- Today: Banking (snippets) is per action (`banking.accounts.open`, `banking.accounts.read-own`, `banking.accounts.manage`); Ticketing is mostly coarse per area (`catalog.halls.manage`, `catalog.read`), with a few per action (`reservations.orders.place`, `payments.refund`); `Moderato.Modules.Audit` has `audit.records.read`; the feature template generates `<module>.<area>.<feature>` per use case.
+- Today: Banking (snippets) is per action (`banking.accounts.open`, `banking.accounts.read-own`, `banking.accounts.manage`); Ticketing is mostly coarse per area (`catalog.halls.manage`, `catalog.read`), with a few per action (`reservations.orders.place`, `payments.refund`); `Moderato.Modules.Audit` has `audit.records.read`; the feature template generates `<module>.<area>.<action>` per use case (#112).
 - A role can always combine fine permissions; a coarse permission can never be split for one app without changing the module.
 
 ## Decision
@@ -55,8 +55,8 @@ Accepted · security · 2026-12-16
 |Change the feature template to a coarse default|A coarse permission cannot be split without changing the module; per use case is the safe default and coarsening is one edit|
 
 ## Consequences
-- Feature template unchanged. Skills (`api.md`, `platform.md`, `security`) state the rule and the name format.
+- Feature template derives the action (#112). Skills (`api.md`, `platform.md`, `security`) state the rule and the name format.
 - Ticketing's coarse permissions are a valid app choice; Banking stays per action.
 - Framework modules built from now on (#83 identity, #21) define per-use-case permissions with categories and display keys.
-- Follow-up: the feature template derives `<action>` from the feature name (`moderato-module.moderato-area.moderato-feature`), so `CreateHall` in area `Halls` generates `catalog.halls.create-hall`; the template should drop the area noun, or the skill tells to shorten it (template unchanged by this ADR).
+- The feature template drops the area noun from the use-case name (`CreateHall` in area `Halls` generates `catalog.halls.create`; #112).
 - To build: a convention test (via `Moderato.Testing.Architecture`) that every permission in `All` starts with the module name and has kebab-case segments.

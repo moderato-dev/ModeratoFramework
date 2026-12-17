@@ -33,8 +33,8 @@ const APP = 'Ticketing';
 const MODULE = 'Catalog';
 const INTEGRATION = 'Sanctions';
 const features = [
-  { name: 'AddProduct', aggregate: 'Product', area: 'Products', kind: 'command' },
-  { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query' },
+  { name: 'AddProduct', aggregate: 'Product', area: 'Products', kind: 'command', action: 'add' },
+  { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
 const APP_TESTS = 4 + 1 + 1 + 5 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
@@ -133,6 +133,9 @@ try {
     step(`moderato-feature -n ${feature.name} --module ${MODULE} --aggregate ${feature.aggregate} --kind ${feature.kind}`);
     dotnetNew(['moderato-feature', '-n', feature.name, '--module', MODULE, '--aggregate', feature.aggregate, '--kind', feature.kind, '--app', APP], app);
     const moduleDir = ['src', MODULE];
+    // ADR-0039: <module>.<area>.<action>, the action without the area noun (catalog.products.add, not .add-product).
+    const permission = `${kebab(MODULE)}.${kebab(feature.area)}.${feature.action}`;
+    if (!read(...moduleDir, `${MODULE}.Application.Contracts`, feature.area, `${feature.name}Permissions.cs`).includes(`"${permission}"`)) throw new Error(`${feature.name}: the generated permission is not ${permission}`);
     const wired = wireFeatureIntoModule({ module: MODULE, area: feature.area, feature: feature.name }, {
       module: read(...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`),
       permissions: read(...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`),
