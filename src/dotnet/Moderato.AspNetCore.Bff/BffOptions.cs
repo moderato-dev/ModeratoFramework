@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff;
@@ -58,7 +59,7 @@ public sealed class BffOptions
 }
 
 /// <summary>Start-time validation of <see cref="BffOptions"/>.</summary>
-internal sealed class BffOptionsValidator : IValidateOptions<BffOptions>
+internal sealed class BffOptionsValidator(IHostEnvironment environment) : IValidateOptions<BffOptions>
 {
     public ValidateOptionsResult Validate(string? name, BffOptions options)
     {
@@ -66,6 +67,8 @@ internal sealed class BffOptionsValidator : IValidateOptions<BffOptions>
         if (!Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority)
             || (authority.Scheme != Uri.UriSchemeHttps && !(authority.Scheme == Uri.UriSchemeHttp && authority.IsLoopback)))
             failures.Add($"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for a local Keycloak).");
+        else if (authority.IsLoopback && !environment.IsDevelopment() && !environment.IsEnvironment("Testing"))
+            failures.Add($"{BffDefaults.SectionName}:Authority is a loopback address, allowed only in the Development and Testing environments (this is {environment.EnvironmentName}): use the real identity provider.");
         if (string.IsNullOrWhiteSpace(options.ClientId))
             failures.Add($"{BffDefaults.SectionName}:ClientId is required.");
         if (string.IsNullOrWhiteSpace(options.RoleClaimType))

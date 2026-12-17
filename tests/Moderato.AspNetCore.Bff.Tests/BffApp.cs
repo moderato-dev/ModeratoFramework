@@ -44,12 +44,12 @@ internal sealed class BffApp : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null, Action<WebApplicationBuilder>? arrange = null)
+    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null, Action<WebApplicationBuilder>? arrange = null, string environmentName = "Testing")
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
         var backchannel = identityProvider.CreateBackchannelHandler();
-        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environmentName });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {

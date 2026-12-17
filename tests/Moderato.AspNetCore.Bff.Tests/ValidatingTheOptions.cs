@@ -26,4 +26,27 @@ public sealed class ValidatingTheOptions
 
         Assert.NotNull(app.Services);
     }
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    public async Task A_loopback_authority_outside_development_or_testing_refuses_to_start(string environment)
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => BffApp.StartAsync(
+            new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "http://localhost:5290" }, environmentName: environment));
+
+        Assert.Contains("Moderato:Bff:Authority", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(environment, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Testing")]
+    public async Task A_loopback_authority_in_development_or_testing_starts(string environment)
+    {
+        await using var app = await BffApp.StartAsync(
+            new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "http://localhost:5290" }, environmentName: environment);
+
+        Assert.NotNull(app.Services);
+    }
 }

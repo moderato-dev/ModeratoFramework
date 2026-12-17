@@ -68,7 +68,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`IdleTimeout` · `AbsoluteLifetime`|30 min · 8 h|Validated: positive, absolute ≥ idle|
 |`CookieName`|`__Host-bff`|Must start with `__Host-`; cookies ignore ports: one name per app on localhost|
 
-Invalid settings fail at start (`OptionsValidationException`). Roles, tenant and email must be in the **ID token** (userinfo is not read).
+Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production). Roles, tenant and email must be in the **ID token** (userinfo is not read).
 
 ## Not built
 - Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the two problem codes.
