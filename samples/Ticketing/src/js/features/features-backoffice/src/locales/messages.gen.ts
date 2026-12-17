@@ -101,7 +101,7 @@ export interface BackofficeMessages {
   /** Price list */
   'prices.title': NoParameters;
   /** {zone} · {type} */
-  'prices.cell': { zone: string | number | boolean | Date | null; type: string | number | boolean | Date | null };
+  'prices.cell': { zone: string | number | boolean | null; type: string | number | boolean | null };
   /** Save price list */
   'prices.save': NoParameters;
   /** The price list can only be changed while the performance is a draft. */
@@ -139,15 +139,15 @@ export interface BackofficeMessages {
   /** Status */
   'codes.column.state': NoParameters;
   /** {used} / {max} */
-  'codes.redemptions': { used: string | number | boolean | Date | null; max: string | number | boolean | Date | null };
+  'codes.redemptions': { used: string | number | boolean | null; max: string | number | boolean | null };
   /** {percentage}% */
-  'codes.percentage': { percentage: string | number | boolean | Date | null };
+  'codes.percentage': { percentage: string | number | boolean | null };
   /** Active */
   'codes.active': NoParameters;
   /** Inactive */
   'codes.inactive': NoParameters;
   /** Deactivate {code} */
-  'codes.deactivate': { code: string | number | boolean | Date | null };
+  'codes.deactivate': { code: string | number | boolean | null };
   /** Deactivate */
   'codes.deactivateShort': NoParameters;
   /** No discount codes yet */

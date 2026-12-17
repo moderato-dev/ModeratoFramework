@@ -3,21 +3,21 @@ import type { NoParameters } from '@moderato/i18n';
 
 export interface BookingMessages {
   /** Choose up to {max} seats. */
-  'picker.description': { max: string | number | boolean | Date | null };
+  'picker.description': { max: string | number | boolean | null };
   /** Demand price level: {level} */
-  'picker.priceLevel': { level: string | number | boolean | Date | null };
+  'picker.priceLevel': { level: string | number | boolean | null };
   /** You can hold at most {max} seats. */
-  'picker.max': { max: string | number | boolean | Date | null };
+  'picker.max': { max: string | number | boolean | null };
   /** Seat map */
   'picker.seatMap': NoParameters;
   /** Row {row} */
-  'picker.row': { row: string | number | boolean | Date | null };
+  'picker.row': { row: string | number | boolean | null };
   /** Your seats */
   'picker.selection': NoParameters;
   /** Ticket type for {seat} */
-  'picker.ticketType': { seat: string | number | boolean | Date | null };
+  'picker.ticketType': { seat: string | number | boolean | null };
   /** Total: {amount} */
-  'picker.total': { amount: string | number | boolean | Date | null };
+  'picker.total': { amount: string | number | boolean | null };
   /** Hold seats */
   'picker.hold': NoParameters;
   /** Some of your seats were taken by someone else. The seat map has been refreshed; please choose other seats. */
@@ -25,11 +25,11 @@ export interface BookingMessages {
   /** The seat map could not be refreshed. */
   'picker.unavailable': NoParameters;
   /** {seat} */
-  'seat.Free': { seat: string | number | boolean | Date | null };
+  'seat.Free': { seat: string | number | boolean | null };
   /** {seat} (held) */
-  'seat.Held': { seat: string | number | boolean | Date | null };
+  'seat.Held': { seat: string | number | boolean | null };
   /** {seat} (sold) */
-  'seat.Sold': { seat: string | number | boolean | Date | null };
+  'seat.Sold': { seat: string | number | boolean | null };
   /** Low */
   'priceLevel.Low': NoParameters;
   /** Normal */
@@ -63,9 +63,9 @@ export interface BookingMessages {
   /** Subtotal */
   'order.subtotal': NoParameters;
   /** Discount ({code}) */
-  'order.discount': { code: string | number | boolean | Date | null };
+  'order.discount': { code: string | number | boolean | null };
   /** −{amount} */
-  'order.discountAmount': { amount: string | number | boolean | Date | null };
+  'order.discountAmount': { amount: string | number | boolean | null };
   /** Total */
   'order.total': NoParameters;
   /** Your seats are held until {when, time, short}. */
@@ -117,7 +117,7 @@ export interface BookingMessages {
   /** Pay at the payment provider */
   'payment.pay': NoParameters;
   /** The payment failed: {reason} */
-  'payment.failed': { reason: string | number | boolean | Date | null };
+  'payment.failed': { reason: string | number | boolean | null };
   /** Discount code */
   'code.label': NoParameters;
   /** Apply a discount code */
@@ -131,7 +131,7 @@ export interface BookingMessages {
   /** Apply */
   'code.apply': NoParameters;
   /** Code {code} applies: {percentage}% off. */
-  'code.applied': { code: string | number | boolean | Date | null; percentage: string | number | boolean | Date | null };
+  'code.applied': { code: string | number | boolean | null; percentage: string | number | boolean | null };
   /** Remove code */
   'code.remove': NoParameters;
   /** The code could not be applied. */
@@ -169,7 +169,7 @@ export interface BookingMessages {
   /** Status */
   'orders.column.state': NoParameters;
   /** {amount} · {tickets, plural, one {# ticket} other {# tickets}} */
-  'orders.link': { amount: string | number | boolean | Date | null; tickets: number };
+  'orders.link': { amount: string | number | boolean | null; tickets: number };
   /** You have no orders yet */
   'orders.empty.title': NoParameters;
   /** Pick a performance and choose your seats. */
