@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Moderato.Testing.Architecture;
+using ModeratoModule.Domain.Shared;
 
 namespace ModeratoApp.ConventionTests;
 
@@ -36,7 +37,7 @@ public sealed class FollowingTheModeratoModuleConventions
     public void Booleans_read_as_questions() => Conventions.BooleansUseIsHasCanPrefix();
 
     [Fact]
-    public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat("moderato-module");
+    public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat(ModeratoModuleNames.Module);
 
     [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
