@@ -1,7 +1,7 @@
 # Moderato (framework repository)
 
 Framework for .NET 11 / React / Azure apps; its main consumer is an AI building from the skills. Goal: `README.md` (Goal). Decisions: `docs/adr/`. Maintaining: `docs/MAINTAINING.md`.
-Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
+Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`; `.claude/settings.json` registers this repo as the `moderato` marketplace, enables its plugin and allows only read, build and test commands (owner-approved; the owner changes it).
 
 ## Repo map
 |Path|What|
