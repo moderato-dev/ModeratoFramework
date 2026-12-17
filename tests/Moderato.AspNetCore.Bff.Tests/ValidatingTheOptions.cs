@@ -32,6 +32,14 @@ public sealed class ValidatingTheOptions
     }
 
     [Fact]
+    public async Task The_session_cookie_scheme_itself_is_refused_as_an_additional_sign_in_scheme()
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => BffApp.StartAsync(configure: bff => bff.AdditionalSignInSchemes.Add(BffDefaults.CookieScheme)));
+
+        Assert.Contains(BffDefaults.CookieScheme, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_plain_http_authority_is_accepted_on_loopback_for_the_local_fake_provider()
     {
         await using var app = await BffApp.StartAsync(new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "http://localhost:8080/realms/app" });

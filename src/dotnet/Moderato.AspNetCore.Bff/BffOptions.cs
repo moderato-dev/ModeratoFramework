@@ -92,10 +92,12 @@ internal sealed class BffOptionsValidator(IHostEnvironment environment, IAuthent
     /// <summary>Every additional sign-in scheme names a registered authentication scheme (a typo would offer a dead login).</summary>
     private IEnumerable<string> UnregisteredSignInSchemes(BffOptions options)
     {
-        // AuthenticationSchemeProvider answers from its options, synchronously.
+        // Blocking is fine: the built-in AuthenticationSchemeProvider answers from its in-memory options, synchronously.
         var registered = schemes.GetAllSchemesAsync().GetAwaiter().GetResult().Select(scheme => scheme.Name).ToHashSet(StringComparer.Ordinal);
         return options.AdditionalSignInSchemes.Where(scheme => !registered.Contains(scheme))
-            .Select(scheme => $"{BffDefaults.SectionName}:AdditionalSignInSchemes '{scheme}' is not a registered authentication scheme.");
+            .Select(scheme => $"{BffDefaults.SectionName}:AdditionalSignInSchemes '{scheme}' is not a registered authentication scheme.")
+            .Concat(options.AdditionalSignInSchemes.Where(scheme => scheme == BffDefaults.CookieScheme)
+                .Select(scheme => $"{BffDefaults.SectionName}:AdditionalSignInSchemes '{scheme}' is the session cookie scheme itself, not a sign-in."));
     }
 
     private string? AuthorityFailure(BffOptions options)

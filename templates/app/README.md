@@ -58,10 +58,11 @@ With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority
 <!--#if (authWindows) -->
 - Windows: `AddModeratoBffWindowsSignIn()` adds the `windows` sign-in scheme (Negotiate: Kerberos/NTLM). `/bff/login?scheme=windows`
   challenges it once and signs the Windows account into the same session cookie (`sub` = its SID); `/bff/schemes` lists it. Group
-  permissions: `Moderato:Bff:RolePermissions` keyed by group SID (LDAP group name on Linux). Production: `appsettings.json` has no
+  permissions: `Moderato:Bff:RolePermissions` keyed by group SID. Production: `appsettings.json` has no
   `Moderato:Bff:Authority`, so Windows is the only sign-in and `/bff/login` challenges it; Development and Testing also have the fake
-  provider (E2E signs in through it). Host: IIS or HTTP.sys with Windows authentication on, or Kestrel over HTTP/1.1 with a Kerberos
-  keytab (Linux); register the host's SPN (`HTTP/<host>`).
+  provider (E2E signs in through it). Windows hosts only (IIS, HTTP.sys, Kestrel on Windows); Linux (Kerberos keytab)
+  needs objectSid over LDAP: #166. IIS needs Anonymous authentication enabled and HTTP.sys `Authentication.AllowAnonymous = true`
+  (the login endpoint challenges); register the host's SPN (`HTTP/<host>`).
 <!--#endif -->
 <!--#if (authLocal) -->
 - Local accounts are not built yet ([#161](https://github.com/moderato-dev/ModeratoFramework/issues/161)): `SignInSchemeGuard.cs`

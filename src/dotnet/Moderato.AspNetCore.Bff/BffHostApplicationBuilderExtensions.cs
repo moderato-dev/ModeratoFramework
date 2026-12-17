@@ -55,8 +55,10 @@ public static class BffHostApplicationBuilderExtensions
     /// <c>/bff/login?scheme=windows</c>; the user it authenticates there is signed into the BFF cookie (<c>sub</c> = SID, permissions
     /// from the Windows groups through <see cref="BffOptions.RolePermissions"/>; a user without a SID is refused), never authenticated
     /// per request: IIS and HTTP.sys automatic authentication is off. Without
-    /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme. Host settings (Kestrel: Kerberos keytab and HTTP/1.1; IIS
-    /// or HTTP.sys: Windows authentication on) and <see cref="NegotiateOptions"/> (LDAP for groups on Linux) stay ASP.NET Core's.
+    /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme. Windows hosts only (IIS, HTTP.sys, Kestrel on Windows):
+    /// Negotiate on Linux gives no SID (Kerberos keytab with objectSid over LDAP: #166). IIS needs Anonymous authentication enabled and
+    /// HTTP.sys <c>Authentication.AllowAnonymous = true</c> (automatic authentication is off, so the login endpoint challenges).
+    /// Host settings and <see cref="NegotiateOptions"/> stay ASP.NET Core's.
     /// </summary>
     /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
     /// <returns>The same builder.</returns>

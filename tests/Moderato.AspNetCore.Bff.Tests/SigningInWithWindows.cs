@@ -86,6 +86,8 @@ public sealed class SigningInWithWindows
 
         using var claims = await browser.FetchAsync("/session-claims");
 
+        Assert.Null(Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Expires);
+
         Assert.Equal(HttpStatusCode.OK, claims.StatusCode);
         using var json = JsonDocument.Parse(await claims.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(["bff_scheme", "bff_sid", "name", "permission", "sub"], json.RootElement.EnumerateArray().Select(claim => claim.GetString()).Order(StringComparer.Ordinal));
@@ -94,13 +96,22 @@ public sealed class SigningInWithWindows
     [Fact]
     public async Task A_Windows_user_without_a_SID_is_not_signed_in()
     {
-        await using var app = await StartAsync();
+        var logs = new WarningRecorder();
+        await using var app = await BffApp.StartAsync(arrange: builder =>
+        {
+            builder.AddModeratoBffWindowsSignIn();
+            builder.Services.Configure<AuthenticationOptions>(options =>
+                options.Schemes.Single(scheme => scheme.Name == BffDefaults.WindowsScheme).HandlerType = typeof(StubNegotiateHandler));
+            builder.Logging.AddProvider(logs);
+        });
         using var browser = app.CreateBrowser();
 
         using var login = await browser.NavigateAsync("/bff/login?scheme=windows", new AuthenticationHeaderValue("Negotiate", "bob"));
 
         await login.AssertProblemAsync(HttpStatusCode.Forbidden, BffProblemCodes.SignInFailed);
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        var warning = Assert.Single(logs.Messages, message => message.EventId == 1 && message.Text.StartsWith("Windows sign-in refused", StringComparison.Ordinal));
+        Assert.DoesNotContain("bob", warning.Text, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -172,6 +183,39 @@ public sealed class SigningInWithWindows
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return [.. json.RootElement.GetProperty("schemes").EnumerateArray().Select(scheme => scheme.GetProperty("name").GetString())];
+    }
+
+    private sealed class WarningRecorder : ILoggerProvider
+    {
+        private readonly List<(int EventId, string Text)> _messages = [];
+
+        public (int EventId, string Text)[] Messages
+        {
+            get
+            {
+                lock (_messages)
+                    return [.. _messages];
+            }
+        }
+
+        public ILogger CreateLogger(string categoryName) => new Recorder(_messages);
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class Recorder(List<(int EventId, string Text)> messages) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                lock (messages)
+                    messages.Add((eventId.Id, formatter(state, exception)));
+            }
+        }
     }
 
     /// <summary>

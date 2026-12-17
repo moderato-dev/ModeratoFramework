@@ -37,7 +37,7 @@ internal static class BffClaims
 
     /// <summary>
     /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (ADR-0036: the SID is the login's
-    /// provider key; no SID, e.g. Kerberos on Linux: <see langword="null"/>, no session), <c>name</c> = the account name, permissions
+    /// provider key; no SID, e.g. Negotiate on Linux: <see langword="null"/>, no session), <c>name</c> = the account name, permissions
     /// from its groups (the identity's role claims) through <see cref="BffOptions.RolePermissions"/>. Nothing else of the Windows
     /// user (all its group SIDs) reaches the cookie.
     /// </summary>

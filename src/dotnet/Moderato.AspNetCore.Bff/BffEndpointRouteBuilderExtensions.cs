@@ -49,7 +49,7 @@ public static class BffEndpointRouteBuilderExtensions
         {
             if (BffClaims.ToWindowsSessionPrincipal(result.Principal, signInScheme, bff.Value, permissions.Value.ClaimType) is not { } session)
             {
-                BffLog.WindowsUserWithoutSid(logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions)), result.Principal.Identity?.Name);
+                BffLog.WindowsUserWithoutSid(logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions)), result.Principal.Identity?.AuthenticationType);
                 return Problems.Create(StatusCodes.Status403Forbidden, BffProblemCodes.SignInFailed, "The Windows user has no SID, the session's subject.");
             }
 
