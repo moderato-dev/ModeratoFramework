@@ -39,7 +39,7 @@ public sealed class RemoveDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         using var response = await customer.SendAsync(HttpMethod.Delete, Route(placed.OrderId));
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "orders.not-pending");
-        Assert.Equal("awaiting-payment", problem.GetParameter<string>("state"));
+        Assert.Equal("awaitingPayment", problem.GetParameter<string>("state"));
     }
 
     [Fact]

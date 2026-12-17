@@ -76,6 +76,7 @@
     "{n, spellout}",
     "{n, plural, one {x}}",
     "{s, select, a {x} other {y}",
-    "{s, select, a x other {y}}"
+    "{s, select, a x other {y}}",
+    "{s, select, too-long {x} other {y}}"
   ]
 }

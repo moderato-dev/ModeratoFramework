@@ -1,5 +1,5 @@
 {
-  "customers.name-invalid": "{reason, select, empty {The customer name is required.} too-long {The customer name is too long.} other {The customer name contains characters that are not allowed.}}",
+  "customers.name-invalid": "{reason, select, empty {The customer name is required.} tooLong {The customer name is too long.} other {The customer name contains characters that are not allowed.}}",
   "@customers.name-invalid": { "description": "InvalidCustomerNameError: 400 on Name." },
   "customers.not-found": "Customer {customerId} does not exist.",
   "@customers.not-found": { "description": "CustomerNotFoundError: 404, also for another tenant's customer." },
@@ -7,9 +7,9 @@
   "@customers.blocked": { "description": "CustomerBlockedError: 422 when opening an account." },
   "customers.sanctioned": "This customer cannot be registered.",
   "@customers.sanctioned": { "description": "CustomerSanctionedError: 422; the sanctions screening lists the name. Never say why." },
-  "accounts.name-invalid": "{reason, select, empty {The account name is required.} too-long {The account name is too long.} other {The account name contains characters that are not allowed.}}",
+  "accounts.name-invalid": "{reason, select, empty {The account name is required.} tooLong {The account name is too long.} other {The account name contains characters that are not allowed.}}",
   "@accounts.name-invalid": { "description": "InvalidAccountNameError: 400 on Name." },
-  "accounts.amount-invalid": "{reason, select, not-positive {The amount must be more than zero.} too-large {The amount is too large.} other {The amount cannot have fractions of a cent.}}",
+  "accounts.amount-invalid": "{reason, select, notPositive {The amount must be more than zero.} tooLarge {The amount is too large.} other {The amount cannot have fractions of a cent.}}",
   "@accounts.amount-invalid": { "description": "InvalidAmountError: 400 on Amount." },
   "accounts.max-reached": "A customer can have at most {maximum, plural, one {# open account} other {# open accounts}}.",
   "@accounts.max-reached": { "description": "MaxAccountsReachedError: 422.", "placeholders": { "actual": { "type": "int" }, "maximum": { "type": "int" } } },

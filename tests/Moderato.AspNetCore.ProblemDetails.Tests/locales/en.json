@@ -1,6 +1,6 @@
 {
   "accounts.max-reached": "At most {maximum} accounts; you have {actual}.",
-  "accounts.name-invalid": "{reason, select, empty {The account name is required.} too-long {The account name is too long.} other {The account name is not valid.}}",
+  "accounts.name-invalid": "{reason, select, empty {The account name is required.} tooLong {The account name is too long.} other {The account name is not valid.}}",
   "customers.not-found": "Customer {customerId} does not exist.",
   "customers.blocked": "Customer {customerId} is blocked.",
   "accounts.closed": "Account {accountId} is closed.",

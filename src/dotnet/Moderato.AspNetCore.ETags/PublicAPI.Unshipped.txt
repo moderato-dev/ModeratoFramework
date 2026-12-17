@@ -1,10 +1,10 @@
 #nullable enable
 const Moderato.AspNetCore.ETags.ETagProblemCodes.IfMatchInvalid = "precondition.if-match-invalid" -> string!
 const Moderato.AspNetCore.ETags.ETagProblemCodes.IfMatchRequired = "precondition.if-match-required" -> string!
-const Moderato.AspNetCore.ETags.InvalidPatchError.OperationNotSupported = "operation-not-supported" -> string!
-const Moderato.AspNetCore.ETags.InvalidPatchError.PathNotFound = "path-not-found" -> string!
-const Moderato.AspNetCore.ETags.InvalidPatchError.TestMissing = "test-missing" -> string!
-const Moderato.AspNetCore.ETags.InvalidPatchError.ValueInvalid = "value-invalid" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.OperationNotSupported = "operationNotSupported" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.PathNotFound = "pathNotFound" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.TestMissing = "testMissing" -> string!
+const Moderato.AspNetCore.ETags.InvalidPatchError.ValueInvalid = "valueInvalid" -> string!
 Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions
 Moderato.AspNetCore.ETags.ETagMetadata
 Moderato.AspNetCore.ETags.ETagMetadata.ConditionalDescription.get -> string!

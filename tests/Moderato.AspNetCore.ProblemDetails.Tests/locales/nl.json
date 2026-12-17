@@ -1,6 +1,6 @@
 {
   "accounts.max-reached": "Maximaal {maximum} rekeningen; u hebt er {actual}.",
-  "accounts.name-invalid": "{reason, select, empty {De rekeningnaam is verplicht.} too-long {De rekeningnaam is te lang.} other {De rekeningnaam is ongeldig.}}",
+  "accounts.name-invalid": "{reason, select, empty {De rekeningnaam is verplicht.} tooLong {De rekeningnaam is te lang.} other {De rekeningnaam is ongeldig.}}",
   "customers.not-found": "Klant {customerId} bestaat niet.",
   "customers.blocked": "Klant {customerId} is geblokkeerd.",
   "accounts.closed": "Rekening {accountId} is afgesloten.",

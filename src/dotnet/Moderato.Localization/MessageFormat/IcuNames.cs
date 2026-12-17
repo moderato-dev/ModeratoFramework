@@ -1,7 +1,5 @@
 // Shared source: compiled into Moderato.Localization (net11) and linked into Moderato.Localization.Generators
 // (netstandard2.0), so generated parameters and runtime values are named identically.
-using System.Text;
-
 namespace Moderato.Localization.MessageFormat;
 
 /// <summary>Naming rules shared by the generator and the runtime.</summary>
@@ -30,31 +28,9 @@ internal static class IcuNames
         return new string(characters);
     }
 
-    /// <summary>Select key of an enum member: kebab-case (<c>TooLong</c> → <c>too-long</c>), matching hand-written string keys.</summary>
-    public static string SelectKey(string memberName)
-    {
-        var builder = new StringBuilder(memberName.Length + 4);
-        for (var index = 0; index < memberName.Length; index++)
-        {
-            var character = memberName[index];
-            if (char.IsUpper(character))
-            {
-                var startsWord = index > 0 &&
-                    (char.IsLower(memberName[index - 1]) || char.IsDigit(memberName[index - 1]) ||
-                     (index + 1 < memberName.Length && char.IsLower(memberName[index + 1]) && char.IsUpper(memberName[index - 1])));
-                if (startsWord)
-                {
-                    _ = builder.Append('-');
-                }
-
-                _ = builder.Append(char.ToLowerInvariant(character));
-            }
-            else
-            {
-                _ = builder.Append(character == '_' ? '-' : character);
-            }
-        }
-
-        return builder.ToString();
-    }
+    /// <summary>
+    /// Select key of an enum member: camelCase like a placeholder (<c>TooLong</c> → <c>tooLong</c>); FormatJS rejects
+    /// <c>-</c> in select keys.
+    /// </summary>
+    public static string SelectKey(string memberName) => Placeholder(memberName);
 }

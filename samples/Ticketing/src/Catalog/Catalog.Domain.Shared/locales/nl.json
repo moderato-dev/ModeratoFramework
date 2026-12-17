@@ -1,6 +1,6 @@
 {
   "halls.name-invalid": "{reason, select, empty {De naam van de zaal is verplicht.} other {De naam van de zaal is te lang.}}",
-  "halls.layout-invalid": "{problem, select, no-seats {Een zaal heeft minstens één stoel nodig.} empty-zone {Zone {subject} heeft geen rijen.} empty-row {Rij {subject} heeft geen stoelen.} blank-label {Namen van zones, rijen en stoelen mogen niet leeg zijn.} label-too-long {{subject} is te lang als naam van een zone, rij of stoel.} duplicate-zone-name {Er is meer dan één zone met de naam {subject}.} other {Stoel {subject} komt meer dan eens voor in de zaal.}}",
+  "halls.layout-invalid": "{problem, select, noSeats {Een zaal heeft minstens één stoel nodig.} emptyZone {Zone {subject} heeft geen rijen.} emptyRow {Rij {subject} heeft geen stoelen.} blankLabel {Namen van zones, rijen en stoelen mogen niet leeg zijn.} labelTooLong {{subject} is te lang als naam van een zone, rij of stoel.} duplicateZoneName {Er is meer dan één zone met de naam {subject}.} other {Stoel {subject} komt meer dan eens voor in de zaal.}}",
   "halls.capacity-exceeded": "Een zaal heeft hoogstens {maximum, plural, one {# stoel} other {# stoelen}}; deze indeling heeft er {actual}.",
   "halls.not-found": "De zaal bestaat niet.",
   "halls.unknown": "De zaal bestaat niet.",
@@ -10,7 +10,7 @@
   "performances.not-found": "De voorstelling bestaat niet.",
   "performances.overlaps": "Een andere voorstelling in deze zaal ligt te dichtbij: een zaal heeft {turnaroundMinutes} minuten nodig tussen twee voorstellingen.",
   "performances.start-not-in-future": "De voorstelling is al begonnen.",
-  "performances.not-draft": "{state, select, on-sale {De voorstelling is in verkoop: prijzen en tijden liggen vast.} cancelled {De voorstelling is geannuleerd.} completed {De voorstelling is afgelopen.} other {Alleen een ontwerp kan zo gewijzigd worden.}}",
+  "performances.not-draft": "{state, select, onSale {De voorstelling is in verkoop: prijzen en tijden liggen vast.} cancelled {De voorstelling is geannuleerd.} completed {De voorstelling is afgelopen.} other {Alleen een ontwerp kan zo gewijzigd worden.}}",
   "performances.not-on-sale": "Alleen een voorstelling in verkoop kan afgerond worden.",
   "performances.closed": "{state, select, cancelled {De voorstelling is geannuleerd.} other {De voorstelling is afgelopen.}}",
   "performances.not-ended": "De voorstelling is nog niet afgelopen.",

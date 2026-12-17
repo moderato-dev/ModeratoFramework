@@ -1,7 +1,7 @@
 {
   "halls.name-invalid": "{reason, select, empty {The hall name is required.} other {The hall name is too long.}}",
   "@halls.name-invalid": { "description": "InvalidHallNameError." },
-  "halls.layout-invalid": "{problem, select, no-seats {A hall needs at least one seat.} empty-zone {Zone {subject} has no rows.} empty-row {Row {subject} has no seats.} blank-label {Zone names, row labels and seat labels cannot be blank.} label-too-long {{subject} is too long for a zone name, row label or seat label.} duplicate-zone-name {There is more than one zone named {subject}.} other {Seat {subject} appears more than once in the hall.}}",
+  "halls.layout-invalid": "{problem, select, noSeats {A hall needs at least one seat.} emptyZone {Zone {subject} has no rows.} emptyRow {Row {subject} has no seats.} blankLabel {Zone names, row labels and seat labels cannot be blank.} labelTooLong {{subject} is too long for a zone name, row label or seat label.} duplicateZoneName {There is more than one zone named {subject}.} other {Seat {subject} appears more than once in the hall.}}",
   "@halls.layout-invalid": { "description": "InvalidHallLayoutError." },
   "halls.capacity-exceeded": "A hall holds at most {maximum, plural, one {# seat} other {# seats}}; this layout has {actual}.",
   "@halls.capacity-exceeded": { "description": "HallCapacityExceededError.", "placeholders": { "actual": { "type": "int" }, "maximum": { "type": "int" } } },
@@ -18,7 +18,7 @@
   "@performances.overlaps": { "description": "PerformanceOverlapsError.", "placeholders": { "turnaroundMinutes": { "type": "int" } } },
   "performances.start-not-in-future": "The performance has already started.",
   "@performances.start-not-in-future": { "description": "PerformanceStartNotInFutureError." },
-  "performances.not-draft": "{state, select, on-sale {The performance is on sale: its prices and times are fixed.} cancelled {The performance is cancelled.} completed {The performance is completed.} other {Only a draft can be changed this way.}}",
+  "performances.not-draft": "{state, select, onSale {The performance is on sale: its prices and times are fixed.} cancelled {The performance is cancelled.} completed {The performance is completed.} other {Only a draft can be changed this way.}}",
   "@performances.not-draft": { "description": "PerformanceNotDraftError." },
   "performances.not-on-sale": "Only a performance on sale can be completed.",
   "performances.closed": "{state, select, cancelled {The performance is cancelled.} other {The performance is completed.}}",

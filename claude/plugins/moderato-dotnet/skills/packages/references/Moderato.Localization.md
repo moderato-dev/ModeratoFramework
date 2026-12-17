@@ -53,7 +53,7 @@ Same parser at build time (generator) and runtime: everything outside this table
 |`{d, time}` · `short` · `medium` · `long` · `full`|`t` (short) · `T` (default, others); `DateTime(Offset)`, `TimeOnly`|
 |`{n, plural, offset:1 =0 {…} one {…} other {…}}`|exact `=N` on n first, then the category of n − offset; `#` = n − offset|
 |`{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}`|ordinal categories|
-|`{x, select, empty {…} too-long {…} other {…}}`|string as is; enum kebab-case (`TooLong` → `too-long`); bool `true`/`false`|
+|`{x, select, empty {…} tooLong {…} other {…}}`|string as is; enum camelCase (`TooLong` → `tooLong`; FormatJS rejects `-` in keys); bool `true`/`false`|
 |nesting|any mix, depth ≤ 32; `#` = closest plural, also inside a nested `select` (FormatJS: literal `#`)|
 |`''` · `'{literal}'` · `'#'`|apostrophe · quoted syntax characters (ICU `DOUBLE_OPTIONAL`); other `'` literal|
 

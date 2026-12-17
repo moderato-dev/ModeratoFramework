@@ -35,7 +35,7 @@ public sealed record InvalidAccountNameError(AccountNameProblem Reason) : Invali
 {
   "accounts.max-reached": "At most {maximum} accounts; you have {actual}.",
   "@accounts.max-reached": { "description": "Too many accounts." },
-  "accounts.name-invalid": "{reason, select, empty {Required.} too-long {Too long.} other {Invalid.}}"
+  "accounts.name-invalid": "{reason, select, empty {Required.} tooLong {Too long.} other {Invalid.}}"
 }
 ```
 
@@ -50,7 +50,7 @@ BankingMessages.Assembly;                                 // for AddResources
 |Member|What|
 |-|-|
 |`Assembly`|The assembly embedding the locale files|
-|`GetParameters(DomainError)`|Per readable error: placeholder → property value; enums as kebab-case `select` keys (`TooLong` → `too-long`); `null` for other errors. Only when `Moderato.Results` is referenced.|
+|`GetParameters(DomainError)`|Per readable error: placeholder → property value; enums as camelCase `select` keys (`TooLong` → `tooLong`); `null` for other errors. Only when `Moderato.Results` is referenced.|
 |`Keys.<Name>`|`const string` per base-language key and error code; XML doc = base text. Name = PascalCase words (`accounts.max-reached` → `AccountsMaxReached`); collisions get `_2`|
 
 - Class name like the ID catalog: namespace = assembly name; class = module + `Messages` (`Banking.Domain.Shared` → `BankingMessages`). `public static partial`.

@@ -34,7 +34,7 @@ public sealed class LocalizingADomainError
     [InlineData(AccountNameProblem.Empty, "De rekeningnaam is verplicht.")]
     [InlineData(AccountNameProblem.TooLong, "De rekeningnaam is te lang.")]
     [InlineData(AccountNameProblem.InvalidCharacters, "De rekeningnaam is ongeldig.")]
-    public void Enum_parameter_is_a_kebab_case_select_key(AccountNameProblem reason, string expected)
+    public void Enum_parameter_is_a_camel_case_select_key(AccountNameProblem reason, string expected)
     {
         var localized = _localizer.Localize(new InvalidAccountNameError(reason), Dutch);
 

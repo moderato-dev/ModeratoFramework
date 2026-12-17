@@ -60,9 +60,9 @@ Client side of PATCH: `[{"op":"test","path":"/name","value":"Checking"},{"op":"r
 |`If-Match` weak, `*`, a list, not a number|400 (we only issue strong version tags)|
 |`If-Match` another version|Handler returns its stale-version error → endpoint maps 412|
 |Negative version|`ArgumentOutOfRangeException`|
-|`replace` without an earlier `test` of the same path or a parent|`InvalidPatchError` `test-missing`|
-|`add`, `remove`, `move`, `copy`|`operation-not-supported`: lists are one field (`test` + `replace` the whole list)|
-|Unknown path · value the field cannot hold|`path-not-found` · `value-invalid`|
+|`replace` without an earlier `test` of the same path or a parent|`InvalidPatchError` `testMissing`|
+|`add`, `remove`, `move`, `copy`|`operationNotSupported`: lists are one field (`test` + `replace` the whole list)|
+|Unknown path · value the field cannot hold|`pathNotFound` · `valueInvalid`|
 |Failing `test`s|`PatchConflictError` with every failing path, in document order; nothing applied|
 
 ## JSON Patch: supported pattern

@@ -3252,7 +3252,7 @@
           "parameters": {
             "examples": [
               {
-                "reason": "invalid-characters"
+                "reason": "invalidCharacters"
               }
             ],
             "type": "object",

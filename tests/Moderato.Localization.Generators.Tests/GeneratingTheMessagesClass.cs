@@ -74,12 +74,12 @@ public sealed class GeneratingTheMessagesClass
     }
 
     [Fact]
-    public void Enum_parameters_become_kebab_case_select_keys_without_reflection()
+    public void Enum_parameters_become_camel_case_select_keys_without_reflection()
     {
         var source = Samples.Run().Source;
 
         Assert.Contains("[\"reason\"] = SelectKey(e.Reason),", source, StringComparison.Ordinal);
-        Assert.Contains("global::Banking.Accounts.AccountNameProblem.TooLong => \"too-long\",", source, StringComparison.Ordinal);
+        Assert.Contains("global::Banking.Accounts.AccountNameProblem.TooLong => \"tooLong\",", source, StringComparison.Ordinal);
     }
 
     [Fact]

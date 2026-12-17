@@ -2,5 +2,5 @@
   "precondition.if-match-required": "Cette modification exige If-Match avec l'ETag de la version sur laquelle elle se base.",
   "precondition.if-match-invalid": "If-Match doit contenir exactement un ETag, tel que renvoyé par GET.",
   "patch.conflict": "Quelqu'un d'autre a modifié {fields} entre-temps. Rechargez et réessayez.",
-  "patch.invalid": "{reason, select, test-missing {Ajoutez un test de {path} avant de le remplacer.} operation-not-supported {Seuls test et replace sont pris en charge ({path}).} path-not-found {Le champ {path} n'existe pas.} value-invalid {La valeur de {path} n'est pas valide.} other {Le patch n'est pas valide à {path}.}}"
+  "patch.invalid": "{reason, select, testMissing {Ajoutez un test de {path} avant de le remplacer.} operationNotSupported {Seuls test et replace sont pris en charge ({path}).} pathNotFound {Le champ {path} n'existe pas.} valueInvalid {La valeur de {path} n'est pas valide.} other {Le patch n'est pas valide à {path}.}}"
 }

@@ -61,7 +61,7 @@ internal static class SourceWriter
 
                 /// <summary>
                 /// Reads the translation parameters of a domain error declared in this assembly: placeholder name (camelCase)
-                /// to property value; enums as kebab-case <c>select</c> keys.
+                /// to property value; enums as camelCase <c>select</c> keys.
                 /// </summary>
                 /// <param name="error">The error.</param>
                 /// <returns>The parameters, or <see langword="null"/> when the error is not declared in this assembly.</returns>

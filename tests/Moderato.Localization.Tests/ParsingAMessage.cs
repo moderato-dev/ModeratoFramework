@@ -12,7 +12,7 @@ public sealed class ParsingAMessage
     [InlineData("{d, date} {d, date, short} {t, time, full}", new[] { "d", "t" })]
     [InlineData("{count, plural, =0 {none} one {# item} other {# items of {owner}}}", new[] { "count", "owner" })]
     [InlineData("{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}", new[] { "place" })]
-    [InlineData("{reason, select, empty {Required.} too-long {Too long.} other {Invalid {name}.}}", new[] { "reason", "name" })]
+    [InlineData("{reason, select, empty {Required.} tooLong {Too long.} other {Invalid {name}.}}", new[] { "reason", "name" })]
     [InlineData("{count, plural, offset:1 one {you} other {you and # others}}", new[] { "count" })]
     [InlineData("It''s '{literal}' text", new string[0])]
     public void Valid_message_lists_its_placeholders_in_order_of_appearance(string pattern, string[] placeholders)

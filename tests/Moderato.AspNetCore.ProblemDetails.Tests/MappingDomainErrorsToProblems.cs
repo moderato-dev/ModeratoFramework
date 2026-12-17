@@ -80,7 +80,7 @@ public sealed class MappingDomainErrorsToProblems : IAsyncLifetime
         var problem = await response.AssertValidationProblemAsync(nameof(OpenAccountRequest.Name));
         Assert.Equal(["The account name is not valid."], problem.Errors[nameof(OpenAccountRequest.Name)]);
         Assert.Equal("accounts.name-invalid", problem.GetCode());
-        Assert.Equal("invalid-characters", problem.GetParameter<string>("reason"));
+        Assert.Equal("invalidCharacters", problem.GetParameter<string>("reason"));
     }
 
     [Fact]

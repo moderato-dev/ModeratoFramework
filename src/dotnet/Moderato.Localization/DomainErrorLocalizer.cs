@@ -51,7 +51,7 @@ public sealed class DomainErrorLocalizer(JsonStringLocalizerFactory factory, IOp
 /// <summary>A translated <see cref="DomainError"/>: the ProblemDetails extensions <c>code</c>, <c>messageKey</c>, <c>parameters</c> and <c>detail</c>.</summary>
 /// <param name="Code">The error code (<c>area.code</c>).</param>
 /// <param name="MessageKey">The translation key; equal to <paramref name="Code"/>.</param>
-/// <param name="Parameters">The typed parameters by camelCase placeholder name (enums as kebab-case select keys).</param>
+/// <param name="Parameters">The typed parameters by camelCase placeholder name (enums as camelCase select keys).</param>
 /// <param name="Detail">The translated text; the key when <paramref name="IsResourceNotFound"/>.</param>
 /// <param name="IsResourceNotFound">No translation exists for the key in any language of the culture chain.</param>
 public sealed record LocalizedDomainError(

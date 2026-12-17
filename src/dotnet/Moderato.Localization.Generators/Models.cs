@@ -22,7 +22,7 @@ internal sealed record ErrorModel(
     bool IsReadable,
     int Depth);
 
-/// <summary>A domain error property and its placeholder; enums carry their members for kebab-case select keys.</summary>
+/// <summary>A domain error property and its placeholder; enums carry their members for camelCase select keys.</summary>
 internal sealed record ParameterModel(
     string PropertyName,
     string Placeholder,

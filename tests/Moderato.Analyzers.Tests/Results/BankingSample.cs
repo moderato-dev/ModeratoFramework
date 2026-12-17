@@ -48,8 +48,8 @@ internal static class BankingSample
             public static Result<AccountName, InvalidAccountNameError> Create(string? value)
             {
                 if (string.IsNullOrWhiteSpace(value)) return new InvalidAccountNameError("empty");
-                if (value.Length > AccountConstants.NameMaxLength) return new InvalidAccountNameError("too-long");
-                if (!NameRegex().IsMatch(value)) return new InvalidAccountNameError("invalid-characters");
+                if (value.Length > AccountConstants.NameMaxLength) return new InvalidAccountNameError("tooLong");
+                if (!NameRegex().IsMatch(value)) return new InvalidAccountNameError("invalidCharacters");
                 return new AccountName(value.Trim());
             }
 

@@ -980,7 +980,7 @@ export interface components {
             /**
              * @description The typed parameters of the error by placeholder name.
              * @example {
-             *       "reason": "invalid-characters"
+             *       "reason": "invalidCharacters"
              *     }
              */
             parameters?: {

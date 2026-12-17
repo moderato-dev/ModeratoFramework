@@ -1,6 +1,6 @@
 namespace Banking.Domain.Shared.Customers;
 
-/// <summary>Why a customer name is not valid; a kebab-case <c>select</c> key in the translation.</summary>
+/// <summary>Why a customer name is not valid; a camelCase <c>select</c> key in the translation.</summary>
 public enum CustomerNameProblem
 {
     /// <summary>Empty or white space.</summary>

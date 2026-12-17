@@ -27,7 +27,7 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
         Member(properties, "code", JsonSchemaType.String, "The error code of a business error; also the translation key.", isValidation ? "accounts.name-invalid" : "accounts.max-reached");
         Member(properties, "messageKey", JsonSchemaType.String, "The translation key of detail.", isValidation ? "accounts.name-invalid" : "accounts.max-reached");
         Member(properties, "parameters", JsonSchemaType.Object, "The typed parameters of the error by placeholder name.",
-            isValidation ? new JsonObject { ["reason"] = "invalid-characters" } : new JsonObject { ["actual"] = 6, ["maximum"] = 5 });
+            isValidation ? new JsonObject { ["reason"] = "invalidCharacters" } : new JsonObject { ["actual"] = 6, ["maximum"] = 5 });
         Member(properties, "traceId", JsonSchemaType.String, "The trace id of the request; quote it when reporting a problem.", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01");
         if (isValidation)
         {

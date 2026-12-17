@@ -24,7 +24,7 @@ public readonly partial record struct AccountId(Guid Value);
 
 <!-- snippet: account-name-problem invalid-account-name-error max-accounts-reached-error customer-blocked-error open-account-rule-error block-customer-error -->
 ```csharp
-// Banking.Domain.Shared/Accounts/AccountNameProblem.cs — the reason of an error is an enum; its kebab-case name is a `select` key in the translation.
+// Banking.Domain.Shared/Accounts/AccountNameProblem.cs — the reason of an error is an enum; its camelCase name is a `select` key in the translation.
 public enum AccountNameProblem
 {
     Empty,
@@ -51,7 +51,7 @@ public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError)
 ```json
 // Banking.Domain.Shared/locales/en.json (base language; nl.json next to it) — a key per error code and audit key
 {
-  "accounts.name-invalid": "{reason, select, empty {The account name is required.} too-long {The account name is too long.} other {The account name contains characters that are not allowed.}}",
+  "accounts.name-invalid": "{reason, select, empty {The account name is required.} tooLong {The account name is too long.} other {The account name contains characters that are not allowed.}}",
   "@accounts.name-invalid": { "description": "InvalidAccountNameError: 400 on Name." },
   "accounts.max-reached": "A customer can have at most {maximum, plural, one {# open account} other {# open accounts}}.",
   "@accounts.max-reached": { "description": "MaxAccountsReachedError: 422.", "placeholders": { "actual": { "type": "int" }, "maximum": { "type": "int" } } },

@@ -5,6 +5,6 @@
   "@precondition.if-match-invalid": { "description": "400: If-Match weak, *, a list or not a version." },
   "patch.conflict": "Someone else changed {fields} in the meantime. Reload and try again.",
   "@patch.conflict": { "description": "PatchConflictError: failing JSON Patch tests, HTTP 409; fields = the paths, joined." },
-  "patch.invalid": "{reason, select, test-missing {Add a test of {path} before replacing it.} operation-not-supported {Only test and replace are supported ({path}).} path-not-found {The field {path} does not exist.} value-invalid {The value for {path} is not valid.} other {The patch is not valid at {path}.}}",
+  "patch.invalid": "{reason, select, testMissing {Add a test of {path} before replacing it.} operationNotSupported {Only test and replace are supported ({path}).} pathNotFound {The field {path} does not exist.} valueInvalid {The value for {path} is not valid.} other {The patch is not valid at {path}.}}",
   "@patch.invalid": { "description": "InvalidPatchError: the patch breaks the PATCH rules, HTTP 400." }
 }

@@ -7,7 +7,7 @@ public sealed record AccountName(string Value)
     public static Result<AccountName, InvalidAccountNameError> Create(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return new InvalidAccountNameError("empty");
-        if (value.Length > 100) return new InvalidAccountNameError("too-long");
+        if (value.Length > 100) return new InvalidAccountNameError("tooLong");
         return new AccountName(value.Trim());
     }
 }

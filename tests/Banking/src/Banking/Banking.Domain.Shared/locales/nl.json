@@ -1,10 +1,10 @@
 {
-  "customers.name-invalid": "{reason, select, empty {De naam van de klant is verplicht.} too-long {De naam van de klant is te lang.} other {De naam van de klant bevat tekens die niet toegelaten zijn.}}",
+  "customers.name-invalid": "{reason, select, empty {De naam van de klant is verplicht.} tooLong {De naam van de klant is te lang.} other {De naam van de klant bevat tekens die niet toegelaten zijn.}}",
   "customers.not-found": "Klant {customerId} bestaat niet.",
   "customers.blocked": "Deze klant is geblokkeerd en kan geen rekeningen openen.",
   "customers.sanctioned": "Deze klant kan niet geregistreerd worden.",
-  "accounts.name-invalid": "{reason, select, empty {De naam van de rekening is verplicht.} too-long {De naam van de rekening is te lang.} other {De naam van de rekening bevat tekens die niet toegelaten zijn.}}",
-  "accounts.amount-invalid": "{reason, select, not-positive {Het bedrag moet groter zijn dan nul.} too-large {Het bedrag is te groot.} other {Het bedrag kan geen fracties van een cent bevatten.}}",
+  "accounts.name-invalid": "{reason, select, empty {De naam van de rekening is verplicht.} tooLong {De naam van de rekening is te lang.} other {De naam van de rekening bevat tekens die niet toegelaten zijn.}}",
+  "accounts.amount-invalid": "{reason, select, notPositive {Het bedrag moet groter zijn dan nul.} tooLarge {Het bedrag is te groot.} other {Het bedrag kan geen fracties van een cent bevatten.}}",
   "accounts.max-reached": "Een klant kan hoogstens {maximum, plural, one {# open rekening} other {# open rekeningen}} hebben.",
   "accounts.not-found": "Rekening {accountId} bestaat niet.",
   "accounts.closed": "Deze rekening is afgesloten.",

@@ -12,16 +12,16 @@ public sealed record PatchConflictError(IReadOnlyList<string> Fields) : StateCon
 public sealed record InvalidPatchError(string Path, string Reason) : InvalidError("patch.invalid")
 {
     /// <summary>A <c>replace</c> without an earlier <c>test</c> of its field (or a parent of it).</summary>
-    public const string TestMissing = "test-missing";
+    public const string TestMissing = "testMissing";
 
     /// <summary>An operation other than <c>test</c> and <c>replace</c>.</summary>
-    public const string OperationNotSupported = "operation-not-supported";
+    public const string OperationNotSupported = "operationNotSupported";
 
     /// <summary>The resource has no such field.</summary>
-    public const string PathNotFound = "path-not-found";
+    public const string PathNotFound = "pathNotFound";
 
     /// <summary>The field cannot hold the value.</summary>
-    public const string ValueInvalid = "value-invalid";
+    public const string ValueInvalid = "valueInvalid";
 }
 
 /// <summary>Why <see cref="JsonPatchDocumentExtensions.ApplyWithTests{TModel}"/> refused a patch.</summary>

@@ -347,7 +347,7 @@ internal static class IcuParser
             while (true)
             {
                 SkipWhiteSpace();
-                if (IsAtEnd || (Current != '}' && !IsSelectKeyCharacter(Current)))
+                if (IsAtEnd || (Current != '}' && !IsNameCharacter(Current)))
                 {
                     return Fail<IcuSelect>(_position, "Expected a case or '}'");
                 }
@@ -359,7 +359,12 @@ internal static class IcuParser
                 }
 
                 var keyStart = _position;
-                var key = Read(IsSelectKeyCharacter);
+                var key = Read(IsNameCharacter);
+                if (!IsAtEnd && Current == '-')
+                {
+                    return Fail<IcuSelect>(_position, $"Select key '{key}-…' contains '-': write it in camelCase, as FormatJS requires");
+                }
+
                 if (!keys.Add(key))
                 {
                     return Fail<IcuSelect>(keyStart, $"Duplicate case '{key}'");
@@ -513,6 +518,5 @@ internal static class IcuParser
 
         private static bool IsNameCharacter(char character) => char.IsLetterOrDigit(character) || character == '_';
 
-        private static bool IsSelectKeyCharacter(char character) => IsNameCharacter(character) || character == '-';
     }
 }

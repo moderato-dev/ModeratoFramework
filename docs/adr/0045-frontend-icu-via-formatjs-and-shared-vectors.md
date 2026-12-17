@@ -13,10 +13,11 @@ Proposed · frontend · 2026-12-17
 ## Decision
 - `@moderato/i18n` formats with FormatJS `intl-messageformat` and parses (generator, validator) with `@formatjs/icu-messageformat-parser`; tags are literal text (`ignoreTag`).
 - Date and time styles are configured to the backend's (.NET `d`, `D`, `t`, `T`); the time zone applies to every date and time argument.
+- `select` keys are camelCase (FormatJS rejects `-`): the generator maps enum members `TooLong` → `tooLong`, the backend parser rejects `-`.
 - Frontend-only messages may use full ICU (number and date skeletons); messages shared with the backend stay in the backend's subset.
 - The backend keeps its hand-written ICU subset (`Moderato.Localization`); no .NET library fits (Rejected), and the shared vectors guard it (lead's decision on #42).
 - One set of vectors, `tests/Shared/LocalizationContract/icu-formatting.json`, runs in both test suites (`FormattingTheSharedCases`, `icu-formatting.test.ts`); a behaviour difference is either fixed or listed as known below.
-- Known differences (not in the vectors): FormatJS leaves `{n}` with a number ungrouped and `{d}` with a date unformatted (use `{n, number}`, `{d, date}`; the generated types forbid a `Date` in `{d}`), returns a message with a missing argument unformatted, accepts a lone `}`, rejects `-` in select keys, keeps `#` literal in a `select` nested in a `plural`, writes a plain space before AM/PM (.NET: narrow no-break space) and a no-break space in French percent (.NET: plain space).
+- Known differences (not in the vectors): FormatJS leaves `{n}` with a number ungrouped and `{d}` with a date unformatted (use `{n, number}`, `{d, date}`; the generated types forbid a `Date` in `{d}`), returns a message with a missing argument unformatted, accepts a lone `}`, keeps `#` literal in a `select` nested in a `plural`, writes a plain space before AM/PM (.NET: narrow no-break space) and a no-break space in French percent (.NET: plain space).
 
 ## Rejected
 |Alternative|Why|
