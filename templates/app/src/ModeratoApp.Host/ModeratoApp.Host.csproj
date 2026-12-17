@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!--
-    The deployable web host: the HTTP pipeline. The modules and adapters come from ModeratoApp.Composition (shared with the
-    optional worker host). No migrations: ModeratoApp.Migrator runs them before the host starts (ADR-0005).
+    The deployable web host: the HTTP pipeline; its modules and adapters in AppModules.cs (ADR-0044). Modules are referenced by
+    pattern: `dotnet new moderato-module` only adds projects; AddReferencedModules() picks them up at compile time.
+    No migrations: ModeratoApp.Migrator runs them before the host starts (ADR-0005).
   -->
   <PropertyGroup>
     <!-- The OpenAPI document is written at build into openapi/ and committed: a contract change shows in the diff (drift test). -->
@@ -22,6 +23,10 @@
     </PackageReference>
     <PackageReference Include="Moderato.Layer.Api" />
     <PackageReference Include="Moderato.AspNetCore.Bff" />
-    <ProjectReference Include="../ModeratoApp.Composition/ModeratoApp.Composition.csproj" />
+    <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Modules.Audit" />
+    <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
+    <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <ProjectReference Include="../*/*.Module/*.Module.csproj" />
   </ItemGroup>
 </Project>

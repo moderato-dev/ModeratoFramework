@@ -1,10 +1,8 @@
-using Microsoft.Extensions.Configuration;
-
-namespace ModeratoApp.Composition;
+namespace ModeratoApp.Host;
 
 /// <summary>
-/// The settings of the app's hosts (section <c>Host</c>): which adapters run and where the background work runs. The adapters'
-/// settings live in their own sections.
+/// The settings of the web host (section <c>Host</c>): which adapters run and where the background work runs. The adapters'
+/// settings live in their own sections. The worker host (with <c>--worker</c>) always runs Azure Service Bus and Hangfire.
 /// </summary>
 public static class HostSettings
 {
@@ -35,7 +33,7 @@ public static class HostSettings
 
     /// <summary>
     /// Where the web host's subscriptions and jobs run. <c>InProcess</c> (default): in the web host. <c>Worker</c>: in the worker host
-    /// (<c>dotnet new moderato-app --worker</c>), from the same modules; the web host only sends and enqueues. Needs
+    /// (<c>dotnet new moderato-app --worker</c>), which registers its own modules; the web host only sends and enqueues. Needs
     /// <see cref="MessagingTransport"/> <c>AzureServiceBus</c> and <see cref="JobsAdapter"/> <c>Hangfire</c>: the in-process adapters
     /// cannot cross processes.
     /// </summary>
@@ -84,15 +82,6 @@ public static class HostSettings
         return configuration.GetConnectionString(name) ?? configuration.GetConnectionString(DefaultConnectionStringName)
             ?? throw new InvalidOperationException($"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
     }
-
-    /// <summary>
-    /// The modules whose changes are audited (<c>IModule.Name</c>); <c>dotnet new moderato-module</c> prints the entry to add, e.g.
-    /// <c>CatalogNames.Module</c>. Empty: no audit module (it refuses to run without one).
-    /// </summary>
-    public static IReadOnlyList<string> AuditedModules { get; } = [];
-
-    /// <summary>Whether the app has a module yet: the audit module refuses to run without one.</summary>
-    public static bool HasModules => AuditedModules.Count > 0;
 
     /// <summary>The cultures of the app: English (default) and Dutch.</summary>
     public static readonly string[] Cultures = ["en", "nl"];

@@ -1,4 +1,3 @@
-using ModeratoApp.Composition;
 using Microsoft.Extensions.FileProviders;
 
 namespace ModeratoApp.Host;

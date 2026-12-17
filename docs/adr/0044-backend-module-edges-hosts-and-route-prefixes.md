@@ -34,6 +34,6 @@ Accepted · backend · 2026-12-17
 
 ## Consequences
 - Every route and test gains `/api`; the SPA fallback no longer competes with module routes (ADR-0028 amended).
-- Each host project gets an `AppModules.cs`; the worker project only with `--worker`. The templates still ship `<App>.Composition` until #131 lands (generator, coverage helper, templates, upgrade step).
+- Each host project gets an `AppModules.cs`; the worker project only with `--worker` (#131: `Moderato.Modularity.Generators`, `HostConventions.EverySubscriptionAndJobHasAHost`).
 - The idempotency fingerprint contains the mounted route: changing a prefix starts new keys.
 - The SPA fallback, the dev proxy, `testApp`, the separate API host option and the gateway mapping: ADR-0028 (#34).

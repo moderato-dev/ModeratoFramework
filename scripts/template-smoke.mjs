@@ -41,7 +41,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
+const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 6;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2)
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -121,14 +121,9 @@ try {
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
   if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
   const hostDir = ['src', `${APP}.Host`];
-  const compositionDir = ['src', `${APP}.Composition`];
   const wiredHost = wireModuleIntoHost({ module: MODULE }, {
-    composition: read(...compositionDir, 'AppComposition.cs'),
-    settings: read(...compositionDir, 'HostSettings.cs'),
     migrations: read('src', `${APP}.Migrator`, 'DatabaseMigrations.cs'),
   });
-  write([...compositionDir, 'AppComposition.cs'], wiredHost.composition);
-  write([...compositionDir, 'HostSettings.cs'], wiredHost.settings);
   write(['src', `${APP}.Migrator`, 'DatabaseMigrations.cs'], wiredHost.migrations);
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');

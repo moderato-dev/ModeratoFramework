@@ -11,7 +11,7 @@
   ],
   "identity": "Moderato.Template.App",
   "name": "Moderato application",
-  "description": "A Moderato solution: the composition (modules and adapters for every host), the web host (pipeline, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --worker adds the worker host. Add modules with moderato-module.",
+  "description": "A Moderato solution: the web host (pipeline, its modules and adapters in AppModules.cs, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --worker adds the worker host. Add modules with moderato-module.",
   "shortName": "moderato-app",
   "tags": {
     "language": "C#",
@@ -54,7 +54,7 @@
     "worker": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Adds the worker host (src/ModeratoApp.Worker): the same modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
+      "description": "Adds the worker host (src/ModeratoApp.Worker, its own AppModules.cs): the modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
       "defaultValue": "false"
     },
     "hasLocalJs": {
@@ -76,8 +76,7 @@
         {
           "condition": "(!worker)",
           "exclude": [
-            "src/ModeratoApp.Worker/**",
-            "tests/ModeratoApp.ConventionTests/RunningTheWorker.cs"
+            "src/ModeratoApp.Worker/**"
           ]
         }
       ]

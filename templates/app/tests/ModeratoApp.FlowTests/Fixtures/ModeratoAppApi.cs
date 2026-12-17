@@ -1,5 +1,5 @@
 using Moderato.Testing.Integration;
-using ModeratoApp.Composition;
+using ModeratoApp.Host;
 using ModeratoApp.Migrator;
 
 namespace ModeratoApp.FlowTests.Fixtures;

@@ -21,7 +21,7 @@ app.UseModeratoIdempotency();
 app.MapModules(); app.MapModeratoOpenApi(); app.MapModeratoHealthEndpoints();
 ```
 The template host also supports `Host:Authentication=Bff` (default): `UseModeratoBff()` right after `UseAuthentication()`, `MapModeratoBff()`, and `RequireBffCsrfHeader()` on the module group; `JwtBearer` as above (Banking).
-Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoAuditing` (the template: in `AppComposition.AddAppComposition`, shared with the worker host), `AddModeratoProblemDetails`, `AddModeratoEndpoints` (also `AddAuthorization`), `AddModeratoETags`, `AddModeratoIdempotency`, `AddModeratoOpenApi`, authentication, `AddModeratoCurrentUser`, `AddModeratoTenantResolution`, then messaging, jobs, modules, `AddAuditModule`. Cookie BFF hosts: [security skill](../../../../moderato-engineering/skills/security/SKILL.md).
+Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoAuditing` (`Program.cs` of each host), `AddModeratoProblemDetails`, `AddModeratoEndpoints` (also `AddAuthorization`), `AddModeratoETags`, `AddModeratoIdempotency`, `AddModeratoOpenApi`, authentication, `AddModeratoCurrentUser`, `AddModeratoTenantResolution`, then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`). Cookie BFF hosts: [security skill](../../../../moderato-engineering/skills/security/SKILL.md).
 
 ## OpenAPI
 - OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; contract projects `GenerateDocumentationFile`.

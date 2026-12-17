@@ -1,4 +1,3 @@
-using ModeratoApp.Composition;
 using ModeratoApp.Host;
 using ModeratoApp.Host.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -9,12 +8,19 @@ using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Auditing;
+using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Every host of the app: platform, messaging, jobs and the modules (ModeratoApp.Composition, shared with the worker host).
-builder.AddAppComposition(HostKind.Web);
+// Platform: telemetry, health, limits, container validation; context, tenants from configuration, auditing.
+builder.AddModeratoServiceDefaults();
+builder.Services.AddModeratoMultiTenancy(builder.Configuration);
+builder.Services.AddModeratoAuditing();
+
+// The modules this host runs and their messaging and job adapters: AppModules.cs.
+builder.AddAppModules();
 
 // HTTP edge: problems, endpoints (incl. AddAuthorization), ETags, idempotency, OpenAPI; user and tenant from the session cookie or the token.
 builder.Services.AddModeratoProblemDetails();

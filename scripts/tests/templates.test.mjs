@@ -3,26 +3,17 @@ import assert from 'node:assert/strict';
 import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 const host = {
-  composition: 'var x = 1;\n        if (HostSettings.HasModules)\n            builder.AddAuditModule(a);\n',
-  settings: 'public static IReadOnlyList<string> AuditedModules { get; } = [];',
   migrations: 'x();\n        cancellationToken.ThrowIfCancellationRequested();\n        AuditMigrations.MigrateUp(ConnectionString(), loggerFactory);',
 };
 
 describe('wireModuleIntoHost', () => {
-  test('adds the module, its audit entry and its migration, with the usings', () => {
+  test('adds the migration only: the hosts add the module themselves (AddReferencedModules)', () => {
     const wired = wireModuleIntoHost({ module: 'Catalog' }, host);
-    assert.match(wired.composition, /^using Moderato.Modularity;\nusing Catalog.Module;\n/);
-    assert.match(wired.composition, /\n        builder.AddModule<CatalogModule>\(\);\n        if \(HostSettings.HasModules\)/);
-    assert.match(wired.settings, /AuditedModules \{ get; \} = \[Catalog.Domain.Shared.CatalogNames.Module\];/);
+    assert.deepEqual(Object.keys(wired), ['migrations']);
     assert.match(wired.migrations, /cancellationToken\.ThrowIfCancellationRequested\(\);\n        Catalog\.Database\.Migrations\.CatalogMigrations\.MigrateUp\(.*, loggerFactory\);\n        cancellationToken\.ThrowIfCancellationRequested\(\);\n        AuditMigrations\.MigrateUp\(/);
   });
-  test('a second module is appended to the audited modules', () => {
-    const first = wireModuleIntoHost({ module: 'Catalog' }, host);
-    const second = wireModuleIntoHost({ module: 'Orders' }, { ...host, settings: first.settings });
-    assert.match(second.settings, /= \[Catalog.Domain.Shared.CatalogNames.Module, Orders.Domain.Shared.OrdersNames.Module\];/);
-  });
-  test('fails loudly when the host no longer has the lines the instructions name', () =>
-    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { ...host, composition: 'nothing' }), /AppComposition.cs/));
+  test('fails loudly when the Migrator no longer has the lines the instructions name', () =>
+    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { migrations: 'nothing' }), /DatabaseMigrations.cs/));
 });
 
 describe('wireFeatureIntoModule', () => {

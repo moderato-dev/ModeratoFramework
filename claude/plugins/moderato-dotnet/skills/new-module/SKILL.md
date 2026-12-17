@@ -11,9 +11,8 @@ Run in the app root (the folder with `<App>.slnx`). Reference: `templates/README
 
 1. **Generate**: `dotnet new moderato-module -n <Module> --app <App> [--integration <Name>]`
    - Creates 8 projects under `src/<Module>/` (Domain.Shared, Domain, Application.Contracts, Application, Infrastructure.Database, Database.Migrations, Api, Module; `--integration` adds `Infrastructure.<Name>`, an outbound HTTP adapter), `tests/<Module>.Domain.Tests`, `tests/<Module>.IntegrationTests`, `FollowingThe<Module>Conventions.cs` in the app's convention tests; adds them to the solution. Template missing: tell the user (`dotnet new install Moderato.Templates`).
-2. **Wire into the composition and the Migrator** (exact lines: `src/<Module>/README.md`):
-   - `src/<App>.Composition/AppComposition.cs` (until #131 moves it to each host's `AppModules.cs`, ADR-0044): `builder.AddModule<<Module>Module>();` above `if (HostSettings.HasModules)` (web and worker host both get it).
-   - `src/<App>.Composition/HostSettings.cs`: add `<Module>Names.Module` to `AuditedModules`.
+2. **Wire into the Migrator** (exact lines: `src/<Module>/README.md`); the hosts need no edit:
+   - Each host's `AppModules.cs` calls `builder.AddReferencedModules()`: the hosts reference `src/*/*.Module` by pattern, the generator adds the module and the audit module audits it (ADR-0044). A host with an explicit (ejected) list: add `builder.AddModule<<Module>Module>();` there if that host runs it.
    - `src/<App>.Migrator/DatabaseMigrations.cs`: `cancellationToken.ThrowIfCancellationRequested();` and `<Module>.Database.Migrations.<Module>Migrations.MigrateUp(ConnectionString(configuration, <Module>Names.ConnectionStringName), loggerFactory)` before the audit module's lines.
    - Connection string `<Module>` (falls back to `ConnectionStrings:Default`); with `--integration`: `Moderato:Http:Clients:<kebab>:BaseAddress` (the host refuses to start without it).
 3. **Adapt**: schema and names are in `<Module>Names` (module name kebab-case = route prefix `/api/<module>`, schema camelCase); first migration `Create<Module>Tables` (in `<Module>.Database.Migrations`) creates the schema objects and the outbox/idempotency tables; base translations `locales/en.json`, `nl.json`; permissions in `<Module>Permissions` (`All`).

@@ -8,7 +8,7 @@ Amendment decided 2026-12-16: the starter installs default modules (#88)
 - The generated app starts without modules; `MapModules()` threw, so the first build, the convention tests and the template smoke needed a special case.
 
 ## Decision
-- `MapModules()` without any `AddModule` maps nothing; the audit module still needs at least one audited module and joins the host with the first module (`HostSettings.HasModules`).
+- `MapModules()` without any `AddModule` maps nothing; the audit module still needs at least one audited module and joins the host with the first module (template: `AppModules.cs` audits the registered modules, none = no audit module).
 
 ## Rejected
 |Alternative|Why|
