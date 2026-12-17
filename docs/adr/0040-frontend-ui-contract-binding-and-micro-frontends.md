@@ -1,6 +1,6 @@
 # ADR-0040: UI contract binding: build time by default, one shareable binding module for micro frontends
 
-Proposed · frontend · 2026-12-16
+Accepted · frontend · 2026-12-17
 
 ## In short
 - **Recommended:** bind the contract components to the app's adapter **at build time**: features import them from a new subpath `@moderato/ui-contracts/components`, which an own small Vite plugin (`@moderato/ui-contracts/vite`; standard `resolveId`/`load` hooks, no new package) redirects to a generated module; overrides and custom components in its config; the runtime registry goes.
@@ -40,11 +40,13 @@ Proposed · frontend · 2026-12-16
 |G|Host tokens apply to remote DOM in the same document|This is how styles follow the app; a tenant theme swaps one stylesheet|~0|`theme.css` exists (ADR-0027)|
 |H|Framework-agnostic remotes|CSS variables pierce shadow DOM; other styles do not|Similar to C|Rewrite of the adapter; React Aria is React-only; rejected|
 
-## Decision (proposed)
+## Decision
+- Owner, 2026-12-17 (accepted): module packages ship pre-built ESM that imports contract components only; the app picks the adapter plus overrides; the app's build only resolves the binding and compiles just its own modules and customisations.
 - **C:** `@moderato/ui-contracts` gets two subpath exports next to `.`: `./components` (what features and module packages import components from; its shipped `.d.ts` declares every contract component with its contract props, so `tsc` type-checks imports without seeing the generated module) and `./vite` (the plugin). `moderatoUi({ adapter: '@moderato/ui-tailwind', overrides: { Button: './src/ui/Button.tsx' } })` redirects `@moderato/ui-contracts/components` to a generated virtual module that re-exports the adapter's implementations and the overrides; the plugin checks at build that every contract has an implementation, and overrides are checked with `satisfies` against the contract props. `.` keeps the types and `UiProvider` with `navigate` and messages only. Vitest uses the same Vite config. (Future: `ui-tailwind`'s Storybook renders through `UiProvider` today and would switch to the plugin.)
 - **Lazy per component** only for heavy components shown on demand (`lazy: ['DateField']` in the plugin config).
 - **Reusable modules (#21)** ship ESM that imports contract components by bare specifier (never a bundled adapter) and no colours or sizes outside tokens; the app's build binds them.
 - **Micro frontends:** when an app needs them, these are shared singletons: `react`, `react-dom`, `@moderato/ui-contracts` (incl. the binding subpath and the app's adapter it resolves to), `@moderato/shell`, `@moderato/i18n` (with `i18next`, `react-i18next`), `@tanstack/react-query`, `@tanstack/react-router`; through an import map (F) by default, Module Federation (E) only when version negotiation between independently deployed remotes is needed. A spike issue decides it then; until then the `react-frontend` skill keeps "feature packages, keep switching easy".
+- **Routes (#41):** code-based routes with `lazyRouteComponent` per page (no file-based routes, so no TanStack `autoCodeSplitting`); a module package exports its routes (`routes.ts`) and the app composes them.
 - **Theming:** tokens (G) stay the only runtime theming layer; no runtime adapter swap.
 
 ## Rejected
@@ -61,5 +63,5 @@ Proposed · frontend · 2026-12-16
 - Prebundling in dev (`optimizeDeps`) must not inline contracts into module packages: verify in the implementation (exclude `@moderato/*` from prebundling if needed).
 - A separately built frontend that does not share the binding module shows its own adapter (host tokens still apply): the micro-frontend rule above must be followed.
 - Trade-off of C: the generated virtual module is not type-checked by `tsc`; the typed `./components` declaration is the contract, and the plugin's build check catches a missing implementation.
-- If accepted, `react-frontend` `architecture.md` ("Real micro-frontends → Module Federation") changes to this ADR's rule: import map by default, Module Federation only for version negotiation.
+- `react-frontend` `architecture.md` ("Real micro-frontends → Module Federation") changes to this ADR's rule: import map by default, Module Federation only for version negotiation.
 - Feeds the "UI contracts and adapters" ADR of the ADR-0027 split (#38); `react-frontend` skill (`ui-and-styling.md`, `architecture.md`) changes with the implementation.

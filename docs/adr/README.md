@@ -44,7 +44,7 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0037](0037-framework-security-scanning-and-dependency-updates.md)|Security scanning and dependency updates: GitHub vs Aikido vs OSS, Renovate, Dependabot alerts|framework|Accepted|
 |[0038](0038-framework-branching-and-release-strategy.md)|Branching and release: trunk, release branches, upstream-first backports|framework|Accepted|
 |[0039](0039-security-permission-granularity.md)|Permission granularity: the module decides, framework modules go fine-grained|security|Accepted|
-|[0040](0040-frontend-ui-contract-binding-and-micro-frontends.md)|UI contract binding: build time, one shareable binding module for micro frontends|frontend|Proposed|
+|[0040](0040-frontend-ui-contract-binding-and-micro-frontends.md)|UI contract binding: build time, one shareable binding module for micro frontends|frontend|Accepted|
 |[0041](0041-backend-long-running-processes.md)|Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps documented|backend|Proposed|
 |[0042](0042-framework-package-levels-and-value-objects.md)|Package dependency levels, generated value objects, no error shortcuts|framework|Accepted|
 |[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type naming its owner, no `New`|backend|Accepted|
