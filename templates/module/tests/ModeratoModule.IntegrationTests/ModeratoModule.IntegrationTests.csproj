@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    HTTP tests of the whole host against real SQL Server (one database per test class): every row of the scenario table
-    (integration-tests.md), and the asynchronous flows with the relay and the jobs run by hand on a fake clock.
+    HTTP tests of this module alone against real SQL Server (one database per test class, no app): every row of the scenario table
+    (integration-tests.md), and the asynchronous flows with the relay and the jobs run by hand on a fake clock. Other modules
+    are not installed: their events come in with ModuleHost.DeliverAsync, flows across modules belong to the app's FlowTests.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -21,9 +22,9 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Layer.Testing" />
-    <ProjectReference Include="../../src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
-    <!-- The fixture migrates each test database with the Migrator's own code. -->
-    <ProjectReference Include="../../src/ModeratoApp.Migrator/ModeratoApp.Migrator.csproj" />
+    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Module/ModeratoModule.Module.csproj" />
+    <!-- The fixture migrates each test database with the module's own migrations. -->
+    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Database.Migrations/ModeratoModule.Database.Migrations.csproj" />
     <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
