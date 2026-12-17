@@ -50,4 +50,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type naming its owner, no `New`|backend|Accepted|
 |[0044](0044-backend-module-edges-hosts-and-route-prefixes.md)|Module edges, web and worker hosts, route prefixes owned by the host|backend|Accepted|
 |[0045](0045-frontend-icu-via-formatjs-and-shared-vectors.md)|ICU via FormatJS in the frontend, vectors shared with the backend|frontend|Accepted|
-|[0046](0046-process-app-versions-from-git-tags.md)|App versions from git tags (MinVer, CalVer), deployments per environment, version header|process|Accepted|
+|[0046](0046-process-app-versions-from-git-tags.md)|App versions from git tags (MinVer, CalVer), version header, new version banner|process|Accepted|

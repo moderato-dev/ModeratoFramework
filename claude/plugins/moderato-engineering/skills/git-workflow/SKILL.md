@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, tag-based releases (CalVer), deployments per environment, hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
+description: Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, tag-based releases (CalVer), hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
 ---
 
 # Git workflow
@@ -17,7 +17,7 @@ No code without a ticket; every PR links one.
 
 ## Release and deploy (ADR-0046)
 - Version = git tag `v<year>.<n>.<patch>` (CalVer), computed by MinVer; never a version file or `-p:Version=`. Release = tag a `develop` commit: `git tag v2026.3.0 && git push origin v2026.3.0`.
-- The pipeline deploys the tag per environment/ring and records a GitHub Deployment; the latest successful one per environment is what is live.
+- The pipeline deploys the tag per environment.
 
 ## Hotfix
 1. `hotfix/2026.3` from the live tag `v2026.3.0`.

@@ -104,5 +104,4 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |App version|An app's version: its git tag `vYYYY.N.P` (CalVer: year, release number, patch) computed by MinVer; `service.version` in telemetry|`AssemblyInformationalVersionAttribute`, MinVer|ADR-0046|
 |App version header|`Moderato-App-Version` on every API response; the shell compares it with the frontend build version (`VITE_APP_VERSION`)|-|ADR-0046|
 |New version banner|The shell's non-blocking "new version available – refresh" notice on a version mismatch; refresh goes through `refreshApp` (PWA hook)|-|ADR-0046|
-|Deployment (environment, ring)|A record of which tag runs in an environment or ring (`production-ring1`); the latest successful one is live|GitHub Deployments|ADR-0046|
 |Hotfix branch|`hotfix/YYYY.N` from the live tag `vYYYY.N.0`; its next patch tag deploys the fix|-|ADR-0046|

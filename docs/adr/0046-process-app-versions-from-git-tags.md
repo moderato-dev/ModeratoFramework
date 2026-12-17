@@ -1,4 +1,4 @@
-# ADR-0046: App versions from git tags (MinVer, CalVer), deployments per environment, version header
+# ADR-0046: App versions from git tags (MinVer, CalVer), version header, new version banner
 
 Accepted · process · 2026-12-17
 
@@ -6,7 +6,7 @@ Owner decision 2026-12-17 (#81, factory phase); replaces the owner's 2026-12-16 
 
 ## Context
 - An app needs one version that the build, telemetry, the health endpoint and the browser agree on, without a version file to keep in sync.
-- Which version runs in which environment (or ring) must be visible, and a fix must be possible on exactly what is live while `main` moves on.
+- A fix must be possible on exactly what is live while `main` moves on.
 - A SPA tab outlives a deployment: it keeps calling a newer API with an older bundle until the user reloads.
 - The app template builds with Azure Pipelines and has no deploy stage yet; it ships no service worker.
 
@@ -14,7 +14,6 @@ Owner decision 2026-12-17 (#81, factory phase); replaces the owner's 2026-12-16 
 - **Version = git tag.** Tags `vYYYY.N.P` (CalVer: year, release number in that year, patch = hotfix). MinVer computes the version from the nearest tag: `GlobalPackageReference` `MinVer` in the app's `Directory.Packages.props`, `MinVerTagPrefix` `v` in `Directory.Build.props`. An untagged commit gets MinVer's height pre-release (`2026.3.1-alpha.0.4`); a clone without tags `0.0.0-alpha.0.N`. No version file, no `-p:Version=`.
 - **CI fetches tags.** Every checkout that builds uses full history (`fetchDepth: 0`, `fetchTags: true`; GitHub Actions `fetch-depth: 0`), or MinVer sees no tag.
 - **Release = tag a commit of the integration branch** (`develop`, git-workflow skill: `git tag v2026.3.0 && git push origin v2026.3.0`); the pipeline builds and deploys that tag.
-- **Deployments per environment/ring: GitHub Deployments.** Each deploy job records a deployment of the tag for its environment (`test`, `acceptance`, `production`, or a ring such as `production-ring1`); GitHub Actions does this through `environment:`. "What is live where" = the latest successful deployment per environment.
 - **Hotfix from the live tag.** The hotfix branch `hotfix/YYYY.N` is branched from the live tag (`v2026.3.0`) when a fix is needed; the fix arrives by PR (`bugfix/<ticket>-…`), the next tag on it (`v2026.3.1`) deploys; the fix is cascaded to `develop` (git-workflow skill).
 - **Runtime exposure** (`Moderato.ServiceDefaults`, `ServiceVersion`): the entry assembly's informational version without `+metadata` becomes OpenTelemetry `service.version` and the header **`Moderato-App-Version`** on every response, `/health/*` included (the health body stays `Healthy`/`Degraded`/`Unhealthy`). CORS exposes the header.
 - **Frontend build version:** `VITE_APP_VERSION`, set by the pipeline to the same MinVer version when it builds the SPA; a local build has none and never compares.
@@ -33,6 +32,7 @@ Owner decision 2026-12-17 (#81, factory phase); replaces the owner's 2026-12-16 
 
 ## Consequences
 - App template: MinVer, tag prefix, full-history checkout; `main.tsx` passes `appVersion: import.meta.env.VITE_APP_VERSION`; shell texts `newVersion.*` translated per `languages.json`.
-- A deploy stage (none yet) must set `VITE_APP_VERSION` from MinVer before the SPA build and record the GitHub Deployment; an Azure Pipelines app uses a deployment job's `environment:` for the same record.
+- A deploy stage (none yet) must set `VITE_APP_VERSION` from MinVer before the SPA build.
+- Not decided here (owner, 2026-12-17, #170/#171): recording what is live per environment/ring (GitHub Deployments or Azure DevOps Environments) and an in-app "what's new" / manual for minor and major releases.
 - Container builds pass `-p:MinVerVersionOverride=<version>` (no git history in the image); the deploy stage takes `VITE_APP_VERSION` from `dotnet build -getProperty:MinVerVersion`. CI keeps MinVer's MINVER1001 warning visible.
 - Every API response is a few bytes larger and states the version publicly; it holds no secret (the release is a public tag in the repository).

@@ -14,7 +14,7 @@
 - [moderato-dotnet/new-module](claude/plugins/moderato-dotnet/skills/new-module/SKILL.md): Scaffolds a new module in a Moderato modular monolith with the dotnet new template and wires it into the host. Use when asked to add a business domain or module.
 - [moderato-dotnet/packages](claude/plugins/moderato-dotnet/skills/packages/SKILL.md): Explains which Moderato NuGet packages exist, which layer may use them and how to install, adopt and configure each one. Use when adding, choosing or configuring a Moderato package, or when a project file references Moderato.*.
 - [moderato-engineering/framework-feedback](claude/plugins/moderato-engineering/skills/framework-feedback/SKILL.md): Classifies review feedback or a user correction and proposes where it belongs - code fix only, project rule, or Moderato framework rule. Use after resolving a review comment so the same remark does not return.
-- [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, tag-based releases (CalVer), deployments per environment, hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
+- [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, tag-based releases (CalVer), hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
 - [moderato-engineering/localization](claude/plugins/moderato-engineering/skills/localization/SKILL.md): Applies Moderato localization conventions shared by backend and frontend - JSON with ICU MessageFormat, typed keys, code-defined contracts, validation of all languages. Use when adding or changing user-facing text, error messages, translation files or keys.
 - [moderato-engineering/observability](claude/plugins/moderato-engineering/skills/observability/SKILL.md): Applies Moderato observability conventions - OpenTelemetry in backend and frontend, trace propagation through HTTP, events and jobs, log buffering, Application Insights. Use when adding logging or instrumentation, or propagating context through messages.
 - [moderato-engineering/review](claude/plugins/moderato-engineering/skills/review/SKILL.md): Reviews current changes in an independent context against the Moderato architecture, security, Definition of Done and test-quality checklists, and scores the auto-merge whitelist. Use before opening a pull request or when asked to review a branch or diff.
@@ -173,7 +173,7 @@
 - [ADR-0043: IDs assigned elsewhere: own local type naming its owner, no `New`](docs/adr/0043-backend-ids-assigned-elsewhere.md)
 - [ADR-0044: Module edges, hosts and route prefixes](docs/adr/0044-backend-module-edges-hosts-and-route-prefixes.md)
 - [ADR-0045: ICU via FormatJS in the frontend, vectors shared with the backend](docs/adr/0045-frontend-icu-via-formatjs-and-shared-vectors.md)
-- [ADR-0046: App versions from git tags (MinVer, CalVer), deployments per environment, version header](docs/adr/0046-process-app-versions-from-git-tags.md)
+- [ADR-0046: App versions from git tags (MinVer, CalVer), version header, new version banner](docs/adr/0046-process-app-versions-from-git-tags.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)
