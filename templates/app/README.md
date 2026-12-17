@@ -120,4 +120,6 @@ dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder;
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
+`renovate.json`: weekly update PRs on `develop` and `release/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral).
+
 `azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.

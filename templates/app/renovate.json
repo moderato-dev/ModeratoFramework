@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "baseBranchPatterns": ["$default", "/^release\\/.*/"],
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "3 days",
+  "commitMessagePrefix": "chore(deps):",
+  "dependencyDashboard": true,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "groupName": null,
+    "schedule": ["at any time"],
+    "minimumReleaseAge": "0 days",
+    "automerge": true,
+    "labels": ["security"]
+  },
+  "packageRules": [
+    { "matchManagers": ["nuget"], "excludePackageNames": ["Moderato.Sdk", "Moderato.*"], "groupName": "dotnet third-party" },
+    { "matchManagers": ["npm"], "excludePackageNames": ["@moderato-dev/*"], "groupName": "npm third-party" },
+    { "matchManagers": ["dockerfile", "devcontainer"], "excludePackageNames": ["ghcr.io/moderato-dev/moderato-devcontainer"], "groupName": "container third-party" },
+    { "matchUpdateTypes": ["patch"], "automerge": true },
+    { "matchDepTypes": ["devDependencies"], "matchUpdateTypes": ["minor"], "automerge": true },
+    {
+      "description": "Moderato lockstep: SDK, packages and devcontainer tag move together. Set automerge to true once the app's risk analysis is recorded (ADR-0010); patches only. Last of the update rules, so it wins over the generic automerge rules.",
+      "matchPackageNames": ["Moderato.Sdk", "Moderato.*", "@moderato-dev/*", "ghcr.io/moderato-dev/moderato-devcontainer"],
+      "groupName": "moderato",
+      "groupSlug": "moderato",
+      "automerge": false
+    },
+    { "matchBaseBranches": ["/^release\\/.*/"], "matchUpdateTypes": ["major", "minor"], "enabled": false }
+  ]
+}
