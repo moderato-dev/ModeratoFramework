@@ -3,20 +3,19 @@ using System.Net;
 namespace Moderato.Http.Tests;
 
 /// <summary>
-/// Fake time drives the total timeout, the backoff and the circuit. The pinned resilience package runs the ATTEMPT timeout on the real clock
-/// (observed: it fires in real time, not on the registered <see cref="TimeProvider"/>), so those tests use a 200 ms attempt timeout and a long total timeout,
-/// and the total-timeout test must not depend on which timeout fires first (#111: a 4.5 s real attempt timeout raced a 5 s fake total timeout).
+/// Fake time drives every timeout, the backoff and the circuit: the attempt timeouts below are minutes long, so a real-clock timer would never fire within the test.
 /// </summary>
 public sealed class TimingOutAndBreaking
 {
-    private static readonly TimeSpan RealAttemptTimeout = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromMinutes(10);
 
     [Fact]
     public async Task An_attempt_that_hangs_is_cancelled_at_the_attempt_timeout_and_retried()
     {
         await using var outbound = await Outbound.StartAsync(options =>
         {
-            options.AttemptTimeout = RealAttemptTimeout;
+            options.AttemptTimeout = AttemptTimeout;
+            options.CircuitBreakerSamplingDuration = AttemptTimeout * 2;
             options.TotalTimeout = TimeSpan.FromHours(1);
         });
         outbound.Network.ThenHang().Then(HttpStatusCode.OK);
@@ -32,7 +31,8 @@ public sealed class TimingOutAndBreaking
     {
         await using var outbound = await Outbound.StartAsync(options =>
         {
-            options.AttemptTimeout = RealAttemptTimeout;
+            options.AttemptTimeout = AttemptTimeout;
+            options.CircuitBreakerSamplingDuration = AttemptTimeout * 2;
             options.TotalTimeout = TimeSpan.FromHours(1);
         });
         outbound.Network.ThenHang().Then(HttpStatusCode.OK);
@@ -57,7 +57,7 @@ public sealed class TimingOutAndBreaking
         await Assert.ThrowsAsync<TimeoutException>(() =>
             outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken)));
 
-        // Without the total timeout all 11 attempts run. Holds whichever clock the attempt timeout runs on (see the class summary).
+        // Without the total timeout all 11 attempts run. Not an exact count: the clock moves while the pipeline starts the next attempt.
         Assert.InRange(outbound.Network.Attempts, 1, 10);
     }
 

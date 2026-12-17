@@ -61,7 +61,7 @@ app.Run();
 
 ## Testing
 - In-test host: `WebApplication.CreateBuilder` + `UseTestServer()` + the three calls; add an exporter with `ConfigureOpenTelemetryTracerProvider` / `ConfigureOpenTelemetryMeterProvider` (a `BaseExporter<Activity>` on a `SimpleActivityExportProcessor`).
-- Request timeouts and attempt timeouts run on the real clock; rate limit windows too (tests use permit limits, not time).
+- Request timeouts run on the real clock; rate limit windows too (tests use permit limits, not time).
 - Option validation is thread-safe: fixtures may start hosts in parallel (no warm-up of the validation attributes needed).
 
 ## Rules

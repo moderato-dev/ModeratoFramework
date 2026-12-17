@@ -57,7 +57,7 @@ Handler order: failure translation, idempotency key, resilience (retry, breaker,
 
 ## Testing
 - Replace the network: `services.AddHttpClient("payments").ConfigurePrimaryHttpMessageHandler(() => fake)` after registration (last wins).
-- The total timeout, backoff and circuit run on the registered `TimeProvider` (`FakeTimeProvider`). The ATTEMPT timeout of the pinned `Microsoft.Extensions.Http.Resilience` 11.1 runs on the real clock: tests use a 200 ms attempt timeout.
+- The total and attempt timeouts, backoff and circuit run on the registered `TimeProvider` (`FakeTimeProvider`): move the fake clock, never wait.
 
 ## Rules
 - [Integrations: ports, adapters, identity](../../dotnet-backend/references/integrations.md)
