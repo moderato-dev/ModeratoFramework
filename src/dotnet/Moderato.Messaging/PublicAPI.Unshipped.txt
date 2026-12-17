@@ -27,6 +27,7 @@ Moderato.Messaging.MessagePumpOptions.MaxHandlerAttempts.set -> void
 Moderato.Messaging.MessagePumpOptions.MessagePumpOptions() -> void
 Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>
 Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>.HandleWith<THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>.ScheduleTimeout<TJob, TArgs>(System.Func<TEvent!, TArgs>! args, System.Func<TEvent!, System.DateTimeOffset>! dueAt, System.Func<TEvent!, object!>! correlation) -> Moderato.Messaging.ModuleMessagingBuilder!
 Moderato.Messaging.MessageReceiving
 Moderato.Messaging.MessageReceiving.<Clone>$() -> Moderato.Messaging.MessageReceiving!
 Moderato.Messaging.MessageReceiving.IsCrossProcess.get -> bool
@@ -165,6 +166,8 @@ Moderato.Messaging.MessageSubscription.EventType.get -> System.Type!
 Moderato.Messaging.MessageSubscription.EventType.init -> void
 Moderato.Messaging.MessageSubscription.HandlerType.get -> System.Type!
 Moderato.Messaging.MessageSubscription.HandlerType.init -> void
+Moderato.Messaging.MessageSubscription.TimeoutJob.get -> System.Type?
+Moderato.Messaging.MessageSubscription.TimeoutJob.init -> void
 Moderato.Messaging.MessageSubscription.MessageSubscription(string! Name, string! Module, string! MessageType, System.Type! EventType, System.Type! HandlerType) -> void
 Moderato.Messaging.MessageSubscription.MessageType.get -> string!
 Moderato.Messaging.MessageSubscription.MessageType.init -> void

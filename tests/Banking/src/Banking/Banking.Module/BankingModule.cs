@@ -75,8 +75,14 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
             // <snippet-hide:banking-module> messaging.md
             .Publishes<AccountOpenedIntegrationEvent>()
             .Publishes<DailyBalanceSummaryIntegrationEvent>()
+            .Publishes<WelcomeBonusDueIntegrationEvent>()
             .Handles<AccountOpened, PublishAccountOpened>()
             .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
+            // <snippet:schedule-welcome-bonus>
+            // a timeout: no subscriber class; args, due time, correlation
+            .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
+                e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
+            // </snippet:schedule-welcome-bonus>
             // </snippet-hide:banking-module>
             .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
         // </snippet:module-messaging>

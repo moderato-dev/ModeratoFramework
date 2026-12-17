@@ -2,6 +2,8 @@
 
 Accepted · backend · 2026-12-17
 
+Amended 2026-12-17 (#137): B is `.On<TEvent>().ScheduleTimeout<TJob, TArgs>(e => args, e => dueAt, e => correlation)` in `Moderato.Messaging`, which references only `Moderato.Jobs.Abstractions` (allowed by ADR-0042: another family's `.Abstractions`; no new package, no Messaging → Jobs runtime dependency). `TArgs` is explicit (C# infers no type argument once one is given; `TJob : IJob<TArgs>` checks it) and the correlation is explicit (args are not a key). The shared subscriber is no generated code; `MessageSubscription.TimeoutJob` shows the job in `IMessagingRegistry`. `CancelsTimeout` is not built (no app needs it; jobs stay idempotent); when one does, Jobs gets cancel-by-deduplication-key: both adapters already keep a key → job ID index. Ticketing had one timeout subscriber (`ScheduleHoldExpiry`), not three: `CancelOrderJob` is a fan-out, `RecalculatePriceLevelsJob` recurring.
+
 ## In short
 - **No single answer:** an app picks per process with the decision guide below; the framework supports several options at different depths: helpers it builds, pattern docs, or only docs for an existing tool.
 - **Decided (2026-12-17):** (A) **choreography** as Ticketing's order flow does it (aggregate state machine + integration events + jobs as timeouts), documented as the default (the generated flow overview: #52, Later); (B) a **timeout helper** `.On<TEvent>().ScheduleTimeout<TJob>(…)` next to `.On<TEvent>().HandleWith<THandler>()` that replaces the subscriber class per timeout; (C) the **process-manager aggregate** pattern for flows that no single aggregate owns.

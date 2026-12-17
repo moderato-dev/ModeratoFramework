@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
     <InternalsVisibleTo Include="Moderato.Messaging.Tests" />

@@ -15,6 +15,7 @@ For the Module project, the host and adapters: the messaging runtime: explicit r
 services.AddMessaging("orders", m => m
     .Publishes<OrderPaidIntegrationEvent>()                                  // wire name from OrderPaidIntegrationEvent.MessageType
     .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()      // THandler : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
+    .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId) // timeout
     .Handles<OrderPaid, PublishOrderPaid>()
     .UseInMemoryStores());
 
@@ -24,6 +25,7 @@ builder.AddModeratoMessaging(m => m.UseInProcess());
 // Tests and tools: a deterministic flush instead of the background loop
 await services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToken);
 ```
+Timeout subscription (ADR-0041): `ScheduleTimeout<TJob, TArgs>` schedules the module's own job (`TJob.Name` starts with the module) through `IJobScheduler` (`Moderato.Jobs.Abstractions`, the only Jobs dependency; the host registers the scheduler with `AddModeratoJobs`), at `dueAt`, deduplicated by `<job name>:<correlation>`. It is the module's one subscription to the event.
 
 |Registration|Lifetime|
 |-|-|
@@ -93,7 +95,7 @@ What transport and store adapters implement (namespace `Moderato.Messaging`; ADR
 |`IOutboxStore`|Store adapter, keyed by module|`Append` · `LeaseBatchAsync(max, lease)` → `OutboxMessage(Envelope, FailedAttempts)` · `MarkSentAsync` · `MarkFailedAsync(id, lastError, retryAt?)` (null = dead letter) · `GetBacklogAsync` → `OutboxBacklog(PendingCount, DeadLetteredCount, OldestPendingAt?)`|
 |`IInboxStore`|Store adapter, keyed scoped by module|`TryBeginAsync(subscription, id)` (false = duplicate) · `CompleteAsync` (persists if the handler's save did not)|
 |`IOutboxSignal`|Store adapter|`Notify()` after a commit that appended: the relay runs now instead of at the next poll|
-|`IMessagingRegistry`|Transports, AsyncAPI, convention tests|`Modules`, `Publications`, `Subscriptions`, `DomainEventHandlers`, `SubscriptionsFor(type)`|
+|`IMessagingRegistry`|Transports, AsyncAPI, convention tests|`Modules`, `Publications`, `Subscriptions` (`MessageSubscription.TimeoutJob`: the job of a timeout subscription), `DomainEventHandlers`, `SubscriptionsFor(type)`|
 |`MessageReceiving`|Registered by the transport adapter; convention tests|`IsEnabled`: this host runs its subscriptions (in-process: always; Azure Service Bus: `IsReceivingEnabled`); `IsCrossProcess`: the transport reaches other hosts (Azure Service Bus: yes; in-process: no)|
 
 ## Adapter contract tests

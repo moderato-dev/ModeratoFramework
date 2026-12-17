@@ -1,5 +1,6 @@
 using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Accounts;
+using Banking.Domain.Shared.Accounts;
 using Moderato.Messaging.Abstractions;
 
 namespace Banking.Application.Accounts.OpenAccount;
@@ -17,6 +18,13 @@ public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
         outbox.Publish(
             new AccountOpenedIntegrationEvent(domainEvent.AccountId, domainEvent.CustomerId, domainEvent.OpenedAt, domainEvent.IsFirstAccount),
             domainEvent.CustomerId.ToString());   // partition: one customer's events in order
+        if (domainEvent.IsFirstAccount)
+        {
+            outbox.Publish(
+                new WelcomeBonusDueIntegrationEvent(domainEvent.AccountId, domainEvent.OpenedAt.AddDays(AccountConstants.WelcomeBonusDelayInDays)),
+                domainEvent.CustomerId.ToString());
+        }
+
         return ValueTask.CompletedTask;
     }
 }

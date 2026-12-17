@@ -39,7 +39,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
-|Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()`, named `<module>.<message type>`|-|ADR-0019|
+|Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|
 |Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
 |Handler|Use-case handler (one command/query) or integration-event handler (one message type)|-|`dotnet-backend`|
 |Job|Queued or recurring background work, name `<module>.<kebab-name>` as the job's `static Name`, args = ids only|-|ADR-0020 (`IJob<TArgs>`)|
@@ -47,6 +47,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Long-running process|Business flow over several steps and transactions, waiting minutes to months (order → payment → seats); never one transaction|-|ADR-0041|
 |Choreography|Long-running process without a coordinator: aggregates own their state, modules react to integration events|-|ADR-0041|
 |Timeout (process)|Delayed job scheduled from an event that calls an idempotent aggregate method at a deadline (hold expiry)|-|ADR-0041, ADR-0020|
+|Timeout subscription|A subscription without a handler class that schedules the module's job: `m.On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)`, deduplication key `<job name>:<correlation>`; `MessageSubscription.TimeoutJob`|`IJobScheduler.ScheduleAsync`|ADR-0041|
 |Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes `…Requested` integration events (as `OrderCheckoutRequested`). Not called saga here: "saga" means different things per library|-|ADR-0041|
 |Durable workflow|Orchestration as code replayed from its history by an engine (Durable Task, Durable Functions, Dapr Workflow, Temporal)|Durable Task SDK (`Microsoft.DurableTask`)|ADR-0041|
 |Error kinds|`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`: base of every domain error; the boundary maps kind → status (`problems.From`) or retry/reject (`MessageOutcome.From`)|Problem Details (`IProblemDetailsService`)|ADR-0018, #15|
