@@ -13,7 +13,7 @@ public sealed class ServiceDefaultsCorsOptions
         ["Content-Type", "Authorization", "Accept-Language", "If-Match", "If-None-Match", "Idempotency-Key", "traceparent", "tracestate"];
 
     /// <summary>Response headers a browser may read.</summary>
-    public string[] ExposedHeaders { get; set; } = ["ETag", "Location", "Retry-After", "Idempotent-Replayed"];
+    public string[] ExposedHeaders { get; set; } = ["ETag", "Location", "Retry-After", "Idempotent-Replayed", ModeratoAppVersion.HeaderName];
 
     /// <summary>Methods a browser may use, including <c>QUERY</c>.</summary>
     public string[] AllowedMethods { get; set; } = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "QUERY"];

@@ -13,6 +13,12 @@ public sealed class ModeratoServiceDefaultsOptions
     /// <summary>The OpenTelemetry <c>service.name</c>. Default: <c>OTEL_SERVICE_NAME</c>, else the application name.</summary>
     public string? ServiceName { get; set; }
 
+    /// <summary>
+    /// The app version (ADR-0046): the OpenTelemetry <c>service.version</c> and the <see cref="ModeratoAppVersion.HeaderName"/> header of every response.
+    /// Default: the informational version of the entry assembly (MinVer sets it from the git tag) without build metadata.
+    /// </summary>
+    public string? ServiceVersion { get; set; }
+
     /// <summary>Request limits (ADR-0021, api.md).</summary>
     public ServiceDefaultsLimitsOptions Limits { get; } = new();
 
