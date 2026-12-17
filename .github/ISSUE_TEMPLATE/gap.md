@@ -13,3 +13,14 @@ labels: ["type/bug"]
 
 ## Where
 <!-- App/sample, file, skill reference. -->
+
+## Structured input (automated sources, optional)
+<!-- Instead of free text, one json block (shape: framework-feedback skill). Evidence short, no client data. -->
+```json
+{
+  "kind": "failed-gate | retries | skill-over-token-budget | guessed-convention",
+  "skill": { "name": "", "version": "" },
+  "evidence": "",
+  "context": {}
+}
+```
