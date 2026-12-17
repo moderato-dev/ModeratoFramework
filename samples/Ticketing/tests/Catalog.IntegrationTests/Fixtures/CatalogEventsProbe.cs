@@ -3,7 +3,6 @@ using Catalog.Application.Contracts.Performances;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
-using Moderato.MultiTenancy.Primitives;
 
 namespace Catalog.IntegrationTests.Fixtures;
 

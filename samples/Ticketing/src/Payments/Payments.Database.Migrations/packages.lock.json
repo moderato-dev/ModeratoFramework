@@ -6,13 +6,13 @@
         "type": "Direct",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "CH0xrsjhnJcFjK+UKaq/mh4q91YjM8Y4dj2tniBKz/f3i1dicX+ogAj5O1ubosRyEh0yGKPOmY1biWWLb+8x/Q=="
+        "contentHash": "6a6e5CMX2RtuEVEqoJZeEoe8BrKARwf1ky9/qCsR7PJE/xAB1CxTXnaOmyvK2wOLTfFXZArDrpIQwBIcFYBO4w=="
       },
       "Moderato.Migrations": {
         "type": "Direct",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "5kjKKsuzPsE+eKiA/8IIqRGCB5DZLc9xSktC1sRvHJraSC4B3VXMp3Q3/6W+d/1hVAZRbqGVGvnQcJF/WEEiCg==",
+        "contentHash": "fWHzP/Yu2IdQQGB4F0Ae+CPwC8ooNItHgtIPeIF53PRxOA16XHYvuC2mkshEdd2v00WU7ePLrJHwd9i4ldH5uA==",
         "dependencies": {
           "FluentMigrator": "8.0.1",
           "FluentMigrator.Runner.SqlServer": "8.0.1",
@@ -168,10 +168,8 @@
       "payments.domain.shared": {
         "type": "Project",
         "dependencies": {
-          "Moderato.Localization.Generators": "[0.1.0, )",
-          "Moderato.Results": "[0.1.0, )",
-          "Moderato.StronglyTypedValues": "[0.1.0, )",
-          "Moderato.StronglyTypedValues.Generators": "[0.1.0, )"
+          "Moderato.Layer.Domain.Shared": "[0.1.0, )",
+          "Moderato.MultiTenancy.Primitives": "[0.1.0, )"
         }
       },
       "FluentMigrator": {
@@ -221,23 +219,45 @@
           "System.Threading.RateLimiting": "9.0.21"
         }
       },
+      "Moderato.Layer.Domain.Shared": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "9ab4OrbDnLzBkyZjjravN/YTMtX6ZXjWxgAXxkJIDcpE+I6cDUu816omkX5cmPrHqK0yVIqe5LXHmal0vBNezQ==",
+        "dependencies": {
+          "Moderato.Localization.Generators": "0.1.0",
+          "Moderato.Results": "0.1.0",
+          "Moderato.StronglyTypedValues": "0.1.0",
+          "Moderato.StronglyTypedValues.Generators": "0.1.0"
+        }
+      },
       "Moderato.Localization.Generators": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "sJ2m1CEF4UiUjBc9dDCMQDWQha182uyVnhlayj1RGMsvWGm5GWikxHdkiwE1L/Tw9LvfsCKtXEkwJ6Td6kvb2w=="
+        "contentHash": "ue25mzv3JSOTSlbgKj3c1x5OfBWPGQbfcpN/ZVah1tSrey60HbeBa+ZDp4ID2CwR2KEt7QDKqLpcOt9zCVCEqA=="
+      },
+      "Moderato.MultiTenancy.Primitives": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "txyWw/pDqPPAhqYU8h+1xNN7v50U8QTeQGSw17KSDkw3gOZrc5X+AAs28zmr0hQxhyn01gwe3Eob38ugRmb6ig==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0",
+          "Moderato.StronglyTypedValues": "0.1.0"
+        }
       },
       "Moderato.Results": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "2iaC5OzGO8LgZCrL3n3p3OfTe664kyEqeBliouw7ERhghyxE9Pye83q0KZ4keJcYiGxrBH4I4pVDJl06ouREIw=="
+        "contentHash": "qqxVRrK8LUEeVnwqnbZigW6Q6BD7sLAi4Ilv/dW+uLqT0rNHQoQi8gvY9Xlc8cB5NoFGB7bSWZcpXcDO4tkFsw=="
       },
       "Moderato.StronglyTypedValues": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "TfJNO6wqsTmtshzUo3G4RNmkcl/ymzkR8AV9gMZPAzsk+f1cELJ4avQApJrZ6bw8kWgKO7zt8GVLoJJPFq+RlA==",
+        "contentHash": "lFUGfyQ16Z2HaVA4diWnGA4Yct7paIqXzHg65GgFx4dApYe48vZC69xUxXswIhvUqIkV3IKzu0hyL95Zet/G6Q==",
         "dependencies": {
           "Moderato.Results": "0.1.0"
         }
@@ -246,7 +266,7 @@
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "8LxjJx06u3UzOgHK5uy803cKcXsrFoDMd56v22WPshDk/2WRQa/3Uo0btxrA/slz+J7oPx4Oox9elNO9ggLNng=="
+        "contentHash": "xC45Xld/wR4MgxKugw+0Fdf1UAfzI+Ux6XN3RShKV4uZbsyxyHek722SRhjPTLEvCaws3rpia7Zo6vOoneKqEA=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

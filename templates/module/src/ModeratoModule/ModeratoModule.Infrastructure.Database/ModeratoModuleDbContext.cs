@@ -3,7 +3,6 @@ using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.MultiTenancy.Primitives;
 using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 using ModeratoModule.Domain.Shared;
