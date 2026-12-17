@@ -4,6 +4,7 @@ using Payments.Application.Contracts.Payments;
 using Reservations.Api.DiscountCodes.CreateDiscountCode;
 using Reservations.Api.DiscountCodes.DeactivateDiscountCode;
 using Reservations.Api.DiscountCodes.FindDiscountCodes;
+using Reservations.Api.DiscountCodes.GetDiscountCode;
 using Reservations.Api.Orders.ApplyDiscountCode;
 using Reservations.Api.Orders.CancelOrder;
 using Reservations.Api.Orders.FindOrders;
@@ -18,6 +19,7 @@ using Reservations.Application.Contracts.Orders;
 using Reservations.Application.DiscountCodes.CreateDiscountCode;
 using Reservations.Application.DiscountCodes.DeactivateDiscountCode;
 using Reservations.Application.DiscountCodes.FindDiscountCodes;
+using Reservations.Application.DiscountCodes.GetDiscountCode;
 using Reservations.Application.DiscountCodes.RedeemDiscountCode;
 using Reservations.Application.Orders.ApplyDiscountCode;
 using Reservations.Application.Orders.CancelOrder;
@@ -93,6 +95,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<CreateDiscountCodeHandler>();
         services.AddScoped<DeactivateDiscountCodeHandler>();
         services.AddScoped<FindDiscountCodesHandler>();
+        services.AddScoped<GetDiscountCodeHandler>();
         services.AddScoped<MarkOrderPaid>();
         services.AddScoped<CancelOrderAfterFailedPayment>();
         services.AddScoped<IPayableOrders, PayableOrders>();    // the synchronous contract for Payments
@@ -147,5 +150,6 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         .Map<FindOrdersEndpoint>()
         .Map<CreateDiscountCodeEndpoint>()
         .Map<DeactivateDiscountCodeEndpoint>()
-        .Map<FindDiscountCodesEndpoint>();
+        .Map<FindDiscountCodesEndpoint>()
+        .Map<GetDiscountCodeEndpoint>();
 }

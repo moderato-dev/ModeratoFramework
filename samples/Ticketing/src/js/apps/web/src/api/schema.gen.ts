@@ -282,6 +282,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reservations/discount-codes/{discountCodeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders that redeemed it. */
+        get: operations["GetDiscountCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/payments/orders/{orderId}/payment": {
         parameters: {
             query?: never;
@@ -715,6 +732,91 @@ export interface components {
              */
             isActive: boolean;
         };
+        /** @description A paid order that redeemed a discount code. */
+        DiscountCodeRedemption: {
+            /**
+             * Format: uuid
+             * @description The order.
+             * @example 0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d60
+             */
+            orderId: string;
+            /**
+             * Format: date-time
+             * @description When it was paid.
+             * @example 2026-12-10T19:30:00+00:00
+             */
+            paidAt?: null | string;
+            /**
+             * Format: int32
+             * @description The order's total after the discount, in cents.
+             * @example 4000
+             */
+            totalInCents: number;
+        };
+        /** @description A discount code for the back office: definition, usage, status now and the orders that redeemed it. */
+        DiscountCodeResponse: {
+            /**
+             * Format: uuid
+             * @description Its ID.
+             * @example 0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50
+             */
+            discountCodeId: string;
+            /**
+             * @description The code.
+             * @example SPRING20
+             */
+            code: string;
+            /**
+             * Format: int32
+             * @description The percentage off.
+             * @example 20
+             */
+            percentage: number;
+            /**
+             * Format: date-time
+             * @description Valid from (inclusive).
+             * @example 2026-12-01T00:00:00+00:00
+             */
+            validFrom: string;
+            /**
+             * Format: date-time
+             * @description Valid until (exclusive).
+             * @example 2027-01-01T00:00:00+00:00
+             */
+            validUntil: string;
+            /**
+             * Format: int32
+             * @description The maximum of redemptions.
+             * @example 100
+             */
+            maxRedemptions: number;
+            /**
+             * Format: int32
+             * @description Redemptions so far (paid orders).
+             * @example 12
+             */
+            redemptions: number;
+            /**
+             * Format: int32
+             * @description Redemptions left.
+             * @example 88
+             */
+            remainingRedemptions: number;
+            /**
+             * Format: uuid
+             * @description The only performance it applies to, if any.
+             * @example 0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48
+             */
+            performanceId?: null | string;
+            status: components["schemas"]["DiscountCodeStatus"];
+            /** @description The paid orders that redeemed it, by payment time. */
+            redeemedBy: components["schemas"]["DiscountCodeRedemption"][];
+        };
+        /**
+         * @description Where it stands now.
+         * @example Active
+         */
+        DiscountCodeStatus: number;
         /**
          * @description Group or code.
          * @example Code
@@ -3155,6 +3257,37 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetDiscountCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                discountCodeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountCodeResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

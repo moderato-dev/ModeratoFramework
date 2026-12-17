@@ -1777,6 +1777,48 @@
         }
       }
     },
+    "/api/reservations/discount-codes/{discountCodeId}": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders that redeemed it.",
+        "operationId": "GetDiscountCode",
+        "parameters": [
+          {
+            "name": "discountCodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCodeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/payments/orders/{orderId}/payment": {
       "get": {
         "tags": [
@@ -2764,6 +2806,152 @@
           }
         },
         "description": "A discount code in a list."
+      },
+      "DiscountCodeRedemption": {
+        "required": [
+          "orderId",
+          "totalInCents"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d60"
+            ],
+            "type": "string",
+            "description": "The order.",
+            "format": "uuid"
+          },
+          "paidAt": {
+            "examples": [
+              "2026-12-10T19:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was paid.",
+            "format": "date-time"
+          },
+          "totalInCents": {
+            "examples": [
+              4000
+            ],
+            "type": "integer",
+            "description": "The order's total after the discount, in cents.",
+            "format": "int32"
+          }
+        },
+        "description": "A paid order that redeemed a discount code."
+      },
+      "DiscountCodeResponse": {
+        "required": [
+          "discountCodeId",
+          "code",
+          "percentage",
+          "validFrom",
+          "validUntil",
+          "maxRedemptions",
+          "redemptions",
+          "remainingRedemptions",
+          "status",
+          "redeemedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "discountCodeId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
+            ],
+            "type": "string",
+            "description": "Its ID.",
+            "format": "uuid"
+          },
+          "code": {
+            "examples": [
+              "SPRING20"
+            ],
+            "type": "string",
+            "description": "The code."
+          },
+          "percentage": {
+            "examples": [
+              20
+            ],
+            "type": "integer",
+            "description": "The percentage off.",
+            "format": "int32"
+          },
+          "validFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid from (inclusive).",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid until (exclusive).",
+            "format": "date-time"
+          },
+          "maxRedemptions": {
+            "examples": [
+              100
+            ],
+            "type": "integer",
+            "description": "The maximum of redemptions.",
+            "format": "int32"
+          },
+          "redemptions": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "Redemptions so far (paid orders).",
+            "format": "int32"
+          },
+          "remainingRedemptions": {
+            "examples": [
+              88
+            ],
+            "type": "integer",
+            "description": "Redemptions left.",
+            "format": "int32"
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The only performance it applies to, if any.",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DiscountCodeStatus"
+          },
+          "redeemedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountCodeRedemption"
+            },
+            "description": "The paid orders that redeemed it, by payment time."
+          }
+        },
+        "description": "A discount code for the back office: definition, usage, status now and the orders that redeemed it."
+      },
+      "DiscountCodeStatus": {
+        "examples": [
+          "Active"
+        ],
+        "type": "integer",
+        "description": "Where it stands now."
       },
       "DiscountKind": {
         "examples": [

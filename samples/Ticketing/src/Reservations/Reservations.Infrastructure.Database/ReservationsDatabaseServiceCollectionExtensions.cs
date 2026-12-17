@@ -1,4 +1,5 @@
 using Reservations.Application.DiscountCodes.FindDiscountCodes;
+using Reservations.Application.DiscountCodes.GetDiscountCode;
 using Reservations.Application.Orders.FindOrders;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Orders;
@@ -42,6 +43,7 @@ public static class ReservationsDatabaseServiceCollectionExtensions
         services.AddScoped<IDiscountCodeRepository, DiscountCodeRepository>();
         services.AddScoped<IOrderReadStore, OrderReadStore>();
         services.AddScoped<IDiscountCodeReadStore, DiscountCodeReadStore>();
+        services.AddScoped<IDiscountCodeRedemptionReadStore, DiscountCodeRedemptionReadStore>();
         return services;
     }
 }

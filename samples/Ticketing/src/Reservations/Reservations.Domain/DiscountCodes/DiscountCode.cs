@@ -62,6 +62,9 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <summary>How often it was redeemed.</summary>
     public int RedemptionCount => _redemptions.Count;
 
+    /// <summary>How many redemptions are left (never below zero: see the documented race).</summary>
+    public int RemainingRedemptions => Math.Max(0, MaxRedemptions - RedemptionCount);
+
     /// <summary>A new, active discount code; the code is trimmed and upper-cased.</summary>
     /// <param name="code">The code.</param>
     /// <param name="percentage">1–100.</param>
@@ -118,6 +121,17 @@ public sealed partial class DiscountCode : AggregateRoot
         if (RedemptionCount >= MaxRedemptions) return new DiscountCodeNotApplicableError(DiscountCodeProblem.Exhausted);
         if (PerformanceId is { } only && only != performanceId) return new DiscountCodeNotApplicableError(DiscountCodeProblem.OtherPerformance);
         return Result.Ok();
+    }
+
+    /// <summary>Where the code stands at <paramref name="now"/>: deactivated first, then its validity, then its redemptions.</summary>
+    /// <param name="now">Now.</param>
+    /// <returns>The status.</returns>
+    public DiscountCodeStatus StatusAt(DateTimeOffset now)
+    {
+        if (!IsActive) return DiscountCodeStatus.Deactivated;
+        if (now >= ValidUntil) return DiscountCodeStatus.Expired;
+        if (now < ValidFrom) return DiscountCodeStatus.Scheduled;
+        return RemainingRedemptions == 0 ? DiscountCodeStatus.Exhausted : DiscountCodeStatus.Active;
     }
 
     /// <summary>Counts the redemption of a paid order; once per order (idempotent).</summary>

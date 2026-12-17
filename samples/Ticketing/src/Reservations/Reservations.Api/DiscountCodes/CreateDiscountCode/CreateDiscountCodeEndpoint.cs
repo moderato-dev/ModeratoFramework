@@ -30,7 +30,7 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         CreateDiscountCodeRequest request, CreateDiscountCodeHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.Created((string?)null, ok),
+            ok => TypedResults.CreatedAtRoute(ok, "GetDiscountCode", new { discountCodeId = ok.DiscountCodeId }),
             error => error switch
             {
                 InvalidDiscountCodeError e => problems.Validation(e, FieldOf(e.Problem)),

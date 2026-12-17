@@ -26,7 +26,7 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
 
         await response.AssertStatusAsync(HttpStatusCode.Created);
         var created = await response.ReadAsync<CreateDiscountCodeResponse>();
-        Assert.Equal(((Uri?)null, code), (response.Headers.Location, created.Code));   // no GET for one code: no Location
+        Assert.Equal(code, created.Code);
         Assert.Contains(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, $"discount-code:{created.DiscountCodeId.Value}"),
             row => row.Type == "reservations.audit-recorded.v1" && row.BodyJson.GetProperty("scopeKey").GetString() == "audit.discount-codes.created");
     }
@@ -42,7 +42,7 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         using var again = await acme.PostWithKeyAsync(Route, Request(code));
         using var elsewhere = await globex.PostWithKeyAsync(Route, Request(code));
 
-        Assert.Equal(code, (await again.AssertProblemAsync(HttpStatusCode.Conflict, "discount-codes.taken")).GetParameter<string>("enteredCode"));
+        Assert.Equal(code, (await again.AssertProblemAsync(HttpStatusCode.Conflict, "discount-codes.not-available")).GetParameter<string>("enteredCode"));
         await elsewhere.AssertStatusAsync(HttpStatusCode.Created);
     }
 

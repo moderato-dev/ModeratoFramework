@@ -65,7 +65,7 @@ public static partial class DemoData
     {
         var createCode = services.GetRequiredService<CreateDiscountCodeHandler>();
         var welcome = await createCode.HandleAsync(Code(WelcomeCode, 10, 100, now, performanceId: null), cancellationToken);
-        if (welcome.IsFailure && welcome.Error is DiscountCodeTakenError) return false;
+        if (welcome.IsFailure && welcome.Error is DiscountCodeNotAvailableError) return false;
         if (welcome.IsFailure) throw Failed(WelcomeCode, welcome.Error);
 
         var hall = await services.GetRequiredService<CreateHallHandler>().HandleAsync(new CreateHallRequest

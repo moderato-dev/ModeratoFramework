@@ -12,7 +12,7 @@
   "orders.not-cancellable": "{state, select, paid {Een betaalde bestelling kan niet geannuleerd worden.} expired {De bestelling is vervallen.} refunded {De bestelling is terugbetaald.} other {De bestelling kan niet geannuleerd worden.}}",
   "orders.buyer-invalid": "{reason, select, emailInvalid {Het e-mailadres is niet geldig.} nameEmpty {De naam is verplicht.} other {De naam is te lang.}}",
   "discount-codes.invalid": "{problem, select, codeInvalid {Een code heeft 3 tot 32 letters, cijfers en koppeltekens.} percentageOutOfRange {Het percentage ligt tussen 1 en 100.} validityInvalid {De geldigheid moet eindigen nadat ze begint.} other {Het maximum aantal inwisselingen is niet geldig.}}",
-  "discount-codes.taken": "Er bestaat al een kortingscode {enteredCode}.",
+  "discount-codes.not-available": "Er bestaat al een kortingscode {enteredCode}.",
   "discount-codes.not-found": "De kortingscode bestaat niet.",
   "discount-codes.unknown": "Er bestaat geen kortingscode {enteredCode}.",
   "discount-codes.not-applicable": "{reason, select, inactive {Deze kortingscode is niet meer actief.} notYetValid {Deze kortingscode is nog niet geldig.} expired {Deze kortingscode is vervallen.} exhausted {Deze kortingscode is opgebruikt.} other {Deze kortingscode geldt voor een andere voorstelling.}}",
