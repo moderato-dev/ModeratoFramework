@@ -953,7 +953,7 @@ export interface components {
             detail?: null | string;
             /**
              * @description The request path.
-             * @example /banking/customers/42/accounts
+             * @example /api/banking/customers/42/accounts
              */
             instance?: null | string;
             /**
@@ -1619,7 +1619,7 @@ export interface components {
             detail?: null | string;
             /**
              * @description The request path.
-             * @example /banking/customers/42/accounts
+             * @example /api/banking/customers/42/accounts
              */
             instance?: null | string;
             /**

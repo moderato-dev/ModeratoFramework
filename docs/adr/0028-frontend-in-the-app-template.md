@@ -27,5 +27,5 @@ Amended 2026-12-16 (#34, #73): API under `/api/<module>`, the host mounts module
 
 ## Consequences
 - After repacking, `pnpm install --force` in the app picks up the new tarballs; pnpm warns about unmet `@moderato/*` peers (the ranges are replaced by `file:`).
-- App routes never start with `/api`, `/assets`, `/bff`, `/health`, `/openapi` or `/scalar`.
-- A missing file outside `/assets` (`/favicon.ico`) gets `index.html`.
+- App routes never start with `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` or `/.well-known`.
+- A missing file outside `/assets` (`/favicon.ico`, `/robots.txt`, `/sitemap.xml`) gets `index.html` with 200: put such root files in the web app's `public/` (the build copies them to `wwwroot`).

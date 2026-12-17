@@ -9,7 +9,7 @@ namespace Ticketing.Host;
 public static class FrontendHosting
 {
     /// <summary>The API (every module is mounted under <c>/api</c>, ADR-0044), the built files and the host's own paths: never the app.</summary>
-    private static readonly string[] NotTheApp = ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar"];
+    private static readonly string[] NotTheApp = ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
 
     /// <summary>
     /// The folder with the built <c>index.html</c>: <see cref="HostSettings.FrontendPath"/>, else <c>wwwroot</c> (a publish puts the

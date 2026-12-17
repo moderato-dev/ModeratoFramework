@@ -84,10 +84,23 @@ public sealed class ServingTheFrontend : IDisposable
         Assert.NotEqual(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task An_unknown_API_path_asked_for_JSON_gets_a_problem_404()
+    {
+        using var host = new AppHost();
+        using var client = Client(host, "application/json");
+
+        using var response = await client.GetAsync(new Uri("/api/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
     [Theory]
     [InlineData("/bff/unknown")]
     [InlineData("/health/unknown")]
     [InlineData("/openapi/unknown.json")]
+    [InlineData("/.well-known/openid-configuration")]
     public async Task The_hosts_own_paths_are_never_the_app(string path)
     {
         using var host = new AppHost();

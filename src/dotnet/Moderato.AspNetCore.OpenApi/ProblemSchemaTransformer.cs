@@ -23,7 +23,7 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
         Member(properties, "title", JsonSchemaType.String, "The status phrase.", isValidation ? "One or more validation errors occurred." : "Unprocessable Entity");
         Member(properties, "status", JsonSchemaType.Integer, "The HTTP status.", isValidation ? 400 : 422);
         Member(properties, "detail", JsonSchemaType.String, "The error, translated to the request language.", isValidation ? "The account name is not valid." : "A customer can have at most 5 accounts.");
-        Member(properties, "instance", JsonSchemaType.String, "The request path.", "/banking/customers/42/accounts");
+        Member(properties, "instance", JsonSchemaType.String, "The request path.", "/api/banking/customers/42/accounts");
         Member(properties, "code", JsonSchemaType.String, "The error code of a business error; also the translation key.", isValidation ? "accounts.name-invalid" : "accounts.max-reached");
         Member(properties, "messageKey", JsonSchemaType.String, "The translation key of detail.", isValidation ? "accounts.name-invalid" : "accounts.max-reached");
         Member(properties, "parameters", JsonSchemaType.Object, "The typed parameters of the error by placeholder name.",

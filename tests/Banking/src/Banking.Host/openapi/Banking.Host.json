@@ -1759,7 +1759,7 @@
           },
           "instance": {
             "examples": [
-              "/banking/customers/42/accounts"
+              "/api/banking/customers/42/accounts"
             ],
             "type": [
               "null",
@@ -2135,7 +2135,7 @@
           },
           "instance": {
             "examples": [
-              "/banking/customers/42/accounts"
+              "/api/banking/customers/42/accounts"
             ],
             "type": [
               "null",
