@@ -72,6 +72,7 @@ export function levelRuleViolation(from, to) {
   if (lf === undefined || lt === undefined) return `${lf === undefined ? from : to} has no level: add it to the level table in scripts/lib/packages.mjs (${from} -> ${to})`;
   if (typeof lf !== 'number') return undefined;
   if (typeof lt !== 'number') return `${from} (level ${lf}) references ${to} (${lt}): only bundles reference a bundle; tooling is never a runtime dependency`;
+  if (family(to) === 'Testing' && family(from) !== 'Testing') return `${from} references ${to}: only tests reference Testing packages`;
   if (lt > lf) return `${from} (level ${lf}) references ${to} (level ${lt}): a higher level; a package references only lower levels`;
   if (lt < lf || lf === 0 || family(from) === family(to)) return undefined;
   // Test support composes a host from the level-2 integrations, as an app does; only test projects reference it.
