@@ -17,8 +17,9 @@ import {
 
 // MODERATO_REPO_ROOT: the tests run the script against a temporary copy, never the real repo.
 const root = process.env.MODERATO_REPO_ROOT ?? repoRoot(import.meta.url);
-let args;
-try { args = parseNewPackageArgs(process.argv.slice(2)); }
+let args, folder;
+// solutionFolder refuses a package without a level (ADR-0042), before anything is written.
+try { args = parseNewPackageArgs(process.argv.slice(2)); folder = solutionFolder(args.id); }
 catch (e) { console.error(e.message); process.exit(1); }
 
 const paths = packagePaths(args.id);
@@ -45,7 +46,7 @@ if (!args.meta) create(paths.marker, assemblyMarker(args.id));
 if (tracksPublicApi(args)) for (const file of [paths.publicApiShipped, paths.publicApiUnshipped]) create(file, publicApiFile);
 if (args.tests) create(paths.testProject, testCsproj(args));
 create(paths.doc, packageDoc(readFileSync(join(root, 'claude/plugins/moderato-dotnet/skills/packages/references/_template.md'), 'utf8'), args.id));
-edit('Moderato.slnx', (t) => addProjectsToSlnx(t, solutionFolder(args.id), [paths.project, ...(args.tests ? [paths.testProject] : [])]));
+edit('Moderato.slnx', (t) => addProjectsToSlnx(t, folder, [paths.project, ...(args.tests ? [paths.testProject] : [])]));
 edit('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => addPackageVersion(t, args.id));
 
 console.log(written.length ? `Written:\n- ${written.join('\n- ')}` : `${args.id}: nothing to do.`);

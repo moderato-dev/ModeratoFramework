@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  packageId, parseNewPackageArgs, solutionFolder, packageCsproj, testCsproj, assemblyMarker,
+  packageId, parseNewPackageArgs, solutionFolder, packageLevel, levelRuleViolation, packageCsproj, testCsproj, assemblyMarker,
   packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile,
 } from '../lib/packages.mjs';
 
@@ -35,16 +35,65 @@ describe('parseNewPackageArgs', () => {
   test('rejects --analyzer together with --meta', () => assert.throws(() => parseNewPackageArgs(['A', '--analyzer', '--meta']), /together/));
 });
 
-describe('solutionFolder groups packages like the package overview', () => {
+describe('packageLevel places every package on its ADR-0042 level', () => {
+  const cases = {
+    'Moderato.Results': 0, 'Moderato.StronglyTypedValues': 0, 'Moderato.StronglyTypedValues.Generators': 0, 'Moderato.Localization.Generators': 0, 'Moderato.Contracts': 0,
+    'Moderato.Domain': 1, 'Moderato.Context': 1, 'Moderato.Modularity': 1, 'Moderato.Localization': 1, 'Moderato.Jobs': 1, 'Moderato.Jobs.InMemory': 1, 'Moderato.Messaging.InProcess': 1,
+    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2,
+    'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
+    'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Layer.Host': 'bundle',
+    '@moderato/ui-contracts': 0, '@moderato/api': 1, '@moderato/shell': 2, '@moderato/generators': 'tooling',
+  };
+  for (const [id, level] of Object.entries(cases)) test(`${id} is on ${level}`, () => assert.equal(packageLevel(id), level));
+  test('the suffix fixes the level: .Primitives on 0, .Abstractions on 1', () => {
+    assert.equal(packageLevel('Moderato.Billing.Primitives'), 0);
+    assert.equal(packageLevel('Moderato.Idempotency.Abstractions'), 1);
+  });
+  test('an unknown package has no level', () => assert.equal(packageLevel('Moderato.Unknown'), undefined));
+});
+
+describe('levelRuleViolation: a package references only lower levels (ADR-0042)', () => {
+  const allowed = [
+    ['Moderato.StronglyTypedValues', 'Moderato.Results', 'level 0 on level 0'],
+    ['Moderato.Jobs', 'Moderato.Results', 'lower level'],
+    ['Moderato.Jobs.InMemory', 'Moderato.Jobs', 'level 1: own family'],
+    ['Moderato.Jobs', 'Moderato.MultiTenancy.Abstractions', "level 1: another family's .Abstractions"],
+    ['Moderato.Messaging.Abstractions', 'Moderato.Domain', 'level 1: a foundation'],
+    ['Moderato.AspNetCore.Bff', 'Moderato.AspNetCore.Endpoints', 'level 2: own family'],
+    ['Moderato.Modules.Audit', 'Moderato.Modules.Audit.Contracts', 'level 3: own module'],
+    ['Moderato.Modules.Billing', 'Moderato.Modules.Audit.Contracts', "level 3: another module's contracts"],
+    ['Moderato.Layer.Api', 'Moderato.AspNetCore.Endpoints', 'a bundle references across levels'],
+    ['Moderato.Analyzers.CodeFixes', 'Moderato.Analyzers', 'tooling'],
+    ['@moderato/shell', '@moderato/ui-contracts', 'js: lower level'],
+  ];
+  for (const [from, to, why] of allowed) test(`${from} may reference ${to} (${why})`, () => assert.equal(levelRuleViolation(from, to), undefined));
+  const refused = [
+    ['Moderato.EntityFrameworkCore.Auditing', 'Moderato.Modules.Audit.Contracts', /higher level/],
+    ['Moderato.EntityFrameworkCore.Idempotency', 'Moderato.AspNetCore.Idempotency', /level 2.*own family/],
+    ['Moderato.Jobs', 'Moderato.Messaging', /level 1.*own family.*Abstractions.*foundation/],
+    ['Moderato.Modules.Billing', 'Moderato.Modules.Audit', /another module only through its contracts/],
+    ['Moderato.Results', 'Moderato.Layer.Domain', /bundle/],
+    ['Moderato.Results', 'Moderato.Unknown', /no level/],
+    ['@moderato/ui-tailwind', '@moderato/shell', /level 2.*own family/],
+    ['@moderato/api', '@moderato/size-budget', /tooling/],
+  ];
+  for (const [from, to, rule] of refused) test(`${from} may not reference ${to}`, () => {
+    const message = levelRuleViolation(from, to);
+    assert.match(message ?? '', rule);
+    assert.ok(message.includes(from) && message.includes(to), 'names both packages');
+  });
+});
+
+describe('solutionFolder follows the package levels', () => {
   const cases = {
     'Moderato.Sdk': '/Build/', 'Moderato.Analyzers': '/Build/', 'Moderato.Analyzers.CodeFixes': '/Build/',
-    'Moderato.Results': '/Core/', 'Moderato.StronglyTypedValues.Generators': '/Core/', 'Moderato.Localization': '/Core/', 'Moderato.Contracts': '/Core/',
-    'Moderato.Context': '/Application/', 'Moderato.Jobs.Hangfire': '/Application/', 'Moderato.Messaging.Abstractions': '/Application/', 'Moderato.Modularity': '/Application/',
-    'Moderato.AspNetCore.ETags': '/Edges/', 'Moderato.EntityFrameworkCore.StronglyTypedValues': '/Edges/', 'Moderato.Http': '/Edges/', 'Moderato.ServiceDefaults': '/Edges/', 'Moderato.Migrations': '/Edges/',
+    'Moderato.Results': '/Level0/', 'Moderato.StronglyTypedValues.Generators': '/Level0/', 'Moderato.Contracts': '/Level0/',
+    'Moderato.Localization': '/Level1/', 'Moderato.Context': '/Level1/', 'Moderato.Messaging.Abstractions': '/Level1/', 'Moderato.Modularity': '/Level1/',
+    'Moderato.AspNetCore.ETags': '/Level2/', 'Moderato.Jobs.Hangfire': '/Level2/', 'Moderato.Http': '/Level2/', 'Moderato.Migrations': '/Level2/',
     'Moderato.Modules.Audit': '/Modules/', 'Moderato.Modules.Audit.Migrations': '/Modules/', 'Moderato.Testing.Integration': '/Testing/', 'Moderato.Testing.Integration.EntityFrameworkCore': '/Testing/', 'Moderato.Layer.Host': '/Layers/', 'Moderato.Templates': '/Templates/',
   };
   for (const [id, folder] of Object.entries(cases)) test(`${id} goes to ${folder}`, () => assert.equal(solutionFolder(id), folder));
-  test('an unknown package goes to a folder that makes the gap visible', () => assert.equal(solutionFolder('Moderato.Unknown'), '/Other/'));
+  test('a package without a level is refused and points to the level table', () => assert.throws(() => solutionFolder('Moderato.Unknown'), /no package level.*scripts\/lib\/packages\.mjs/));
 });
 
 describe('packagePaths', () => {
@@ -127,11 +176,11 @@ describe('packageDoc', () => {
 describe('addProjectsToSlnx', () => {
   const empty = '<Solution>\n</Solution>\n';
   test('creates the folder and adds the project', () =>
-    assert.equal(addProjectsToSlnx(empty, '/Core/', ['src/a/A.csproj']),
-      '<Solution>\n  <Folder Name="/Core/">\n    <Project Path="src/a/A.csproj" />\n  </Folder>\n</Solution>\n'));
+    assert.equal(addProjectsToSlnx(empty, '/Level0/', ['src/a/A.csproj']),
+      '<Solution>\n  <Folder Name="/Level0/">\n    <Project Path="src/a/A.csproj" />\n  </Folder>\n</Solution>\n'));
   test('keeps projects in a folder sorted', () => {
-    const one = addProjectsToSlnx(empty, '/Core/', ['src/b/B.csproj']);
-    const two = addProjectsToSlnx(one, '/Core/', ['src/a/A.csproj']);
+    const one = addProjectsToSlnx(empty, '/Level0/', ['src/b/B.csproj']);
+    const two = addProjectsToSlnx(one, '/Level0/', ['src/a/A.csproj']);
     assert.ok(two.indexOf('src/a/A.csproj') < two.indexOf('src/b/B.csproj'));
   });
   test('orders folders by layer, not alphabetically', () => {
@@ -139,12 +188,12 @@ describe('addProjectsToSlnx', () => {
     assert.ok(s.indexOf('/Build/') < s.indexOf('/Layers/'));
   });
   test('is idempotent', () => {
-    const once = addProjectsToSlnx(empty, '/Core/', ['src/a/A.csproj']);
-    assert.equal(addProjectsToSlnx(once, '/Core/', ['src/a/A.csproj']), once);
+    const once = addProjectsToSlnx(empty, '/Level0/', ['src/a/A.csproj']);
+    assert.equal(addProjectsToSlnx(once, '/Level0/', ['src/a/A.csproj']), once);
   });
   test('leaves other folders untouched', () => {
     const s = '<Solution>\n  <Folder Name="/Solution Items/">\n    <File Path="global.json" />\n  </Folder>\n</Solution>\n';
-    assert.match(addProjectsToSlnx(s, '/Core/', ['a.csproj']), /<File Path="global\.json" \/>/);
+    assert.match(addProjectsToSlnx(s, '/Level0/', ['a.csproj']), /<File Path="global\.json" \/>/);
   });
 });
 

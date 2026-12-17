@@ -27,6 +27,13 @@ describe('entry points run on this platform', () => {
   test('new-package without a name prints the usage and fails', () => {
     assert.throws(() => run('new-package.mjs'), (e) => /Usage/.test(e.stderr) && e.status === 1);
   });
+  test('new-package refuses a package without a level and writes nothing', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'new-package-'));
+    try {
+      const create = () => execFileSync(process.execPath, [join(scripts, 'new-package.mjs'), 'Unknown'], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, MODERATO_REPO_ROOT: repo } });
+      assert.throws(create, (e) => /no package level/.test(e.stderr) && e.status === 1);
+    } finally { rmSync(repo, { recursive: true, force: true }); }
+  });
   test('new-package writes a package into a repo once and then has nothing to do (temporary copy, never the real repo)', () => {
     const repo = mkdtempSync(join(tmpdir(), 'new-package-'));
     try {

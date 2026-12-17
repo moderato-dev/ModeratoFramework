@@ -30,7 +30,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
-|CI, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; no push trigger: Actions minutes, 2,000/month free while private)|version/docs/script checks, whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
+|CI, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; no push trigger: Actions minutes, 2,000/month free while private)|version/docs/script checks (incl. package levels, ADR-0042), whitespace + Prettier, .NET build + fast tests, OpenAPI drift, frontend typecheck/lint/test/size|
 |CI, ready (non-draft) pull requests touching the frontend, a module API, the sign-in or the templates, or on demand (`e2e-fast.yml`, `paths`; no push trigger: Actions minutes)|E2E-fast: Ticketing's Playwright flows against the real host + fake OIDC provider (`scripts/e2e/run.mjs`)|
 |On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
