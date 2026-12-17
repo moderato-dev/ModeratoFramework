@@ -4,6 +4,14 @@ Accepted · framework · 2026-12-16
 
 Amendment decided 2026-12-16 (owner, #106): only the release workflow makes a version; committed files carry `0.0.0-dev`. Built 2026-12-17: npm alias `latest-N` instead of `vN` (npm refuses dist-tags that are SemVer ranges)
 
+## Amendment 2026-12-17 (owner): release quality (#152)
+Supersedes the cadence, branch and preview parts below where they differ; built in #152–#156.
+- **Channels:** every minor goes beta (`X.Y.0-beta.N`, from `main`) → stable. Patches carry only fixes and updates, from a release branch per minor (cut at the beta; fixes land on `main` first and are cherry-picked); patch gates: the PR gate + deterministic E2E on the packages, no soak, no AI run.
+- **Heavy tests run only when going into a release**, never per PR or nightly.
+- **Beta → stable gates (minors):** (a) deterministic E2E on the published beta packages in a clean container (`dnx Moderato.Cli new`, add module, add feature, build, test, E2E-fast); (b) docs-as-tests: every command block in Getting started, the CLI help and the skills runs in a scratch repo, drift fails; (c) dogfood soak: the factory and Ticketing run on the beta for a configurable period (default 3 days) with no open `beta-blocker` issue; (d) AI follows the manual once per beta: Haiku with only the docs in an empty repo must reach a running app plus one feature; Sonnet only if Haiku fails (unclear docs vs model limits); tokens and outcome go in the release notes.
+- **Promotion:** automatic once every gate is green and the soak is over; at first the owner also confirms with a manual `promote` dispatch (the Free plan has no required reviewers on private repos), switchable off by a repo variable.
+- **Budgets:** Actions minutes and Claude usage per release are estimated in MAINTAINING.
+
 ## In short
 - **Trunk-based:** `main` + at most one `release/N.x` (previous major, ~1 month). No `develop`, no merging back.
 - **Upstream first:** a fix lands on `main` with a test, then is backported.
