@@ -97,7 +97,16 @@ const accounts = defineFeature({
   routes: [
     createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => <Link to="/accounts">Accounts</Link> }),
     createRoute({ getParentRoute: () => rootRoute, path: 'accounts', component: AccountsPage }),
-    createRoute({ getParentRoute: () => rootRoute, path: 'rename', component: RenamePage }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: 'rename',
+      component: () => <RenamePage navigateAfterSave="inSubmit" />,
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: 'rename-later',
+      component: () => <RenamePage navigateAfterSave="onSuccess" />,
+    }),
     searchRoute,
     createRoute({
       getParentRoute: () => rootRoute,
@@ -134,13 +143,25 @@ function AccountsPage() {
   );
 }
 
-function RenamePage() {
+/**
+ * `inSubmit`: awaits the save inside onSubmit, then navigates (`await mutateAsync(value)`).
+ * `onSuccess`: submit returns at once and the save's onSuccess navigates later (`mutate(value, { onSuccess })`),
+ * after `form.reset(saved)` made the saved values the new originals.
+ */
+function RenamePage({ navigateAfterSave }: { navigateAfterSave: 'inSubmit' | 'onSuccess' }) {
   const navigate = useNavigate();
   const form = useForm({
     defaultValues: { name: 'Daily' },
-    onSubmit: async () => {
-      await Promise.resolve();
-      await navigate({ to: '/' });
+    onSubmit: async ({ value, formApi }) => {
+      if (navigateAfterSave === 'inSubmit') {
+        await Promise.resolve();
+        await navigate({ to: '/' });
+        return;
+      }
+      setTimeout(() => {
+        formApi.reset(value);
+        void navigate({ to: '/' });
+      }, 10);
     },
   });
   return (
@@ -148,6 +169,7 @@ function RenamePage() {
       <form.Field name="name">{(field) => <TextField label="Name" {...bindField<string>(field)} />}</form.Field>
       <Button type="submit">Save</Button>
       <Link to="/">Home</Link>
+      <Button onPress={() => void navigate({ to: '.', search: { tab: 'history' } })}>History tab</Button>
       <UnsavedChangesGuard form={form} />
     </Form>
   );
@@ -243,6 +265,7 @@ describe('The shell', () => {
     await userEvent.type(name, 'x');
     await userEvent.click(screen.getByRole('link', { name: 'Home' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+    expect(router.state.location.pathname).toBe('/rename');
     await userEvent.type(name, '{Backspace}');
     await userEvent.click(screen.getByRole('link', { name: 'Home' }));
     await waitFor(() => {
@@ -261,6 +284,27 @@ describe('The shell', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
+  it('lets a form navigate from the save callback once it is reset to the saved values', async () => {
+    const { router } = renderApp('/rename-later');
+    await userEvent.type(await screen.findByLabelText('Name'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('does not ask when only the search of the same page changes', async () => {
+    const { router } = renderApp('/rename');
+    await userEvent.type(await screen.findByLabelText('Name'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'History tab' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'history' });
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Dailyx');
+  });
+
   it('asks the browser before closing the tab with unsaved changes', async () => {
     window.history.replaceState(null, '', '/rename');
     renderApp('/rename', ada, createBrowserHistory());
@@ -270,9 +314,13 @@ describe('The shell', () => {
       return event.defaultPrevented;
     };
     const name = await screen.findByLabelText('Name');
-    expect(close()).toBe(false);
-    await userEvent.type(name, 'x');
-    expect(close()).toBe(true);
+    try {
+      expect(close()).toBe(false);
+      await userEvent.type(name, 'x');
+      expect(close()).toBe(true);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
   });
 
   it('shows a route error with its trace id and a retry, keeping the layout', async () => {
