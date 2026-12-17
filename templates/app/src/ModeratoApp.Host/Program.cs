@@ -1,7 +1,9 @@
 using ModeratoApp.Host;
 using ModeratoApp.Host.Seeding;
+#if (signIn)
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
+#endif
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Idempotency;
@@ -28,15 +30,22 @@ builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
 builder.Services.AddModeratoOpenApi();
+#if (signIn)
 var isBff = HostSettings.IsBff(builder.Configuration);
 if (isBff)
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
 else
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
+#else
+// No user sign-in (--auth none): no authentication scheme, so every endpoint must allow anonymous access (ADR-0036).
+#endif
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 
 var app = builder.Build();
+#if (authWindows || authLocal)
+SignInSchemeGuard.Check(app);   // the chosen sign-in is not built yet: refuses to start outside Development/Testing
+#endif
 
 if (args is [DemoData.Command, ..])
 {
@@ -54,17 +63,24 @@ app.UseRequestLocalization(localization => localization
 app.UseModeratoProblemDetails();
 var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);
 if (frontend is not null) app.UseFrontend(frontend);   // the built web app; the API and the host's paths are untouched
+#if (signIn)
 app.UseAuthentication();
 if (isBff) app.UseModeratoBff();   // requests with the session cookie need X-CSRF: 1 on the module endpoints
+#endif
 app.UseModeratoCurrentUser();
 app.UseModeratoTenantResolution();
 app.UseAuthorization();
 app.UseModeratoIdempotency();
 
+#if (signIn)
 if (isBff) app.MapModeratoBff();   // /bff/login, /bff/logout, /bff/user
 // Each module under its prefix: /api/<module>, framework modules /api/moderato/<module>; Moderato:Modules:<module>:RoutePrefix overrides.
 IEndpointRouteBuilder modules = isBff ? app.MapGroup("").RequireBffCsrfHeader() : app;
 modules.MapModules();
+#else
+// Each module under its prefix: /api/<module>, framework modules /api/moderato/<module>; Moderato:Modules:<module>:RoutePrefix overrides.
+app.MapModules();
+#endif
 app.MapModeratoOpenApi();
 app.MapModeratoHealthEndpoints();
 

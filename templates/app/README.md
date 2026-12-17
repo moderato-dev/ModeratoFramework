@@ -27,22 +27,55 @@ pnpm gen:feature --args <name>    # new feature package; register it in apps/web
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
 ## Sign-in
+<!--#if (signIn) -->
+<!--#if (authFake) -->
+Generated with `--auth fake` (ADR-0036).
+<!--#elseif (authOidc) -->
+Generated with `--auth oidc` (ADR-0036).
+<!--#elseif (authWindows) -->
+Generated with `--auth windows` (ADR-0036).
+<!--#else -->
+Generated with `--auth local` (ADR-0036).
+<!--#endif -->
 `Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
-- Locally: `docker compose --profile keycloak up -d`, then `dotnet run --project src/ModeratoApp.Host` and open
-  `https://localhost:7180/bff/login` (Keycloak admin: http://localhost:8080, admin/admin).
+- Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
+  only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
+  Personas: `personas.json` (`acme`: `alice` (`admin`) · `globex`: `bob`, `carol` (`viewer`)); a convention test keeps their tenants
+  and roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
+  `appsettings.Testing.json` points the Testing environment (integration, flow and E2E tests) at the same fake provider.
+<!--#if (authFake) -->
+- Production: the fake provider is the only provider, so `appsettings.json` has no `Moderato:Bff:Authority` and the host refuses to
+  start outside Development/Testing. Choose a provider before production: set `Moderato:Bff:Authority` (and `RoleClaimType`) with the
+  `oidc` values of the table below.
+<!--#endif -->
+<!--#if (authWindows) -->
+- Windows authentication is not built yet ([#160](https://github.com/moderato-dev/ModeratoFramework/issues/160)): `SignInSchemeGuard.cs`
+  warns in Development and refuses to start in any other environment. Use the `oidc` values below until then.
+<!--#endif -->
+<!--#if (authLocal) -->
+- Local accounts are not built yet ([#161](https://github.com/moderato-dev/ModeratoFramework/issues/161)): `SignInSchemeGuard.cs`
+  warns in Development and refuses to start in any other environment. Use the `oidc` values below until then.
+<!--#endif -->
 
-|Realm `moderatoapp`|Value|
-|-|-|
-|Users (password = name)|`acme`: `alice` (`admin`), `carol` (`viewer`) · `globex`: `bob` (`viewer`), `dave` (`admin`). A convention test keeps tenants and roles equal to the host's configuration|
-|Client `moderatoapp-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
-|Client `moderatoapp-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
-|ID token|`realm_access.roles` and `tenant_id` (user attribute)|
+|OpenID Connect provider|`Moderato:Bff:Authority`|`RoleClaimType`|Notes|
+|-|-|-|-|
+|Entra ID|`https://login.microsoftonline.com/<tenant-id>/v2.0`|`roles`|App roles of the app registration|
+|Entra External ID|`https://<tenant>.ciamlogin.com/<tenant-id>/v2.0`|`roles`|Customers; app roles as for Entra ID|
+|Google|`https://accounts.google.com`|-|No role claim: roles come from the app|
 
-The client secret in `appsettings.Development.json` is the local realm's (dev only). Other environments: `Moderato:Bff:ClientSecret`
-from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment at the identity provider.
+The client secret in `appsettings.Development.json` is the fake provider's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment
+(`/bff/signin-oidc`, `/bff/signout-callback-oidc`) at the identity provider.
+<!--#else -->
+Generated with `--auth none` (ADR-0036): no user sign-in. The host registers no authentication scheme (no BFF, no bearer tokens, no
+fake provider), so every endpoint must allow anonymous access (`AllowAnonymous()`). The generated web app and the
+`moderato-feature` endpoints still expect a signed-in user (`useAuth`, `RequireAuthorization`): adapt them, or regenerate with a
+sign-in. Adding sign-in later: regenerate with `--auth oidc` and copy `Program.cs`, `appsettings*.json`, `tools/FakeOidc` and
+`personas.json`.
+<!--#endif -->
 
 ## Test
 ```bash

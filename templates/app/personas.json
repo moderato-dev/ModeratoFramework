@@ -1,0 +1,5 @@
+[
+  { "id": "alice", "name": "Alice Admin", "tenant": "acme", "roles": ["admin"], "email": "alice@acme.example" },
+  { "id": "bob", "name": "Bob Viewer", "tenant": "globex", "roles": ["viewer"], "email": "bob@globex.example" },
+  { "id": "carol", "name": "Carol Viewer", "tenant": "globex", "roles": ["viewer"], "email": "carol@globex.example" }
+]

@@ -21,7 +21,7 @@ A new app in one command: `dnx Moderato.Cli new <App>` (installs the templates b
 
 |Command|Creates|
 |-|-|
-|`dotnet new moderato-app -n <App>`|Solution: web host (serves the built web app; modules at `/api/<module>`; its own `AppModules.cs`: adapters + `AddReferencedModules()`), `--worker`: worker host (same idea), convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
+|`dotnet new moderato-app -n <App> --auth <scheme>`|`--auth` (required, ADR-0036): `fake` (the fake OIDC provider only; refuses to start outside Development/Testing until a real authority is set), `oidc` (Entra ID, Entra External ID, Google), `windows`/`local` (not built yet: #160/#161; generated like `fake`, refuse to start in production), `none` (no sign-in: no BFF, no fake provider). Solution: web host (serves the built web app; modules at `/api/<module>`; its own `AppModules.cs`: adapters + `AddReferencedModules()`), `--worker`: worker host (same idea), convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
 |`dotnet new moderato-module -n <M> --app <App>`|All module projects and tests|
 |`dotnet new moderato-feature -n <UseCase> --module <M> --aggregate <A> --kind command\|query`|Contract, errors, handler, endpoint, failing-first tests|
 |`pnpm gen:feature --args <name>` (`turbo gen moderato-feature`)|Frontend feature package in `src/js/features` (`@moderato-dev/generators`)|
@@ -30,6 +30,6 @@ A new app in one command: `dnx Moderato.Cli new <App>` (installs the templates b
 - Skills: `new-module`, `new-feature` (`moderato-dotnet`) drive these commands and the manual wiring.
 
 ## Frontend of the app template
-- Until the first release, or to try unreleased changes: pack `@moderato-dev/*` with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` points `@moderato-dev` at GitHub Packages (ADR-0013).
+- Until the first release, or to try unreleased changes: pack `@moderato-dev/*` with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --auth fake --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` points `@moderato-dev` at GitHub Packages (ADR-0013).
 - First run: `dotnet build` (writes the OpenAPI document), `pnpm install`, `pnpm api:generate`, `pnpm build`. Dev: `pnpm --filter @<app>/web dev` with the host on `https://localhost:7180`.
 - The host serves `src/js/apps/web/dist`: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).

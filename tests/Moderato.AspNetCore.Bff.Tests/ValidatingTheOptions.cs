@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff.Tests;
@@ -50,5 +52,18 @@ public sealed class ValidatingTheOptions
             new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "http://localhost:5290" }, environmentName: environment);
 
         Assert.NotNull(app.Services);
+    }
+
+    [Fact]
+    public async Task Building_the_pipeline_reads_no_options_so_the_build_time_document_run_can_skip_their_validation()
+    {
+        // The build-time OpenAPI run (GetDocument.Insider) builds the pipeline in Production and skips the start-up validation:
+        // an app generated with --auth fake has no production authority (#158).
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Moderato:Bff:ClientId"] = "app-bff" });
+        builder.AddModeratoBff();
+        await using var app = builder.Build();
+
+        Assert.Null(Record.Exception(() => app.UseModeratoBff()));
     }
 }

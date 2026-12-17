@@ -6,6 +6,7 @@ namespace ModeratoApp.Host;
 /// </summary>
 public static class HostSettings
 {
+#if (signIn)
     /// <summary>
     /// <c>Bff</c> (default): the frontend signs in through the cookie BFF on this host (<c>Moderato:Bff</c>), the session cookie
     /// authenticates the API. <c>JwtBearer</c>: bearer tokens only (<c>Authentication:Schemes:Bearer</c>), e.g. for a frontend
@@ -18,6 +19,7 @@ public static class HostSettings
     /// <returns><see langword="true"/> for the BFF.</returns>
     public static bool IsBff(IConfiguration configuration) =>
         !string.Equals(configuration?[Authentication], "JwtBearer", StringComparison.OrdinalIgnoreCase);
+#endif
 
     /// <summary>
     /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see the web host's <c>FrontendHosting</c>);

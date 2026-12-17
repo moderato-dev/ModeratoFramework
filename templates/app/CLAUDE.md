@@ -27,6 +27,9 @@ dotnet build                          # 0 warnings: warnings are errors
 dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
 eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
 dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every database (creates them in Development)
+<!--#if (signIn) -->
+dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect provider on http://localhost:5290 (personas.json)
+<!--#endif -->
 dotnet new moderato-module -n <Module> --app ModeratoApp
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json

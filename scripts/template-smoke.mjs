@@ -12,7 +12,7 @@
 // Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers; then one SQL Server
 // container (scripts/lib/test-sql.mjs) serves every slow stage through MODERATO_TEST_SQL instead of a Testcontainers start per stage (#114).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
@@ -41,7 +41,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 6;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2)
+const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 6;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2)
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -111,8 +111,21 @@ try {
     if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
   }
 
-  step(`moderato-app -n ${APP} --worker`);
-  dotnetNew(['moderato-app', '-n', APP, '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  // --auth is required (ADR-0036); the variants without a build: none (no sign-in) and windows (not built yet: the start-up guard).
+  step('moderato-app without --auth fails; --auth none and windows generate (no build)');
+  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
+  if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
+  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none'], work);
+  const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
+  const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
+  if (/Bff|JwtBearer|Authentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
+  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows'], work);
+  if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'), 'utf8').includes('issues/160')) throw new Error('--auth windows has no start-up guard naming #160');
+  if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
+  for (const generated of ['NoSignIn', 'WindowsSignIn']) rmSync(join(work, generated), { recursive: true, force: true });
+
+  step(`moderato-app -n ${APP} --auth fake --worker`);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
   passes('app', [built], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)

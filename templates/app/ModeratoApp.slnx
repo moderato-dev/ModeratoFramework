@@ -10,4 +10,9 @@
     <Project Path="tests/ModeratoApp.ConventionTests/ModeratoApp.ConventionTests.csproj" />
     <Project Path="tests/ModeratoApp.FlowTests/ModeratoApp.FlowTests.csproj" />
   </Folder>
+  <!--#if (signIn) -->
+  <Folder Name="/tools/">
+    <Project Path="tools/FakeOidc/FakeOidc.csproj" />
+  </Folder>
+  <!--#endif -->
 </Solution>

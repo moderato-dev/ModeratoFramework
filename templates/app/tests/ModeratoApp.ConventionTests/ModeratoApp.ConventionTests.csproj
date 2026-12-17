@@ -26,4 +26,14 @@
     <None Include="../../compose/*.json" Link="compose/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/ModeratoApp.Host/openapi/ModeratoApp.Host.json" Link="openapi/ModeratoApp.Host.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!--#if (signIn) -->
+
+  <ItemGroup>
+    <!-- The fake identity provider and the host settings it must agree with (UsingTheFakeIdentityProvider). -->
+    <None Include="../../personas.json" Link="identity/personas.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tools/FakeOidc/appsettings.json" Link="identity/tools/FakeOidc/appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/ModeratoApp.Host/appsettings.Development.json" Link="identity/appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/ModeratoApp.Host/Properties/launchSettings.json" Link="identity/Properties/launchSettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!--#endif -->
 </Project>

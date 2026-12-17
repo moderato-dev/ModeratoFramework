@@ -60,3 +60,21 @@ describe('the template .npmrc', () => {
       assert.match(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'), /^@moderato-dev:registry=https:\/\/npm\.pkg\.github\.com$/m);
   });
 });
+
+describe('moderato-app --auth (ADR-0036)', () => {
+  const template = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
+  const host = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/dotnetcli.host.json', import.meta.url), 'utf8'));
+  test('is a required choice without a default, of fake, oidc, windows, local and none', () => {
+    const auth = template.symbols.auth;
+    assert.equal(auth.datatype, 'choice');
+    assert.equal(auth.isRequired, true);
+    assert.equal(auth.defaultValue, undefined);
+    assert.deepEqual(auth.choices.map((c) => c.choice), ['fake', 'oidc', 'windows', 'local', 'none']);
+    assert.equal(host.symbolInfo.auth.longName, 'auth');
+  });
+  test('none generates no fake provider; only windows and local generate the start-up guard', () => {
+    const modifiers = template.sources[0].modifiers;
+    assert.ok(modifiers.some((m) => m.condition === '(authNone)' && m.exclude.includes('tools/FakeOidc/**') && m.exclude.includes('personas.json')));
+    assert.ok(modifiers.some((m) => m.condition === '(!authWindows && !authLocal)' && m.exclude.includes('src/ModeratoApp.Host/SignInSchemeGuard.cs')));
+  });
+});

@@ -16,13 +16,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!--#if (signIn) -->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!--#endif -->
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Moderato.Layer.Api" />
+    <!--#if (signIn) -->
     <PackageReference Include="Moderato.AspNetCore.Bff" />
+    <!--#endif -->
     <PackageReference Include="Moderato.Layer.Host" />
     <PackageReference Include="Moderato.Modules.Audit" />
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />

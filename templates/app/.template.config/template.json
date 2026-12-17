@@ -11,7 +11,7 @@
   ],
   "identity": "Moderato.Template.App",
   "name": "Moderato application",
-  "description": "A Moderato solution: the web host (pipeline, its modules and adapters in AppModules.cs, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --worker adds the worker host. Add modules with moderato-module.",
+  "description": "A Moderato solution: the web host (pipeline, its modules and adapters in AppModules.cs, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --auth (required) picks the sign-in: fake, oidc, windows, local or none; --worker adds the worker host. Add modules with moderato-module.",
   "shortName": "moderato-app",
   "tags": {
     "language": "C#",
@@ -57,6 +57,58 @@
       "description": "Adds the worker host (src/ModeratoApp.Worker, its own AppModules.cs): the modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
       "defaultValue": "false"
     },
+    "auth": {
+      "type": "parameter",
+      "datatype": "choice",
+      "isRequired": true,
+      "description": "How users sign in (ADR-0036); required, no default. fake, oidc, windows and local generate the fake OIDC provider (tools/FakeOidc, personas.json) for Development and Testing.",
+      "choices": [
+        {
+          "choice": "fake",
+          "description": "Fake OIDC (choose a provider before production): the fake provider is the only provider; outside Development/Testing the host refuses to start until Moderato:Bff:Authority names a real one."
+        },
+        {
+          "choice": "oidc",
+          "description": "OpenID Connect: Entra ID, Entra External ID or Google through provider settings (README); Development signs in through the fake provider."
+        },
+        {
+          "choice": "windows",
+          "description": "Windows authentication: not built yet (#160); generated like fake, refuses to start in production."
+        },
+        {
+          "choice": "local",
+          "description": "Local accounts: not built yet (#161); generated like fake, refuses to start in production."
+        },
+        {
+          "choice": "none",
+          "description": "No user sign-in (API or worker only, or a public site): no BFF, no bearer tokens, no fake provider; endpoints must allow anonymous access."
+        }
+      ]
+    },
+    "authFake": {
+      "type": "computed",
+      "value": "(auth == \"fake\")"
+    },
+    "authOidc": {
+      "type": "computed",
+      "value": "(auth == \"oidc\")"
+    },
+    "authWindows": {
+      "type": "computed",
+      "value": "(auth == \"windows\")"
+    },
+    "authLocal": {
+      "type": "computed",
+      "value": "(auth == \"local\")"
+    },
+    "authNone": {
+      "type": "computed",
+      "value": "(auth == \"none\")"
+    },
+    "signIn": {
+      "type": "computed",
+      "value": "(auth != \"none\")"
+    },
     "hasLocalJs": {
       "type": "computed",
       "value": "localJs != \"\""
@@ -77,6 +129,21 @@
           "condition": "(!worker)",
           "exclude": [
             "src/ModeratoApp.Worker/**"
+          ]
+        },
+        {
+          "condition": "(authNone)",
+          "exclude": [
+            "tools/FakeOidc/**",
+            "personas.json",
+            "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
+            "src/ModeratoApp.Host/appsettings.Testing.json"
+          ]
+        },
+        {
+          "condition": "(!authWindows && !authLocal)",
+          "exclude": [
+            "src/ModeratoApp.Host/SignInSchemeGuard.cs"
           ]
         }
       ]
@@ -132,6 +199,32 @@
           "configuration": {
             "style": "line",
             "token": "//"
+          }
+        }
+      ]
+    },
+    "**/*.md": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "<!--#if"
+            ],
+            "actionableElse": [
+              "#else",
+              "<!--#else"
+            ],
+            "actionableElseif": [
+              "#elseif",
+              "<!--#elseif"
+            ],
+            "endif": [
+              "#endif",
+              "<!--#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
           }
         }
       ]

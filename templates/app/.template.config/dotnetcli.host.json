@@ -16,6 +16,10 @@
     "worker": {
       "longName": "worker",
       "shortName": ""
+    },
+    "auth": {
+      "longName": "auth",
+      "shortName": ""
     }
   }
 }
