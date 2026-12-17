@@ -4,6 +4,10 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Contracts;
+using Moderato.Messaging;
+using Moderato.Messaging.Abstractions;
+using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.MultiTenancy.Abstractions;
 
@@ -21,6 +25,11 @@ public sealed class TestModule : IModule, IModuleWithEndpoints
         services.AddHttpClient(PartnerClient, client => client.BaseAddress = new Uri("https://partner.example.com/"));
         services.AddSingleton<StopRecorder>();
         services.AddHostedService<RecordingHostedService>();
+        services.AddSingleton<ReceivedNotifications>();
+        services.AddMessaging(Name, messaging => messaging
+            .Publishes<TestModuleThingHappened>()
+            .On<PartnerNotified>().HandleWith<RecordNotification>()
+            .UseInMemoryStores());
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
@@ -78,4 +87,35 @@ public sealed class NeedyModule : IModule
 public sealed class NeedsPort(IMissingPort port)
 {
     public IMissingPort Port { get; } = port;
+}
+
+/// <summary>Published by another module (the partner): the test module subscribes to it.</summary>
+public sealed record PartnerNotified(string Reference) : IIntegrationEvent<PartnerNotified>
+{
+    public static string MessageType => "partner.notified.v1";
+}
+
+/// <summary>Published by the test module.</summary>
+public sealed record TestModuleThingHappened(string Reference) : IIntegrationEvent<TestModuleThingHappened>
+{
+    public static string MessageType => "testModule.thing-happened.v1";
+}
+
+/// <summary>What the subscription saw: the reference and the tenant it ran in.</summary>
+public sealed class ReceivedNotifications
+{
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(string Reference, string? Tenant)> _received = new();
+
+    public IReadOnlyCollection<(string Reference, string? Tenant)> All => _received;
+
+    public void Add(string reference, string? tenant) => _received.Enqueue((reference, tenant));
+}
+
+public sealed class RecordNotification(ReceivedNotifications received, ITenantContext tenant) : IIntegrationEventHandler<PartnerNotified>
+{
+    public Task<MessageOutcome> HandleAsync(PartnerNotified integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    {
+        received.Add(integrationEvent.Reference, tenant.TenantId?.ToString());
+        return Task.FromResult(MessageOutcome.Handled);
+    }
 }

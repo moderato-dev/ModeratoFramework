@@ -5,7 +5,7 @@ Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resol
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration" />` in the `<M>.IntegrationTests` project (xUnit v3).
 2. Once per test assembly: `[assembly: AssemblyFixture(typeof(TestSqlServer))]`.
-3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host); no app: the module host below.
+3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host); no app: [the module host](Moderato.Testing.Integration.ModuleHost.md) (`ModuleHostBuilder`, `ModuleFixture<TModule>`, `DeliverAsync`).
 
 ## Use
 ```csharp
@@ -121,9 +121,6 @@ protected override Task MigrateAsync(string connectionString, CancellationToken 
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).
 Schema-vs-model test (ADR-0005): [Moderato.Testing.Integration.EntityFrameworkCore](Moderato.Testing.Integration.EntityFrameworkCore.md).
-
-## Module host (ADR-0044)
-`ModuleHostBuilder.For<TModule>()` hosts one module without an app (in-memory test server, environment `Testing`): the framework calls the app's `Program` makes (service defaults with container validation, tenants, auditing, in-process messaging with the relay off, in-memory jobs with the worker off, the modules, problem details, endpoints, ETags, idempotency, current user, tenant resolution), the test scheme, the fake clock, the loopback-only outbound rule. Not in it: BFF, JWT, OpenAPI, frontend (the app's flow tests). Builder: `AddModule<T>()` (a subset; twice → `InvalidOperationException`), `WithSetting`, `WithConnectionString`, `WithTenants(ids)` (default none), `WithCultures(...)` (default `en`), `ReplaceService<T>`, `ConfigureServices`, `ConfigureHost(builder => ...)` (e.g. `AddAuditModule`), `StartAsync(ct)`; fixed afterwards; a module needing a service no host gives fails there. `ModuleHost` (`IAsyncDisposable`): `Services`, `Time`, `Jobs`, `RelayAsync`, `CreateClientAs(...)`, `CreateAnonymousClient()`, `InTenantAsync`.
 
 ## HTTP helpers
 |Scenario|Helper|

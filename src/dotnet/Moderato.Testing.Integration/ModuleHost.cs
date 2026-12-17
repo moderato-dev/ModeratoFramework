@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using System.Text.Json;
+using Moderato.Context;
+using Moderato.Contracts;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.MultiTenancy;
@@ -79,6 +82,59 @@ public sealed class ModuleHost : IAsyncDisposable
         await using var scope = Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
         return await work(scope.ServiceProvider).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Delivers an integration event another module publishes to this host's subscriptions, through the message pump
+    /// (inbox, restored tenant context): the publisher module is not installed.
+    /// </summary>
+    /// <typeparam name="TEvent">The integration event.</typeparam>
+    /// <param name="integrationEvent">The event.</param>
+    /// <param name="tenant">The tenant the event was published in.</param>
+    /// <param name="cancellationToken">Cancels the delivery.</param>
+    /// <returns>One result per subscription of the event.</returns>
+    /// <exception cref="InvalidOperationException">No subscription of the host wants the event.</exception>
+    public Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(TEvent integrationEvent, string tenant, CancellationToken cancellationToken)
+        where TEvent : class, IIntegrationEvent<TEvent> =>
+        DeliverAsync(integrationEvent, tenant, Guid.CreateVersion7(Time.GetUtcNow()), cancellationToken);
+
+    /// <summary>As the overload without a message id; the same id twice is a redelivery the inbox answers as a duplicate.</summary>
+    /// <typeparam name="TEvent">The integration event.</typeparam>
+    /// <param name="integrationEvent">The event.</param>
+    /// <param name="tenant">The tenant the event was published in.</param>
+    /// <param name="messageId">The id of the message.</param>
+    /// <param name="cancellationToken">Cancels the delivery.</param>
+    /// <returns>One result per subscription of the event.</returns>
+    /// <exception cref="InvalidOperationException">No subscription of the host wants the event.</exception>
+    public async Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(TEvent integrationEvent, string tenant, Guid messageId, CancellationToken cancellationToken)
+        where TEvent : class, IIntegrationEvent<TEvent>
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        var subscriptions = Services.GetRequiredService<IMessagingRegistry>().SubscriptionsFor(TEvent.MessageType);
+        if (subscriptions.Count == 0)
+        {
+            throw new InvalidOperationException(
+                $"No subscription of this host wants {TEvent.MessageType}: subscribe a module with m.On<{typeof(TEvent).Name}>().HandleWith<...>().");
+        }
+
+        var envelope = new MessageEnvelope
+        {
+            MessageId = messageId,
+            Type = TEvent.MessageType,
+            Source = TEvent.MessageType[..TEvent.MessageType.IndexOf('.', StringComparison.Ordinal)],
+            OccurredAt = Time.GetUtcNow(),
+            // The wire format of the messaging package (web defaults): a body any module's pump reads back.
+            Body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, JsonSerializerOptions.Web),
+            Headers = await InTenantAsync(tenant, services => Task.FromResult(services.GetRequiredService<IContextPropagator>().Capture())).ConfigureAwait(false),
+        };
+        var pump = Services.GetRequiredService<IMessagePump>();
+        var results = new List<DeliveryResult>(subscriptions.Count);
+        foreach (var subscription in subscriptions)
+        {
+            results.Add(await pump.DeliverAsync(subscription.Name, envelope, 1, cancellationToken).ConfigureAwait(false));
+        }
+
+        return results;
     }
 
     /// <summary>Stops the host.</summary>

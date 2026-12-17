@@ -110,6 +110,7 @@
 - [Moderato.Templates](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md)
 - [Moderato.Testing.Architecture](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Architecture.md)
 - [Moderato.Testing.Integration.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.EntityFrameworkCore.md)
+- [Moderato.Testing.Integration: module host (ADR-0044)](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.ModuleHost.md)
 - [Moderato.Testing.Integration](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.md)
 - [Moderato.Testing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.md)
 - [Package overview](claude/plugins/moderato-dotnet/skills/packages/references/overview.md)
