@@ -68,3 +68,5 @@ Moderato.Testing.Architecture.MessagingConventions
 static Moderato.Testing.Architecture.MessagingConventions.EveryHandlerIsRegistered(Moderato.Messaging.IMessagingRegistry! registry, System.Collections.Generic.IEnumerable<System.Reflection.Assembly!>! assemblies) -> void
 static Moderato.Testing.Architecture.MessagingConventions.EverySubscribedEventIsPublished(Moderato.Messaging.IMessagingRegistry! registry, params System.Type![]! publishedElsewhere) -> void
 Moderato.Testing.Architecture.ModuleConventions.PermissionNamesFollowTheFormat(string! module) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleAssemblies.Migrations(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleConventions.MigrationsAssemblyIsMarked() -> Moderato.Testing.Architecture.ModuleConventions!

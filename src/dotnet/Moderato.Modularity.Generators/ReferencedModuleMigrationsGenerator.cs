@@ -83,6 +83,7 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
                 if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, marker)
                     && attribute.ConstructorArguments.Length == 2
                     && attribute.ConstructorArguments[0].Value is INamedTypeSymbol type
+                    && SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, assembly)
                     && attribute.ConstructorArguments[1].Value is string connectionStringName)
                 {
                     found.Add(new ModuleMigrations(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), connectionStringName));

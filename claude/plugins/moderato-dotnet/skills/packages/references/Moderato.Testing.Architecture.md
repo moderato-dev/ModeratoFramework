@@ -19,7 +19,8 @@ public sealed class FollowingTheModuleConventions
         .Application(typeof(DepositHandler).Assembly)
         .Infrastructure(typeof(BankingDbContext).Assembly, typeof(SanctionsScreeningClient).Assembly)
         .Api(typeof(Banking.Api.BankingPolicies).Assembly)
-        .Module(typeof(Banking.Module.BankingModule).Assembly));
+        .Module(typeof(Banking.Module.BankingModule).Assembly)
+        .Migrations(typeof(Banking.Database.Migrations.BankingMigrations).Assembly));
 
     [Fact]
     public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Banking.DomainIsPure();
@@ -32,6 +33,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
@@ -68,6 +72,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
+|Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|

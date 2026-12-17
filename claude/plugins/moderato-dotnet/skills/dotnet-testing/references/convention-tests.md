@@ -15,6 +15,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
+|Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
 |Permissions are `<module>.<area>.<action>`, kebab-case|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|

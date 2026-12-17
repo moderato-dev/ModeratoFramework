@@ -5,6 +5,8 @@ namespace Moderato.Testing.Architecture;
 public sealed partial class ModuleConventions
 {
     private const string QueryableRule = "Repositories, domain ports and public contracts never expose IQueryable.";
+    private const string MigrationsMarkerRule = "A module's Database.Migrations assembly carries [assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), ...)] and the type is in that assembly, or the Migrator skips the module.";
+    private const string MigrationsMarkerName = "Moderato.Migrations.ModuleMigrationsAssemblyAttribute";
     private const int MaxTypeDepth = 8;
     private const BindingFlags AllDeclared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
@@ -24,6 +26,28 @@ public sealed partial class ModuleConventions
         CheckQueryable(TypesOf(_assemblies.ApplicationContractsAssemblies).Where(type => type.IsVisible), isPublicApi: true, offenders);
 
         Convention.Require(QueryableRule, offenders);
+        return this;
+    }
+
+    /// <summary>
+    /// Rule: every <c>&lt;Module&gt;.Database.Migrations</c> assembly carries <c>[assembly: ModuleMigrationsAssembly(typeof(&lt;M&gt;Migrations), ...)]</c>
+    /// and that type is declared in the same assembly. Without the marker the Migrator's generated list silently skips the module (ADR-0005).
+    /// </summary>
+    /// <returns>This object, to chain.</returns>
+    public ModuleConventions MigrationsAssemblyIsMarked()
+    {
+        var offenders = new List<string>();
+        foreach (var assembly in Need(_assemblies.MigrationsAssemblies, "Migrations", MigrationsMarkerRule))
+        {
+            var marker = assembly.GetCustomAttributesData().FirstOrDefault(data => data.AttributeType.FullName == MigrationsMarkerName);
+            var name = assembly.GetName().Name;
+            if (marker is null)
+                offenders.Add($"{name}: no [assembly: ModuleMigrationsAssembly(...)]");
+            else if (marker.ConstructorArguments.Count > 0 && marker.ConstructorArguments[0].Value is Type migrations && migrations.Assembly != assembly)
+                offenders.Add($"{name}: the marker names {Describe(migrations)} of {migrations.Assembly.GetName().Name}");
+        }
+
+        Convention.Require(MigrationsMarkerRule, offenders);
         return this;
     }
 

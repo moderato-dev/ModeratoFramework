@@ -14,7 +14,8 @@ public sealed class FollowingTheCatalogConventions
         .Application(Assembly.Load("Catalog.Application"))
         .Infrastructure(Assembly.Load("Catalog.Infrastructure.Database"))
         .Api(Assembly.Load("Catalog.Api"))
-        .Module(Assembly.Load("Catalog.Module")));
+        .Module(Assembly.Load("Catalog.Module"))
+        .Migrations(Assembly.Load("Catalog.Database.Migrations")));
 
     [Fact]
     public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Conventions.DomainIsPure();
@@ -27,6 +28,9 @@ public sealed class FollowingTheCatalogConventions
 
     [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();
 
     [Fact]
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();

@@ -13,6 +13,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/Banking.Host/Banking.Host.csproj" />
+    <ProjectReference Include="../../src/Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Using Include="Xunit" />

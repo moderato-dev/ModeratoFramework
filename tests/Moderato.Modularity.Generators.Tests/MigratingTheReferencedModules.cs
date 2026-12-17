@@ -54,6 +54,29 @@ public sealed class MigratingTheReferencedModules
     }
 
     [Fact]
+    public void A_marker_naming_a_migrations_type_of_another_assembly_is_ignored()
+    {
+        const string foreign = """
+            using Moderato.Migrations;
+
+            [assembly: ModuleMigrationsAssembly(typeof(Moderato.Migrations.ModuleMigrations), "Foreign")]
+
+            namespace Shop.Foreign;
+
+            public static class Placeholder;
+            """;
+
+        var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog), ("Shop.Foreign", foreign));
+
+        Assert.Equal(
+            [
+                "cancellationToken.ThrowIfCancellationRequested();",
+                "global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp(connectionString(\"Catalog\"), loggerFactory);",
+            ],
+            run.MigrateLines);
+    }
+
+    [Fact]
     public void The_generated_file_is_ReferencedModuleMigrations_g_cs()
     {
         var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog));
@@ -136,7 +159,7 @@ public sealed class MigratingTheReferencedModules
     }
 
     [Fact]
-    public void The_generated_body_is_what_an_eject_copies_into_DatabaseMigrations_cs()
+    public void The_generated_file_is_marked_generated_and_says_how_to_eject()
     {
         var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog));
 

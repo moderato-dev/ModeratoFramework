@@ -25,6 +25,8 @@ public sealed class ModuleAssemblies
 
     internal List<Assembly> ModuleAssembliesList { get; } = [];
 
+    internal List<Assembly> MigrationsAssemblies { get; } = [];
+
     internal IReadOnlyList<string> AllowedDomainReferences => _allowedDomainReferences;
 
     /// <summary>The <c>&lt;Module&gt;.Domain.Shared</c> assembly: constants, IDs, domain errors.</summary>
@@ -61,6 +63,11 @@ public sealed class ModuleAssemblies
     /// <param name="assemblies">The assemblies.</param>
     /// <returns>This configuration.</returns>
     public ModuleAssemblies Module(params Assembly[] assemblies) => Add(ModuleAssembliesList, assemblies);
+
+    /// <summary>The <c>&lt;Module&gt;.Database.Migrations</c> assembly: the module's migrations and its <c>[assembly: ModuleMigrationsAssembly]</c> marker (ADR-0005).</summary>
+    /// <param name="assemblies">The assemblies.</param>
+    /// <returns>This configuration.</returns>
+    public ModuleAssemblies Migrations(params Assembly[] assemblies) => Add(MigrationsAssemblies, assemblies);
 
     /// <summary>
     /// Allows Domain and Domain.Shared to reference more BCL-only packages (ADR-0012). Same notation as the analyzer option
