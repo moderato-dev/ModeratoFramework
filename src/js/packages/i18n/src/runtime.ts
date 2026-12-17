@@ -76,7 +76,7 @@ function bundledBackend(namespaces: readonly NamespaceDefinition[]): BackendModu
   };
 }
 
-/** i18next message format = the backend's ICU subset; disables i18next's own plural/context suffixes. */
+/** i18next message format = ICU via FormatJS `intl-messageformat`; disables i18next's own plural/context suffixes. */
 export function icuFormat(options: { timeZone?: string | undefined } = {}): I18nFormatModule {
   return {
     type: 'i18nFormat',

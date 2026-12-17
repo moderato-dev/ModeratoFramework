@@ -1,4 +1,4 @@
-import type { IcuMessage } from './ast.js';
+import { TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
 
 export type ParameterKind = 'simple' | 'number' | 'date' | 'plural' | 'select';
 
@@ -9,35 +9,34 @@ export interface ParameterInfo {
   selectKeys: string[];
 }
 
-/** Every placeholder of a message with how it is used (a name can be used more than once). */
-export function parameterTypes(message: IcuMessage): Map<string, ParameterInfo> {
+const kindOf: Partial<Record<TYPE, ParameterKind>> = {
+  [TYPE.argument]: 'simple',
+  [TYPE.number]: 'number',
+  [TYPE.date]: 'date',
+  [TYPE.time]: 'date',
+  [TYPE.plural]: 'plural',
+  [TYPE.select]: 'select',
+};
+
+/** Every placeholder of a parsed message, in order of appearance, with how it is used (a name can be used more than once). */
+export function parameterTypes(message: MessageFormatElement[]): Map<string, ParameterInfo> {
   const result = new Map<string, ParameterInfo>();
-  const info = (name: string): ParameterInfo => {
-    let entry = result.get(name);
-    if (!entry) {
-      entry = { name, kinds: new Set(), selectKeys: [] };
-      result.set(name, entry);
-    }
-    return entry;
-  };
-  const visit = (m: IcuMessage): void => {
-    for (const node of m.nodes) {
-      if (node.kind === 'argument') {
-        info(node.name).kinds.add(node.type === 'time' ? 'date' : node.type);
-      } else if (node.kind === 'plural') {
-        info(node.name).kinds.add('plural');
-        node.cases.forEach((c) => {
-          visit(c.message);
-        });
-        visit(node.other);
-      } else if (node.kind === 'select') {
-        const entry = info(node.name);
-        entry.kinds.add('select');
-        for (const c of node.cases) {
-          if (!entry.selectKeys.includes(c.key)) entry.selectKeys.push(c.key);
-          visit(c.message);
+  const visit = (elements: MessageFormatElement[]): void => {
+    for (const element of elements) {
+      const kind = kindOf[element.type];
+      if (!kind || !('value' in element) || typeof element.value !== 'string') continue;
+      let info = result.get(element.value);
+      if (!info) {
+        info = { name: element.value, kinds: new Set(), selectKeys: [] };
+        result.set(element.value, info);
+      }
+      info.kinds.add(kind);
+      if (element.type === TYPE.select || element.type === TYPE.plural) {
+        for (const [key, option] of Object.entries(element.options)) {
+          if (element.type === TYPE.select && key !== 'other' && !info.selectKeys.includes(key))
+            info.selectKeys.push(key);
+          visit(option.value);
         }
-        visit(node.other);
       }
     }
   };

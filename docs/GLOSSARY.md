@@ -74,6 +74,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|
 |ADR|Decision record: the why; skills cite the number|-|`docs/adr/`|
 |Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
+|Shared vectors|Test cases in one JSON file that the .NET and the JavaScript test suites both run, so both stacks behave the same (ICU formatting: `tests/Shared/LocalizationContract`)|-|ADR-0045|
 |Harness|`samples/Ticketing`: built from skills + templates only to find gaps|-|`README.md`|
 |Gap|Missing or wrong framework piece found while building; becomes an issue, never a sample workaround|-|`framework-feedback`|
 |Gate|Check that must pass: build (0 warnings), CI on ready PRs (tests, docs-check), on-demand nightly (slow tests, pack/template smokes)|-|`docs/MAINTAINING.md`|

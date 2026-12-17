@@ -12,7 +12,7 @@ export interface GenerateOptions {
 
 type Atom = 'string' | 'number' | 'boolean' | 'date' | 'null';
 const atomsOf: Record<ParameterInfo['kinds'] extends Set<infer K> ? K : never, readonly Atom[]> = {
-  simple: ['string', 'number', 'boolean', 'date', 'null'],
+  simple: ['string', 'number', 'boolean', 'null'],
   number: ['number', 'null'],
   date: ['date', 'number', 'null'],
   plural: ['number'],

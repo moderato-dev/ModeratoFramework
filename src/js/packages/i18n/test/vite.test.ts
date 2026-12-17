@@ -41,6 +41,6 @@ describe('the Vite plugin', () => {
   it('fails the build on an invalid base message', async () => {
     const root = project();
     writeFileSync(join(root, 'src/locales/en.json'), JSON.stringify({ broken: 'Hi {name' }));
-    await expect(run(root)).rejects.toThrow(/'broken' at 8/);
+    await expect(run(root)).rejects.toThrow(/'broken' at 3/);
   });
 });

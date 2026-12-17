@@ -1,7 +1,7 @@
 {
   "name": "@moderato/i18n",
   "version": "0.1.0",
-  "description": "i18next with the backend's ICU subset, typed keys and parameters, a Vite type generator and a locale validator.",
+  "description": "i18next with ICU via FormatJS, typed keys and parameters, a Vite type generator and a locale validator.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
@@ -37,7 +37,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "i18next": "27.2.11",
+    "intl-messageformat": "12.2.1",
     "react-i18next": "18.0.3"
   },
   "peerDependencies": {

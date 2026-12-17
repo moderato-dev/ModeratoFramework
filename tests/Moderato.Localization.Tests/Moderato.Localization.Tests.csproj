@@ -19,6 +19,8 @@
     <!-- End-to-end: this project is a real consumer of the generator (sample errors in Fixtures/), under the repo's strict settings. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- ICU vectors shared with @moderato/i18n: both stacks format a message identically. -->
+    <None Include="../Shared/LocalizationContract/icu-formatting.json" Link="LocalizationContract/icu-formatting.json" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="Xunit" />
     <Using Include="System.Globalization" />
   </ItemGroup>

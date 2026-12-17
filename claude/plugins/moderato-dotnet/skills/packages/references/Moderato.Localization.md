@@ -43,7 +43,7 @@ Calling `AddModeratoLocalization` again (one call per module) adds resources; se
 - Embedded resource names: `…locales/<language>.json` (package props) or `….locales.<language>.json` (SDK default).
 
 ## ICU subset
-Same parser at build time (generator) and runtime: everything outside this table is a build error (MODL005).
+Same parser at build time (generator) and runtime: everything outside this table is a build error (MODL005). Hand-written: no .NET library fits yet (ADR-0045); `tests/Shared/LocalizationContract/icu-formatting.json` holds the vectors `@moderato/i18n` (FormatJS) formats identically.
 
 |Syntax|Output|
 |-|-|
@@ -54,7 +54,7 @@ Same parser at build time (generator) and runtime: everything outside this table
 |`{n, plural, offset:1 =0 {…} one {…} other {…}}`|exact `=N` on n first, then the category of n − offset; `#` = n − offset|
 |`{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}`|ordinal categories|
 |`{x, select, empty {…} too-long {…} other {…}}`|string as is; enum kebab-case (`TooLong` → `too-long`); bool `true`/`false`|
-|nesting|any mix, depth ≤ 32; `#` = closest plural, also inside a nested `select` (as formatjs)|
+|nesting|any mix, depth ≤ 32; `#` = closest plural, also inside a nested `select` (FormatJS: literal `#`)|
 |`''` · `'{literal}'` · `'#'`|apostrophe · quoted syntax characters (ICU `DOUBLE_OPTIONAL`); other `'` literal|
 
 - `other` is required in `plural`, `selectordinal` and `select`; selectors: `zero one two few many other =N`.

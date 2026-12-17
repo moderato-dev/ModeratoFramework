@@ -28,9 +28,9 @@ describe('generating message types from the base language', () => {
     expect(output).toContain("'accounts.count': { count: number };");
   });
 
-  it('types date parameters as Date or epoch milliseconds and simple ones as any printable value', () => {
+  it('types date parameters as Date or epoch milliseconds and simple ones as text, number or boolean', () => {
     expect(output).toContain(
-      "'accounts.opened': { name: string | number | boolean | Date | null; date: number | Date | null };",
+      "'accounts.opened': { name: string | number | boolean | null; date: number | Date | null };",
     );
   });
 
@@ -58,7 +58,7 @@ describe('generating message types from the base language', () => {
 
   it('rejects an invalid base message, naming key and position', () => {
     expect(() => generateMessageTypes({ namespace: 'x', source: 'en.json', messages: { k: 'Hi {name' } })).toThrow(
-      /en\.json: 'k' at 8: Expected ',' or '}'/,
+      /en\.json: 'k' at 3: EXPECT_ARGUMENT_CLOSING_BRACE/,
     );
   });
 
@@ -81,7 +81,7 @@ describe('validating other languages against the base', () => {
       expect.arrayContaining([
         "nl.json: missing key 'accounts.greeting'",
         "nl.json: extra key 'accounts.extra' (not in en.json)",
-        expect.stringMatching(/^nl\.json: 'accounts\.count' is not valid ICU at 0: Plural needs an 'other' case/),
+        expect.stringMatching(/^nl\.json: 'accounts\.count' is not valid ICU at \d+: MISSING_OTHER_CLAUSE/),
         "nl.json: metadata '@accounts.title' belongs in en.json only",
         "fr.json: 'accounts.greeting' has placeholders {nom}; en.json has {name}",
         expect.stringMatching(/^de\.json: not valid JSON/),

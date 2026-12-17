@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { parameterTypes } from '../icu/parameters.js';
 import { parseIcu } from '../icu/parser.js';
 
 export interface LocaleIssue {
@@ -43,7 +44,7 @@ function placeholders(file: string, messages: Messages, errors: LocaleIssue[]): 
       continue;
     }
     const parsed = parseIcu(value);
-    if (parsed.error) {
+    if (!parsed.message) {
       errors.push({
         file,
         key,
@@ -51,7 +52,7 @@ function placeholders(file: string, messages: Messages, errors: LocaleIssue[]): 
       });
       continue;
     }
-    result.set(key, parsed.arguments.map((a) => a.name).sort());
+    result.set(key, [...parameterTypes(parsed.message).keys()].sort());
   }
   return result;
 }

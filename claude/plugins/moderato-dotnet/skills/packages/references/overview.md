@@ -86,7 +86,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`@moderato/api`|OpenAPI types and client (ProblemDetails, ETag, idempotency key, `QUERY`), query key factory, `moderato-api` generator|
 |`@moderato/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
 |`@moderato/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
-|`@moderato/i18n`|ICU subset, typed keys, Vite type generator, locale validator|
+|`@moderato/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato/generators`|`turbo gen moderato-feature`|
 |`@moderato/size-budget`|Gzipped bundle budgets that fail the build|
 
