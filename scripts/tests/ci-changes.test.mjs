@@ -101,10 +101,6 @@ describe('workflows guard the Actions minutes (Free plan, #133)', () => {
     });
     test(`${file} has a timeout on every job that runs on a runner`, () =>
       assert.equal((text.match(/^\s+timeout-minutes: \d+/gm) ?? []).length, (text.match(/^\s+runs-on: /gm) ?? []).length));
-    test(`${file} never runs on a push to a branch (release tags only)`, () => {
-      const push = text.match(/^ {2}push:\n((?: {4}.*\n)+)/m);
-      if (push) assert.match(push[1], /^ {4}tags:/m);
-      assert.doesNotMatch(push?.[1] ?? '', /branches/);
-    });
+    test(`${file} never runs on a push`, () => assert.doesNotMatch(text, /^ {2}push:/m));
   }
 });

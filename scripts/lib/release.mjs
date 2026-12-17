@@ -76,7 +76,7 @@ export function lastReleaseTag(tags) {
 
 /**
  * Where the commits after a release start. A stamped tag sits on a detached child of the released commit, so `<tag>^1` is the
- * released commit; a hand-pushed tag sits on the branch itself. Null when the tag is not reachable.
+ * released commit; a tag on the branch itself (not made by the workflow) is its own base. Null when the tag is not reachable.
  * `isAncestor(ref)`: whether the ref is an ancestor of the branch (`git merge-base --is-ancestor`).
  */
 export function releaseBase(tag, isAncestor) {
@@ -92,21 +92,14 @@ export function reachableReleases(tags, isAncestor) {
   });
 }
 
-/** The git range of one release's notes: from the newest previous release (previews skipped) to the tag, or the tag alone for the first. */
+/** The git range of one release's notes: from the newest previous release (previews skipped) to the tag; empty for the first (no range: the whole history). */
 export function releaseRange(tag, allTags, isAncestor) {
   const previous = reachableReleases(allTags.filter((t) => t !== tag), isAncestor);
   const last = lastReleaseTag(previous.map((r) => r.tag));
-  return last ? `${previous.find((r) => r.tag === last).base}..${tag}` : tag;
+  return last ? `${previous.find((r) => r.tag === last).base}..${tag}` : '';
 }
 
-/** Null when a pushed tag's tree carries the tag's version; otherwise why the tag cannot be released (a hand-pushed tag keeps 0.0.0-dev). */
-export function pushedTagProblem(tag, treeVersion) {
-  const expected = tag.replace(/^v/, '');
-  if (treeVersion === expected) return null;
-  return `${tag} carries version ${treeVersion} in version.json, not ${expected}: dispatch the release workflow instead, it stamps and tags.`;
-}
-
-/** Validates a pushed tag; refuses a version that already has a GitHub release (versions are immutable). */
+/** Validates a release tag; refuses a version that already has a GitHub release (versions are immutable). */
 export function releaseFromTag(tag, { released }) {
   const v = parseVersion(tag);
   if (!v || !tag.startsWith('v')) throw new Error(`${tag} is not a release tag (vX.Y.Z or vX.Y.0-preview.N).`);
@@ -164,7 +157,7 @@ export function committedVersionProblem(version) {
 }
 
 /**
- * Null when a release may be made from these branches (the dispatched branch, or every branch containing a pushed tag);
+ * Null when a release may be made from these branches (the dispatched branch);
  * otherwise why not. Releases come from main or release/N.x; previews from main only (ADR-0038).
  */
 export function releaseRefProblem(branches, channel) {

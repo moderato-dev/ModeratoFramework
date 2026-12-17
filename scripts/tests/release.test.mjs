@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEV_VERSION, parseVersion, bumpLevel, nextVersion, releaseFromTag, floatingAliases, npmPublishTag, sliceChangelog, committedVersionProblem, releaseRefProblem, lastReleaseTag,
-  releaseBase, reachableReleases, releaseRange, pushedTagProblem,
+  releaseBase, reachableReleases, releaseRange,
 } from '../lib/release.mjs';
 
 // ADR-0038 / #106: version from the commits, immutable tags, floating aliases; the pipeline alone makes a version.
@@ -47,7 +47,7 @@ describe('nextVersion computes the version a dispatched release gets', () => {
   test('ignores tags that are not versions', () => assert.equal(nextVersion({ tags: ['v1.0.0', 'nightly', 'v9'], messages: ['fix: a'], channel: 'release' }), '1.0.1'));
 });
 
-describe('releaseFromTag validates a pushed tag and refuses to republish', () => {
+describe('releaseFromTag validates a release tag and refuses to republish', () => {
   test('a new version tag', () => assert.deepEqual(releaseFromTag('v1.4.0', { released: [] }), { version: '1.4.0', tag: 'v1.4.0', prerelease: false }));
   test('a preview tag is a prerelease', () => assert.equal(releaseFromTag('v2.0.0-preview.1', { released: [] }).prerelease, true));
   test('refuses a tag that is not a version', () => assert.throws(() => releaseFromTag('v1.4', { released: [] }), /not a release tag/));
@@ -94,7 +94,6 @@ describe('releaseRefProblem allows releases from main and release/N.x only', () 
     assert.equal(releaseRefProblem(['main'], 'preview'), null);
   });
   test('a release from the previous major\'s branch', () => assert.equal(releaseRefProblem(['release/1.x'], 'release'), null));
-  test('a pushed tag on a commit both branches contain', () => assert.equal(releaseRefProblem(['feature/x', 'main'], 'release'), null));
   test('no previews from a release branch', () => assert.match(releaseRefProblem(['release/1.x'], 'preview'), /main only/));
   test('no release from a feature branch', () => assert.match(releaseRefProblem(['feature/framework-build-out'], 'release'), /main or release\/N\.x/));
 });
@@ -108,7 +107,7 @@ describe('lastReleaseTag finds where the commits of the next release start', () 
 describe('a release tag counts as merged through the commit it released', () => {
   const ancestors = (...refs) => (ref) => refs.includes(ref);
   test('a stamped tag: its parent is an ancestor, the range starts there', () => assert.equal(releaseBase('v1.0.0', ancestors('v1.0.0^1')), 'v1.0.0^1'));
-  test('a hand-pushed tag on the branch: the tag itself is the base', () => assert.equal(releaseBase('v1.0.0', ancestors('v1.0.0', 'v1.0.0^1')), 'v1.0.0'));
+  test('a tag on the branch itself: the tag is the base', () => assert.equal(releaseBase('v1.0.0', ancestors('v1.0.0', 'v1.0.0^1')), 'v1.0.0'));
   test('a tag off this branch is not reachable', () => assert.equal(releaseBase('v1.0.0', ancestors()), null));
   test('reachableReleases keeps only reachable tags with their base', () =>
     assert.deepEqual(reachableReleases(['v1.0.0', 'v1.1.0', 'x'], ancestors('v1.0.0^1')), [{ tag: 'v1.0.0', base: 'v1.0.0^1' }]));
@@ -118,10 +117,6 @@ describe('a release tag counts as merged through the commit it released', () => 
   });
   test('the release notes range runs from the previous release base to the tag', () =>
     assert.equal(releaseRange('v1.1.0', ['v1.0.0', 'v1.1.0'], ancestors('v1.0.0^1')), 'v1.0.0^1..v1.1.0'));
-  test('the first release has no range start', () => assert.equal(releaseRange('v0.1.0', ['v0.1.0'], ancestors()), 'v0.1.0'));
+  test('the first release has no range: git-cliff takes the whole history', () => assert.equal(releaseRange('v0.1.0', ['v0.1.0'], ancestors()), ''));
 });
 
-describe('pushedTagProblem refuses a hand-pushed tag that was not stamped', () => {
-  test('a stamped tag passes', () => assert.equal(pushedTagProblem('v1.2.3', '1.2.3'), null));
-  test('a tag on the dev placeholder says to dispatch the workflow', () => assert.match(pushedTagProblem('v1.2.3', DEV_VERSION), /dispatch the release workflow/));
-});

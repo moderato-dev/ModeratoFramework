@@ -34,10 +34,10 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |On demand|harness change requests on Ticketing (#61)|
-|Pushed tag or dispatched (`release.yml`, no schedule)|the release: version, stamp, pack, publish, image, GitHub release ([Releases](#releases))|
+|Dispatched (`release.yml`, no schedule, no tag trigger)|the release: version, stamp, pack, publish, image, GitHub release ([Releases](#releases))|
 
 ### Actions minutes (Free plan: 2,000 private Linux minutes/month, #133)
-Guards: `cancel-in-progress` per workflow and PR/ref, no push triggers (release tags only), drafts run nothing, path-based jobs, NuGet + pnpm store caches, `timeout-minutes` on every job. Branch protection requires only `PR gate`: a skipped (unaffected) job counts as passed, a failed or cancelled one (also the change detection) fails the gate.
+Guards: `cancel-in-progress` per workflow and PR/ref, no push triggers, drafts run nothing, path-based jobs, NuGet + pnpm store caches, `timeout-minutes` on every job. Branch protection requires only `PR gate`: a skipped (unaffected) job counts as passed, a failed or cancelled one (also the change detection) fails the gate.
 
 Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 2026-12-16 (template-smoke from the nightly step, E2E-full not measured yet):
 
@@ -55,14 +55,14 @@ Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 
 
 Budget: 60 ready-PR runs a month at ~15 min (pushes to a ready PR re-run it; a superseded run is cancelled) = 900, 4 nightlies = 120, a few devcontainer builds = 20, 4-5 weekly releases (+ a preview or CVE patch) = ~85: ~1,135, leaving ~865 for evals (the one unbounded item: measure the first runs, lower the cap if needed). Keep PRs draft while iterating; mark ready to run the gate.
 
-Until the first merge to `main` (no pull requests yet), the heavy workflows are dispatched by hand at the end of each milestone; dispatched from `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`. Devcontainer image: built on ready pull requests, published on release tags or on demand.
+Until the first merge to `main` (no pull requests yet), the heavy workflows are dispatched by hand at the end of each milestone; dispatched from `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`. Devcontainer image: built on ready pull requests, published by a release or on demand (from `main`).
 
 ## Releases
 Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.0.0-dev`.
 - Weekly release: Actions → Release → Run workflow on `main` (channel `release`); also on `release/N.x` when it has backports. The version comes from the commits since the last tag (`!` → major, minor on 0.x; feat → minor; fix/perf/docs → patch); nothing releasable, or a breaking commit on `release/N.x` → it stops.
 - Preview: the same on `main` with channel `preview` (`X.Y.0-preview.N`). Critical or high CVE: run it right after the fix merged, on every supported branch.
-- A pushed tag `vX.Y.Z` releases exactly that version (on a commit of `main` or `release/N.x`) but must already carry it in `version.json`; a hand-pushed tag on `0.0.0-dev` is refused: dispatch the workflow instead, it stamps and tags. The next version counts from a release tag through its parent (the stamp commit is off the branch).
-- Refused: another branch, a version that already has a tag or release. The `tag` job right after `plan` commits the stamped tree (`sync-version --set`, llms.txt) on a detached HEAD and pushes only that tag, so the tag (what the plugin marketplace installs from) carries the real version and no branch changes; a pushed tag stays as pushed. A failed run: **re-run the failed jobs** (same tag and version; NuGet `--skip-duplicate`, npm skips existing versions); dispatching again would take the next number.
+- No tag trigger: the workflow stamps and tags itself (a hand-pushed tag would carry `0.0.0-dev`). The next version counts from a release tag through its parent (the stamp commit is off the branch). Preview notes start at the last stable release, so each preview lists everything since then.
+- Refused: another branch, a version that already has a tag or release. The `tag` job right after `plan` commits the stamped tree (`sync-version --set`, llms.txt) on a detached HEAD and pushes only that tag, so the tag (what the plugin marketplace installs from) carries the real version and no branch changes; a failed run: **re-run the failed jobs** (same tag and version; NuGet `--skip-duplicate`, npm skips existing versions); dispatching again would take the next number.
 - Before the first release (owner, once): turn on immutable releases (repository settings), set `vars.MODERATO_NPM_PUBLISH` when the npm scope is decided (#77), and dispatch the devcontainer workflow once so `:0.0.0-dev` exists for the repo's devcontainer.
 
 ## Cadence

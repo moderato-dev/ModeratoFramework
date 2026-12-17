@@ -5,11 +5,9 @@
 # Logic: scripts/release.mjs + scripts/lib/release.mjs (tested); this file only wires the steps.
 name: Release
 
-# Actions minutes (#133): a pushed tag vX.Y.Z / vX.Y.0-preview.N, or dispatched (weekly batch, a CVE fix, a preview); no
-# schedule. Dispatched from main or release/N.x: the version comes from the commits since the last release.
+# Actions minutes (#133): dispatched only (weekly batch, a CVE fix, a preview); no schedule, no tag trigger (the workflow
+# stamps and tags itself). Dispatched from main or release/N.x: the version comes from the commits since the last release.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       channel:
@@ -71,9 +69,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       # Created before anything is published, so a re-run of a failed job (not a new dispatch) finishes the same version.
-      # A pushed tag already exists: it stays as pushed (a tag is never moved), the later jobs stamp the working tree.
       - name: Commit the stamped tree on a detached HEAD, tag that commit, push only the tag
-        if: github.event_name != 'push'
         env:
           VERSION: ${{ needs.plan.outputs.version }}
           TAG: ${{ needs.plan.outputs.tag }}
@@ -111,7 +107,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Stamp the version (a no-op on a stamped tag; stamps a pushed tag's tree)
+      - name: Stamp the version (a no-op on the stamped tag; keeps the pack independent of the checkout)
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: node scripts/sync-version.mjs --set "$VERSION"
@@ -128,9 +124,9 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           ignore=(); [ "$PRERELEASE" = true ] || ignore=(--ignore-tags preview)
-          # An explicit range: the previous release's tag is on its own stamp commit, not in this tag's history.
+          # An explicit range: the previous release's tag is on its own stamp commit, not in this tag's history (none for the first release).
           range=$(node scripts/release.mjs range "$TAG")
-          npx --yes git-cliff@2.14.2 "$range" --tag "$TAG" "${ignore[@]}" -o release/CHANGELOG.md
+          npx --yes git-cliff@2.14.2 ${range:+"$range"} --tag "$TAG" "${ignore[@]}" -o release/CHANGELOG.md
           node scripts/release.mjs notes "$VERSION" release/CHANGELOG.md > release/notes.md
           cat release/notes.md
       - name: Provenance attestations (public repository; private ones need GitHub Enterprise Cloud)
