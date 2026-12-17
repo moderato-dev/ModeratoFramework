@@ -30,7 +30,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
 |Edge|What a host serves from a module: web edge = its endpoints (`IModuleWithEndpoints`), worker edge = the subscriptions and jobs its core declares; raw input → typed values, errors → responses. Core = `IModule.Install`, needed by every host|Minimal API endpoints|ADR-0002, ADR-0012, ADR-0044|
 |Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|
-|App composition|`<App>.Composition`: the one place that adds platform, adapters and modules for every host of an app (`AddAppComposition(HostKind)`)|Composition root|ADR-0044|
+|App modules|A host's `AppModules.cs`: the explicit list of modules (and adapters) that host runs, called from `Program.cs` as `builder.AddAppModules()`; `AddReferencedModules()` generates it at compile time from the referenced `IModule`s (eject: copy `AppModules.g.cs`)|Composition root, `<App>.Composition` (replaced)|ADR-0044|
 |Background work|A module's subscriptions and jobs; `Host:BackgroundWork` = `InProcess` (web host) or `Worker` (worker host)|`BackgroundService`|ADR-0044|
 |Route prefix (module mount)|Path the host mounts a module's relative routes under: `/api/<module>`, framework modules (`IFrameworkModule`) `/api/moderato/<module>`, overridable per module|`MapGroup`|ADR-0044|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|

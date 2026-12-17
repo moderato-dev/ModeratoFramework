@@ -48,5 +48,5 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0041](0041-backend-long-running-processes.md)|Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps documented|backend|Accepted|
 |[0042](0042-framework-package-levels-and-value-objects.md)|Package dependency levels, generated value objects, no error shortcuts|framework|Accepted|
 |[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type naming its owner, no `New`|backend|Accepted|
-|[0044](0044-backend-module-edges-hosts-and-route-prefixes.md)|Module edges, web and worker hosts, route prefixes owned by the host|backend|Proposed|
+|[0044](0044-backend-module-edges-hosts-and-route-prefixes.md)|Module edges, web and worker hosts, route prefixes owned by the host|backend|Accepted|
 |[0045](0045-frontend-icu-via-formatjs-and-shared-vectors.md)|ICU via FormatJS in the frontend, vectors shared with the backend|frontend|Proposed|
