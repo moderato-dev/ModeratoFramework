@@ -14,7 +14,7 @@ using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c> and, with the local scheme, <c>/bff/login/local</c>.</summary>
+/// <summary>Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c> and, with the local scheme, <c>/bff/login/local</c>.</summary>
 public static class BffEndpointRouteBuilderExtensions
 {
     /// <summary>
@@ -29,6 +29,7 @@ public static class BffEndpointRouteBuilderExtensions
         var group = app.MapGroup("/bff").AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();
         group.MapGet("/login", Login);
         group.MapGet("/logout", Logout);
+        group.MapGet("/signed-in", SignedIn);
         group.MapGet("/user", User).RequireBffCsrfHeader();
         group.MapGet("/schemes", Schemes).RequireBffCsrfHeader();
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
@@ -38,6 +39,13 @@ public static class BffEndpointRouteBuilderExtensions
         }
 
         return group;
+    }
+
+    private static Microsoft.AspNetCore.Http.HttpResults.ContentHttpResult SignedIn(HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers.ContentSecurityPolicy = Bff.SignedInPage.ContentSecurityPolicy;
+        return TypedResults.Content(Bff.SignedInPage.Html, "text/html; charset=utf-8");
     }
 
     private static async Task<IResult> Login(HttpContext context, IOptions<BffOptions> bff, IOptions<PermissionOptions> permissions, ILoggerFactory logger, string? returnUrl, string? scheme)

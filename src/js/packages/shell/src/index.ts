@@ -20,6 +20,14 @@ export { loadRuntimeConfig, parseRuntimeConfig, RuntimeConfigError, type Runtime
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary, ProblemView } from './errors.js';
 export { applyServerErrors, bindCheckbox, bindField, canSave, errorSummaryOf, fieldError, rules } from './form.js';
+export {
+  createSessionWatch,
+  sessionChannelName,
+  type SessionChannel,
+  type SessionMessage,
+  type SessionWatch,
+  type SessionWatchOptions,
+} from './session.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
 export { useIdleTimeout, type IdleTimeoutOptions } from './idle.js';
 export { defaultShellMessages, describeError, type ShellMessages } from './messages.js';

@@ -59,6 +59,12 @@ public static class BffDefaults
     /// <summary><c>GET /bff/user</c> with <c>X-CSRF: 1</c>: the signed-in user, or 401.</summary>
     public const string UserPath = "/bff/user";
 
+    /// <summary>
+    /// <c>GET /bff/signed-in</c>: the page the shell's session-expired dialog signs in to (<c>/bff/login?returnUrl=/bff/signed-in</c>, a new tab):
+    /// it posts <c>signed-in</c> on the <c>moderato-session</c> BroadcastChannel and closes itself (ADR-0047).
+    /// </summary>
+    public const string SignedInPath = "/bff/signed-in";
+
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";
 

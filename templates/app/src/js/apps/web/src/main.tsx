@@ -6,7 +6,17 @@ import { Layout } from './Layout.js';
 import { queryClient, router } from './router.js';
 
 const i18n = await createAppI18n();
-const t = (key: 'newVersion.title' | 'newVersion.body' | 'newVersion.refresh') => i18n.t(key, { ns: 'app' });
+const t = (
+  key:
+    | 'newVersion.title'
+    | 'newVersion.body'
+    | 'newVersion.refresh'
+    //#if (signIn)
+    | 'sessionExpired.title'
+    | 'sessionExpired.body'
+    | 'sessionExpired.signIn'
+    //#endif
+) => i18n.t(key, { ns: 'app' });
 
 await startApp({
   router,
@@ -20,6 +30,13 @@ await startApp({
   messages: {
     shell: {
       newVersion: { title: t('newVersion.title'), body: t('newVersion.body'), refresh: t('newVersion.refresh') },
+      //#if (signIn)
+      sessionExpired: {
+        title: t('sessionExpired.title'),
+        body: t('sessionExpired.body'),
+        signIn: t('sessionExpired.signIn'),
+      },
+      //#endif
     },
   },
   //#if (!signIn)

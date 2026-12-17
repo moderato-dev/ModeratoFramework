@@ -13,15 +13,16 @@ It watches the colour scheme (other tabs' picks), loads `/config.json`, configur
 |-|-|
 |`apiBaseUrl`|Base URL of the API (non-empty); `/` when the host serves API and app on one origin|
 |`bffBaseUrl`|Base URL of the BFF; `''` = same origin|
-|`idleTimeoutMinutes`|Idle sign-out; `0` disables; default 30. Equal to the host's `Moderato:Bff:IdleTimeout` (the cookie's sliding timeout)|
+|`idleTimeoutMinutes`|Idle sign-out after this many minutes without activity in any tab; default `0` = off (the session lasts, ADR-0047); set it for apps on shared devices|
 |`telemetryEndpoint`|Optional beacon target for web vitals and client errors|
 
 ## BFF contract (no tokens in JavaScript)
 Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
 - `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, permissions[], logoutUrl }`; `401` = no session.
 - Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
-- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `auth.login()` with the current location.
-- `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
+- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `session.expire()` → the session-expired dialog (below), not a redirect.
+- `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` (default off) without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
+- Session-expired dialog (ADR-0047, `session.ts`): `createSessionWatch` runs `GET /bff/user` (`auth.loadUser`) when the tab becomes visible and when the browser comes online, and every API 401 expires it too. No session → a non-dismissable dialog over the page (`messages.shell.sessionExpired`): the page and its form state stay. "Sign in" opens `/bff/login?returnUrl=/bff/signed-in` in a new tab; that page (the BFF's `/bff/signed-in`) posts `signed-in` on `BroadcastChannel('moderato-session')` and closes itself; every tab then reloads the user and closes the dialog, and the user saves again. Logging out in one tab shows the dialog in the others (`signed-out`). A network error is offline, not signed out. An installed iOS web app (`navigator.standalone`, own cookie jar) re-signs in in the same window (`auth.login()`; unsaved input is lost, #175). No dialog with `signIn: false`.
 - `useAuth()` → `{ user, logout }`; `user.id` (BFF `sub`) is the backend's `ICurrentUser.UserId` (the app user id, ADR-0036): a "my orders" list needs no user filter in the request, the handler filters on the current user; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
 - No sign-in (`--auth none`, ADR-0036): the template passes `startApp({ ..., signIn: false })` (`ShellProvider auth={false}`; `auth` is required, so a sign-in app that forgets the client does not compile): no `/bff` calls, no idle sign-out, a 401 is a logged problem, not a login; the layout has no user menu. `useAuth()` throws (no user); `usePermission`, `<Authorized>` and `useNavigation` let everything through (`usePermissions()` = `'all'`): the anonymous API decides.
 

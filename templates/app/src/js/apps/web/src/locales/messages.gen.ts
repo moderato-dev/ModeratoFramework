@@ -18,6 +18,14 @@ export interface AppMessages {
   'newVersion.body': NoParameters;
   /** Refresh */
   'newVersion.refresh': NoParameters;
+  //#if (signIn)
+  /** You have been signed out */
+  'sessionExpired.title': NoParameters;
+  /** Sign in again to continue. Your page stays open, so you can save your changes afterwards. */
+  'sessionExpired.body': NoParameters;
+  /** Sign in */
+  'sessionExpired.signIn': NoParameters;
+  //#endif
 }
 
 declare module '@moderato-dev/i18n' {

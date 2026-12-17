@@ -2,6 +2,7 @@ import { createContext, use } from 'react';
 import type { BffAuth, User } from './auth.js';
 import type { RuntimeConfig } from './config.js';
 import type { ShellMessages } from './messages.js';
+import type { SessionWatch } from './session.js';
 import type { TelemetrySink } from './telemetry.js';
 
 export interface ShellContextValue {
@@ -9,6 +10,8 @@ export interface ShellContextValue {
   /** The BFF client; `false` in an app without sign-in (ADR-0036 `none`). */
   auth: BffAuth | false;
   messages: ShellMessages;
+  /** Whether the session is gone (the session-expired dialog); inert without sign-in. */
+  session: SessionWatch;
   telemetry: TelemetrySink;
 }
 

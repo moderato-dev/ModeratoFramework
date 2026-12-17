@@ -17,6 +17,8 @@ export interface ShellMessages {
   unsavedChanges: { title: string; body: string; stay: string; leave: string };
   pageNotFound: { title: string; body: string; home: string };
   colorScheme: { label: string; system: string; light: string; dark: string };
+  /** The session-expired dialog: the page and its form stay (ADR-0047). */
+  sessionExpired: { title: string; body: string; signIn: string };
   /** The new version banner (ADR-0046). */
   newVersion: { title: string; body: string; refresh: string };
 }
@@ -36,6 +38,11 @@ export const defaultShellMessages: ShellMessages = {
   unsavedChanges: { title: 'Leave without saving?', body: 'Your changes will be lost.', stay: 'Stay', leave: 'Leave' },
   pageNotFound: { title: 'Page not found', body: 'The address does not exist.', home: 'Go to the start page' },
   colorScheme: { label: 'Colour scheme', system: 'System', light: 'Light', dark: 'Dark' },
+  sessionExpired: {
+    title: 'You have been signed out',
+    body: 'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
+    signIn: 'Sign in',
+  },
   newVersion: {
     title: 'A new version is available',
     body: 'Save your work, then refresh to use it.',

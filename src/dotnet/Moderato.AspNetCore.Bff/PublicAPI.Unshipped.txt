@@ -84,6 +84,7 @@ Moderato.AspNetCore.Bff.BffSignInScheme.Equals(Moderato.AspNetCore.Bff.BffSignIn
 Moderato.AspNetCore.Bff.BffSignInScheme.Name.get -> string!
 Moderato.AspNetCore.Bff.BffSignInScheme.Name.init -> void
 const Moderato.AspNetCore.Bff.BffDefaults.SchemesPath = "/bff/schemes" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SignedInPath = "/bff/signed-in" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.SignInSchemeClaimType = "bff_scheme" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.UnknownSignInScheme = "bff.unknown-sign-in-scheme" -> string!
 override Moderato.AspNetCore.Bff.BffSchemesResponse.Equals(object? obj) -> bool

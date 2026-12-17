@@ -13,6 +13,7 @@ import { loadRuntimeConfig, type RuntimeConfig } from './config.js';
 import { ShellContext, type ShellContextValue } from './context.js';
 import { ErrorBoundary } from './errors.js';
 import { defaultShellMessages, type ShellMessages } from './messages.js';
+import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
 import { NewVersionBanner } from './version-banner.js';
 import { createAppVersionWatch, reloadPage, withAppVersion, type AppVersionWatch } from './version.js';
@@ -42,6 +43,8 @@ export interface ShellProviderProps {
   versionWatch?: AppVersionWatch;
   /** The banner's refresh action. Default: reload the page. A PWA activates its waiting service worker, then reloads. */
   refreshApp?: () => void;
+  /** Knows when the session is gone (shows the session-expired dialog). `startApp` passes the one its API client reports 401s to; default: one made here. */
+  sessionWatch?: SessionWatch;
   children: ReactNode;
 }
 
@@ -53,6 +56,7 @@ const mergeShell = (overrides: DeepPartial<ShellMessages> | undefined): ShellMes
   pageNotFound: { ...defaultShellMessages.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...defaultShellMessages.colorScheme, ...overrides?.colorScheme },
   newVersion: { ...defaultShellMessages.newVersion, ...overrides?.newVersion },
+  sessionExpired: { ...defaultShellMessages.sessionExpired, ...overrides?.sessionExpired },
 });
 
 /** Every provider in its order; `startApp` uses it, tests and Storybook can too. */
@@ -69,11 +73,16 @@ export function ShellProvider({
   loading = null,
   versionWatch,
   refreshApp = reloadPage,
+  sessionWatch,
   children,
 }: ShellProviderProps) {
+  const session = useMemo(
+    () => sessionWatch ?? createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl }),
+    [sessionWatch, auth, config.bffBaseUrl],
+  );
   const shell = useMemo<ShellContextValue>(
-    () => ({ config, auth, telemetry, messages: mergeShell(messages?.shell) }),
-    [config, auth, telemetry, messages?.shell],
+    () => ({ config, auth, telemetry, session, messages: mergeShell(messages?.shell) }),
+    [config, auth, telemetry, session, messages?.shell],
   );
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
   const framed = (
@@ -122,7 +131,7 @@ export interface StartAppOptions extends Pick<
 
 /**
  * Boots an app: applies and watches the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
- * 401 → login, problem logging, app version check), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
+ * 401 → session-expired dialog, problem logging, app version check), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
  */
 export async function startApp({
   router,
@@ -139,6 +148,7 @@ export async function startApp({
   const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
   const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
   const versionWatch = createAppVersionWatch(appVersion);
+  const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl });
   configureApi({
     baseUrl: config.apiBaseUrl,
     fetch: withAppVersion(
@@ -147,7 +157,7 @@ export async function startApp({
     ),
     onProblem: (problem) => {
       logProblem(problem);
-      if (problem.kind === 'unauthorized' && auth) auth.login();
+      if (problem.kind === 'unauthorized') sessionWatch.expire();
     },
   });
   reportWebVitals(telemetry);
@@ -162,6 +172,7 @@ export async function startApp({
         telemetry={telemetry}
         navigate={(to) => void router.navigate({ to })}
         versionWatch={versionWatch}
+        sessionWatch={sessionWatch}
         {...rest}
       >
         <RouterProvider router={router} />

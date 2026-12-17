@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { use, useCallback, useMemo, type ReactNode } from 'react';
+import { Button, Dialog, Text } from '@moderato-dev/ui-contracts';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { use, useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import type { BffAuth, User } from './auth.js';
 import { AuthContext, useShell, type AuthContextValue } from './context.js';
 import { useIdleTimeout } from './idle.js';
@@ -32,6 +33,16 @@ function LoadUser({
   loading: ReactNode;
   children: ReactNode;
 }) {
+  const { session } = useShell();
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const stopWatching = session.start();
+    const stopListening = session.onSignedIn(() => void queryClient.invalidateQueries({ queryKey: userQueryKey }));
+    return () => {
+      stopWatching();
+      stopListening();
+    };
+  }, [session, queryClient]);
   const { data: user, error } = useQuery({
     queryKey: userQueryKey,
     queryFn: ({ signal }) => auth.loadUser(signal),
@@ -62,12 +73,42 @@ function SignedIn({
   idleTimeoutMs: number;
   children: ReactNode;
 }) {
+  const { session } = useShell();
   const logout = useCallback(() => {
+    session.announceSignOut();
     auth.logout(user);
-  }, [auth, user]);
+  }, [auth, user, session]);
   useIdleTimeout({ timeoutMs: idleTimeoutMs, onIdle: logout });
   const value = useMemo<AuthContextValue>(() => ({ user, logout }), [user, logout]);
-  return <AuthContext value={value}>{children}</AuthContext>;
+  return (
+    <AuthContext value={value}>
+      {children}
+      <SessionExpiredDialog />
+    </AuthContext>
+  );
+}
+
+/**
+ * Shown over the page when the session is gone (an API 401, another tab signed out, a check on return to the tab).
+ * The page stays, so a form keeps its input; "Sign in" opens the login in a new tab that closes itself and tells this one (ADR-0047).
+ */
+function SessionExpiredDialog() {
+  const { session, messages } = useShell();
+  const expired = useSyncExternalStore(session.subscribe, session.isExpired);
+  const text = messages.sessionExpired;
+  if (!expired) return null;
+  return (
+    <Dialog
+      isOpen
+      onOpenChange={() => undefined}
+      isDismissable={false}
+      role="alertdialog"
+      title={text.title}
+      actions={<Button onPress={session.signIn}>{text.signIn}</Button>}
+    >
+      <Text>{text.body}</Text>
+    </Dialog>
+  );
 }
 
 /** The signed-in user and sign-out. Throws in an app without sign-in: there is no user. */
