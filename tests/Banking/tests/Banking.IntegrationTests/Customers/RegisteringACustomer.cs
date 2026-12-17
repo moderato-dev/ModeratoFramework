@@ -61,9 +61,7 @@ public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<Banking
         using var teller = api.Teller();
         var customerId = await teller.RegisterCustomerAsync("Joan Clarke", onlineBankingUserId: "joan");
 
-        await api.RelayAsync(Cancellation);
-
-        var created = Assert.Single(await BankingTables.ReadAuditTrailAsync(api.Database.ConnectionString, customerId.ToString()), r => r.EntityType == "customer");
+        var created = Assert.Single(await BankingTables.ReadAuditTrailAsync(api.Database, customerId.ToString()), r => r.EntityType == "customer");
         Assert.Equal(("created", "audit.customers.registered"), (created.Action, created.ScopeKey));
         Assert.DoesNotContain("Joan Clarke", created.Changes.GetRawText(), StringComparison.Ordinal);
         Assert.Contains(created.Changes.EnumerateArray(), c => c.GetProperty("field").GetString() == "name");

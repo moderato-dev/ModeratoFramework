@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    HTTP tests of the whole host against real SQL Server (one database per test class): every row of the scenario table
+    HTTP tests of the Banking module alone (no app host) against real SQL Server (one database per test class): every row of the scenario table
     (integration-tests.md), and the asynchronous flows with the relay and the jobs run by hand on a fake clock.
     App: <PackageReference Include="Moderato.Layer.Testing" /> instead of the Moderato.Testing* ProjectReferences.
   -->
@@ -21,9 +21,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
-    <ProjectReference Include="../../src/Banking.Host/Banking.Host.csproj" />
-    <!-- The fixture migrates each test database with the Migrator's own code. -->
-    <ProjectReference Include="../../src/Banking.Migrator/Banking.Migrator.csproj" />
+    <ProjectReference Include="../../src/Banking/Banking.Module/Banking.Module.csproj" />
+    <!-- The fixture migrates each test database with the module's own migrations. -->
+    <ProjectReference Include="../../src/Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />

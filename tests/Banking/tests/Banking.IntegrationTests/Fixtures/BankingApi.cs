@@ -1,25 +1,23 @@
 using Banking.Application.Contracts;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
-using Banking.Host;
+using Banking.Database.Migrations;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Sanctions;
-using Banking.Migrator;
+using Banking.Module;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
-using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Fixtures;
 
 /// <summary>
-/// The Banking host on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules:
+/// The Banking module alone (no app host) on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules:
 /// no exception details, idempotency stores required), with a fake sanctions service behind the real HTTP adapter, the relay
 /// and the job worker off (tests run them), and a hook that saves a concurrent change between a use case's load and save.
 /// </summary>
-public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class BankingApi(TestSqlServer sqlServer) : ModuleFixture<BankingModule>(sqlServer)
 {
     public const string Acme = "acme";
 
@@ -31,18 +29,19 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
 
     protected override string ConnectionStringName => BankingNames.ConnectionStringName;
 
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
-
-    /// <summary>The Migrator's own code, against the test database: every module, and the deploy step is tested too.</summary>
-    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
+    /// <summary>The module's own migrations, against the test database.</summary>
+    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        BankingMigrations.MigrateUp(connectionString);
+        return Task.CompletedTask;
+    }
 
     // <snippet:banking-api-configure-factory>
-    // settings for tests, relay and jobs worker off (the tests run them), fakes for outbound ports.
-    protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
-        .WithSetting("environment", "Testing")
-        .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
-        .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
+    // tenants, fakes for outbound ports; the host already has the relay and the jobs worker off (the tests run them).
+    protected override void ConfigureHost(ModuleHostBuilder builder) => builder
+        .WithTenants(Acme, Globex)
+        .WithCultures("en", "nl")
+        .WithSetting("Moderato:Http:Clients:sanctions:BaseAddress", "https://sanctions.example.com/v1/")
         .ConfigureServices(services =>
         {
             services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);
@@ -64,10 +63,5 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
         Client(tenant, "teller-1", [.. BankingPermissions.All.Where(p => p != BankingPermissions.AccountsReadOwn)]);
 
     /// <summary>Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant would.</summary>
-    public async Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work)
-    {
-        await using var scope = Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
-        return await work(scope.ServiceProvider);
-    }
+    public Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work) => Host.InTenantAsync(tenant, work);
 }

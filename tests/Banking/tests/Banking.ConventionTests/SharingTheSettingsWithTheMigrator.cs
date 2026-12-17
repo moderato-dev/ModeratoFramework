@@ -1,7 +1,7 @@
 using Banking.Host;
 using Banking.Migrator;
 
-namespace Banking.IntegrationTests;
+namespace Banking.ConventionTests;
 
 /// <summary>
 /// The Migrator runs with the host's environment (one set of connection strings and <c>Host:JobsAdapter</c>), so it reads the

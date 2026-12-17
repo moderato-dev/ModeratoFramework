@@ -1,32 +1,29 @@
 using System.Text.Json;
-using Microsoft.Data.SqlClient;
+using Banking.Domain.Shared;
+using Moderato.Auditing.Primitives;
+using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Fixtures;
 
-/// <summary>Reads the audit trail, which the HTTP API does not show (the outbox: Moderato.Testing.Integration's ReadOutboxAsync).</summary>
+/// <summary>
+/// Reads the audit trail of an entity from the module's outbox: the module publishes one audit-recorded message per record
+/// (the audit module that stores them is not installed in a module host; its storage is tested in the app's FlowTests).
+/// Read before <c>RelayAsync</c>: the relay deletes what it sends.
+/// </summary>
 internal static class BankingTables
 {
     public sealed record AuditRow(string EntityType, string EntityId, string Action, string ScopeKey, JsonElement ScopeParameters, JsonElement Changes, string? UserId, string? TenantId);
 
-    public static async Task<IReadOnlyList<AuditRow>> ReadAuditTrailAsync(string connectionString, string entityId)
+    public static async Task<IReadOnlyList<AuditRow>> ReadAuditTrailAsync(TestDatabase database, string entityId)
     {
-        var rows = new List<AuditRow>();
-        await using var connection = new SqlConnection(connectionString);
-        await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new SqlCommand(
-            "SELECT EntityType, EntityId, Action, ScopeKey, ScopeParameters, Changes, UserId, TenantId FROM audit.AuditRecords WHERE EntityId = @id ORDER BY Sequence",
-            connection);
-        command.Parameters.AddWithValue("@id", entityId);
-        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
-        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
-        {
-            rows.Add(new AuditRow(
-                reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
-                JsonElement.Parse(reader.GetString(4)), JsonElement.Parse(reader.GetString(5)),
-                await reader.IsDBNullAsync(6, TestContext.Current.CancellationToken) ? null : reader.GetString(6),
-                await reader.IsDBNullAsync(7, TestContext.Current.CancellationToken) ? null : reader.GetString(7)));
-        }
-
-        return rows;
+        var messages = await database.ReadOutboxAsync(BankingNames.Module, AuditRecordedIntegrationEvent.MessageTypeOf(BankingNames.Module), TestContext.Current.CancellationToken);
+        return [.. messages
+            .Select(m => m.Body)
+            .Where(body => body.GetProperty("entityId").GetString() == entityId)
+            .Select(body => new AuditRow(
+                body.GetProperty("entityType").GetString()!, entityId, body.GetProperty("action").GetString()!,
+                body.GetProperty("scopeKey").GetString()!, body.GetProperty("scopeParameters"), body.GetProperty("changes"),
+                body.TryGetProperty("userId", out var user) ? user.GetString() : null,
+                body.TryGetProperty("tenantId", out var tenant) ? tenant.GetString() : null))];
     }
 }
