@@ -1,5 +1,5 @@
 export { appApi, configureApi, createShellQueryClient, shouldRetry } from './api.js';
-export { Authorized, AuthProvider, useAuth, usePermission, userQueryKey } from './auth-react.js';
+export { Authorized, AuthProvider, useAuth, usePermission, usePermissions, userQueryKey } from './auth-react.js';
 export {
   BffContractError,
   createBffAuth,

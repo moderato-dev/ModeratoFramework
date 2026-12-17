@@ -32,6 +32,7 @@ import {
   shouldRetry,
   ShellProvider,
   UnsavedChangesGuard,
+  useAuth,
   useNavigation,
   type BffAuth,
   type User,
@@ -340,6 +341,68 @@ describe('The shell', () => {
   it('shows page not found for an unknown address', async () => {
     renderApp('/nope');
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  });
+});
+
+describe('An app without sign-in (auth omitted)', () => {
+  function renderPublicApp(path: string) {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const queryClient = createShellQueryClient();
+    const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+      history: createMemoryHistory({ initialEntries: [path] }),
+    });
+    render(
+      <ShellProvider
+        config={parseRuntimeConfig({ apiBaseUrl: '/api', idleTimeoutMinutes: 1 })}
+        queryClient={queryClient}
+        components={components}
+        navigate={vi.fn()}
+        layout={Layout}
+        telemetry={vi.fn()}
+      >
+        <RouterProvider router={router} />
+      </ShellProvider>,
+    );
+    return { fetchSpy };
+  }
+
+  it('renders the page at once without calling the BFF', async () => {
+    const { fetchSpy } = renderPublicApp('/accounts');
+    expect(await screen.findByRole('heading', { name: 'Accounts' })).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it('shows every navigation entry and action: the API decides, there is no user to check', async () => {
+    renderPublicApp('/accounts');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveTextContent('Audit');
+    expect(screen.getByRole('button', { name: 'Close account' })).toBeInTheDocument();
+  });
+
+  it('has no user: useAuth says the app runs without sign-in', async () => {
+    const telemetry = vi.fn();
+    function UserName() {
+      return <p>{useAuth().user.name}</p>;
+    }
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <ShellProvider
+        config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
+        queryClient={createShellQueryClient()}
+        components={components}
+        navigate={vi.fn()}
+        telemetry={telemetry}
+      >
+        <UserName />
+      </ShellProvider>,
+    );
+    await waitFor(() => {
+      expect(telemetry.mock.calls.map(([event]) => (event as { message?: string }).message)).toContainEqual(
+        expect.stringContaining('without sign-in'),
+      );
+    });
+    vi.mocked(console.error).mockRestore();
   });
 });
 

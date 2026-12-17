@@ -25,7 +25,8 @@ import {
 
 export interface ShellProviderProps {
   config: RuntimeConfig;
-  auth: BffAuth;
+  /** The BFF client. Omitted: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no idle sign-out, no user. */
+  auth?: BffAuth;
   queryClient: QueryClient;
   components: UiComponents;
   navigate: (to: string) => void;
@@ -66,15 +67,14 @@ export function ShellProvider({
     [config, auth, telemetry, messages?.shell],
   );
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
+  const framed = <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>;
   const content = (
     <ShellContext value={shell}>
       <UiProvider components={components} navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
         <ErrorBoundary onError={onError}>
           <QueryClientProvider client={queryClient}>
             <components.ToastProvider>
-              <AuthProvider loading={loading}>
-                <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
-              </AuthProvider>
+              {auth ? <AuthProvider loading={loading}>{framed}</AuthProvider> : framed}
             </components.ToastProvider>
           </QueryClientProvider>
         </ErrorBoundary>
@@ -94,24 +94,36 @@ export interface StartAppOptions extends Pick<
   /** Element to render into; default `#root`. */
   container?: Element;
   configUrl?: string;
+  /**
+   * `false`: an app without user sign-in (`--auth none`, ADR-0036): no BFF client, no `/bff` calls, no idle sign-out,
+   * a 401 is shown as a problem instead of sending to login. Default `true`. The template sets it, never a runtime probe.
+   */
+  signIn?: boolean;
 }
 
 /**
  * Boots an app: applies and watches the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
- * 401 → login, problem logging), reports Core Web Vitals and renders the providers and router.
+ * 401 → login, problem logging), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
  */
-export async function startApp({ router, queryClient, container, configUrl, ...rest }: StartAppOptions): Promise<void> {
+export async function startApp({
+  router,
+  queryClient,
+  container,
+  configUrl,
+  signIn = true,
+  ...rest
+}: StartAppOptions): Promise<void> {
   watchColorScheme();
   const config = await loadRuntimeConfig(configUrl);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
-  const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl });
+  const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : undefined;
   const logProblem = problemLogger(telemetry);
   configureApi({
     baseUrl: config.apiBaseUrl,
     fetch: withTraceparent((request) => fetch(request)),
     onProblem: (problem) => {
       logProblem(problem);
-      if (problem.kind === 'unauthorized') auth.login();
+      if (problem.kind === 'unauthorized') auth?.login();
     },
   });
   reportWebVitals(telemetry);
@@ -121,7 +133,7 @@ export async function startApp({ router, queryClient, container, configUrl, ...r
     <StrictMode>
       <ShellProvider
         config={config}
-        auth={auth}
+        {...(auth ? { auth } : {})}
         queryClient={queryClient}
         telemetry={telemetry}
         navigate={(to) => void router.navigate({ to })}
