@@ -36,4 +36,30 @@ public sealed class StayingCached
             output.Reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged,
             $"{output.Value}: {output.Reason}"));
     }
+
+    [Fact]
+    public void A_new_reference_scans_again_and_adds_its_module()
+    {
+        var compilation = GeneratorHarness.CreateHost(GeneratorHarness.CallingHost);
+        var driver = GeneratorHarness.CreateDriver().RunGenerators(compilation, TestContext.Current.CancellationToken);
+
+        var referenced = compilation.AddReferences(GeneratorHarness.CompileModule("Shop.Catalog.Module", """
+            using Microsoft.Extensions.Configuration;
+            using Microsoft.Extensions.DependencyInjection;
+            using Moderato.Modularity;
+
+            namespace Shop.Catalog.Module;
+
+            public sealed class CatalogModule : IModule
+            {
+                public string Name => "catalog";
+                public void Install(IServiceCollection services, IConfiguration configuration) { }
+            }
+            """));
+        var result = driver.RunGenerators(referenced, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+
+        var scans = result.TrackedSteps[ReferencedModulesGenerator.ScanStep].SelectMany(step => step.Outputs).ToList();
+        Assert.Contains(scans, output => output.Reason == IncrementalStepRunReason.Modified);
+        Assert.Contains(result.GeneratedSources, source => source.SourceText.ToString().Contains("global::Shop.Catalog.Module.CatalogModule", StringComparison.Ordinal));
+    }
 }

@@ -59,7 +59,7 @@ internal static class GeneratorHarness
     public static SyntaxTree Parse(string source, string path) =>
         CSharpSyntaxTree.ParseText(source, ParseOptions, path, cancellationToken: TestContext.Current.CancellationToken);
 
-    private static PortableExecutableReference CompileModule(string assemblyName, string source)
+    public static PortableExecutableReference CompileModule(string assemblyName, string source)
     {
         var compilation = CSharpCompilation.Create(
             assemblyName,

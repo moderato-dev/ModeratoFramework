@@ -87,16 +87,16 @@ public static class HostConventions
 
     private static IEnumerable<string> Jobs(IServiceProvider host) => host.GetService<IJobRegistry>()?.JobNames ?? [];
 
-    // A host's declaration runs when the host runs it itself, or another host that declares it does and its adapter crosses
-    // processes (in-process delivery and in-memory jobs never leave the host that declares them).
+    // A host's declaration runs when the host runs it itself, or when both the declaring host and another host that declares it
+    // and runs it cross processes (in-process delivery and in-memory jobs never leave the host that declares them).
     private static IEnumerable<string> NotRun(IEnumerable<(List<string> Declared, (bool IsEnabled, bool IsCrossProcess) Runs)> hosts)
     {
-        var all = hosts.ToList();
+        var all = hosts.Select((host, index) => (Index: index, host.Declared, host.Runs)).ToList();
         return all
             .SelectMany(host => host.Declared.Select(name => (Host: host, Name: name)))
             .Where(item => !all.Any(other => other.Declared.Contains(item.Name, StringComparer.Ordinal)
                 && other.Runs.IsEnabled
-                && (other.Declared == item.Host.Declared || other.Runs.IsCrossProcess)))
+                && (other.Index == item.Host.Index || (item.Host.Runs.IsCrossProcess && other.Runs.IsCrossProcess))))
             .Select(item => item.Name)
             .Distinct(StringComparer.Ordinal);
     }

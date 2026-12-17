@@ -70,6 +70,17 @@ public sealed class RunningEveryBackgroundWorkSomewhere
     }
 
     [Fact]
+    public void In_memory_work_of_the_web_host_is_not_run_by_a_worker_that_crosses_processes()
+    {
+        var message = Violations.Of(() => HostConventions.EverySubscriptionAndJobHasAHost(
+            Host(isReceiving: false, isProcessing: false, [OrderPaid], [SendReceipt], isCrossProcess: false),
+            Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt], isCrossProcess: true)));
+
+        Assert.Contains($"subscription {OrderPaid}", message, StringComparison.Ordinal);
+        Assert.Contains($"job {SendReceipt}", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Hosts_that_do_not_cross_processes_pass_when_each_runs_its_own_work() =>
         HostConventions.EverySubscriptionAndJobHasAHost(
             Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt], isCrossProcess: false),

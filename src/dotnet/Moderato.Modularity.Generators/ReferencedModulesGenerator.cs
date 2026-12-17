@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -34,12 +35,12 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             .Collect()
             .Select(static (calls, _) => !calls.IsEmpty);
 
-        // The scan depends on the referenced assemblies only: the key carries the compilation to scan but compares by reference
-        // identity, so an edit in the host's own source leaves the scan (and everything after it) cached.
+        // The scan depends on the referenced assemblies only: the key compares the references by identity, so an edit in the host's
+        // own source leaves the scan (and everything after it) cached.
         var scanned = context.CompilationProvider
             .Select(static (compilation, _) => new ReferenceSet(compilation))
             .WithComparer(ReferenceSetComparer.Instance)
-            .Select(static (references, cancellationToken) => FindModules(references.Compilation, cancellationToken))
+            .Select(static (references, cancellationToken) => references.Scan(cancellationToken))
             .WithTrackingName(ScanStep);
 
         var modules = isCalled
@@ -64,21 +65,45 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
         }
         && (arguments == 1 || (arguments == 0 && node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax }));
 
+    // Keeps the reference list for the comparison and the compilation only until the scan has run: a pipeline value must not keep
+    // a Compilation alive. References are immutable, so the same instances mean the same content.
     private sealed class ReferenceSet(Compilation compilation)
     {
-        public Compilation Compilation { get; } = compilation;
+        private Compilation? compilation = compilation;
+
+        public ImmutableArray<MetadataReference> References { get; } = [.. compilation.References];
+
+        public EquatableArray<string> Scan(CancellationToken cancellationToken)
+        {
+            var modules = FindModules(compilation ?? throw new InvalidOperationException("The referenced assemblies were scanned already."), cancellationToken);
+            compilation = null;
+            return modules;
+        }
     }
 
     private sealed class ReferenceSetComparer : IEqualityComparer<ReferenceSet>
     {
         public static readonly ReferenceSetComparer Instance = new();
 
-        public bool Equals(ReferenceSet? x, ReferenceSet? y) =>
-            x is not null && y is not null &&
-            x.Compilation.References.Zip(y.Compilation.References, ReferenceEquals).Count(same => same) == x.Compilation.References.Count()
-            && x.Compilation.References.Count() == y.Compilation.References.Count();
+        public bool Equals(ReferenceSet? x, ReferenceSet? y)
+        {
+            if (x is null || y is null || x.References.Length != y.References.Length)
+            {
+                return ReferenceEquals(x, y);
+            }
 
-        public int GetHashCode(ReferenceSet obj) => obj.Compilation.References.Count();
+            for (var i = 0; i < x.References.Length; i++)
+            {
+                if (!ReferenceEquals(x.References[i], y.References[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public int GetHashCode(ReferenceSet obj) => obj.References.Length;
     }
 
     private static EquatableArray<string> FindModules(Compilation compilation, CancellationToken cancellationToken)
