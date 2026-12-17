@@ -1,6 +1,6 @@
 # ADR-0045: ICU via FormatJS in the frontend, vectors shared with the backend
 
-Proposed · frontend · 2026-12-17
+Accepted · frontend · 2026-12-17 (owner, with the clarification on errors and shared forms)
 
 ## Context
 - ADR-0009/0027 had `@moderato/i18n` carry its own ICU parser, formatter and plural rules (a port of the backend's subset); we should not maintain ICU (#42).
@@ -15,6 +15,8 @@ Proposed · frontend · 2026-12-17
 - Date and time styles are configured to the backend's (.NET `d`, `D`, `t`, `T`); the time zone applies to every date and time argument.
 - `select` keys are camelCase (FormatJS rejects `-`): the generator maps enum members `TooLong` → `tooLong`, the backend parser rejects `-`.
 - Frontend-only messages may use full ICU (number and date skeletons); messages shared with the backend stay in the backend's subset.
+- User-facing errors are formatted in the frontend from ProblemDetails `messageKey` + parameters (ADR-0009); the backend subset formats only emails, PDFs and the fallback `detail`.
+- The validator forbids, in shared messages, forms that behave differently on the two sides (e.g. a bare `{n}` for a number: write `{n, number}`).
 - The backend keeps its hand-written ICU subset (`Moderato.Localization`); no .NET library fits (Rejected), and the shared vectors guard it (lead's decision on #42).
 - One set of vectors, `tests/Shared/LocalizationContract/icu-formatting.json`, runs in both test suites (`FormattingTheSharedCases`, `icu-formatting.test.ts`); a behaviour difference is either fixed or listed as known below.
 - Known differences (not in the vectors): FormatJS leaves `{n}` with a number ungrouped and `{d}` with a date unformatted (use `{n, number}`, `{d, date}`; the generated types forbid a `Date` in `{d}`), returns a message with a missing argument unformatted, accepts a lone `}`, keeps `#` literal in a `select` nested in a `plural`, writes a plain space before AM/PM (.NET: narrow no-break space) and a no-break space in French percent (.NET: plain space).

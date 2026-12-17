@@ -31,7 +31,7 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0024](0024-backend-context-propagation-and-names.md)|Context propagation, module names, tenant id|backend|Accepted|
 |[0025](0025-backend-idempotency-transaction-design.md)|Idempotency: one transaction, stored answers|backend|Accepted|
 |[0026](0026-security-frontend-sign-in-via-own-bff.md)|Frontend sign-in through the host's own BFF|security|Accepted|
-|[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port (i18n: see ADR-0045, proposed), QUERY codegen, size budget|frontend|Accepted|
+|[0027](0027-frontend-styling-i18n-codegen-and-size.md)|Frontend: tokens, BEM CSS modules, own ICU port (i18n: see ADR-0045), QUERY codegen, size budget|frontend|Accepted|
 |[0028](0028-frontend-in-the-app-template.md)|Frontend in the app template: local tarballs, host-served build|frontend|Accepted|
 |[0029](0029-testing-fixtures-refuse-unstubbed-outbound-http.md)|Test fixtures refuse outbound HTTP unless stubbed|testing|Accepted|
 |[0030](0030-backend-startup-validation-skipped-at-build-time-openapi.md)|Start-up validation is skipped during the build-time OpenAPI run|backend|Accepted|
@@ -49,4 +49,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0042](0042-framework-package-levels-and-value-objects.md)|Package dependency levels, generated value objects, no error shortcuts|framework|Accepted|
 |[0043](0043-backend-ids-assigned-elsewhere.md)|IDs assigned elsewhere: own local type naming its owner, no `New`|backend|Accepted|
 |[0044](0044-backend-module-edges-hosts-and-route-prefixes.md)|Module edges, web and worker hosts, route prefixes owned by the host|backend|Accepted|
-|[0045](0045-frontend-icu-via-formatjs-and-shared-vectors.md)|ICU via FormatJS in the frontend, vectors shared with the backend|frontend|Proposed|
+|[0045](0045-frontend-icu-via-formatjs-and-shared-vectors.md)|ICU via FormatJS in the frontend, vectors shared with the backend|frontend|Accepted|
