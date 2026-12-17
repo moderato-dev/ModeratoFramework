@@ -3,7 +3,7 @@
 Opinionated framework for business apps on .NET 11, React and Azure. Everything versions together (`version.json`).
 
 ## Goal
-- Technical decisions are made once, here: an AI planning a story builds most of it from the skills, templates, generators and packages; only new or special requirements need input. Later: the ModeratoFactory, an AI factory that builds apps from specs on this framework.
+- Technical decisions are made once, here: an AI planning a story builds most of it from the skills, templates, generators and packages; only new or special requirements need input. Later: the ModeratoFactory ([own repository](https://github.com/moderato-dev/ModeratoFactory)), an AI factory that builds apps from specs on this framework.
 - Self-improving: the framework guides the Factory, and every Factory project feeds back what is missing, wrong, unclear or token-expensive in the framework (#98).
 - The main consumer is an AI working from the skills, so skills, templates, packages and examples stay in sync, enforced by checks.
 - Low token cost to maintain, for the framework and for the apps built on it: rules go into generators, analyzers, convention tests and codemods; skills only explain what cannot be enforced.
@@ -13,7 +13,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Part|Where|Status|
 |-|-|-|
 |Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|Built: dotnet, react, engineering, azure|
-|Decisions|`docs/adr/`|ADR-0001 to 0045, Accepted except 0011 (Experiment) and 0034, 0035, 0045 (Proposed)|
+|Decisions|`docs/adr/`|ADR-0001 to 0045, Accepted except 0011 (Experiment), 0045 (Proposed) and 0034, 0035 (moved to the ModeratoFactory repo)|
 |MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
 |.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
 |JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|

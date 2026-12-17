@@ -38,8 +38,8 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0031](0031-backend-schema-name-collisions-fail-the-document.md)|Schema name collisions fail the OpenAPI document|backend|Accepted|
 |[0032](0032-security-csp-chosen-by-response-content-type.md)|Content Security Policy chosen by response content type|security|Accepted|
 |[0033](0033-framework-a-host-with-zero-modules-is-valid.md)|A host with zero modules is valid|framework|Accepted|
-|[0034](0034-framework-factory-job-runtime.md)|Factory job runtime: ACA Sandboxes, Docker inside the sandbox|framework|Proposed|
-|[0035](0035-framework-factory-pricing-and-scaling.md)|Factory pricing and scaling: Consumption, dispatcher with global and per-tenant caps|framework|Proposed|
+|[0034](0034-framework-factory-job-runtime.md)|Factory job runtime (moved to ModeratoFactory ADR-0001)|framework|Moved|
+|[0035](0035-framework-factory-pricing-and-scaling.md)|Factory pricing and scaling (moved to ModeratoFactory ADR-0002)|framework|Moved|
 |[0036](0036-security-authentication-schemes-and-identities.md)|Authentication schemes, logins, one role source|security|Accepted|
 |[0037](0037-framework-security-scanning-and-dependency-updates.md)|Security scanning and dependency updates: GitHub vs Aikido vs OSS, Renovate, Dependabot alerts|framework|Accepted|
 |[0038](0038-framework-branching-and-release-strategy.md)|Branching and release: trunk, release branches, upstream-first backports|framework|Accepted|

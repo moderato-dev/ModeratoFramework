@@ -2,7 +2,7 @@
 
 Accepted · framework · 2026-12-10
 
-Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtime: see ADR-0034; no Keycloak: fake OIDC provider as a process, see ADR-0036 (#100)
+Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtime: see [ModeratoFactory ADR-0001](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0001-factory-job-runtime.md); no Keycloak: fake OIDC provider as a process, see ADR-0036 (#100)
 
 ## Context
 - Every project needs one reproducible dev environment. A future AI harness runs it as an Azure Container Apps (ACA) Job: no privileged mode, so no Docker daemon; `linux/amd64`; Consumption max 4 vCPU / 8 GiB (2 / 4 in a Consumption-only environment); images ≤ 8 GB.
@@ -87,7 +87,7 @@ Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtim
 |`devcontainers/dotnet:2-11.0` image or features|Ships SDK 11.0.100 and PowerShell (2.05 GB); its Ubuntu 26.04 has no SQL Server packages; features need the devcontainer CLI|
 
 ## Consequences
-- Factory runtime: see ADR-0034 (ACA Jobs no longer assumed).
+- Factory runtime: see [ModeratoFactory ADR-0001](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0001-factory-job-runtime.md) (ACA Jobs no longer assumed).
 - Most agent runs need no SQL: 2 vCPU / 4 GiB, $0.151 per 30 minutes, 50 runs in the free grant.
 - Integration runs add ~8 s and ≤ 0.8 GiB; no extra cost while 2 / 4 suffices. The image is 2.43 GB (≈ 924 MB pull): keep it in an in-region ACR.
 - In-image SQL Server is amd64 only; arm64 hosts use Testcontainers or `MODERATO_TEST_SQL`.
@@ -96,5 +96,5 @@ Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtim
 - SQL Server and SDK updates = rebuild the image; the SDK version is pinned in the base `Dockerfile` (`DOTNET_SDK_VERSION`) next to `global.json`.
 - Base image (#13): one source, `src/devcontainer/Dockerfile`, published by `devcontainer-image.yml` as `ghcr.io/moderato-dev/moderato-devcontainer:<version>` (+ `:<commit sha>`), with SQL Server; no -nosql variant. Private while the framework is proprietary (pull with a read-only token). Repo `.devcontainer/Dockerfile` = `FROM` that tag + app-specific bits: the framework's follows `version.json`, the template's is `MODERATO_VERSION`, Ticketing's is bumped by Dependabot.
 - Shared editor settings (extensions, `init`, `remoteUser`, post-create, host requirements, shared volumes) live in the image's `devcontainer.metadata` label; `devcontainer.json` keeps only the name and per-project volumes.
-- Caches: `moderato-nuget` (NuGet packages) and `moderato-pnpm-store` volumes are shared by all Moderato apps (immutable per version); `MODERATO_ARTIFACTS_PATH` and `node_modules` are per-project volumes, never shared. Warm caches in the image only for the Factory (ADR-0034).
+- Caches: `moderato-nuget` (NuGet packages) and `moderato-pnpm-store` volumes are shared by all Moderato apps (immutable per version); `MODERATO_ARTIFACTS_PATH` and `node_modules` are per-project volumes, never shared. Warm caches in the image only for the Factory (ModeratoFactory ADR-0001).
 - To update: hosting and local-run docs, testing skill and checklist, `Moderato.Testing.Integration`, observability, templates (`compose.yaml`, devcontainer, no AppHost).
