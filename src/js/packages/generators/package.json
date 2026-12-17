@@ -1,6 +1,6 @@
 {
   "name": "@moderato/generators",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "description": "turbo gen generators: `moderato-feature` scaffolds a feature package (routes, typed API, locales, tests).",
   "license": "UNLICENSED",
   "type": "module",

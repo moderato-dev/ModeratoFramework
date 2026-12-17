@@ -1,11 +1,11 @@
 {
   "name": "moderato-dotnet",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "description": "Moderato backend conventions for .NET: modular monolith, domain modelling, result pattern, API, data access, integrations, multitenancy, audit, testing and scaffolding.",
   "dependencies": [
     {
       "name": "moderato-engineering",
-      "version": "=0.1.0"
+      "version": "=0.0.0-dev"
     }
   ],
   "license": "LicenseRef-Moderato-Proprietary",

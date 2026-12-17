@@ -16,6 +16,7 @@ const NOT_DOTNET = [
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
   'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs',
+  'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
 const FRONTEND = ['src/js/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];

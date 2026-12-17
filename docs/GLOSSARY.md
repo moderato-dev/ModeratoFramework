@@ -88,6 +88,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Upstream first|A fix lands on `main` with a test first, then is backported|-|ADR-0038|
 |Backport|Cherry-pick of a merged `main` fix onto a release branch, opened by `korthout/backport-action` on the label `backport release/N.x`|-|ADR-0038|
 |Preview|Pre-release `vX.Y.0-preview.N` from `main`; npm `next`, image `edge`|NuGet prerelease version|ADR-0038|
+|Dev version|`0.0.0-dev`: the version every committed file and local pack carries; only the release workflow stamps a real one|-|ADR-0038|
+|Floating alias|A tag that moves to the newest version it stands for: npm dist-tags `latest`, `latest-N`, `next`; image tags `X.Y`, `X`, `latest`, `edge`|npm dist-tag|ADR-0038|
 |Weekly release|Pending fixes batched into one release per week; critical and high CVEs ship immediately|-|ADR-0038|
 |Vulnerability PR|Renovate PR fixing a CVE from a Dependabot alert; ignores the schedule|-|ADR-0037|
 |Suppression file|Per-tool list of accepted findings, each with a reason and expiry (`.trivyignore`, `.gitleaksignore`, …)|-|ADR-0037|

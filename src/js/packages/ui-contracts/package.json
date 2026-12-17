@@ -1,6 +1,6 @@
 {
   "name": "@moderato/ui-contracts",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "description": "Component contracts (props and events) that features use; an adapter package supplies the implementations.",
   "license": "UNLICENSED",
   "type": "module",

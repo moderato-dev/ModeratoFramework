@@ -2,6 +2,8 @@
 
 Accepted · framework · 2026-12-16
 
+Amendment decided 2026-12-16 (owner, #106): only the release workflow makes a version; committed files carry `0.0.0-dev`. Built 2026-12-17: npm alias `latest-N` instead of `vN` (npm refuses dist-tags that are SemVer ranges)
+
 ## In short
 - **Trunk-based:** `main` + at most one `release/N.x` (previous major, ~1 month). No `develop`, no merging back.
 - **Upstream first:** a fix lands on `main` with a test, then is backported.
@@ -14,7 +16,7 @@ Accepted · framework · 2026-12-16
 ## Context
 - Support window (owner, #79): current major + previous major, the previous one only about one month so apps can move.
 - Integration is mostly AI agents, one PR per issue, a human reviewer. Stories are complete when merged; feature flags possible, not the norm.
-- Releases (owner, 2026-12-16): patch to production as fast as is affordable: fixes batched weekly to save cost, critical and high CVEs immediately; preview channel `X.Y.0-preview.N` from main. Versions immutable, floating aliases (npm `latest`/`next`/`v1` = newest release of the previous major during its support window; image `1.4`/`1`/`latest`/`edge`). Traced by immutable tag + generated changelog linking issues (ADR-0015); stories and ADRs explain the why.
+- Releases (owner, 2026-12-16): patch to production as fast as is affordable: fixes batched weekly to save cost, critical and high CVEs immediately; preview channel `X.Y.0-preview.N` from main. Versions immutable, floating aliases (npm `latest`/`next`/`latest-1` = newest release of the previous major during its support window; image `1.4`/`1`/`latest`/`edge`). Traced by immutable tag + generated changelog linking issues (ADR-0015); stories and ADRs explain the why.
 - CI runs only on ready (non-draft) PRs (Actions minutes). One version for everything (ADR-0007).
 - Research:
 
@@ -49,7 +51,9 @@ Accepted · framework · 2026-12-16
   - **Cadence (owner):** fixes are batched into one weekly release from `main` (and from `release/N.x` when it has backports): fewer releases, merges and update PRs in apps = less cost. A feature or other release in between takes all pending fixes along. **Critical and high CVEs** are released immediately on every supported branch.
   - **Version from the commits** since the last tag (git-cliff `--bumped-version`): minor if a `feat:` merged, otherwise patch; semver holds because `main` never carries a breaking change for the current major.
   - **Breaking changes:** on `main` the new API is added next to the old one (old one `[Obsolete]`, upgrade guide ready), so minors stay compatible. The breaking part (removal, changed behaviour) merges only when the next major starts: `release/N.x` is cut from the last `vN.*` tag first, then `main` takes the breaking PRs and ships them as `vN+1.0.0-preview.M` until `vN+1.0.0`.
-  - **Version on a release branch:** `version.json` on `release/N.x` keeps `N.*`; the release workflow bumps it there with `node scripts/sync-version.mjs`, exactly as on `main`.
+  - **Only the pipeline makes a version (owner, #106):** committed files (`version.json`, packages, SDK, npm manifests, templates, plugins, devcontainer tag) carry the dev placeholder `0.0.0-dev`; local packs use it too. `release.yml` stamps the release version at pack time (`sync-version --set`, never committed); `sync-version --check` fails on a committed real version. Same on `main` and `release/N.x`: the version comes from that branch's tags and commits.
+  - **`release.yml`** (logic in `scripts/lib/release.mjs`, tested): a pushed tag, or dispatched from `main`/`release/N.x` (channel `release` or `preview`; the version from the commits). Refuses another branch, nothing releasable, and a version that already has a tag or release. Stamps, packs, publishes to GitHub Packages (ADR-0013), pushes the devcontainer image, moves the aliases, then creates the GitHub release and tag (notes: git-cliff, sliced per version). Weekly batch = dispatched by hand, no schedule (Actions minutes).
+  - **Floating aliases** move only when no newer version holds them: npm `latest` (newest release), `latest-N` (newest of major N), `next` (newest preview); image `X.Y.Z`, `X.Y`, `X`, `latest`, `edge`. A version is published under its own dist-tag, so npm never moves `latest` by default.
 - **Previews:** `vX.Y.0-preview.N` tagged from `main`; aliases `next` / `edge`.
 - **Now:** until M4 everything stays on `feature/framework-build-out`. After M4: first merge to `main`, then one PR per issue.
 

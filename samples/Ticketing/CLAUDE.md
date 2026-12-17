@@ -2,7 +2,7 @@
 
 Ticketing for event organisers (tenants `acme-events`, `globex-live`): halls with seating, performances with price lists, seat holds and orders, payments at a PSP. Moderato sample app.
 
-Moderato 0.1.0. Conventions come from the Moderato plugins (`.claude/settings.json`); don't derive them elsewhere.
+Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come from the Moderato plugins (`.claude/settings.json`); don't derive them elsewhere.
 
 ## Choices
 |Choice|Value|

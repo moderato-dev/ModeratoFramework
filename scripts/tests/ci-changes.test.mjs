@@ -15,6 +15,8 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md', 'llms.txt']), none));
   test('a skill outside the package references runs no build job', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-react/skills/forms/SKILL.md']), none));
+  test('the release scripts run no build job (their node tests run in checks)', () =>
+    assert.deepEqual(affectedJobs(['scripts/release.mjs', 'scripts/lib/release.mjs', '.github/workflows/release.yml']), none));
   test('a package reference (read by the .NET tests, packed as the package README) runs the .NET job with pack-smoke', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md']), only('dotnet', 'pack')));
   test('a package the templates reference directly also runs template-smoke', () => {
@@ -80,8 +82,13 @@ describe('workflows guard the Actions minutes (Free plan, #133)', () => {
   const dir = join(repoRoot(new URL('../x.mjs', import.meta.url).href), '.github', 'workflows');
   const workflows = readdirSync(dir).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(join(dir, f), 'utf8')]);
 
+  test('release.yml queues releases instead of cancelling one halfway (a half-published version cannot be reused)', () => {
+    const release = workflows.find(([file]) => file === 'release.yml')[1];
+    assert.match(release, /^concurrency:\n {2}group: release\n {2}cancel-in-progress: false(?: #.*)?$/m);
+  });
+
   for (const [file, text] of workflows) {
-    test(`${file} cancels a superseded run of the same workflow and ref`, () => {
+    if (file !== 'release.yml') test(`${file} cancels a superseded run of the same workflow and ref`, () => {
       // A called workflow (e2e-fast.yml) names its group: `github.workflow` is the caller's name there.
       assert.match(text, /^concurrency:\n {2}group: (?:\$\{\{ github\.workflow \}\}|[a-z0-9-]+)-\$\{\{ github\.(?:event\.pull_request\.number \|\| github\.)?ref \}\}$/m);
       assert.match(text, /^\s+cancel-in-progress: true(?: #.*)?$/m);

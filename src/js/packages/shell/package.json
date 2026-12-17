@@ -1,6 +1,6 @@
 {
   "name": "@moderato/shell",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "description": "App shell: runtime config, cookie-BFF auth, providers, router composition of lazy features, error boundaries, forms, URL state, telemetry.",
   "license": "UNLICENSED",
   "type": "module",

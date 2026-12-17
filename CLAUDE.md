@@ -13,7 +13,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 |`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
 |`docs/adr/`|Why (skills cite the number)|
-|`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates; CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
+|`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates, release (`release.yml`); CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
 
 ## Change impact
 |You change|Also update|Gate|
@@ -58,7 +58,7 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 ## Rules
 - TDD always: failing test first. Class + test names read as a specification.
 - Follow the plugins' conventions; this repo eats its own cooking.
-- One version for everything: `version.json` + `node scripts/sync-version.mjs`.
+- One version for everything: `version.json` + `node scripts/sync-version.mjs`; committed it stays `0.0.0-dev`, only `release.yml` makes a version (ADR-0038).
 - Docs: one home per fact (`docs/README.md`), same commit as the code, short. Run `node scripts/docs-check.mjs` before committing.
 - Terms: `docs/GLOSSARY.md`; native .NET terms and APIs first.
 - Long builds/tests: in the background, output to a log file, then search it.

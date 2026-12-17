@@ -23,8 +23,8 @@
       },
       "Moderato.Analyzers": {
         "type": "Direct",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
         "contentHash": "6a6e5CMX2RtuEVEqoJZeEoe8BrKARwf1ky9/qCsR7PJE/xAB1CxTXnaOmyvK2wOLTfFXZArDrpIQwBIcFYBO4w=="
       },
       "Microsoft.Data.SqlClient.Extensions.Abstractions": {

@@ -1,6 +1,6 @@
 # Moderato
 
-> Framework for .NET 11, React and Azure business apps. Version 0.1.0. Conventions live in Claude Code skills; decisions in ADRs.
+> Framework for .NET 11, React and Azure business apps. Version 0.0.0-dev. Conventions live in Claude Code skills; decisions in ADRs.
 
 ## Start
 - [README](README.md): parts and principles
