@@ -25,11 +25,11 @@ public sealed class StartPaymentForCheckout(IPayableOrders orders, IPaymentRepos
         if (await payments.FindByOrderAsync(orderId, cancellationToken) is not null) return MessageOutcome.Handled;
 
         var payable = await orders.GetAsync(integrationEvent.OrderId, cancellationToken);
-        if (payable.IsFailure || !Matches(payable.Value, integrationEvent)) return MessageOutcome.Reject(new OrderNotPayableError(orderId));
+        if (payable.IsFailure || !Matches(payable.Value, integrationEvent)) return MessageOutcome.From(new OrderNotPayableError(orderId));
 
         var payment = Payment.Start(orderId, payable.Value.CustomerId, payable.Value.AmountInCents, payable.Value.Currency, time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 
     private static bool Matches(PayableOrder order, OrderCheckoutRequestedIntegrationEvent checkout) =>

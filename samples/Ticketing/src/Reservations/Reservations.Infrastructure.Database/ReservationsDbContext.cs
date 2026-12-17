@@ -8,10 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Reservations.Infrastructure.Database;
@@ -21,7 +21,7 @@ namespace Reservations.Infrastructure.Database;
 /// tables, and the seatings, orders and discount codes. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class ReservationsDbContext(
-    DbContextOptions<ReservationsDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+    DbContextOptions<ReservationsDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> catalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     /// <inheritdoc />
@@ -34,7 +34,7 @@ public sealed class ReservationsDbContext(
     internal DbSet<DiscountCodeRow> DiscountCodes => Set<DiscountCodeRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(catalogs);
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

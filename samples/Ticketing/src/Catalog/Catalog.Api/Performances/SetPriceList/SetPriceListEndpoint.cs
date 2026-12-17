@@ -9,11 +9,10 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Catalog.Api.Performances.SetPriceList;
 
-/// <summary><c>PUT /catalog/performances/{performanceId}/price-list</c> with <c>If-Match</c>: replaces a draft's price list.</summary>
+/// <summary><c>PUT /api/catalog/performances/{performanceId}/price-list</c> with <c>If-Match</c>: replaces a draft's price list.</summary>
 public sealed class SetPriceListEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -37,11 +36,7 @@ public sealed class SetPriceListEndpoint : IEndpoint
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
             error => error switch
             {
-                PerformanceNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                StaleVersionError e => problems.Create(e, StatusCodes.Status412PreconditionFailed),
                 DuplicatePriceError e => problems.Validation(e, nameof(SetPriceListRequest.Prices)),
-                PerformanceNotDraftError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                UnknownZoneError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
 }

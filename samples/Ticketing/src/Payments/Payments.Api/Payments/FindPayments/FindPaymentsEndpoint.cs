@@ -10,7 +10,7 @@ using Moderato.Contracts;
 
 namespace Payments.Api.Payments.FindPayments;
 
-/// <summary><c>QUERY /payments</c> (JSON body): a page of payments by state, order, customer and start time (back office).</summary>
+/// <summary><c>QUERY /api/payments</c> (JSON body): a page of payments by state, order, customer and start time (back office).</summary>
 public sealed class FindPaymentsEndpoint : IEndpoint
 {
     /// <inheritdoc />

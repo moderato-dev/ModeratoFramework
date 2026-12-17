@@ -5,7 +5,7 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/catalog/halls": {
+    "/api/catalog/halls": {
       "post": {
         "tags": [
           "Catalog"
@@ -160,7 +160,7 @@
         }
       }
     },
-    "/catalog/halls/{hallId}": {
+    "/api/catalog/halls/{hallId}": {
       "get": {
         "tags": [
           "Catalog"
@@ -296,7 +296,7 @@
         }
       }
     },
-    "/catalog/halls/{hallId}/layout": {
+    "/api/catalog/halls/{hallId}/layout": {
       "put": {
         "tags": [
           "Catalog"
@@ -407,7 +407,7 @@
         }
       }
     },
-    "/catalog/performances": {
+    "/api/catalog/performances": {
       "post": {
         "tags": [
           "Catalog"
@@ -534,7 +534,7 @@
         }
       }
     },
-    "/catalog/performances/{performanceId}": {
+    "/api/catalog/performances/{performanceId}": {
       "get": {
         "tags": [
           "Catalog"
@@ -757,7 +757,7 @@
         }
       }
     },
-    "/catalog/performances/{performanceId}/price-list": {
+    "/api/catalog/performances/{performanceId}/price-list": {
       "put": {
         "tags": [
           "Catalog"
@@ -868,7 +868,7 @@
         }
       }
     },
-    "/catalog/performances/{performanceId}/put-on-sale": {
+    "/api/catalog/performances/{performanceId}/put-on-sale": {
       "post": {
         "tags": [
           "Catalog"
@@ -923,7 +923,7 @@
         }
       }
     },
-    "/catalog/performances/{performanceId}/cancel": {
+    "/api/catalog/performances/{performanceId}/cancel": {
       "post": {
         "tags": [
           "Catalog"
@@ -978,7 +978,7 @@
         }
       }
     },
-    "/reservations/performances/{performanceId}/seat-map": {
+    "/api/reservations/performances/{performanceId}/seat-map": {
       "get": {
         "tags": [
           "Reservations"
@@ -1114,7 +1114,7 @@
         }
       }
     },
-    "/reservations/orders": {
+    "/api/reservations/orders": {
       "post": {
         "tags": [
           "Reservations"
@@ -1241,7 +1241,7 @@
         }
       }
     },
-    "/reservations/orders/{orderId}": {
+    "/api/reservations/orders/{orderId}": {
       "get": {
         "tags": [
           "Reservations"
@@ -1377,7 +1377,7 @@
         }
       }
     },
-    "/reservations/orders/{orderId}/discount-code": {
+    "/api/reservations/orders/{orderId}/discount-code": {
       "post": {
         "tags": [
           "Reservations"
@@ -1491,21 +1491,11 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
           }
         }
       }
     },
-    "/reservations/orders/{orderId}/checkout": {
+    "/api/reservations/orders/{orderId}/checkout": {
       "post": {
         "tags": [
           "Reservations"
@@ -1566,21 +1556,11 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
           }
         }
       }
     },
-    "/reservations/orders/{orderId}/cancel": {
+    "/api/reservations/orders/{orderId}/cancel": {
       "post": {
         "tags": [
           "Reservations"
@@ -1621,21 +1601,11 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
           }
         }
       }
     },
-    "/reservations/discount-codes": {
+    "/api/reservations/discount-codes": {
       "post": {
         "tags": [
           "Reservations"
@@ -1762,7 +1732,7 @@
         }
       }
     },
-    "/reservations/discount-codes/{discountCodeId}/deactivate": {
+    "/api/reservations/discount-codes/{discountCodeId}/deactivate": {
       "post": {
         "tags": [
           "Reservations"
@@ -1807,7 +1777,7 @@
         }
       }
     },
-    "/payments/orders/{orderId}/payment": {
+    "/api/payments/orders/{orderId}/payment": {
       "get": {
         "tags": [
           "Payments"
@@ -1943,7 +1913,7 @@
         }
       }
     },
-    "/payments": {
+    "/api/payments": {
       "query": {
         "tags": [
           "Payments"
@@ -1984,7 +1954,7 @@
         }
       }
     },
-    "/payments/{paymentId}/refund": {
+    "/api/payments/{paymentId}/refund": {
       "post": {
         "tags": [
           "Payments"
@@ -2091,7 +2061,7 @@
         }
       }
     },
-    "/payments/webhooks/fake-psp": {
+    "/api/payments/webhooks/fake-psp": {
       "post": {
         "tags": [
           "Payments"
@@ -2125,7 +2095,7 @@
         }
       }
     },
-    "/audit/records": {
+    "/api/moderato/audit/records": {
       "query": {
         "tags": [
           "Audit"

@@ -7,10 +7,10 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Catalog.Infrastructure.Database;
@@ -20,7 +20,7 @@ namespace Catalog.Infrastructure.Database;
 /// tables, and the halls and performances. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class CatalogDbContext(
-    DbContextOptions<CatalogDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+    DbContextOptions<CatalogDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> catalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     /// <inheritdoc />
@@ -31,7 +31,7 @@ public sealed class CatalogDbContext(
     internal DbSet<PerformanceRow> Performances => Set<PerformanceRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(catalogs);
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

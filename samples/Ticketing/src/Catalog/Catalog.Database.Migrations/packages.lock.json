@@ -168,10 +168,10 @@
       "catalog.domain.shared": {
         "type": "Project",
         "dependencies": {
-          "Moderato.Ids": "[0.1.0, )",
-          "Moderato.Ids.Generators": "[0.1.0, )",
           "Moderato.Localization.Generators": "[0.1.0, )",
-          "Moderato.Results": "[0.1.0, )"
+          "Moderato.Results": "[0.1.0, )",
+          "Moderato.StronglyTypedValues": "[0.1.0, )",
+          "Moderato.StronglyTypedValues.Generators": "[0.1.0, )"
         }
       },
       "FluentMigrator": {
@@ -221,18 +221,6 @@
           "System.Threading.RateLimiting": "9.0.21"
         }
       },
-      "Moderato.Ids": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "C5ps/OwuXYuHdAToelO7QTGBKCL2MGQQInZJTtwgbnE/TTigu9yd7q+h1bMPlglEv4GFirRI6huxg5fIRD8VhQ=="
-      },
-      "Moderato.Ids.Generators": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "6NZACcsrv8GVtImSxKsHbyoVB1nhPpbWMEAqDFp2LP/6Fd320+0ZpSRNot9PNhQKRR7K56xteLo4Ls1AGOiC6g=="
-      },
       "Moderato.Localization.Generators": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
@@ -244,6 +232,21 @@
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
         "contentHash": "2iaC5OzGO8LgZCrL3n3p3OfTe664kyEqeBliouw7ERhghyxE9Pye83q0KZ4keJcYiGxrBH4I4pVDJl06ouREIw=="
+      },
+      "Moderato.StronglyTypedValues": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "TfJNO6wqsTmtshzUo3G4RNmkcl/ymzkR8AV9gMZPAzsk+f1cELJ4avQApJrZ6bw8kWgKO7zt8GVLoJJPFq+RlA==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0"
+        }
+      },
+      "Moderato.StronglyTypedValues.Generators": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "8LxjJx06u3UzOgHK5uy803cKcXsrFoDMd56v22WPshDk/2WRQa/3Uo0btxrA/slz+J7oPx4Oox9elNO9ggLNng=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

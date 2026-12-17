@@ -8,7 +8,7 @@ namespace Reservations.IntegrationTests.DiscountCodes;
 [Trait("Category", "slow")]
 public sealed class DeactivateDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private static string Route(DiscountCodeId discountCodeId) => $"/reservations/discount-codes/{discountCodeId}/deactivate";
+    private static string Route(DiscountCodeId discountCodeId) => $"/api/reservations/discount-codes/{discountCodeId}/deactivate";
 
     [Fact]
     public async Task A_deactivated_code_no_longer_applies_and_deactivating_again_changes_nothing()

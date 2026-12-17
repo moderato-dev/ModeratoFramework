@@ -2,7 +2,6 @@ using System.Text.Json;
 using Moderato.Messaging.Abstractions;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
-using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
@@ -31,7 +30,7 @@ public sealed class StartingAPaymentAtCheckout(PaymentsApi api) : IClassFixture<
     {
         var (orderId, checkout) = Order(amountInCents: 4200);
 
-        var delivered = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, checkout, orderId.ToString());
+        var delivered = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, checkout, orderId.ToString());
         await api.RelayAsync(Cancellation);
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
@@ -51,9 +50,9 @@ public sealed class StartingAPaymentAtCheckout(PaymentsApi api) : IClassFixture<
         var (orderId, checkout) = Order();
         var messageId = Guid.CreateVersion7();
 
-        var first = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, checkout, orderId.ToString(), messageId: messageId);
-        var duplicate = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, checkout, orderId.ToString(), messageId: messageId, deliveryCount: 2);
-        var again = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, checkout, orderId.ToString());
+        var first = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, checkout, orderId.ToString(), messageId: messageId);
+        var duplicate = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, checkout, orderId.ToString(), messageId: messageId, deliveryCount: 2);
+        var again = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, checkout, orderId.ToString());
         await api.RelayAsync(Cancellation);
 
         Assert.Equal((DeliveryStatus.Handled, DeliveryStatus.Duplicate, DeliveryStatus.Handled), (first.Status, duplicate.Status, again.Status));
@@ -66,7 +65,7 @@ public sealed class StartingAPaymentAtCheckout(PaymentsApi api) : IClassFixture<
     {
         var (orderId, checkout) = Order(amountInCents: 5000, checkoutAmount: 4000);
 
-        var delivered = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, checkout, orderId.ToString());
+        var delivered = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, checkout, orderId.ToString());
 
         Assert.Equal(DeliveryStatus.Rejected, delivered.Status);
         Assert.Contains("payments.order-not-payable", delivered.Reason, StringComparison.Ordinal);
@@ -80,8 +79,8 @@ public sealed class StartingAPaymentAtCheckout(PaymentsApi api) : IClassFixture<
         var unknownId = new ReservationsOrderId(Guid.CreateVersion7());
         var unknown = expired with { OrderId = unknownId };
 
-        var first = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, expired, expiredId.ToString());
-        var second = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, unknown, unknownId.ToString());
+        var first = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, expired, expiredId.ToString());
+        var second = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, unknown, unknownId.ToString());
 
         Assert.Equal((DeliveryStatus.Rejected, DeliveryStatus.Rejected), (first.Status, second.Status));
     }
@@ -91,7 +90,7 @@ public sealed class StartingAPaymentAtCheckout(PaymentsApi api) : IClassFixture<
     {
         var (orderId, checkout) = Order();
 
-        var delivered = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested, checkout, orderId.ToString(), tenant: PaymentsApi.Globex);
+        var delivered = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType, checkout, orderId.ToString(), tenant: PaymentsApi.Globex);
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
         Assert.NotNull(await api.PaymentForOrderAsync(new OrderId(orderId.Value), PaymentsApi.Globex));

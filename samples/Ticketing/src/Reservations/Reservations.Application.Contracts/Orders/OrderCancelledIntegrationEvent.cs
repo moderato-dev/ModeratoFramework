@@ -18,4 +18,8 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="CancelledAt">When, UTC.</param>
 public sealed record OrderCancelledIntegrationEvent(
     OrderId OrderId, PerformanceId PerformanceId, CancellationReason Reason, Guid? PaymentId, int RefundInCents, string Currency, DateTimeOffset CancelledAt)
-    : IIntegrationEvent;
+    : IIntegrationEvent<OrderCancelledIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "reservations.order-cancelled.v1";
+}

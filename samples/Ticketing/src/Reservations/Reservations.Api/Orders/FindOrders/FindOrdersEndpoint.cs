@@ -13,7 +13,7 @@ using Moderato.Contracts;
 namespace Reservations.Api.Orders.FindOrders;
 
 /// <summary>
-/// <c>QUERY /reservations/orders</c> (JSON body): a page of orders by performance, state, customer and placing time. The back office and
+/// <c>QUERY /api/reservations/orders</c> (JSON body): a page of orders by performance, state, customer and placing time. The back office and
 /// readers see the tenant's orders; a customer only their own (the customer filter is theirs whatever the body says).
 /// </summary>
 public sealed class FindOrdersEndpoint : IEndpoint

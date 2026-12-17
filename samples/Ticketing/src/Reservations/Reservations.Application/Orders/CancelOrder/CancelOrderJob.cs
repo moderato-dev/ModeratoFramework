@@ -1,3 +1,4 @@
+using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Orders;
 using Moderato.Jobs.Abstractions;
 
@@ -12,18 +13,21 @@ namespace Reservations.Application.Orders.CancelOrder;
 public sealed class CancelOrderJob(IOrderRepository orders, TimeProvider time) : IJob<CancelOrderArgs>
 {
     /// <summary>The job name.</summary>
-    public const string Name = "reservations.cancel-order";
+    public static string Name => "reservations.cancel-order";
 
     /// <inheritdoc />
-    public async Task ExecuteAsync(CancelOrderArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(CancelOrderArgs args, JobContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
-        var order = await orders.GetAsync(args.OrderId, cancellationToken)
-            ?? throw new PermanentJobFailureException($"Order {args.OrderId} does not exist.");
-        if (order.IsFinal) return;
+        var order = await orders.GetAsync(args.OrderId, cancellationToken);
+        if (order is null)
+            return JobOutcome.From(new OrderNotFoundError(args.OrderId));
+        if (order.IsFinal)
+            return JobOutcome.Succeeded;
         var cancelled = order.Cancel(args.Reason, time);
-        if (cancelled.IsFailure) return;   // cannot be cancelled for this reason (a paid order by the customer): nothing to do
+        if (cancelled.IsFailure)
+            return JobOutcome.Succeeded;   // cannot be cancelled for this reason (a paid order by the customer): nothing to do
         var saved = await orders.SaveAsync(order, cancellationToken);
-        if (saved.IsFailure) throw new InvalidOperationException($"Order {args.OrderId} changed while cancelling; retrying.");
+        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);
     }
 }

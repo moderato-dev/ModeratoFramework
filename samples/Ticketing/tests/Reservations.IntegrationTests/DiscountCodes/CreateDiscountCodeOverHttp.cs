@@ -8,7 +8,7 @@ namespace Reservations.IntegrationTests.DiscountCodes;
 [Trait("Category", "slow")]
 public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private const string Route = "/reservations/discount-codes";
+    private const string Route = "/api/reservations/discount-codes";
 
     private CreateDiscountCodeRequest Request(string code, int percentage = 20) => new()
     {
@@ -26,7 +26,7 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
 
         await response.AssertStatusAsync(HttpStatusCode.Created);
         var created = await response.ReadAsync<CreateDiscountCodeResponse>();
-        Assert.Equal(($"/reservations/discount-codes/{created.DiscountCodeId}", code), (response.Headers.Location?.ToString(), created.Code));
+        Assert.Equal(((Uri?)null, code), (response.Headers.Location, created.Code));   // no GET for one code: no Location
         Assert.Contains(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, $"discount-code:{created.DiscountCodeId.Value}"),
             row => row.Type == "reservations.audit-recorded.v1" && row.BodyJson.GetProperty("scopeKey").GetString() == "audit.discount-codes.created");
     }

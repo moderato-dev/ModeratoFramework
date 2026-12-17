@@ -1,8 +1,7 @@
 using Moderato.Messaging.Abstractions;
-using Payments.Application.Contracts;
+using Payments.Application.Contracts.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
-using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
 using System.Net;
@@ -21,7 +20,7 @@ public sealed class SettlingPaymentsForOrders(PaymentsApi api) : IClassFixture<P
     private static ReservationsOrderId OrderOf(global::Payments.Domain.Payments.Payment payment) => new(payment.OrderId.Value);
 
     private Task<DeliveryResult> ExpiredAsync(global::Payments.Domain.Payments.Payment payment, Guid? messageId = null, int deliveryCount = 1) =>
-        api.DeliverAsync(ReservationsMessageTypes.OrderExpired,
+        api.DeliverAsync(OrderExpiredIntegrationEvent.MessageType,
             new OrderExpiredIntegrationEvent(OrderOf(payment), new PerformanceId(Guid.CreateVersion7()), api.Time.GetUtcNow()),
             payment.OrderId.ToString(), messageId: messageId, deliveryCount: deliveryCount);
 
@@ -65,7 +64,7 @@ public sealed class SettlingPaymentsForOrders(PaymentsApi api) : IClassFixture<P
     {
         var payment = await api.CheckedOutAsync();
 
-        var delivered = await api.DeliverAsync(ReservationsMessageTypes.OrderCancelled,
+        var delivered = await api.DeliverAsync(OrderCancelledIntegrationEvent.MessageType,
             new OrderCancelledIntegrationEvent(OrderOf(payment), new PerformanceId(Guid.CreateVersion7()), CancellationReason.ByCustomer, null, 0, "EUR", api.Time.GetUtcNow()),
             payment.OrderId.ToString());
 
@@ -78,7 +77,7 @@ public sealed class SettlingPaymentsForOrders(PaymentsApi api) : IClassFixture<P
     {
         var payment = await SucceededAsync();
 
-        var delivered = await api.DeliverAsync(ReservationsMessageTypes.OrderCancelled,
+        var delivered = await api.DeliverAsync(OrderCancelledIntegrationEvent.MessageType,
             new OrderCancelledIntegrationEvent(OrderOf(payment), new PerformanceId(Guid.CreateVersion7()), CancellationReason.PerformanceCancelled,
                 payment.Id.Value, 5000, "EUR", api.Time.GetUtcNow()),
             payment.OrderId.ToString());
@@ -96,10 +95,10 @@ public sealed class SettlingPaymentsForOrders(PaymentsApi api) : IClassFixture<P
         var payment = await SucceededAsync();
         var rejected = new OrderPaymentRejectedIntegrationEvent(OrderOf(payment), payment.Id.Value, 5000, "EUR", PaymentRejectionReason.OrderExpired, api.Time.GetUtcNow());
 
-        var first = await api.DeliverAsync(ReservationsMessageTypes.OrderPaymentRejected, rejected, payment.OrderId.ToString());
-        var again = await api.DeliverAsync(ReservationsMessageTypes.OrderPaymentRejected, rejected, payment.OrderId.ToString());
+        var first = await api.DeliverAsync(OrderPaymentRejectedIntegrationEvent.MessageType, rejected, payment.OrderId.ToString());
+        var again = await api.DeliverAsync(OrderPaymentRejectedIntegrationEvent.MessageType, rejected, payment.OrderId.ToString());
         var requests = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
-            .Count(row => row.Type == PaymentsMessageTypes.RefundRequested);
+            .Count(row => row.Type == RefundRequestedIntegrationEvent.MessageType);
         await api.RelayAsync(Cancellation);
 
         Assert.Equal((DeliveryStatus.Handled, DeliveryStatus.Handled, 1), (first.Status, again.Status, requests));

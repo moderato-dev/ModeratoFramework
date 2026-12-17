@@ -23,9 +23,9 @@ public sealed class ReleaseOrderSeats(ISeatingRepository seatings) :
     private async Task<MessageOutcome> ReleaseAsync(PerformanceId performanceId, OrderId orderId, CancellationToken cancellationToken)
     {
         var seating = await seatings.GetAsync(performanceId, cancellationToken);
-        if (seating is null) return MessageOutcome.Reject(new SeatingNotFoundError(performanceId));
+        if (seating is null) return MessageOutcome.From(new SeatingNotFoundError(performanceId));
         if (!seating.Release(orderId)) return MessageOutcome.Handled;
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

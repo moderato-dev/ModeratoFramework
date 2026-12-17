@@ -10,7 +10,7 @@ namespace Catalog.IntegrationTests.Performances;
 [Trait("Category", "slow")]
 public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
 {
-    private const string Route = "/catalog/performances";
+    private const string Route = "/api/catalog/performances";
 
     private DateTimeOffset NextWeek => api.Time.GetUtcNow().AddDays(7);
 
@@ -26,7 +26,7 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
         });
 
         var location = await response.AssertCreatedAsync();
-        using var read = await manager.SendAsync(HttpMethod.Get, location.ToString());
+        using var read = await manager.SendAsync(HttpMethod.Get, location.PathAndQuery);
         var performance = await read.ReadAsync<PerformanceResponse>();
         Assert.Equal((hallId, "Swan Lake", PerformanceState.Draft, 1L), (performance.HallId, performance.Title, performance.State, performance.Version));
         Assert.Empty(performance.Prices);

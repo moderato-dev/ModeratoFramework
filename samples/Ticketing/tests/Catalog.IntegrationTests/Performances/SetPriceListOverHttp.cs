@@ -59,7 +59,7 @@ public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<Catalog
         var performanceId = await DraftAsync(manager);
 
         using var stale = await manager.SetPricesAsync(performanceId, 5, CatalogCalls.CompletePrices());
-        using var missing = await manager.SendAsync(HttpMethod.Put, $"/catalog/performances/{performanceId}/price-list",
+        using var missing = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/price-list",
             new SetPriceListRequest { Prices = CatalogCalls.CompletePrices() });
 
         await stale.AssertProblemAsync(HttpStatusCode.PreconditionFailed, "concurrency.stale-version");
@@ -89,7 +89,7 @@ public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<Catalog
 
         using var response = await manager.SetPricesAsync(performanceId, 3, []);
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "performances.not-draft");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "performances.not-draft");
         Assert.Equal("The performance is on sale: its prices and times are fixed.", problem.Detail);
     }
 }

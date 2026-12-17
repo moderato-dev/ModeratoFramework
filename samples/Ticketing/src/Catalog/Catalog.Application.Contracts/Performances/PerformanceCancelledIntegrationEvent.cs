@@ -10,4 +10,8 @@ namespace Catalog.Application.Contracts.Performances;
 /// <param name="CancelledAt">When, UTC.</param>
 /// <param name="IsCancelledWhileOnSale">Whether tickets were on sale (sellers refund); <see langword="false"/> for a draft.</param>
 public sealed record PerformanceCancelledIntegrationEvent(
-    PerformanceId PerformanceId, HallId HallId, DateTimeOffset CancelledAt, bool IsCancelledWhileOnSale) : IIntegrationEvent;
+    PerformanceId PerformanceId, HallId HallId, DateTimeOffset CancelledAt, bool IsCancelledWhileOnSale) : IIntegrationEvent<PerformanceCancelledIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "catalog.performance-cancelled.v1";
+}

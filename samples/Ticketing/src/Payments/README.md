@@ -14,7 +14,7 @@ The Payments module (`payments`): one payment per order, paid at a PSP (here the
 Every transition is idempotent; webhook events are applied once per provider event ID (`ProviderEvents` on the payment).
 There is **no retry endpoint**: a failed payment cancels the order in Reservations (`CancelOrderAfterFailedPayment`), so the buyer starts a new order.
 
-## Endpoints (`/payments`)
+## Endpoints (`/api/payments`)
 |Route|What|Who|
 |-|-|-|
 |`GET\|HEAD /orders/{orderId}/payment`|The order's payment with the PSP page (`redirectUrl`); ETag|the buyer of the order, or `payments.read`; others 404|

@@ -183,10 +183,10 @@
       "catalog.domain.shared": {
         "type": "Project",
         "dependencies": {
-          "Moderato.Ids": "[0.1.0, )",
-          "Moderato.Ids.Generators": "[0.1.0, )",
           "Moderato.Localization.Generators": "[0.1.0, )",
-          "Moderato.Results": "[0.1.0, )"
+          "Moderato.Results": "[0.1.0, )",
+          "Moderato.StronglyTypedValues": "[0.1.0, )",
+          "Moderato.StronglyTypedValues.Generators": "[0.1.0, )"
         }
       },
       "payments.database.migrations": {
@@ -199,10 +199,10 @@
       "payments.domain.shared": {
         "type": "Project",
         "dependencies": {
-          "Moderato.Ids": "[0.1.0, )",
-          "Moderato.Ids.Generators": "[0.1.0, )",
           "Moderato.Localization.Generators": "[0.1.0, )",
-          "Moderato.Results": "[0.1.0, )"
+          "Moderato.Results": "[0.1.0, )",
+          "Moderato.StronglyTypedValues": "[0.1.0, )",
+          "Moderato.StronglyTypedValues.Generators": "[0.1.0, )"
         }
       },
       "reservations.database.migrations": {
@@ -215,10 +215,10 @@
       "reservations.domain.shared": {
         "type": "Project",
         "dependencies": {
-          "Moderato.Ids": "[0.1.0, )",
-          "Moderato.Ids.Generators": "[0.1.0, )",
           "Moderato.Localization.Generators": "[0.1.0, )",
-          "Moderato.Results": "[0.1.0, )"
+          "Moderato.Results": "[0.1.0, )",
+          "Moderato.StronglyTypedValues": "[0.1.0, )",
+          "Moderato.StronglyTypedValues.Generators": "[0.1.0, )"
         }
       },
       "FluentMigrator": {
@@ -281,18 +281,6 @@
         "resolved": "0.1.0",
         "contentHash": "2iWAtBdUXokLoX17SQsIlWquF3lo1dSblbeNDoEpCNGAxs6p87uQjPS8SWwagGmanuyqGOW+mi1CrCCGJMOduA=="
       },
-      "Moderato.Ids": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "C5ps/OwuXYuHdAToelO7QTGBKCL2MGQQInZJTtwgbnE/TTigu9yd7q+h1bMPlglEv4GFirRI6huxg5fIRD8VhQ=="
-      },
-      "Moderato.Ids.Generators": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "6NZACcsrv8GVtImSxKsHbyoVB1nhPpbWMEAqDFp2LP/6Fd320+0ZpSRNot9PNhQKRR7K56xteLo4Ls1AGOiC6g=="
-      },
       "Moderato.Jobs": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
@@ -300,7 +288,6 @@
         "contentHash": "lqUH8P2qx5yEkQxHwlkqpwyoseHpiTqhoza9js+6LP5t5IkyHCb8LmkT0pfOoW22FyN/SEvBbvVklvTCeATpkw==",
         "dependencies": {
           "Moderato.Context": "0.1.0",
-          "Moderato.Ids": "0.1.0",
           "Moderato.Jobs.Abstractions": "0.1.0",
           "Moderato.Modularity": "0.1.0",
           "Moderato.MultiTenancy.Abstractions": "0.1.0",
@@ -311,7 +298,10 @@
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "tq4e46NYNfGUsxDAdFlFwh9/lsW7fvPZC+0+hOn7foNMDiAZZVSblgmcH9C7llo2Dnc3qg8KnqJpYIS2kAjl0Q=="
+        "contentHash": "tq4e46NYNfGUsxDAdFlFwh9/lsW7fvPZC+0+hOn7foNMDiAZZVSblgmcH9C7llo2Dnc3qg8KnqJpYIS2kAjl0Q==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0"
+        }
       },
       "Moderato.Localization.Generators": {
         "type": "CentralTransitive",
@@ -348,6 +338,21 @@
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
         "contentHash": "2iaC5OzGO8LgZCrL3n3p3OfTe664kyEqeBliouw7ERhghyxE9Pye83q0KZ4keJcYiGxrBH4I4pVDJl06ouREIw=="
+      },
+      "Moderato.StronglyTypedValues": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "TfJNO6wqsTmtshzUo3G4RNmkcl/ymzkR8AV9gMZPAzsk+f1cELJ4avQApJrZ6bw8kWgKO7zt8GVLoJJPFq+RlA==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0"
+        }
+      },
+      "Moderato.StronglyTypedValues.Generators": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "8LxjJx06u3UzOgHK5uy803cKcXsrFoDMd56v22WPshDk/2WRQa/3Uo0btxrA/slz+J7oPx4Oox9elNO9ggLNng=="
       },
       "Newtonsoft.Json": {
         "type": "CentralTransitive",

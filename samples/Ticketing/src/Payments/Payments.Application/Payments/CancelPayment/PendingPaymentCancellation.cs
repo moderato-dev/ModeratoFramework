@@ -28,6 +28,6 @@ public sealed class PendingPaymentCancellation(IPaymentRepository payments, IPay
 
         payment.Cancel(time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

@@ -33,7 +33,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
@@ -57,7 +57,7 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddStronglyTypedIds(CatalogStronglyTypedIds.Catalog);
+        services.AddStronglyTypedValues(CatalogStronglyTypedValues.Catalog);
         services.AddPermissions(CatalogPermissions.All);
         services.AddModeratoLocalization(localization => localization.AddResources(CatalogMessages.Assembly, CatalogMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
@@ -80,16 +80,16 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
         services.AddScoped<ICatalogPerformances, CatalogPerformances>();   // the synchronous contract for other modules
 
         services.AddMessaging(Name, messaging => messaging
-            .Publishes<PerformancePutOnSaleIntegrationEvent>(CatalogMessageTypes.PerformancePutOnSale)
-            .Publishes<PerformanceCancelledIntegrationEvent>(CatalogMessageTypes.PerformanceCancelled)
-            .Publishes<PerformanceCompletedIntegrationEvent>(CatalogMessageTypes.PerformanceCompleted)
+            .Publishes<PerformancePutOnSaleIntegrationEvent>()
+            .Publishes<PerformanceCancelledIntegrationEvent>()
+            .Publishes<PerformanceCompletedIntegrationEvent>()
             .Handles<PerformancePutOnSale, PublishPerformancePutOnSale>()
             .Handles<PerformanceCancelled, PublishPerformanceCancelled>()
             .Handles<PerformanceCompleted, PublishPerformanceCompleted>()
             .UseCatalogDatabase());
 
         services.AddJobs(Name, jobs => jobs
-            .AddJob<CompletePastPerformancesJob, CompletePastPerformancesArgs>(CompletePastPerformancesJob.Name)
+            .AddJob<CompletePastPerformancesJob>()
             .AddRecurring(CompletePastPerformancesJob.Name, new CompletePastPerformancesArgs(),
                 JobSchedule.Cron(CompletePastPerformancesCron), TimeZone, RecurringScope.PerTenant));
     }

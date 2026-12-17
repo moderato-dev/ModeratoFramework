@@ -2,6 +2,6 @@ using Moderato.Results;
 
 namespace Reservations.Domain.Shared.DiscountCodes;
 
-/// <summary>The discount code does not apply to the order (422).</summary>
+/// <summary>The discount code does not apply to the order.</summary>
 /// <param name="Reason">Why.</param>
-public sealed record DiscountCodeNotApplicableError(DiscountCodeProblem Reason) : DomainError("discount-codes.not-applicable");
+public sealed record DiscountCodeNotApplicableError(DiscountCodeProblem Reason) : RuleViolationError("discount-codes.not-applicable");

@@ -7,7 +7,6 @@ using Payments.Domain.Payments;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
 using Payments.Infrastructure.FakePsp;
-using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
@@ -59,7 +58,7 @@ public static class PaymentsCalls
         var orderId = new ReservationsOrderId(Guid.CreateVersion7());
         var expiresAt = api.Time.GetUtcNow().AddMinutes(15);
         api.Orders.Add(new PayableOrder(orderId, amountInCents, "EUR", ReservationsOrderState.AwaitingPayment, expiresAt, customerId));
-        var delivered = await api.DeliverAsync(ReservationsMessageTypes.OrderCheckoutRequested,
+        var delivered = await api.DeliverAsync(OrderCheckoutRequestedIntegrationEvent.MessageType,
             new OrderCheckoutRequestedIntegrationEvent(orderId, new PerformanceId(Guid.CreateVersion7()), amountInCents, "EUR", "ada@example.com", "Ada Lovelace", expiresAt),
             orderId.ToString(), tenant);
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
@@ -86,7 +85,7 @@ public static class PaymentsCalls
     public static async Task<HttpResponseMessage> NotifyAsync(this PaymentsApi api, SignedNotification notification, string? signature = null)
     {
         using var client = api.CreateAnonymousClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/payments/webhooks/fake-psp", UriKind.Relative))
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/api/payments/webhooks/fake-psp", UriKind.Relative))
         {
             Content = new StringContent(notification.Body, Encoding.UTF8, "application/json"),
         };

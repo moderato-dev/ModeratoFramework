@@ -1,4 +1,3 @@
-using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
@@ -35,9 +34,9 @@ public sealed class PuttingAPerformanceOnSaleReachesSubscribers(CatalogApi api) 
     {
         using var manager = api.Manager();
         var (_, performanceId) = await manager.ReadyToSellAsync(api.Time.GetUtcNow());
-        using var cancelled = await manager.SendAsync(HttpMethod.Post, $"/catalog/performances/{performanceId}/cancel");
+        using var cancelled = await manager.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/cancel");
         var row = Assert.Single(await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString()),
-            message => message.Type == CatalogMessageTypes.PerformanceCancelled);
+            message => message.Type == PerformanceCancelledIntegrationEvent.MessageType);
         var envelope = new MessageEnvelope
         {
             MessageId = row.MessageId, Type = row.Type, Source = row.Source, OccurredAt = row.OccurredAt,
@@ -45,7 +44,7 @@ public sealed class PuttingAPerformanceOnSaleReachesSubscribers(CatalogApi api) 
         };
         var pump = api.Factory.Services.GetRequiredService<IMessagePump>();
 
-        var subscription = $"{CatalogApi.ProbeModule}.{CatalogMessageTypes.PerformanceCancelled}";
+        var subscription = $"{CatalogApi.ProbeModule}.{PerformanceCancelledIntegrationEvent.MessageType}";
 
         var first = await pump.DeliverAsync(subscription, envelope, 1, Cancellation);
         var second = await pump.DeliverAsync(subscription, envelope, 2, Cancellation);

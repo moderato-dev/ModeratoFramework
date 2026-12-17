@@ -8,4 +8,8 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="OrderId">The order.</param>
 /// <param name="PerformanceId">The performance.</param>
 /// <param name="ExpiredAt">When the hold lapsed, UTC.</param>
-public sealed record OrderExpiredIntegrationEvent(OrderId OrderId, PerformanceId PerformanceId, DateTimeOffset ExpiredAt) : IIntegrationEvent;
+public sealed record OrderExpiredIntegrationEvent(OrderId OrderId, PerformanceId PerformanceId, DateTimeOffset ExpiredAt) : IIntegrationEvent<OrderExpiredIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "reservations.order-expired.v1";
+}

@@ -10,7 +10,7 @@ using Moderato.Contracts;
 
 namespace Catalog.Api.Halls.ListHalls;
 
-/// <summary><c>GET /catalog/halls?search=&amp;page=1&amp;pageSize=25</c>: a page of halls by name.</summary>
+/// <summary><c>GET /api/catalog/halls?search=&amp;page=1&amp;pageSize=25</c>: a page of halls by name.</summary>
 public sealed class ListHallsEndpoint : IEndpoint
 {
     /// <inheritdoc />

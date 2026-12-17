@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Halls.CreateHall;
 
-/// <summary><c>POST /catalog/halls</c>: creates a hall with its layout.</summary>
+/// <summary><c>POST /api/catalog/halls</c>: creates a hall with its layout.</summary>
 public sealed class CreateHallEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -30,11 +30,10 @@ public sealed class CreateHallEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         CreateHallRequest request, CreateHallHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.Created($"/catalog/halls/{ok.HallId}", ok),
+            ok => TypedResults.CreatedAtRoute(ok, "GetHall", new { hallId = ok.HallId }),
             error => error switch
             {
                 InvalidHallNameError e => problems.Validation(e, nameof(CreateHallRequest.Name)),
-                InvalidHallLayoutError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                HallCapacityExceededError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                _ => problems.From(error),
             });
 }

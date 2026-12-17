@@ -13,7 +13,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances.SchedulePerformance;
 
-/// <summary><c>POST /catalog/performances</c> with <c>Idempotency-Key</c>: schedules a draft performance in a hall.</summary>
+/// <summary><c>POST /api/catalog/performances</c> with <c>Idempotency-Key</c>: schedules a draft performance in a hall.</summary>
 public sealed class SchedulePerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -31,13 +31,12 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         SchedulePerformanceRequest request, SchedulePerformanceHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.Created($"/catalog/performances/{ok.PerformanceId}", ok),
+            ok => TypedResults.CreatedAtRoute(ok, "GetPerformance", new { performanceId = ok.PerformanceId }),
             error => error switch
             {
                 InvalidPerformanceTitleError e => problems.Validation(e, nameof(SchedulePerformanceRequest.Title)),
                 InvalidPerformanceTimesError e => problems.Validation(e, nameof(SchedulePerformanceRequest.EndsAt)),
                 HallNotFoundError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),   // a reference in the body, not the resource
-                PerformanceStartNotInFutureError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PerformanceOverlapsError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                _ => problems.From(error),
             });
 }

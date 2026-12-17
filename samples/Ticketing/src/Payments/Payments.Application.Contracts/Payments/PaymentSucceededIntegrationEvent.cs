@@ -10,4 +10,8 @@ namespace Payments.Application.Contracts.Payments;
 /// <param name="Currency">ISO 4217, <c>EUR</c>.</param>
 /// <param name="SucceededAt">When, UTC.</param>
 public sealed record PaymentSucceededIntegrationEvent(OrderId OrderId, PaymentId PaymentId, int AmountInCents, string Currency, DateTimeOffset SucceededAt)
-    : IIntegrationEvent;
+    : IIntegrationEvent<PaymentSucceededIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "payments.payment-succeeded.v1";
+}

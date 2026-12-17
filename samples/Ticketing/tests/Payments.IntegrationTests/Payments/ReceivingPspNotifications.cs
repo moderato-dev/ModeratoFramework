@@ -1,13 +1,13 @@
 using System.Net;
 using Moderato.Testing.Integration;
-using Payments.Application.Contracts;
+using Payments.Application.Contracts.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
 /// <summary>
-/// The webhook <c>POST /payments/webhooks/fake-psp</c>: anonymous, authenticated by the HMAC signature of the raw body, in the tenant of
+/// The webhook <c>POST /api/payments/webhooks/fake-psp</c>: anonymous, authenticated by the HMAC signature of the raw body, in the tenant of
 /// the signed merchant account, applied once per event ID.
 /// </summary>
 [Trait("Category", "slow")]
@@ -23,7 +23,7 @@ public sealed class ReceivingPspNotifications(PaymentsApi api) : IClassFixture<P
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal(PaymentState.Succeeded, (await api.ReloadAsync(payment)).State);
         var succeeded = Assert.Single(await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()),
-            row => row.Type == PaymentsMessageTypes.PaymentSucceeded);
+            row => row.Type == PaymentSucceededIntegrationEvent.MessageType);
         Assert.Equal((payment.OrderId.Value, payment.Id.Value, 3700), (succeeded.BodyJson.GetProperty("orderId").GetGuid(),
             succeeded.BodyJson.GetProperty("paymentId").GetGuid(), succeeded.BodyJson.GetProperty("amountInCents").GetInt32()));
         Assert.Equal(PaymentsApi.Acme, succeeded.HeaderValues["tenant-id"]);
@@ -40,7 +40,7 @@ public sealed class ReceivingPspNotifications(PaymentsApi api) : IClassFixture<P
         var stored = await api.ReloadAsync(payment);
         Assert.Equal((PaymentState.Failed, "card-declined"), (stored.State, stored.FailureReason));
         var failed = Assert.Single(await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()),
-            row => row.Type == PaymentsMessageTypes.PaymentFailed);
+            row => row.Type == PaymentFailedIntegrationEvent.MessageType);
         Assert.Equal("card-declined", failed.BodyJson.GetProperty("reason").GetString());
     }
 
@@ -56,7 +56,7 @@ public sealed class ReceivingPspNotifications(PaymentsApi api) : IClassFixture<P
         await first.AssertStatusAsync(HttpStatusCode.OK);
         await second.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Single(await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()),
-            row => row.Type == PaymentsMessageTypes.PaymentSucceeded);
+            row => row.Type == PaymentSucceededIntegrationEvent.MessageType);
     }
 
     [Fact]

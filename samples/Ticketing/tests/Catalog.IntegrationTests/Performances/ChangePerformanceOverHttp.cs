@@ -12,7 +12,7 @@ public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
 {
     private static async Task<HttpResponseMessage> PatchAsync(HttpClient client, object performanceId, string operations)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Patch, new Uri($"/catalog/performances/{performanceId}", UriKind.Relative))
+        using var request = new HttpRequestMessage(HttpMethod.Patch, new Uri($"/api/catalog/performances/{performanceId}", UriKind.Relative))
         {
             Content = new StringContent(operations, Encoding.UTF8, "application/json-patch+json"),
         };
@@ -71,7 +71,7 @@ public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
 
         await moved.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal(draft.StartsAt.AddDays(1), (await moved.ReadAsync<PerformanceResponse>()).StartsAt);
-        await refused.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "performances.not-draft");
+        await refused.AssertProblemAsync(HttpStatusCode.Conflict, "performances.not-draft");
     }
 
     // The test values are the JSON the client read, as it read it.

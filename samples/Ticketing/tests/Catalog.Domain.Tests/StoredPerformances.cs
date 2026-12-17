@@ -1,7 +1,7 @@
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 
 namespace Catalog.Domain.Tests;
 

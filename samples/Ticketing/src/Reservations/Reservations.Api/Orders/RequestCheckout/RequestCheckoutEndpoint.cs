@@ -10,11 +10,10 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Context;
-using Moderato.Results;
 
 namespace Reservations.Api.Orders.RequestCheckout;
 
-/// <summary><c>POST /reservations/orders/{orderId}/checkout</c>: fixes the amount and asks Payments to start a payment (idempotent for the same buyer).</summary>
+/// <summary><c>POST /api/reservations/orders/{orderId}/checkout</c>: fixes the amount and asks Payments to start a payment (idempotent for the same buyer).</summary>
 public sealed class RequestCheckoutEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -27,8 +26,7 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
-           .ProducesProblem(StatusCodes.Status409Conflict)
-           .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+           .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<IResult> HandleAsync(
         OrderId orderId, RequestCheckoutRequest request, RequestCheckoutHandler handler, ICurrentUser user, IAuthorizationService authorization,
@@ -39,9 +37,6 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
             {
                 InvalidBuyerError e => problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
                     ? nameof(RequestCheckoutRequest.BuyerEmail) : nameof(RequestCheckoutRequest.BuyerName)),
-                OrderNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                OrderNotPendingError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                HoldExpiredError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
 }

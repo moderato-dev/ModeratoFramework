@@ -8,7 +8,7 @@ namespace Reservations.IntegrationTests.DiscountCodes;
 [Trait("Category", "slow")]
 public sealed class FindDiscountCodesOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private const string Route = "/reservations/discount-codes";
+    private const string Route = "/api/reservations/discount-codes";
 
     [Fact]
     public async Task Codes_are_found_by_prefix_and_activity_in_code_order()
@@ -18,7 +18,7 @@ public sealed class FindDiscountCodesOverHttp(ReservationsApi api) : IClassFixtu
         var alpha = await api.CreateCodeAsync($"{prefix}-ALPHA");
         var gone = await api.CreateCodeAsync($"{prefix}-GONE");
         using var marketing = api.Marketing();
-        using var deactivated = await marketing.SendAsync(HttpMethod.Post, $"/reservations/discount-codes/{gone.DiscountCodeId}/deactivate");
+        using var deactivated = await marketing.SendAsync(HttpMethod.Post, $"/api/reservations/discount-codes/{gone.DiscountCodeId}/deactivate");
 
         using var all = await marketing.QueryAsync(Route, new FindDiscountCodesQuery { CodeStartsWith = ReservationsCalls.LowerCase(prefix) });
         using var active = await marketing.QueryAsync(Route, new FindDiscountCodesQuery { CodeStartsWith = prefix, IsActive = true });

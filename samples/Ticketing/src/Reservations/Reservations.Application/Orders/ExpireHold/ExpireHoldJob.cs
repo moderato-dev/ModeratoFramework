@@ -1,3 +1,4 @@
+using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Orders;
 using Moderato.Jobs.Abstractions;
 
@@ -12,16 +13,18 @@ namespace Reservations.Application.Orders.ExpireHold;
 public sealed class ExpireHoldJob(IOrderRepository orders, TimeProvider time) : IJob<ExpireHoldArgs>
 {
     /// <summary>The job name.</summary>
-    public const string Name = "reservations.expire-hold";
+    public static string Name => "reservations.expire-hold";
 
     /// <inheritdoc />
-    public async Task ExecuteAsync(ExpireHoldArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(ExpireHoldArgs args, JobContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
-        var order = await orders.GetAsync(args.OrderId, cancellationToken)
-            ?? throw new PermanentJobFailureException($"Order {args.OrderId} does not exist.");
-        if (!order.Expire(time)) return;
+        var order = await orders.GetAsync(args.OrderId, cancellationToken);
+        if (order is null)
+            return JobOutcome.From(new OrderNotFoundError(args.OrderId));
+        if (!order.Expire(time))
+            return JobOutcome.Succeeded;
         var saved = await orders.SaveAsync(order, cancellationToken);
-        if (saved.IsFailure) throw new InvalidOperationException($"Order {args.OrderId} changed while expiring; retrying.");
+        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);
     }
 }

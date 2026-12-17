@@ -65,7 +65,7 @@ public static class CatalogCalls
 
     public static async Task<HallId> CreateHallAsync(this HttpClient client, string? name = null, IReadOnlyList<ZoneLayout>? zones = null)
     {
-        using var response = await client.PostWithKeyAsync("/catalog/halls",
+        using var response = await client.PostWithKeyAsync("/api/catalog/halls",
             new CreateHallRequest { Name = name ?? $"Hall {Guid.NewGuid():N}", Zones = zones ?? SmallHall() });
         await response.AssertStatusAsync(HttpStatusCode.Created);
         return (await response.ReadAsync<CreateHallResponse>()).HallId;
@@ -74,7 +74,7 @@ public static class CatalogCalls
     public static async Task<PerformanceId> ScheduleAsync(
         this HttpClient client, HallId hallId, DateTimeOffset startsAt, TimeSpan? duration = null, string title = "Swan Lake")
     {
-        using var response = await client.PostWithKeyAsync("/catalog/performances", new SchedulePerformanceRequest
+        using var response = await client.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
             HallId = hallId, Title = title, StartsAt = startsAt, EndsAt = startsAt + (duration ?? TimeSpan.FromHours(2)),
         });
@@ -84,21 +84,21 @@ public static class CatalogCalls
 
     public static async Task<PerformanceResponse> GetPerformanceAsync(this HttpClient client, PerformanceId performanceId)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/catalog/performances/{performanceId}");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadAsync<PerformanceResponse>();
     }
 
     public static async Task<HallResponse> GetHallAsync(this HttpClient client, HallId hallId)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/catalog/halls/{hallId}");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadAsync<HallResponse>();
     }
 
     public static Task<HttpResponseMessage> SetPricesAsync(
         this HttpClient client, PerformanceId performanceId, long version, IReadOnlyList<TicketPrice> prices) =>
-        client.SendAsync(HttpMethod.Put, $"/catalog/performances/{performanceId}/price-list", new SetPriceListRequest { Prices = prices },
+        client.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/price-list", new SetPriceListRequest { Prices = prices },
             request => request.WithIfMatch(new EntityTagHeaderValue($"\"{version}\"")));
 
     /// <summary>A draft in a new small hall with a complete price list, starting <paramref name="startsIn"/> from now.</summary>
@@ -115,7 +115,7 @@ public static class CatalogCalls
 
     public static async Task PutOnSaleAsync(this HttpClient client, PerformanceId performanceId)
     {
-        using var response = await client.SendAsync(HttpMethod.Post, $"/catalog/performances/{performanceId}/put-on-sale");
+        using var response = await client.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/put-on-sale");
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 }

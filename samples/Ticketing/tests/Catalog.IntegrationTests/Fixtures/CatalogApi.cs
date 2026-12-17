@@ -65,9 +65,9 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
         {
             services.AddSingleton<CatalogEventsProbe>();
             services.AddMessaging(ProbeModule, messaging => messaging
-                .Subscribes<PerformancePutOnSaleIntegrationEvent, CatalogEventsProbeHandler>(CatalogMessageTypes.PerformancePutOnSale)
-                .Subscribes<PerformanceCancelledIntegrationEvent, CatalogEventsProbeHandler>(CatalogMessageTypes.PerformanceCancelled)
-                .Subscribes<PerformanceCompletedIntegrationEvent, CatalogEventsProbeHandler>(CatalogMessageTypes.PerformanceCompleted)
+                .On<PerformancePutOnSaleIntegrationEvent>().HandleWith<CatalogEventsProbeHandler>()
+                .On<PerformanceCancelledIntegrationEvent>().HandleWith<CatalogEventsProbeHandler>()
+                .On<PerformanceCompletedIntegrationEvent>().HandleWith<CatalogEventsProbeHandler>()
                 .UseInMemoryStores());
 
             services.AddSingleton<ConcurrentWrites>();

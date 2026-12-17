@@ -7,7 +7,7 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary><c>QUERY /payments</c>: the back office's paged list, newest first, filtered by state, order and customer.</summary>
+/// <summary><c>QUERY /api/payments</c>: the back office's paged list, newest first, filtered by state, order and customer.</summary>
 [Trait("Category", "slow")]
 public sealed class FindPaymentsOverHttp(PaymentsApi api) : IClassFixture<PaymentsApi>
 {
@@ -22,8 +22,8 @@ public sealed class FindPaymentsOverHttp(PaymentsApi api) : IClassFixture<Paymen
         using var notified = await api.NotifyAsync(api.NotificationFor(paid));
         using var office = api.BackOffice();
 
-        using var pending = await office.QueryAsync("/payments", new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Pending, PageSize = 1 });
-        using var succeeded = await office.QueryAsync("/payments", new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Succeeded });
+        using var pending = await office.QueryAsync("/api/payments", new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Pending, PageSize = 1 });
+        using var succeeded = await office.QueryAsync("/api/payments", new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Succeeded });
 
         await pending.AssertStatusAsync(HttpStatusCode.OK);
         var page = await pending.ReadAsync<PagedResult<PaymentListItem>>();
@@ -38,8 +38,8 @@ public sealed class FindPaymentsOverHttp(PaymentsApi api) : IClassFixture<Paymen
         using var customer = api.Customer();
         using var office = api.BackOffice();
 
-        using var forbidden = await customer.QueryAsync("/payments", new FindPaymentsQuery());
-        using var tooBig = await office.QueryAsync("/payments", new FindPaymentsQuery { PageSize = 101 });
+        using var forbidden = await customer.QueryAsync("/api/payments", new FindPaymentsQuery());
+        using var tooBig = await office.QueryAsync("/api/payments", new FindPaymentsQuery { PageSize = 101 });
 
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, tooBig.StatusCode);

@@ -16,6 +16,6 @@ public sealed class CloseSalesForCompletedPerformance(ISeatingRepository seating
         var seating = await seatings.GetAsync(new PerformanceId(integrationEvent.PerformanceId.Value), cancellationToken);
         if (seating is null || !seating.Close(SalesClosedReason.Completed)) return MessageOutcome.Handled;
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

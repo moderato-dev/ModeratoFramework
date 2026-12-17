@@ -10,7 +10,7 @@ namespace Catalog.IntegrationTests.Halls;
 [Trait("Category", "slow")]
 public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
 {
-    private const string Route = "/catalog/halls";
+    private const string Route = "/api/catalog/halls";
 
     [Fact]
     public async Task A_manager_creates_a_hall_and_finds_it_at_its_Location()
@@ -20,7 +20,7 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
         using var response = await manager.PostWithKeyAsync(Route, new CreateHallRequest { Name = "Main hall", Zones = CatalogCalls.SmallHall() });
 
         var location = await response.AssertCreatedAsync();
-        using var read = await manager.SendAsync(HttpMethod.Get, location.ToString());
+        using var read = await manager.SendAsync(HttpMethod.Get, location.PathAndQuery);
         var hall = await read.ReadAsync<HallResponse>();
         Assert.Equal(("Main hall", 8, 1L), (hall.Name, hall.Capacity, hall.Version));
         Assert.Equal(["Stalls", "Balcony"], hall.Zones.Select(zone => zone.Name));

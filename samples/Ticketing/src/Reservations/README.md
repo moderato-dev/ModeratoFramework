@@ -2,7 +2,7 @@
 
 The Reservations module (`reservations`): seatings (one per performance on sale), orders (hold → checkout → paid) and discount codes. Generated with `dotnet new moderato-module`; reaches Catalog only through `Catalog.Application.Contracts`.
 
-## Endpoints (`/reservations`)
+## Endpoints (`/api/reservations`)
 |Route|Use case|Permission|
 |-|-|-|
 |`GET\|HEAD /performances/{performanceId}/seat-map`|Seat states and current prices; ETag|place, manage or read|

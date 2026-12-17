@@ -1,4 +1,4 @@
-using Reservations.Application.Contracts;
+using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
@@ -51,7 +51,7 @@ public sealed class CancellingAPerformanceCancelsItsOrders(ReservationsApi api) 
         await api.Jobs.AdvanceAsync(TimeSpan.FromSeconds(1), api.Time.Advance, Cancellation);
 
         var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
-            message => message.Type == ReservationsMessageTypes.OrderCancelled);
+            message => message.Type == OrderCancelledIntegrationEvent.MessageType);
         Assert.Equal("PerformanceCancelled", row.BodyJson.GetProperty("reason").GetString());
     }
 

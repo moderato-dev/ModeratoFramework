@@ -12,7 +12,7 @@ namespace Catalog.IntegrationTests.Halls;
 [Trait("Category", "slow")]
 public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
 {
-    private const string Route = "/catalog/halls";
+    private const string Route = "/api/catalog/halls";
 
     [Fact]
     public async Task Halls_are_listed_by_name_in_pages_with_the_totals()

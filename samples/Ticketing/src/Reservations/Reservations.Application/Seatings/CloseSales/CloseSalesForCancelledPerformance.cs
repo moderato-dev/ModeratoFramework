@@ -39,6 +39,6 @@ public sealed class CloseSalesForCancelledPerformance(ISeatingRepository seating
                 JobOptions.Deduplicate($"cancel-order:{orderId}"), cancellationToken);
         if (!seating.Close(SalesClosedReason.Cancelled)) return MessageOutcome.Handled;
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

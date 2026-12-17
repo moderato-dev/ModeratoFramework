@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Reservations.Api.DiscountCodes.CreateDiscountCode;
 
-/// <summary><c>POST /reservations/discount-codes</c> with <c>Idempotency-Key</c>: creates a discount code.</summary>
+/// <summary><c>POST /api/reservations/discount-codes</c> with <c>Idempotency-Key</c>: creates a discount code.</summary>
 public sealed class CreateDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -30,11 +30,11 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         CreateDiscountCodeRequest request, CreateDiscountCodeHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.Created($"/reservations/discount-codes/{ok.DiscountCodeId}", ok),
+            ok => TypedResults.Created((string?)null, ok),
             error => error switch
             {
                 InvalidDiscountCodeError e => problems.Validation(e, FieldOf(e.Problem)),
-                DiscountCodeTakenError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
 
     private static string FieldOf(DiscountCodeDefinitionProblem problem) => problem switch

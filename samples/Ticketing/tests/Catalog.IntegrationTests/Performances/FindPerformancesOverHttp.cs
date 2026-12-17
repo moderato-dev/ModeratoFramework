@@ -10,7 +10,7 @@ namespace Catalog.IntegrationTests.Performances;
 [Trait("Category", "slow")]
 public sealed class FindPerformancesOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
 {
-    private const string Route = "/catalog/performances";
+    private const string Route = "/api/catalog/performances";
 
     [Fact]
     public async Task Performances_are_found_by_hall_state_and_start_range_ordered_by_start()

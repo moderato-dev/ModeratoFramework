@@ -8,7 +8,7 @@ namespace Reservations.IntegrationTests.Orders;
 [Trait("Category", "slow")]
 public sealed class RemoveDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private static string Route(OrderId orderId) => $"/reservations/orders/{orderId}/discount-code";
+    private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}/discount-code";
 
     [Fact]
     public async Task Removing_the_code_restores_the_full_price_and_removing_it_again_changes_nothing()
@@ -38,7 +38,7 @@ public sealed class RemoveDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
 
         using var response = await customer.SendAsync(HttpMethod.Delete, Route(placed.OrderId));
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "orders.not-pending");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "orders.not-pending");
         Assert.Equal("awaiting-payment", problem.GetParameter<string>("state"));
     }
 

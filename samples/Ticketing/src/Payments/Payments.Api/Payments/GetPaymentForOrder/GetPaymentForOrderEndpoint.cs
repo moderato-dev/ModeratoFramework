@@ -13,7 +13,7 @@ using Moderato.Context;
 namespace Payments.Api.Payments.GetPaymentForOrder;
 
 /// <summary>
-/// <c>GET|HEAD /payments/orders/{orderId}/payment</c>: the order's payment (state, the PSP's page to pay on) for the order's customer
+/// <c>GET|HEAD /api/payments/orders/{orderId}/payment</c>: the order's payment (state, the PSP's page to pay on) for the order's customer
 /// or the back office (<c>payments.read</c>); others: 404. ETag = version.
 /// </summary>
 public sealed class GetPaymentForOrderEndpoint : IEndpoint
@@ -33,5 +33,5 @@ public sealed class GetPaymentForOrderEndpoint : IEndpoint
         HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(orderId, await PaymentCallers.ReaderAsync(user, context.User, authorization), cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
 }

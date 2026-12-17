@@ -48,33 +48,33 @@ public static class TicketingCalls
     public static async Task<PerformanceId> OnSaleAsync(this TicketingApi api, int seats = 8, string tenant = TicketingApi.Acme)
     {
         using var programmer = api.Programmer(tenant);
-        using var hall = await programmer.PostWithKeyAsync("/catalog/halls", new CreateHallRequest
+        using var hall = await programmer.PostWithKeyAsync("/api/catalog/halls", new CreateHallRequest
         {
             Name = $"Hall {Guid.NewGuid():N}",
             Zones = [new() { Name = "Stalls", Rows = [new() { Label = "S", Seats = [.. Enumerable.Range(1, seats).Select(seat => $"S{seat}")] }] }],
         });
         await hall.AssertStatusAsync(HttpStatusCode.Created);
         var startsAt = api.Time.GetUtcNow().AddDays(7);
-        using var scheduled = await programmer.PostWithKeyAsync("/catalog/performances", new SchedulePerformanceRequest
+        using var scheduled = await programmer.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
             HallId = (await hall.ReadAsync<CreateHallResponse>()).HallId, Title = "Swan Lake", StartsAt = startsAt, EndsAt = startsAt.AddHours(2),
         });
         await scheduled.AssertStatusAsync(HttpStatusCode.Created);
         var performanceId = (await scheduled.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;
-        using var draft = await programmer.SendAsync(HttpMethod.Get, $"/catalog/performances/{performanceId}");
+        using var draft = await programmer.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
         var version = (await draft.ReadAsync<PerformanceResponse>()).Version;
-        using var priced = await programmer.SendAsync(HttpMethod.Put, $"/catalog/performances/{performanceId}/price-list", new SetPriceListRequest
+        using var priced = await programmer.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/price-list", new SetPriceListRequest
         {
             Prices = [.. Enum.GetValues<CatalogTicketType>().Select(type => new TicketPrice { Zone = "Stalls", TicketType = type, PriceInCents = type == CatalogTicketType.Adult ? 2500 : 1500 })],
         }, request => request.WithIfMatch(new EntityTagHeaderValue($"\"{version}\"")));
         await priced.AssertStatusAsync(HttpStatusCode.OK);
-        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/catalog/performances/{performanceId}/put-on-sale");
+        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/put-on-sale");
         await onSale.AssertStatusAsync(HttpStatusCode.NoContent);
         var reservationsId = new PerformanceId(performanceId.Value);
         using var buyer = api.Customer("programmer-check", tenant);
         await api.SettleAsync(async () =>
         {
-            using var seatMap = await buyer.SendAsync(HttpMethod.Get, $"/reservations/performances/{reservationsId}/seat-map");
+            using var seatMap = await buyer.SendAsync(HttpMethod.Get, $"/api/reservations/performances/{reservationsId}/seat-map");
             return seatMap.StatusCode == HttpStatusCode.OK;
         }, Cancellation);
         return reservationsId;
@@ -84,7 +84,7 @@ public static class TicketingCalls
     public static async Task CancelPerformanceAsync(this TicketingApi api, PerformanceId performanceId, string tenant = TicketingApi.Acme)
     {
         using var programmer = api.Programmer(tenant);
-        using var response = await programmer.SendAsync(HttpMethod.Post, $"/catalog/performances/{new CatalogPerformanceId(performanceId.Value)}/cancel");
+        using var response = await programmer.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{new CatalogPerformanceId(performanceId.Value)}/cancel");
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
@@ -94,7 +94,7 @@ public static class TicketingCalls
         using var office = api.BackOffice();
         var code = $"FLOW-{Guid.NewGuid():N}"[..14].ToUpperInvariant();
         var now = api.Time.GetUtcNow();
-        using var created = await office.PostWithKeyAsync("/reservations/discount-codes", new CreateDiscountCodeRequest
+        using var created = await office.PostWithKeyAsync("/api/reservations/discount-codes", new CreateDiscountCodeRequest
         {
             Code = code, Percentage = percentage, ValidFrom = now.AddDays(-1), ValidUntil = now.AddDays(30), MaxRedemptions = 10, PerformanceId = performanceId,
         });
@@ -106,7 +106,7 @@ public static class TicketingCalls
     public static async Task<int> RedemptionsAsync(this TicketingApi api, string code)
     {
         using var office = api.BackOffice();
-        using var response = await office.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/reservations/discount-codes",
+        using var response = await office.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/api/reservations/discount-codes",
             new FindDiscountCodesQuery { CodeStartsWith = code });
         return Assert.Single((await response.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items).Redemptions;
     }
@@ -114,7 +114,7 @@ public static class TicketingCalls
     /// <summary>The buyer holds adult seats.</summary>
     public static async Task<OrderId> HoldAsync(this HttpClient buyer, PerformanceId performanceId, params string[] seats)
     {
-        using var response = await buyer.PostWithKeyAsync("/reservations/orders", new PlaceOrderRequest
+        using var response = await buyer.PostWithKeyAsync("/api/reservations/orders", new PlaceOrderRequest
         {
             PerformanceId = performanceId, Seats = [.. seats.Select(seat => new SeatSelection { Seat = seat, TicketType = TicketType.Adult })],
         });
@@ -124,14 +124,14 @@ public static class TicketingCalls
 
     public static async Task ApplyCodeAsync(this HttpClient buyer, OrderId orderId, string code)
     {
-        using var response = await buyer.SendAsync(HttpMethod.Post, $"/reservations/orders/{orderId}/discount-code", new ApplyDiscountCodeRequest { Code = code });
+        using var response = await buyer.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{orderId}/discount-code", new ApplyDiscountCodeRequest { Code = code });
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
     /// <summary>The buyer checks out, then the flow settles until Payments has the PSP page ready for them.</summary>
     public static async Task<PaymentResponse> CheckOutAsync(this TicketingApi api, HttpClient buyer, OrderId orderId)
     {
-        using var response = await buyer.SendAsync(HttpMethod.Post, $"/reservations/orders/{orderId}/checkout",
+        using var response = await buyer.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{orderId}/checkout",
             new RequestCheckoutRequest { BuyerEmail = "ada@example.com", BuyerName = "Ada Lovelace" });
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
         PaymentResponse? payment = null;
@@ -141,14 +141,14 @@ public static class TicketingCalls
 
     public static async Task<OrderResponse> OrderAsync(this HttpClient client, OrderId orderId)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/reservations/orders/{orderId}");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/reservations/orders/{orderId}");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadAsync<OrderResponse>();
     }
 
     public static async Task<SeatState> SeatAsync(this HttpClient client, PerformanceId performanceId, string seat)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/reservations/performances/{performanceId}/seat-map");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/reservations/performances/{performanceId}/seat-map");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return (await response.ReadAsync<SeatMapResponse>()).Seats.Single(s => s.Seat == seat).State;
     }
@@ -156,7 +156,7 @@ public static class TicketingCalls
     /// <summary>The order's payment as its buyer (or the back office) sees it, or <see langword="null"/> before it exists.</summary>
     public static async Task<PaymentResponse?> FindPaymentAsync(this HttpClient client, OrderId orderId)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/payments/orders/{orderId}/payment");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/payments/orders/{orderId}/payment");
         return response.StatusCode == HttpStatusCode.NotFound ? null : await response.ReadAsync<PaymentResponse>();
     }
 
@@ -167,7 +167,7 @@ public static class TicketingCalls
         var notification = FakePspServer.Notification(TicketingApi.WebhookSecret, payment.PaymentId.Value, tenant, api.Time.GetUtcNow(), type, eventId,
             type == "session.declined" ? "card-declined" : null);
         using var client = api.CreateAnonymousClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/payments/webhooks/fake-psp", UriKind.Relative))
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/api/payments/webhooks/fake-psp", UriKind.Relative))
         {
             Content = new StringContent(notification.Body, Encoding.UTF8, "application/json"),
         };

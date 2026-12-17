@@ -2,6 +2,6 @@ using Moderato.Results;
 
 namespace Catalog.Domain.Shared.Performances;
 
-/// <summary>The title is not valid (400 on <c>Title</c>).</summary>
+/// <summary>The title is not valid.</summary>
 /// <param name="Reason">Why.</param>
-public sealed record InvalidPerformanceTitleError(PerformanceTitleProblem Reason) : DomainError("performances.title-invalid");
+public sealed record InvalidPerformanceTitleError(PerformanceTitleProblem Reason) : InvalidError("performances.title-invalid");

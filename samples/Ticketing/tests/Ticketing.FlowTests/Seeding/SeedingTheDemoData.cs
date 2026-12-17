@@ -32,19 +32,19 @@ public sealed class SeedingTheDemoData(TicketingApi api) : IClassFixture<Ticketi
             using var programmer = api.Programmer(tenant);
             using var office = api.BackOffice(tenant);
             using var buyer = api.Customer($"seed-check@{tenant}", tenant);
-            using var found = await programmer.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/catalog/performances",
+            using var found = await programmer.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/api/catalog/performances",
                 new FindPerformancesQuery { State = PerformanceState.OnSale });
             var performances = (await found.ReadAsync<PagedResult<PerformanceListItem>>()).Items;
             Assert.Equal(2, performances.Count);
             foreach (var performance in performances)
             {
-                using var seatMap = await buyer.SendAsync(HttpMethod.Get, $"/reservations/performances/{new ReservationsPerformanceId(performance.PerformanceId.Value)}/seat-map");
+                using var seatMap = await buyer.SendAsync(HttpMethod.Get, $"/api/reservations/performances/{new ReservationsPerformanceId(performance.PerformanceId.Value)}/seat-map");
                 await seatMap.AssertStatusAsync(HttpStatusCode.OK);
                 var seats = (await seatMap.ReadAsync<SeatMapResponse>()).Seats;
                 Assert.Equal((60, 3), (seats.Count, seats.Select(seat => seat.Zone).Distinct().Count()));
             }
 
-            using var codes = await office.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/reservations/discount-codes", new FindDiscountCodesQuery());
+            using var codes = await office.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/api/reservations/discount-codes", new FindDiscountCodesQuery());
             Assert.Equal(["PREMIERE25", "WELCOME10"], (await codes.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(code => code.Code).Order());
         }
     }

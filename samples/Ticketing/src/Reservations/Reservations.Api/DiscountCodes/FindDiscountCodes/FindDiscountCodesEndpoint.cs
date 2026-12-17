@@ -10,7 +10,7 @@ using Moderato.Contracts;
 
 namespace Reservations.Api.DiscountCodes.FindDiscountCodes;
 
-/// <summary><c>QUERY /reservations/discount-codes</c> (JSON body): a page of discount codes by code prefix, activity and performance.</summary>
+/// <summary><c>QUERY /api/reservations/discount-codes</c> (JSON body): a page of discount codes by code prefix, activity and performance.</summary>
 public sealed class FindDiscountCodesEndpoint : IEndpoint
 {
     /// <inheritdoc />

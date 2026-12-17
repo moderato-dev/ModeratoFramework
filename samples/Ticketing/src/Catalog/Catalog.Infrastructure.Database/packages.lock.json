@@ -36,9 +36,9 @@
           "Moderato.EntityFrameworkCore.Auditing": "0.1.0",
           "Moderato.EntityFrameworkCore.Concurrency": "0.1.0",
           "Moderato.EntityFrameworkCore.Idempotency": "0.1.0",
-          "Moderato.EntityFrameworkCore.Ids": "0.1.0",
           "Moderato.EntityFrameworkCore.MultiTenancy": "0.1.0",
           "Moderato.EntityFrameworkCore.Outbox": "0.1.0",
+          "Moderato.EntityFrameworkCore.StronglyTypedValues": "0.1.0",
           "Moderato.Messaging": "0.1.0",
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
@@ -199,10 +199,10 @@
       "catalog.domain.shared": {
         "type": "Project",
         "dependencies": {
-          "Moderato.Ids": "[0.1.0, )",
-          "Moderato.Ids.Generators": "[0.1.0, )",
           "Moderato.Localization.Generators": "[0.1.0, )",
-          "Moderato.Results": "[0.1.0, )"
+          "Moderato.Results": "[0.1.0, )",
+          "Moderato.StronglyTypedValues": "[0.1.0, )",
+          "Moderato.StronglyTypedValues.Generators": "[0.1.0, )"
         }
       },
       "Microsoft.Bcl.Cryptography": {
@@ -266,7 +266,6 @@
         "contentHash": "qNcr7zQd+QjZl1v70TYSfwGjo1hluGsAtUxgGkcmc/QInUUCu5HLho7PD3jdfVh2rg4Xo+eGSk2lBp6fNYqxow==",
         "dependencies": {
           "Moderato.Contracts": "0.1.0",
-          "Moderato.Ids": "0.1.0",
           "Moderato.Modularity": "0.1.0"
         }
       },
@@ -358,16 +357,6 @@
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
-      "Moderato.EntityFrameworkCore.Ids": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "jgN/VPTKz4U6nNl7+7XRg3xKikO9MBGHA+W5UV+0vxtyVvNCZk5C75n2KOcTZEhHW7yCN5RSklIl+E6aIwFo+g==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "11.0.1",
-          "Moderato.Ids": "0.1.0"
-        }
-      },
       "Moderato.EntityFrameworkCore.MultiTenancy": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
@@ -394,23 +383,24 @@
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
-      "Moderato.Ids": {
+      "Moderato.EntityFrameworkCore.StronglyTypedValues": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "Zo4ACppWrtU7VPk3Y3s3ZLeh4IMB4hIopvNhZyhYbo7XfJ1nQdjTFlT9xnIpd1viN+3O3OAF8ZlfUOzla0HVXA=="
-      },
-      "Moderato.Ids.Generators": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "zHdQZxkSNCe3eHmiDpu0eqbNa0LRORj8pjrEsBEbgGuIyDodScBAkMBF80neATY49k0mk9cMvmsEvYIRIlwqpA=="
+        "contentHash": "6n+uAx0aS/qcPF2kbLQhbdnt+6XzVBzi9Xf6Cb/Ui05W498vFrM70Fny+IYZDJ5ZJg3xvn2hQMZ3E0cIDSHMHw==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Moderato.StronglyTypedValues": "0.1.0"
+        }
       },
       "Moderato.Jobs.Abstractions": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "LbrS0AqRi5S2CujkCYjtrVUek84HoXrZ4k5/zdnULUnj4jpE+BFMAB39IXAhb7+ocwKH8HeD9P79yAU7BZ8txg=="
+        "contentHash": "LbrS0AqRi5S2CujkCYjtrVUek84HoXrZ4k5/zdnULUnj4jpE+BFMAB39IXAhb7+ocwKH8HeD9P79yAU7BZ8txg==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0"
+        }
       },
       "Moderato.Layer.Application": {
         "type": "CentralTransitive",
@@ -451,7 +441,6 @@
         "contentHash": "DD0tqYoj+LWHnuRNf+4sajODDJKmrXk26Vhrpafzwte6TeeA7HduD1LRWYF0UbmlCeE4Vf/6jziqWqYHGltnGQ==",
         "dependencies": {
           "Moderato.Context": "0.1.0",
-          "Moderato.Ids": "0.1.0",
           "Moderato.Messaging.Abstractions": "0.1.0",
           "Moderato.Modularity": "0.1.0"
         }
@@ -494,6 +483,21 @@
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
         "contentHash": "hCg9NxgnaE3NW8kKE5i2cvVXzFj2kXXKgOA2CqYpjaRmCavIiXfbJkHF+KLEcloUx2o6z1J+DN2PeE9P7Xsbtw=="
+      },
+      "Moderato.StronglyTypedValues": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "TfJNO6wqsTmtshzUo3G4RNmkcl/ymzkR8AV9gMZPAzsk+f1cELJ4avQApJrZ6bw8kWgKO7zt8GVLoJJPFq+RlA==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0"
+        }
+      },
+      "Moderato.StronglyTypedValues.Generators": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "8LxjJx06u3UzOgHK5uy803cKcXsrFoDMd56v22WPshDk/2WRQa/3Uo0btxrA/slz+J7oPx4Oox9elNO9ggLNng=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

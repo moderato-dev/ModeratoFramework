@@ -1,5 +1,4 @@
 using Catalog.Domain.Performances;
-using Catalog.Domain.Shared.Performances;
 using Moderato.Jobs.Abstractions;
 
 namespace Catalog.Application.Performances.CompletePastPerformances;
@@ -14,12 +13,12 @@ namespace Catalog.Application.Performances.CompletePastPerformances;
 public sealed class CompletePastPerformancesJob(IPerformanceRepository performances, TimeProvider time) : IJob<CompletePastPerformancesArgs>
 {
     /// <summary>The job name (and recurring ID).</summary>
-    public const string Name = "catalog.complete-past-performances";
+    public static string Name => "catalog.complete-past-performances";
 
     private const int BatchSize = 100;
 
     /// <inheritdoc />
-    public async Task ExecuteAsync(CompletePastPerformancesArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(CompletePastPerformancesArgs args, JobContext context, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         while (true)
@@ -27,18 +26,18 @@ public sealed class CompletePastPerformancesJob(IPerformanceRepository performan
             var ended = await performances.ListEndedOnSaleAsync(now, BatchSize, cancellationToken);
             var completed = 0;
             foreach (var performanceId in ended)
-                if (await CompleteAsync(performanceId, cancellationToken)) completed++;
-            if (ended.Count < BatchSize || completed == 0) return;
-        }
-    }
+            {
+                var performance = await performances.GetAsync(performanceId, cancellationToken);
+                if (performance is null || performance.Complete(time).IsFailure)
+                    continue;   // changed since it was listed (cancelled, already completed): nothing to do
+                var saved = await performances.SaveAsync(performance, cancellationToken);
+                if (saved.IsFailure)
+                    return JobOutcome.From(saved.Error);   // changed while completing: the attempt retries
+                completed++;
+            }
 
-    private async Task<bool> CompleteAsync(PerformanceId performanceId, CancellationToken cancellationToken)
-    {
-        var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return false;
-        var result = performance.Complete(time);
-        if (result.IsFailure) return false;   // changed since it was listed (cancelled, already completed): nothing to do
-        var saved = await performances.SaveAsync(performance, cancellationToken);
-        return saved.IsFailure ? throw new InvalidOperationException($"Performance {performanceId} changed while completing; retrying.") : true;
+            if (ended.Count < BatchSize || completed == 0)
+                return JobOutcome.Succeeded;
+        }
     }
 }

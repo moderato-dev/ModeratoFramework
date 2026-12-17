@@ -14,9 +14,9 @@ public sealed class RedeemDiscountCodeForOrder(IDiscountCodeRepository discountC
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var discountCode = await discountCodes.GetAsync(integrationEvent.DiscountCodeId, cancellationToken);
-        if (discountCode is null) return MessageOutcome.Reject(new DiscountCodeNotFoundError(integrationEvent.DiscountCodeId));
+        if (discountCode is null) return MessageOutcome.From(new DiscountCodeNotFoundError(integrationEvent.DiscountCodeId));
         if (!discountCode.Redeem(integrationEvent.OrderId)) return MessageOutcome.Handled;
         var saved = await discountCodes.SaveAsync(discountCode, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

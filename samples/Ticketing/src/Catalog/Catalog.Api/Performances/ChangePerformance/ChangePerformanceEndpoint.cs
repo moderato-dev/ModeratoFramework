@@ -10,12 +10,11 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Catalog.Api.Performances.ChangePerformance;
 
 /// <summary>
-/// <c>PATCH /catalog/performances/{performanceId}</c> (<c>application/json-patch+json</c>, <c>test</c> + <c>replace</c> only): changes the
+/// <c>PATCH /api/catalog/performances/{performanceId}</c> (<c>application/json-patch+json</c>, <c>test</c> + <c>replace</c> only): changes the
 /// title (draft or on sale) and the times (draft). The version read with the patch model guards the save.
 /// </summary>
 public sealed class ChangePerformanceEndpoint : IEndpoint
@@ -39,27 +38,18 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
         HttpContext context, CancellationToken cancellationToken)
     {
         var current = await handler.GetPatchModelAsync(performanceId, cancellationToken);
-        if (current.IsFailure) return problems.Create(current.Error, StatusCodes.Status404NotFound);
+        if (current.IsFailure) return problems.From(current.Error);
         var patched = patch.ApplyWithTests(current.Value.Model);
         if (patched.IsFailure)
-            return patched.Error switch
-            {
-                PatchConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-                InvalidPatchError e => problems.Create(e, StatusCodes.Status400BadRequest),
-            };
+            return problems.From(patched.Error);
 
         return (await handler.HandleAsync(performanceId, patched.Value, current.Value.Version, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
             error => error switch
             {
-                PerformanceNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
                 InvalidPerformanceTitleError e => problems.Validation(e, nameof(PerformancePatch.Title)),
                 InvalidPerformanceTimesError e => problems.Validation(e, nameof(PerformancePatch.EndsAt)),
-                PerformanceClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PerformanceNotDraftError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PerformanceStartNotInFutureError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PerformanceOverlapsError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
+                _ => problems.From(error),
             });
     }
 }

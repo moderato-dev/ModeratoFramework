@@ -9,7 +9,7 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary><c>POST /payments/{paymentId}/refund</c>: the back office refunds a succeeded payment; the PSP pays it back asynchronously.</summary>
+/// <summary><c>POST /api/payments/{paymentId}/refund</c>: the back office refunds a succeeded payment; the PSP pays it back asynchronously.</summary>
 [Trait("Category", "slow")]
 public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<PaymentsApi>
 {
@@ -24,7 +24,7 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
     }
 
     private static Task<HttpResponseMessage> RefundAsync(HttpClient client, PaymentId paymentId, string key, string reason = "Customer complaint") =>
-        client.SendAsync(HttpMethod.Post, $"/payments/{paymentId}/refund", new RefundPaymentRequest { Reason = reason },
+        client.SendAsync(HttpMethod.Post, $"/api/payments/{paymentId}/refund", new RefundPaymentRequest { Reason = reason },
             request => request.WithIdempotencyKey(key));
 
     [Fact]
@@ -37,13 +37,13 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
         using var accepted = await RefundAsync(office, payment.Id, key);
         using var replayed = await RefundAsync(office, payment.Id, key);
         var refunded = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
-            .Where(row => row.Type == PaymentsMessageTypes.RefundRequested).ToList();
+            .Where(row => row.Type == RefundRequestedIntegrationEvent.MessageType).ToList();
         await api.RelayAsync(Cancellation);
         var published = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
-            .Where(row => row.Type == PaymentsMessageTypes.PaymentRefunded).ToList();
+            .Where(row => row.Type == PaymentRefundedIntegrationEvent.MessageType).ToList();
 
         Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
-        Assert.Equal($"/payments/orders/{payment.OrderId}/payment", accepted.Headers.Location?.OriginalString);
+        Assert.Equal($"/api/payments/orders/{payment.OrderId}/payment", accepted.Headers.Location?.AbsolutePath);
         Assert.Equal("true", replayed.Headers.GetValues("Idempotent-Replayed").Single());
         Assert.Single(refunded);
         var call = Assert.Single(api.Psp.CallsTo("/refunds"), c => c.IdempotencyKey == $"refund-{payment.Id}");
@@ -62,7 +62,7 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
 
         using var response = await RefundAsync(office, payment.Id, Guid.NewGuid().ToString());
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "payments.not-refundable");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "payments.not-refundable");
         Assert.Equal("De betaling is nog niet voltooid.", problem.Detail);
     }
 
@@ -103,8 +103,8 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
         using var auditor = api.Client(PaymentsApi.Acme, "auditor@acme", "audit.records.read");
         using var globexAuditor = api.Client(PaymentsApi.Globex, "auditor@globex", "audit.records.read");
 
-        using var found = await auditor.QueryAsync("/audit/records", new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
-        using var elsewhere = await globexAuditor.QueryAsync("/audit/records", new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
+        using var found = await auditor.QueryAsync("/api/moderato/audit/records", new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
+        using var elsewhere = await globexAuditor.QueryAsync("/api/moderato/audit/records", new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
 
         await found.AssertStatusAsync(HttpStatusCode.OK);
         var body = await found.Content.ReadAsStringAsync(Cancellation);

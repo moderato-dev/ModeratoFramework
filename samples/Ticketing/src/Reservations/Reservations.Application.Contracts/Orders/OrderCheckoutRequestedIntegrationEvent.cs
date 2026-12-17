@@ -17,4 +17,8 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="ExpiresAt">Pay before this time, UTC.</param>
 public sealed record OrderCheckoutRequestedIntegrationEvent(
     OrderId OrderId, PerformanceId PerformanceId, int AmountInCents, string Currency, string BuyerEmail, string BuyerName, DateTimeOffset ExpiresAt)
-    : IIntegrationEvent;
+    : IIntegrationEvent<OrderCheckoutRequestedIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "reservations.order-checkout-requested.v1";
+}

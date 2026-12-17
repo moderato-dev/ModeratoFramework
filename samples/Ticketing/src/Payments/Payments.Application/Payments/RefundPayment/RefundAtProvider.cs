@@ -20,12 +20,12 @@ public sealed class RefundAtProvider(IPaymentRepository payments, IPaymentProvid
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var payment = await payments.GetAsync(integrationEvent.PaymentId, cancellationToken);
-        if (payment is null) return MessageOutcome.Reject(new PaymentNotFoundError());
+        if (payment is null) return MessageOutcome.From(new PaymentNotFoundError());
         if (payment.State != PaymentState.Succeeded || !payment.IsRefundRequested) return MessageOutcome.Handled;
 
         var reference = await provider.RefundAsync(payment, cancellationToken);
         payment.CompleteRefund(reference, time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

@@ -14,10 +14,10 @@ public sealed class GetPerformanceOverHttp(CatalogApi api) : IClassFixture<Catal
         var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(3));
         using var reader = api.Reader();
 
-        using var get = await reader.SendAsync(HttpMethod.Get, $"/catalog/performances/{performanceId}");
-        using var notModified = await reader.SendAsync(HttpMethod.Get, $"/catalog/performances/{performanceId}",
+        using var get = await reader.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
+        using var notModified = await reader.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}",
             configure: request => request.WithIfNoneMatch(get.AssertETag()));
-        using var head = await reader.SendAsync(HttpMethod.Head, $"/catalog/performances/{performanceId}");
+        using var head = await reader.SendAsync(HttpMethod.Head, $"/api/catalog/performances/{performanceId}");
 
         Assert.Equal((HttpStatusCode.OK, "\"1\""), (get.StatusCode, get.AssertETag().Tag));
         Assert.Equal(HttpStatusCode.NotModified, notModified.StatusCode);
@@ -31,7 +31,7 @@ public sealed class GetPerformanceOverHttp(CatalogApi api) : IClassFixture<Catal
         var performanceId = await acme.ScheduleAsync(await acme.CreateHallAsync(), api.Time.GetUtcNow().AddDays(3));
         using var globex = api.Reader(CatalogApi.Globex);
 
-        using var response = await globex.SendAsync(HttpMethod.Get, $"/catalog/performances/{performanceId}");
+        using var response = await globex.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
 
         await response.AssertProblemAsync(HttpStatusCode.NotFound, "performances.not-found");
     }

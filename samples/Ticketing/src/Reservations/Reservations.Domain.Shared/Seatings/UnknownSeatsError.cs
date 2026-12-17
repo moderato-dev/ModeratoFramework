@@ -2,6 +2,6 @@ using Moderato.Results;
 
 namespace Reservations.Domain.Shared.Seatings;
 
-/// <summary>Seats the hall does not have (422).</summary>
+/// <summary>Seats the hall does not have.</summary>
 /// <param name="Seats">The unknown seat labels, comma-separated.</param>
-public sealed record UnknownSeatsError(string Seats) : DomainError("seatings.unknown-seats");
+public sealed record UnknownSeatsError(string Seats) : InvalidReferenceError("seatings.unknown-seats");

@@ -1,4 +1,4 @@
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 
 namespace Catalog.Domain.Shared.Halls;
 

@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Reservations.Api.Seatings.GetSeatMap;
 
 /// <summary>
-/// <c>GET|HEAD /reservations/performances/{performanceId}/seat-map</c>: every seat's state and the current prices; ETag = the
+/// <c>GET|HEAD /api/reservations/performances/{performanceId}/seat-map</c>: every seat's state and the current prices; ETag = the
 /// seating's version (a hold that lapsed shows as free before its release changes the version).
 /// </summary>
 public sealed class GetSeatMapEndpoint : IEndpoint
@@ -31,5 +31,5 @@ public sealed class GetSeatMapEndpoint : IEndpoint
         PerformanceId performanceId, GetSeatMapHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(performanceId, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
 }

@@ -1,4 +1,4 @@
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 
 namespace Payments.Domain.Shared.Payments;
 

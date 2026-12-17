@@ -10,4 +10,8 @@ namespace Payments.Application.Contracts.Payments;
 /// <param name="Currency">ISO 4217, <c>EUR</c>.</param>
 /// <param name="RefundedAt">When, UTC.</param>
 public sealed record PaymentRefundedIntegrationEvent(OrderId OrderId, PaymentId PaymentId, int AmountInCents, string Currency, DateTimeOffset RefundedAt)
-    : IIntegrationEvent;
+    : IIntegrationEvent<PaymentRefundedIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "payments.payment-refunded.v1";
+}

@@ -1,5 +1,5 @@
 using System.Net;
-using Catalog.Application.Contracts;
+using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Moderato.Testing.Integration;
@@ -9,7 +9,7 @@ namespace Catalog.IntegrationTests.Performances;
 [Trait("Category", "slow")]
 public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
 {
-    private static string Route(PerformanceId performanceId) => $"/catalog/performances/{performanceId}/put-on-sale";
+    private static string Route(PerformanceId performanceId) => $"/api/catalog/performances/{performanceId}/put-on-sale";
 
     [Fact]
     public async Task A_draft_with_a_complete_price_list_goes_on_sale()
@@ -46,7 +46,7 @@ public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture
         await manager.PutOnSaleAsync(performanceId);
 
         var row = Assert.Single(await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString()),
-            message => message.Type == CatalogMessageTypes.PerformancePutOnSale);
+            message => message.Type == PerformancePutOnSaleIntegrationEvent.MessageType);
         Assert.Equal("catalog", row.Source);
         Assert.Equal(CatalogApi.Acme, row.HeaderValues["tenant-id"]);
         Assert.Contains(row.HeaderValues.Keys, key => key.Contains("trace", StringComparison.OrdinalIgnoreCase));

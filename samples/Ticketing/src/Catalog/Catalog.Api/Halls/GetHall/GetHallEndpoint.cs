@@ -11,7 +11,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Halls.GetHall;
 
-/// <summary><c>GET|HEAD /catalog/halls/{hallId}</c>: the hall with its layout; ETag = version.</summary>
+/// <summary><c>GET|HEAD /api/catalog/halls/{hallId}</c>: the hall with its layout; ETag = version.</summary>
 public sealed class GetHallEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -28,5 +28,5 @@ public sealed class GetHallEndpoint : IEndpoint
         HallId hallId, GetHallHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(hallId, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
 }

@@ -9,11 +9,10 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Catalog.Api.Halls.ChangeHallLayout;
 
-/// <summary><c>PUT /catalog/halls/{hallId}/layout</c> with <c>If-Match</c>: replaces the hall's seating.</summary>
+/// <summary><c>PUT /api/catalog/halls/{hallId}/layout</c> with <c>If-Match</c>: replaces the hall's seating.</summary>
 public sealed class ChangeHallLayoutEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -35,13 +34,5 @@ public sealed class ChangeHallLayoutEndpoint : IEndpoint
         HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(hallId, request, expected.Version, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => error switch
-            {
-                HallNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                StaleVersionError e => problems.Create(e, StatusCodes.Status412PreconditionFailed),
-                InvalidHallLayoutError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                HallCapacityExceededError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                HallHasFuturePerformancesError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }

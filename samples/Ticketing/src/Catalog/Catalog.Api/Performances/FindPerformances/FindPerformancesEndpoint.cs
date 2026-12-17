@@ -10,7 +10,7 @@ using Moderato.Contracts;
 
 namespace Catalog.Api.Performances.FindPerformances;
 
-/// <summary><c>QUERY /catalog/performances</c> (JSON body): a page of performances by hall, state and start range.</summary>
+/// <summary><c>QUERY /api/catalog/performances</c> (JSON body): a page of performances by hall, state and start range.</summary>
 public sealed class FindPerformancesEndpoint : IEndpoint
 {
     /// <inheritdoc />

@@ -12,7 +12,7 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Payments.Api.Payments.ReceiveFakePspNotification;
 
 /// <summary>
-/// <c>POST /payments/webhooks/fake-psp</c>: the PSP's notification (webhook). Anonymous and without a tenant from the request: the raw
+/// <c>POST /api/payments/webhooks/fake-psp</c>: the PSP's notification (webhook). Anonymous and without a tenant from the request: the raw
 /// body must carry a valid, fresh HMAC signature (else 401, no detail); the tenant is the signed merchant account. Applied once per
 /// event ID. Every authentic notification is acknowledged with 200, also one about an unknown payment (logged), so the PSP stops
 /// retrying; a concurrent change is 409 (the PSP retries).
@@ -55,7 +55,7 @@ public sealed partial class ReceiveFakePspNotificationEndpoint : IEndpoint
                 if (outcome == NotificationOutcome.UnknownPayment) LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
                 return TypedResults.Ok();
             },
-            error => problems.Create(error, StatusCodes.Status409Conflict));
+            error => problems.From(error));
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Refused a FakePsp notification: missing, invalid or stale signature, or unreadable.")]

@@ -1,6 +1,4 @@
-using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
-using Payments.Application.Contracts;
 using Payments.Application.Contracts.Payments;
 using Reservations.Api.DiscountCodes.CreateDiscountCode;
 using Reservations.Api.DiscountCodes.DeactivateDiscountCode;
@@ -46,7 +44,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
@@ -73,7 +71,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddStronglyTypedIds(ReservationsStronglyTypedIds.Catalog);
+        services.AddStronglyTypedValues(ReservationsStronglyTypedValues.Catalog);
         services.AddPermissions(ReservationsPermissions.All);
         services.AddModeratoLocalization(localization => localization.AddResources(ReservationsMessages.Assembly, ReservationsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
@@ -100,13 +98,13 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<IPayableOrders, PayableOrders>();    // the synchronous contract for Payments
 
         services.AddMessaging(Name, messaging => messaging
-            .Publishes<OrderPlacedIntegrationEvent>(ReservationsMessageTypes.OrderPlaced)
-            .Publishes<OrderCheckoutRequestedIntegrationEvent>(ReservationsMessageTypes.OrderCheckoutRequested)
-            .Publishes<OrderCancelledIntegrationEvent>(ReservationsMessageTypes.OrderCancelled)
-            .Publishes<OrderExpiredIntegrationEvent>(ReservationsMessageTypes.OrderExpired)
-            .Publishes<OrderPaidIntegrationEvent>(ReservationsMessageTypes.OrderPaid)
-            .Publishes<OrderPaymentRejectedIntegrationEvent>(ReservationsMessageTypes.OrderPaymentRejected)
-            .Publishes<DiscountCodeUsedIntegrationEvent>(ReservationsMessageTypes.DiscountCodeUsed)
+            .Publishes<OrderPlacedIntegrationEvent>()
+            .Publishes<OrderCheckoutRequestedIntegrationEvent>()
+            .Publishes<OrderCancelledIntegrationEvent>()
+            .Publishes<OrderExpiredIntegrationEvent>()
+            .Publishes<OrderPaidIntegrationEvent>()
+            .Publishes<OrderPaymentRejectedIntegrationEvent>()
+            .Publishes<DiscountCodeUsedIntegrationEvent>()
             .Handles<OrderPlaced, PublishOrderPlaced>()
             .Handles<OrderCheckoutRequested, PublishOrderCheckoutRequested>()
             .Handles<OrderCancelled, PublishOrderCancelled>()
@@ -115,24 +113,24 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             .Handles<OrderPaymentRejected, PublishOrderPaymentRejected>()
             .Handles<DiscountCodeUsed, PublishDiscountCodeUsed>()
             // Catalog's performances
-            .Subscribes<PerformancePutOnSaleIntegrationEvent, OpenSeatingForPerformance>(CatalogMessageTypes.PerformancePutOnSale)
-            .Subscribes<PerformanceCancelledIntegrationEvent, CloseSalesForCancelledPerformance>(CatalogMessageTypes.PerformanceCancelled)
-            .Subscribes<PerformanceCompletedIntegrationEvent, CloseSalesForCompletedPerformance>(CatalogMessageTypes.PerformanceCompleted)
+            .On<PerformancePutOnSaleIntegrationEvent>().HandleWith<OpenSeatingForPerformance>()
+            .On<PerformanceCancelledIntegrationEvent>().HandleWith<CloseSalesForCancelledPerformance>()
+            .On<PerformanceCompletedIntegrationEvent>().HandleWith<CloseSalesForCompletedPerformance>()
             // Payments' payments
-            .Subscribes<PaymentSucceededIntegrationEvent, RecordSucceededPayment>(PaymentsMessageTypes.PaymentSucceeded)
-            .Subscribes<PaymentFailedIntegrationEvent, RecordFailedPayment>(PaymentsMessageTypes.PaymentFailed)
+            .On<PaymentSucceededIntegrationEvent>().HandleWith<RecordSucceededPayment>()
+            .On<PaymentFailedIntegrationEvent>().HandleWith<RecordFailedPayment>()
             // Its own events: the effects on the other aggregates, each in its own transaction
-            .Subscribes<OrderPlacedIntegrationEvent, ScheduleHoldExpiry>(ReservationsMessageTypes.OrderPlaced)
-            .Subscribes<OrderCancelledIntegrationEvent, ReleaseOrderSeats>(ReservationsMessageTypes.OrderCancelled)
-            .Subscribes<OrderExpiredIntegrationEvent, ReleaseOrderSeats>(ReservationsMessageTypes.OrderExpired)
-            .Subscribes<OrderPaidIntegrationEvent, SellOrderSeats>(ReservationsMessageTypes.OrderPaid)
-            .Subscribes<DiscountCodeUsedIntegrationEvent, RedeemDiscountCodeForOrder>(ReservationsMessageTypes.DiscountCodeUsed)
+            .On<OrderPlacedIntegrationEvent>().HandleWith<ScheduleHoldExpiry>()
+            .On<OrderCancelledIntegrationEvent>().HandleWith<ReleaseOrderSeats>()
+            .On<OrderExpiredIntegrationEvent>().HandleWith<ReleaseOrderSeats>()
+            .On<OrderPaidIntegrationEvent>().HandleWith<SellOrderSeats>()
+            .On<DiscountCodeUsedIntegrationEvent>().HandleWith<RedeemDiscountCodeForOrder>()
             .UseReservationsDatabase());
 
         services.AddJobs(Name, jobs => jobs
-            .AddJob<ExpireHoldJob, ExpireHoldArgs>(ExpireHoldJob.Name)
-            .AddJob<CancelOrderJob, CancelOrderArgs>(CancelOrderJob.Name)
-            .AddJob<RecalculatePriceLevelsJob, RecalculatePriceLevelsArgs>(RecalculatePriceLevelsJob.Name)
+            .AddJob<ExpireHoldJob>()
+            .AddJob<CancelOrderJob>()
+            .AddJob<RecalculatePriceLevelsJob>()
             .AddRecurring(RecalculatePriceLevelsJob.Name, new RecalculatePriceLevelsArgs(),
                 JobSchedule.Every(PriceLevelInterval), TimeZone, RecurringScope.PerTenant));
     }

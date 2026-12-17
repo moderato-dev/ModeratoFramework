@@ -18,10 +18,10 @@ public sealed class SellOrderSeats(ISeatingRepository seatings, TimeProvider tim
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var seating = await seatings.GetAsync(integrationEvent.PerformanceId, cancellationToken);
-        if (seating is null) return MessageOutcome.Reject(new SeatingNotFoundError(integrationEvent.PerformanceId));
+        if (seating is null) return MessageOutcome.From(new SeatingNotFoundError(integrationEvent.PerformanceId));
         var sold = seating.Sell(integrationEvent.OrderId, integrationEvent.Seats, time);
-        if (sold.IsFailure) return MessageOutcome.Reject(sold.Error);
+        if (sold.IsFailure) return MessageOutcome.From(sold.Error);
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

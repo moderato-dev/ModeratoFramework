@@ -14,4 +14,8 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="PaidAt">When, UTC.</param>
 public sealed record OrderPaidIntegrationEvent(
     OrderId OrderId, PerformanceId PerformanceId, Guid PaymentId, int AmountInCents, string Currency, IReadOnlyList<string> Seats, DateTimeOffset PaidAt)
-    : IIntegrationEvent;
+    : IIntegrationEvent<OrderPaidIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "reservations.order-paid.v1";
+}

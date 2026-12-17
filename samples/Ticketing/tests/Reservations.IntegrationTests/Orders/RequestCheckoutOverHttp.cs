@@ -1,5 +1,4 @@
 using System.Net;
-using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.IntegrationTests.Fixtures;
@@ -10,7 +9,7 @@ namespace Reservations.IntegrationTests.Orders;
 [Trait("Category", "slow")]
 public sealed class RequestCheckoutOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private static string Route(OrderId orderId) => $"/reservations/orders/{orderId}/checkout";
+    private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}/checkout";
 
     [Fact]
     public async Task Checkout_awaits_payment_and_asks_Payments_for_the_fixed_amount_once_even_when_repeated()
@@ -26,7 +25,7 @@ public sealed class RequestCheckoutOverHttp(ReservationsApi api) : IClassFixture
         await again.AssertStatusAsync(HttpStatusCode.NoContent);
         Assert.Equal(OrderState.AwaitingPayment, (await customer.GetOrderAsync(placed.OrderId)).State);
         var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
-            message => message.Type == ReservationsMessageTypes.OrderCheckoutRequested);
+            message => message.Type == OrderCheckoutRequestedIntegrationEvent.MessageType);
         Assert.Equal((5000, "EUR", "ada@example.com", "Ada Lovelace"), (row.BodyJson.GetProperty("amountInCents").GetInt32(),
             row.BodyJson.GetProperty("currency").GetString(), row.BodyJson.GetProperty("buyerEmail").GetString(), row.BodyJson.GetProperty("buyerName").GetString()));
         Assert.Equal(placed.ExpiresAt, row.BodyJson.GetProperty("expiresAt").GetDateTimeOffset());
@@ -70,14 +69,14 @@ public sealed class RequestCheckoutOverHttp(ReservationsApi api) : IClassFixture
         using var customer = api.Customer();
         var lapsing = await customer.PlaceAsync(performanceId, "S5");
         var cancelling = await customer.PlaceAsync(performanceId, "S6");
-        using var cancelled = await customer.SendAsync(HttpMethod.Post, $"/reservations/orders/{cancelling.OrderId}/cancel");
+        using var cancelled = await customer.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{cancelling.OrderId}/cancel");
         api.Time.Advance(TimeSpan.FromMinutes(16));
 
         using var late = await customer.CheckoutAsync(lapsing.OrderId);
         using var ofCancelled = await customer.CheckoutAsync(cancelling.OrderId);
 
-        await late.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "orders.hold-expired");
-        Assert.Equal("cancelled", (await ofCancelled.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "orders.not-pending")).GetParameter<string>("state"));
+        await late.AssertProblemAsync(HttpStatusCode.Conflict, "orders.hold-expired");
+        Assert.Equal("cancelled", (await ofCancelled.AssertProblemAsync(HttpStatusCode.Conflict, "orders.not-pending")).GetParameter<string>("state"));
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts;
+using Catalog.Application.Contracts.Performances;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
@@ -62,16 +62,16 @@ public sealed class HoldingSeatsUntilTheHoldLapses(ReservationsApi api) : IClass
     {
         var performanceId = await api.DraftAsync();
         using var programmer = api.Programmer();
-        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/catalog/performances/{performanceId}/put-on-sale");
+        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/put-on-sale");
         var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString(), schema: "catalog"),
-            message => message.Type == CatalogMessageTypes.PerformancePutOnSale);
+            message => message.Type == PerformancePutOnSaleIntegrationEvent.MessageType);
         var envelope = new MessageEnvelope
         {
             MessageId = row.MessageId, Type = row.Type, Source = row.Source, OccurredAt = row.OccurredAt,
             Body = System.Text.Encoding.UTF8.GetBytes(row.Body), Headers = row.HeaderValues.ToDictionary(), PartitionKey = row.PartitionKey,
         };
         var pump = api.Factory.Services.GetRequiredService<IMessagePump>();
-        var subscription = $"{ReservationsNames.Module}.{CatalogMessageTypes.PerformancePutOnSale}";
+        var subscription = $"{ReservationsNames.Module}.{PerformancePutOnSaleIntegrationEvent.MessageType}";
 
         var first = await pump.DeliverAsync(subscription, envelope, 1, Cancellation);
         var second = await pump.DeliverAsync(subscription, envelope, 2, Cancellation);

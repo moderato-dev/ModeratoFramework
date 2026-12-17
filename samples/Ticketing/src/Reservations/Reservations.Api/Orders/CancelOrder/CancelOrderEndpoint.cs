@@ -9,11 +9,10 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Context;
-using Moderato.Results;
 
 namespace Reservations.Api.Orders.CancelOrder;
 
-/// <summary><c>POST /reservations/orders/{orderId}/cancel</c>: cancels an unpaid order and releases its seats (idempotent).</summary>
+/// <summary><c>POST /api/reservations/orders/{orderId}/cancel</c>: cancels an unpaid order and releases its seats (idempotent).</summary>
 public sealed class CancelOrderEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -25,18 +24,12 @@ public sealed class CancelOrderEndpoint : IEndpoint
            .Audited("audit.orders.cancelled", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
-           .ProducesProblem(StatusCodes.Status409Conflict)
-           .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+           .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<IResult> HandleAsync(
         OrderId orderId, CancelOrderHandler handler, ICurrentUser user, IAuthorizationService authorization,
         IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), cancellationToken)).Match(
             () => TypedResults.NoContent(),
-            error => error switch
-            {
-                OrderNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                OrderNotCancellableError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }

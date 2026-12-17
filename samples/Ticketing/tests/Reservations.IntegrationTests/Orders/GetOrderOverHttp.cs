@@ -8,7 +8,7 @@ namespace Reservations.IntegrationTests.Orders;
 [Trait("Category", "slow")]
 public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private static string Route(OrderId orderId) => $"/reservations/orders/{orderId}";
+    private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}";
 
     [Fact]
     public async Task The_customer_reads_their_order_with_lines_and_totals()

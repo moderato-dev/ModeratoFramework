@@ -22,6 +22,6 @@ public sealed class OpenSeatingForPerformance(ISeatingRepository seatings, TimeP
         var seating = Seating.Open(performanceId, integrationEvent.StartsAt, integrationEvent.EndsAt,
             integrationEvent.Seats.Select(seat => Seat.Free(seat.Seat, seat.Row, seat.Zone)), time);
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

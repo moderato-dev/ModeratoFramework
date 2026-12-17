@@ -309,12 +309,6 @@
         "resolved": "0.1.0",
         "contentHash": "84gykj6XzLF7NDotW6wkjmVgatgFJvYnVIbL0q3kVskbSU71I3JvzEty6fdba7ab1zkpGF92AneLmQKizZg/8w=="
       },
-      "Moderato.Ids": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "GCI0ezvu3GnkS7tPTUeoblnNY3AUXZVjW5XzFhGJw9R/C6BunhzdnCImmr7u9LmQ5u41PhoNC1XC8TuOy3G3QA=="
-      },
       "Moderato.Jobs": {
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
@@ -322,7 +316,6 @@
         "contentHash": "HuI/pq7gbnBUL4ceRXpUvcLssDbzqeJsjoe1gWqJbSz5BNBpuCeR7YWOboYxuZ/0EKWO7JB2Y6Y5y5PyP81UpQ==",
         "dependencies": {
           "Moderato.Context": "0.1.0",
-          "Moderato.Ids": "0.1.0",
           "Moderato.Jobs.Abstractions": "0.1.0",
           "Moderato.Modularity": "0.1.0",
           "Moderato.MultiTenancy.Abstractions": "0.1.0",
@@ -333,7 +326,10 @@
         "type": "CentralTransitive",
         "requested": "[0.1.0, )",
         "resolved": "0.1.0",
-        "contentHash": "pz8QP87tM1u+7SyV8vEAofXFJVSQz1jsFaKiVIIKOC8r4aUthCkS3W1Cg7ICzOYgLQkslhubiwUxuQj6TI+9/w=="
+        "contentHash": "pz8QP87tM1u+7SyV8vEAofXFJVSQz1jsFaKiVIIKOC8r4aUthCkS3W1Cg7ICzOYgLQkslhubiwUxuQj6TI+9/w==",
+        "dependencies": {
+          "Moderato.Results": "0.1.0"
+        }
       },
       "Moderato.Jobs.InMemory": {
         "type": "CentralTransitive",
@@ -351,7 +347,6 @@
         "contentHash": "fCZc/C0KRUS8ByJDnuJueNutbBCF3GwTuDZzIeMIGuzx7kxfz5uKHoUk2GPQrCwpAr8WYqy7tWdk++mCmRfRDg==",
         "dependencies": {
           "Moderato.Context": "0.1.0",
-          "Moderato.Ids": "0.1.0",
           "Moderato.Messaging.Abstractions": "0.1.0",
           "Moderato.Modularity": "0.1.0"
         }

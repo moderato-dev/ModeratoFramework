@@ -20,7 +20,7 @@ public sealed class ChangeHallLayoutOverHttp(CatalogApi api) : IClassFixture<Cat
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
 
-        using var response = await manager.SendAsync(HttpMethod.Put, $"/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
+        using var response = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal("\"2\"", response.AssertETag().Tag);
@@ -33,8 +33,8 @@ public sealed class ChangeHallLayoutOverHttp(CatalogApi api) : IClassFixture<Cat
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
 
-        using var stale = await manager.SendAsync(HttpMethod.Put, $"/catalog/halls/{hallId}/layout", Bigger, IfMatch(7));
-        using var missing = await manager.SendAsync(HttpMethod.Put, $"/catalog/halls/{hallId}/layout", Bigger);
+        using var stale = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/halls/{hallId}/layout", Bigger, IfMatch(7));
+        using var missing = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/halls/{hallId}/layout", Bigger);
 
         var problem = await stale.AssertProblemAsync(HttpStatusCode.PreconditionFailed, "concurrency.stale-version");
         Assert.Equal((7L, 1L), (problem.GetParameter<long>("expected"), problem.GetParameter<long>("actual")));
@@ -48,7 +48,7 @@ public sealed class ChangeHallLayoutOverHttp(CatalogApi api) : IClassFixture<Cat
         var hallId = await manager.CreateHallAsync();
         await manager.ScheduleAsync(hallId, api.Time.GetUtcNow().AddDays(3));
 
-        using var response = await manager.SendAsync(HttpMethod.Put, $"/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
+        using var response = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.has-future-performances");
         Assert.Equal(1, problem.GetParameter<int>("count"));
@@ -61,7 +61,7 @@ public sealed class ChangeHallLayoutOverHttp(CatalogApi api) : IClassFixture<Cat
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
 
-        using var response = await manager.SendAsync(HttpMethod.Put, $"/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
+        using var response = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
         await response.AssertStatusAsync(HttpStatusCode.OK);
 
         var records = (await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, $"hall:{hallId.Value}"))

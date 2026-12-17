@@ -1,5 +1,4 @@
 using System.Net;
-using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
@@ -11,7 +10,7 @@ namespace Reservations.IntegrationTests.Orders;
 [Trait("Category", "slow")]
 public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private const string Route = "/reservations/orders";
+    private const string Route = "/api/reservations/orders";
 
     [Fact]
     public async Task Holding_free_seats_creates_a_pending_order_at_todays_prices_for_15_minutes()
@@ -24,7 +23,7 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
 
         await response.AssertStatusAsync(HttpStatusCode.Created);
         var placed = await response.ReadAsync<PlaceOrderResponse>();
-        Assert.Equal($"/reservations/orders/{placed.OrderId}", response.Headers.Location?.ToString());
+        Assert.Equal($"/api/reservations/orders/{placed.OrderId}", response.Headers.Location?.AbsolutePath);   // CreatedAtRoute writes an absolute URI
         Assert.Equal((5000, now.AddMinutes(15)), (placed.TotalInCents, placed.ExpiresAt));
         var order = await customer.GetOrderAsync(placed.OrderId);
         Assert.Equal((OrderState.Pending, 2, PriceLevel.Normal), (order.State, order.Lines.Count, order.PriceLevel));
@@ -40,7 +39,7 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         var placed = await customer.PlaceAsync(performanceId, "S1");
 
         var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
-            message => message.Type == ReservationsMessageTypes.OrderPlaced);
+            message => message.Type == OrderPlacedIntegrationEvent.MessageType);
         Assert.Equal(ReservationsApi.Acme, row.HeaderValues["tenant-id"]);
         Assert.Contains(row.HeaderValues.Keys, key => key.Contains("trace", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(row.HeaderValues.Keys, key => key.Contains("audit", StringComparison.OrdinalIgnoreCase));
@@ -109,7 +108,7 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         Assert.Equal((9, 8), (tooManyProblem.GetParameter<int>("requested"), tooManyProblem.GetParameter<int>("maximum")));
         Assert.Equal("Een bestelling houdt hoogstens 8 stoelen vast; je vroeg er 9.", tooManyProblem.Detail);
         Assert.Equal("Z9", (await unknown.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.unknown-seats")).GetParameter<string>("seats"));
-        await closed.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.sales-closed");
+        await closed.AssertProblemAsync(HttpStatusCode.Conflict, "seatings.sales-closed");
     }
 
     [Fact]
@@ -152,7 +151,7 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         await first.AssertStatusAsync(HttpStatusCode.Created);
         await second.AssertStatusAsync(HttpStatusCode.Created);
         Assert.Equal((await first.ReadAsync<PlaceOrderResponse>()).OrderId, (await second.ReadAsync<PlaceOrderResponse>()).OrderId);
-        Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString), row => row.Type == ReservationsMessageTypes.OrderPlaced
+        Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString), row => row.Type == OrderPlacedIntegrationEvent.MessageType
             && row.BodyJson.GetProperty("performanceId").GetGuid() == performanceId.Value);
     }
 

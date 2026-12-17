@@ -14,4 +14,8 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="Reason">Why it was not accepted.</param>
 /// <param name="RejectedAt">When, UTC.</param>
 public sealed record OrderPaymentRejectedIntegrationEvent(
-    OrderId OrderId, Guid PaymentId, int AmountInCents, string Currency, PaymentRejectionReason Reason, DateTimeOffset RejectedAt) : IIntegrationEvent;
+    OrderId OrderId, Guid PaymentId, int AmountInCents, string Currency, PaymentRejectionReason Reason, DateTimeOffset RejectedAt) : IIntegrationEvent<OrderPaymentRejectedIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "reservations.order-payment-rejected.v1";
+}

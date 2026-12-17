@@ -7,11 +7,10 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Reservations.Api.DiscountCodes.DeactivateDiscountCode;
 
-/// <summary><c>POST /reservations/discount-codes/{discountCodeId}/deactivate</c>: no new order can apply the code (idempotent).</summary>
+/// <summary><c>POST /api/reservations/discount-codes/{discountCodeId}/deactivate</c>: no new order can apply the code (idempotent).</summary>
 public sealed class DeactivateDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -29,9 +28,5 @@ public sealed class DeactivateDiscountCodeEndpoint : IEndpoint
         DiscountCodeId discountCodeId, DeactivateDiscountCodeHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(discountCodeId, cancellationToken)).Match(
             () => TypedResults.NoContent(),
-            error => error switch
-            {
-                DiscountCodeNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }

@@ -7,11 +7,10 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Catalog.Api.Performances.CancelPerformance;
 
-/// <summary><c>POST /catalog/performances/{performanceId}/cancel</c>: cancels a draft or a performance on sale until it starts.</summary>
+/// <summary><c>POST /api/catalog/performances/{performanceId}/cancel</c>: cancels a draft or a performance on sale until it starts.</summary>
 public sealed class CancelPerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -30,11 +29,5 @@ public sealed class CancelPerformanceEndpoint : IEndpoint
         PerformanceId performanceId, CancelPerformanceHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(performanceId, cancellationToken)).Match(
             () => TypedResults.NoContent(),
-            error => error switch
-            {
-                PerformanceNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                PerformanceClosedError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PerformanceStartNotInFutureError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }

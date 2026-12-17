@@ -20,9 +20,9 @@ public sealed class CancelOrderAfterFailedPayment(IOrderRepository orders, TimeP
     {
         ArgumentNullException.ThrowIfNull(payment);
         var order = await orders.GetAsync(payment.OrderId, cancellationToken);
-        if (order is null) return MessageOutcome.Reject(new OrderNotFoundError(payment.OrderId));
+        if (order is null) return MessageOutcome.From(new OrderNotFoundError(payment.OrderId));
         if (!order.RecordPaymentFailure(time)) return MessageOutcome.Handled;
         var saved = await orders.SaveAsync(order, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

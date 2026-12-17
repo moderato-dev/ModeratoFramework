@@ -14,8 +14,8 @@ public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
         var hallId = await manager.CreateHallAsync();
         using var reader = api.Reader();
 
-        using var get = await reader.SendAsync(HttpMethod.Get, $"/catalog/halls/{hallId}");
-        using var head = await reader.SendAsync(HttpMethod.Head, $"/catalog/halls/{hallId}");
+        using var get = await reader.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}");
+        using var head = await reader.SendAsync(HttpMethod.Head, $"/api/catalog/halls/{hallId}");
 
         Assert.Equal("\"1\"", get.AssertETag().Tag);
         Assert.Equal((HttpStatusCode.OK, "\"1\""), (head.StatusCode, head.AssertETag().Tag));
@@ -27,9 +27,9 @@ public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
     {
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
-        using var first = await manager.SendAsync(HttpMethod.Get, $"/catalog/halls/{hallId}");
+        using var first = await manager.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}");
 
-        using var second = await manager.SendAsync(HttpMethod.Get, $"/catalog/halls/{hallId}", configure: request => request.WithIfNoneMatch(first.AssertETag()));
+        using var second = await manager.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}", configure: request => request.WithIfNoneMatch(first.AssertETag()));
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
     }
@@ -41,7 +41,7 @@ public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
         var hallId = await acme.CreateHallAsync();
         using var globex = api.Manager(CatalogApi.Globex);
 
-        using var response = await globex.SendAsync(HttpMethod.Get, $"/catalog/halls/{hallId}");
+        using var response = await globex.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}");
 
         await response.AssertProblemAsync(HttpStatusCode.NotFound, "halls.not-found");
     }
@@ -51,7 +51,7 @@ public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
     {
         using var reader = api.Reader();
 
-        using var response = await reader.SendAsync(HttpMethod.Get, "/catalog/halls/not-a-guid");
+        using var response = await reader.SendAsync(HttpMethod.Get, "/api/catalog/halls/not-a-guid");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

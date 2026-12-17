@@ -2,10 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.Ids;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Ids;
+using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
@@ -18,7 +18,7 @@ namespace Payments.Infrastructure.Database;
 /// tables, and the payments. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class PaymentsDbContext(
-    DbContextOptions<PaymentsDbContext> options, ITenantContext tenantContext, IEnumerable<IIdCatalog> idCatalogs)
+    DbContextOptions<PaymentsDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> catalogs)
     : DbContext(options), ITenantIsolatedDbContext
 {
     /// <inheritdoc />
@@ -27,7 +27,7 @@ public sealed class PaymentsDbContext(
     internal DbSet<PaymentRow> Payments => Set<PaymentRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedIds(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(catalogs);
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

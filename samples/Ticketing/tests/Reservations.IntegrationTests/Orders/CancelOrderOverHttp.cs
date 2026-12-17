@@ -1,5 +1,5 @@
 using System.Net;
-using Reservations.Application.Contracts;
+using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
@@ -12,7 +12,7 @@ public sealed class CancelOrderOverHttp(ReservationsApi api) : IClassFixture<Res
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    private static string Route(OrderId orderId) => $"/reservations/orders/{orderId}/cancel";
+    private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}/cancel";
 
     [Fact]
     public async Task The_customer_cancels_and_the_seats_are_released_once_the_event_is_relayed()
@@ -28,7 +28,7 @@ public sealed class CancelOrderOverHttp(ReservationsApi api) : IClassFixture<Res
 
         await first.AssertStatusAsync(HttpStatusCode.NoContent);
         await again.AssertStatusAsync(HttpStatusCode.NoContent);
-        Assert.Single(pending, row => row.Type == ReservationsMessageTypes.OrderCancelled);   // cancelling twice: one event
+        Assert.Single(pending, row => row.Type == OrderCancelledIntegrationEvent.MessageType);   // cancelling twice: one event
         var order = await customer.GetOrderAsync(placed.OrderId);
         Assert.Equal((OrderState.Cancelled, CancellationReason.ByCustomer), (order.State, order.CancellationReason));
         Assert.Equal(SeatState.Free, (await customer.GetSeatMapAsync(performanceId)).StateOf("S1"));
@@ -63,7 +63,7 @@ public sealed class CancelOrderOverHttp(ReservationsApi api) : IClassFixture<Res
 
         using var response = await customer.SendAsync(HttpMethod.Post, Route(placed.OrderId));
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "orders.not-cancellable");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "orders.not-cancellable");
         Assert.Equal("expired", problem.GetParameter<string>("state"));
         Assert.Equal("De bestelling is vervallen.", problem.Detail);
     }

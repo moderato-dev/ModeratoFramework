@@ -47,7 +47,7 @@ public static class ReservationsCalls
     {
         using var programmer = api.Programmer(tenant);
         var performanceId = await programmer.ReadyToSellAsync(api.Time.GetUtcNow() + (startsIn ?? TimeSpan.FromDays(7)), seats);
-        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/catalog/performances/{performanceId}/put-on-sale");
+        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/put-on-sale");
         await onSale.AssertStatusAsync(HttpStatusCode.NoContent);
         await api.RelayAsync(Cancellation);
         return new PerformanceId(performanceId.Value);
@@ -62,22 +62,22 @@ public static class ReservationsCalls
 
     private static async Task<CatalogPerformanceId> ReadyToSellAsync(this HttpClient programmer, DateTimeOffset startsAt, int seats)
     {
-        using var hall = await programmer.PostWithKeyAsync("/catalog/halls", new CreateHallRequest
+        using var hall = await programmer.PostWithKeyAsync("/api/catalog/halls", new CreateHallRequest
         {
             Name = $"Hall {Guid.NewGuid():N}",
             Zones = [new() { Name = "Stalls", Rows = [new() { Label = "S", Seats = [.. Enumerable.Range(1, seats).Select(seat => $"S{seat}")] }] }],
         });
         await hall.AssertStatusAsync(HttpStatusCode.Created);
         var hallId = (await hall.ReadAsync<CreateHallResponse>()).HallId;
-        using var scheduled = await programmer.PostWithKeyAsync("/catalog/performances", new SchedulePerformanceRequest
+        using var scheduled = await programmer.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
             HallId = hallId, Title = "Swan Lake", StartsAt = startsAt, EndsAt = startsAt.AddHours(2),
         });
         await scheduled.AssertStatusAsync(HttpStatusCode.Created);
         var performanceId = (await scheduled.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;
-        using var draft = await programmer.SendAsync(HttpMethod.Get, $"/catalog/performances/{performanceId}");
+        using var draft = await programmer.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
         var version = (await draft.ReadAsync<PerformanceResponse>()).Version;
-        using var priced = await programmer.SendAsync(HttpMethod.Put, $"/catalog/performances/{performanceId}/price-list", new SetPriceListRequest
+        using var priced = await programmer.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/price-list", new SetPriceListRequest
         {
             Prices =
             [
@@ -95,7 +95,7 @@ public static class ReservationsCalls
     public static async Task CancelPerformanceAsync(this ReservationsApi api, PerformanceId performanceId, string tenant = ReservationsApi.Acme)
     {
         using var programmer = api.Programmer(tenant);
-        using var response = await programmer.SendAsync(HttpMethod.Post, $"/catalog/performances/{performanceId}/cancel");
+        using var response = await programmer.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/cancel");
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
@@ -105,7 +105,7 @@ public static class ReservationsCalls
     };
 
     public static Task<HttpResponseMessage> HoldAsync(this HttpClient customer, PerformanceId performanceId, params string[] seats) =>
-        customer.PostWithKeyAsync("/reservations/orders", Seats(performanceId, seats));
+        customer.PostWithKeyAsync("/api/reservations/orders", Seats(performanceId, seats));
 
     /// <summary>Holds <paramref name="seats"/> (adult tickets) and returns the new order.</summary>
     public static async Task<PlaceOrderResponse> PlaceAsync(this HttpClient customer, PerformanceId performanceId, params string[] seats)
@@ -117,14 +117,14 @@ public static class ReservationsCalls
 
     public static async Task<OrderResponse> GetOrderAsync(this HttpClient client, OrderId orderId)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/reservations/orders/{orderId}");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/reservations/orders/{orderId}");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadAsync<OrderResponse>();
     }
 
     public static async Task<SeatMapResponse> GetSeatMapAsync(this HttpClient client, PerformanceId performanceId)
     {
-        using var response = await client.SendAsync(HttpMethod.Get, $"/reservations/performances/{performanceId}/seat-map");
+        using var response = await client.SendAsync(HttpMethod.Get, $"/api/reservations/performances/{performanceId}/seat-map");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadAsync<SeatMapResponse>();
     }
@@ -132,7 +132,7 @@ public static class ReservationsCalls
     public static SeatState StateOf(this SeatMapResponse seatMap, string seat) => seatMap.Seats.Single(s => s.Seat == seat).State;
 
     public static Task<HttpResponseMessage> CheckoutAsync(this HttpClient client, OrderId orderId) =>
-        client.SendAsync(HttpMethod.Post, $"/reservations/orders/{orderId}/checkout",
+        client.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{orderId}/checkout",
             new RequestCheckoutRequest { BuyerEmail = "ada@example.com", BuyerName = "Ada Lovelace" });
 
     public static async Task CheckedOutAsync(this HttpClient client, OrderId orderId)
@@ -147,7 +147,7 @@ public static class ReservationsCalls
     {
         using var marketing = api.Marketing(tenant);
         var now = api.Time.GetUtcNow();
-        using var response = await marketing.PostWithKeyAsync("/reservations/discount-codes", new CreateDiscountCodeRequest
+        using var response = await marketing.PostWithKeyAsync("/api/reservations/discount-codes", new CreateDiscountCodeRequest
         {
             Code = code, Percentage = percentage, ValidFrom = now.AddDays(-1), ValidUntil = now.AddDays(30), MaxRedemptions = maxRedemptions, PerformanceId = performanceId,
         });
@@ -156,7 +156,7 @@ public static class ReservationsCalls
     }
 
     public static Task<HttpResponseMessage> ApplyCodeAsync(this HttpClient client, OrderId orderId, string code) =>
-        client.SendAsync(HttpMethod.Post, $"/reservations/orders/{orderId}/discount-code", new ApplyDiscountCodeRequest { Code = code });
+        client.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{orderId}/discount-code", new ApplyDiscountCodeRequest { Code = code });
 
     /// <summary>The text in lower case, as a customer might type it.</summary>
     public static string LowerCase(string text) => new([.. text.Select(char.ToLowerInvariant)]);

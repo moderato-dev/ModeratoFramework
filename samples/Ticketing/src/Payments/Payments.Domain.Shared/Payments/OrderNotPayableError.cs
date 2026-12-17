@@ -7,4 +7,4 @@ namespace Payments.Domain.Shared.Payments;
 /// differ from the checkout (the subscriber rejects the message to the dead letters).
 /// </summary>
 /// <param name="OrderId">The order.</param>
-public sealed record OrderNotPayableError(OrderId OrderId) : DomainError("payments.order-not-payable");
+public sealed record OrderNotPayableError(OrderId OrderId) : StateConflictError("payments.order-not-payable");

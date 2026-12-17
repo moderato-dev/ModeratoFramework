@@ -21,9 +21,9 @@ public sealed class MarkOrderPaid(IOrderRepository orders, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(payment);
         var order = await orders.GetAsync(payment.OrderId, cancellationToken);
-        if (order is null) return MessageOutcome.Reject(new OrderNotFoundError(payment.OrderId));
+        if (order is null) return MessageOutcome.From(new OrderNotFoundError(payment.OrderId));
         if (order.RecordPayment(payment.PaymentId, payment.AmountInCents, time) == PaymentOutcome.Duplicate) return MessageOutcome.Handled;
         var saved = await orders.SaveAsync(order, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

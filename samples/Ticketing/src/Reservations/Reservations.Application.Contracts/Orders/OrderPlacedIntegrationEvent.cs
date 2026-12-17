@@ -8,4 +8,8 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="OrderId">The order.</param>
 /// <param name="PerformanceId">The performance (Catalog's performance ID).</param>
 /// <param name="ExpiresAt">When the hold lapses, UTC.</param>
-public sealed record OrderPlacedIntegrationEvent(OrderId OrderId, PerformanceId PerformanceId, DateTimeOffset ExpiresAt) : IIntegrationEvent;
+public sealed record OrderPlacedIntegrationEvent(OrderId OrderId, PerformanceId PerformanceId, DateTimeOffset ExpiresAt) : IIntegrationEvent<OrderPlacedIntegrationEvent>
+{
+    /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
+    public static string MessageType => "reservations.order-placed.v1";
+}

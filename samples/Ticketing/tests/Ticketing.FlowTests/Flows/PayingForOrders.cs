@@ -1,5 +1,5 @@
 using Moderato.Messaging.Abstractions;
-using Payments.Application.Contracts;
+using Payments.Application.Contracts.Payments;
 using Payments.Domain.Shared.Payments;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
@@ -98,8 +98,8 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
         using var first = await api.PspNotifiesAsync(payment, eventId: eventId);
         using var again = await api.PspNotifiesAsync(payment, eventId: eventId);
         var succeeded = Assert.Single(await OutboxTables.ReadAsync(api.Database.ConnectionString, "payments", orderId.ToString()),
-            row => row.Type == PaymentsMessageTypes.PaymentSucceeded);
-        var subscription = $"reservations.{PaymentsMessageTypes.PaymentSucceeded}";
+            row => row.Type == PaymentSucceededIntegrationEvent.MessageType);
+        var subscription = $"reservations.{PaymentSucceededIntegrationEvent.MessageType}";
         var delivered = await api.DeliverAsync(subscription, succeeded, 1);
         var redelivered = await api.DeliverAsync(subscription, succeeded, 2);
         await api.SettleAsync(async () => await api.RedemptionsAsync(code) == 1, Cancellation);

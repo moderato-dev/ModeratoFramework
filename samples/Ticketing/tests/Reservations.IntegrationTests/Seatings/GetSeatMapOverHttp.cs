@@ -9,7 +9,7 @@ namespace Reservations.IntegrationTests.Seatings;
 [Trait("Category", "slow")]
 public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
 {
-    private static string Route(PerformanceId performanceId) => $"/reservations/performances/{performanceId}/seat-map";
+    private static string Route(PerformanceId performanceId) => $"/api/reservations/performances/{performanceId}/seat-map";
 
     [Fact]
     public async Task A_performance_put_on_sale_has_every_seat_free_at_Catalogs_base_prices()

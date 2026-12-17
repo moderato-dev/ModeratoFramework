@@ -7,11 +7,10 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Results;
 
 namespace Catalog.Api.Performances.PutPerformanceOnSale;
 
-/// <summary><c>POST /catalog/performances/{performanceId}/put-on-sale</c>: a draft with a complete price list goes on sale.</summary>
+/// <summary><c>POST /api/catalog/performances/{performanceId}/put-on-sale</c>: a draft with a complete price list goes on sale.</summary>
 public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -30,12 +29,5 @@ public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
         PerformanceId performanceId, PutPerformanceOnSaleHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(performanceId, cancellationToken)).Match(
             () => TypedResults.NoContent(),
-            error => error switch
-            {
-                PerformanceNotFoundError e => problems.Create(e, StatusCodes.Status404NotFound),
-                PerformanceNotDraftError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PerformanceStartNotInFutureError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                PriceListIncompleteError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                ConcurrencyConflictError e => problems.Create(e, StatusCodes.Status409Conflict),
-            });
+            error => problems.From(error));
 }

@@ -19,12 +19,12 @@ public sealed class OpenPaymentSession(IPaymentRepository payments, IPaymentProv
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var payment = await payments.GetAsync(integrationEvent.PaymentId, cancellationToken);
-        if (payment is null) return MessageOutcome.Reject(new PaymentNotFoundError());
+        if (payment is null) return MessageOutcome.From(new PaymentNotFoundError());
         if (payment.State != PaymentState.Pending || payment.ProviderReference is not null) return MessageOutcome.Handled;
 
         var session = await provider.OpenSessionAsync(payment, cancellationToken);
         payment.AttachSession(session);
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
     }
 }

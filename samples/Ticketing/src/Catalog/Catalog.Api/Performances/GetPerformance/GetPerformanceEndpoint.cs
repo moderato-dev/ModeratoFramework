@@ -11,7 +11,7 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances.GetPerformance;
 
-/// <summary><c>GET|HEAD /catalog/performances/{performanceId}</c>: the performance with its prices; ETag = version.</summary>
+/// <summary><c>GET|HEAD /api/catalog/performances/{performanceId}</c>: the performance with its prices; ETag = version.</summary>
 public sealed class GetPerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -28,5 +28,5 @@ public sealed class GetPerformanceEndpoint : IEndpoint
         PerformanceId performanceId, GetPerformanceHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(performanceId, cancellationToken)).Match(
             ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.Create(error, StatusCodes.Status404NotFound));
+            error => problems.From(error));
 }

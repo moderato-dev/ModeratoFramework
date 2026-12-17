@@ -12,10 +12,10 @@ namespace Reservations.Application.Seatings.RecalculatePriceLevels;
 public sealed class RecalculatePriceLevelsJob(ISeatingRepository seatings, TimeProvider time) : IJob<RecalculatePriceLevelsArgs>
 {
     /// <summary>The job name (and recurring ID).</summary>
-    public const string Name = "reservations.recalculate-price-levels";
+    public static string Name => "reservations.recalculate-price-levels";
 
     /// <inheritdoc />
-    public async Task ExecuteAsync(RecalculatePriceLevelsArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(RecalculatePriceLevelsArgs args, JobContext context, CancellationToken cancellationToken)
     {
         foreach (var performanceId in await seatings.ListSellingAsync(time.GetUtcNow(), cancellationToken))
         {
@@ -24,5 +24,7 @@ public sealed class RecalculatePriceLevelsJob(ISeatingRepository seatings, TimeP
             var saved = await seatings.SaveAsync(seating, cancellationToken);
             if (saved.IsFailure) continue;   // changed by a hold meanwhile: the next run recalculates it
         }
+
+        return JobOutcome.Succeeded;
     }
 }

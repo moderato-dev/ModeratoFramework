@@ -22,9 +22,9 @@ dotnet run --project tools/FakeOidc               # terminal 2: the identity pro
 dotnet run --project tools/FakePsp                # terminal 3: http://localhost:5280, webhook to http://localhost:5180
 dotnet run --project src/Ticketing.Host           # terminal 4: https://localhost:7180
 ```
-Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live`): hold seats (`POST /reservations/orders`),
-check out, open `redirectUrl` of `GET /payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
-back office of `acme-events` (`QUERY /payments`, refunds, `QUERY /audit/records`). Stop: `docker compose down`.
+Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live`): hold seats (`POST /api/reservations/orders`),
+check out, open `redirectUrl` of `GET /api/payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
+back office of `acme-events` (`QUERY /api/payments`, refunds, `QUERY /api/moderato/audit/records`). Stop: `docker compose down`.
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
@@ -33,7 +33,7 @@ Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; co
 ```bash
 dotnet build                      # writes the OpenAPI document the client is generated from
 pnpm install
-pnpm api:generate                 # src/js/apps/web/src/api/schema.gen.ts; `pnpm api:check` fails on drift
+pnpm api:generate && pnpm -r run generate   # web + every feature's schema.gen.ts; `pnpm api:check` fails on drift
 pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
 pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
 pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
