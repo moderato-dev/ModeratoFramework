@@ -183,8 +183,8 @@ try {
     write([...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`], wired.module);
     write([...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`], wired.permissions);
     if (feature.kind === 'command') {
-      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;
-      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;   // the app's languages: en,fr (languages.json)
+      for (const [locale, text] of [['en', 'Not allowed.'], ['fr', 'Non autorisé.']]) {
         const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
         write(file, addTranslation(read(...file), key, text));
       }
