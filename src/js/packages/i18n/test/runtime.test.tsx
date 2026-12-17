@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createI18n,
   defineNamespace,
+  formatMessageKey,
   getTranslator,
   I18nProvider,
   icuFormat,
@@ -122,5 +123,37 @@ describe('pickLanguage', () => {
   it('picks the first preferred language that is supported, matching on the language part', () => {
     expect(pickLanguage(['en', 'nl', 'fr'], ['de-DE', 'nl-BE', 'en'])).toBe('nl-BE');
     expect(pickLanguage(['en', 'nl'], ['de-DE'])).toBe('en');
+  });
+});
+
+describe('formatMessageKey', () => {
+  const orders = defineNamespace('orders', {
+    en: () => ({
+      'orders.late': 'Due on {when, date}.',
+      'orders.shared': 'from orders',
+      'orders.max': 'At most {max, number}.',
+    }),
+  });
+  const billing = defineNamespace('billing', { en: () => ({ 'orders.shared': 'from billing' }) });
+  const make = (namespaces: ReturnType<typeof defineNamespace>[]) => createI18n({ language: 'en-US', namespaces });
+
+  it('formats an ISO date string parameter for a date argument', async () => {
+    const i18n = await make([orders]);
+    expect(formatMessageKey(i18n, 'orders.late', { when: '2026-03-04' })).toBe('Due on 3/4/2026.');
+  });
+
+  it('returns undefined when an argument is missing, so the caller falls back to the detail', async () => {
+    const i18n = await make([orders]);
+    expect(formatMessageKey(i18n, 'orders.max', {})).toBeUndefined();
+  });
+
+  it('returns undefined for an unknown key', async () => {
+    const i18n = await make([orders]);
+    expect(formatMessageKey(i18n, 'orders.unknown')).toBeUndefined();
+  });
+
+  it('takes the first namespace that has the key', async () => {
+    const i18n = await make([orders, billing]);
+    expect(formatMessageKey(i18n, 'orders.shared')).toBe('from orders');
   });
 });

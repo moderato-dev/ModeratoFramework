@@ -59,3 +59,27 @@ describe('ProblemView for a business error', () => {
     expect(screen.getByText('Conflict')).toBeInTheDocument();
   });
 });
+
+describe('ProblemView for other problems', () => {
+  it('formats a validation error without field messages from its message key', async () => {
+    await renderProblem(
+      new ApiProblem(400, {
+        errors: { name: ['Required'] },
+        messageKey: 'accounts.max-reached',
+        parameters: { max: 5 },
+      }),
+    );
+    expect(screen.getByText('You can have at most 5 accounts.')).toBeInTheDocument();
+  });
+
+  it('shows the detail without an I18nProvider', () => {
+    render(
+      <UiProvider components={components} navigate={vi.fn()}>
+        <ShellContext.Provider value={shell}>
+          <ProblemView error={new ApiProblem(409, { detail: 'Backend text', messageKey: 'accounts.max-reached' })} />
+        </ShellContext.Provider>
+      </UiProvider>,
+    );
+    expect(screen.getByText('Backend text')).toBeInTheDocument();
+  });
+});

@@ -30,7 +30,7 @@ export {
 } from './session.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
 export { useIdleTimeout, type IdleTimeoutOptions } from './idle.js';
-export { defaultShellMessages, describeError, type ShellMessages } from './messages.js';
+export { defaultShellMessages, describeError, type FormatMessageKey, type ShellMessages } from './messages.js';
 export {
   createAppRouter,
   defineFeature,

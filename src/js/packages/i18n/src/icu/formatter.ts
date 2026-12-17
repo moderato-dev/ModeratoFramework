@@ -80,14 +80,43 @@ function withBooleansAsText(values: MessageValues): MessageValues {
   );
 }
 
+const isoDate = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
+const dateElement = 3;
+const timeElement = 4;
+
+/**
+ * Like `formatIcu`, but throws on an invalid message or a missing argument. ProblemDetails `parameters` are JSON, so an
+ * ISO date string for a `{x, date}` or `{x, time}` argument becomes a `Date` first.
+ */
+export function formatIcuStrict(
+  pattern: string,
+  values: Readonly<Record<string, unknown>>,
+  options: FormatOptions,
+): string {
+  const compiled = compile(pattern, options);
+  const dated = new Set(
+    compiled
+      .getAst()
+      .filter((element) => (element.type as number) === dateElement || (element.type as number) === timeElement)
+      .map((element) => ('value' in element ? element.value : '')),
+  );
+  const converted = Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [
+      name,
+      dated.has(name) && typeof value === 'string' && isoDate.test(value) ? new Date(value) : value,
+    ]),
+  );
+  const result = compiled.format(withBooleansAsText(converted as MessageValues));
+  return Array.isArray(result) ? result.join('') : String(result);
+}
+
 /**
  * Formats an ICU message with FormatJS `intl-messageformat`. Never throws: an invalid message, or one with a missing
  * argument, is returned unformatted (the generated parameter types prevent the latter).
  */
 export function formatIcu(pattern: string, values: MessageValues, options: FormatOptions): string {
   try {
-    const result = compile(pattern, options).format(withBooleansAsText(values));
-    return Array.isArray(result) ? result.join('') : String(result);
+    return formatIcuStrict(pattern, values, options);
   } catch {
     return pattern;
   }
