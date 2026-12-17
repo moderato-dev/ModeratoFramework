@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -27,16 +28,28 @@ internal abstract class LocalSignIn
 internal sealed class LocalSignIn<TUser>(SignInManager<TUser> signIn) : LocalSignIn
     where TUser : class
 {
+    private static string? _unknownUserHash;
+
     public override async Task<LocalSignInOutcome> CheckPasswordAsync(string userName, string password)
     {
         if (userName.Length == 0 || password.Length == 0)
             return new LocalSignInOutcome(null, "empty");
         if (await signIn.UserManager.FindByNameAsync(userName) is not { } user)
+        {
+            // Hash anyway: an unknown user must cost the same time as a wrong password (no account enumeration by timing).
+            var hasher = signIn.UserManager.PasswordHasher;
+            var stranger = (TUser)RuntimeHelpers.GetUninitializedObject(typeof(TUser));
+            _ = hasher.VerifyHashedPassword(stranger, _unknownUserHash ??= hasher.HashPassword(stranger, Guid.NewGuid().ToString("N")), password);
             return new LocalSignInOutcome(null, "unknown-user");
+        }
 
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (!result.Succeeded)
             return new LocalSignInOutcome(null, result.IsLockedOut ? "locked-out" : result.IsNotAllowed ? "not-allowed" : "wrong-password");
+
+        // Two-factor is Identity's second step (TwoFactorSignInAsync), which this form does not have: refuse rather than skip it.
+        if (signIn.UserManager.SupportsUserTwoFactor && await signIn.UserManager.GetTwoFactorEnabledAsync(user))
+            return new LocalSignInOutcome(null, "two-factor-unsupported");
 
         var principal = await signIn.CreateUserPrincipalAsync(user);
         var claimTypes = signIn.Options.ClaimsIdentity;

@@ -34,7 +34,7 @@ public static class BffEndpointRouteBuilderExtensions
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
         {
             group.MapGet("/login/local", LocalSignInForm);
-            group.MapPost("/login/local", LocalSignInPost);
+            group.MapPost("/login/local", LocalSignInPost).RequireRateLimiting(BffDefaults.LocalSignInRateLimiterPolicy);
         }
 
         return group;
@@ -99,7 +99,7 @@ public static class BffEndpointRouteBuilderExtensions
         {
             var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
             BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
-            return TypedResults.LocalRedirect($"{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}&returnUrl={Uri.EscapeDataString(target)}");
+            return TypedResults.LocalRedirect($"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}&returnUrl={Uri.EscapeDataString(target)}");
         }
 
         await context.SignInAsync(BffDefaults.CookieScheme,

@@ -9,7 +9,7 @@ The migrations of the identity module ([Moderato.Modules.Identity](Moderato.Modu
 ## Use
 ```csharp
 // <App>.Migrator/DatabaseMigrations.cs
-IdentityMigrations.MigrateUp(ConnectionString(configuration, IdentityConnectionStringName), loggerFactory);
+IdentityMigrations.MigrateUp(ConnectionString(configuration, DefaultConnectionStringName), loggerFactory);
 ```
 
 |Type|Meaning|

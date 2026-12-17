@@ -2,10 +2,12 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -150,6 +152,84 @@ public sealed partial class SigningInWithLocalAccounts
     }
 
     [Fact]
+    public async Task An_unknown_user_still_goes_through_the_password_hasher_so_timing_does_not_reveal_accounts()
+    {
+        var hasher = new CountingPasswordHasher();
+        await using var app = await StartAsync(builder => builder.Services.AddSingleton<IPasswordHasher<TestAccount>>(hasher));
+        using var browser = app.CreateBrowser();
+        var before = hasher.Verifications;
+
+        using var signIn = await SignInAsync(browser, "nobody@contoso.test", Password);
+
+        Assert.Equal(before + 1, hasher.Verifications);
+    }
+
+    [Fact]
+    public async Task An_account_with_two_factor_enabled_is_refused_with_the_generic_error_and_the_reason_in_the_log()
+    {
+        var logs = new LogRecorder();
+        await using var app = await StartAsync(builder => builder.Logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
+        var users = app.Services.GetRequiredService<UserManager<TestAccount>>();
+        await users.SetTwoFactorEnabledAsync((await users.FindByNameAsync(UserName))!, true);
+        using var browser = app.CreateBrowser();
+
+        using var signIn = await SignInAsync(browser, UserName, Password, "/accounts");
+
+        Assert.Equal("/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts", signIn.Headers.Location!.OriginalString);
+        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        Assert.Contains(logs.Messages, message => message.Contains("two-factor-unsupported", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("//evil.test")]
+    [InlineData("/\\evil.test")]
+    public async Task A_return_url_to_another_site_goes_to_the_root(string foreignPath)
+    {
+        await using var app = await StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var form = await browser.NavigateAsync(BffDefaults.LocalSignInPath + "?foreignPath=" + Uri.EscapeDataString(foreignPath));
+        using var signIn = await SignInAsync(browser, UserName, Password, foreignPath);
+
+        Assert.Contains("name=\"returnUrl\" value=\"/\"", await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Equal("/", signIn.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task The_session_cookie_carries_the_BFF_claim_set_and_no_Identity_claims()
+    {
+        await using var app = await StartAsync();
+        var users = app.Services.GetRequiredService<UserManager<TestAccount>>();
+        await users.AddClaimAsync((await users.FindByNameAsync(UserName))!, new Claim(ClaimTypes.Role, "auditor"));
+        using var browser = app.CreateBrowser();
+        using var signIn = await SignInAsync(browser, UserName, Password);
+
+        var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        var ticket = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme)
+            .TicketDataFormat.Unprotect(cookie.Value)!;
+
+        Assert.Equal([BffDefaults.SignInSchemeClaimType, BffDefaults.SessionIdClaimType, "email", "name", "permission", "sub"],
+            ticket.Principal.Claims.Select(claim => claim.Type).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_eleventh_sign_in_post_within_a_minute_is_rate_limited()
+    {
+        await using var app = await StartAsync();
+        using var browser = app.CreateBrowser();
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            using var allowed = await SignInAsync(browser, "nobody@contoso.test", WrongPassword);
+            Assert.Equal(HttpStatusCode.Redirect, allowed.StatusCode);
+        }
+
+        using var limited = await SignInAsync(browser, UserName, Password);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
     public async Task The_schemes_list_names_the_local_scheme()
     {
         await using var app = await StartAsync();
@@ -206,6 +286,22 @@ public sealed partial class SigningInWithLocalAccounts
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();
+
+    private sealed class CountingPasswordHasher : IPasswordHasher<TestAccount>
+    {
+        private readonly PasswordHasher<TestAccount> _inner = new();
+        private int _verifications;
+
+        public int Verifications => Volatile.Read(ref _verifications);
+
+        public string HashPassword(TestAccount user, string password) => _inner.HashPassword(user, password);
+
+        public PasswordVerificationResult VerifyHashedPassword(TestAccount user, string hashedPassword, string providedPassword)
+        {
+            Interlocked.Increment(ref _verifications);
+            return _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+        }
+    }
 
     private sealed class LogRecorder : ILoggerProvider
     {

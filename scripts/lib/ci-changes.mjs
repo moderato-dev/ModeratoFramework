@@ -30,7 +30,7 @@ const TEMPLATE = [
   'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/js/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
   'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
-  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.Audit*/**', 'src/dotnet/Moderato.Testing/**',
+  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.*/**', 'src/dotnet/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
   'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];

@@ -84,6 +84,9 @@ var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);
 if (frontend is not null) app.UseFrontend(frontend);   // the built web app; the API and the host's paths are untouched
 #if (signIn)
 app.UseAuthentication();
+#if (authLocal)
+if (isBff) app.UseRateLimiter();   // the sign-in post: 10 per minute per IP (BffDefaults.LocalSignInRateLimiterPolicy)
+#endif
 if (isBff) app.UseModeratoBff();   // requests with the session cookie need X-CSRF: 1 on the module endpoints
 #endif
 app.UseModeratoCurrentUser();

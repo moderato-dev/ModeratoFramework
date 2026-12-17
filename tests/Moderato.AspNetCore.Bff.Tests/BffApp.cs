@@ -87,12 +87,14 @@ internal sealed class BffApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
+        builder.Services.AddRateLimiter(_ => { });   // the host's UseRateLimiter needs the services; the local sign-in adds its policy
         builder.Services.AddModeratoTenantResolution();
         arrange?.Invoke(builder);
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
         app.UseModeratoTenantResolution();

@@ -23,6 +23,8 @@ internal sealed class TestAccount
 
     public int AccessFailedCount { get; set; }
 
+    public bool IsTwoFactorEnabled { get; set; }
+
     public List<Claim> Claims { get; } = [];
 }
 
@@ -31,7 +33,7 @@ internal sealed class TestAccount
 /// store; the EF Core one is the identity module's.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
-internal sealed class InMemoryUserStore : IUserPasswordStore<TestAccount>, IUserLockoutStore<TestAccount>, IUserClaimStore<TestAccount>, IUserEmailStore<TestAccount>
+internal sealed class InMemoryUserStore : IUserPasswordStore<TestAccount>, IUserLockoutStore<TestAccount>, IUserClaimStore<TestAccount>, IUserEmailStore<TestAccount>, IUserTwoFactorStore<TestAccount>
 {
     private readonly ConcurrentDictionary<string, TestAccount> _accounts = new(StringComparer.Ordinal);
 
@@ -107,6 +109,10 @@ internal sealed class InMemoryUserStore : IUserPasswordStore<TestAccount>, IUser
     public Task<string?> GetNormalizedEmailAsync(TestAccount user, CancellationToken cancellationToken) => Task.FromResult(user.Email?.ToUpperInvariant());
 
     public Task SetNormalizedEmailAsync(TestAccount user, string? normalizedEmail, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task<bool> GetTwoFactorEnabledAsync(TestAccount user, CancellationToken cancellationToken) => Task.FromResult(user.IsTwoFactorEnabled);
+
+    public Task SetTwoFactorEnabledAsync(TestAccount user, bool enabled, CancellationToken cancellationToken) => Set(() => user.IsTwoFactorEnabled = enabled);
 
     public void Dispose()
     {

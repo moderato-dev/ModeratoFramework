@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Negotiate;
@@ -99,6 +100,17 @@ public static class BffHostApplicationBuilderExtensions
         var services = builder.Services;
         services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, LocalSignInHandler>(BffDefaults.LocalScheme, "Local account", _ => { });
         services.AddAntiforgery();
+        services.AddRateLimiter(limiter =>
+        {
+            limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            limiter.AddPolicy(BffDefaults.LocalSignInRateLimiterPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "", _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
+        });
         services.TryAddScoped<LocalSignIn, LocalSignIn<TUser>>();
         services.Configure<BffOptions>(bff =>
         {

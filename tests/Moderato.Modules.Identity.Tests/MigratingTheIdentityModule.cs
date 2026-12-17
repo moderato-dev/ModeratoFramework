@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modules.Identity.Migrations;
 using Moderato.Testing.Integration;
@@ -39,11 +40,22 @@ public sealed class MigratingTheIdentityModule(IdentityDatabase database) : ICla
     }
 
     [Fact]
-    public void A_second_run_applies_nothing()
+    public async Task A_second_run_applies_nothing()
     {
+        var before = await VersionInfoRowsAsync();
+
         var exception = Record.Exception(() => IdentityMigrations.MigrateUp(database.Database.ConnectionString));
 
         Assert.Null(exception);
+        Assert.Equal(before, await VersionInfoRowsAsync());
+    }
+
+    private async Task<int> VersionInfoRowsAsync()
+    {
+        await using var services = Build();
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+        return await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM [identity].VersionInfo").SingleAsync();
     }
 
     private ServiceProvider Build()
