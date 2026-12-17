@@ -83,5 +83,17 @@ public sealed class StoringTheSession
         Assert.Empty(sessions.Keys);
     }
 
-    private static string BffTicketStoreKeyOf(string cacheKey) => cacheKey["bff:".Length..];
+    [Fact]
+    public async Task An_entry_that_does_not_decrypt_is_no_session_not_an_error()
+    {
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        using var browser = await app.SignedInBrowserAsync(Jan);
+        var key = Assert.Single(sessions.Keys);
+        await sessions.SetAsync(key, [1, 2, 3, 4], new DistributedCacheEntryOptions(), TestContext.Current.CancellationToken);
+
+        using var response = await browser.FetchAsync("/bff/user");
+
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }

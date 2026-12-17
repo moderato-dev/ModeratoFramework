@@ -34,9 +34,10 @@ internal sealed class BffTicketStore(IDistributedCache cache, IDataProtectionPro
         var entry = new DistributedCacheEntryOptions { SlidingExpiration = options.IdleTimeout };
         if (AbsoluteExpiry(ticket) is { } absolute)
         {
-            entry.AbsoluteExpiration = absolute;
             var remaining = absolute - time.GetUtcNow();
-            if (remaining < options.IdleTimeout) entry.SlidingExpiration = remaining > TimeSpan.Zero ? remaining : TimeSpan.FromSeconds(1);
+            if (remaining <= TimeSpan.Zero) return cache.RemoveAsync(KeyPrefix + key);   // a past AbsoluteExpiration would throw
+            entry.AbsoluteExpiration = absolute;
+            if (remaining < options.IdleTimeout) entry.SlidingExpiration = remaining;
         }
 
         var bytes = _protector.Protect(TicketSerializer.Default.Serialize(ticket));

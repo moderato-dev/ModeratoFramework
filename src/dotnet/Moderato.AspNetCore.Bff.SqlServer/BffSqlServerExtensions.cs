@@ -10,7 +10,7 @@ namespace Moderato.AspNetCore.Bff.SqlServer;
 /// <summary>Keeps the BFF sessions in SQL Server (ADR-0047).</summary>
 public static class BffSqlServerExtensions
 {
-    /// <summary>The schema of the session table; <c>Moderato.AspNetCore.Bff.SqlServer.Migrations</c> creates it.</summary>
+    /// <summary>The schema of the session table; <c>BffSessionStoreMigrations</c> of <c>Moderato.Migrations</c> creates it.</summary>
     public const string Schema = "bff";
 
     /// <summary>The session table.</summary>

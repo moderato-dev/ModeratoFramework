@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <!--
-    The session table of Moderato.AspNetCore.Bff.SqlServer, for the app's Migrator only (ADR-0005, ADR-0047): FluentMigrator
-    never reaches the host. No reference to the host package: the table is frozen DDL of Microsoft's SQL Server cache.
-  -->
-  <ItemGroup>
-    <ProjectReference Include="../Moderato.Migrations/Moderato.Migrations.csproj" />
-  </ItemGroup>
-</Project>

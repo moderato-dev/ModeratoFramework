@@ -15,9 +15,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Modules.Audit.Migrations" />
-    <!--#if (signIn) -->
-    <PackageReference Include="Moderato.AspNetCore.Bff.SqlServer.Migrations" />
-    <!--#endif -->
     <!--#if (authLocal) -->
     <PackageReference Include="Moderato.Modules.Identity.Migrations" />
     <!--#endif -->

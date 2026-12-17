@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Moderato.Migrations;
 
-namespace Moderato.AspNetCore.Bff.SqlServer.Migrations;
+namespace Moderato.Migrations;
 
 /// <summary>
 /// Creates the session table <c>bff.Sessions</c>, with its own history <c>bff.VersionInfo</c>: one line in the app's Migrator

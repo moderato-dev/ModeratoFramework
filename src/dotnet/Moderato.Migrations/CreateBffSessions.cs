@@ -1,13 +1,13 @@
 using FluentMigrator;
 
-namespace Moderato.AspNetCore.Bff.SqlServer.Migrations;
+namespace Moderato.Migrations;
 
 /// <summary>
 /// Version 1: the table of Microsoft's SQL Server distributed cache (what <c>dotnet sql-cache create</c> writes), as
 /// <c>bff.Sessions</c>. Frozen: a later layout ships as a new migration. Public only because FluentMigrator finds exported migrations.
 /// </summary>
 [Migration(2026_12_17_0001, "bff: sessions")]
-public sealed class CreateSessions : Migration
+public sealed class CreateBffSessions : Migration
 {
     /// <inheritdoc />
     public override void Up() => Execute.Sql("""

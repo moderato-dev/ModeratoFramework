@@ -3,6 +3,7 @@ using ModeratoApp.Host.Seeding;
 #if (signIn)
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Bff.SqlServer;
 #endif
 #if (authLocal)
 using Microsoft.AspNetCore.Identity;
@@ -43,7 +44,7 @@ if (isBff)
 {
     builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
     // The session lives server side (ADR-0047): the cookie holds a key, the encrypted ticket sits in SQL Server (bff.Sessions, connection
-    // string Default; the Migrator creates the table). Development and Testing fall back to memory; production needs this or another keyed cache.
+    // string Default; the Migrator creates the table). Registered in every environment; without it Development and Testing would use memory.
     builder.AddModeratoBffSqlServerSessionStore(HostSettings.DefaultConnectionStringName);
 #if (authWindows)
     // windows: Negotiate (Kerberos/NTLM) once at /bff/login?scheme=windows, then the same session cookie. Without

@@ -4,9 +4,6 @@ using Microsoft.Extensions.Logging;
 using Moderato.Jobs.Hangfire;
 using Moderato.Migrations;
 using Moderato.Modules.Audit.Migrations;
-#if (signIn)
-using Moderato.AspNetCore.Bff.SqlServer.Migrations;
-#endif
 #if (authLocal)
 using Moderato.Modules.Identity.Migrations;
 #endif
