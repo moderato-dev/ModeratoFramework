@@ -6,7 +6,7 @@
     "description": "Placeholder: replace with the backend module's exported document (dotnet build writes it)."
   },
   "paths": {
-    "/demo": {
+    "/api/demo": {
       "get": {
         "operationId": "ListDemo",
         "parameters": [
@@ -60,7 +60,7 @@
         }
       }
     },
-    "/demo/{id}": {
+    "/api/demo/{id}": {
       "get": {
         "operationId": "GetDemo",
         "parameters": [

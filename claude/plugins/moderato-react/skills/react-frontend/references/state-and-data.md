@@ -21,8 +21,8 @@
 export const api = appApi<paths>();
 export const demoQueries = queryScope(api, 'demo');   // keys: ['demo'], ['demo', name], ['demo', name, init]
 export const listDemo = ({ page, pageSize, q }: DemoSearch) =>
-  demoQueries.get('list', '/demo', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
-export const getDemo = (id: string) => demoQueries.get('detail', '/demo/{id}', { params: { path: { id } } });
+  demoQueries.get('list', '/api/demo', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
+export const getDemo = (id: string) => demoQueries.get('detail', '/api/demo/{id}', { params: { path: { id } } });
 ```
 ```ts
 const { data } = useQuery({ ...listDemo(search), placeholderData: keepPreviousData });   // DemoListPage

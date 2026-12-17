@@ -38,7 +38,7 @@ pnpm build                        # then dotnet run serves src/js/apps/web/dist 
 pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
 pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
 ```
-The host answers a browser navigation to an unknown path with `index.html`; API calls and `/bff`, `/health`, `/openapi`, `/scalar` keep their 404.
+The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
 ## Sign-in
 `Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).

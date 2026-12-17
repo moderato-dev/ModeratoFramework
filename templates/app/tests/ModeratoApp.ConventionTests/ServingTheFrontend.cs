@@ -3,8 +3,9 @@ using System.Net;
 namespace ModeratoApp.ConventionTests;
 
 /// <summary>
-/// The host serves the built web app (<c>src/js/apps/web/dist</c>, <c>Host:FrontendPath</c>): files, and <c>index.html</c> for a browser
-/// navigation to a client-side route. The API and the host's own paths keep their 404 problem. Each test points the host at its own folder.
+/// The host serves the built web app (<c>src/js/apps/web/dist</c>, <c>Host:FrontendPath</c>): files, and <c>index.html</c> for every GET
+/// outside <c>/api</c> and the host's own paths (a client-side route). Those paths and missing built files keep their 404.
+/// Each test points the host at its own folder.
 /// </summary>
 public sealed class ServingTheFrontend : IDisposable
 {
@@ -56,17 +57,31 @@ public sealed class ServingTheFrontend : IDisposable
     }
 
     [Theory]
-    [InlineData("application/json", "/orders/42")]
-    [InlineData("*/*", "/assets/missing.js")]
-    public async Task An_API_call_or_a_missing_file_stays_a_404_problem(string accept, string path)
+    [InlineData("application/json")]
+    [InlineData("*/*")]
+    public async Task Any_GET_outside_the_API_gets_the_app_whatever_it_accepts(string accept)
     {
         using var host = new AppHost();
         using var client = Client(host, accept);
 
+        using var response = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData("/api/orders/42")]
+    [InlineData("/assets/missing.js")]
+    public async Task An_unknown_API_path_or_a_missing_built_file_stays_a_404_even_for_a_browser(string path)
+    {
+        using var host = new AppHost();
+        using var client = Client(host, "text/html");
+
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.NotEqual(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Theory]

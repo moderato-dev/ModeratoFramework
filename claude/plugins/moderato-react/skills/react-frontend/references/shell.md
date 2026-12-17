@@ -24,7 +24,7 @@ Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/
 - `useAuth()` → `{ user, logout }`; `user.id` (BFF `sub`) is the backend's `ICurrentUser.UserId` (the app user id, ADR-0036): a "my orders" list needs no user filter in the request, the handler filters on the current user; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
 
 ## Hosting the built app
-The API host serves `apps/web/dist` (`FrontendHosting`). Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
+The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
 
 ## Building blocks
 |Need|Use|
@@ -46,4 +46,4 @@ import { testApp } from '@moderato/shell/testing';
 const { element, router } = testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
 render(element);
 ```
-Real router, query client and providers; fake `fetch` (or MSW's), fake signed-in user, no retries, `baseUrl` `http://localhost/api`.
+Real router, query client and providers; fake `fetch` (or MSW's), fake signed-in user, no retries, `baseUrl` `http://localhost`: the fake sees the OpenAPI path (`/api/orders`).

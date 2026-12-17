@@ -4,12 +4,13 @@ using Microsoft.Extensions.FileProviders;
 namespace ModeratoApp.Host;
 
 /// <summary>
-/// Serves the built web app (<c>src/js/apps/web/dist</c>) from the host: the files, then <c>index.html</c> for a browser navigation that
-/// matched no endpoint (a client-side route). The host's own paths and every other request keep their 404 problem.
+/// Serves the built web app (<c>src/js/apps/web/dist</c>) from the host: the files, then <c>index.html</c> for every GET or HEAD outside
+/// <c>/api</c> and the host's own paths that matched no endpoint (a client-side route). Those paths and missing built files keep their 404.
 /// </summary>
 public static class FrontendHosting
 {
-    private static readonly string[] HostPaths = ["/bff", "/health", "/openapi", "/scalar"];
+    /// <summary>The API (every module is mounted under <c>/api</c>, ADR-0044), the built files and the host's own paths: never the app.</summary>
+    private static readonly string[] NotTheApp = ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar"];
 
     /// <summary>
     /// The folder with the built <c>index.html</c>: <see cref="HostSettings.FrontendPath"/>, else <c>wwwroot</c> (a publish puts the
@@ -30,9 +31,9 @@ public static class FrontendHosting
     }
 
     /// <summary>
-    /// Files of <paramref name="folder"/> (hashed assets are cached for good), then <c>index.html</c> for a GET or HEAD that accepts
-    /// <c>text/html</c>, matched no endpoint and is not one of the host's paths. Put it after the problem middleware, before authentication.
-    /// An API call (it asks for JSON) to an unknown path, and a wrong method (405), are not touched.
+    /// Files of <paramref name="folder"/> (hashed assets are cached for good), then <c>index.html</c> for a GET or HEAD that matched no
+    /// endpoint and is outside <c>/api</c>, <c>/assets</c> and the host's paths. Put it after the problem middleware, before authentication.
+    /// An unknown API path, a missing built file (a stale hashed asset after a deploy) and a wrong method (405) are not touched.
     /// </summary>
     /// <param name="app">The app.</param>
     /// <param name="folder">The folder with the build.</param>
@@ -52,7 +53,7 @@ public static class FrontendHosting
         var index = Path.Combine(folder, "index.html");
         app.Use(async (context, next) =>
         {
-            if (context.GetEndpoint() is not null || !IsNavigation(context.Request))
+            if (context.GetEndpoint() is not null || !IsClientSideRoute(context.Request))
             {
                 await next(context);
                 return;
@@ -64,8 +65,7 @@ public static class FrontendHosting
         return app;
     }
 
-    private static bool IsNavigation(HttpRequest request) =>
+    private static bool IsClientSideRoute(HttpRequest request) =>
         (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
-        && request.Headers.Accept.Any(accept => accept?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true)
-        && !HostPaths.Any(path => request.Path.StartsWithSegments(path, StringComparison.OrdinalIgnoreCase));
+        && !NotTheApp.Any(path => request.Path.StartsWithSegments(path, StringComparison.OrdinalIgnoreCase));
 }

@@ -143,7 +143,7 @@ function openApi(n: FeatureNames) {
       description: "Placeholder: replace with the backend module's exported document (dotnet build writes it).",
     },
     paths: {
-      [`/${n.kebab}`]: {
+      [`/api/${n.kebab}`]: {
         get: {
           operationId: `List${n.pascal}`,
           parameters: [
@@ -160,7 +160,7 @@ function openApi(n: FeatureNames) {
           },
         },
       },
-      [`/${n.kebab}/{id}`]: {
+      [`/api/${n.kebab}/{id}`]: {
         get: {
           operationId: `Get${n.pascal}`,
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
@@ -270,9 +270,9 @@ export const api = appApi<paths>();
 export const ${n.camel}Queries = queryScope(api, '${n.kebab}');
 
 export const list${n.pascal} = ({ page, pageSize, q }: ${n.pascal}Search) =>
-  ${n.camel}Queries.get('list', '/${n.kebab}', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
+  ${n.camel}Queries.get('list', '/api/${n.kebab}', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
 
-export const get${n.pascal} = (id: string) => ${n.camel}Queries.get('detail', '/${n.kebab}/{id}', { params: { path: { id } } });
+export const get${n.pascal} = (id: string) => ${n.camel}Queries.get('detail', '/api/${n.kebab}/{id}', { params: { path: { id } } });
 `;
 }
 

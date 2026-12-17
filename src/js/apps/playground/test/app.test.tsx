@@ -19,7 +19,7 @@ import { features } from '../src/router.js';
 
 /** The real composition (shell, adapter, feature, BFF client) against the MSW mock. */
 async function renderApp(path: string, language = 'en') {
-  const config = parseRuntimeConfig({ apiBaseUrl: 'http://localhost/api', bffBaseUrl: 'http://localhost' });
+  const config = parseRuntimeConfig({ apiBaseUrl: 'http://localhost', bffBaseUrl: 'http://localhost' });
   const assign = vi.fn();
   const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl, assign, currentLocation: () => path });
   configureApi({ baseUrl: config.apiBaseUrl, fetch: (request) => fetch(request) });

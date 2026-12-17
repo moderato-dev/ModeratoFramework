@@ -32,7 +32,7 @@ function fakeHost(overrides: { performanceState?: string; payments?: unknown[] }
     version: 4,
   });
   async function fetch(request: Request): Promise<Response> {
-    const path = new URL(request.url).pathname.replace('/api', '');
+    const { pathname: path } = new URL(request.url);
     const text = request.method === 'GET' ? '' : await request.clone().text();
     calls.push({ method: request.method, path, headers: request.headers, body: text ? (JSON.parse(text) as unknown) : undefined });
     if (request.method === 'GET' && path === '/api/catalog/halls') return paged([{ hallId, name: 'Main Hall', capacity: 60 }]);

@@ -25,7 +25,7 @@ src/js/features/       one package per feature (generated)
 ```
 - Root scripts: `build lint typecheck test size` (turbo), `gen:feature`, `api:generate`, `api:check`.
 - `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `apps/web/src/api/schema.gen.ts`. Run `dotnet build` before the first `pnpm build`.
-- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/bff` and the API prefixes (first path segment of every OpenAPI path) to `https://localhost:7180`. Production: the host serves `apps/web/dist` (`Host:FrontendPath`).
+- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `apps/web/dist` (`Host:FrontendPath`).
 - Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment.
 
 ## New feature

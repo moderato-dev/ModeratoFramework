@@ -10,6 +10,6 @@ export const api = appApi<paths>();
 export const demoQueries = queryScope(api, 'demo');
 
 export const listDemo = ({ page, pageSize, q }: DemoSearch) =>
-  demoQueries.get('list', '/demo', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
+  demoQueries.get('list', '/api/demo', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
 
-export const getDemo = (id: string) => demoQueries.get('detail', '/demo/{id}', { params: { path: { id } } });
+export const getDemo = (id: string) => demoQueries.get('detail', '/api/demo/{id}', { params: { path: { id } } });

@@ -59,7 +59,7 @@ export function createBackend(state: FakeState) {
 
   async function fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    const path = url.pathname.replace('/api', '');
+    const path = url.pathname;
     const text = request.method === 'GET' ? '' : await request.clone().text();
     const body: unknown = text ? JSON.parse(text) : undefined;
     recorded.push({ method: request.method, path, headers: request.headers, body });

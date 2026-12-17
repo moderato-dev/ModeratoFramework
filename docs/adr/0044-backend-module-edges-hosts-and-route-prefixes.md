@@ -31,4 +31,4 @@ Proposed · backend · 2026-12-16
 - Every route and test gains `/api`; the SPA fallback no longer competes with module routes (ADR-0028 amended).
 - Apps get one more class library (`<App>.Composition`); the worker project only with `--worker`.
 - The idempotency fingerprint contains the mounted route: changing a prefix starts new keys.
-- Open with #34: SPA fallback simplification, generated clients, Ticketing sample routes, separate API host option.
+- The SPA fallback, the dev proxy, `testApp`, the separate API host option and the gateway mapping: ADR-0028 (#34).

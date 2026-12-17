@@ -22,7 +22,7 @@ const cancelled = performance('0197a3a0-0000-7000-8000-0000000000a3', 'Rained Ou
 
 /** A fake backend: the performance lookup (QUERY) and one performance with its price list. */
 function backend(request: Request): Promise<Response> {
-  const path = new URL(request.url).pathname.replace('/api', ''); // testApp's base URL (http://localhost/api), as in the other features
+  const { pathname: path } = new URL(request.url);
   if (request.method === 'QUERY' && path === '/api/catalog/performances') {
     const items = [onSale, draft, cancelled];
     return Promise.resolve(Response.json({ items, page: 1, pageSize: 100, totalItems: items.length, totalPages: 1 }));

@@ -14,7 +14,7 @@ export interface TestAppOptions {
   components: UiComponents;
   /** Start address; default `/`. */
   path?: string;
-  /** Answers the feature's API calls (a fake fetch, or MSW's `fetch`). */
+  /** Answers the feature's API calls (a fake fetch, or MSW's `fetch`): `http://localhost` + the OpenAPI path (`/api/orders/42`). */
   fetch: (request: Request) => Promise<Response>;
   /** Signed-in user; permissions default to none. */
   user?: Omit<Partial<User>, 'permissions'> & { permissions?: Iterable<string> };
@@ -33,7 +33,7 @@ export interface TestApp {
 }
 
 export function testApp({ features, components, path = '/', fetch, user, i18n, layout }: TestAppOptions): TestApp {
-  configureApi({ baseUrl: 'http://localhost/api', fetch });
+  configureApi({ baseUrl: 'http://localhost', fetch });
   const queryClient = createShellQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false } });
   const router = createAppRouter(rootRoute.addChildren(features.flatMap<AnyRoute>((f) => [...f.routes])), queryClient, {
@@ -51,7 +51,7 @@ export function testApp({ features, components, path = '/', fetch, user, i18n, l
   const auth: BffAuth = { loadUser: () => Promise.resolve(signedIn), login: () => undefined, logout: () => undefined };
   const element: ReactElement = (
     <ShellProvider
-      config={parseRuntimeConfig({ apiBaseUrl: 'http://localhost/api', idleTimeoutMinutes: 0 })}
+      config={parseRuntimeConfig({ apiBaseUrl: 'http://localhost', idleTimeoutMinutes: 0 })}
       auth={auth}
       queryClient={queryClient}
       components={components}

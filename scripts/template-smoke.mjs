@@ -37,7 +37,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 5 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 5 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
+const APP_TESTS = 4 + 1 + 1 + 7 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 7 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
 const FRONTEND_FEATURE = 'products';
 const step = (text) => console.log(`\n== ${text}`);
 function run(cmd, args, { cwd = work, expectFailure = false, shell = false, env = consumer } = {}) {

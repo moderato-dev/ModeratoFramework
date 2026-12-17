@@ -102,6 +102,12 @@ describe('The feature template', () => {
     expect(template.files['src/index.ts']).toContain("permission: 'customer-notes.read'");
   });
 
+  it('calls its module under /api, as the host mounts it (ADR-0044)', () => {
+    expect(template.files['openapi/customer-notes.json']).toContain('"/api/customer-notes/{id}"');
+    expect(template.files['src/api/index.ts']).toContain("'/api/customer-notes/{id}'");
+    expect(template.files['test/CustomerNotes.test.tsx']).toContain("url.pathname === '/api/customer-notes'");
+  });
+
   it('keeps UI plumbing out: pages use contract components only', () => {
     const page = template.files['src/pages/CustomerNotesListPage.tsx']!;
     expect(page).toContain("from '@moderato/ui-contracts'");
@@ -112,7 +118,7 @@ describe('The feature template', () => {
 describe('Rendering a feature', () => {
   it('adds the generated API and message types, so it builds at once', async () => {
     const feature = await renderFeature(options);
-    expect(feature.files['src/api/schema.gen.ts']).toContain('"/customer-notes/{id}"');
+    expect(feature.files['src/api/schema.gen.ts']).toContain('"/api/customer-notes/{id}"');
     expect(feature.files['src/locales/messages.gen.ts']).toContain("'customer-notes': CustomerNotesMessages");
   });
 });
