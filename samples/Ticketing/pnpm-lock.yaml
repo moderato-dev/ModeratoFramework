@@ -624,6 +624,15 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@formatjs/fast-memoize@3.1.8':
+    resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
+
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    resolution: {integrity: sha512-iB1fYfhtSGd8uH9A8b1m01Ujcv6QtQnJasefP3jPApmz72L/zNipzf3BdoinTMd1xuviVChjUJWL60iTwjUQ+w==}
+
+  '@formatjs/icu-skeleton-parser@2.1.13':
+    resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -842,7 +851,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-7ab8/bLXAzbgOIbCkjsB6PywAAyEpZ3qhzrZwqPuWf8+CFkbOVzl2vtNmZAHxqwJrGLuN9xqP+7eh6TUPjPiYA==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-eeMSnVkDlEBhS2K7gBTMdcrGndIZFc1MSl+EqJhi/v0ioAI2exHEYBmdfKFTXC80n168gDF8z67E3Uv3QyJfHg==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -857,14 +866,14 @@ packages:
         optional: true
 
   '@moderato-dev/eslint-config@file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-jF7zljL7Zg4cDfpdZsPR+AkmcQySKOONuMs+ExneBqSpDaQ1XcrnibTtkxKim/qqOm13NpNzaIKZhJ85yEPw3A==, tarball: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-B45JF9nwCHnwFGY0cCG4t+prh4i2ire5ukiaM6MUeRbiGikdeBl7b2mmK9QWeB6/IGOC04DHIg0a4I1Miy47uw==, tarball: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       eslint: ^9.39.0
       typescript: '>=6.0.0 <6.1.0'
 
   '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-M0AP2sNbpLbU/yqhhir/cjR2YUdpn1x5/s8n9RxeSk+4okT/ZZJ9S7Xq6kvjnmX6Q1+iqtL7YDQQVZ+qRJFjaw==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-nY6AF4IBIbNCtJuBJPIQPigea+BCqkBvAOH3lct9aDjQ+u0L/jf1HFEOy40X4hzyIcuhM3bsl+Hcyvq8GB9+lg==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@turbo/gen': ^2.11.0
@@ -872,7 +881,7 @@ packages:
       typescript: '>=6.0 <6.1'
 
   '@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-R/XjycAzEjA4jqbrXlshAHNjPMnliYfmwF+P9uDPL+HXFQaFoL6Kl4NN+HcA3PjFdbLiBs6W+He1qoRU81sscw==, tarball: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-IWodAOOU2V5IC4ORbT1EY9QDBZXJ+bcDz0n000S7jvGFJAfsuzJ6EWSNgcS21osT05ozamNELpdNoDUD3sQ7MA==, tarball: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -883,7 +892,7 @@ packages:
         optional: true
 
   '@moderato-dev/shell@file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-GjvfsDpBi9BWlTqXNDHT74sh0flwpZ7vDwWw0WkgUyb2fNHPMP60Az5zfFG492/0mNHK9iQTWDBE8kfJC3pd+w==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-xpu/MQfRCF/G+eHGzB4OMDPyyYpyfgPCaNOYoZtrhWErJGLntLSl5pEklGrtUaRcEgmi32E3syAGGDAeW735og==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -895,22 +904,22 @@ packages:
       react-dom: ^19.0.0
 
   '@moderato-dev/size-budget@file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-8ahNqmkLnnb0V2aaBOKlvRYkHLhsShRtGOpzVE5AXodUpKG3Pikkr6mZk9Vilk205MxJYuNpLsjLMtFwRv7g9w==, tarball: file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-dG2v0wk2owfdLiw6a7lK7JaXlJiSziKBn+VJE/6U1lJT6gbNMMDwdz3wrcI18G89Qmr1BS/mB7WnPoS7cNBvkQ==, tarball: file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
 
   '@moderato-dev/tsconfig@file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-Ad9SnodgKgDiDQG4+AfCAmPLPuCjgc1YubtPXc+d2vcayfYF7VmnPw/WSQD+mQTX0FTQy8wWjdYEj46s+AFsGw==, tarball: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-Rd2Q1fT+ZcDkq+6Xa9cCYpNnllCe+DjKcvSqZ8C/4c7P3OrhCMkemeHKp40uC55xh85QiZWOLbfcMTAi/lKkmA==, tarball: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz}
     version: 0.0.0-dev
 
   '@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-vjZi2kYlRYznn4+KNmdTKVkqse8I2fBLtgFR536aGRzPmzn55m95sIOT4DKouFkPUE4a8BihMxaIKZnSz4gvnQ==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-hpZHfUwuJfEpLxN1fcP39KMm01fx+8TtGyHNQoFbxhmA8p7ZEMoVPfiM50ayfExOzK+AeNlQSabj1iXSOOpVxQ==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       react: ^19.0.0
 
   '@moderato-dev/ui-tailwind@file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-l741aL22ZL9B/mgvKxrtEKXF8R6SpJXLOD/woP5a6LVFndrto++PSKJ22KzjvQUOpeNKDDukrKMy+CifdtAtjQ==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-AGifh2/ks6Z+NHE+aoD4ytrdbUeJFvP2wQWhYemk/ncFPi+oY1Of5TpAaNgelDwHwWJLFyQ32ILPS8E5kWKB9w==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
@@ -1920,6 +1929,9 @@ packages:
   internal-slot@1.1.0:
     resolution: {integrity: sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw==}
     engines: {node: '>= 0.4'}
+
+  intl-messageformat@12.2.1:
+    resolution: {integrity: sha512-GvlBHj5Blu0ro39QT/QEbX3I23GAYvDh9/B+l33NnXjmYe/UoqFgZjNZoqPa6QdWwAliP/i27y5JeKjFkqlbRA==}
 
   is-alphabetical@2.0.1:
     resolution: {integrity: sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==}
@@ -3143,6 +3155,14 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
+  '@formatjs/fast-memoize@3.1.8': {}
+
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    dependencies:
+      '@formatjs/icu-skeleton-parser': 2.1.13
+
+  '@formatjs/icu-skeleton-parser@2.1.13': {}
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -3384,7 +3404,9 @@ snapshots:
 
   '@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))':
     dependencies:
+      '@formatjs/icu-messageformat-parser': 3.5.23
       i18next: 27.2.11(typescript@6.0.3)
+      intl-messageformat: 12.2.1
       react: 19.3.1
       react-i18next: 18.0.3(@types/react@19.3.3)(i18next@27.2.11(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
     optionalDependencies:
@@ -4491,6 +4513,11 @@ snapshots:
       es-errors: 1.3.0
       hasown: 2.0.4
       side-channel: 1.1.1
+
+  intl-messageformat@12.2.1:
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
+      '@formatjs/icu-messageformat-parser': 3.5.23
 
   is-alphabetical@2.0.1: {}
 
