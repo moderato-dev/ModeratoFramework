@@ -84,10 +84,10 @@ The client secret in `appsettings.Development.json` is the fake provider's (dev 
 from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment
 (`/bff/signin-oidc`, `/bff/signout-callback-oidc`) at the identity provider.
 <!--#else -->
-Generated with `--auth none` (ADR-0036): no user sign-in. The host registers no authentication scheme (no BFF, no bearer tokens, no
+Generated with `--auth none` (ADR-0036): no user sign-in. The host registers only a scheme that never signs in (`AddModeratoNoSignIn`; no BFF, no bearer tokens, no
 fake provider), so every endpoint of the app's modules allows anonymous access: generate use cases with
 `dotnet new moderato-feature ... --allow-anonymous` (`AllowAnonymous()`, no permission); the convention test `ServingWithoutSignIn`
-fails on one that requires authorization. Framework module endpoints (audit) keep their permission: nobody can use them. The web
+fails on one that requires authorization. Framework module endpoints (audit) keep their permission: anonymous callers get 401 (a signed-in user cannot exist). The web
 app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no idle sign-out, no user menu; permission checks in the
 client let everything through. Adding sign-in later: regenerate with `--auth oidc` and copy `Program.cs`, `appsettings*.json`,
 `tools/FakeOidc`, `personas.json`, `main.tsx` and `Layout.tsx`; replace `AllowAnonymous()` with `RequireAuthorization(<permission>)`.

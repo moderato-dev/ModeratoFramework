@@ -30,6 +30,7 @@ import {
   rootRoute,
   routesOf,
   shouldRetry,
+  startApp,
   ShellProvider,
   UnsavedChangesGuard,
   useAuth,
@@ -344,7 +345,7 @@ describe('The shell', () => {
   });
 });
 
-describe('An app without sign-in (auth omitted)', () => {
+describe('An app without sign-in (auth: false)', () => {
   function renderPublicApp(path: string) {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const queryClient = createShellQueryClient();
@@ -354,6 +355,7 @@ describe('An app without sign-in (auth omitted)', () => {
     render(
       <ShellProvider
         config={parseRuntimeConfig({ apiBaseUrl: '/api', idleTimeoutMinutes: 1 })}
+        auth={false}
         queryClient={queryClient}
         components={components}
         navigate={vi.fn()}
@@ -389,6 +391,7 @@ describe('An app without sign-in (auth omitted)', () => {
     render(
       <ShellProvider
         config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
+        auth={false}
         queryClient={createShellQueryClient()}
         components={components}
         navigate={vi.fn()}
@@ -403,6 +406,42 @@ describe('An app without sign-in (auth omitted)', () => {
       );
     });
     vi.mocked(console.error).mockRestore();
+  });
+});
+
+describe('startApp without sign-in', () => {
+  it('shows a 401 as a logged problem: no login redirect, no BFF call', async () => {
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal('navigator', { sendBeacon, userAgent: 'test' });
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: Request | string) => {
+        const url = typeof input === 'string' ? input : input.url;
+        calls.push(url);
+        return Promise.resolve(
+          url.endsWith('/config.json')
+            ? Response.json({ apiBaseUrl: 'https://api.example', telemetryEndpoint: '/telemetry' })
+            : Response.json(
+                { status: 401, title: 'Unauthorized' },
+                { status: 401, headers: { 'content-type': 'application/problem+json' } },
+              ),
+        );
+      }),
+    );
+    const queryClient = createShellQueryClient();
+    const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+      history: createMemoryHistory({ initialEntries: ['/accounts'] }),
+    });
+    await startApp({ router, queryClient, components, container: document.createElement('div'), signIn: false });
+
+    await expect(appApi<{ '/ping': { get: { responses: { 200: object } } } }>().get('/ping')).rejects.toBeInstanceOf(
+      ApiProblem,
+    );
+
+    expect(sendBeacon).toHaveBeenCalledWith('/telemetry', expect.any(Blob));
+    expect(calls.some((url) => url.includes('/bff'))).toBe(false);
+    vi.unstubAllGlobals();
   });
 });
 

@@ -25,8 +25,8 @@ import {
 
 export interface ShellProviderProps {
   config: RuntimeConfig;
-  /** The BFF client. Omitted: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no idle sign-out, no user. */
-  auth?: BffAuth;
+  /** The BFF client, or `false`: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no idle sign-out, no user. Required, so a forgotten client does not compile. */
+  auth: BffAuth | false;
   queryClient: QueryClient;
   components: UiComponents;
   navigate: (to: string) => void;
@@ -116,14 +116,14 @@ export async function startApp({
   watchColorScheme();
   const config = await loadRuntimeConfig(configUrl);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
-  const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : undefined;
-  const logProblem = problemLogger(telemetry);
+  const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
+  const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
   configureApi({
     baseUrl: config.apiBaseUrl,
     fetch: withTraceparent((request) => fetch(request)),
     onProblem: (problem) => {
       logProblem(problem);
-      if (problem.kind === 'unauthorized') auth?.login();
+      if (problem.kind === 'unauthorized' && auth) auth.login();
     },
   });
   reportWebVitals(telemetry);
@@ -133,7 +133,7 @@ export async function startApp({
     <StrictMode>
       <ShellProvider
         config={config}
-        {...(auth ? { auth } : {})}
+        auth={auth}
         queryClient={queryClient}
         telemetry={telemetry}
         navigate={(to) => void router.navigate({ to })}

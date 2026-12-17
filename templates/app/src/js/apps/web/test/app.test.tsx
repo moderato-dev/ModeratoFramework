@@ -44,6 +44,8 @@ async function renderApp(path: string, language = 'en') {
       config={config}
       //#if (signIn)
       auth={auth}
+      //#else
+      auth={false}
       //#endif
       queryClient={queryClient}
       components={tailwindComponents}

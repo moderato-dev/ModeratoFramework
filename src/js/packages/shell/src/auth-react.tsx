@@ -85,7 +85,7 @@ export function usePermissions(): ReadonlySet<string> | 'all' {
   const value = use(AuthContext);
   if (value) return value.user.permissions;
   if (!auth) return 'all';
-  throw new Error('usePermission needs the AuthProvider (startApp renders it).');
+  throw new Error('usePermissions needs the AuthProvider (startApp renders it).');
 }
 
 /**

@@ -87,3 +87,5 @@ Moderato.AspNetCore.Endpoints.ModuleRoutes
 static Moderato.AspNetCore.Endpoints.ModuleRoutes.ConfigurationKey(string! moduleName) -> string!
 static Moderato.AspNetCore.Endpoints.ModuleRoutes.DefaultPrefix(Moderato.Modularity.IModule! module) -> string!
 static Moderato.AspNetCore.Endpoints.ModuleRoutes.Prefix(Moderato.Modularity.IModule! module, Microsoft.Extensions.Configuration.IConfiguration? configuration) -> string!
+Moderato.AspNetCore.Endpoints.NoSignInServiceCollectionExtensions
+static Moderato.AspNetCore.Endpoints.NoSignInServiceCollectionExtensions.AddModeratoNoSignIn(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

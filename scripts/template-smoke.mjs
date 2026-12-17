@@ -149,13 +149,14 @@ try {
   const noSignInModuleFile = noSignInModule(`${MODULE}.Module`, `${MODULE}Module.cs`);
   writeFileSync(noSignInModuleFile, 'using Moderato.StronglyTypedValues;\n' + readFileSync(noSignInModuleFile, 'utf8').replace(`// services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`));
   const noSignInPermissionsFile = noSignInModule(`${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`);
-  const addNoSignInFeature = (feature, aggregate, allowAnonymous) => {
-    dotnetNew(['moderato-feature', '-n', feature, '--module', MODULE, '--aggregate', aggregate, '--kind', 'query', '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
+  const addNoSignInFeature = (feature, aggregate, allowAnonymous, kind = 'query') => {
+    dotnetNew(['moderato-feature', '-n', feature, '--module', MODULE, '--aggregate', aggregate, '--kind', kind, '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
     const wired = wireFeatureIntoModule({ module: MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
     writeFileSync(noSignInModuleFile, wired.module);
     writeFileSync(noSignInPermissionsFile, wired.permissions);
   };
   addNoSignInFeature('ListProducts', 'Product', true);
+  addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
   const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProducts', 'ListProductsEndpoint.cs'), 'utf8');
   if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);

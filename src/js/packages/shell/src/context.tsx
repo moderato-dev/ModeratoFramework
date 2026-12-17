@@ -6,8 +6,8 @@ import type { TelemetrySink } from './telemetry.js';
 
 export interface ShellContextValue {
   config: RuntimeConfig;
-  /** The BFF client; `undefined` in an app without sign-in (ADR-0036 `none`). */
-  auth: BffAuth | undefined;
+  /** The BFF client; `false` in an app without sign-in (ADR-0036 `none`). */
+  auth: BffAuth | false;
   messages: ShellMessages;
   telemetry: TelemetrySink;
 }

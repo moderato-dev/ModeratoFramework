@@ -17,6 +17,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission; `AddAuthorizationCore` only, so a worker host installs the module too|
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`AnyPermissionEndpointConventionBuilderExtensions`|`RequireAnyPermission(params string[])`: authenticated user with at least one of them (claim `ClaimType`); anonymous 401, none 403. Two `RequireAuthorization(p)` calls require both|
+|`NoSignInServiceCollectionExtensions.AddModeratoNoSignIn`|App without user sign-in (`--auth none`, ADR-0036): one default scheme that never signs in; challenge 401, forbid 403, both Problem Details. Without a scheme an anonymous call to a protected endpoint fails with 500. Allow-anonymous endpoints are unaffected|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
 |`ModuleRoutes`|`DefaultPrefix(module)` (`/api/<kebab>`; an `IFrameworkModule` `/api/moderato/<kebab>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(module, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
 |`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|

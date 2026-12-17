@@ -59,7 +59,8 @@ if (isBff)
 else
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
 #else
-// No user sign-in (--auth none): no authentication scheme, so every endpoint must allow anonymous access (ADR-0036).
+// No user sign-in (--auth none): a scheme that never signs in, so an endpoint requiring authorization answers 401 (ADR-0036).
+builder.Services.AddModeratoNoSignIn();
 #endif
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
