@@ -19,7 +19,12 @@ internal static class ChoicesTable
         var lines = claudeMd.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         var background = (bool)answers["worker"]! ? $"the worker host (`src/{name}.Worker`)" : "the web host (`Host:BackgroundWork`)";
         SetRow(lines, "Hosting", value => $"{Title("hosting") ?? value[..value.IndexOf(';', StringComparison.Ordinal)]}; background work in {background}");
-        SetRow(lines, "Identity provider · sign-in", value => Title("identityProvider") is { } provider ? $"{provider} · BFF" : value);
+        SetRow(lines, "Identity provider · sign-in", value => (string?)answers["auth"] switch
+        {
+            null => value,
+            "none" => Title("auth")!,
+            _ => $"{Title("auth")} · BFF",
+        });
         SetRow(lines, "Default time zone", value => Text("timeZone") is { Length: > 0 } zone ? zone : value);
         SetRow(lines, "Tickets", value => Title("tickets") is { } tickets ? $"{tickets}, key {(Text("ticketKey") is { Length: > 0 } key ? key : "<1234>")}" : value);
 

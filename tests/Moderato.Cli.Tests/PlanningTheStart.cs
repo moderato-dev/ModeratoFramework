@@ -18,7 +18,7 @@ public sealed class PlanningTheStart
         Assert.Equal(
         [
             "dotnet new install Moderato.Templates::1.4.0 --force",
-            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0",
+            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake",
             "move the generated files from .moderato-new into . (an existing README or LICENSE is kept)",
             "write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework at v1.4.0, plugin moderato",
             "fill the choices in CLAUDE.md",
@@ -26,22 +26,30 @@ public sealed class PlanningTheStart
             "pnpm install --no-frozen-lockfile",
             "pnpm api:generate",
             "pnpm build",
-        ], Plan("""{ "name": "Ticketing" }"""));
+        ], Plan("""{ "name": "Ticketing", "auth": "fake" }"""));
     }
 
     [Fact]
     public void Template_parameters_become_dotnet_new_options_and_a_local_feed_is_also_the_templates_source()
     {
-        var plan = Plan("""{ "name": "Ticketing", "worker": true, "localFeed": "/packs/nuget", "localJs": "/packs/npm" }""");
+        var plan = Plan("""{ "name": "Ticketing", "auth": "none", "worker": true, "localFeed": "/packs/nuget", "localJs": "/packs/npm" }""");
 
         Assert.Equal("dotnet new install Moderato.Templates::1.4.0 --force --add-source /packs/nuget", plan[0]);
-        Assert.Equal("dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --local-feed /packs/nuget --local-js /packs/npm", plan[1]);
+        Assert.Equal("dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --auth none --local-feed /packs/nuget --local-js /packs/npm", plan[1]);
+    }
+
+    [Theory]
+    [InlineData("fake")]
+    [InlineData("windows")]
+    public void The_generate_step_passes_auth_to_the_template(string auth)
+    {
+        Assert.EndsWith($" --auth {auth}", Plan($$"""{ "name": "Ticketing", "auth": "{{auth}}" }""")[1], StringComparison.Ordinal);
     }
 
     [Fact]
     public void Without_the_build_the_plan_ends_after_the_files()
     {
-        Assert.Equal("fill the choices in CLAUDE.md", Plan("""{ "name": "Ticketing" }""", isBuildIncluded: false)[^1]);
+        Assert.Equal("fill the choices in CLAUDE.md", Plan("""{ "name": "Ticketing", "auth": "fake" }""", isBuildIncluded: false)[^1]);
     }
 
     [Fact]

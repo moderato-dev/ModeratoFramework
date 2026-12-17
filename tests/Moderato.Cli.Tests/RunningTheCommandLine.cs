@@ -45,7 +45,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var processes = new RecordingProcesses();
 
-        var exit = Run(processes, ["new", "Ticketing", "--worker", "--dry-run", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--worker", "--dry-run", "--yes"]);
 
         Assert.Equal(0, exit);
         Assert.Empty(processes.Commands);
@@ -59,7 +59,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var file = _folder.Write("answers/app.json", """{ "name": "Ticketing", "hosting": "app-service", "worker": true }""");
 
-        var exit = Run(new RecordingProcesses(), ["new", "--from", file, "--hosting", "functions", "--dry-run", "-o", "app"]);
+        var exit = Run(new RecordingProcesses(), ["new", "--from", file, "--auth", "fake", "--hosting", "functions", "--dry-run", "-o", "app"]);
 
         Assert.Equal(0, exit);
         var answers = JsonNode.Parse(_out.ToString()[.._out.ToString().IndexOf("\nPlan", StringComparison.Ordinal)])!;
@@ -86,7 +86,7 @@ public sealed class RunningTheCommandLine : IDisposable
     [InlineData("TF_BUILD")]
     public void A_ci_run_takes_the_defaults_and_never_reads_input(string variable)
     {
-        var exit = Run(new RecordingProcesses(), ["new", "Ticketing", "--dry-run"], variables: new() { [variable] = "true" });
+        var exit = Run(new RecordingProcesses(), ["new", "Ticketing", "--auth", "fake", "--dry-run"], variables: new() { [variable] = "true" });
 
         Assert.Equal(0, exit);
         Assert.Contains("\"hosting\": \"undecided\"", _out.ToString(), StringComparison.Ordinal);
@@ -95,7 +95,7 @@ public sealed class RunningTheCommandLine : IDisposable
     [Fact]
     public void Redirected_input_is_never_read()
     {
-        Assert.Equal(0, Run(new RecordingProcesses(), ["new", "Ticketing", "--dry-run"], isInputRedirected: true));
+        Assert.Equal(0, Run(new RecordingProcesses(), ["new", "Ticketing", "--auth", "fake", "--dry-run"], isInputRedirected: true));
     }
 
     [Fact]
@@ -110,11 +110,38 @@ public sealed class RunningTheCommandLine : IDisposable
     [Fact]
     public void An_interactive_run_asks_for_the_missing_values()
     {
-        var exit = Run(new RecordingProcesses(), ["new", "--dry-run"], input: new StringReader("Ticketing\n\n\nfunctions\n\n\n\n\n"));
+        var exit = Run(new RecordingProcesses(), ["new", "--dry-run"], input: new StringReader("Ticketing\n\n\nfunctions\nfake\n\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("\"name\": \"Ticketing\"", _out.ToString(), StringComparison.Ordinal);
         Assert.Contains("\"hosting\": \"functions\"", _out.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_interactive_run_asks_for_auth_with_its_choices_until_one_is_given()
+    {
+        var exit = Run(new RecordingProcesses(), ["new", "Ticketing", "--dry-run"], input: new StringReader("\n\n\n\noidc\n\n\n\n"));
+
+        Assert.Equal(0, exit);
+        Assert.Contains("auth [fake | oidc | windows | local | none]: ", _out.ToString(), StringComparison.Ordinal);
+        Assert.Contains("auth: '' is not one of", _out.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\"auth\": \"oidc\"", _out.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("--yes", null, false)]
+    [InlineData(null, "CI", false)]
+    [InlineData(null, null, true)]
+    public void A_non_interactive_run_without_auth_fails_lists_the_choices_and_generates_nothing(string? yes, string? variable, bool isInputRedirected)
+    {
+        var processes = new RecordingProcesses();
+        string[] args = yes is null ? ["new", "Ticketing", "--no-build"] : ["new", "Ticketing", yes, "--no-build"];
+
+        var exit = Run(processes, args, isInputRedirected: isInputRedirected, variables: variable is null ? null : new() { [variable] = "true" });
+
+        Assert.Equal(1, exit);
+        Assert.Empty(processes.Commands);
+        Assert.Contains("auth: required; pass --auth fake|oidc|windows|local|none", _error.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -123,7 +150,7 @@ public sealed class RunningTheCommandLine : IDisposable
         _folder.Write("src/Program.cs");
         var processes = new RecordingProcesses();
 
-        var exit = Run(processes, ["new", "Ticketing", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
 
         Assert.Equal(1, exit);
         Assert.Empty(processes.Commands);
@@ -136,13 +163,13 @@ public sealed class RunningTheCommandLine : IDisposable
         _folder.Write("README.md", "# mine");
         var processes = new RecordingProcesses { OnRun = GenerateApp };
 
-        var exit = Run(processes, ["new", "Ticketing", "--yes", "--hosting", "container-apps"]);
+        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes", "--hosting", "container-apps"]);
 
         Assert.Equal(0, exit);
         Assert.Equal(
         [
             "dotnet new install Moderato.Templates::1.4.0 --force",
-            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0",
+            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake",
             "dotnet build Ticketing.slnx",
             "pnpm install --no-frozen-lockfile",
             "pnpm api:generate",
@@ -159,7 +186,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var processes = new RecordingProcesses { OnRun = (command, arguments, dir) => arguments[0] == "build" ? 3 : GenerateApp(command, arguments, dir) };
 
-        var exit = Run(processes, ["new", "Ticketing", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
 
         Assert.Equal(3, exit);
         Assert.Equal("dotnet build Ticketing.slnx", processes.Commands[^1]);
@@ -171,7 +198,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var processes = new RecordingProcesses { OnRun = (command, arguments, dir) => arguments[0] == "build" ? 3 : GenerateApp(command, arguments, dir) };
 
-        Run(processes, ["new", "Ticketing", "--yes"]);
+        Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
 
         Assert.Contains("finish the first build by hand: dotnet build Ticketing.slnx && pnpm install --no-frozen-lockfile && pnpm api:generate && pnpm build", _error.ToString(), StringComparison.Ordinal);
     }
@@ -188,7 +215,7 @@ public sealed class RunningTheCommandLine : IDisposable
             },
         };
 
-        var exit = Run(processes, ["new", "Ticketing", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
 
         Assert.Equal(5, exit);
         Assert.False(Directory.Exists(Path.Combine(_folder.Path, ".moderato-new")));
@@ -210,7 +237,7 @@ public sealed class RunningTheCommandLine : IDisposable
             },
         };
 
-        Assert.Equal(0, Run(processes, ["new", "Ticketing", "--yes", "--no-build"]));
+        Assert.Equal(0, Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes", "--no-build"]));
         Assert.False(stalePresentAtGenerate);
         Assert.False(File.Exists(Path.Combine(_folder.Path, "stale.txt")));
     }
@@ -220,7 +247,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var processes = new RecordingProcesses();
 
-        var exit = CliApp.Run(["new", "Ticketing", "--yes"], new CliEnvironment(new NoInput(), _out, _error, false, _ => null, _folder.Path, processes, "0.0.0-dev"));
+        var exit = CliApp.Run(["new", "Ticketing", "--auth", "fake", "--yes"], new CliEnvironment(new NoInput(), _out, _error, false, _ => null, _folder.Path, processes, "0.0.0-dev"));
 
         Assert.Equal(1, exit);
         Assert.Empty(processes.Commands);
@@ -238,13 +265,13 @@ public sealed class RunningTheCommandLine : IDisposable
     [Fact]
     public void Help_on_a_topic_renders_the_parameter_from_the_schema()
     {
-        Assert.Equal(0, Run(new RecordingProcesses(), ["help", "identity-provider"]));
+        Assert.Equal(0, Run(new RecordingProcesses(), ["help", "auth"]));
 
         var text = _out.ToString();
-        Assert.Contains("--identity-provider", text, StringComparison.Ordinal);
-        Assert.Contains(AppSchema.Load().Find("identityProvider")!.Description, text, StringComparison.Ordinal);
-        Assert.Contains("entra-id: Entra ID", text, StringComparison.Ordinal);
-        Assert.Contains("Default: undecided", text, StringComparison.Ordinal);
+        Assert.Contains("--auth", text, StringComparison.Ordinal);
+        Assert.Contains(AppSchema.Load().Find("auth")!.Description, text, StringComparison.Ordinal);
+        Assert.Contains("fake: Fake OIDC (choose a provider before production)", text, StringComparison.Ordinal);
+        Assert.Contains("Default: none (required)", text, StringComparison.Ordinal);
         Assert.Contains("Ask: Always: a business decision per app", text, StringComparison.Ordinal);
     }
 
@@ -269,8 +296,8 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         Assert.Equal(0, Run(new RecordingProcesses(), ["new", "--help"]));
 
-        Assert.Contains("--identity-provider", _out.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Who signs people in", _out.ToString(), StringComparison.Ordinal);
+        Assert.Contains("--auth", _out.ToString(), StringComparison.Ordinal);
+        Assert.Contains("How users sign in", _out.ToString(), StringComparison.Ordinal);
         Assert.Contains("--from", _out.ToString(), StringComparison.Ordinal);
     }
 }

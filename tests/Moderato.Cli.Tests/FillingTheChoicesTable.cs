@@ -18,12 +18,12 @@ public sealed class FillingTheChoicesTable
     {
         var text = Fill("""
             { "name": "Ticketing", "description": "Support tickets for the help desk.", "hosting": "container-apps", "worker": true,
-              "identityProvider": "entra-id", "timeZone": "Europe/Amsterdam", "tickets": "jira", "ticketKey": "HELP" }
+              "auth": "oidc", "timeZone": "Europe/Amsterdam", "tickets": "jira", "ticketKey": "HELP" }
             """);
 
         Assert.Contains("\nSupport tickets for the help desk.\n", text, StringComparison.Ordinal);
         Assert.Equal("|Hosting|Container Apps; background work in the worker host (`src/Ticketing.Worker`)|", Row(text, "Hosting"));
-        Assert.Equal("|Identity provider · sign-in|Entra ID · BFF|", Row(text, "Identity provider · sign-in"));
+        Assert.Equal("|Identity provider · sign-in|OpenID Connect (Entra ID, Entra External ID or Google) · BFF|", Row(text, "Identity provider · sign-in"));
         Assert.Equal("|Default time zone|Europe/Amsterdam|", Row(text, "Default time zone"));
         Assert.Equal("|Tickets|Jira, key HELP|", Row(text, "Tickets"));
     }
@@ -38,6 +38,15 @@ public sealed class FillingTheChoicesTable
         Assert.Equal(Row(Template, "Default time zone"), Row(text, "Default time zone"));
         Assert.Equal(Row(Template, "Tickets"), Row(text, "Tickets"));
         Assert.Contains("<What the app does, for whom.>", text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("fake", "Fake OIDC (choose a provider before production) · BFF")]
+    [InlineData("windows", "Windows (not built yet: #160, refuses to start in production) · BFF")]
+    [InlineData("none", "None: no user sign-in")]
+    public void The_auth_answer_fills_the_identity_provider_row(string auth, string row)
+    {
+        Assert.Equal($"|Identity provider · sign-in|{row}|", Row(Fill($$"""{ "name": "Ticketing", "auth": "{{auth}}" }"""), "Identity provider · sign-in"));
     }
 
     [Fact]

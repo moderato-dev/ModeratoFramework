@@ -14,12 +14,12 @@ CI: the same command with the pipeline's secret variable, before the `dnx` step.
 
 ## Use
 ```bash
-dnx Moderato.Cli new Ticketing                          # a person: asks for the missing values
-dnx Moderato.Cli new Ticketing --yes --worker           # never asks: missing values take their defaults
+dnx Moderato.Cli new Ticketing                          # a person: asks for the missing values (auth until one is chosen)
+dnx Moderato.Cli new Ticketing --yes --auth fake --worker   # never asks: missing values take their defaults; --auth is required
 dnx -y Moderato.Cli new --from app.json                 # an AI or CI: answers file, validated against the schema (dnx's -y: no download prompt)
 dnx Moderato.Cli new Ticketing --yes --dry-run          # prints the answers (JSON, reusable as --from) and the plan
 dnx Moderato.Cli schema                                 # the JSON Schema of every parameter
-dnx Moderato.Cli help identity-provider                 # one parameter: values, default, when to ask
+dnx Moderato.Cli help auth                              # one parameter: values, default, when to ask
 ```
 
 `new` runs these steps in order (`--dry-run` prints them; the first failing step stops the run, removes `.moderato-new` and says how to go on: run again, again with `--force`, or the build commands left):
@@ -33,9 +33,9 @@ dnx Moderato.Cli help identity-provider                 # one parameter: values,
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
-|Parameters (`--worker`, `--hosting`, `--identity-provider`, `--time-zone`, `--tickets`, `--ticket-key`, `--description`, `--local-feed`, `--local-js`)|schema defaults|One home: `moderato-app.schema.json` in the tool (`moderato schema`, `moderato help <topic>`); `x-ask` says when to ask, `x-template-parameter` marks the ones passed to `dotnet new`|
+|Parameters (`--auth` (required: `fake\|oidc\|windows\|local\|none`, ADR-0036), `--worker`, `--hosting`, `--time-zone`, `--tickets`, `--ticket-key`, `--description`, `--local-feed`, `--local-js`)|schema defaults|One home: `moderato-app.schema.json` in the tool (`moderato schema`, `moderato help <topic>`); `x-ask` says when to ask, `x-template-parameter` marks the ones passed to `dotnet new`|
 |`--from <file.json>`|none|Answers file; flags override it; unknown properties and wrong values fail before anything runs|
-|`--yes`|asks|Never ask. Also non-interactive: `--from`, `CI` or `TF_BUILD` set, input not a terminal. A missing name then fails instead of asking|
+|`--yes`|asks|Never ask. Also non-interactive: `--from`, `CI` or `TF_BUILD` set, input not a terminal. A missing name or `--auth` then fails instead of asking (`auth: required; pass --auth fake\|oidc\|windows\|local\|none`) and nothing is generated|
 |`--output`, `-o`|current folder|App root. Empty = missing, or only `.git`, `README*`, `LICENSE*`, `.gitignore`, `.gitattributes`; anything else needs `--force` (generated files replace existing ones)|
 |`--dry-run`, `--no-build`|off|Plan only; skip the first build|
 |`--local-feed`, `--local-js`|none|Framework development; a local build of the tool (`0.0.0-dev`) refuses to run without `--local-feed` (no templates of that version are published). No trailing slash, no `< > &` or quotes|

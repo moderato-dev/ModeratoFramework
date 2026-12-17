@@ -5,7 +5,7 @@
   "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name"],
+  "required": ["name", "auth"],
   "properties": {
     "$schema": {
       "type": "string",
@@ -38,12 +38,12 @@
       "default": "undecided",
       "x-ask": "When the hosting is known; App Service for a stable, larger app, Container Apps for a small one that scales to zero."
     },
-    "identityProvider": {
+    "auth": {
       "type": "string",
-      "description": "Who signs people in; every sign-in ends in the BFF cookie (ADR-0036). CLAUDE.md choices table, Identity provider.",
-      "enum": ["undecided", "entra-id", "entra-external-id", "google", "windows", "local"],
-      "x-enum-titles": { "entra-id": "Entra ID", "entra-external-id": "Entra External ID", "google": "Google", "windows": "Windows (Negotiate)", "local": "Local accounts (ASP.NET Core Identity)" },
-      "default": "undecided",
+      "description": "How users sign in (ADR-0036); required, no default. fake: the fake OIDC provider only (choose a provider before production: the host refuses to start outside Development/Testing). oidc: Entra ID, Entra External ID or Google through provider settings. windows, local: not built yet (#160, #161), generated like fake, refuse to start in production. none: no user sign-in (no BFF, no fake provider). Every sign-in ends in the BFF cookie. CLAUDE.md choices table, Identity provider.",
+      "enum": ["fake", "oidc", "windows", "local", "none"],
+      "x-enum-titles": { "fake": "Fake OIDC (choose a provider before production)", "oidc": "OpenID Connect (Entra ID, Entra External ID or Google)", "windows": "Windows (not built yet: #160, refuses to start in production)", "local": "Local accounts (not built yet: #161, refuses to start in production)", "none": "None: no user sign-in" },
+      "x-template-parameter": "auth",
       "x-ask": "Always: a business decision per app; never guess it."
     },
     "timeZone": {

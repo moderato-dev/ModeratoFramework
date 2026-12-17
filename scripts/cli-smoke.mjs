@@ -54,13 +54,18 @@ try {
   writeFileSync(join(app, 'README.md'), '# Ticketing (mine)\n');
   writeFileSync(join(app, '.gitignore'), '.idea/\n');
   writeFileSync(join(work, 'answers.json'), JSON.stringify({
-    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', identityProvider: 'entra-id',
+    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake',
     localFeed: toPosix(feed), localJs: toPosix(jsFeed),
   }, null, 2));
 
   step('moderato schema');
   const schema = moderato(['schema']);
   check(schema.status === 0 && JSON.parse(schema.output).properties.worker, 'the schema ships with the tool');
+
+  step('moderato new without --auth refuses and generates nothing');
+  const refused = moderato(['new', 'Ticketing', '--yes', '--no-build']);
+  check(refused.status !== 0 && refused.output.includes('auth: required; pass --auth fake|oidc|windows|local|none') && !existsSync(join(app, 'Ticketing.slnx')),
+    'without --auth: non-zero exit, the choices listed, nothing generated');
 
   step(`dnx Moderato.Cli new --from answers.json (Moderato ${version})`);
   const started = performance.now();
@@ -77,14 +82,14 @@ try {
   check(source.source === 'github' && source.repo === 'moderato-dev/ModeratoFramework' && source.ref === expectedRef && settings.enabledPlugins?.['moderato@moderato'] === true,
     `.claude/settings.json: marketplace github, ref ${expectedRef ?? '(none: development version)'}, plugin moderato`);
   const claude = read('CLAUDE.md');
-  check(claude.includes('|Hosting|Container Apps; background work in the web host') && claude.includes('|Identity provider · sign-in|Entra ID · BFF|')
+  check(claude.includes('|Hosting|Container Apps; background work in the web host') && claude.includes('|Identity provider · sign-in|Fake OIDC (choose a provider before production) · BFF|')
     && claude.includes('\nSupport tickets for the help desk.\n'), 'CLAUDE.md: choices filled');
   check(claude.includes('|Tickets|<Azure Boards>, key <1234>|'), 'CLAUDE.md: an undecided choice keeps its placeholder');
   check(existsSync(join(app, 'src', 'Ticketing.Host', 'openapi', 'Ticketing.Host.json')), 'first build: the host wrote its OpenAPI document');
   check(existsSync(join(app, 'src', 'js', 'apps', 'web', 'dist', 'index.html')), 'first build: the frontend is built');
 
   step('a second run refuses the now non-empty folder');
-  const again = moderato(['new', 'Ticketing', '--yes', '--no-build']);
+  const again = moderato(['new', 'Ticketing', '--yes', '--auth', 'fake', '--no-build']);
   check(again.status !== 0 && again.output.includes('is not empty'), 'non-empty folder refused without --force');
 
   console.log('\nCLI smoke test passed: the packed Moderato.Cli starts an app that builds.');

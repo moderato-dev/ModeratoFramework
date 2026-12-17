@@ -32,6 +32,24 @@ public sealed class MirroringTheTemplateParameters
     }
 
     [Fact]
+    public void A_choice_property_has_the_template_choices()
+    {
+        var symbols = Symbols();
+        foreach (var property in AppSchema.Load().Properties.Where(p => p.TemplateParameter is not null && (string?)symbols[p.TemplateParameter]!["datatype"] == "choice"))
+            Assert.Equal(symbols[property.TemplateParameter!]!["choices"]!.AsArray().Select(c => (string)c!["choice"]!), property.Enum);
+    }
+
+    [Fact]
+    public void A_required_template_parameter_is_required_in_the_schema()
+    {
+        var schema = AppSchema.Load();
+        var required = Symbols().Where(s => (bool?)s.Value!["isRequired"] == true).Select(s => s.Key).ToArray();
+
+        Assert.NotEmpty(required);
+        Assert.All(required, parameter => Assert.Contains(schema.Properties.Single(p => p.TemplateParameter == parameter).Name, schema.Required));
+    }
+
+    [Fact]
     public void The_flag_of_a_mapped_property_is_the_long_name_of_the_template_option()
     {
         var host = JsonNode.Parse(Repo.Read("templates", "app", ".template.config", "dotnetcli.host.json"))!["symbolInfo"]!;

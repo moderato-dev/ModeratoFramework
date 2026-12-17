@@ -12,38 +12,38 @@ public sealed class ValidatingTheAnswers
     [Fact]
     public void Complete_answers_in_the_schema_are_valid()
     {
-        Assert.Empty(Validate("""{ "$schema": "moderato-app.schema.json", "name": "Ticketing", "worker": true, "hosting": "container-apps" }"""));
+        Assert.Empty(Validate("""{ "$schema": "moderato-app.schema.json", "name": "Ticketing", "auth": "fake", "worker": true, "hosting": "container-apps" }"""));
     }
 
     [Fact]
     public void An_unknown_property_is_named()
     {
-        Assert.Equal(["unknown property 'colour'"], Validate("""{ "name": "Ticketing", "colour": "red" }"""));
+        Assert.Equal(["unknown property 'colour'"], Validate("""{ "name": "Ticketing", "auth": "fake", "colour": "red" }"""));
     }
 
     [Fact]
     public void A_value_of_the_wrong_type_is_named()
     {
-        Assert.Equal(["worker: expected a boolean"], Validate("""{ "name": "Ticketing", "worker": "yes" }"""));
+        Assert.Equal(["worker: expected a boolean"], Validate("""{ "name": "Ticketing", "auth": "fake", "worker": "yes" }"""));
     }
 
     [Fact]
     public void A_value_outside_the_enum_lists_the_allowed_values()
     {
         Assert.Equal(["hosting: 'heroku' is not one of undecided, app-service, container-apps, functions"],
-            Validate("""{ "name": "Ticketing", "hosting": "heroku" }"""));
+            Validate("""{ "name": "Ticketing", "auth": "fake", "hosting": "heroku" }"""));
     }
 
     [Fact]
     public void A_value_that_misses_the_pattern_shows_the_pattern()
     {
-        Assert.Equal(["name: 'ticketing app' does not match ^[A-Z][A-Za-z0-9]*$"], Validate("""{ "name": "ticketing app" }"""));
+        Assert.Equal(["name: 'ticketing app' does not match ^[A-Z][A-Za-z0-9]*$"], Validate("""{ "name": "ticketing app", "auth": "fake" }"""));
     }
 
     [Fact]
     public void A_missing_required_value_fails_only_complete_answers()
     {
-        Assert.Equal(["name: required"], Validate("{}"));
+        Assert.Equal(["name: required", "auth: required; pass --auth fake|oidc|windows|local|none"], Validate("{}"));
         Assert.Empty(Validate("{}", isComplete: false));
     }
 
@@ -73,7 +73,7 @@ public sealed class ValidatingTheAnswers
     [InlineData("localJs", "/packs/npm&more")]
     public void A_local_feed_that_would_break_the_generated_files_is_refused(string property, string folder)
     {
-        var answers = new JsonObject { ["name"] = "Ticketing", [property] = folder };
+        var answers = new JsonObject { ["name"] = "Ticketing", ["auth"] = "fake", [property] = folder };
 
         Assert.Single(AppSchema.Load().Validate(answers, isComplete: true));
     }

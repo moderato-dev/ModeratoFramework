@@ -56,7 +56,7 @@ internal sealed class AppSchema
         }
 
         if (isComplete)
-            problems.AddRange(Required.Where(r => answers[r] is null).Select(r => $"{r}: required"));
+            problems.AddRange(Required.Where(r => answers[r] is null).Select(r => $"{r}: required{Find(r)!.Pass()}"));
         return problems;
     }
 }
@@ -103,6 +103,9 @@ internal sealed record SchemaProperty(
             return $"'{text}' does not match {Pattern}";
         return null;
     }
+
+    /// <summary>How to give a missing choice ("; pass --auth fake|oidc"), or empty for a property without a flag or choices.</summary>
+    public string Pass() => Flag is not null && Enum.Count > 0 ? $"; pass {Flag} {string.Join('|', Enum)}" : "";
 
     /// <summary>The title of an enum value for people (CLAUDE.md, help), or null for a value without one (undecided).</summary>
     public string? Title(string value) => EnumTitles.GetValueOrDefault(value);
