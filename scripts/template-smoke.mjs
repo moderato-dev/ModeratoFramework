@@ -111,8 +111,9 @@ try {
     if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
   }
 
-  // --auth is required (ADR-0036); the variants without a full run: none (no sign-in) and windows (Negotiate next to the fake provider).
-  step('moderato-app without --auth fails; --auth none and windows generate and build');
+  // --auth is required (ADR-0036); the variants without a full run: none (no sign-in), windows (Negotiate next to the fake provider)
+  // and local (Identity accounts in the identity module, next to the fake provider).
+  step('moderato-app without --auth fails; --auth none, windows and local generate and build');
   if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
   dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
@@ -123,8 +124,13 @@ try {
   if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
-  // Both build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows: no Authority, OpenID Connect off).
-  for (const generated of ['NoSignIn', 'WindowsSignIn']) {
+  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
+  if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
+  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('IdentityMigrations.MigrateUp')) throw new Error('--auth local does not migrate the identity module');
+  if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
+  // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }

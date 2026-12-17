@@ -72,9 +72,9 @@ describe('moderato-app --auth (ADR-0036)', () => {
     assert.deepEqual(auth.choices.map((c) => c.choice), ['fake', 'oidc', 'windows', 'local', 'none']);
     assert.equal(host.symbolInfo.auth.longName, 'auth');
   });
-  test('none generates no fake provider; only local generates the start-up guard', () => {
+  test('none generates no fake provider; no choice generates a start-up guard', () => {
     const modifiers = template.sources[0].modifiers;
     assert.ok(modifiers.some((m) => m.condition === '(authNone)' && m.exclude.includes('tools/FakeOidc/**') && m.exclude.includes('personas.json')));
-    assert.ok(modifiers.some((m) => m.condition === '(!authLocal)' && m.exclude.includes('src/ModeratoApp.Host/SignInSchemeGuard.cs')));
+    assert.ok(!modifiers.some((m) => m.exclude?.includes('src/ModeratoApp.Host/SignInSchemeGuard.cs')), 'local sign-in is built (#161): no start-up guard');
   });
 });

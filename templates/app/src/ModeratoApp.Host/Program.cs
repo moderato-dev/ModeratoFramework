@@ -4,6 +4,10 @@ using ModeratoApp.Host.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
 #endif
+#if (authLocal)
+using Microsoft.AspNetCore.Identity;
+using Moderato.Modules.Identity;
+#endif
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Idempotency;
@@ -43,6 +47,13 @@ if (isBff)
     // On Kestrel Negotiate needs HTTP/1.1 (over TLS Kestrel prefers HTTP/2): Kestrel:EndpointDefaults:Protocols = Http1.
     builder.AddModeratoBffWindowsSignIn();
 #endif
+#if (authLocal)
+    // local: ASP.NET Core Identity accounts (identity module, schema identity in the app's database). /bff/login?scheme=local
+    // serves the BFF's sign-in form, then the same session cookie. Without Moderato:Bff:Authority (production) it is the only
+    // sign-in; Development and Testing also sign in through the fake provider. Identity's options: services.Configure<IdentityOptions>.
+    builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString(HostSettings.DefaultConnectionStringName));
+    builder.AddModeratoBffLocalSignIn<IdentityUser>();
+#endif
 }
 else
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
@@ -53,9 +64,6 @@ builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 
 var app = builder.Build();
-#if (authLocal)
-SignInSchemeGuard.Check(app);   // the chosen sign-in is not built yet: refuses to start outside Development/Testing
-#endif
 
 if (args is [DemoData.Command, ..])
 {

@@ -4,6 +4,9 @@ using Microsoft.Extensions.Logging;
 using Moderato.Jobs.Hangfire;
 using Moderato.Migrations;
 using Moderato.Modules.Audit.Migrations;
+#if (authLocal)
+using Moderato.Modules.Identity.Migrations;
+#endif
 
 namespace ModeratoApp.Migrator;
 
@@ -25,7 +28,7 @@ public static class DatabaseMigrations
     /// <summary>The host's jobs adapter (<c>HostSettings.JobsAdapter</c>): Hangfire's schema only when it runs the jobs.</summary>
     public const string JobsAdapter = "Host:JobsAdapter";
 
-    /// <summary>Migrates every database: the modules, the audit module, and Hangfire's schema when Hangfire runs the jobs.</summary>
+    /// <summary>Migrates every database: the modules, the audit module (and the identity module with local accounts), and Hangfire's schema when Hangfire runs the jobs.</summary>
     /// <param name="configuration">Connection strings with the same names as the host's, and <see cref="JobsAdapter"/>.</param>
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <param name="isCreatingMissingDatabases">Creates a database that does not exist yet (local development; a deployed database is the infrastructure's).</param>
@@ -41,6 +44,11 @@ public static class DatabaseMigrations
         cancellationToken.ThrowIfCancellationRequested();
         AuditMigrations.MigrateUp(ConnectionString(configuration, AuditConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();
+#if (authLocal)
+        // The local accounts (identity module, schema identity) in the app's database, as the host reads them.
+        IdentityMigrations.MigrateUp(ConnectionString(configuration, DefaultConnectionStringName), loggerFactory);
+        cancellationToken.ThrowIfCancellationRequested();
+#endif
         if (string.Equals(configuration[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
             await HangfireJobsSchema.InstallAsync(ConnectionString(configuration, JobsConnectionStringName), cancellationToken: cancellationToken);
     }

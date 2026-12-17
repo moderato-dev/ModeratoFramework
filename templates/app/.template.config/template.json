@@ -77,7 +77,7 @@
         },
         {
           "choice": "local",
-          "description": "Local accounts: not built yet (#161); generated like fake, refuses to start in production."
+          "description": "Local accounts (ASP.NET Core Identity, identity module) at /bff/login?scheme=local, the BFF's sign-in form, ending in the BFF cookie; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
         },
         {
           "choice": "none",
@@ -234,12 +234,6 @@
             "personas.json",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
-          ]
-        },
-        {
-          "condition": "(!authLocal)",
-          "exclude": [
-            "src/ModeratoApp.Host/SignInSchemeGuard.cs"
           ]
         }
       ]

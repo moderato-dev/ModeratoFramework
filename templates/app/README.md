@@ -65,8 +65,13 @@ With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority
   (the login endpoint challenges); register the host's SPN (`HTTP/<host>`).
 <!--#endif -->
 <!--#if (authLocal) -->
-- Local accounts are not built yet ([#161](https://github.com/moderato-dev/ModeratoFramework/issues/161)): `SignInSchemeGuard.cs`
-  warns in Development and refuses to start in any other environment. Use the `oidc` values below until then.
+- Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, schema `identity` in the app's database;
+  the Migrator runs `IdentityMigrations`) and `AddModeratoBffLocalSignIn<IdentityUser>()`. `/bff/login?scheme=local` serves the BFF's
+  sign-in form and signs the account into the same session cookie (`sub` = its Identity user id); `/bff/schemes` lists it. Production:
+  `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
+  fake provider. Accounts: create them with `UserManager<IdentityUser>.CreateAsync(user, password)` (your register endpoint, a seed);
+  role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
+  `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. Rate-limit the `/bff` group in production.
 <!--#endif -->
 
 |OpenID Connect provider|`Moderato:Bff:Authority`|`RoleClaimType`|Notes|
