@@ -42,6 +42,7 @@ var next = schedule.GetNextOccurrence(after, TimeZoneInfo.FindSystemTimeZoneById
 |`IJobTypeVisitor`|Plumbing: `IJob.Accept<TSelf>` hands job and args type to `AddJob<TJob>()` without reflection; implemented by the runtime|
 |`JobContext`|`JobId` (same for every attempt), `Name`, `Attempt` (from 1), `ScheduledFor`|
 |`IJobScheduler`|`EnqueueAsync`, `ScheduleAsync(runAt)`, both with optional `JobOptions`, returning the job ID; `CancelAsync(jobId)` → `bool`|
+|`IJobRegistry`|`JobNames`: the jobs the host's modules registered (convention tests, tools, the messaging start-up check); registered by `AddModeratoJobs`|
 |`JobOptions`|`DeduplicationKey` (≤ 200 characters); `JobOptions.Deduplicate(key)`, `JobOptions.Default`|
 |`JobSchedule`|`Cron(fiveField)`, `Every(interval)`, `Expression`, `GetNextOccurrence(after, zone)`|
 |`RecurringScope`|`Host` (no tenant) or `PerTenant` (one job per tenant of `ITenantCatalog`, each with its tenant)|

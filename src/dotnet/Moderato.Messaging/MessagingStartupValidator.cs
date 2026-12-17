@@ -29,6 +29,12 @@ internal sealed class MessagingStartupValidator(IServiceProvider services, Messa
             }
         }
 
+        // A send-only host (receiving disabled, ADR-0044) never runs the timeout subscriptions, so it needs no jobs runtime.
+        if (services.GetService<MessageReceiving>() is { IsEnabled: false })
+        {
+            return;
+        }
+
         ValidateTimeouts();
     }
 
@@ -46,7 +52,9 @@ internal sealed class MessagingStartupValidator(IServiceProvider services, Messa
                 $"Timeout subscription '{timeouts[0].Subscription.Name}' schedules a job but no {nameof(IJobScheduler)} is registered: add the jobs runtime (AddModeratoJobs and an adapter).");
         }
 
-        var jobNames = services.GetService<IJobRegistry>()?.JobNames ?? [];
+        var jobRegistry = services.GetService<IJobRegistry>() ?? throw new InvalidOperationException(
+            $"Timeout subscription '{timeouts[0].Subscription.Name}' schedules a job and an {nameof(IJobScheduler)} is registered, but no {nameof(IJobRegistry)}: add the jobs runtime (AddModeratoJobs and an adapter).");
+        var jobNames = jobRegistry.JobNames;
         foreach (var (subscription, jobName) in timeouts)
         {
             if (!jobNames.Contains(jobName))

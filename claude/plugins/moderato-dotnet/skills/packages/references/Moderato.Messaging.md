@@ -25,7 +25,7 @@ builder.AddModeratoMessaging(m => m.UseInProcess());
 // Tests and tools: a deterministic flush instead of the background loop
 await services.GetRequiredService<OutboxRelay>().RelayOnceAsync(cancellationToken);
 ```
-Timeout subscription (ADR-0041): `ScheduleTimeout<TJob, TArgs>` schedules the module's own job (`TJob.Name` starts with the module) through `IJobScheduler` (`Moderato.Jobs.Abstractions`, the only Jobs dependency; the host registers the scheduler with `AddModeratoJobs`), at `dueAt`, deduplicated by `<job name>:<correlation>`. It is the module's one subscription to the event.
+Timeout subscription (ADR-0041): `ScheduleTimeout<TJob, TArgs>` schedules the module's own job (`TJob.Name` starts with the module) through `IJobScheduler` (`Moderato.Jobs.Abstractions`, the only Jobs dependency; the host registers the scheduler with `AddModeratoJobs`), at `dueAt`, deduplicated by `<job name>:<correlation>`. It is the module's one subscription to the event. An empty or whitespace correlation throws naming the subscription. Start-up fails without an `IJobScheduler`, without an `IJobRegistry` (the jobs runtime) or when the job is not registered; a send-only host (message receiving disabled, ADR-0044) skips that check.
 
 |Registration|Lifetime|
 |-|-|

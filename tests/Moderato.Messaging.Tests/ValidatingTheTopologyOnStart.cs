@@ -80,6 +80,32 @@ public sealed class ValidatingTheTopologyOnStart
     }
 
     [Fact]
+    public async Task Fails_naming_the_job_registry_when_a_scheduler_is_registered_without_the_jobs_runtime()
+    {
+        var error = await StartFailsAsync(builder =>
+        {
+            ExpireOrder(builder);
+            builder.Services.AddSingleton<IJobScheduler>(new RecordingJobScheduler());
+            builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
+        });
+
+        Assert.Contains("IJobRegistry", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Starts_a_send_only_host_with_timeout_subscriptions_but_no_jobs_runtime()
+    {
+        var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        ExpireOrder(builder);
+        builder.Services.AddSingleton(new MessageReceiving(IsEnabled: false, IsCrossProcess: true));
+        builder.AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()));
+        using var host = builder.Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.StopAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public async Task Fails_when_the_job_of_a_timeout_is_not_registered()
     {
         var error = await StartFailsAsync(builder =>

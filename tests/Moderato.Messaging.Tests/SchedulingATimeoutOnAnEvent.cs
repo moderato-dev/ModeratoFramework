@@ -113,6 +113,21 @@ public sealed class SchedulingATimeoutOnAnEvent
         Assert.Empty(_jobs.Calls);
     }
 
+    [Fact]
+    public async Task Throws_when_the_correlation_is_only_whitespace()
+    {
+        using var provider = Services(m => m.On<OrderPlacedIntegrationEvent>()
+            .ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, _ => "  "))
+            .AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()))
+            .Build();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => DeliverAsync(provider, """{"orderId":7,"expiresAt":"2026-12-10T09:15:00+00:00"}"""));
+
+        Assert.Contains(Subscription, error.Message, StringComparison.Ordinal);
+        Assert.Empty(_jobs.Calls);
+    }
+
     private static Task<DeliveryResult> DeliverAsync(IServiceProvider provider, string body) =>
         provider.GetRequiredService<IMessagePump>().DeliverAsync(Subscription, new MessageEnvelope
         {

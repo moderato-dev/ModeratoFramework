@@ -15,10 +15,10 @@ internal sealed record TimeoutDefinition<TEvent, TArgs>(
     public string DeduplicationKey(TEvent integrationEvent, string subscription)
     {
         var correlation = string.Create(CultureInfo.InvariantCulture, $"{Correlation(integrationEvent)}");
-        if (string.IsNullOrEmpty(correlation))
+        if (string.IsNullOrWhiteSpace(correlation))
         {
             throw new InvalidOperationException(
-                $"The timeout subscription '{subscription}' got an empty correlation: use a strongly typed ID or a primitive that is never null or empty.");
+                $"The timeout subscription '{subscription}' got an empty correlation: use a strongly typed ID or a primitive that is never null, empty or whitespace.");
         }
 
         return $"{JobName}:{correlation}";
