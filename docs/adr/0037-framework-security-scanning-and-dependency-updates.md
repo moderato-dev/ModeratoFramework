@@ -5,6 +5,7 @@ Accepted · framework · 2026-12-16
 ## In short
 - **One responsibility, one tool;** never two scanners on one repo (double triage). Apps triage dependency CVEs in one place: Trivy (`.trivyignore`).
 - **Renovate** opens all update PRs, on `main` and `release/*`; automerges patches and devDependency minors on green CI. Dependabot alerts stay on only as Renovate's CVE feed, never triaged.
+- **Amendment (#134, owner 2026-12-17):** until Renovate runs in the framework repo (#103), Dependabot opens one weekly PR for the whole framework (one multi-ecosystem group: NuGet, npm, Actions, Docker); the Ticketing sample follows once the Moderato feed is published (#164). Renovate takes it over with #103.
 - **Customer apps** get a free OSS `security.yml` from the template: gitleaks, Trivy, PSRule for Azure; Semgrep and ZAP optional. It fails on high/critical and runs on ready PRs, on demand and before a release.
 - Paid opt-ins per customer replace it: Aikido Basic/Pro, or GitHub Code Security + Secret Protection. ADR-0006 stays: nothing paid by default.
 - **Framework repo:** runs the same `security.yml` until public; then GitHub native free (CodeQL, secret scanning, Dependabot alerts, dependency review as required checks, plus Trivy `image` for the devcontainer image) (owner, 2026-12-16). Paid or extra tools come later, when needed.

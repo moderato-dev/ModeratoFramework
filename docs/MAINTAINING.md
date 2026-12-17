@@ -70,7 +70,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 |-|-|
 |Every issue|test first; `status/implemented` with commits + how it was verified; owner closes|
 |Every milestone|summary on its lead issue, self-review, questions to the owner|
-|Weekly|patch release; Dependabot PRs (Monday); triage new issues and gap entries|
+|Weekly|patch release; the Dependabot PR (Monday: one grouped PR for the framework, #134); triage new issues and gap entries|
 |Critical CVE|patch release as fast as possible|
 |Feature|ships with the next weekly release once verified|
 |.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
