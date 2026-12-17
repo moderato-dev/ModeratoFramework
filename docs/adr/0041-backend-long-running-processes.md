@@ -68,8 +68,8 @@ Accepted · backend · 2026-12-17
 ## What the framework provides
 |#|Provided as|Content|
 |-|-|-|
-|A|Pattern doc + tool (ours)|Skill reference "long-running processes" (rules: aggregate method per step, idempotent, guards; timeout = job; compensation = event + handler in the owning module), Banking snippet; **flow overview** generated from `IMessagingRegistry` + job registrations (Mermaid in the module docs, as the issue proposed)|
-|B|Helper (ours)|`.On<TEvent>().ScheduleTimeout<TJob>(…)` on the module messaging builder (and `.On<TEvent>().CancelTimeout<TJob>(…)`), tests, `PublicAPI`, `Moderato.Messaging.md` / `Moderato.Jobs.md`; Ticketing's `ScheduleHoldExpiry` becomes one line|
+|A|Pattern doc + tool (ours)|Skill reference "long-running processes" (rules: aggregate method per step, idempotent, guards; timeout = job; compensation = event + handler in the owning module), Banking snippet; **flow overview** (#52, Later) generated from `IMessagingRegistry` + job registrations (Mermaid in the module docs, as the issue proposed)|
+|B|Helper (ours)|`.On<TEvent>().ScheduleTimeout<TJob>(…)` on the module messaging builder (optional later: `.On<TEvent>().CancelTimeout<TJob>(…)`; not in the first build), tests, `PublicAPI`, `Moderato.Messaging.md` / `Moderato.Jobs.md`; Ticketing's `ScheduleHoldExpiry` becomes one line|
 |C|Pattern doc (ours)|Reference + Banking snippet: correlation ID as typed ID, lookup by correlation, one method per incoming event, status endpoint, timeout via B; no base class (an aggregate is an aggregate)|
 |D2|Documentation of an existing tool|When Stateless helps inside an aggregate; transitions return domain errors (ADR-0002), never exceptions|
 |E1/E2|Documentation of an existing tool|Guide: worker host next to modules, activity = use-case call, start and external events from subscribers, explicit context, idempotent activities, emulator for tests; no Moderato package until an app needs one (then an issue for an adapter)|
@@ -99,6 +99,6 @@ Owner, 2026-12-17: accepted, trimmed. What we provide lets apps build with less 
 
 ## Consequences
 - New skill reference in `moderato-dotnet` (long-running processes, decision guide) and a Banking snippet for C, when accepted; `llms.txt` and the glossary follow.
-- Follow-up issues: timeout helper (B) with its package placement (the messaging builder lives in Messaging, scheduling in Jobs); flow overview generator; process-manager snippet; durable-workflow guide (Durable Task SDK + scheduler emulator spike on .NET 11).
+- Follow-up issues: timeout helper (B) with its package placement (the messaging builder lives in Messaging, scheduling in Jobs); flow overview generator (#52, Later); process-manager snippet; durable-workflow guide (Durable Task SDK + scheduler emulator spike on .NET 11).
 - Apps choose per process; the Ticketing sample stays on A + B (its order flow has a natural owner).
 - Facts marked ? are re-checked when the related issue starts.

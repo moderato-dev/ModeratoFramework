@@ -82,4 +82,4 @@ export const router = createAppRouter(routeTree, queryClient);
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router).
 
 ## Micro-frontends
-- Real micro-frontends → Module Federation; until then feature packages, keep switching easy. Keep typing; mind versioning; React only.
+- Real micro-frontends → shared singletons through an import map by default, Module Federation only for version negotiation (ADR-0040; skill text follows with #40); until then feature packages, keep switching easy. Keep typing; mind versioning; React only.

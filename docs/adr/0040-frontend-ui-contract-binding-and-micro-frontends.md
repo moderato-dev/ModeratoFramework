@@ -3,7 +3,7 @@
 Accepted · frontend · 2026-12-17
 
 ## In short
-- **Recommended:** bind the contract components to the app's adapter **at build time**: features import them from a new subpath `@moderato/ui-contracts/components`, which an own small Vite plugin (`@moderato/ui-contracts/vite`; standard `resolveId`/`load` hooks, no new package) redirects to a generated module; overrides and custom components in its config; the runtime registry goes.
+- **Decided:** bind the contract components to the app's adapter **at build time**: features import them from a new subpath `@moderato/ui-contracts/components`, which an own small Vite plugin (`@moderato/ui-contracts/vite`; standard `resolveId`/`load` hooks, no new package) redirects to a generated module; overrides and custom components in its config; the runtime registry goes.
 - **Theming stays runtime:** design tokens are CSS custom properties (ADR-0027), so a reusable module (#21) takes the app's look from the app's tokens and adapter, in every option.
 - **Micro frontends later:** the binding is one module specifier; a separately built frontend marks every package that holds a React context or the binding as a shared singleton (import map or Module Federation), so it renders with the host's adapter and contexts: `react`, `react-dom`, `@moderato/ui-contracts` (incl. the binding subpath and the app's adapter it resolves to), `@moderato/shell`, `@moderato/i18n` (with `i18next`, `react-i18next`), `@tanstack/react-query`, `@tanstack/react-router`. No federation dependency until an app needs it.
 - Why: ≈ 296 → ≈ 161 kB gzip at startup (#40, measured), unused components not shipped, a small own plugin (estimate ≈ 50 lines); neither micro frontends nor reusable modules need a runtime registry.
