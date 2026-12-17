@@ -74,12 +74,14 @@ export function levelRuleViolation(from, to) {
   if (typeof lt !== 'number') return `${from} (level ${lf}) references ${to} (${lt}): only bundles reference a bundle; tooling is never a runtime dependency`;
   if (lt > lf) return `${from} (level ${lf}) references ${to} (level ${lt}): a higher level; a package references only lower levels`;
   if (lt < lf || lf === 0 || family(from) === family(to)) return undefined;
+  // Test support composes a host from the level-2 integrations, as an app does; only test projects reference it.
+  if (lf === 2 && family(from) === 'Testing') return undefined;
   const short = to.replace(/^Moderato\./, '');
   if (lf === 1 && (short.endsWith('.Abstractions') || FOUNDATIONS.includes(short))) return undefined;
   if (lf === 3 && short.endsWith('.Contracts')) return undefined;
   const rule = {
     1: "on level 1 only the own family, another family's .Abstractions or a foundation (Domain, Context, Modularity, Localization)",
-    2: 'on level 2 only the own family',
+    2: 'on level 2 only the own family (Testing may compose the others)',
     3: 'on level 3 another module only through its contracts',
   }[lf];
   return `${from} references ${to} on the same level ${lf}: ${rule}`;
