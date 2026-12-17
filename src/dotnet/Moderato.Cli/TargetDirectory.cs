@@ -26,7 +26,7 @@ internal static class TargetDirectory
 
     /// <summary>
     /// Moves the generated entries up. An existing README or LICENSE in any form wins over the generated one; an existing
-    /// .gitattributes keeps its own lines before the generated ones (the generated rules win), other ignore files after them; anything else is replaced (only reachable with --force).
+    /// .gitattributes keeps its own lines before the generated ones (the generated rules win), the ignore files keep theirs after them; anything else is replaced (only reachable with --force).
     /// </summary>
     public static void MoveGenerated(string from, string to)
     {
