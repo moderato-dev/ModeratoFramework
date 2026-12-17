@@ -188,6 +188,7 @@ try {
   if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
     step('one SQL Server container for every slow stage');
     sqlContainer = startTestSqlServer();
+    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { sqlContainer.stop(); process.exit(130); });
     consumer.MODERATO_TEST_SQL = sqlContainer.connectionString;
   }
   if ((consumer.MODERATO_TEST_SQL ?? '').trim()) {

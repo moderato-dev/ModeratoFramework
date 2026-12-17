@@ -20,11 +20,12 @@ public sealed class TestSqlServer : IAsyncLifetime
         + ConnectionStringVariable + "). Elsewhere set " + ConnectionStringVariable
         + " to a server-level connection string (sidecar, host, compose 'sql' service), or start Docker so Testcontainers can run one.";
 
-    /// <summary>How often a container that exits at start (memory pressure on a busy host) is started before the run fails.</summary>
+    /// <summary>How often a container that exits at start (memory pressure on a busy host) is started before the run fails; 5 s × attempt between starts.</summary>
     internal const int ContainerStartAttempts = 3;
 
     private readonly Func<string, string?> _environment;
     private readonly ISqlServerContainers _containers;
+    private readonly Func<TimeSpan, CancellationToken, Task> _wait;
     private readonly Lock _cleanupLock = new();
     private IRunningSqlServer? _container;
     private string? _connectionString;
@@ -37,9 +38,15 @@ public sealed class TestSqlServer : IAsyncLifetime
     }
 
     internal TestSqlServer(Func<string, string?> environment, ISqlServerContainers containers)
+        : this(environment, containers, Task.Delay)
+    {
+    }
+
+    internal TestSqlServer(Func<string, string?> environment, ISqlServerContainers containers, Func<TimeSpan, CancellationToken, Task> wait)
     {
         _environment = environment;
         _containers = containers;
+        _wait = wait;
     }
 
     /// <summary>Where the server came from; <see cref="SqlServerSource.None"/> before initialization.</summary>
@@ -111,7 +118,11 @@ public sealed class TestSqlServer : IAsyncLifetime
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 if (attempt < ContainerStartAttempts)
+                {
+                    await _wait(TimeSpan.FromSeconds(5 * attempt), cancellationToken).ConfigureAwait(false);
                     continue;
+                }
+
                 throw new InvalidOperationException(
                     $"The Testcontainers SQL Server did not start in {ContainerStartAttempts} attempts; last error: {exception.Message} "
                     + "On a busy or small host sqlservr exits at start when memory runs out: free memory (fewer parallel builds), "

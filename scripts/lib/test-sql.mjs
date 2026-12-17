@@ -9,8 +9,11 @@ export const SQL_MEMORY_MB = 2048;
 const ATTEMPTS = 3;
 const READY_TIMEOUT_MS = 180_000;
 
-export function sqlContainerRunArgs({ name, password }) {
-  return ['run', '-d', '--name', name, '--memory', `${SQL_MEMORY_MB}m`, '-e', 'ACCEPT_EULA=Y', '-e', `MSSQL_SA_PASSWORD=${password}`,
+export const SQL_LABEL = 'moderato-test-sql';
+
+/** The sa password comes from the docker CLI's environment (MSSQL_SA_PASSWORD), never from argv. */
+export function sqlContainerRunArgs({ name }) {
+  return ['run', '-d', '--name', name, '--label', SQL_LABEL, '--memory', `${SQL_MEMORY_MB}m`, '-e', 'ACCEPT_EULA=Y', '-e', 'MSSQL_SA_PASSWORD',
     '-p', '127.0.0.1::1433', SQL_IMAGE];
 }
 
@@ -23,7 +26,7 @@ export function publishedPort(dockerPortOutput) {
 export const testSqlConnectionString = (port, password) =>
   `Server=127.0.0.1,${port};User ID=sa;Password=${password};Encrypt=True;TrustServerCertificate=True`;
 
-const docker = (args) => spawnSync('docker', args, { encoding: 'utf8' });
+const docker = (args, env = process.env) => spawnSync('docker', args, { encoding: 'utf8', env });
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 /**
@@ -36,13 +39,26 @@ export function startTestSqlServer({ log = console.log } = {}) {
     const name = `moderato-test-sql-${process.pid}-${attempt}`;
     const password = `Mo${randomBytes(18).toString('base64url').replace(/[-_]/g, 'x')}9!`;
     const stop = () => docker(['rm', '-f', '-v', name]);
-    const run = docker(sqlContainerRunArgs({ name, password }));
-    if (run.status !== 0) throw new Error(`docker run failed: ${run.stderr.trim()}`);
+    const secret = { ...process.env, MSSQL_SA_PASSWORD: password, SQLCMDPASSWORD: password };
+    const run = docker(sqlContainerRunArgs({ name }), secret);
+    if (run.status !== 0) {
+      lastError = run.stderr.trim();
+      stop();   // created but not started (e.g. out of memory): try a fresh one
+      log(`   docker run failed (attempt ${attempt} of ${ATTEMPTS}): ${lastError}`);
+      continue;
+    }
     const deadline = Date.now() + READY_TIMEOUT_MS;
     while (Date.now() < deadline) {
       if (docker(['inspect', '-f', '{{.State.Running}}', name]).stdout.trim() !== 'true') break;
-      const query = docker(['exec', name, '/opt/mssql-tools18/bin/sqlcmd', '-S', 'localhost', '-U', 'sa', '-P', password, '-C', '-b', '-l', '2', '-Q', 'SELECT 1']);
-      if (query.status === 0) return { connectionString: testSqlConnectionString(publishedPort(docker(['port', name, '1433']).stdout), password), stop };
+      const query = docker(['exec', '-e', 'SQLCMDPASSWORD', name, '/opt/mssql-tools18/bin/sqlcmd', '-S', 'localhost', '-U', 'sa', '-C', '-b', '-l', '2', '-Q', 'SELECT 1'], secret);
+      if (query.status === 0) {
+        try {
+          return { connectionString: testSqlConnectionString(publishedPort(docker(['port', name, '1433']).stdout), password), stop };
+        } catch (error) {
+          stop();
+          throw error;
+        }
+      }
       pause(2000);
     }
     const logs = docker(['logs', '--tail', '15', name]);
@@ -50,5 +66,5 @@ export function startTestSqlServer({ log = console.log } = {}) {
     stop();
     log(`   SQL Server container did not get ready (attempt ${attempt} of ${ATTEMPTS})`);
   }
-  throw new Error(`SQL Server container did not start in ${ATTEMPTS} attempts (memory pressure? set MODERATO_TEST_SQL instead). Last log:\n${lastError}`);
+  throw new Error(`SQL Server container (label ${SQL_LABEL}) did not start in ${ATTEMPTS} attempts (memory pressure? set MODERATO_TEST_SQL instead). Last log:\n${lastError}`);
 }

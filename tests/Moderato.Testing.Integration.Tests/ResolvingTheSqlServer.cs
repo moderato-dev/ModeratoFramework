@@ -10,6 +10,8 @@ public sealed class ResolvingTheSqlServer
     private static Func<string, string?> Environment(string? testSql) =>
         name => name == TestSqlServer.ConnectionStringVariable ? testSql : null;
 
+    private static Task NoWait(TimeSpan wait, CancellationToken cancellationToken) => Task.CompletedTask;
+
     [Fact]
     public async Task MODERATO_TEST_SQL_wins_and_Docker_is_not_even_probed()
     {
@@ -65,7 +67,7 @@ public sealed class ResolvingTheSqlServer
     public async Task A_container_that_exits_at_start_is_started_again()
     {
         var containers = new FakeContainers(isDockerAvailable: true, failedStarts: TestSqlServer.ContainerStartAttempts - 1);
-        await using var server = new TestSqlServer(Environment(null), containers);
+        await using var server = new TestSqlServer(Environment(null), containers, NoWait);
 
         await server.InitializeAsync();
 
@@ -74,10 +76,26 @@ public sealed class ResolvingTheSqlServer
     }
 
     [Fact]
+    public async Task Each_new_start_waits_a_little_longer_than_the_one_before()
+    {
+        var waits = new List<TimeSpan>();
+        var containers = new FakeContainers(isDockerAvailable: true, failedStarts: TestSqlServer.ContainerStartAttempts - 1);
+        await using var server = new TestSqlServer(Environment(null), containers, (wait, _) =>
+        {
+            waits.Add(wait);
+            return Task.CompletedTask;
+        });
+
+        await server.InitializeAsync();
+
+        Assert.Equal([TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)], waits);
+    }
+
+    [Fact]
     public async Task A_container_that_never_starts_fails_with_the_last_error_and_the_way_out()
     {
         var containers = new FakeContainers(isDockerAvailable: true, failedStarts: int.MaxValue);
-        await using var server = new TestSqlServer(Environment(null), containers);
+        await using var server = new TestSqlServer(Environment(null), containers, NoWait);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(async () => await server.InitializeAsync());
 

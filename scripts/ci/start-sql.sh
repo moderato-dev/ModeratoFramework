@@ -8,7 +8,7 @@ password="Mo$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24
 echo "::add-mask::$password"
 
 docker run -d --name moderato-ci-sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" -e MSSQL_MEMORY_LIMIT_MB=2048 \
-  -p "127.0.0.1:$port:1433" mcr.microsoft.com/mssql/server:2022-latest >/dev/null
+  -p "127.0.0.1:$port:1433" mcr.microsoft.com/mssql/server:2025-latest >/dev/null
 
 for _ in $(seq 1 60); do
   if docker logs moderato-ci-sql 2>&1 | grep -q 'SQL Server is now ready for client connections'; then
