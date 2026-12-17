@@ -24,7 +24,7 @@ Amendment decided 2026-12-16: GitHub (moderato-dev, public later) instead of Azu
 |CI|Lock files on by default via `Moderato.Sdk`, locked mode in CI; pnpm `--frozen-lockfile`. Opt out: `ModeratoLockFiles=false` + reason + human approval|
 
 ## Reservation
-1. Check availability: `nuget.org/packages?q=Moderato`, `npmjs.com/org/moderato`. Taken → choose another prefix now.
+1. Check availability: `nuget.org/packages?q=Moderato`, `npmjs.com/org/moderato-dev`. Taken → choose another prefix now.
 2. nuget.org: create the `Moderato` organisation; request the `Moderato.*` prefix (mail account@nuget.org with owner and prefix); publish a placeholder `Moderato` package if the criteria require one.
 3. npm: GitHub Packages needs the owner scope `@moderato-dev`; for npmjs.com create the `moderato-dev` organisation (reserves `@moderato-dev`).
 4. Optional: same name for a GitHub organisation and a domain.
