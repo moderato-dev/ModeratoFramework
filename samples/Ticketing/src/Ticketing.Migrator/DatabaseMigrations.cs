@@ -73,8 +73,12 @@ public static class DatabaseMigrations
             await using var connection = new SqlConnection(builder.ConnectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = connection.CreateCommand();
-            // EXEC() takes no function call: build the statement in a variable first.
-            command.CommandText = "DECLARE @sql nvarchar(max) = N'CREATE DATABASE ' + QUOTENAME(@name); IF DB_ID(@name) IS NULL EXEC(@sql);";
+            // EXEC() takes no function call: build the statement in a variable first. QUOTENAME is NULL above 128 characters.
+            command.CommandText = """
+                DECLARE @sql nvarchar(max) = N'CREATE DATABASE ' + QUOTENAME(@name);
+                IF @sql IS NULL THROW 50000, N'The database name is longer than 128 characters.', 1;
+                IF DB_ID(@name) IS NULL EXEC(@sql);
+                """;
             command.Parameters.AddWithValue("@name", database);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }

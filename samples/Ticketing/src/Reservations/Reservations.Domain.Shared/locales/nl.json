@@ -1,5 +1,6 @@
 {
   "seatings.not-found": "Voor deze voorstelling zijn geen tickets te koop.",
+  "seatings.unknown": "Voor deze voorstelling zijn geen tickets te koop.",
   "seatings.sales-closed": "{reason, select, cancelled {De voorstelling is geannuleerd.} completed {De voorstelling is afgelopen.} other {De voorstelling is begonnen: er zijn geen tickets meer te koop.}}",
   "seatings.too-many-seats": "Een bestelling houdt hoogstens {maximum, plural, one {# stoel} other {# stoelen}} vast; je vroeg er {requested}.",
   "seatings.unknown-seats": "De zaal heeft geen stoel {seats}.",

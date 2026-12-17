@@ -50,7 +50,7 @@ public sealed class ChangeHallLayoutOverHttp(CatalogApi api) : IClassFixture<Cat
 
         using var response = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/halls/{hallId}/layout", Bigger, IfMatch(1));
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.has-future-performances");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "halls.has-future-performances");
         Assert.Equal(1, problem.GetParameter<int>("count"));
         Assert.Equal(8, (await manager.GetHallAsync(hallId)).Capacity);
     }

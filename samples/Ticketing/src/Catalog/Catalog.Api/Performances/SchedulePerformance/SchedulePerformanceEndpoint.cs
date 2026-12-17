@@ -36,7 +36,6 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
             {
                 InvalidPerformanceTitleError e => problems.Validation(e, nameof(SchedulePerformanceRequest.Title)),
                 InvalidPerformanceTimesError e => problems.Validation(e, nameof(SchedulePerformanceRequest.EndsAt)),
-                HallNotFoundError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),   // a reference in the body, not the resource
                 _ => problems.From(error),
             });
 }

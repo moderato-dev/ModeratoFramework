@@ -3,6 +3,7 @@
   "halls.layout-invalid": "{problem, select, no-seats {Een zaal heeft minstens één stoel nodig.} empty-zone {Zone {subject} heeft geen rijen.} empty-row {Rij {subject} heeft geen stoelen.} blank-label {Namen van zones, rijen en stoelen mogen niet leeg zijn.} label-too-long {{subject} is te lang als naam van een zone, rij of stoel.} duplicate-zone-name {Er is meer dan één zone met de naam {subject}.} other {Stoel {subject} komt meer dan eens voor in de zaal.}}",
   "halls.capacity-exceeded": "Een zaal heeft hoogstens {maximum, plural, one {# stoel} other {# stoelen}}; deze indeling heeft er {actual}.",
   "halls.not-found": "De zaal bestaat niet.",
+  "halls.unknown": "De zaal bestaat niet.",
   "halls.has-future-performances": "De indeling kan niet wijzigen: er {count, plural, one {staat nog # voorstelling} other {staan nog # voorstellingen}} gepland in deze zaal.",
   "performances.title-invalid": "{reason, select, empty {De titel is verplicht.} other {De titel is te lang.}}",
   "performances.times-invalid": "Een voorstelling moet eindigen nadat ze begint.",

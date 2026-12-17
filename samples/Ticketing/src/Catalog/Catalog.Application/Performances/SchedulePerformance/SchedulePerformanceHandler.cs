@@ -31,7 +31,7 @@ public sealed class SchedulePerformanceHandler(IHallRepository halls, IPerforman
         if (times.IsFailure) return (SchedulePerformanceError)times.Error;
 
         var hall = await halls.GetAsync(request.HallId, cancellationToken);
-        if (hall is null) return (SchedulePerformanceError)new HallNotFoundError(request.HallId);
+        if (hall is null) return (SchedulePerformanceError)new UnknownHallError(request.HallId);
         var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
         var scheduled = Performance.Schedule(hall, title.Value, times.Value, schedule, time);
         if (scheduled.IsFailure) return (SchedulePerformanceError)scheduled.Error;

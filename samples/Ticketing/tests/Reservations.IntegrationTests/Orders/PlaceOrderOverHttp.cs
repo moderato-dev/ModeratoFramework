@@ -134,8 +134,8 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         using var ofDraft = await customer.HoldAsync(draft, "S1");
         using var otherTenant = await customer.HoldAsync(globexShow, "S1");
 
-        await ofDraft.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.not-found");
-        await otherTenant.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.not-found");
+        await ofDraft.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.unknown");
+        await otherTenant.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.unknown");
     }
 
     [Fact]

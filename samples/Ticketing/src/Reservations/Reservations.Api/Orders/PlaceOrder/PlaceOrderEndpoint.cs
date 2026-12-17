@@ -35,7 +35,6 @@ public sealed class PlaceOrderEndpoint : IEndpoint
             error => error switch
             {
                 DuplicateSeatsError e => problems.Validation(e, nameof(PlaceOrderRequest.Seats)),
-                SeatingNotFoundError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),   // a reference in the body
                 _ => problems.From(error),
             });
 }

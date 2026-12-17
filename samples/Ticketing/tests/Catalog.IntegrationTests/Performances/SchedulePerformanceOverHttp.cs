@@ -94,7 +94,7 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
             HallId = globexHall, Title = "Elsewhere", StartsAt = NextWeek, EndsAt = NextWeek.AddHours(2),
         });
 
-        await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.not-found");
+        await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.unknown");
     }
 
     [Fact]

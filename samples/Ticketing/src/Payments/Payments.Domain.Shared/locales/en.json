@@ -1,8 +1,8 @@
 {
   "payments.not-found": "The payment does not exist.",
-  "@payments.not-found": { "description": "PaymentNotFoundError: 404." },
+  "@payments.not-found": { "description": "PaymentNotFoundError." },
   "payments.not-refundable": "{state, select, pending {The payment is not completed yet.} failed {The payment failed: there is nothing to refund.} cancelled {The payment was cancelled: there is nothing to refund.} other {The payment cannot be refunded.}}",
-  "@payments.not-refundable": { "description": "PaymentNotRefundableError: 422." },
+  "@payments.not-refundable": { "description": "PaymentNotRefundableError." },
   "payments.order-not-payable": "The order cannot be paid: it no longer awaits payment or does not match its checkout.",
   "@payments.order-not-payable": { "description": "OrderNotPayableError: dead-letter reason of a rejected checkout." },
   "audit.payments.refund-requested": "Requested a refund of a payment: {reason}"

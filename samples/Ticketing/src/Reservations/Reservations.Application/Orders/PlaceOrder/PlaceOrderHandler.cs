@@ -31,11 +31,11 @@ public sealed class PlaceOrderHandler(ISeatingRepository seatings, IOrderReposit
         ArgumentNullException.ThrowIfNull(request);
         var customerId = user.UserId ?? throw new InvalidOperationException("Placing an order needs a signed-in user.");
         var seating = await seatings.GetAsync(request.PerformanceId, cancellationToken);
-        if (seating is null) return (PlaceOrderError)new SeatingNotFoundError(request.PerformanceId);
+        if (seating is null) return (PlaceOrderError)new UnknownSeatingError(request.PerformanceId);
         var priceList = await priceLists.GetAsync(request.PerformanceId, cancellationToken);
-        if (priceList is null) return (PlaceOrderError)new SeatingNotFoundError(request.PerformanceId);
+        if (priceList is null) return (PlaceOrderError)new UnknownSeatingError(request.PerformanceId);
         if (priceList.ClosedReason is { } reason) return (PlaceOrderError)new SalesClosedError(reason);
-        if (!priceList.IsOnSale) return (PlaceOrderError)new SeatingNotFoundError(request.PerformanceId);
+        if (!priceList.IsOnSale) return (PlaceOrderError)new UnknownSeatingError(request.PerformanceId);
 
         var orderId = OrderId.New(time);
         var held = seating.Hold(orderId, [.. request.Seats.Select(seat => new SeatRequest(seat.Seat, seat.TicketType))], priceList.Prices, time);

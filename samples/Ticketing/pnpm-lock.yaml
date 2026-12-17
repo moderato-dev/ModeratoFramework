@@ -864,7 +864,7 @@ packages:
       typescript: '>=6.0.0 <6.1.0'
 
   '@moderato/generators@file:../../.npm-local/moderato-generators-0.1.0.tgz':
-    resolution: {integrity: sha512-xK2qqVIz4Vlddei/H12jSDUj/VnUOe1gxnWmHk9ksabTrbwwm/ECD5Gf+IClcTzp+A+JleNUxMLhB5bx81O1TQ==, tarball: file:../../.npm-local/moderato-generators-0.1.0.tgz}
+    resolution: {integrity: sha512-M0AP2sNbpLbU/yqhhir/cjR2YUdpn1x5/s8n9RxeSk+4okT/ZZJ9S7Xq6kvjnmX6Q1+iqtL7YDQQVZ+qRJFjaw==, tarball: file:../../.npm-local/moderato-generators-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@turbo/gen': ^2.11.0
@@ -872,7 +872,7 @@ packages:
       typescript: '>=6.0 <6.1'
 
   '@moderato/i18n@file:../../.npm-local/moderato-i18n-0.1.0.tgz':
-    resolution: {integrity: sha512-AGLv+lXsEka5ISdK6ms203HNPHbN+m4g35HAzLZiTRPKBSrk8atxY1FAhrBkcEdpqGs1NkLczMEEs8SccZ+h+A==, tarball: file:../../.npm-local/moderato-i18n-0.1.0.tgz}
+    resolution: {integrity: sha512-R/XjycAzEjA4jqbrXlshAHNjPMnliYfmwF+P9uDPL+HXFQaFoL6Kl4NN+HcA3PjFdbLiBs6W+He1qoRU81sscw==, tarball: file:../../.npm-local/moderato-i18n-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
     peerDependencies:
@@ -883,19 +883,19 @@ packages:
         optional: true
 
   '@moderato/shell@file:../../.npm-local/moderato-shell-0.1.0.tgz':
-    resolution: {integrity: sha512-y+qTSDit9/XEqQdaYzqsx/8QmHBQuyaINr+HBQtBAJhqiksx3Qq2UI4AxHFS6zCj1z7uScw+6qaqo/p15Xirmg==, tarball: file:../../.npm-local/moderato-shell-0.1.0.tgz}
+    resolution: {integrity: sha512-GjvfsDpBi9BWlTqXNDHT74sh0flwpZ7vDwWw0WkgUyb2fNHPMP60Az5zfFG492/0mNHK9iQTWDBE8kfJC3pd+w==, tarball: file:../../.npm-local/moderato-shell-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
-      '@moderato/api': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/agent-aba7c9c797c0f22a8/.npm-local/moderato-api-0.1.0.tgz
-      '@moderato/i18n': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/agent-aba7c9c797c0f22a8/.npm-local/moderato-i18n-0.1.0.tgz
-      '@moderato/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/agent-aba7c9c797c0f22a8/.npm-local/moderato-ui-contracts-0.1.0.tgz
+      '@moderato/api': file:/home/azureuser/src/ModeratoFramework/.npm-local/moderato-api-0.1.0.tgz
+      '@moderato/i18n': file:/home/azureuser/src/ModeratoFramework/.npm-local/moderato-i18n-0.1.0.tgz
+      '@moderato/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.npm-local/moderato-ui-contracts-0.1.0.tgz
       '@tanstack/react-query': ^5.108.0
       '@tanstack/react-router': ^1.171.0
       react: ^19.0.0
       react-dom: ^19.0.0
 
   '@moderato/size-budget@file:../../.npm-local/moderato-size-budget-0.1.0.tgz':
-    resolution: {integrity: sha512-HK+7zjBFH1s2tG38P4ad+uCF3xmJyiMeu4HT32eCI6YZNImxoRG4Jb7NMMo7zM3Na9zcC/cmFJP68wzP55CL7w==, tarball: file:../../.npm-local/moderato-size-budget-0.1.0.tgz}
+    resolution: {integrity: sha512-8ahNqmkLnnb0V2aaBOKlvRYkHLhsShRtGOpzVE5AXodUpKG3Pikkr6mZk9Vilk205MxJYuNpLsjLMtFwRv7g9w==, tarball: file:../../.npm-local/moderato-size-budget-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
 
@@ -910,10 +910,10 @@ packages:
       react: ^19.0.0
 
   '@moderato/ui-tailwind@file:../../.npm-local/moderato-ui-tailwind-0.1.0.tgz':
-    resolution: {integrity: sha512-+avxP/UidXS81ULRhVYrrspeL/IAa5v/vK1qBAfFP36stc3pICZcmGVRHOWXqLAAbr2hLM7s+gXvIw308zvxeg==, tarball: file:../../.npm-local/moderato-ui-tailwind-0.1.0.tgz}
+    resolution: {integrity: sha512-l741aL22ZL9B/mgvKxrtEKXF8R6SpJXLOD/woP5a6LVFndrto++PSKJ22KzjvQUOpeNKDDukrKMy+CifdtAtjQ==, tarball: file:../../.npm-local/moderato-ui-tailwind-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
-      '@moderato/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/agent-aba7c9c797c0f22a8/.npm-local/moderato-ui-contracts-0.1.0.tgz
+      '@moderato/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.npm-local/moderato-ui-contracts-0.1.0.tgz
       react: ^19.0.0
       react-dom: ^19.0.0
 
