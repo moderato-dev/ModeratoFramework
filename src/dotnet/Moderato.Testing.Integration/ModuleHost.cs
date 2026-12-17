@@ -83,5 +83,9 @@ public sealed class ModuleHost : IAsyncDisposable
 
     /// <summary>Stops the host.</summary>
     /// <returns>A task that completes when the host is gone.</returns>
-    public async ValueTask DisposeAsync() => await _app.DisposeAsync().ConfigureAwait(false);
+    public async ValueTask DisposeAsync()
+    {
+        await _app.StopAsync().ConfigureAwait(false);
+        await _app.DisposeAsync().ConfigureAwait(false);
+    }
 }

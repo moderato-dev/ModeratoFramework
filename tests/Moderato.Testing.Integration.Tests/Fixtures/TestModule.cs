@@ -16,14 +16,35 @@ public sealed class TestModule : IModule, IModuleWithEndpoints
 
     public string Name => "testModule";
 
-    public void Install(IServiceCollection services, IConfiguration configuration) =>
+    public void Install(IServiceCollection services, IConfiguration configuration)
+    {
         services.AddHttpClient(PartnerClient, client => client.BaseAddress = new Uri("https://partner.example.com/"));
+        services.AddSingleton<StopRecorder>();
+        services.AddHostedService<RecordingHostedService>();
+    }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapGet("/who", (ITenantContext tenant, HttpContext http) =>
             $"{http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value}@{tenant.TenantId}").RequireAuthorization();
         app.MapGet("/time", (TimeProvider time) => time.GetUtcNow());
+    }
+}
+
+/// <summary>Tells whether the host stopped its hosted services.</summary>
+public sealed class StopRecorder
+{
+    public bool IsStopped { get; set; }
+}
+
+public sealed class RecordingHostedService(StopRecorder recorder) : Microsoft.Extensions.Hosting.IHostedService
+{
+    public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        recorder.IsStopped = true;
+        return Task.CompletedTask;
     }
 }
 

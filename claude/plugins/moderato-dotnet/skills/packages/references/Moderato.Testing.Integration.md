@@ -1,6 +1,7 @@
 # Moderato.Testing.Integration
 
 Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resolved per ADR-0017, a database per test class, the app in memory on fake time with a test sign-in, assertions for the HTTP conventions, and a fake OpenID Connect provider.
+
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration" />` in the `<M>.IntegrationTests` project (xUnit v3).
 2. Once per test assembly: `[assembly: AssemblyFixture(typeof(TestSqlServer))]`.
@@ -53,17 +54,19 @@ var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page,
 |1|`MODERATO_TEST_SQL`|Set and not blank: a server-level connection string (in-image SQL Server, sidecar, host). Docker is not probed|
 |2|Testcontainers, `mcr.microsoft.com/mssql/server:2025-latest`|A Docker daemon answers: one container per test run (memory capped at 2 GiB, started up to 3 times when it exits at start), removed at the end|
 |3|Failure|Neither: every test fails with how to fix it (`eval "$(bash scripts/dev/start-sql.sh)"`, the variable, Docker). Never skipped|
+
 `TestSqlServer.Source` says which one was used; a malformed variable fails naming it.
 
 ## Databases
 - `moderato_test_<TestClass>_<12 hex>` (≤ 128 characters), one per test class fixture, never shared between classes.
-- Dropped when the fixture is disposed, open sessions included (the app's pool too); a failing migration drops it and fails the fixture with the migration's exception.
-- Leftovers of crashed runs: the first database of a run drops `moderato_test_*` databases older than `TestDatabase.StaleAfter`.
+- Dropped when the fixture is disposed, open sessions included (the app's pool too).
+- Leftovers of crashed runs: the first database of a run drops `moderato_test_*` databases older than `TestDatabase.StaleAfter` (best effort).
+- A failing migration drops the database and fails the fixture with the migration's exception.
 
 ### Tests within a class
 - Tests share the class's database and must not depend on order: each test creates the rows it needs, with unique values from `TestData.CreateFaker(nameof(ThisTest))`.
 - A test that asserts on whole tables (counts, lists) first calls `Database.ResetAsync(keepTables: ["dbo.Countries"])`: deletes every row (constraints off, re-checked after), keeps the schema and reference data seeded by migrations.
-- Why delete rows: `CREATE` + `DROP DATABASE` is 0.6–0.75 s plus the migrations per test; Respawn = a new package for the same `DELETE`s.
+- Why delete rows and not recreate: `CREATE` + `DROP DATABASE` is 0.6–0.75 s plus the migrations per test; Respawn would be a new package for the same `DELETE`s.
 
 ## Test sign-in
 `ModeratoWebApplicationFactory` calls `services.AddModeratoTestAuthentication()`: the test scheme becomes the default (authenticate, challenge, forbid), overriding JWT bearer or cookies. It throws in the `Production` environment and exists only in this package.

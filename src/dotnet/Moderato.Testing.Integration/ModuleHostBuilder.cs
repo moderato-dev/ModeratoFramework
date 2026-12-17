@@ -158,7 +158,7 @@ public sealed class ModuleHostBuilder
         _isStarted = true;
 
         var time = new FakeTimeProvider();
-        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(Settings());
 

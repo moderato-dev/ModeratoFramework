@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modularity;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration.Tests.Fixtures;
 
 namespace Moderato.Testing.Integration.Tests;
@@ -32,6 +34,28 @@ public sealed class HostingAModuleWithoutAnApp
         var who = await client.GetStringAsync(new Uri("/api/test-module/who", UriKind.Relative), Cancellation);
 
         Assert.Equal("u1@acme", who);
+    }
+
+    [Fact]
+    public async Task Disposing_a_module_host_stops_its_hosted_services()
+    {
+        var host = await Acmes().StartAsync(Cancellation);
+        var recorder = host.Services.GetRequiredService<StopRecorder>();
+
+        await host.DisposeAsync();
+
+        Assert.True(recorder.IsStopped);
+    }
+
+    [Fact]
+    public async Task Work_in_a_tenant_runs_with_that_tenant_as_the_tenant_context()
+    {
+        await using var host = await Acmes().StartAsync(Cancellation);
+
+        var tenant = await host.InTenantAsync(Acme, services =>
+            Task.FromResult(services.GetRequiredService<ITenantContext>().TenantId));
+
+        Assert.Equal(TenantId.From(Acme), tenant);
     }
 
     [Fact]
