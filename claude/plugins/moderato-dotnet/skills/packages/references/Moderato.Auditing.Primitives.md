@@ -1,6 +1,6 @@
 # Moderato.Auditing.Primitives
 
-For producers and the audit module: the audit record model and its wire contract (ADR-0004, level 0 per ADR-0042). Keys and typed values, never translated text. No app contract uses it; app code gets `AuditLevel` and `AuditValue` through [Moderato.Auditing.Abstractions](Moderato.Auditing.Abstractions.md).
+For Domain.Shared, Module, contracts and messages (producers and the audit module): the audit record model and its wire contract (ADR-0004, level 0 per ADR-0042). Keys and typed values, never translated text. No app contract uses it; app code gets `AuditLevel` and `AuditValue` through [Moderato.Auditing.Abstractions](Moderato.Auditing.Abstractions.md).
 
 ## Install
 1. Arrives with `Moderato.Auditing.Abstractions`; [Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md) references it directly.

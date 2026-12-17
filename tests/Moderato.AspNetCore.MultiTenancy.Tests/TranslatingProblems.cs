@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using System.Globalization;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Localization;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
@@ -38,6 +40,25 @@ public sealed class TranslatingProblems
         var problem = await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantUnknown);
         Assert.Equal("The tenant of this request is not known.", problem.Detail);
         Assert.False(problem.Extensions.ContainsKey("messageKey"));
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("nl")]
+    [InlineData("fr")]
+    [InlineData("de")]
+    public void Translates_an_invalid_tenant_ID_error(string culture)
+    {
+        var services = new ServiceCollection();
+        services.AddModeratoProblemDetails();
+        services.AddSingleton<ITenantCatalog>(new NoTenants());
+        services.AddModeratoTenantResolution();
+        using var provider = services.BuildServiceProvider();
+
+        var localized = provider.GetRequiredService<DomainErrorLocalizer>()
+            .Localize(new InvalidTenantIdError(), CultureInfo.GetCultureInfo(culture));
+
+        Assert.False(localized.IsResourceNotFound);
     }
 
     private static async Task<WebApplication> StartAsync(bool isModeratoProblemDetails)

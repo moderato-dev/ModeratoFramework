@@ -40,7 +40,7 @@ Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</Mode
 |`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.MultiTenancy`|
 |`Moderato.Layer.Host`|`Moderato.MultiTenancy`|
 
-A project that lists packages by hand, or already references the family package, gets nothing extra. Proof: `scripts/tests/sdk.test.mjs`.
+`Moderato.Layer.Module` gets nothing: the `<M>.Module` project has the family through its `<M>.Api` and `<M>.Infrastructure` references. A project that lists packages by hand, or already references the family package, gets nothing extra. Proof: `scripts/tests/sdk.test.mjs`.
 
 ## Lock files
 - Every project gets `packages.lock.json`; commit it. CI restores in locked mode: a stale lock file fails the build.

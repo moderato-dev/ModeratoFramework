@@ -3,7 +3,7 @@
 Incremental source generator: checks `DomainError` records against the project's locale files and every locale file against the base language at build time; per assembly one `<Module>Messages` class with key constants and a reflection-free parameter reader. No runtime dependency; emits nothing without errors or locale files.
 
 ## Install
-1. `<PackageReference Include="Moderato.Localization.Generators" />` (or via `Moderato.Layer.Domain`) in the project with the errors (`Domain.Shared`)
+1. `<PackageReference Include="Moderato.Localization.Generators" />` (or via `Moderato.Layer.Domain.Shared` in `Domain.Shared`, `Moderato.Layer.Domain`) in the project with the errors (`Domain.Shared`)
 2. Put the texts in `locales/<language>.json` (one file per module/feature per language; also `Accounts/locales/en.json`). The package props make them `AdditionalFiles` and embedded resources:
 
 ```xml

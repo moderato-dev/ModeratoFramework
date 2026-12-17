@@ -59,7 +59,7 @@ private static async Task<IResult> PaymentWebhookAsync(PaymentNotification notif
 |`TenantResolutionOptions.UnknownTenantStatusCode`|403|403 or 404 (validated on start)|
 |`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
 
-Problem codes: `TenancyProblemCodes`; written through `IProblemDetailsService`; translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered, in the culture known at that point (run `UseRequestLocalization` before tenant resolution for `Accept-Language`).
+Problem codes: `TenancyProblemCodes`; written through `IProblemDetailsService`; translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered, in the culture known at that point (run `UseRequestLocalization` before tenant resolution for `Accept-Language`). Also translated: `tenancy.tenant-id-invalid` (`InvalidTenantIdError` from `TenantId.Create`, 400).
 
 ## Rules
 - [Multitenancy](../../dotnet-backend/references/multitenancy.md) · [Security: 403 vs 404](../../../../moderato-engineering/skills/security/SKILL.md)

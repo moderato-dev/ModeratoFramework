@@ -3,7 +3,7 @@
 Results for business operations: a value or a typed error, never ignored. `DomainError` base, the error kinds, `ConcurrencyConflictError` and `StaleVersionError`. BCL only.
 
 ## Install
-1. `<PackageReference Include="Moderato.Results" />` (or via `Moderato.Layer.Domain` / `.Contracts` / `.Application`)
+1. `<PackageReference Include="Moderato.Results" />` (or via `Moderato.Layer.Domain.Shared` / `.Domain` / `.Contracts` / `.Application`)
 2. No registration.
 
 ## Types

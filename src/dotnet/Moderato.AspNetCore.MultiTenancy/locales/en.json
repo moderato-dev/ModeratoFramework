@@ -1,4 +1,6 @@
 {
+  "tenancy.tenant-id-invalid": "This is not a valid tenant ID.",
+  "@tenancy.tenant-id-invalid": { "description": "InvalidTenantIdError (Moderato.MultiTenancy.Primitives): TenantId.Create rejected the value (TenantId.Pattern)." },
   "tenancy.tenant-required": "This request needs a tenant and names none.",
   "@tenancy.tenant-required": { "description": "403: signed in, no tenant, endpoint did not skip tenant resolution." },
   "tenancy.tenant-unknown": "The tenant of this request is not known.",

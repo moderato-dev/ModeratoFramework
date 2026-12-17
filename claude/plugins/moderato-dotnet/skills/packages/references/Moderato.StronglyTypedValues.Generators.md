@@ -3,7 +3,7 @@
 Incremental source generator: per `[StronglyTypedId]` type `IId<TSelf, TValue>`, `IParsable`/`ISpanParsable`, an invariant `ToString()` and a `[JsonConverter]`; per `[ValueObject<TValue>]` type the constructor, `Value`, `Create` → `Result`, `TryCreate`, `From`, parsing and a validating `[JsonConverter]`; per assembly one catalog of strongly typed values. No runtime dependency; emits nothing in assemblies without IDs.
 
 ## Install
-1. `<PackageReference Include="Moderato.StronglyTypedValues.Generators" />` (or via `Moderato.Layer.Domain`), next to `Moderato.StronglyTypedValues`
+1. `<PackageReference Include="Moderato.StronglyTypedValues.Generators" />` (or via `Moderato.Layer.Domain.Shared` in `Domain.Shared`, `Moderato.Layer.Domain`), next to `Moderato.StronglyTypedValues`
 2. No registration. Declare IDs in `Domain.Shared`.
 
 ## Use

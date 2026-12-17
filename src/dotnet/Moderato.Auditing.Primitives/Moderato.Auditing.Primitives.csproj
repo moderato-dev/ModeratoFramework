@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>For producers and the audit module: the audit record model and its wire contract (AuditRecordedIntegrationEvent).</Description>
+    <Description>For Domain.Shared, Module, contracts and messages (producers and the audit module): the audit record model and its wire contract (AuditRecordedIntegrationEvent).</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />

@@ -152,17 +152,17 @@ Today every layer package bundles multitenancy, so every app references `TenantI
 |Add-on layer packages (`Moderato.Layer.Domain.Shared.MultiTenancy`, …)|up to six packages; every project needs a second reference, and a forgotten one fails far from the cause|
 |Multitenancy in every layer package (today)|every app sees `TenantId`, `ITenantContext`; contradicts the owner's `TenantId` decision|
 
+- `ModeratoMultiTenancy` adds nothing to a `Layer.Module` project: it gets the family through its `<M>.Api` and `<M>.Infrastructure` references (`Layer.Api`, `Layer.Infrastructure.EfCore`).
 - Default `false` in the SDK; the app template sets `true` (its module template is multi-tenant today). A framework module that needs tenancy (`Modules.Audit`) references `MultiTenancy.Abstractions` itself, so an app that installs it gets the family transitively.
 - The same property pattern serves a later opt-in family (`Moderato<Family>`); `Auditing`, `Jobs`, `Messaging` stay in the layer packages (every module uses them).
 
 #### Naming: where a package belongs
 - Keep family-first names `Moderato.<Family>.Primitives` / `.Abstractions` / `Moderato.<Family>` / `Moderato.<Family>.<Technology>`: the `Microsoft.Extensions.Logging(.Abstractions, .Console)` pattern, and `Microsoft.Extensions.Primitives` (`StringValues`, `StringSegment`) is the native name for low-level shared types. A family's packages sort together in NuGet, the IDE and the solution.
 - The suffix says the project layer: `.Primitives` → `Domain.Shared` and up (level 0); `.Abstractions` → `Application` and up (level 1); no suffix → `Module` and host; a technology segment → `Api`, `Infrastructure.*`, host (level 2). This mapping goes into the `packages` skill overview, and each package's `<Description>` starts with the project layer it is for ("For Domain.Shared, contracts and messages: …").
-- Layer packages are named after the module project suffix they serve: `Layer.Domain.Shared` (new), `Layer.Domain`, `Layer.Application`, `Layer.Api`. Kept as they are: `Layer.Contracts` (also serves message contracts), `Layer.Infrastructure.EfCore` (names the store technology), `Layer.Host`, `Layer.Testing`.
+- Layer packages are named after the module project suffix they serve: `Layer.Domain.Shared` (new), `Layer.Module` (new: the `<M>.Module` project referenced five packages by hand), `Layer.Domain`, `Layer.Application`, `Layer.Api`. Kept as they are: `Layer.Contracts` (also serves message contracts), `Layer.Infrastructure.EfCore` (names the store technology), `Layer.Host`, `Layer.Testing`.
 - Solution folders by level (Enforcement). Rejected: layer-first names (`Moderato.Domain.MultiTenancy`: splits a family across the alphabet, clashes with `Moderato.Domain`), the level in the name (`Moderato.L0.*`: not native, no reader knows it).
 
 Open questions for the owner (before acceptance):
-- A `Layer.Module` package for the `<M>.Module` project (today five packages by hand), named like the others? Recommended: yes, same rule, as a follow-up issue.
 - Should `dotnet new moderato-app` offer a single-tenant switch (sets `ModeratoMultiTenancy` to `false` and leaves out the tenant code in the module template)? Recommended: yes, once the property exists; until then the template stays multi-tenant.
 
 ### What moves
