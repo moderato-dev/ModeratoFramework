@@ -38,6 +38,9 @@ public sealed class FollowingTheModuleConventions
     public void Booleans_read_as_questions() => Banking.BooleansUseIsHasCanPrefix();
 
     [Fact]
+    public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
+
+    [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
         Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
         {

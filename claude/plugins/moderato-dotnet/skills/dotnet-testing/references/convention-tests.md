@@ -16,6 +16,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
 |Booleans start with `Is`/`Has`/`Can`|`BooleansUseIsHasCanPrefix()`|MOD0201|
+|Permissions are `<module>.<area>.<action>`, kebab-case|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
