@@ -1,0 +1,63 @@
+// Which CI jobs a pull request needs, from its changed files (#133: Actions minutes on the Free plan).
+// A tiny glob list instead of a paths-filter action (ADR-0006, minimal dependencies); `ci.yml` skips a job through its `if`,
+// so the aggregating PR gate still reports. Unknown files count as affecting the .NET build: a miss costs minutes, not a gap.
+
+export const ALL_JOBS = ['dotnet', 'frontend', 'pack', 'template', 'e2e'];
+
+// The PR gate and its change detection prove themselves: they run every job.
+const EVERYTHING = ['.github/workflows/ci.yml', '.github/workflows/e2e-fast.yml', 'scripts/ci/**', 'scripts/lib/ci-changes.mjs'];
+
+// Files no .NET build or test reads (checked: the tests read only the package references under claude/).
+const NOT_DOTNET = [
+  'docs/**', '*.md', 'llms.txt', 'LICENSE', 'cliff.toml',
+  'claude/**', '!claude/plugins/moderato-dotnet/skills/packages/references/**',
+  'src/js/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc',
+  'samples/**', 'src/devcontainer/**', '.devcontainer/**',
+  '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
+  'scripts/tests/**', 'scripts/dev/**',
+  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs',
+];
+
+const FRONTEND = ['src/js/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];
+
+const PACK = [
+  'src/dotnet/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
+  'scripts/pack-local.mjs', 'scripts/pack-smoke.mjs', 'scripts/lib/nuget.mjs',
+];
+
+const TEMPLATE = [
+  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/js/packages/generators/**', 'Directory.Packages.props', 'global.json', 'version.json',
+  'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
+];
+
+// E2E-fast: the frontend, a module's API, the sign-in or the templates.
+const E2E = [
+  'src/js/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
+  'samples/Ticketing/src/js/**', 'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
+  'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',
+];
+
+const GLOB_PARTS = { '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' };
+const toRegExp = (glob) =>
+  new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/|\*\*|\*/g, (part) => GLOB_PARTS[part])}$`);
+
+// Globs in order; a `!glob` excludes what the globs before it matched.
+const matcher = (globs) => {
+  const rules = globs.map((g) => (g.startsWith('!') ? { include: false, re: toRegExp(g.slice(1)) } : { include: true, re: toRegExp(g) }));
+  return (file) => rules.reduce((hit, rule) => (rule.re.test(file) ? rule.include : hit), false);
+};
+
+const everything = matcher(EVERYTHING);
+const notDotnet = matcher(NOT_DOTNET);
+const jobs = { frontend: matcher(FRONTEND), pack: matcher(PACK), template: matcher(TEMPLATE), e2e: matcher(E2E) };
+
+export function affectedJobs(files) {
+  const result = Object.fromEntries(ALL_JOBS.map((job) => [job, false]));
+  for (const file of files) {
+    if (everything(file)) return Object.fromEntries(ALL_JOBS.map((job) => [job, true]));
+    if (!notDotnet(file)) result.dotnet = true;
+    for (const [job, matches] of Object.entries(jobs)) if (matches(file)) result[job] = true;
+  }
+  if (result.pack) result.dotnet = true; // pack-smoke runs in the .NET job
+  return result;
+}

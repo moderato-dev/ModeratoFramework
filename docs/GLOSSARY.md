@@ -79,6 +79,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Harness|`samples/Ticketing`: built from skills + templates only to find gaps|-|`README.md`|
 |Gap|Missing or wrong framework piece found while building; becomes an issue, never a sample workaround|-|`framework-feedback`|
 |Gate|Check that must pass: build (0 warnings), CI on ready PRs (tests, docs-check), on-demand nightly (slow tests, pack/template smokes)|-|`docs/MAINTAINING.md`|
+|PR gate|The one required check of a pull request (`ci.yml` job `PR gate`): passes when every job the change affects passed; unaffected jobs are skipped|GitHub required status check|`docs/MAINTAINING.md`|
 
 ## Releases and dependencies
 |Term|Meaning|Native .NET term / API|Where|

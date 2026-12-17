@@ -23,8 +23,8 @@ permissions:
   actions: read # weekly cap: list this workflow's runs
 
 concurrency:
-  group: evals
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true # a newer dispatch replaces the running one (the weekly cap counts successful runs only)
 
 env:
   NODE_VERSION: '26'

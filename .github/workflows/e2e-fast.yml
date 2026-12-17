@@ -2,29 +2,18 @@
 # provider, on pull requests that touch the frontend, a module's API, the sign-in or the templates. E2E-full runs in the nightly.
 name: E2E-fast
 
+# Called by ci.yml (the PR gate) when a ready pull request touches these areas (scripts/lib/ci-changes.mjs), or on demand.
+# No trigger of its own on pull requests or pushes: Actions minutes (#133).
 on:
-  # Actions minutes are limited: no push trigger. Ready (non-draft) pull requests that touch these paths, or on demand.
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'src/js/**'
-      - 'src/dotnet/Moderato.AspNetCore.Bff/**'
-      - 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**'
-      - 'templates/**'
-      - 'samples/Ticketing/src/js/**'
-      - 'samples/Ticketing/src/*/*.Api/**'
-      - 'samples/Ticketing/src/Ticketing.Host/**'
-      - 'samples/Ticketing/tools/**'
-      - 'samples/Ticketing/scripts/e2e/**'
-      - 'samples/Ticketing/personas.json'
-      - '.github/workflows/e2e-fast.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Not ${{ github.workflow }}: called from ci.yml that is "CI", and the same group as the caller would cancel the caller.
 concurrency:
-  group: e2e-fast-${{ github.ref }}
+  group: e2e-fast-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -35,7 +24,6 @@ env:
 jobs:
   e2e-fast:
     name: E2E-fast (Ticketing)
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     # Playwright 1.60 (the sample's lockfile) has no browsers or system deps for ubuntu-latest = 26.04 yet: stay on 24.04
     # until a Playwright release supports it.
     runs-on: ubuntu-24.04
@@ -53,7 +41,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj', '**/packages.lock.json') }}
           restore-keys: nuget-${{ runner.os }}-
       - name: SQL Server (random password per run, nothing stored)
         run: bash scripts/ci/start-sql.sh
