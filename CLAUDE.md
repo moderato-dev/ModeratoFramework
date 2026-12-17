@@ -39,11 +39,12 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 ```bash
 dotnet build Moderato.slnx                # 0 warnings: warnings are errors
 dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true   # verify: + gate-only analyzer rules (as CI)
+dotnet build tests/<Name> --no-restore -p:RunAnalyzers=false   # inner loop: affected projects only, about half the time (docs/MAINTAINING.md)
 dotnet test --solution Moderato.slnx      # fast tests; one project: dotnet test --project tests/<Name>
 dotnet test --solution Moderato.slnx -p:ModeratoSlowTests=true   # + SQL Server tests (MODERATO_TEST_SQL, else Testcontainers)
 dotnet test --project tests/Moderato.Messaging.AzureServiceBus.Tests -p:ModeratoServiceBusTests=true   # + Service Bus emulator (Docker host only)
 node scripts/pack-smoke.mjs               # gate for package changes: pack + build a consumer of the packed SDK
-node scripts/template-smoke.mjs           # gate for template changes (slow): generate app + module + feature, build, test
+node scripts/template-smoke.mjs           # gate for template changes (slow): generate app + module + feature, build, test; reuses current packs (--pack forces)
 (cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes

@@ -10,6 +10,7 @@ import { rmSync, mkdirSync, readdirSync, existsSync, statSync, linkSync } from '
 import { join } from 'node:path';
 import { repoRoot } from './lib/paths.mjs';
 import { globalPackagesFolder, moderatoCacheEntries, packagesToSeed, LOCAL_PACKAGES } from './lib/nuget.mjs';
+import { currentPackInputsHash, writePackStamp } from './lib/pack-inputs.mjs';
 
 const root = repoRoot(import.meta.url);
 const feed = join(root, '.nuget-local');
@@ -17,10 +18,12 @@ const packages = join(root, LOCAL_PACKAGES);
 const dotnet = (...args) => execFileSync('dotnet', args, { cwd: root, stdio: 'inherit' });
 const dotnetOut = (...args) => execFileSync('dotnet', args, { cwd: root, encoding: 'utf8' });
 
-// 1. Fresh feed with only this pack.
+// 1. Fresh feed with only this pack; the stamp (hash of the inputs before packing) lets template-smoke reuse it (#128).
+const inputs = currentPackInputsHash(root);
 rmSync(feed, { recursive: true, force: true });
 mkdirSync(feed, { recursive: true });
 dotnet('pack', 'Moderato.slnx', '-c', 'Release', '-o', feed, '-nologo');
+writePackStamp(feed, inputs);
 
 // 2. MSBuild nodes and build servers keep resolved SDKs (the NuGet SDK resolver caches per process) and loaded analyzers.
 dotnet('build-server', 'shutdown');
