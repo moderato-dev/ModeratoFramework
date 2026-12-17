@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Moderato.Auditing;
+using Moderato.Localization;
 using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
 
