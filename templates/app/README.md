@@ -70,5 +70,5 @@ in the web host, and run the worker as its own process (`dotnet run --project sr
 dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; prints the Migrator line to add
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
-Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013); with a local feed, also remove its `globalPackagesFolder`.
+Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
 `azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.

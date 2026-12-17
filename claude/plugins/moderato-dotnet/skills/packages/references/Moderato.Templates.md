@@ -33,7 +33,7 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 |-|-|-|
 |`--moderato-version`|framework version|`Moderato.Sdk` version in `global.json`|
 |`--local-feed`|none|Folder of locally packed NuGet packages as the `moderato` source; packages extract into `<folder>-packages` (`globalPackagesFolder`), never the shared global packages folder (same version, new content per pack); no trailing slash|
-|`--local-js`|none|Folder of locally packed `@moderato/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: Azure Artifacts registry placeholder. After repacking: `pnpm install --force`|
+|`--local-js`|none|Folder of locally packed `@moderato/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: GitHub Packages registry (ADR-0013). After repacking: `pnpm install --force`|
 |`--integration`|none|Adds the outbound HTTP project; needs `Moderato:Http:Clients:<kebab>:BaseAddress`|
 |`--kind`, `--area`|`command`, aggregate + `s`|Use case kind; folder, namespace and the resource route (`POST`/`GET /<area>`); the contracts use `<Aggregate>Id`, which must exist in `Domain.Shared`|
 

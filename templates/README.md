@@ -1,6 +1,6 @@
 # Templates
 
-`project/`: the copyable project folder (`moderato-app` generates the same files, plus the host, the tests and the frontend); replace `<...>` and `YOUR-ORG` / `YOUR-FEED`.
+`project/`: the copyable project folder (`moderato-app` generates the same files, plus the host, the tests and the frontend); replace `<...>`; Moderato packages come from GitHub Packages with the token in `MODERATO_PACKAGES_TOKEN` (ADR-0013).
 
 |File|Purpose|
 |-|-|
@@ -28,6 +28,6 @@
 - Skills: `new-module`, `new-feature` (`moderato-dotnet`) drive these commands and the manual wiring.
 
 ## Frontend of the app template
-- `@moderato/*` are not published yet: pack them with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` has the Azure Artifacts placeholder (ADR-0013).
+- Until the first release, or to try unreleased changes: pack `@moderato/*` with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` points `@moderato` at GitHub Packages (ADR-0013).
 - First run: `dotnet build` (writes the OpenAPI document), `pnpm install`, `pnpm api:generate`, `pnpm build`. Dev: `pnpm --filter @<app>/web dev` with the host on `https://localhost:7180`.
 - The host serves `src/js/apps/web/dist`: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).

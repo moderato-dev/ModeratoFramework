@@ -1,5 +1,6 @@
 # CI for this app. .NET from global.json, pnpm from package.json (packageManager), Node 22.
-# Add the `moderato` feed credentials (NuGet and npm, Azure Artifacts) as service connections before the first run.
+# Add the secret pipeline variable MODERATO_PACKAGES_TOKEN (GitHub classic PAT, read:packages) before the first run: it reads the
+# Moderato packages from GitHub Packages (nuget.config, .npmrc; ADR-0013).
 trigger:
   branches:
     include: [main, 'release/*']
@@ -31,9 +32,9 @@ stages:
         steps:
           - task: UseDotNet@2
             inputs: { useGlobalJson: true }
-          - task: NuGetAuthenticate@1
           - script: dotnet build ModeratoApp.slnx -c Release
             displayName: Build (warnings are errors)
+            env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
           - script: dotnet test --solution ModeratoApp.slnx -c Release --no-build
             displayName: Test (fast)
           - script: dotnet test --solution ModeratoApp.slnx -c Release -p:ModeratoSlowTests=true
@@ -49,10 +50,9 @@ stages:
         steps:
           - task: NodeTool@0
             inputs: { versionSpec: 22.x }
-          - task: npmAuthenticate@0
-            inputs: { workingFile: .npmrc }
           - script: corepack enable && pnpm install --frozen-lockfile
             displayName: Install
+            env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
           - script: pnpm api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm size
             displayName: API client drift, typecheck, lint, test, size budget
 
