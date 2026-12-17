@@ -34,7 +34,7 @@ public sealed class FollowingTheModeratoModuleConventions
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
-    public void Booleans_read_as_questions() => Conventions.BooleansUseIsHasCanPrefix();
+    public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
 
     [Fact]
     public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat(ModeratoModuleNames.Module);

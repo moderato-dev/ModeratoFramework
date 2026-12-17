@@ -18,7 +18,7 @@ public sealed partial class ModuleConventions
     /// which also sees <c>file</c>-local types the module wrote itself.
     /// </summary>
     /// <returns>This object, to chain.</returns>
-    public ModuleConventions BooleansUseIsHasCanPrefix()
+    public ModuleConventions BooleansUseVerbPrefix()
     {
         var offenders = new List<string>();
         foreach (var type in TypesOf(NeedAny([.. _assemblies.All], BooleansRule)).Where(type => !typeof(Delegate).IsAssignableFrom(type) && !IsGenerated(type)))

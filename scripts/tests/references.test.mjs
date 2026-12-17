@@ -51,8 +51,8 @@ describe('conventionChecks', () => {
 
 describe('definedMembers', () => {
   test('reads public method and property names from C# source', () => {
-    const source = 'public static Convention DomainIsPure() => x; public Convention BooleansUseIsHasCanPrefix(params X[] a) {} public static Convention ListEndpointsReturnPagedResult { get; }';
-    assert.deepEqual([...definedMembers(source)].sort(), ['BooleansUseIsHasCanPrefix', 'DomainIsPure', 'ListEndpointsReturnPagedResult']);
+    const source = 'public static Convention DomainIsPure() => x; public Convention BooleansUseVerbPrefix(params X[] a) {} public static Convention ListEndpointsReturnPagedResult { get; }';
+    assert.deepEqual([...definedMembers(source)].sort(), ['BooleansUseVerbPrefix', 'DomainIsPure', 'ListEndpointsReturnPagedResult']);
   });
   test('reads generic methods', () => {
     const source = 'public ModuleConventions DomainErrorsAreTranslated<TKeys>(IReadOnlyDictionary<string, TKeys> keys)';

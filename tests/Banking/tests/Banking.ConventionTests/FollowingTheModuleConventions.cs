@@ -35,7 +35,7 @@ public sealed class FollowingTheModuleConventions
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
-    public void Booleans_read_as_questions() => Banking.BooleansUseIsHasCanPrefix();
+    public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
 
     [Fact]
     public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
