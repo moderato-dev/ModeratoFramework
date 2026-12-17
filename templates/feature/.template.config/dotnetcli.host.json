@@ -17,6 +17,10 @@
       "longName": "kind",
       "shortName": ""
     },
+    "allowAnonymous": {
+      "longName": "allow-anonymous",
+      "shortName": ""
+    },
     "app": {
       "longName": "app",
       "shortName": ""

@@ -1,7 +1,9 @@
 {
   "navigation": "Main",
   "@navigation": "Accessible name of the main navigation.",
+  //#if (signIn)
   "signOut": "Sign out",
+  //#endif
   "home.title": "Welcome",
   "home.body": "This is the start page of the app."
 }

@@ -115,6 +115,8 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 
 **Local sign-in (2026-12-17, #161):** the BFF serves a minimal sign-in form at `/bff/login/local` (antiforgery token, no script, never framed); its post checks the password with `SignInManager.CheckPasswordSignInAsync` (Identity's lockout and options) and signs the BFF cookie, never Identity's own cookies; every failure gives one message (no account enumeration). Until the app users (#123) take it over, the session `sub` is the Identity user id, as `windows` uses the SID. Register and password reset are app endpoints on `UserManager`; no framework UI yet. The credentials live in the identity module (`Moderato.Modules.Identity`): Identity's EF Core user store (`IdentityUserContext`: accounts, claims, logins, tokens; no Identity roles) in schema `identity`, FluentMigrator migrations like every module; its logins table is where #165 puts windows logins.
 
+**No sign-in (2026-12-17, #163):** chosen at generation, never probed at runtime. The web app starts with `startApp({ signIn: false })`: no BFF client, no `/bff` calls, no idle sign-out, no user menu; `useAuth()` throws, client permission checks pass (the anonymous API decides). Use cases: `moderato-feature --allow-anonymous` writes `AllowAnonymous()` instead of `RequireAuthorization(<permission>)` (an item template cannot read the app's `--auth`); the app's convention test `ServingWithoutSignIn` fails on an app module endpoint that requires authorization. Not a host-wide `AllowAnonymous()` on the module group: it would open framework module endpoints (audit records) to everyone; those keep their permission and are unusable without sign-in.
+
 ## Rejected
 |Alternative|Why|
 |-|-|

@@ -1,6 +1,8 @@
 using System.Net;
 using Moderato.Testing.Integration;
+//#if (requiresPermission || isCommand)
 using ModeratoModule.Application.Contracts.ModeratoArea;
+//#endif
 using ModeratoModule.IntegrationTests.Fixtures;
 
 namespace ModeratoModule.IntegrationTests.ModeratoArea;
@@ -12,6 +14,7 @@ public sealed class ModeratoFeatureOverHttp(ModeratoModuleApi api) : IClassFixtu
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
+//#if (requiresPermission)
     [Fact]
     public async Task A_caller_with_the_permission_gets_the_success_response()
     {
@@ -42,4 +45,19 @@ public sealed class ModeratoFeatureOverHttp(ModeratoModuleApi api) : IClassFixtu
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
     }
+//#else
+    [Fact]
+    public async Task Anyone_gets_the_success_response_without_signing_in()
+    {
+        using var anonymous = api.CreateAnonymousClient();
+
+//#if (isCommand)
+        using var response = await anonymous.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
+//#else
+        using var response = await anonymous.GetAsync(Route, Cancellation);
+//#endif
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+    }
+//#endif
 }

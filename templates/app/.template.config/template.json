@@ -235,6 +235,12 @@
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
           ]
+        },
+        {
+          "condition": "(signIn)",
+          "exclude": [
+            "tests/ModeratoApp.ConventionTests/ServingWithoutSignIn.cs"
+          ]
         }
       ]
     }
@@ -264,6 +270,33 @@
             "endif": [
               "#endif",
               "<!--#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
+          }
+        }
+      ]
+    },
+    "**/*.ts*": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "//#if",
+              "{/*#if"
+            ],
+            "actionableElse": [
+              "//#else",
+              "{/*#else"
+            ],
+            "actionableElseif": [
+              "//#elseif",
+              "{/*#elseif"
+            ],
+            "endif": [
+              "//#endif",
+              "{/*#endif"
             ],
             "trim": "true",
             "wholeLine": "true"

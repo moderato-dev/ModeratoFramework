@@ -18,12 +18,13 @@ export function addHttpClientSetting(appsettings, clientName, baseAddress) {
   return JSON.stringify(settings, null, 2) + '\n';
 }
 
-/** Module edits for a new use case (the "Wire-up" comment of the generated endpoint). */
-export function wireFeatureIntoModule({ module, area, feature }, files) {
+/** Module edits for a new use case (the "Wire-up" comment of the generated endpoint); `allowAnonymous`: no permission to list. */
+export function wireFeatureIntoModule({ module, area, feature, allowAnonymous = false }, files) {
   let moduleSource = files.module;
   moduleSource = insertAfter(moduleSource, '// Handlers: one AddScoped per use case.', `        services.AddScoped<${feature}Handler>();`);
   moduleSource = insertAfter(moduleSource, /\/\/ Endpoints: one Map per use case.*/.exec(moduleSource)?.[0] ?? '// Endpoints', `        app.Map<${feature}Endpoint>();`);
   moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}.${feature}`, `${module}.Application.${area}.${feature}`]);
+  if (allowAnonymous) return { module: moduleSource, permissions: files.permissions };
   const permissions = files.permissions.replace(/All \{ get; \} = \[(.*?)\];/, (_, current) =>
     `All { get; } = [${[current, `${feature}Permissions.Required`].filter(Boolean).join(', ')}];`);
   if (permissions === files.permissions) throw new Error('Permissions class: All not found');

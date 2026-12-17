@@ -15,6 +15,11 @@ describe('wireFeatureIntoModule', () => {
     assert.match(wired.module, /^using Catalog.Api.Products.AddProduct;\nusing Catalog.Application.Products.AddProduct;\n/);
     assert.match(wired.permissions, /= \[AddProductPermissions.Required\];/);
   });
+  test('an anonymous use case (--allow-anonymous) registers handler and endpoint and leaves the permissions alone', () => {
+    const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts', allowAnonymous: true }, files);
+    assert.match(wired.module, /app.Map<ListProductsEndpoint>\(\);/);
+    assert.equal(wired.permissions, files.permissions);
+  });
 });
 
 test('addTranslation keeps existing keys', () =>

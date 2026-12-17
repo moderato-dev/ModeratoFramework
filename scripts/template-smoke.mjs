@@ -111,8 +111,8 @@ try {
     if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
   }
 
-  // --auth is required (ADR-0036); the variants without a full run: none (no sign-in), windows (Negotiate next to the fake provider)
-  // and local (Identity accounts in the identity module, next to the fake provider).
+  // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
+  // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
   step('moderato-app without --auth fails; --auth none, windows and local generate and build');
   if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
@@ -134,7 +134,46 @@ try {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }
-  for (const generated of ['NoSignIn', 'WindowsSignIn']) rmSync(join(work, generated), { recursive: true, force: true });
+  rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
+
+  // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
+  // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
+  step('--auth none: module + anonymous feature build, conventions and the web app pass without sign-in');
+  const noSignInWeb = noSignIn('src', 'js', 'apps', 'web', 'src');
+  if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
+  const inNoSignIn = { cwd: noSignIn() };
+  const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
+  dotnetNew(['moderato-module', '-n', MODULE, '--app', 'NoSignIn'], noSignIn());
+  const noSignInModule = (...p) => noSignIn('src', MODULE, ...p);
+  for (const id of ['ProductId', 'SupplierId']) writeFileSync(noSignInModule(`${MODULE}.Domain.Shared`, `${id}.cs`), `namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ${id}(Guid Value);\n`);
+  const noSignInModuleFile = noSignInModule(`${MODULE}.Module`, `${MODULE}Module.cs`);
+  writeFileSync(noSignInModuleFile, 'using Moderato.StronglyTypedValues;\n' + readFileSync(noSignInModuleFile, 'utf8').replace(`// services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`));
+  const noSignInPermissionsFile = noSignInModule(`${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`);
+  const addNoSignInFeature = (feature, aggregate, allowAnonymous) => {
+    dotnetNew(['moderato-feature', '-n', feature, '--module', MODULE, '--aggregate', aggregate, '--kind', 'query', '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
+    const wired = wireFeatureIntoModule({ module: MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
+    writeFileSync(noSignInModuleFile, wired.module);
+    writeFileSync(noSignInPermissionsFile, wired.permissions);
+  };
+  addNoSignInFeature('ListProducts', 'Product', true);
+  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProducts', 'ListProductsEndpoint.cs'), 'utf8');
+  if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
+  const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
+  if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
+  // The module ships messages and en + nl: write the emulator topology (the app's languages are en, nl), then the conventions pass.
+  run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
+  console.log(`   test: ${/succeeded:\s*(\d+)/.exec(noSignInGreen)?.[1] ?? '?'} passed (--auth none conventions, anonymous feature mapped)`);
+  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []]]) {
+    run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
+  }
+  console.log('   pnpm install, api:generate, build, lint, typecheck, test: ok (web app without sign-in)');
+  addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
+  run('dotnet', ['build', '-m:1', '--no-restore', ...lockFree], inNoSignIn);
+  const noSignInRed = run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, expectFailure: true });
+  if (!noSignInRed.includes('Every_endpoint_of_the_app_modules_allows_anonymous_access') || !noSignInRed.includes('ListSuppliers')) { console.error(noSignInRed); throw new Error('--auth none: a feature that requires authorization is not named by ServingWithoutSignIn'); }
+  console.log('   test: red for a feature without --allow-anonymous, as designed (ServingWithoutSignIn)');
+  rmSync(noSignIn(), { recursive: true, force: true });
 
   step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam --languages en,fr`);
   dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso,fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);

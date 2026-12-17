@@ -4,8 +4,10 @@ import type { NoParameters } from '@moderato-dev/i18n';
 export interface AppMessages {
   /** Main */
   'navigation': NoParameters;
+  //#if (signIn)
   /** Sign out */
   'signOut': NoParameters;
+  //#endif
   /** Welcome */
   'home.title': NoParameters;
   /** This is the start page of the app. */

@@ -31,7 +31,11 @@ dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every da
 dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect provider on http://localhost:5290 (personas.json)
 <!--#endif -->
 dotnet new moderato-module -n <Module> --app ModeratoApp
+<!--#if (signIn) -->
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+<!--#else -->
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query --allow-anonymous   # no sign-in (--auth none)
+<!--#endif -->
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json
 pnpm build | lint | typecheck | test | size      # turbo over src/js; `pnpm api:check` fails on a drifted API client
 pnpm gen:feature --args <name>        # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
