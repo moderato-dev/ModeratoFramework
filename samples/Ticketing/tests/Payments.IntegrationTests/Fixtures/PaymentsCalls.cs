@@ -42,9 +42,13 @@ public static class PaymentsCalls
     {
         var envelope = new MessageEnvelope
         {
-            MessageId = messageId ?? Guid.CreateVersion7(), Type = type, Source = type.Split('.')[0], OccurredAt = api.Time.GetUtcNow(),
+            MessageId = messageId ?? Guid.CreateVersion7(),
+            Type = type,
+            Source = type.Split('.')[0],
+            OccurredAt = api.Time.GetUtcNow(),
             Body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, PaymentsJson.Options),
-            Headers = new Dictionary<string, string> { ["tenant-id"] = tenant }, PartitionKey = partitionKey,
+            Headers = new Dictionary<string, string> { ["tenant-id"] = tenant },
+            PartitionKey = partitionKey,
         };
         return api.Factory.Services.GetRequiredService<IMessagePump>().DeliverAsync($"{PaymentsNames.Module}.{type}", envelope, deliveryCount, Cancellation);
     }

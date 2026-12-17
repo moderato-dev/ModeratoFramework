@@ -22,7 +22,10 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
 
         using var response = await manager.PostWithKeyAsync(Route, new SchedulePerformanceRequest
         {
-            HallId = hallId, Title = "Swan Lake", StartsAt = NextWeek, EndsAt = NextWeek.AddHours(2),
+            HallId = hallId,
+            Title = "Swan Lake",
+            StartsAt = NextWeek,
+            EndsAt = NextWeek.AddHours(2),
         });
 
         var location = await response.AssertCreatedAsync();
@@ -40,7 +43,10 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
 
         using var response = await manager.PostWithKeyAsync(Route, new SchedulePerformanceRequest
         {
-            HallId = hallId, Title = "Backwards", StartsAt = NextWeek, EndsAt = NextWeek.AddHours(-1),
+            HallId = hallId,
+            Title = "Backwards",
+            StartsAt = NextWeek,
+            EndsAt = NextWeek.AddHours(-1),
         });
 
         await response.AssertValidationProblemAsync("EndsAt");
@@ -56,7 +62,10 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
 
         using var response = await manager.PostWithKeyAsync(Route, new SchedulePerformanceRequest
         {
-            HallId = hallId, Title = "Too soon", StartsAt = NextWeek.AddHours(2).AddMinutes(30), EndsAt = NextWeek.AddHours(4),
+            HallId = hallId,
+            Title = "Too soon",
+            StartsAt = NextWeek.AddHours(2).AddMinutes(30),
+            EndsAt = NextWeek.AddHours(4),
         });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "performances.overlaps");
@@ -91,7 +100,10 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
 
         using var response = await acme.PostWithKeyAsync(Route, new SchedulePerformanceRequest
         {
-            HallId = globexHall, Title = "Elsewhere", StartsAt = NextWeek, EndsAt = NextWeek.AddHours(2),
+            HallId = globexHall,
+            Title = "Elsewhere",
+            StartsAt = NextWeek,
+            EndsAt = NextWeek.AddHours(2),
         });
 
         await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.unknown");

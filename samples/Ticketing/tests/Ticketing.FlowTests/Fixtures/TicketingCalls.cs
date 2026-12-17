@@ -57,7 +57,10 @@ public static class TicketingCalls
         var startsAt = api.Time.GetUtcNow().AddDays(7);
         using var scheduled = await programmer.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
-            HallId = (await hall.ReadAsync<CreateHallResponse>()).HallId, Title = "Swan Lake", StartsAt = startsAt, EndsAt = startsAt.AddHours(2),
+            HallId = (await hall.ReadAsync<CreateHallResponse>()).HallId,
+            Title = "Swan Lake",
+            StartsAt = startsAt,
+            EndsAt = startsAt.AddHours(2),
         });
         await scheduled.AssertStatusAsync(HttpStatusCode.Created);
         var performanceId = (await scheduled.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;
@@ -96,7 +99,12 @@ public static class TicketingCalls
         var now = api.Time.GetUtcNow();
         using var created = await office.PostWithKeyAsync("/api/reservations/discount-codes", new CreateDiscountCodeRequest
         {
-            Code = code, Percentage = percentage, ValidFrom = now.AddDays(-1), ValidUntil = now.AddDays(30), MaxRedemptions = 10, PerformanceId = performanceId,
+            Code = code,
+            Percentage = percentage,
+            ValidFrom = now.AddDays(-1),
+            ValidUntil = now.AddDays(30),
+            MaxRedemptions = 10,
+            PerformanceId = performanceId,
         });
         await created.AssertStatusAsync(HttpStatusCode.Created);
         return code;
@@ -116,7 +124,8 @@ public static class TicketingCalls
     {
         using var response = await buyer.PostWithKeyAsync("/api/reservations/orders", new PlaceOrderRequest
         {
-            PerformanceId = performanceId, Seats = [.. seats.Select(seat => new SeatSelection { Seat = seat, TicketType = TicketType.Adult })],
+            PerformanceId = performanceId,
+            Seats = [.. seats.Select(seat => new SeatSelection { Seat = seat, TicketType = TicketType.Adult })],
         });
         await response.AssertStatusAsync(HttpStatusCode.Created);
         return (await response.ReadAsync<PlaceOrderResponse>()).OrderId;

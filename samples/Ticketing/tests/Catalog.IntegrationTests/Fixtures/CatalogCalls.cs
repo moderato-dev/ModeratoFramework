@@ -76,7 +76,10 @@ public static class CatalogCalls
     {
         using var response = await client.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
-            HallId = hallId, Title = title, StartsAt = startsAt, EndsAt = startsAt + (duration ?? TimeSpan.FromHours(2)),
+            HallId = hallId,
+            Title = title,
+            StartsAt = startsAt,
+            EndsAt = startsAt + (duration ?? TimeSpan.FromHours(2)),
         });
         await response.AssertStatusAsync(HttpStatusCode.Created);
         return (await response.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;

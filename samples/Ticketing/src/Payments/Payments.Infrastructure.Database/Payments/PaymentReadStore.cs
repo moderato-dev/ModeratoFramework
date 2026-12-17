@@ -26,8 +26,13 @@ public sealed class PaymentReadStore(PaymentsDbContext db) : IPaymentReadStore
             .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
             .Select(p => new PaymentListItem
             {
-                PaymentId = p.Id, OrderId = p.OrderId, CustomerId = p.CustomerId, State = p.State, AmountInCents = p.AmountInCents,
-                Currency = p.Currency, StartedAt = p.StartedAt,
+                PaymentId = p.Id,
+                OrderId = p.OrderId,
+                CustomerId = p.CustomerId,
+                State = p.State,
+                AmountInCents = p.AmountInCents,
+                Currency = p.Currency,
+                StartedAt = p.StartedAt,
             })
             .ToListAsync(cancellationToken);
         return PagedResult.Create(items, query, total);

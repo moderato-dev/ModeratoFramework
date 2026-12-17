@@ -12,7 +12,11 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
 
     private CreateDiscountCodeRequest Request(string code, int percentage = 20) => new()
     {
-        Code = code, Percentage = percentage, ValidFrom = api.Time.GetUtcNow(), ValidUntil = api.Time.GetUtcNow().AddDays(30), MaxRedemptions = 50,
+        Code = code,
+        Percentage = percentage,
+        ValidFrom = api.Time.GetUtcNow(),
+        ValidUntil = api.Time.GetUtcNow().AddDays(30),
+        MaxRedemptions = 50,
     };
 
     [Fact]

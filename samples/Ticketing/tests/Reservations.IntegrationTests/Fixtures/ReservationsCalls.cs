@@ -71,7 +71,10 @@ public static class ReservationsCalls
         var hallId = (await hall.ReadAsync<CreateHallResponse>()).HallId;
         using var scheduled = await programmer.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
-            HallId = hallId, Title = "Swan Lake", StartsAt = startsAt, EndsAt = startsAt.AddHours(2),
+            HallId = hallId,
+            Title = "Swan Lake",
+            StartsAt = startsAt,
+            EndsAt = startsAt.AddHours(2),
         });
         await scheduled.AssertStatusAsync(HttpStatusCode.Created);
         var performanceId = (await scheduled.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;
@@ -101,7 +104,8 @@ public static class ReservationsCalls
 
     public static PlaceOrderRequest Seats(PerformanceId performanceId, params string[] seats) => new()
     {
-        PerformanceId = performanceId, Seats = [.. seats.Select(seat => new SeatSelection { Seat = seat, TicketType = TicketType.Adult })],
+        PerformanceId = performanceId,
+        Seats = [.. seats.Select(seat => new SeatSelection { Seat = seat, TicketType = TicketType.Adult })],
     };
 
     public static Task<HttpResponseMessage> HoldAsync(this HttpClient customer, PerformanceId performanceId, params string[] seats) =>
@@ -149,7 +153,12 @@ public static class ReservationsCalls
         var now = api.Time.GetUtcNow();
         using var response = await marketing.PostWithKeyAsync("/api/reservations/discount-codes", new CreateDiscountCodeRequest
         {
-            Code = code, Percentage = percentage, ValidFrom = now.AddDays(-1), ValidUntil = now.AddDays(30), MaxRedemptions = maxRedemptions, PerformanceId = performanceId,
+            Code = code,
+            Percentage = percentage,
+            ValidFrom = now.AddDays(-1),
+            ValidUntil = now.AddDays(30),
+            MaxRedemptions = maxRedemptions,
+            PerformanceId = performanceId,
         });
         await response.AssertStatusAsync(HttpStatusCode.Created);
         return await response.ReadAsync<CreateDiscountCodeResponse>();

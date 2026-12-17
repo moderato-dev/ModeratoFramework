@@ -111,7 +111,12 @@ public static partial class DemoData
 
     private static CreateDiscountCodeRequest Code(string code, int percentage, int maxRedemptions, DateTimeOffset now, ReservationsPerformanceId? performanceId) => new()
     {
-        Code = code, Percentage = percentage, MaxRedemptions = maxRedemptions, ValidFrom = now.AddDays(-1), ValidUntil = now.AddDays(60), PerformanceId = performanceId,
+        Code = code,
+        Percentage = percentage,
+        MaxRedemptions = maxRedemptions,
+        ValidFrom = now.AddDays(-1),
+        ValidUntil = now.AddDays(60),
+        PerformanceId = performanceId,
     };
 
     private static InvalidOperationException Failed(string step, object error) => new($"Seeding failed at {step}: {error}");

@@ -12,7 +12,11 @@ public sealed record OutboxRow(Guid MessageId, string Type, string Source, DateT
     /// <summary>The row as the transport hands it to a subscriber.</summary>
     public MessageEnvelope ToEnvelope() => new()
     {
-        MessageId = MessageId, Type = Type, Source = Source, OccurredAt = OccurredAt, Body = Encoding.UTF8.GetBytes(Body),
+        MessageId = MessageId,
+        Type = Type,
+        Source = Source,
+        OccurredAt = OccurredAt,
+        Body = Encoding.UTF8.GetBytes(Body),
         Headers = (JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(Headers) ?? []).ToDictionary(h => h.Key, h => h.Value.ToString()),
         PartitionKey = PartitionKey,
     };

@@ -25,7 +25,12 @@ public sealed class PerformanceReadStore(CatalogDbContext db) : IPerformanceRead
             .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
             .Select(p => new PerformanceListItem
             {
-                PerformanceId = p.Id, HallId = p.HallId, Title = p.Title, StartsAt = p.StartsAt, EndsAt = p.EndsAt, State = p.State,
+                PerformanceId = p.Id,
+                HallId = p.HallId,
+                Title = p.Title,
+                StartsAt = p.StartsAt,
+                EndsAt = p.EndsAt,
+                State = p.State,
             })
             .ToListAsync(cancellationToken);
         return PagedResult.Create(items, query, total);

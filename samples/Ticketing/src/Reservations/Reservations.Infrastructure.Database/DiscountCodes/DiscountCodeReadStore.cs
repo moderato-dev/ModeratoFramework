@@ -29,8 +29,15 @@ public sealed class DiscountCodeReadStore(ReservationsDbContext db) : IDiscountC
             .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
             .Select(d => new DiscountCodeListItem
             {
-                DiscountCodeId = d.Id, Code = d.Code, Percentage = d.Percentage, ValidFrom = d.ValidFrom, ValidUntil = d.ValidUntil,
-                MaxRedemptions = d.MaxRedemptions, Redemptions = d.RedemptionCount, PerformanceId = d.PerformanceId, IsActive = d.IsActive,
+                DiscountCodeId = d.Id,
+                Code = d.Code,
+                Percentage = d.Percentage,
+                ValidFrom = d.ValidFrom,
+                ValidUntil = d.ValidUntil,
+                MaxRedemptions = d.MaxRedemptions,
+                Redemptions = d.RedemptionCount,
+                PerformanceId = d.PerformanceId,
+                IsActive = d.IsActive,
             })
             .ToListAsync(cancellationToken);
         return PagedResult.Create(items, query, total);

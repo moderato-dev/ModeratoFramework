@@ -39,8 +39,13 @@ public sealed class PuttingAPerformanceOnSaleReachesSubscribers(CatalogApi api) 
             message => message.Type == PerformanceCancelledIntegrationEvent.MessageType);
         var envelope = new MessageEnvelope
         {
-            MessageId = row.MessageId, Type = row.Type, Source = row.Source, OccurredAt = row.OccurredAt,
-            Body = System.Text.Encoding.UTF8.GetBytes(row.Body), Headers = row.HeaderValues.ToDictionary(), PartitionKey = row.PartitionKey,
+            MessageId = row.MessageId,
+            Type = row.Type,
+            Source = row.Source,
+            OccurredAt = row.OccurredAt,
+            Body = System.Text.Encoding.UTF8.GetBytes(row.Body),
+            Headers = row.HeaderValues.ToDictionary(),
+            PartitionKey = row.PartitionKey,
         };
         var pump = api.Factory.Services.GetRequiredService<IMessagePump>();
 

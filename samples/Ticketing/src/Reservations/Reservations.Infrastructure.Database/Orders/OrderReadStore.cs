@@ -26,8 +26,14 @@ public sealed class OrderReadStore(ReservationsDbContext db) : IOrderReadStore
             .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
             .Select(o => new OrderListItem
             {
-                OrderId = o.Id, PerformanceId = o.PerformanceId, CustomerId = o.CustomerId, State = o.State, Tickets = o.TicketCount,
-                TotalInCents = o.TotalInCents, PlacedAt = o.PlacedAt, ExpiresAt = o.ExpiresAt,
+                OrderId = o.Id,
+                PerformanceId = o.PerformanceId,
+                CustomerId = o.CustomerId,
+                State = o.State,
+                Tickets = o.TicketCount,
+                TotalInCents = o.TotalInCents,
+                PlacedAt = o.PlacedAt,
+                ExpiresAt = o.ExpiresAt,
             })
             .ToListAsync(cancellationToken);
         return PagedResult.Create(items, query, total);

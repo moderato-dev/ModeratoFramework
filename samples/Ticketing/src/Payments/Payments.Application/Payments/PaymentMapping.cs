@@ -14,9 +14,18 @@ public static class PaymentMapping
         ArgumentNullException.ThrowIfNull(payment);
         return new PaymentResponse
         {
-            PaymentId = payment.Id, OrderId = payment.OrderId, State = payment.State, AmountInCents = payment.AmountInCents, Currency = payment.Currency,
-            RedirectUrl = payment.RedirectUrl, FailureReason = payment.FailureReason, IsRefundRequested = payment.IsRefundRequested,
-            StartedAt = payment.StartedAt, CompletedAt = payment.CompletedAt, RefundedAt = payment.RefundedAt, Version = payment.Version,
+            PaymentId = payment.Id,
+            OrderId = payment.OrderId,
+            State = payment.State,
+            AmountInCents = payment.AmountInCents,
+            Currency = payment.Currency,
+            RedirectUrl = payment.RedirectUrl,
+            FailureReason = payment.FailureReason,
+            IsRefundRequested = payment.IsRefundRequested,
+            StartedAt = payment.StartedAt,
+            CompletedAt = payment.CompletedAt,
+            RefundedAt = payment.RefundedAt,
+            Version = payment.Version,
         };
     }
 }

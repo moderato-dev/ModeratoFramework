@@ -26,7 +26,10 @@ public sealed class FindPerformancesOverHttp(CatalogApi api) : IClassFixture<Cat
         using var all = await manager.QueryAsync(Route, new FindPerformancesQuery { HallId = hallId });
         using var range = await manager.QueryAsync(Route, new FindPerformancesQuery
         {
-            HallId = hallId, StartsFrom = now.AddDays(2), StartsBefore = now.AddDays(3), State = PerformanceState.Draft,
+            HallId = hallId,
+            StartsFrom = now.AddDays(2),
+            StartsBefore = now.AddDays(3),
+            State = PerformanceState.Draft,
         });
         using var onSale = await manager.QueryAsync(Route, new FindPerformancesQuery { HallId = hallId, State = PerformanceState.OnSale });
 
