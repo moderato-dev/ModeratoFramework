@@ -135,4 +135,8 @@ describe('withMarketplaceRef (#141): the app template pins the marketplace to th
     withMarketplaceRef(s, DEV_VERSION);
     assert.equal('ref' in sourceOf(s), false);
   });
+  test('settings without the moderato marketplace come back unchanged', () => {
+    const s = { enabledPlugins: { 'moderato@moderato': true } };
+    assert.deepEqual(withMarketplaceRef(structuredClone(s), '1.2.3'), s);
+  });
 });
