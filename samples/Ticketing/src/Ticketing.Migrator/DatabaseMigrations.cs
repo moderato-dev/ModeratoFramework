@@ -73,7 +73,8 @@ public static class DatabaseMigrations
             await using var connection = new SqlConnection(builder.ConnectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = connection.CreateCommand();
-            command.CommandText = "IF DB_ID(@name) IS NULL EXEC('CREATE DATABASE ' + QUOTENAME(@name));";
+            // EXEC() takes no function call: build the statement in a variable first.
+            command.CommandText = "DECLARE @sql nvarchar(max) = N'CREATE DATABASE ' + QUOTENAME(@name); IF DB_ID(@name) IS NULL EXEC(@sql);";
             command.Parameters.AddWithValue("@name", database);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
