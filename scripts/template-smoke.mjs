@@ -123,7 +123,7 @@ try {
   // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
   isRed('stale emulator config', ['--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date']);
   run('dotnet', ['test', ...lockFree, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
-  passes('app + module', [], APP_TESTS + 1 + 6 + 2);   // + the fast flow test; module conventions: 6; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 1 + 7 + 2);   // + the fast flow test; module conventions: 7; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -183,7 +183,7 @@ try {
     console.log(`   pnpm ${script}: ok`);
   }
   buildHasNoWarnings('app + module + features, built frontend present');
-  passes('conventions with the built frontend present', ['--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 6);
+  passes('conventions with the built frontend present', ['--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 7);
 
   if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
     step('one SQL Server container for every slow stage');
