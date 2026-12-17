@@ -1,5 +1,7 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry;
 using OpenTelemetry.Trace;
@@ -22,6 +24,34 @@ public sealed class ExposingTheAppVersion
             configure: options => options.ServiceVersion = "2026.3.1");
 
         Assert.Equal("2026.3.1", await VersionHeaderOfAsync(host, "/api/ping"));
+    }
+
+    [Fact]
+    public async Task An_unhandled_exception_answered_with_500_still_carries_the_app_version_header()
+    {
+        await using var host = await TestHost.StartAsync(
+            map: endpoints =>
+            {
+                ((IApplicationBuilder)endpoints).UseExceptionHandler(failure => failure.Run(context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                    return Task.CompletedTask;
+                }));
+                endpoints.MapGet("/api/boom", string () => throw new InvalidOperationException("boom"));
+            },
+            configure: options => options.ServiceVersion = "2026.3.1");
+        using var response = await host.CreateClient().GetAsync(new Uri("/api/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("2026.3.1", response.Headers.GetValues(ModeratoAppVersion.HeaderName).Single());
+    }
+
+    [Fact]
+    public async Task An_unknown_route_answered_with_404_still_carries_the_app_version_header()
+    {
+        await using var host = await TestHost.StartAsync(configure: options => options.ServiceVersion = "2026.3.1");
+
+        Assert.Equal("2026.3.1", await VersionHeaderOfAsync(host, "/api/nothing-here"));
     }
 
     [Fact]

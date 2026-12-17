@@ -85,7 +85,7 @@ public static class ModeratoServiceDefaultsExtensions
 
         if (settings.LogBuffering.IsEnabled) app.UseMiddleware<LogBufferFlushMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
-        if (settings.ServiceVersion is { } version) app.UseMiddleware<AppVersionHeaderMiddleware>(version);
+        if (!string.IsNullOrWhiteSpace(settings.ServiceVersion)) app.UseMiddleware<AppVersionHeaderMiddleware>(settings.ServiceVersion);
         if (settings.Cors.AllowedOrigins.Length > 0) app.UseCors(ModeratoPolicies.Cors);
         if (settings.RateLimiting.IsEnabled) app.UseRateLimiter();
         app.UseRequestTimeouts();
