@@ -10,6 +10,8 @@
   -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" PrivateAssets="none" />
+    <!-- AddReferencedModules() in the host's AppModules.cs; reaches the host as an analyzer. -->
+    <ProjectReference Include="../Moderato.Modularity.Generators/Moderato.Modularity.Generators.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" PrivateAssets="none" />

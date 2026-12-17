@@ -63,6 +63,7 @@
     <PackageVersion Include="Moderato.Messaging.InProcess" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Messaging.AzureServiceBus" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modularity" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modularity.Generators" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ProblemDetails" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ETags" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Idempotency" Version="$(ModeratoVersion)" />

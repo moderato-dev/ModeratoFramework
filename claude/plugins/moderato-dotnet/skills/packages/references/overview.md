@@ -31,6 +31,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Context`|Execution context (trace, culture, user, tenant, audit scope) shared by requests, jobs and messages|
 |`Moderato.Modularity`|`IModule`, `AddModule<T>()`|
+|`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
@@ -76,7 +77,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
 |`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency) + Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Localization|
-|`….Host`|Modularity, ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
+|`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
 
 ## JavaScript (`src/js/packages`)

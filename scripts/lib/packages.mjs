@@ -36,7 +36,7 @@ export function parseNewPackageArgs(argv) {
 // bundles (Layer.*, no code) stand outside. Names without `Moderato.`; the suffix rule wins over the table.
 const LEVEL_TABLE = {
   0: ['Results', 'StronglyTypedValues', 'StronglyTypedValues.Generators', 'Contracts', 'Localization.Generators'],
-  1: ['Domain', 'Context', 'Modularity', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
+  1: ['Domain', 'Context', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
   2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus'],
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
