@@ -18,6 +18,15 @@ namespace Moderato.Testing.Integration;
 /// </summary>
 public sealed class ModuleHost : IAsyncDisposable
 {
+    private static readonly JsonSerializerOptions WireFormat = CreateWireFormat();
+
+    private static JsonSerializerOptions CreateWireFormat()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true };
+        options.MakeReadOnly(populateMissingResolver: true);
+        return options;
+    }
+
     private readonly WebApplication _app;
 
     internal ModuleHost(WebApplication app, FakeTimeProvider time)
@@ -121,10 +130,10 @@ public sealed class ModuleHost : IAsyncDisposable
         {
             MessageId = messageId,
             Type = TEvent.MessageType,
-            Source = TEvent.MessageType[..TEvent.MessageType.IndexOf('.', StringComparison.Ordinal)],
+            Source = TEvent.MessageType.IndexOf('.', StringComparison.Ordinal) is var dot and > 0 ? TEvent.MessageType[..dot] : TEvent.MessageType,
             OccurredAt = Time.GetUtcNow(),
-            // The wire format of the messaging package (web defaults): a body any module's pump reads back.
-            Body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, JsonSerializerOptions.Web),
+            // The messaging package's wire format (its MessageSerializer): null in a non-nullable member throws, as Publish does.
+            Body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, WireFormat),
             Headers = await InTenantAsync(tenant, services => Task.FromResult(services.GetRequiredService<IContextPropagator>().Capture())).ConfigureAwait(false),
         };
         var pump = Services.GetRequiredService<IMessagePump>();

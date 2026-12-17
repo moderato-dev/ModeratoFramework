@@ -40,6 +40,14 @@ public sealed class DeliveringAnEventToAModuleHost
     }
 
     [Fact]
+    public async Task Delivering_an_event_with_null_in_a_non_nullable_member_fails_as_publish_does()
+    {
+        await using var host = await Acmes().StartAsync(Cancellation);
+
+        await Assert.ThrowsAsync<System.Text.Json.JsonException>(() => host.DeliverAsync(new PartnerNotified(null!), Acme, Cancellation));
+    }
+
+    [Fact]
     public async Task Delivering_an_event_no_subscription_wants_says_so()
     {
         await using var host = await Acmes().StartAsync(Cancellation);
