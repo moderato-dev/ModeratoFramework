@@ -51,7 +51,7 @@ for (const [name, config] of Object.entries(configs)) {
 
 describe('renovate.json (app template)', () => {
   const rules = configs['app template'].packageRules;
-  const group = rules.filter((r) => r.matchPackageNames?.some((p) => p.startsWith('Moderato') || p.includes('moderato-dev')));
+  const group = rules.filter((r) => r.matchPackageNames?.includes('Moderato.Sdk') && !r.matchPackageNames.some((p) => p.startsWith('!')));
 
   test('updates SDK, Moderato.*, @moderato-dev/* and the devcontainer tag in ONE entry', () => {
     assert.equal(group.length, 1);
@@ -79,5 +79,51 @@ describe('renovate.json (framework)', () => {
   });
   test('pins GitHub Actions to a commit SHA', () => {
     assert.ok(configs.framework.extends.includes('helpers:pinGitHubActionDigests'));
+  });
+  test('leaves the sample and the templates to their own configs', () => {
+    const ignore = configs.framework.ignorePaths;
+    assert.ok(ignore.includes('samples/**') && ignore.includes('templates/**'));
+  });
+  test('keeps the default ignored folders that ignorePaths would replace', () => {
+    assert.ok(configs.framework.ignorePaths.includes('**/node_modules/**'));
+  });
+});
+
+for (const [name, config] of Object.entries(configs)) {
+  describe(`renovate.json rule order and automerge scope (${name})`, () => {
+    const rules = config.packageRules;
+    test('has no automerge at the top level or in vulnerabilityAlerts: the patch rule decides', () => {
+      assert.equal(config.automerge, undefined);
+      assert.equal(config.vulnerabilityAlerts.automerge, undefined);
+    });
+    test('puts the release-branch patch-only rule last', () => {
+      assert.equal(rules.at(-1).enabled, false);
+    });
+  });
+}
+
+describe('renovate.json (app template) rule order and private feeds', () => {
+  const config = configs['app template'];
+  const rules = config.packageRules;
+  const moderato = rules.find((r) => r.matchPackageNames?.includes('Moderato.Sdk'));
+
+  test('puts the Moderato rule after every other automerge and groupName rule', () => {
+    const lastOther = rules.map((r, i) => (r !== moderato && (r.automerge !== undefined || r.groupName !== undefined) ? i : -1));
+    assert.ok(rules.indexOf(moderato) > Math.max(...lastOther));
+  });
+  test('takes Moderato packages without a release-age hold: they are our own lockstep packages', () => {
+    assert.equal(moderato.minimumReleaseAge, '0 days');
+  });
+  test('reads GitHub Packages (NuGet, npm) and ghcr.io with the MODERATO_PACKAGES_TOKEN secret', () => {
+    for (const host of ['nuget.pkg.github.com', 'npm.pkg.github.com', 'ghcr.io']) {
+      const rule = config.hostRules.find((h) => h.matchHost === host);
+      assert.ok(rule, `${host} hostRule missing`);
+      assert.match(JSON.stringify(rule), /\{\{ secrets\.MODERATO_PACKAGES_TOKEN \}\}/);
+    }
+  });
+  test('excludes Moderato packages from every third-party group', () => {
+    const groups = rules.filter((r) => /third-party/.test(r.groupName ?? ''));
+    assert.equal(groups.length, 3);
+    for (const g of groups) assert.ok(g.matchPackageNames.some((n) => n.startsWith('!') && /oderato/.test(n)));
   });
 });

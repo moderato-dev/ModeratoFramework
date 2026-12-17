@@ -78,7 +78,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
 
 ## Dependency updates
-- `renovate.json` (ADR-0037) is ready but inert until the Renovate GitHub app is installed (owner action, #103). Cut-over: install the app, then delete the `updates` and `multi-ecosystem-groups` entries of `.github/dependabot.yml` (alerts stay on, never dismissed). Never both bots.
+- `renovate.json` (ADR-0037) is ready but inert until the Renovate GitHub app is installed (owner action, #103). Renovate reads its config from `main`, so the cut-over is after the phase PR merges: install the app, then in the same hour merge a ready change that deletes the `updates` and `multi-ecosystem-groups` entries of `.github/dependabot.yml` (alerts stay on, never dismissed). Never both bots at once.
 - The app template ships its own `renovate.json` (#80): one `moderato` group, automerge off by default.
 - Policy invariants are tested in `scripts/tests/renovate-config.test.mjs`; validate with `npx --package renovate renovate-config-validator`.
 

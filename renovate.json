@@ -1,26 +1,91 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
-  "baseBranchPatterns": ["$default", "/^release\\/.*/"],
-  "schedule": ["before 6am on monday"],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "baseBranchPatterns": [
+    "$default",
+    "/^release\\/.*/"
+  ],
+  "schedule": [
+    "before 6am on monday"
+  ],
   "minimumReleaseAge": "3 days",
   "commitMessagePrefix": "chore(deps):",
   "dependencyDashboard": true,
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "groupName": null,
-    "schedule": ["at any time"],
+    "schedule": [
+      "at any time"
+    ],
     "minimumReleaseAge": "0 days",
-    "automerge": true,
-    "labels": ["security"]
+    "labels": [
+      "security"
+    ]
   },
   "packageRules": [
-    { "matchManagers": ["nuget"], "groupName": "dotnet" },
-    { "matchManagers": ["npm"], "groupName": "npm" },
-    { "matchManagers": ["github-actions"], "groupName": "github-actions" },
-    { "matchManagers": ["dockerfile", "devcontainer"], "groupName": "container" },
-    { "matchUpdateTypes": ["patch"], "automerge": true },
-    { "matchDepTypes": ["devDependencies"], "matchUpdateTypes": ["minor"], "automerge": true },
-    { "matchBaseBranches": ["/^release\\/.*/"], "matchUpdateTypes": ["major", "minor"], "enabled": false }
+    {
+      "matchManagers": [
+        "nuget"
+      ],
+      "groupName": "dotnet"
+    },
+    {
+      "matchManagers": [
+        "npm"
+      ],
+      "groupName": "npm"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "github-actions"
+    },
+    {
+      "matchManagers": [
+        "dockerfile",
+        "devcontainer"
+      ],
+      "groupName": "container"
+    },
+    {
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "automerge": true
+    },
+    {
+      "matchBaseBranches": [
+        "/^release\\/.*/"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    }
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "samples/**",
+    "templates/**"
   ]
 }
