@@ -1,7 +1,6 @@
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances.SchedulePerformance;
-using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

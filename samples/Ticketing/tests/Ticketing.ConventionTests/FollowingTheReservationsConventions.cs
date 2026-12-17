@@ -32,6 +32,9 @@ public sealed class FollowingTheReservationsConventions
     public void Booleans_read_as_questions() => Conventions.BooleansUseIsHasCanPrefix();
 
     [Fact]
+    public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat(Reservations.Domain.Shared.ReservationsNames.Module);
+
+    [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
         Conventions.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
         {
