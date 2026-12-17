@@ -1,0 +1,4 @@
+[
+  { "id": "teller", "name": "Tess Teller", "tenant": "acme", "roles": ["teller"] },
+  { "id": "auditor", "name": "Aud Auditor", "tenant": "globex", "roles": ["auditor"], "email": "aud@example.test" }
+]

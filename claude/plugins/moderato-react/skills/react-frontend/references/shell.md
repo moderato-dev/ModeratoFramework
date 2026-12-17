@@ -21,7 +21,7 @@ Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/
 - Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
 - Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `auth.login()` with the current location.
 - `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
-- `useAuth()` → `{ user, logout }`; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
+- `useAuth()` → `{ user, logout }`; `user.id` (BFF `sub`) is the backend's `ICurrentUser.UserId` (the app user id, ADR-0036): a "my orders" list needs no user filter in the request, the handler filters on the current user; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
 
 ## Hosting the built app
 The API host serves `apps/web/dist` (`FrontendHosting`). Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.

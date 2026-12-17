@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- The session every sign-in scheme ends in (ADR-0026, ADR-0036). -->
+    <ProjectReference Include="../Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
+  </ItemGroup>
+</Project>

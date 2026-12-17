@@ -55,6 +55,7 @@
 - [Moderato.AspNetCore.ETags](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.ETags.md)
 - [Moderato.AspNetCore.Endpoints](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Endpoints.md)
 - [Moderato.AspNetCore.Idempotency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Idempotency.md)
+- [Moderato.AspNetCore.Identity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Identity.md)
 - [Moderato.AspNetCore.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.MultiTenancy.md)
 - [Moderato.AspNetCore.OpenApi](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.OpenApi.md)
 - [Moderato.AspNetCore.ProblemDetails](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.ProblemDetails.md)

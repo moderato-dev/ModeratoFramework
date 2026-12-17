@@ -53,6 +53,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
@@ -72,6 +73,7 @@
     <Project Path="tests/Moderato.AspNetCore.Endpoints.Tests/Moderato.AspNetCore.Endpoints.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Idempotency.Tests/Moderato.AspNetCore.Idempotency.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Identity.Tests/Moderato.AspNetCore.Identity.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
