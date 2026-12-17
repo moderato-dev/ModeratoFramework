@@ -11,7 +11,7 @@ using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Maps <c>/bff/login</c>, <c>/bff/logout</c> and <c>/bff/user</c>.</summary>
+/// <summary>Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c> and <c>/bff/schemes</c>.</summary>
 public static class BffEndpointRouteBuilderExtensions
 {
     /// <summary>
@@ -27,18 +27,39 @@ public static class BffEndpointRouteBuilderExtensions
         group.MapGet("/login", Login);
         group.MapGet("/logout", Logout);
         group.MapGet("/user", User).RequireBffCsrfHeader();
+        group.MapGet("/schemes", Schemes).RequireBffCsrfHeader();
         return group;
     }
 
-    private static IResult Login(HttpContext context, string? returnUrl)
+    private static IResult Login(HttpContext context, IOptions<BffOptions> bff, string? returnUrl, string? scheme)
     {
         var target = LocalPath(returnUrl);
+        var signInScheme = scheme ?? BffDefaults.OpenIdConnectScheme;
+        if (!SignInSchemes(bff.Value).Contains(signInScheme, StringComparer.Ordinal))
+            return Problems.Create(StatusCodes.Status400BadRequest, BffProblemCodes.UnknownSignInScheme, "The scheme is not one of the sign-in schemes of /bff/schemes.");
+
         return IsSignedIn(context.User)
             ? TypedResults.LocalRedirect(target)
-            : TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, [BffDefaults.OpenIdConnectScheme]);
+            : TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, [signInScheme]);
     }
 
-    private static IResult Logout(HttpContext context, string? sid, string? returnUrl)
+    private static async Task<IResult> Schemes(HttpContext context, IOptions<BffOptions> bff, IAuthenticationSchemeProvider schemes)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var list = new List<BffSignInScheme>();
+        foreach (var name in SignInSchemes(bff.Value))
+        {
+            if (await schemes.GetSchemeAsync(name) is { } registered)
+                list.Add(new BffSignInScheme(name, registered.DisplayName ?? name));
+        }
+
+        return TypedResults.Ok(new BffSchemesResponse(list));
+    }
+
+    private static IEnumerable<string> SignInSchemes(BffOptions bff) =>
+        bff.AdditionalSignInSchemes.Prepend(BffDefaults.OpenIdConnectScheme).Distinct(StringComparer.Ordinal);
+
+    private static async Task<IResult> Logout(HttpContext context, IAuthenticationSchemeProvider schemes, string? sid, string? returnUrl)
     {
         var target = LocalPath(returnUrl);
         if (!IsSignedIn(context.User)) return TypedResults.LocalRedirect(target);
@@ -49,8 +70,11 @@ public static class BffEndpointRouteBuilderExtensions
             return Problems.Create(StatusCodes.Status400BadRequest, BffProblemCodes.LogoutSessionMismatch,
                 "Logout needs the session id of the logoutUrl that /bff/user returns.");
 
-        // Cookie first, then RP-initiated logout at the identity provider (end_session_endpoint, id_token_hint); back to target.
-        return TypedResults.SignOut(new AuthenticationProperties { RedirectUri = target }, [BffDefaults.CookieScheme, BffDefaults.OpenIdConnectScheme]);
+        // Cookie first, then the current login's scheme when it can sign out (OIDC: RP-initiated logout, id_token_hint); back to target.
+        var signInScheme = context.User.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value ?? BffDefaults.OpenIdConnectScheme;
+        var canSignOut = await schemes.GetSchemeAsync(signInScheme) is { } scheme && typeof(IAuthenticationSignOutHandler).IsAssignableFrom(scheme.HandlerType);
+        return TypedResults.SignOut(new AuthenticationProperties { RedirectUri = target },
+            canSignOut ? [BffDefaults.CookieScheme, signInScheme] : [BffDefaults.CookieScheme]);
     }
 
     private static IResult User(HttpContext context, IOptions<TenantResolutionOptions> tenancy, IOptions<PermissionOptions> permissions)

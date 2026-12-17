@@ -44,7 +44,7 @@ internal sealed class BffApp : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null)
+    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null, Action<WebApplicationBuilder>? arrange = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
@@ -88,6 +88,7 @@ internal sealed class BffApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddModeratoTenantResolution();
+        arrange?.Invoke(builder);
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();

@@ -21,6 +21,9 @@ public static class BffDefaults
     /// <summary>The claim with the BFF's own random session id: <c>logoutUrl</c> carries it, <c>/bff/logout</c> checks it.</summary>
     public const string SessionIdClaimType = "bff_sid";
 
+    /// <summary>The session claim with the sign-in scheme of the current login; absent: <see cref="OpenIdConnectScheme"/>. Logout signs out that scheme only.</summary>
+    public const string SignInSchemeClaimType = "bff_scheme";
+
     /// <summary><c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.</summary>
     public const string LoginPath = "/bff/login";
 
@@ -29,6 +32,9 @@ public static class BffDefaults
 
     /// <summary><c>GET /bff/user</c> with <c>X-CSRF: 1</c>: the signed-in user, or 401.</summary>
     public const string UserPath = "/bff/user";
+
+    /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
+    public const string SchemesPath = "/bff/schemes";
 
     /// <summary>Where the identity provider returns the code (<c>redirect_uri</c>; register it at the identity provider).</summary>
     public const string CallbackPath = "/bff/signin-oidc";

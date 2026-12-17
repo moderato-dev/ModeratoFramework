@@ -24,6 +24,12 @@ public sealed class BffOptions
     public IList<string> AdditionalScopes { get; } = [];
 
     /// <summary>
+    /// Sign-in schemes next to OpenID Connect (ADR-0036), e.g. <c>persona</c>: each signs into the BFF cookie
+    /// (<c>/bff/login?scheme=&lt;name&gt;</c>) and is listed by <c>/bff/schemes</c>. Registered by the package that adds the handler.
+    /// </summary>
+    public IList<string> AdditionalSignInSchemes { get; } = [];
+
+    /// <summary>
     /// The ID token claim with the user's roles: a claim type (<c>roles</c>, Entra ID app roles), or a path into a JSON claim
     /// (<c>realm_access.roles</c>, <c>resource_access.{client}.roles</c>: Keycloak). Default <c>roles</c>.
     /// </summary>

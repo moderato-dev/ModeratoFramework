@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Bff
 
-The server side of the cookie BFF of `@moderato/shell` (`auth.ts`): OpenID Connect code flow + PKCE against any standards-compliant identity provider (Keycloak locally, Entra ID in Azure), a small `__Host-` session cookie that authenticates the API on the same host, `/bff/login`, `/bff/logout`, `/bff/user`, and the `X-CSRF: 1` rule. ASP.NET Core's cookie and OIDC handlers only (ADR-0006: no Duende).
+The server side of the cookie BFF of `@moderato/shell` (`auth.ts`): OpenID Connect code flow + PKCE against any standards-compliant identity provider (Keycloak locally, Entra ID in Azure), a small `__Host-` session cookie that authenticates the API on the same host, `/bff/login`, `/bff/logout`, `/bff/user`, `/bff/schemes`, and the `X-CSRF: 1` rule. Several sign-in schemes end in the one session cookie (ADR-0036); with [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md) the session's `sub` is the app user id and permissions come from its role providers. ASP.NET Core's cookie and OIDC handlers only (ADR-0006: no Duende).
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff" />` in the host (opt-in, not in `Moderato.Layer.Host`: JWT-bearer-only hosts don't need the OIDC handler).
@@ -34,9 +34,11 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |Request|Answer|
 |-|-|
 |`GET /bff/login?returnUrl=/x`|302 to the authorize endpoint (`response_type=code`, S256 `code_challenge`, `state`, `nonce`); signed in: 302 to `/x`|
+|`GET /bff/login?scheme=<name>&returnUrl=/x`|Challenges that sign-in scheme (one of `/bff/schemes`); other names 400 `bff.unknown-sign-in-scheme`|
+|`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first, then `AdditionalSignInSchemes` (`no-store`)|
 |Callback `POST /bff/signin-oidc`|Session cookie, 302 to `returnUrl`; not a local path (`//host`, `/\host`, absolute, control characters) → `/`|
-|`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, permissions[], logoutUrl }` (`no-store`); no session 401|
-|`GET /bff/logout?sid=<id>&returnUrl=/x`|Clears the cookie, 302 to `end_session_endpoint` (`id_token_hint`, `client_id`, `post_logout_redirect_uri`), then to `/x`|
+|`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, permissions[], logoutUrl }` (`no-store`); no session 401. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
+|`GET /bff/logout?sid=<id>&returnUrl=/x`|Clears the cookie, 302 to `end_session_endpoint` (`id_token_hint`, `client_id`, `post_logout_redirect_uri`), then to `/x`. Signs out the current login's scheme only (`bff_scheme` claim, default OpenID Connect), and only when it can sign out (a persona: cookie only, 302 to `/x`)|
 |Logout with a missing or other `sid`|400 `bff.logout-session-mismatch`, session kept; without a session: 302 to `returnUrl`|
 |Endpoint with `RequireBffCsrfHeader()`, cookie present, no `X-CSRF: 1`|400 `bff.csrf-header-required`, any method (GET and `QUERY` too)|
 |Same, no cookie (bearer client, test sign-in, webhook)|Passes: no ambient credential to abuse|
@@ -47,7 +49,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |-|-|
 |Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, browser-session (no `Expires`)|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
-|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout). Nothing else from the ID token|
+|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (sign-in scheme other than OpenID Connect). Nothing else from the ID token|
 |Tokens|Only the ID token (for `id_token_hint`: logout without a confirmation prompt). No access or refresh token: same-host API calls need none|
 |Lifetime|Sliding `IdleTimeout` (30 min = shell `idleTimeoutMinutes`), plus `AbsoluteLifetime` (8 h) from sign-in|
 |Store|In the cookie (no server-side store); change `CookieAuthenticationOptions.SessionStore` for one|
@@ -59,8 +61,9 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`ClientId`|—|Client at the identity provider|
 |`ClientSecret`|empty (public client, PKCE only)|Confidential client; configuration only, never code|
 |`AdditionalScopes`|—|On top of `openid profile email`|
+|`AdditionalSignInSchemes`|—|More sign-in schemes that sign into the BFF cookie (`persona`: added by `AddPersonaSignIn()`)|
 |`RoleClaimType`|`roles`|Claim or JSON path: `roles` (Entra ID app roles), `realm_access.roles`, `resource_access.<client>.roles` (Keycloak)|
-|`RolePermissions`|empty|Role → permissions; unmapped roles grant nothing|
+|`RolePermissions`|empty|Role → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
 |`TenantClaimType`|`tenant_id`|ID token claim with the tenant id|
 |`IdleTimeout` · `AbsoluteLifetime`|30 min · 8 h|Validated: positive, absolute ≥ idle|
 |`CookieName`|`__Host-bff`|Must start with `__Host-`; cookies ignore ports: one name per app on localhost|

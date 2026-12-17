@@ -8,4 +8,7 @@ public static class BffProblemCodes
 
     /// <summary>400: <c>/bff/logout</c> without this session's id (a cross-site logout link).</summary>
     public const string LogoutSessionMismatch = "bff.logout-session-mismatch";
+
+    /// <summary>400: <c>/bff/login?scheme=</c> names no sign-in scheme of the app.</summary>
+    public const string UnknownSignInScheme = "bff.unknown-sign-in-scheme";
 }

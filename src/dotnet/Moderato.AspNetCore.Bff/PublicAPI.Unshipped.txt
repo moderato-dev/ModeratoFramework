@@ -66,3 +66,33 @@ static Moderato.AspNetCore.Bff.BffEndpointRouteBuilderExtensions.MapModeratoBff(
 static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBff(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Bff.BffOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.AspNetCore.Bff.BffUserResponse.operator !=(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool
 static Moderato.AspNetCore.Bff.BffUserResponse.operator ==(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool
+Moderato.AspNetCore.Bff.BffOptions.AdditionalSignInSchemes.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.Bff.BffSchemesResponse
+Moderato.AspNetCore.Bff.BffSchemesResponse.<Clone>$() -> Moderato.AspNetCore.Bff.BffSchemesResponse!
+Moderato.AspNetCore.Bff.BffSchemesResponse.BffSchemesResponse(System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Bff.BffSignInScheme!>! Schemes) -> void
+Moderato.AspNetCore.Bff.BffSchemesResponse.Deconstruct(out System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Bff.BffSignInScheme!>! Schemes) -> void
+Moderato.AspNetCore.Bff.BffSchemesResponse.Equals(Moderato.AspNetCore.Bff.BffSchemesResponse? other) -> bool
+Moderato.AspNetCore.Bff.BffSchemesResponse.Schemes.get -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Bff.BffSignInScheme!>!
+Moderato.AspNetCore.Bff.BffSchemesResponse.Schemes.init -> void
+Moderato.AspNetCore.Bff.BffSignInScheme
+Moderato.AspNetCore.Bff.BffSignInScheme.<Clone>$() -> Moderato.AspNetCore.Bff.BffSignInScheme!
+Moderato.AspNetCore.Bff.BffSignInScheme.BffSignInScheme(string! Name, string! DisplayName) -> void
+Moderato.AspNetCore.Bff.BffSignInScheme.Deconstruct(out string! Name, out string! DisplayName) -> void
+Moderato.AspNetCore.Bff.BffSignInScheme.DisplayName.get -> string!
+Moderato.AspNetCore.Bff.BffSignInScheme.DisplayName.init -> void
+Moderato.AspNetCore.Bff.BffSignInScheme.Equals(Moderato.AspNetCore.Bff.BffSignInScheme? other) -> bool
+Moderato.AspNetCore.Bff.BffSignInScheme.Name.get -> string!
+Moderato.AspNetCore.Bff.BffSignInScheme.Name.init -> void
+const Moderato.AspNetCore.Bff.BffDefaults.SchemesPath = "/bff/schemes" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SignInSchemeClaimType = "bff_scheme" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.UnknownSignInScheme = "bff.unknown-sign-in-scheme" -> string!
+override Moderato.AspNetCore.Bff.BffSchemesResponse.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.BffSchemesResponse.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.BffSchemesResponse.ToString() -> string!
+override Moderato.AspNetCore.Bff.BffSignInScheme.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.BffSignInScheme.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.BffSignInScheme.ToString() -> string!
+static Moderato.AspNetCore.Bff.BffSchemesResponse.operator !=(Moderato.AspNetCore.Bff.BffSchemesResponse? left, Moderato.AspNetCore.Bff.BffSchemesResponse? right) -> bool
+static Moderato.AspNetCore.Bff.BffSchemesResponse.operator ==(Moderato.AspNetCore.Bff.BffSchemesResponse? left, Moderato.AspNetCore.Bff.BffSchemesResponse? right) -> bool
+static Moderato.AspNetCore.Bff.BffSignInScheme.operator !=(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
+static Moderato.AspNetCore.Bff.BffSignInScheme.operator ==(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
