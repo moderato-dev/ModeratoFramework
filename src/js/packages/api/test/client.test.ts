@@ -145,6 +145,24 @@ describe('errors as ApiProblem', () => {
     expect(problem.message).toBe('A customer can have at most 5 accounts.');
   });
 
+  it.each([
+    [409, 'concurrency.conflict'],
+    [412, 'concurrency.stale-version'],
+  ])('recognises a %i with code %s as a concurrency conflict (reload and retry)', (status, code) => {
+    expect(ApiProblem.from(status, { status, code }).isConcurrencyConflict).toBe(true);
+  });
+
+  it.each([
+    [409, 'orders.already-shipped'],
+    [409, undefined],
+    [412, undefined],
+  ])(
+    'does not treat a %i with code %s as a concurrency conflict (a state conflict is a business problem)',
+    (status, code) => {
+      expect(ApiProblem.from(status, { status, code }).isConcurrencyConflict).toBe(false);
+    },
+  );
+
   it('turns a 5xx into a generic server problem that keeps only the traceId', async () => {
     const { problem } = await call({
       status: 500,

@@ -12,7 +12,7 @@
 - `createApi<paths>({ baseUrl })` returns `get/post/put/patch/delete/query` that give the 2xx data or throw `ApiProblem`. In apps use the shell's instance: `appApi<paths>()` (created after startup).
 - Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (one per `mutate`, kept across retries); `ifMatch` sets `If-Match`.
 - ETag: responses with an `ETag` carry it on the data (`etagOf(data)`); pass the data (or a version number) as `ifMatch` on update. `queryScope` keeps it through TanStack Query.
-- `ApiProblem` (`kind`: `validation | unauthorized | forbidden | business | server | network`; `status`, `detail`, `code`, `messageKey`, `parameters`, `traceId`, `fieldErrors`, `isNotFound`). `isApiProblem(e)` narrows.
+- `ApiProblem` (`kind`: `validation | unauthorized | forbidden | business | server | network`; `status`, `detail`, `code`, `messageKey`, `parameters`, `traceId`, `fieldErrors`, `isNotFound`, `isConcurrencyConflict`: code `concurrency.*`, never the status alone, since a `StateConflictError` is also 409). `isApiProblem(e)` narrows.
 - Paging: `PagedResult<T>`, `PageRequest` (1-based, default 25, max 100), `normalizePageRequest`, `pageRange`, `paginationOf` (props for `Pagination`).
 
 ## Query keys and hooks

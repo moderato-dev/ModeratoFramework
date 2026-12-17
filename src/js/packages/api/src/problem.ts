@@ -91,9 +91,13 @@ export class ApiProblem extends Error {
     return new ApiProblem(0, undefined, { cause });
   }
 
-  /** 409 (changed meanwhile) or 412 (`If-Match` did not match): reload and retry. */
+  /**
+   * A `ConcurrencyError` of Moderato.Results (code `concurrency.*`): `concurrency.conflict` (409, changed meanwhile) or
+   * `concurrency.stale-version` (412, `If-Match` did not match): reload and retry. Another 409 (a `StateConflictError`)
+   * is a business problem: show its `detail`.
+   */
   get isConcurrencyConflict(): boolean {
-    return this.status === 409 || this.status === 412;
+    return this.code?.startsWith('concurrency.') ?? false;
   }
 
   get isNotFound(): boolean {
