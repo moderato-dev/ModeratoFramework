@@ -1,6 +1,10 @@
 #nullable enable
 Moderato.Migrations.IdempotencyTableScripts
 Moderato.Migrations.ModuleMigrations
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.ConnectionStringName.get -> string!
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.Migrations.get -> System.Type!
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.ModuleMigrationsAssemblyAttribute(System.Type! migrations, string! connectionStringName) -> void
 Moderato.Migrations.ModuleVersionTable
 Moderato.Migrations.ModuleVersionTable.AppliedOnColumnName.get -> string!
 Moderato.Migrations.ModuleVersionTable.ColumnName.get -> string!

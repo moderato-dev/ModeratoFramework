@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moderato.Jobs.Hangfire;
+using Moderato.Migrations;
 using Moderato.Modules.Audit.Migrations;
 
 namespace ModeratoApp.Migrator;
@@ -35,9 +36,8 @@ public static class DatabaseMigrations
     {
         ArgumentNullException.ThrowIfNull(configuration);
         if (isCreatingMissingDatabases) await CreateMissingDatabasesAsync(configuration, cancellationToken);
-        // Modules: `dotnet new moderato-module` prints the line to add here, e.g.
-        //   cancellationToken.ThrowIfCancellationRequested();
-        //   Catalog.Database.Migrations.CatalogMigrations.MigrateUp(ConnectionString(configuration, Catalog.Domain.Shared.CatalogNames.ConnectionStringName), loggerFactory);
+        // Modules: every referenced <M>.Database.Migrations ([assembly: ModuleMigrationsAssembly]), generated, in name order.
+        ReferencedModuleMigrations.MigrateReferencedModules(name => ConnectionString(configuration, name), loggerFactory, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         AuditMigrations.MigrateUp(ConnectionString(configuration, AuditConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();

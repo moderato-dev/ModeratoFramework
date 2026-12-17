@@ -2,6 +2,9 @@ using Banking.Domain.Shared;
 using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 
+// The Migrator's generated MigrateReferencedModules(...) finds the module by this marker (ADR-0005).
+[assembly: ModuleMigrationsAssembly(typeof(Banking.Database.Migrations.BankingMigrations), BankingNames.ConnectionStringName)]
+
 namespace Banking.Database.Migrations;
 
 /// <summary>

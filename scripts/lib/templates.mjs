@@ -1,5 +1,6 @@
 // Pure helpers for scripts/template-smoke.mjs: the manual edits that dotnet new moderato-module / moderato-feature print as
 // instructions (templates/module/src/ModeratoModule/README.md, the "Wire-up" comment of a generated *Endpoint.cs), as text transforms.
+// A new module needs no Migrator or host edit: MigrateReferencedModules and AddReferencedModules are generated.
 // The smoke test applies them exactly as a developer would, so an instruction that no longer works fails the smoke test.
 
 const insertAfter = (text, marker, line) => {
@@ -9,20 +10,6 @@ const insertAfter = (text, marker, line) => {
 
 const prependUsings = (text, usings) =>
   usings.filter((u) => !new RegExp(`^using ${u.replaceAll(".", "\\.")};`, "m").test(text)).map((u) => `using ${u};`).join('\n').replace(/(.+)/s, '$1\n') + text;
-
-/**
- * Migrator edit for a new module (README of the module template); the hosts pick the module up themselves
- * (AddReferencedModules in each AppModules.cs). `module` is PascalCase.
- */
-export function wireModuleIntoHost({ module }, files) {
-  const migrate =
-    `        cancellationToken.ThrowIfCancellationRequested();\n` +
-    `        ${module}.Database.Migrations.${module}Migrations.MigrateUp(` +
-    `ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName), loggerFactory);`;
-  const migrations = files.migrations.replace(/^(\s*)cancellationToken\.ThrowIfCancellationRequested\(\);\n(\s*)AuditMigrations\.MigrateUp\(/m, `${migrate}\n$1cancellationToken.ThrowIfCancellationRequested();\n$2AuditMigrations.MigrateUp(`);
-  if (migrations === files.migrations) throw new Error('Migrator DatabaseMigrations.cs: AuditMigrations.MigrateUp call not found');
-  return { migrations };
-}
 
 /** `Moderato:Http:Clients:<kebab>` entry the host needs when the module was generated with --integration. */
 export function addHttpClientSetting(appsettings, clientName, baseAddress) {

@@ -4,12 +4,14 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Moderato.Migrations;
 
 namespace Moderato.Modularity.Generators.Tests;
 
 /// <summary>
-/// Runs <see cref="ReferencedModulesGenerator"/> on a host project, the way the compiler does: the host's source plus module
-/// assemblies it references (compiled in memory from source).
+/// Runs <see cref="ReferencedModulesGenerator"/> on a host project (or <see cref="ReferencedModuleMigrationsGenerator"/> on a
+/// Migrator), the way the compiler does: the project's source plus module assemblies it references (compiled in memory from source).
 /// </summary>
 internal static class GeneratorHarness
 {
@@ -36,10 +38,30 @@ internal static class GeneratorHarness
         }
         """;
 
-    public static GeneratorRun Run(string hostSource, params (string AssemblyName, string Source)[] modules)
+    /// <summary>The usual Migrator: <c>DatabaseMigrations</c> calls <c>MigrateReferencedModules(...)</c>.</summary>
+    public const string CallingMigrator = """
+        using Microsoft.Extensions.Logging;
+        using Moderato.Migrations;
+
+        namespace Shop.Migrator;
+
+        public static class DatabaseMigrations
+        {
+            public static void Run(System.Func<string, string> connectionString, ILoggerFactory? loggerFactory, System.Threading.CancellationToken cancellationToken) =>
+                ReferencedModuleMigrations.MigrateReferencedModules(connectionString, loggerFactory, cancellationToken);
+        }
+        """;
+
+    public static GeneratorRun Run(string hostSource, params (string AssemblyName, string Source)[] modules) =>
+        Run(new ReferencedModulesGenerator(), hostSource, modules);
+
+    public static GeneratorRun RunMigrator(string migratorSource, params (string AssemblyName, string Source)[] modules) =>
+        Run(new ReferencedModuleMigrationsGenerator(), migratorSource, modules);
+
+    private static GeneratorRun Run(IIncrementalGenerator generator, string hostSource, (string AssemblyName, string Source)[] modules)
     {
         var compilation = CreateHost(hostSource, modules);
-        var driver = CreateDriver().RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+        var driver = CreateDriver(generator).RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
         return new GeneratorRun(driver, output);
     }
 
@@ -50,9 +72,9 @@ internal static class GeneratorHarness
             [.. FrameworkReferences, .. modules.Select(module => CompileModule(module.AssemblyName, module.Source))],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, warningLevel: 9999));
 
-    public static GeneratorDriver CreateDriver() =>
+    public static GeneratorDriver CreateDriver(IIncrementalGenerator? generator = null) =>
         CSharpGeneratorDriver.Create(
-            [new ReferencedModulesGenerator().AsSourceGenerator()],
+            [(generator ?? new ReferencedModulesGenerator()).AsSourceGenerator()],
             parseOptions: ParseOptions,
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
 
@@ -74,7 +96,7 @@ internal static class GeneratorHarness
 
     private static ImmutableArray<MetadataReference> LoadReferences()
     {
-        // The running runtime's own assemblies (net11.0) plus IModule, AddModule and the abstractions they use.
+        // The running runtime's own assemblies (net11.0) plus IModule, AddModule, ModuleMigrations and the abstractions they use.
         var runtimeDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
         var trustedAssemblies = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
         return
@@ -86,6 +108,8 @@ internal static class GeneratorHarness
             MetadataReference.CreateFromFile(typeof(IHostApplicationBuilder).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(IServiceCollection).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(IConfiguration).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(ILoggerFactory).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(ModuleMigrations).Assembly.Location),
         ];
     }
 }
@@ -113,5 +137,13 @@ internal sealed record GeneratorRun(GeneratorDriver Driver, Compilation Compilat
         .. Source(ReferencedModulesGenerator.HintName).Split('\n')
             .Select(line => line.Trim())
             .Where(line => line.StartsWith("builder.AddModule<", StringComparison.Ordinal)),
+    ];
+
+    /// <summary>The statements of the generated <c>MigrateReferencedModules</c>, in order.</summary>
+    public IReadOnlyList<string> MigrateLines =>
+    [
+        .. Source(ReferencedModuleMigrationsGenerator.HintName).Split('\n')
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("cancellationToken.", StringComparison.Ordinal) || line.StartsWith("global::", StringComparison.Ordinal)),
     ];
 }

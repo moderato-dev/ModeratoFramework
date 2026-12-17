@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -39,8 +38,8 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
         // own source leaves the scan (and everything after it) cached.
         var scanned = context.CompilationProvider
             .Select(static (compilation, _) => new ReferenceSet(compilation))
-            .WithComparer(ReferenceSetComparer.Instance)
-            .Select(static (references, cancellationToken) => references.Scan(cancellationToken))
+            .WithComparer(ReferenceSet.Comparer.Instance)
+            .Select(static (references, cancellationToken) => references.Scan(FindModules, cancellationToken))
             .WithTrackingName(ScanStep);
 
         var modules = isCalled
@@ -64,47 +63,6 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             ArgumentList.Arguments.Count: var arguments,
         }
         && (arguments == 1 || (arguments == 0 && node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax }));
-
-    // Keeps the reference list for the comparison and the compilation only until the scan has run: a pipeline value must not keep
-    // a Compilation alive. References are immutable, so the same instances mean the same content.
-    private sealed class ReferenceSet(Compilation compilation)
-    {
-        private Compilation? compilation = compilation;
-
-        public ImmutableArray<MetadataReference> References { get; } = [.. compilation.References];
-
-        public EquatableArray<string> Scan(CancellationToken cancellationToken)
-        {
-            var modules = FindModules(compilation ?? throw new InvalidOperationException("The referenced assemblies were scanned already."), cancellationToken);
-            compilation = null;
-            return modules;
-        }
-    }
-
-    private sealed class ReferenceSetComparer : IEqualityComparer<ReferenceSet>
-    {
-        public static readonly ReferenceSetComparer Instance = new();
-
-        public bool Equals(ReferenceSet? x, ReferenceSet? y)
-        {
-            if (x is null || y is null || x.References.Length != y.References.Length)
-            {
-                return ReferenceEquals(x, y);
-            }
-
-            for (var i = 0; i < x.References.Length; i++)
-            {
-                if (!ReferenceEquals(x.References[i], y.References[i]))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        public int GetHashCode(ReferenceSet obj) => obj.References.Length;
-    }
 
     private static EquatableArray<string> FindModules(Compilation compilation, CancellationToken cancellationToken)
     {
@@ -137,9 +95,8 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
         return new EquatableArray<string>(names);
     }
 
-    // Only assemblies that reference Moderato.Modularity can declare a module: skips the BCL and third-party packages.
-    private static bool UsesModularity(IAssemblySymbol assembly) =>
-        assembly.Modules.Any(module => module.ReferencedAssemblies.Any(reference => reference.Name == ModularityAssembly));
+    // Only assemblies that reference Moderato.Modularity can declare a module.
+    private static bool UsesModularity(IAssemblySymbol assembly) => ReferenceSet.UsesAssembly(assembly, ModularityAssembly);
 
     private static IEnumerable<INamedTypeSymbol> Types(INamespaceSymbol @namespace)
     {

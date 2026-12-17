@@ -2,6 +2,9 @@ using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 using Reservations.Domain.Shared;
 
+// The Migrator's generated MigrateReferencedModules(...) finds the module by this marker (ADR-0005).
+[assembly: ModuleMigrationsAssembly(typeof(Reservations.Database.Migrations.ReservationsMigrations), ReservationsNames.ConnectionStringName)]
+
 namespace Reservations.Database.Migrations;
 
 /// <summary>

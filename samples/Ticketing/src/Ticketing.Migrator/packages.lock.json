@@ -39,6 +39,12 @@
           "Newtonsoft.Json": "13.0.4"
         }
       },
+      "Moderato.Modularity.Generators": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "urVqDc/P4ElRy1p/1+Dw1M6vB9lA7CpVy1LyZi70/7My7xsczbfAIIsFsaZmbcNt48nEWKIm5XzXE75ErBZrbA=="
+      },
       "Moderato.Modules.Audit.Migrations": {
         "type": "Direct",
         "requested": "[0.0.0-dev, )",

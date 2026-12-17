@@ -3,8 +3,8 @@
     The app's Migrator (ADR-0005): migrates every database of the app before the new version of the host starts, with an
     identity that may run DDL; the host needs data rights only and never loads FluentMigrator. Runner-agnostic: a pipeline
     step (dotnet ModeratoApp.Migrator.dll), a container job, or locally (dotnet run, project src/ModeratoApp.Migrator).
-    The integration tests run its code too. Modules' migrations are referenced by pattern: moderato-module adds the project,
-    you add its MigrateUp line in DatabaseMigrations.cs.
+    The integration tests run its code too. Modules' migrations are referenced by pattern; the generator runs each one
+    (DatabaseMigrations.cs calls ReferencedModuleMigrations.MigrateReferencedModules).
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -18,5 +18,7 @@
     <!-- Hangfire's own schema, when Hangfire runs the jobs. -->
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Database.Migrations/*.Database.Migrations.csproj" />
+    <!-- MigrateReferencedModules(...): one MigrateUp per referenced module, found at compile time. -->
+    <PackageReference Include="Moderato.Modularity.Generators" />
   </ItemGroup>
 </Project>

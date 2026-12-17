@@ -20,7 +20,7 @@ import { LOCAL_PACKAGES } from './lib/nuget.mjs';
 import { startTestSqlServer } from './lib/test-sql.mjs';
 import { phaseTimer, formatDuration } from './lib/phases.mjs';
 import { currentPackInputsHash, readPackStamp, packIsCurrent } from './lib/pack-inputs.mjs';
-import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
 const feed = join(root, '.nuget-local');
@@ -120,11 +120,8 @@ try {
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
   if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
+  // No Migrator or host edit: MigrateReferencedModules and AddReferencedModules pick the module up (generated).
   const hostDir = ['src', `${APP}.Host`];
-  const wiredHost = wireModuleIntoHost({ module: MODULE }, {
-    migrations: read('src', `${APP}.Migrator`, 'DatabaseMigrations.cs'),
-  });
-  write(['src', `${APP}.Migrator`, 'DatabaseMigrations.cs'], wiredHost.migrations);
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
   // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).

@@ -1,21 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
-
-const host = {
-  migrations: 'x();\n        cancellationToken.ThrowIfCancellationRequested();\n        AuditMigrations.MigrateUp(ConnectionString(), loggerFactory);',
-};
-
-describe('wireModuleIntoHost', () => {
-  test('adds the migration only: the hosts add the module themselves (AddReferencedModules)', () => {
-    const wired = wireModuleIntoHost({ module: 'Catalog' }, host);
-    assert.deepEqual(Object.keys(wired), ['migrations']);
-    assert.match(wired.migrations, /cancellationToken\.ThrowIfCancellationRequested\(\);\n        Catalog\.Database\.Migrations\.CatalogMigrations\.MigrateUp\(.*, loggerFactory\);\n        cancellationToken\.ThrowIfCancellationRequested\(\);\n        AuditMigrations\.MigrateUp\(/);
-  });
-  test('fails loudly when the Migrator no longer has the lines the instructions name', () =>
-    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { migrations: 'nothing' }), /DatabaseMigrations.cs/));
-});
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 describe('wireFeatureIntoModule', () => {
   const files = {
