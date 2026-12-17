@@ -38,6 +38,9 @@ Generated with `--auth windows` (ADR-0036).
 Generated with `--auth local` (ADR-0036).
 <!--#endif -->
 `Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
+<!--#if (authFake || authOidc) -->
+With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority and audience) must be set: the generated settings only configure the BFF.
+<!--#endif -->
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
@@ -46,6 +49,7 @@ Generated with `--auth local` (ADR-0036).
   Personas: `personas.json` (`acme`: `alice` (`admin`) · `globex`: `bob`, `carol` (`viewer`)); a convention test keeps their tenants
   and roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
   `appsettings.Testing.json` points the Testing environment (integration, flow and E2E tests) at the same fake provider.
+  `tools/FakeOidc` is a dev tool (it references `Moderato.Testing.Integration`), never deployed.
 <!--#if (authFake) -->
 - Production: the fake provider is the only provider, so `appsettings.json` has no `Moderato:Bff:Authority` and the host refuses to
   start outside Development/Testing. Choose a provider before production: set `Moderato:Bff:Authority` (and `RoleClaimType`) with the

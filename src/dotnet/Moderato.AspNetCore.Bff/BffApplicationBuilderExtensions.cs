@@ -22,7 +22,8 @@ public static class BffApplicationBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
         // Read at the first request, not while building the pipeline: the build-time OpenAPI run builds it with the start-up
-        // validation skipped, and resolving the cookie options would validate the BFF options there.
+        // validation skipped, and resolving the cookie options would validate the BFF options there. A missing AddModeratoBff() therefore
+        // fails at the first cookie request, not at start.
         var services = app.ApplicationServices;
         var cookieName = new Lazy<string>(() => services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
             .Get(BffDefaults.CookieScheme).Cookie.Name

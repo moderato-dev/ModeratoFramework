@@ -4,12 +4,12 @@ using Microsoft.Extensions.Options;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
-/// The BFF (section <c>Moderato:Bff</c>): the identity provider (any OpenID Connect provider: Keycloak locally, Entra ID in
-/// Azure), the mapping of its claims to the Moderato claims, and the session lifetime. Validated at start.
+/// The BFF (section <c>Moderato:Bff</c>): the identity provider (any OpenID Connect provider: Entra ID in Azure, the fake
+/// provider locally), the mapping of its claims to the Moderato claims, and the session lifetime. Validated at start.
 /// </summary>
 public sealed class BffOptions
 {
-    /// <summary>The issuer URL, e.g. <c>http://localhost:8080/realms/app</c> or <c>https://login.microsoftonline.com/{tenant}/v2.0</c>. HTTPS, except on loopback.</summary>
+    /// <summary>The issuer URL, e.g. <c>http://localhost:5290</c> (the fake OIDC provider) or <c>https://login.microsoftonline.com/{tenant}/v2.0</c>. HTTPS, except on loopback.</summary>
     public string Authority { get; set; } = "";
 
     /// <summary>The client id registered at the identity provider.</summary>
@@ -66,7 +66,7 @@ internal sealed class BffOptionsValidator(IHostEnvironment environment) : IValid
         var failures = new List<string>();
         if (!Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority)
             || (authority.Scheme != Uri.UriSchemeHttps && !(authority.Scheme == Uri.UriSchemeHttp && authority.IsLoopback)))
-            failures.Add($"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for a local Keycloak).");
+            failures.Add($"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for the local fake OIDC provider).");
         else if (authority.IsLoopback && !environment.IsDevelopment() && !environment.IsEnvironment("Testing"))
             failures.Add($"{BffDefaults.SectionName}:Authority is a loopback address, allowed only in the Development and Testing environments (this is {environment.EnvironmentName}): use the real identity provider.");
         if (string.IsNullOrWhiteSpace(options.ClientId))

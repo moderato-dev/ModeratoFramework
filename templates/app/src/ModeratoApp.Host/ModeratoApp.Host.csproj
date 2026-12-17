@@ -10,6 +10,11 @@
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
   </PropertyGroup>
 
+  <!-- Testing settings point at the fake provider: never deployed. -->
+  <ItemGroup>
+    <Content Update="appsettings.Testing.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <!-- dotnet publish serves the web app from wwwroot: build it first (pnpm build). -->
   <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../js/apps/web/dist/index.html')">
     <None Include="../js/apps/web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

@@ -22,7 +22,7 @@ public sealed class ValidatingTheOptions
     }
 
     [Fact]
-    public async Task A_plain_http_authority_is_accepted_on_loopback_for_a_local_Keycloak()
+    public async Task A_plain_http_authority_is_accepted_on_loopback_for_the_local_fake_provider()
     {
         await using var app = await BffApp.StartAsync(new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "http://localhost:8080/realms/app" });
 

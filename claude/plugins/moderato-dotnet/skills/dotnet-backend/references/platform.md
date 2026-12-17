@@ -9,7 +9,7 @@
 ## Local environment (ADR-0017)
 - Devcontainer in every project: one container, no Docker inside (no Docker-in-Docker). SQL Server on demand: `eval "$(bash scripts/dev/start-sql.sh)"` sets `MODERATO_TEST_SQL`.
 - Test SQL Server: `MODERATO_TEST_SQL` → Testcontainers (Docker daemon) → the test fails with a message. Never skipped silently.
-- On a Docker host: `compose.yaml` (`sql`, `keycloak`, profile `servicebus`, profile `telemetry`); the app runs with `dotnet run`, settings from appsettings and user secrets. No Aspire.
+- On a Docker host: `compose.yaml` (`sql`, profile `servicebus`, profile `telemetry`); the app runs with `dotnet run`, settings from appsettings and user secrets. No Aspire.
 - Slow tests (`[Trait("Category", "slow")]`, SQL Server) are off by default: `dotnet test -p:ModeratoSlowTests=true`.
 
 ## Packages (ADR-0006)

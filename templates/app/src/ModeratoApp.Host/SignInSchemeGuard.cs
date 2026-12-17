@@ -1,3 +1,5 @@
+using Moderato.AspNetCore.OpenApi;
+
 namespace ModeratoApp.Host;
 
 /// <summary>
@@ -17,11 +19,13 @@ internal static partial class SignInSchemeGuard
         "(https://github.com/moderato-dev/ModeratoFramework/issues/161). Until then, regenerate the sign-in with --auth oidc.";
 #endif
 
-    /// <summary>Warns in Development and Testing; throws in every other environment.</summary>
+    /// <summary>Warns in Development and Testing; throws in every other environment, except during the build-time OpenAPI document run.</summary>
     /// <param name="app">The built host.</param>
     /// <exception cref="InvalidOperationException">The environment is not Development or Testing.</exception>
     public static void Check(WebApplication app)
     {
+        if (BuildTimeDocument.IsGenerating)
+            return;   // the build writes the OpenAPI document in Production: a refusal there would fail dotnet build
         if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
             throw new InvalidOperationException($"{Problem} Environment: {app.Environment.EnvironmentName}.");
         LogNotBuilt(app.Logger, Problem);
