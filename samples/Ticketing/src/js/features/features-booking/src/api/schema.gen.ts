@@ -295,7 +295,8 @@ export interface paths {
         post?: never;
         delete?: never;
         options?: never;
-        head?: never;
+        /** Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders that redeemed it. */
+        head: operations["HeadDiscountCode"];
         patch?: never;
         trace?: never;
     };
@@ -815,8 +816,9 @@ export interface components {
         /**
          * @description Where it stands now.
          * @example Active
+         * @enum {unknown}
          */
-        DiscountCodeStatus: number;
+        DiscountCodeStatus: "Scheduled" | "Active" | "Exhausted" | "Expired" | "Deactivated";
         /**
          * @description Group or code.
          * @example Code
@@ -3267,6 +3269,37 @@ export interface operations {
         };
     };
     GetDiscountCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                discountCodeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountCodeResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    HeadDiscountCode: {
         parameters: {
             query?: never;
             header?: never;

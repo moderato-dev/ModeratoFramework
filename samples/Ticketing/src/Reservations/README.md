@@ -13,7 +13,7 @@ The Reservations module (`reservations`): seatings (one per performance on sale)
 |`POST /orders/{orderId}/cancel`|Cancel; seats released|place (own), manage|
 |`QUERY /orders`|Back office and readers: the tenant's orders; customers: their own only|place, manage, read|
 |`POST /discount-codes` (`Idempotency-Key`), `POST /discount-codes/{id}/deactivate`, `QUERY /discount-codes`|Discount codes|`reservations.discounts.manage` (list: also read)|
-|`GET /discount-codes/{discountCodeId}`|One code: usage, remaining, validity, status now (`DiscountCodeStatus`), the paid orders that redeemed it; no ETag (status follows the clock); the create's `Location`|`reservations.discounts.manage`|
+|`GET\|HEAD /discount-codes/{discountCodeId}`|One code: usage, remaining, validity, status now (`DiscountCodeStatus`), the paid orders that redeemed it; no ETag (the status follows the clock; `WithETag` takes only the version); the create's `Location`|`reservations.discounts.manage`|
 
 Endpoints that accept several permissions use `RequireAnyPermission`.
 

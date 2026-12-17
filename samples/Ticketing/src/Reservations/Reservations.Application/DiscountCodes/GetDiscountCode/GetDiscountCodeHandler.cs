@@ -18,12 +18,20 @@ public sealed class GetDiscountCodeHandler(IDiscountCodeRepository discountCodes
     public async Task<Result<DiscountCodeResponse, DiscountCodeNotFoundError>> HandleAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken)
     {
         var code = await discountCodes.GetAsync(discountCodeId, cancellationToken);
-        if (code is null) return new DiscountCodeNotFoundError(discountCodeId);
+        if (code is null)
+            return new DiscountCodeNotFoundError(discountCodeId);
         return new DiscountCodeResponse
         {
-            DiscountCodeId = code.Id, Code = code.Code, Percentage = code.Percentage, ValidFrom = code.ValidFrom, ValidUntil = code.ValidUntil,
-            MaxRedemptions = code.MaxRedemptions, Redemptions = code.RedemptionCount, RemainingRedemptions = code.RemainingRedemptions,
-            PerformanceId = code.PerformanceId, Status = code.StatusAt(time.GetUtcNow()),
+            DiscountCodeId = code.Id,
+            Code = code.Code,
+            Percentage = code.Percentage,
+            ValidFrom = code.ValidFrom,
+            ValidUntil = code.ValidUntil,
+            MaxRedemptions = code.MaxRedemptions,
+            Redemptions = code.RedemptionCount,
+            RemainingRedemptions = code.RemainingRedemptions,
+            PerformanceId = code.PerformanceId,
+            Status = code.StatusAt(time.GetUtcNow()),
             RedeemedBy = await redemptions.FindAsync(code.Redemptions, cancellationToken),
         };
     }

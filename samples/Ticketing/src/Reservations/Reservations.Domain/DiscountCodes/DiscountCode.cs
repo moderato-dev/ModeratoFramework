@@ -128,9 +128,12 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <returns>The status.</returns>
     public DiscountCodeStatus StatusAt(DateTimeOffset now)
     {
-        if (!IsActive) return DiscountCodeStatus.Deactivated;
-        if (now >= ValidUntil) return DiscountCodeStatus.Expired;
-        if (now < ValidFrom) return DiscountCodeStatus.Scheduled;
+        if (!IsActive)
+            return DiscountCodeStatus.Deactivated;
+        if (now >= ValidUntil)
+            return DiscountCodeStatus.Expired;
+        if (now < ValidFrom)
+            return DiscountCodeStatus.Scheduled;
         return RemainingRedemptions == 0 ? DiscountCodeStatus.Exhausted : DiscountCodeStatus.Active;
     }
 

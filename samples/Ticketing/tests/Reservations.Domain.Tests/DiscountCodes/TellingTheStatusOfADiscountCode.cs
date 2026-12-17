@@ -16,6 +16,18 @@ public sealed class TellingTheStatusOfADiscountCode
         Assert.Equal(expected, Stored.Code().StatusAt(Stored.Now.AddDays(days)));
 
     [Fact]
+    public void A_code_is_active_from_the_first_moment_of_its_validity_and_expired_at_its_end()
+    {
+        var code = Stored.Code();
+
+        Assert.Equal((DiscountCodeStatus.Active, DiscountCodeStatus.Expired), (code.StatusAt(code.ValidFrom), code.StatusAt(code.ValidUntil)));
+    }
+
+    [Fact]
+    public void An_exhausted_code_past_its_validity_is_expired() =>
+        Assert.Equal(DiscountCodeStatus.Expired, Stored.Code(maxRedemptions: 1, redemptions: [new OrderId(Guid.NewGuid())]).StatusAt(Stored.Now.AddDays(30)));
+
+    [Fact]
     public void A_code_redeemed_as_often_as_allowed_is_exhausted_with_no_uses_remaining()
     {
         var code = Stored.Code(maxRedemptions: 1, redemptions: [new OrderId(Guid.NewGuid())]);

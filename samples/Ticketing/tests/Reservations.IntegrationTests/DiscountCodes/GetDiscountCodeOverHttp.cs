@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Orders.RecordPayment;
 using Reservations.Domain.Shared.DiscountCodes;
@@ -48,13 +49,31 @@ public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture
     }
 
     [Fact]
+    public async Task The_status_is_a_name_head_answers_too_and_there_is_no_etag_as_the_status_follows_the_clock()
+    {
+        var code = await api.CreateCodeAsync(ReservationsCalls.UniqueCode("NAMED"));
+        using var marketing = api.Marketing();
+
+        using var get = await marketing.SendAsync(HttpMethod.Get, Route(code.DiscountCodeId));
+        using var head = await marketing.SendAsync(HttpMethod.Head, Route(code.DiscountCodeId));
+
+        using var json = JsonDocument.Parse(await get.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("Active", json.RootElement.GetProperty("status").GetString());
+        Assert.Equal((HttpStatusCode.OK, false), (head.StatusCode, get.Headers.Contains("ETag")));
+    }
+
+    [Fact]
     public async Task A_created_code_answers_with_a_location_to_read_it()
     {
         using var marketing = api.Marketing();
         var now = api.Time.GetUtcNow();
         using var created = await marketing.PostWithKeyAsync("/api/reservations/discount-codes", new CreateDiscountCodeRequest
         {
-            Code = ReservationsCalls.UniqueCode("HERE"), Percentage = 10, ValidFrom = now.AddDays(1), ValidUntil = now.AddDays(10), MaxRedemptions = 3,
+            Code = ReservationsCalls.UniqueCode("HERE"),
+            Percentage = 10,
+            ValidFrom = now.AddDays(1),
+            ValidUntil = now.AddDays(10),
+            MaxRedemptions = 3,
         });
         await created.AssertStatusAsync(HttpStatusCode.Created);
         var body = await created.ReadAsync<CreateDiscountCodeResponse>();

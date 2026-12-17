@@ -1817,6 +1817,46 @@
             }
           }
         }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders that redeemed it.",
+        "operationId": "HeadDiscountCode",
+        "parameters": [
+          {
+            "name": "discountCodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCodeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/payments/orders/{orderId}/payment": {
@@ -2950,7 +2990,13 @@
         "examples": [
           "Active"
         ],
-        "type": "integer",
+        "enum": [
+          "Scheduled",
+          "Active",
+          "Exhausted",
+          "Expired",
+          "Deactivated"
+        ],
         "description": "Where it stands now."
       },
       "DiscountKind": {
