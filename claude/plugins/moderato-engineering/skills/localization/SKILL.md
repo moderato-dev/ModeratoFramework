@@ -24,4 +24,5 @@ paths:
 
 ## Languages
 - Base per project; default English (shared modules too).
+- App: one list, `languages.json` (`{ "base": "en", "extra": ["nl"] }`, ADR-0009); nothing else lists languages. Add a language: add it there, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests` (writes every `locales/<language>.json` from the base, also in feature packages and their `i18n.ts`), then translate.
 - Baked into the build; optional external overlay at runtime.

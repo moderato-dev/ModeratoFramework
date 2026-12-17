@@ -16,7 +16,7 @@ export async function renderFeature(
   const schema = await generateSchema(JSON.parse(openApi) as Record<string, unknown>, { source: template.openApiPath });
   const messages = generateMessageTypes({
     namespace: template.namespace,
-    source: 'en.json',
+    source: template.baseLocalePath.slice(template.baseLocalePath.lastIndexOf('/') + 1),
     messages: JSON.parse(baseLocale) as Record<string, unknown>,
   });
   return {

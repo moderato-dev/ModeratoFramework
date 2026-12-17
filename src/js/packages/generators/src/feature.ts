@@ -9,7 +9,10 @@ export interface FeatureOptions {
   moderatoVersion: string;
   /** Permission that guards the feature's navigation entry; default `<name>.read`. */
   permission?: string;
-  /** Languages of the feature's locale files; the app's supported languages. Default `['en', 'nl']`. */
+  /**
+   * Languages of the feature's locale files, base first: the app's `languages.json` (base + extra). Default `['en', 'nl']`.
+   * A language without starter translations starts as a copy of the base language's, to be translated.
+   */
   languages?: readonly string[];
 }
 
@@ -288,7 +291,9 @@ export type ${n.pascal}Search = SearchOf<typeof ${n.camel}SearchSchema>;
 
 function i18nModule(n: FeatureNames, languages: readonly string[]) {
   const loaders = languages
-    .map((l) => `  ${l}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`)
+    .map(
+      (l) => `  ${/^[a-z]+$/.test(l) ? l : `'${l}'`}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`,
+    )
     .join('\n');
   return `import { defineNamespace } from '@moderato-dev/i18n';
 import './locales/messages.gen.js';
@@ -481,22 +486,17 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
   const permission = options.permission ?? `${n.kebab}.read`;
   const languages = options.languages ?? ['en', 'nl'];
   const available = locales(n);
-  const unknown = languages.filter((language) => !(language in available));
-  if (unknown.length > 0)
-    throw new Error(
-      `No starter translations for: ${unknown.join(', ')} (available: ${Object.keys(available).join(', ')}).`,
-    );
+  const base = languages[0] ?? 'en';
+  const starter = (language: string) => available[language] ?? available[base] ?? available.en ?? {};
   const localeFiles = Object.fromEntries(
-    languages.flatMap((language) =>
-      available[language] ? [[`src/locales/${language}.json`, json(available[language])]] : [],
-    ),
+    languages.map((language) => [`src/locales/${language}.json`, json(starter(language))]),
   );
   return {
     directory: `features-${n.kebab}`,
     packageName: `${options.scope}/features-${n.kebab}`,
     namespace: n.kebab,
     openApiPath: `openapi/${n.kebab}.json`,
-    baseLocalePath: 'src/locales/en.json',
+    baseLocalePath: `src/locales/${base}.json`,
     files: {
       'package.json': packageJson(n, options),
       'tsconfig.json': tsconfig,

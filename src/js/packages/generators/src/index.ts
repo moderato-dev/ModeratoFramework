@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import type { PlopTypes } from '@turbo/gen';
 import { writeFeature } from './generate.js';
 import { featureNames, validateFeatureName } from './names.js';
@@ -38,18 +38,21 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
 
 /**
  * Registers `moderato-feature`. An app's `turbo/generators/config.ts`:
- * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0', languages: ['en', 'nl'] })`; the fixed answers are not asked.
+ * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
+ * Languages: the app's `languages.json` (base + extra) in the root, unless fixed here; neither: en and nl.
  */
 export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
   plop.setGenerator('moderato-feature', {
     description:
-      'A feature package: lazy routes, typed API client, URL state, locales (the app languages, default en/nl), tests',
+      'A feature package: lazy routes, typed API client, URL state, locales (the languages of languages.json), tests',
     prompts: questions(fixed),
     actions: [
       async (answers) => {
         const a = { ...(answers as Answers), ...fixed };
+        const appRoot = a.turbo?.paths.root ?? plop.getDestBasePath();
+        a.languages ??= appLanguages(appRoot);
         const root = await writeFeature(
-          resolve(a.turbo?.paths.root ?? plop.getDestBasePath(), a.directory),
+          resolve(appRoot, a.directory),
           {
             name: a.name,
             scope: a.scope,
@@ -63,4 +66,12 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
       },
     ],
   });
+}
+
+/** The languages of the app's `languages.json` (`{ "base": "en", "extra": ["nl"] }`), base first; none without the file. */
+function appLanguages(appRoot: string): string[] | undefined {
+  const file = join(appRoot, 'languages.json');
+  if (!existsSync(file)) return undefined;
+  const { base, extra = [] } = JSON.parse(readFileSync(file, 'utf8')) as { base: string; extra?: string[] };
+  return [base, ...extra];
 }

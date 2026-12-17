@@ -14,7 +14,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { features } from '../src/features.js';
-import { createAppI18n } from '../src/i18n.js';
+import { createAppI18n, supportedLanguages } from '../src/i18n.js';
 import { Layout } from '../src/Layout.js';
 
 /** The real composition (shell, adapter, features, BFF client) against the MSW mock of the BFF. */
@@ -52,9 +52,11 @@ describe('The app', () => {
     expect(screen.getByText('Test User')).toBeInTheDocument();
   });
 
-  it('speaks the user language', async () => {
-    await renderApp('/', 'nl');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welkom' })).toBeInTheDocument();
+  const [, extra = ''] = supportedLanguages;
+  it.skipIf(extra === '')('speaks the user language (the first extra language of languages.json)', async () => {
+    const { default: messages } = (await import(`../src/locales/${extra}.json`)) as { default: { 'home.title': string } };
+    await renderApp('/', extra);
+    expect(await screen.findByRole('heading', { level: 1, name: messages['home.title'] })).toBeInTheDocument();
   });
 
   it('switches between the system, light and dark colour scheme from the layout', async () => {

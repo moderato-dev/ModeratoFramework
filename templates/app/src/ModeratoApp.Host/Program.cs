@@ -11,6 +11,7 @@ using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing;
+using Moderato.Localization;
 using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
 
@@ -20,6 +21,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddModeratoServiceDefaults();
 builder.Services.AddModeratoMultiTenancy(builder.Configuration);
 builder.Services.AddModeratoAuditing();
+builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = HostSettings.Cultures[0]);   // languages.json
 
 // The modules this host runs and their messaging and job adapters: AppModules.cs.
 builder.AddAppModules();

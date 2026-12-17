@@ -16,7 +16,8 @@ internal static class StartPlan
     /// <summary>Modules register messages, so the generated compose/servicebus-emulator.json is out of date until this test run rewrites it.</summary>
     public const string TopologyHint = "MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/<App>.ConventionTests";
 
-    private static readonly Dictionary<string, string> TopologyEnvironment = new() { ["MODERATO_WRITE_EMULATOR_CONFIG"] = "compose/servicebus-emulator.json" };
+    /// <summary>Languages other than the template's (en, nl) have no locale files until this test run writes them from the base language.</summary>
+    public const string LocalesHint = "MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests";
 
     public static IReadOnlyList<PlanStep> Create(JsonObject answers, StartSettings settings)
     {
@@ -49,13 +50,14 @@ internal static class StartPlan
         ];
         var modules = ((string?)answers["modules"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
         var hasModules = modules.Length > 0;
+        var hasOtherLanguages = HasOtherLanguages(answers);
         steps.InsertRange(3, modules
             .Select(module => new RunStep("dotnet", ["new", "moderato-module", "-n", module, "--app", name], output)));
         if (settings.IsBuildIncluded)
         {
             steps.Add(new RunStep("dotnet", ["build", $"{name}.slnx"], output));
-            if (hasModules)
-                steps.Add(new RunStep("dotnet", ["test", "--project", $"tests/{name}.ConventionTests"], output, TopologyEnvironment));
+            if (hasModules || hasOtherLanguages)
+                steps.Add(new RunStep("dotnet", ["test", "--project", $"tests/{name}.ConventionTests"], output, GeneratedFilesEnvironment(hasModules, hasOtherLanguages)));
             steps.AddRange(
             [
                 // CI turns on pnpm's frozen lockfile; a new app has no lock file yet.
@@ -66,6 +68,24 @@ internal static class StartPlan
         }
 
         return steps;
+    }
+
+    /// <summary>Whether the answers name other languages than the template's default (en, nl): their locale files must be written.</summary>
+    /// <param name="answers">The validated answers.</param>
+    /// <returns><see langword="true"/> when the languages differ from the default.</returns>
+    public static bool HasOtherLanguages(JsonObject answers) =>
+        (string?)answers["languages"] is { Length: > 0 } languages
+        && languages != (string?)AppSchema.Load().Properties.Single(p => p.Name == "languages").Default;
+
+    /// <summary>The write modes of the convention tests: the emulator topology for modules, the locale files for other languages.</summary>
+    private static Dictionary<string, string> GeneratedFilesEnvironment(bool hasModules, bool hasOtherLanguages)
+    {
+        var environment = new Dictionary<string, string>();
+        if (hasModules)
+            environment["MODERATO_WRITE_EMULATOR_CONFIG"] = "compose/servicebus-emulator.json";
+        if (hasOtherLanguages)
+            environment["MODERATO_WRITE_LOCALES"] = "1";
+        return environment;
     }
 }
 

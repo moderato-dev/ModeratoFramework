@@ -47,6 +47,40 @@ public sealed class PlanningTheStart
     }
 
     [Fact]
+    public void The_languages_become_the_languages_option_of_the_template()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "languages": "en,fr" }""");
+
+        Assert.Contains("--languages en,fr", plan[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void With_other_languages_and_the_build_the_locale_files_are_written_right_after_the_dotnet_build()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "languages": "en,fr" }""");
+
+        var build = Array.IndexOf(plan, "dotnet build Ticketing.slnx");
+        Assert.Equal("MODERATO_WRITE_LOCALES=1 dotnet test --project tests/Ticketing.ConventionTests", plan[build + 1]);
+    }
+
+    [Fact]
+    public void With_modules_and_other_languages_one_test_run_writes_the_topology_and_the_locale_files()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog", "languages": "fr" }""");
+
+        var build = Array.IndexOf(plan, "dotnet build Ticketing.slnx");
+        Assert.Equal("MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json MODERATO_WRITE_LOCALES=1 dotnet test --project tests/Ticketing.ConventionTests", plan[build + 1]);
+        Assert.Equal("pnpm install --no-frozen-lockfile", plan[build + 2]);
+    }
+
+    [Fact]
+    public void With_the_default_languages_the_locale_files_are_not_written()
+    {
+        Assert.DoesNotContain(Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog", "languages": "en,nl" }"""),
+            step => step.Contains("MODERATO_WRITE_LOCALES", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Each_module_is_generated_in_order_after_the_files_are_moved()
     {
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Orders" }""", isBuildIncluded: false);

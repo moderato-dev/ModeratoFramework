@@ -191,6 +191,8 @@ internal static class CliApp
             env.Out.WriteLine($"{answers["name"]} is ready in {root}. Open Claude Code there; CLAUDE.md lists the choices still to make.");
             if (!request.IsBuildIncluded && !string.IsNullOrEmpty((string?)answers["modules"]))
                 env.Out.WriteLine($"The modules register messages: after the first build run {StartPlan.TopologyHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} to regenerate compose/servicebus-emulator.json.");
+            if (!request.IsBuildIncluded && StartPlan.HasOtherLanguages(answers))
+                env.Out.WriteLine($"Languages other than en and nl: after the first build run {StartPlan.LocalesHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} to write their locale files from the base language.");
         }
         return exit;
     }

@@ -41,7 +41,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 6;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2)
+const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 6;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2)
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -130,8 +130,9 @@ try {
   }
   for (const generated of ['NoSignIn', 'WindowsSignIn']) rmSync(join(work, generated), { recursive: true, force: true });
 
-  step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam`);
-  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam --languages en,fr`);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso,fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  if (read('languages.json').trim() !== '{ "base": "en", "extra": ["fr"] }') throw new Error(`--languages en,fr not applied in languages.json: ${read('languages.json')}`);
   // --tenants fills the host and worker settings and the personas; the identity-provider convention test (in the app tests) proves personas == host tenants.
   for (const file of [['src', `${APP}.Host`, 'appsettings.json'], ['src', `${APP}.Worker`, 'appsettings.json'], ['personas.json']]) {
     const text = readFileSync(join(app, ...file), 'utf8');
@@ -139,6 +140,11 @@ try {
   }
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
+  // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
+  const webLocales = ['src', 'js', 'apps', 'web', 'src', 'locales'];
+  isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_LOCALES: '1' } });
+  if (!existsSync(join(app, ...webLocales, 'fr.json')) || existsSync(join(app, ...webLocales, 'nl.json'))) throw new Error('MODERATO_WRITE_LOCALES=1 did not write fr.json and remove nl.json');
   passes('app', [built], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)
 
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
@@ -148,9 +154,9 @@ try {
   const hostDir = ['src', `${APP}.Host`];
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
-  // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
-  isRed('stale emulator config', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date']);
-  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  // The module registers messages and ships en + nl: regenerate the emulator topology and the locale files, as the convention tests say (they fail while stale).
+  isRed('stale emulator config and module locales', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date', 'locales/fr.json']);
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json', MODERATO_WRITE_LOCALES: '1' } });
   passes('app + module', [], APP_TESTS + 1 + 8 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 8; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).

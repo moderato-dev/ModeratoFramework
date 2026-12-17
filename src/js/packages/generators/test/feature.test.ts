@@ -77,7 +77,16 @@ describe('The feature template', () => {
     const french = featureTemplate({ ...options, languages: ['en', 'fr'] });
     expect(french.files['src/locales/fr.json']).toBeDefined();
     expect(french.files['src/i18n.ts']).toContain("fr: () => import('./locales/fr.json'");
-    expect(() => featureTemplate({ ...options, languages: ['en', 'xx'] })).toThrow(/xx/);
+  });
+
+  it('starts a language without starter translations from the base language, to be translated', () => {
+    const other = featureTemplate({ ...options, languages: ['en', 'pt-BR'] });
+    expect(other.files['src/locales/pt-BR.json']).toBe(other.files['src/locales/en.json']);
+    expect(other.files['src/i18n.ts']).toContain("'pt-BR': () => import('./locales/pt-BR.json'");
+  });
+
+  it('takes the first language as the base: its file is the source of the typed keys', () => {
+    expect(featureTemplate({ ...options, languages: ['fr', 'en'] }).baseLocalePath).toBe('src/locales/fr.json');
   });
 
   it('can use the form helpers of the shell: @tanstack/react-form is a peer and dev dependency', () => {

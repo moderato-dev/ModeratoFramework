@@ -54,7 +54,7 @@ try {
   writeFileSync(join(app, 'README.md'), '# Ticketing (mine)\n');
   writeFileSync(join(app, '.gitignore'), '.idea/\n');
   writeFileSync(join(work, 'answers.json'), JSON.stringify({
-    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', modules: 'Catalog',
+    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', modules: 'Catalog', languages: 'en,de',
     localFeed: toPosix(feed), localJs: toPosix(jsFeed),
   }, null, 2));
 
@@ -86,9 +86,12 @@ try {
     && claude.includes('\nSupport tickets for the help desk.\n'), 'CLAUDE.md: choices filled');
   check(claude.includes('|Tickets|<Azure Boards>, key <1234>|'), 'CLAUDE.md: an undecided choice keeps its placeholder');
   check(existsSync(join(app, 'src', 'Catalog', 'Catalog.Module')) && read('Ticketing.slnx').includes('Catalog.Module'), 'the Catalog module is generated and in the solution');
+  const moduleLocales = join(app, 'src', 'Catalog', 'Catalog.Domain.Shared', 'locales');
+  check(read('languages.json').trim() === '{ "base": "en", "extra": ["de"] }' && existsSync(join(moduleLocales, 'de.json')) && !existsSync(join(moduleLocales, 'nl.json')),
+    'languages en,de: languages.json written, the module locale files follow it after the first build');
   const conventions = spawnSync('dotnet', ['test', '--project', join('tests', 'Ticketing.ConventionTests')],
     { cwd: app, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
-  check(conventions.status === 0, `the convention tests pass after the first build (the emulator topology is current)${conventions.status === 0 ? '' : `\n${conventions.stdout}${conventions.stderr}`}`);
+  check(conventions.status === 0, `the convention tests pass after the first build (the emulator topology and the locale files are current)${conventions.status === 0 ? '' : `\n${conventions.stdout}${conventions.stderr}`}`);
   check(existsSync(join(app, 'src', 'Ticketing.Host', 'openapi', 'Ticketing.Host.json')), 'first build: the host wrote its OpenAPI document');
   check(existsSync(join(app, 'src', 'js', 'apps', 'web', 'dist', 'index.html')), 'first build: the frontend is built');
 

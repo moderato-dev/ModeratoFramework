@@ -51,6 +51,31 @@ public sealed class ValidatingTheAnswers
         Assert.Single(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenants": "{{tenants}}" }"""));
     }
 
+    [Theory]
+    [InlineData("en,nl")]
+    [InlineData("fr")]
+    [InlineData("nl,en,fr-BE")]
+    public void Languages_are_a_comma_separated_list_of_language_tags_base_first(string languages)
+    {
+        Assert.Empty(Validate($$"""{ "name": "Ticketing", "auth": "fake", "languages": "{{languages}}" }"""));
+    }
+
+    [Theory]
+    [InlineData("EN")]
+    [InlineData("en,")]
+    [InlineData("en_US")]
+    [InlineData("english")]
+    public void A_language_that_is_not_a_language_tag_is_refused(string languages)
+    {
+        Assert.Single(Validate($$"""{ "name": "Ticketing", "auth": "fake", "languages": "{{languages}}" }"""));
+    }
+
+    [Fact]
+    public void A_language_listed_twice_is_refused()
+    {
+        Assert.Equal(["languages: 'en' is listed twice"], Validate("""{ "name": "Ticketing", "auth": "fake", "languages": "en,nl,en" }"""));
+    }
+
     [Fact]
     public void A_tenant_listed_twice_is_refused()
     {

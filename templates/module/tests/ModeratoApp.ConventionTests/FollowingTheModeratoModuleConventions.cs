@@ -44,19 +44,30 @@ public sealed class FollowingTheModeratoModuleConventions
     public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat(ModeratoModuleNames.Module);
 
     [Fact]
-    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
-        Conventions.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
-        {
-            ["en"] = KeysOf("en"),
-            ["nl"] = KeysOf("nl"),
-        });
+    public void Every_domain_error_is_translated_in_every_app_language() =>
+        Conventions.DomainErrorsAreTranslated(AppLanguages().ToDictionary(language => language, KeysOf));
+
+    /// <summary>
+    /// The languages of languages.json (the app root, copied next to the host's assembly). A missing locale file is
+    /// TranslatingIntoTheAppLanguages's finding (with the command that writes it), so only the present files are compared here.
+    /// </summary>
+    private static IEnumerable<string> AppLanguages()
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "languages.json"));
+        using var document = JsonDocument.Parse(stream);
+        var languages = document.RootElement;
+        string[] all = [languages.GetProperty("base").GetString()!, .. languages.GetProperty("extra").EnumerateArray().Select(language => language.GetString()!)];
+        return [.. all.Where(language => File.Exists(LocaleFile(language)))];
+    }
 
     private static IEnumerable<string> KeysOf(string locale)
     {
-        // The test project copies every module's locales/*.json (see its csproj): locales/<Module>/<project>/locales/<locale>.json.
-        var path = Path.Combine(AppContext.BaseDirectory, "locales", "ModeratoModule", "ModeratoModule.Domain.Shared", "locales", $"{locale}.json");
-        using var stream = File.OpenRead(path);
+        using var stream = File.OpenRead(LocaleFile(locale));
         using var document = JsonDocument.Parse(stream);
         return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
     }
+
+    // The test project copies every module's locales/*.json (see its csproj): locales/<Module>/<project>/locales/<locale>.json.
+    private static string LocaleFile(string locale) =>
+        Path.Combine(AppContext.BaseDirectory, "locales", "ModeratoModule", "ModeratoModule.Domain.Shared", "locales", $"{locale}.json");
 }

@@ -6,7 +6,7 @@
 //     MapEndpoints:  app.Map<ModeratoFeatureEndpoint>();            (plus the two usings)
 //   Permissions (ModeratoModule.Application.Contracts): add ModeratoFeaturePermissions.Required to ModeratoModulePermissions.All.
 //#if (isCommand)
-//   Translations (ModeratoModule.Domain.Shared/locales/en.json and nl.json): "moderato-area.moderato-feature-not-allowed": "<text>".
+//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json): "moderato-area.moderato-feature-not-allowed": "<text>".
 //#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

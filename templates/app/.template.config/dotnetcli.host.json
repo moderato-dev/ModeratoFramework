@@ -24,6 +24,10 @@
     "tenants": {
       "longName": "tenants",
       "shortName": ""
+    },
+    "languages": {
+      "longName": "languages",
+      "shortName": ""
     }
   }
 }

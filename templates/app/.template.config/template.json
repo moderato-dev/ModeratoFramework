@@ -129,6 +129,39 @@
       },
       "replaces": "{ \"id\": \"acme-admin\", \"name\": \"acme admin\", \"tenant\": \"acme\", \"roles\": [\"admin\"], \"email\": \"admin@acme.example\" }, { \"id\": \"acme-viewer\", \"name\": \"acme viewer\", \"tenant\": \"acme\", \"roles\": [\"viewer\"], \"email\": \"viewer@acme.example\" }, { \"id\": \"globex-admin\", \"name\": \"globex admin\", \"tenant\": \"globex\", \"roles\": [\"admin\"], \"email\": \"admin@globex.example\" }, { \"id\": \"globex-viewer\", \"name\": \"globex viewer\", \"tenant\": \"globex\", \"roles\": [\"viewer\"], \"email\": \"viewer@globex.example\" }"
     },
+    "languages": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Languages of the app, comma separated language tags, the first is the base (the fallback and the source of the typed keys): languages.json, which the host, the web app, the feature generator and the convention tests read. Other languages than en and nl: MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests writes their locale files from the base. The CLI validates the tags; plain dotnet new does not.",
+      "defaultValue": "en,nl"
+    },
+    "languagesJson": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "languages",
+        "steps": [
+          {
+            "regex": "([^,]+)",
+            "replacement": "\"$1\""
+          },
+          {
+            "regex": "^(\"[^\"]+\"),?",
+            "replacement": "{ \"base\": $1, \"extra\": ["
+          },
+          {
+            "regex": "$",
+            "replacement": "] }"
+          },
+          {
+            "regex": "\",\"",
+            "replacement": "\", \""
+          }
+        ]
+      },
+      "replaces": "{ \"base\": \"en\", \"extra\": [\"nl\"] }"
+    },
     "authFake": {
       "type": "computed",
       "value": "(auth == \"fake\")"

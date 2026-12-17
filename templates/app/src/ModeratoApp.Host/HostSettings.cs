@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace ModeratoApp.Host;
 
 /// <summary>
@@ -85,6 +87,16 @@ public static class HostSettings
             ?? throw new InvalidOperationException($"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
     }
 
-    /// <summary>The cultures of the app: English (default) and Dutch.</summary>
-    public static readonly string[] Cultures = ["en", "nl"];
+    /// <summary>
+    /// The cultures of the app from <c>languages.json</c> (the app root, copied next to the assembly): the base language first
+    /// (default culture and last fallback), then the extra languages. Add a language there, not here.
+    /// </summary>
+    public static readonly string[] Cultures = ReadCultures(Path.Combine(AppContext.BaseDirectory, "languages.json"));
+
+    private static string[] ReadCultures(string path)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        return [root.GetProperty("base").GetString()!, .. root.GetProperty("extra").EnumerateArray().Select(language => language.GetString()!)];
+    }
 }

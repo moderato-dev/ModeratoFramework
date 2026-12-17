@@ -55,6 +55,15 @@
       "x-unique-list": true,
       "x-ask": "When the tenants are known (customers, organisations); otherwise the example tenants stay."
     },
+    "languages": {
+      "type": "string",
+      "description": "Languages of the app, comma separated language tags, the first is the base (fallback and source of the typed keys): languages.json, read by the host, the web app, the feature generator and the convention tests. A language later: add it to languages.json and run MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests.",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*(,[a-z]{2,3}(-[A-Za-z0-9]{2,8})*)*$",
+      "default": "en,nl",
+      "x-template-parameter": "languages",
+      "x-unique-list": true,
+      "x-ask": "When the app's languages are known; otherwise English (base) and Dutch stay."
+    },
     "timeZone": {
       "type": "string",
       "description": "Default time zone of the app, an IANA id such as Europe/Brussels (CLAUDE.md choices table). Empty: undecided.",

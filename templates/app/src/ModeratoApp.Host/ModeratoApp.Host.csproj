@@ -15,6 +15,11 @@
     <Content Update="appsettings.Testing.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
+  <!-- The app's languages (HostSettings.Cultures), next to the host's assembly; also in the output of the test projects. -->
+  <ItemGroup>
+    <Content Include="../../languages.json" Link="languages.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- dotnet publish serves the web app from wwwroot: build it first (pnpm build). -->
   <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../js/apps/web/dist/index.html')">
     <None Include="../js/apps/web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
