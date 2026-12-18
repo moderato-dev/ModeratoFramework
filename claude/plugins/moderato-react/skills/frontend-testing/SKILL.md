@@ -45,5 +45,5 @@ render(testApp({ features: [ordersFeature], components: tailwindComponents, fetc
 |E2E-full|the same on the Service Bus emulator + Hangfire|nightly, before a release|
 
 - Tag every `test.describe` with its area: `test.describe('Booking tickets', { tag: '@booking' }, …)`. `src/js/apps/e2e/areas.json` maps paths to tags (`"areas": { "@booking": ["src/Reservations/", …] }`, `"all"`: paths every flow depends on); a new module or feature package gets its entry.
-- Run in the app folder, `MODERATO_TEST_SQL` set: `node scripts/e2e/run.mjs --affected` (after every ticket: only the touched areas, none → nothing), `--grep @booking`, no option = all, `--full` (+ `MODERATO_TEST_SERVICEBUS`). It builds, creates and drops `ticketing_e2e_<random>`, starts the processes, runs Playwright; logs in `artifacts/e2e/`.
+- Run in the app folder, `MODERATO_TEST_SQL` set: `node scripts/e2e/run.mjs --affected` (after every ticket: only the touched areas, none → nothing), `--grep @booking`, no option = all, `--full` (+ `MODERATO_TEST_SERVICEBUS`). It builds, creates and drops `<app>_e2e_<random>`, starts the processes, runs Playwright; logs in `artifacts/e2e/`.
 - `node scripts/e2e/affected-tags.mjs` prints the tags alone (base: `E2E_BASE`, else where HEAD left `origin/HEAD`). Smoke flows gate deployment to acceptance.
