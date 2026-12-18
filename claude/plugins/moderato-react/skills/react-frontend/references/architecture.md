@@ -32,6 +32,7 @@ src/js/features/       one package per feature (generated)
 ```bash
 pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/js/features/features-customer-notes
 ```
+The client starts as a stand-in; if the host document already holds the module's operations (host built), the generator generates it from the document, so `moderato-api check` sees no drift. `check` is strict when `CI` is set (not empty, `false` or `0`): a still-starter client then fails.
 Then by hand (the generator prints them):
 1. `package.json` of `apps/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `apps/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).

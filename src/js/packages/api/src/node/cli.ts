@@ -23,6 +23,9 @@ function ensureGitattributes(cwd: string, output: string): void {
 }
 
 /** Returns the exit code. */
+/** CI is on for any value but empty, `false` or `0` (case-insensitive). */
+const isCi = (): boolean => !['', 'false', '0'].includes((process.env.CI ?? '').trim().toLowerCase());
+
 export async function main(argv: string[]): Promise<number> {
   const { positionals, values } = parseArgs({
     args: argv,
@@ -55,7 +58,7 @@ export async function main(argv: string[]): Promise<number> {
       const missing = `no operation tagged ${tags.join(', ')} in ${relative(cwd, input)}: build the host first (the tag is the module name).`;
       if (command === 'check' && holdsStarter(output)) {
         // A misspelled module must not stay green: CI has no excuse, the host is built there.
-        if (process.env.CI) {
+        if (isCi()) {
           console.error(`${relative(cwd, output)} still holds the starter client: ${missing}`);
           return 1;
         }

@@ -64,7 +64,8 @@ function pruneComponents(document: Json): Json {
   const components = document.components;
   const used = new Set<string>();
   const use = (ref: string): void => {
-    const key = componentKey(ref);
+    // A reference into a component (`Foo/properties/x`) uses the component itself.
+    const key = componentKey(ref)?.split('\u0000').slice(0, 2).join('\u0000');
     if (key === undefined || used.has(key)) return;
     used.add(key);
     const [kind, name] = key.split('\u0000');

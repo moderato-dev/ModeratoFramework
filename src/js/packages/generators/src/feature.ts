@@ -57,7 +57,7 @@ const toolVersions = {
 } as const;
 
 /** The host's OpenAPI document, written by the .NET host build (ADR-0048: filtered per module with `--tags` until #85). */
-const hostDocument = (o: FeatureOptions) => `../../../${o.app}.Host/openapi/${o.app}.Host.json`;
+export const hostDocument = (o: Pick<FeatureOptions, 'app'>) => `../../../${o.app}.Host/openapi/${o.app}.Host.json`;
 
 function packageJson(n: FeatureNames, o: FeatureOptions) {
   const m = o.moderatoVersion;

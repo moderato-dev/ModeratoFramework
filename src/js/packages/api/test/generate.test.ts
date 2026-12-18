@@ -184,6 +184,40 @@ describe('a feature generated for a module', () => {
     vi.unstubAllEnvs();
   });
 
+  it.each(['false', '0', 'FALSE', ''])('check only warns when CI is %j', async (value) => {
+    work = setup(['index.ts']);
+    vi.stubEnv('CI', value);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await main(['check', ...args(work)])).toBe(0);
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps a model reached through a reference into its properties', () => {
+    const doc = {
+      openapi: '3.2.0',
+      info: { title: 't', version: '1' },
+      paths: {
+        '/a': {
+          get: {
+            operationId: 'GetA',
+            tags: ['M'],
+            responses: {
+              '200': {
+                description: 'ok',
+                content: { 'application/json': { schema: { $ref: '#/components/schemas/Foo/properties/x' } } },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: { Foo: { type: 'object', properties: { x: { type: 'string' } } }, Other: { type: 'object' } },
+      },
+    };
+    const kept = (filterByTags(doc, ['M']).components as { schemas: object }).schemas;
+    expect(Object.keys(kept)).toEqual(['Foo']);
+  });
+
   it('check fails for an empty filter when the folder is not the starter', async () => {
     work = setup();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
