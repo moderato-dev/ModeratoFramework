@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace Moderato.Migrations;
+namespace Moderato.Migrations.Bff;
 
 /// <summary>
 /// Version 1: the table of Microsoft's SQL Server distributed cache (what <c>dotnet sql-cache create</c> writes), as

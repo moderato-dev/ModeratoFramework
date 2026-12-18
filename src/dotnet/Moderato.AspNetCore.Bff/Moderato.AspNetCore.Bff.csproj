@@ -7,5 +7,6 @@
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <!-- Permission claim type (PermissionOptions.ClaimType). -->
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Bff.Tests" />
   </ItemGroup>
 </Project>

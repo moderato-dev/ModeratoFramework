@@ -1,6 +1,7 @@
 using System.Data;
 using System.Reflection;
 using FluentMigrator.Runner;
+using FluentMigrator.Runner.Initialization;
 using FluentMigrator.Runner.VersionTableInfo;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +29,11 @@ public static partial class ModuleMigrations
     /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none: silent.</param>
     /// <exception cref="ArgumentException">The connection string is empty or <paramref name="schema"/> is not a plain identifier.</exception>
     /// <exception cref="TimeoutException">Another run of the module held the lock longer than <see cref="LockTimeout"/>.</exception>
-    public static void MigrateUp(string connectionString, string schema, Assembly migrationsAssembly, ILoggerFactory? loggerFactory = null)
+    public static void MigrateUp(string connectionString, string schema, Assembly migrationsAssembly, ILoggerFactory? loggerFactory = null) =>
+        MigrateUp(connectionString, schema, migrationsAssembly, migrationsNamespace: null, loggerFactory);
+
+    /// <summary>As the public overload; with a namespace only the migrations in it (and below) run.</summary>
+    internal static void MigrateUp(string connectionString, string schema, Assembly migrationsAssembly, string? migrationsNamespace, ILoggerFactory? loggerFactory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         SchemaName.ThrowIfNotPlain(schema, nameof(schema));
@@ -48,6 +53,11 @@ public static partial class ModuleMigrations
                 .AddSqlServer()
                 .WithGlobalConnectionString(connectionString)
                 .ScanIn(migrationsAssembly).For.Migrations())
+            .Configure<TypeFilterOptions>(options =>
+            {
+                options.Namespace = migrationsNamespace;
+                options.NestedNamespaces = migrationsNamespace is not null;
+            })
             .AddScoped<IVersionTableMetaData>(_ => new ModuleVersionTable(schema))
             .BuildServiceProvider(validateScopes: false);
         using (var scope = services.CreateScope())

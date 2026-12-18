@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Http;
 
-
 namespace Moderato.ServiceDefaults;
 
 /// <summary>CORS with explicit origins only.</summary>

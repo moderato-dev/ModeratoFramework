@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Moderato.Migrations.Bff;
 
 namespace Moderato.Migrations;
 
@@ -15,5 +16,6 @@ public static class BffSessionStoreMigrations
     /// <param name="connectionString">The database that holds the sessions, with rights to run DDL.</param>
     /// <param name="loggerFactory">Logs every applied migration (the Migrator's console); none: silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(BffSessionStoreMigrations).Assembly, loggerFactory);
+        // Scoped to the Bff namespace: a [Migration] added elsewhere in this assembly must never run under the bff schema.
+        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(CreateBffSessions).Assembly, typeof(CreateBffSessions).Namespace, loggerFactory);
 }

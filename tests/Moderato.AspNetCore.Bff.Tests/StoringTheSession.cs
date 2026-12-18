@@ -1,4 +1,7 @@
+using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -95,5 +98,22 @@ public sealed class StoringTheSession
         using var response = await browser.FetchAsync("/bff/user");
 
         Assert.Equal(System.Net.HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Renewing_a_session_after_its_absolute_expiry_removes_the_entry()
+    {
+        var time = new FakeTimeProvider();
+        var sessions = new FakeTimeCache(time);
+        var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new BffOptions(), time);
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(new ClaimsIdentity("test")), new AuthenticationProperties(), "cookie");
+        ticket.Properties.Items[BffTicketStore.AbsoluteExpiryItem] = time.GetUtcNow().AddHours(1).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        var key = await store.StoreAsync(ticket);
+        Assert.Single(sessions.Keys);
+
+        time.Advance(TimeSpan.FromHours(2));
+        await store.RenewAsync(key, ticket);
+
+        Assert.Empty(sessions.Keys);
     }
 }

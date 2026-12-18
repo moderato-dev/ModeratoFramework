@@ -22,8 +22,8 @@ static Moderato.Migrations.OutboxTableScripts.CreateV1(string! schema) -> string
 static readonly Moderato.Migrations.ModuleMigrations.LockTimeout -> System.TimeSpan
 const Moderato.Migrations.BffSessionStoreMigrations.Schema = "bff" -> string!
 Moderato.Migrations.BffSessionStoreMigrations
-Moderato.Migrations.CreateBffSessions
-Moderato.Migrations.CreateBffSessions.CreateBffSessions() -> void
-override Moderato.Migrations.CreateBffSessions.Down() -> void
-override Moderato.Migrations.CreateBffSessions.Up() -> void
+Moderato.Migrations.Bff.CreateBffSessions
+Moderato.Migrations.Bff.CreateBffSessions.CreateBffSessions() -> void
+override Moderato.Migrations.Bff.CreateBffSessions.Down() -> void
+override Moderato.Migrations.Bff.CreateBffSessions.Up() -> void
 static Moderato.Migrations.BffSessionStoreMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
