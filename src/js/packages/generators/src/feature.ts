@@ -141,10 +141,15 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
 };
 `;
 
-const problem = { $ref: '#/components/schemas/ProblemDetails' };
+const int = (format: string) => ({ type: 'integer', format });
 
+/** `CustomerNotes` → `customer-notes`: the module's URL segment. */
+const kebabOf = (pascal: string) => pascal.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '-').toLowerCase();
+
+/** What `dotnet new moderato-feature --kind query` emits: the list operation only, as the host serves it. */
 function openApi(n: FeatureNames, module: string) {
-  const item = `${n.pascal}Response`;
+  const item = `${n.pascal}Item`;
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
   return json({
     openapi: '3.2.0',
     info: {
@@ -153,36 +158,23 @@ function openApi(n: FeatureNames, module: string) {
       description: "Stand-in for the module's operations in the host document.",
     },
     paths: {
-      [`/api/${n.kebab}`]: {
+      [`/api/${kebabOf(module)}/${n.kebab}`]: {
         get: {
           operationId: `List${n.pascal}`,
           tags: [module],
           parameters: [
-            { name: 'page', in: 'query', schema: { type: 'integer', format: 'int32', default: 1 } },
-            { name: 'pageSize', in: 'query', schema: { type: 'integer', format: 'int32', default: 25 } },
-            { name: 'search', in: 'query', schema: { type: 'string' } },
+            { name: 'Page', in: 'query', schema: { ...int('int32'), default: 1 } },
+            { name: 'PageSize', in: 'query', schema: { ...int('int32'), default: 25 } },
           ],
           responses: {
             '200': {
               description: 'OK',
-              content: { 'application/json': { schema: { $ref: `#/components/schemas/PagedResultOf${item}` } } },
+              content: { 'application/json': { schema: ref(`PagedResultOf${item}`) } },
             },
-            '400': { description: 'Bad Request', content: { 'application/problem+json': { schema: problem } } },
-          },
-        },
-      },
-      [`/api/${n.kebab}/{id}`]: {
-        get: {
-          operationId: `Get${n.pascal}`,
-          tags: [module],
-          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
-          responses: {
-            '200': {
-              description: 'OK',
-              headers: { ETag: { schema: { type: 'string' } } },
-              content: { 'application/json': { schema: { $ref: `#/components/schemas/${item}` } } },
+            '400': {
+              description: 'Bad Request',
+              content: { 'application/problem+json': { schema: ref('HttpValidationProblemDetails') } },
             },
-            '404': { description: 'Not Found', content: { 'application/problem+json': { schema: problem } } },
           },
         },
       },
@@ -191,33 +183,28 @@ function openApi(n: FeatureNames, module: string) {
       schemas: {
         [item]: {
           type: 'object',
-          required: ['id', 'name', 'version'],
-          properties: {
-            id: { type: 'string', format: 'uuid' },
-            name: { type: 'string' },
-            version: { type: 'integer', format: 'int64' },
-          },
+          required: ['id', 'name'],
+          properties: { id: { type: 'string', format: 'uuid' }, name: { type: 'string' } },
         },
         [`PagedResultOf${item}`]: {
           type: 'object',
-          required: ['items', 'page', 'pageSize', 'totalItems', 'totalPages'],
+          required: ['items', 'page', 'pageSize', 'totalItems'],
           properties: {
-            items: { type: 'array', items: { $ref: `#/components/schemas/${item}` } },
-            page: { type: 'integer', format: 'int32' },
-            pageSize: { type: 'integer', format: 'int32' },
-            totalItems: { type: 'integer', format: 'int32' },
-            totalPages: { type: 'integer', format: 'int32' },
+            items: { type: 'array', items: ref(item) },
+            page: int('int32'),
+            pageSize: int('int32'),
+            totalItems: int('int64'),
+            totalPages: { ...int('int32'), readOnly: true },
           },
         },
-        ProblemDetails: {
+        HttpValidationProblemDetails: {
           type: 'object',
           properties: {
             type: { type: ['string', 'null'] },
             title: { type: ['string', 'null'] },
             status: { type: ['integer', 'null'], format: 'int32' },
             detail: { type: ['string', 'null'] },
-            traceId: { type: 'string' },
-            code: { type: 'string' },
+            errors: { type: 'object', additionalProperties: { type: 'array', items: { type: 'string' } } },
           },
         },
       },
@@ -230,41 +217,33 @@ function locales(n: FeatureNames): Record<string, Record<string, string>> {
     title: n.title,
     '@title': 'Page title and navigation label.',
     description: `All ${n.title.toLowerCase()} you have access to.`,
-    search: 'Search',
     'column.name': 'Name',
     count: '{count, plural, =0 {No items} one {# item} other {# items}}',
     '@count': 'Number of results; count is the total over all pages.',
     'empty.title': 'Nothing here yet',
-    'detail.title': 'Details',
   };
   return {
     en,
     nl: {
       title: n.title,
       description: `Alle ${n.title.toLowerCase()} waartoe je toegang hebt.`,
-      search: 'Zoeken',
       'column.name': 'Naam',
       count: '{count, plural, =0 {Geen items} one {# item} other {# items}}',
       'empty.title': 'Nog niets hier',
-      'detail.title': 'Details',
     },
     fr: {
       title: n.title,
       description: `Tous les ${n.title.toLowerCase()} auxquels vous avez accès.`,
-      search: 'Rechercher',
       'column.name': 'Nom',
       count: '{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}',
       'empty.title': 'Rien pour l’instant',
-      'detail.title': 'Détails',
     },
     de: {
       title: n.title,
       description: `Alle ${n.title.toLowerCase()}, auf die Sie Zugriff haben.`,
-      search: 'Suchen',
       'column.name': 'Name',
       count: '{count, plural, =0 {Keine Einträge} one {# Eintrag} other {# Einträge}}',
       'empty.title': 'Noch nichts vorhanden',
-      'detail.title': 'Details',
     },
   };
 }
@@ -272,16 +251,13 @@ function locales(n: FeatureNames): Record<string, Record<string, string>> {
 function apiModule(n: FeatureNames) {
   return `import { queryScope } from '@moderato-dev/api';
 import type { ${n.pascal}Search } from '../search.js';
-import { get${n.pascal} as get${n.pascal}Request, list${n.pascal} as list${n.pascal}Request } from './generated/index.js';
+import { list${n.pascal} as list${n.pascal}Request } from './generated/index.js';
 
 /** Query keys start with '${n.kebab}': invalidate \`${n.camel}Queries.all()\` after a change. */
 export const ${n.camel}Queries = queryScope('${n.kebab}');
 
-export const list${n.pascal} = ({ page, pageSize, q }: ${n.pascal}Search) =>
-  ${n.camel}Queries.queryOptions('list', (init) => list${n.pascal}Request({ page, pageSize, ...(q ? { search: q } : {}) }, init), [page, pageSize, q]);
-
-export const get${n.pascal} = (id: string) =>
-  ${n.camel}Queries.queryOptions('detail', (init) => get${n.pascal}Request(id, init), [id]);
+export const list${n.pascal} = ({ page, pageSize }: ${n.pascal}Search) =>
+  ${n.camel}Queries.queryOptions('list', (init) => list${n.pascal}Request({ Page: page, PageSize: pageSize }, init), [page, pageSize]);
 `;
 }
 
@@ -313,7 +289,7 @@ ${loaders}
 
 function listPage(n: FeatureNames) {
   return `import { useTranslation } from '@moderato-dev/i18n';
-import { Link, PageHeader, Pagination, Stack, Table, Text, TextField, EmptyState, type TableColumn } from '@moderato-dev/ui-contracts';
+import { PageHeader, Pagination, Stack, Table, Text, EmptyState, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useRouteSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -331,18 +307,11 @@ export function ${n.pascal}ListPage() {
   const navigate = useNavigate();
   const { data, isPending } = useQuery({ ...list${n.pascal}(search), placeholderData: keepPreviousData });
   const columns: TableColumn<Item>[] = [
-    { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => <Link to={\`/${n.kebab}/\${item.id}\`}>{item.name}</Link> },
+    { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => item.name },
   ];
   return (
     <Stack gap="lg">
       <PageHeader title={t('title')} description={t('description')} />
-      <TextField
-        name="q"
-        type="search"
-        label={t('search')}
-        value={search.q}
-        onChange={(q) => void navigate({ to: route.fullPath, search: { ...search, q, page: 1 } })}
-      />
       {data ? <Text tone="muted">{t('count', { count: data.totalItems })}</Text> : null}
       <Table
         caption={t('title')}
@@ -352,12 +321,12 @@ export function ${n.pascal}ListPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('empty.title')} />}
       />
-      {data && data.totalPages > 1 ? (
+      {data && (data.totalPages ?? 0) > 1 ? (
         <Pagination
           page={data.page}
           pageSize={data.pageSize}
           totalItems={data.totalItems}
-          totalPages={data.totalPages}
+          totalPages={data.totalPages ?? 0}
           onPageChange={(page) => void navigate({ to: route.fullPath, search: { ...search, page } })}
         />
       ) : null}
@@ -367,32 +336,10 @@ export function ${n.pascal}ListPage() {
 `;
 }
 
-function detailPage(n: FeatureNames) {
-  return `import { useTranslation } from '@moderato-dev/i18n';
-import { DescriptionList, PageHeader, Stack } from '@moderato-dev/ui-contracts';
-import { useRouteParams } from '@moderato-dev/shell';
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { get${n.pascal} } from '../api/index.js';
-import { ${n.camel}DetailRoute as route } from '../routes.js';
-
-export function ${n.pascal}DetailPage() {
-  const { t } = useTranslation('${n.kebab}');
-  const { id } = useRouteParams(route);
-  const { data } = useSuspenseQuery(get${n.pascal}(id));
-  return (
-    <Stack gap="lg">
-      <PageHeader title={data.name} breadcrumbs={[{ label: t('title'), to: '/${n.kebab}' }, { label: data.name }]} />
-      <DescriptionList items={[{ term: t('column.name'), description: data.name }]} />
-    </Stack>
-  );
-}
-`;
-}
-
 function routesModule(n: FeatureNames) {
   return `import { rootRoute } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
-import { get${n.pascal}, list${n.pascal} } from './api/index.js';
+import { list${n.pascal} } from './api/index.js';
 import { validate${n.pascal}Search } from './search.js';
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */
@@ -404,19 +351,12 @@ export const ${n.camel}ListRoute = createRoute({
   loader: ({ context, deps }) => context.queryClient.query({ ...list${n.pascal}(deps), staleTime: 'static' }),
   component: lazyRouteComponent(() => import('./pages/${n.pascal}ListPage.js'), '${n.pascal}ListPage'),
 });
-
-export const ${n.camel}DetailRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '${n.kebab}/$id',
-  loader: ({ context, params }) => context.queryClient.query({ ...get${n.pascal}(params.id), staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/${n.pascal}DetailPage.js'), '${n.pascal}DetailPage'),
-});
 `;
 }
 
 function indexModule(n: FeatureNames, permission: string) {
   return `import { defineFeature } from '@moderato-dev/shell';
-import { ${n.camel}DetailRoute, ${n.camel}ListRoute } from './routes.js';
+import { ${n.camel}ListRoute } from './routes.js';
 
 export { ${n.camel}Messages } from './i18n.js';
 export { ${n.camel}Queries } from './api/index.js';
@@ -424,36 +364,32 @@ export { ${n.camel}Queries } from './api/index.js';
 /** Mount in the app: \`rootRoute.addChildren(routesOf([${n.camel}Feature, …]))\`. */
 export const ${n.camel}Feature = defineFeature({
   id: '${n.kebab}',
-  routes: [${n.camel}ListRoute, ${n.camel}DetailRoute],
+  routes: [${n.camel}ListRoute],
   navigation: [{ label: '${n.title}', labelKey: 'title', namespace: '${n.kebab}', to: '/${n.kebab}', permission: '${permission}' }],
 });
 `;
 }
 
-function pageTest(n: FeatureNames) {
+function pageTest(n: FeatureNames, module: string) {
   return `import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
 import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render, screen } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ${n.camel}Feature, ${n.camel}Messages } from '../src/index.js';
 
 const items = [
-  { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', name: 'Ada', version: 1 },
-  { id: '9b2e1c55-0d6f-4a8e-b0a4-2f3c1d9e8a10', name: 'Grace', version: 3 },
+  { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', name: 'Ada' },
+  { id: '9b2e1c55-0d6f-4a8e-b0a4-2f3c1d9e8a10', name: 'Grace' },
 ];
 
-/** A fake backend: list with search, detail with ETag. */
+/** A fake backend: the list as the host serves it. */
 function backend(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  if (url.pathname === '/api/${n.kebab}') {
-    const search = url.searchParams.get('search') ?? '';
-    const found = items.filter((i) => i.name.toLowerCase().includes(search.toLowerCase()));
-    return Promise.resolve(Response.json({ items: found, page: 1, pageSize: 25, totalItems: found.length, totalPages: 1 }));
+  if (url.pathname === '/api/${kebabOf(module)}/${n.kebab}') {
+    return Promise.resolve(Response.json({ items, page: 1, pageSize: 25, totalItems: items.length, totalPages: 1 }));
   }
-  const item = items.find((i) => url.pathname === \`/api/${n.kebab}/\${i.id}\`);
-  return Promise.resolve(item ? Response.json(item, { headers: { ETag: \`"\${String(item.version)}"\` } }) : Response.json({ status: 404, title: 'Not Found' }, { status: 404 }));
+  return Promise.resolve(Response.json({ status: 404, title: 'Not Found' }, { status: 404 }));
 }
 
 async function renderAt(path: string) {
@@ -466,21 +402,7 @@ describe('${n.title}', () => {
     render((await renderAt('/${n.kebab}')).element);
     expect(await screen.findByRole('heading', { level: 1, name: '${n.title}' })).toBeInTheDocument();
     expect(await screen.findByText('2 items')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Grace' })).toBeInTheDocument();
-  });
-
-  it('searches through the URL', async () => {
-    const { element, router } = await renderAt('/${n.kebab}');
-    render(element);
-    await userEvent.type(await screen.findByRole('searchbox', { name: 'Search' }), 'gra');
-    expect(await screen.findByText('1 item')).toBeInTheDocument();
-    expect(router.state.location.search).toMatchObject({ q: 'gra', page: 1 });
-  });
-
-  it('opens the details of an item', async () => {
-    render((await renderAt('/${n.kebab}')).element);
-    await userEvent.click(await screen.findByRole('link', { name: 'Ada' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Ada' })).toBeInTheDocument();
+    expect(screen.getByText('Grace')).toBeInTheDocument();
   });
 });
 `;
@@ -516,10 +438,9 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
       'src/search.ts': searchModule(n),
       'src/i18n.ts': i18nModule(n, languages),
       [`src/pages/${n.pascal}ListPage.tsx`]: listPage(n),
-      [`src/pages/${n.pascal}DetailPage.tsx`]: detailPage(n),
       'src/routes.ts': routesModule(n),
       'src/index.ts': indexModule(n, permission),
-      [`test/${n.pascal}.test.tsx`]: pageTest(n),
+      [`test/${n.pascal}.test.tsx`]: pageTest(n, options.module),
     },
   };
 }

@@ -130,10 +130,19 @@ describe('The feature template', () => {
     expect(template.files['src/index.ts']).toContain("permission: 'customer-notes.read'");
   });
 
-  it('calls its module under /api, as the host mounts it (ADR-0044)', () => {
-    expect(template.starterOpenApi).toContain('"/api/customer-notes/{id}"');
-    expect(template.starterOpenApi).toContain('"operationId": "GetCustomerNotes"');
-    expect(template.files['test/CustomerNotes.test.tsx']).toContain("url.pathname === '/api/customer-notes'");
+  it('calls its module under /api/<module>/<feature>, as the host mounts it (ADR-0044)', () => {
+    expect(template.starterOpenApi).toContain('"/api/notes/customer-notes"');
+    expect(template.starterOpenApi).toContain('"operationId": "ListCustomerNotes"');
+    expect(template.starterOpenApi).not.toContain('{id}');
+    expect(template.files['test/CustomerNotes.test.tsx']).toContain("url.pathname === '/api/notes/customer-notes'");
+  });
+
+  it('calls the list operation with the Page and PageSize the backend takes, and has no detail page', () => {
+    expect(template.files['src/api/index.ts']).toContain('{ Page: page, PageSize: pageSize }');
+    expect(template.files['src/api/index.ts']).not.toContain('search:');
+    expect(template.files['src/pages/CustomerNotesListPage.tsx']).toContain('totalPages ?? 0');
+    expect(Object.keys(template.files).filter((f) => f.includes('DetailPage'))).toEqual([]);
+    expect(template.files['src/routes.ts']).not.toContain('Detail');
   });
 
   it('keeps UI plumbing out: pages use contract components only', () => {
@@ -149,7 +158,7 @@ describe('Rendering a feature', () => {
     expect(feature.files['src/api/generated/index.ts']).toContain("export * from './notes/notes.js'");
     expect(feature.files['src/api/generated/index.ts']).toMatch(/^\/\/ moderato-api:starter/);
     expect(feature.files['.gitattributes']).toContain('linguist-generated');
-    expect(feature.files['src/api/generated/notes/notes.ts']).toContain('export const getCustomerNotes = async (');
+    expect(feature.files['src/api/generated/notes/notes.ts']).toContain('export const listCustomerNotes = async (');
     expect(feature.files['src/locales/messages.gen.ts']).toContain("'customer-notes': CustomerNotesMessages");
   });
 
@@ -177,6 +186,75 @@ describe('Rendering a feature', () => {
       Object.fromEntries(Object.entries(expected).map(([path, content]) => [`src/api/generated/${path}`, content])),
     );
     expect(feature.files['src/api/generated/notes/notes.ts']).toContain('listHostNotes');
+  });
+
+  it('starts from a client equal to the one generated from the operation `dotnet new moderato-feature --kind query` emits', async () => {
+    const item = 'CustomerNotesItem';
+    const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+    const int = (format: string) => ({ type: 'integer', format });
+    const backendDocument = {
+      openapi: '3.2.0',
+      info: {
+        title: 'Customer notes API',
+        version: '1.0.0',
+        description: "Stand-in for the module's operations in the host document.",
+      },
+      paths: {
+        '/api/notes/customer-notes': {
+          get: {
+            operationId: 'ListCustomerNotes',
+            tags: ['Notes'],
+            parameters: [
+              { name: 'Page', in: 'query', schema: { ...int('int32'), default: 1 } },
+              { name: 'PageSize', in: 'query', schema: { ...int('int32'), default: 25 } },
+            ],
+            responses: {
+              '200': { description: 'OK', content: { 'application/json': { schema: ref(`PagedResultOf${item}`) } } },
+              '400': {
+                description: 'Bad Request',
+                content: { 'application/problem+json': { schema: ref('HttpValidationProblemDetails') } },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          [item]: {
+            type: 'object',
+            required: ['id', 'name'],
+            properties: { id: { type: 'string', format: 'uuid' }, name: { type: 'string' } },
+          },
+          [`PagedResultOf${item}`]: {
+            type: 'object',
+            required: ['items', 'page', 'pageSize', 'totalItems'],
+            properties: {
+              items: { type: 'array', items: ref(item) },
+              page: int('int32'),
+              pageSize: int('int32'),
+              totalItems: int('int64'),
+              totalPages: { ...int('int32'), readOnly: true },
+            },
+          },
+          HttpValidationProblemDetails: {
+            type: 'object',
+            properties: {
+              type: { type: ['string', 'null'] },
+              title: { type: ['string', 'null'] },
+              status: { type: ['integer', 'null'], format: 'int32' },
+              detail: { type: ['string', 'null'] },
+              errors: { type: 'object', additionalProperties: { type: 'array', items: { type: 'string' } } },
+            },
+          },
+        },
+      },
+    };
+    const starter = await renderFeature(options);
+    const expected = await generateClient(backendDocument, { tags: ['Notes'] });
+    for (const [path, content] of Object.entries(expected)) {
+      if (path === 'index.ts') continue;
+      expect(starter.files[`src/api/generated/${path}`], path).toBe(content);
+    }
   });
 
   it('keeps the starter when the host document lacks the module', async () => {
