@@ -83,6 +83,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
+|A response with an `ETag` has an integer `version` property (ADR-0048: clients send it as `If-Match`)|`ApiConventions.ETagResponsesCarryAVersion(responses)`|`ETagResponse` list from `OpenApiDocuments.ETagResponses(document)`; checks 2xx bodies with an `ETag` header, not editable list items|
 |Every subscription and job has a host (ADR-0044)|`HostConventions.EverySubscriptionAndJobHasAHost(web.Services, worker.Services)`|Each host built as deployed; per subscription a host with `MessageReceiving.IsEnabled` that has it, per job a host with `JobProcessing.IsEnabled`; a host whose adapter does not cross processes (in-process, in-memory) only covers its own; no host given fails; fails with the subscriptions and jobs no host runs|
 |The host loads no migrations (ADR-0005)|`HostConventions.HostLoadsNoMigrations(typeof(Program).Assembly)`|Host assembly; walks its references (not System/Microsoft) and reads its `deps.json` when present; fails on `FluentMigrator*` or `*.Migrations` with the reference path|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato-dev/*`), `.claude/settings.json` marketplace `ref`|
@@ -107,6 +108,15 @@ public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture
 
         ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
             .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
+    }
+
+    [Fact]
+    public async Task Every_response_with_an_ETag_has_a_version()
+    {
+        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+
+        ApiConventions.ETagResponsesCarryAVersion(OpenApiDocuments.ETagResponses(document)
+            .Select(response => new ETagResponse(response.Operation, response.HasVersion)));
     }
 }
 ```

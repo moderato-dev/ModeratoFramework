@@ -50,6 +50,8 @@ ApiConventions.EveryContractPropertyHasAnExample(
     OpenApiDocuments.SchemaProperties(document).Select(p => new SchemaProperty(p.Schema, p.Property, p.HasExample)));
 ```
 
+`OpenApiDocuments.ETagResponses(document)` feeds `ApiConventions.ETagResponsesCarryAVersion(...Select(r => new ETagResponse(r.Operation, r.HasVersion)))`: every response with an `ETag` header has an integer `version` in its body.
+
 ## Drift check (CI)
 Host `.csproj`:
 ```xml

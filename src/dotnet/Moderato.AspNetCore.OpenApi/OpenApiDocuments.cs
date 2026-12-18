@@ -49,4 +49,27 @@ public static class OpenApiDocuments
             .OrderBy(property => property.Schema, StringComparer.Ordinal)
             .ThenBy(property => property.Property, StringComparer.Ordinal)];
     }
+
+    /// <summary>
+    /// Every response with an <c>ETag</c> header and a JSON body, and whether that body has an integer <c>version</c> property: the input of
+    /// <c>ApiConventions.ETagResponsesCarryAVersion</c> (<c>.Select(r =&gt; new ETagResponse(r.Operation, r.HasVersion))</c>). Editable list items are not checked.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The responses, ordered by operation.</returns>
+    public static IReadOnlyList<OpenApiETagResponse> ETagResponses(OpenApiDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return [.. (document.Paths ?? [])
+            .SelectMany(path => (path.Value.Operations ?? [])
+                .SelectMany(operation => (operation.Value.Responses ?? [])
+                    .Where(response => response.Value.Headers?.Keys.Any(name => string.Equals(name, "ETag", StringComparison.OrdinalIgnoreCase)) == true)
+                    .Select(response => (response.Value.Content is { } content && content.TryGetValue("application/json", out var json) ? json.Schema : null))
+                    .Where(schema => schema is not null)
+                    .Select(schema => new OpenApiETagResponse($"{operation.Key.Method.ToUpperInvariant()} {path.Key}", HasIntegerVersion(schema!)))))
+            .DistinctBy(response => response.Operation)
+            .OrderBy(response => response.Operation, StringComparer.Ordinal)];
+    }
+
+    private static bool HasIntegerVersion(IOpenApiSchema schema) =>
+        schema.Properties?.TryGetValue("version", out var version) == true && version.Type?.HasFlag(JsonSchemaType.Integer) == true;
 }

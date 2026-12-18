@@ -22,5 +22,14 @@ public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture
         ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
             .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
     }
+
+    [Fact]
+    public async Task Every_response_with_an_ETag_has_a_version()
+    {
+        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+
+        ApiConventions.ETagResponsesCarryAVersion(OpenApiDocuments.ETagResponses(document)
+            .Select(response => new ETagResponse(response.Operation, response.HasVersion)));
+    }
 }
 // </snippet:api-conventions>

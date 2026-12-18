@@ -1,0 +1,51 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moderato.AspNetCore.ETags;
+using Moderato.AspNetCore.OpenApi.Tests.Fixtures;
+using Moderato.AspNetCore.ProblemDetails;
+
+namespace Moderato.AspNetCore.OpenApi.Tests;
+
+/// <summary>The input of <c>ApiConventions.ETagResponsesCarryAVersion</c>: every response with an ETag and whether its body has an integer <c>version</c>.</summary>
+public sealed class CheckingETagVersions : IAsyncLifetime
+{
+    private WebApplication _app = null!;
+    private IReadOnlyList<OpenApiETagResponse> _responses = [];
+
+    public async ValueTask InitializeAsync()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+        builder.WebHost.UseTestServer();
+        builder.Logging.ClearProviders();
+        builder.Services.AddModeratoProblemDetails();
+        builder.Services.AddOpenApi("v1");
+        builder.Services.AddModeratoOpenApi();
+        _app = builder.Build();
+        _app.MapGetAndHead("/accounts/{accountId:long}", (long accountId) => TypedResults.Ok(new Account("Savings", 3))).ProducesETag();
+        _app.MapGetAndHead("/customers/{customerId:long}", (long customerId) => TypedResults.Ok(new Customer("Ada"))).ProducesETag();
+        _app.MapGet("/branches/{branchId:long}", (long branchId) => TypedResults.Ok(new Customer("Main")));
+        await _app.StartAsync(TestContext.Current.CancellationToken);
+        _responses = OpenApiDocuments.ETagResponses(await _app.DocumentAsync());
+    }
+
+    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    [Fact]
+    public void A_body_with_an_integer_version_is_recognised() =>
+        Assert.Contains(new OpenApiETagResponse("GET /accounts/{accountId}", HasVersion: true), _responses);
+
+    [Fact]
+    public void A_body_without_a_version_is_reported() =>
+        Assert.Contains(new OpenApiETagResponse("GET /customers/{customerId}", HasVersion: false), _responses);
+
+    [Fact]
+    public void Responses_without_an_ETag_are_not_listed() =>
+        Assert.DoesNotContain(_responses, response => response.Operation.Contains("branches", StringComparison.Ordinal));
+
+    private sealed record Account(string Name, int Version);
+
+    private sealed record Customer(string Name);
+}

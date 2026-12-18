@@ -21,6 +21,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
+|A response with an `ETag` has an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented`|waits for the AsyncAPI generator|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration`|not in Banking yet|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
