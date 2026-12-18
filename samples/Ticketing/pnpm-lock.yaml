@@ -868,7 +868,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-T8UMm3XeTsbRYVkKodCBHoedjnFZ89pzBFe6Vgmsgh68+pDRkQZ5C1jikdP6whPUcSwpGB/PviQAcd5FJF9hGg==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-xSyUbE3+QgHkNxB/ODsS7GRnuOcbTwb1xQ6OZ46mXwZJf8dJwyQx6R4x7MvUVv0R3lToS9owm3hDR6A+kPLs/Q==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -887,7 +887,7 @@ packages:
       typescript: '>=6.0.0 <6.1.0'
 
   '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-j8xmRj6NYKKZfU+zoa8oIdIeJ3XkjZRKwOMaCzqUcotzM+7Si/qSnzx9z6pxdJ1e/Ny4jav3JovCqW4qfWSzdA==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-Z5Vi4Dulfq9Q1KeTI4eabaAMm36mR98Me9R1H0qYpcnmlYe23ln2yhTKNGXC6A/0J4f+TCP+eUn2tcaJXaGqog==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@turbo/gen': ^2.11.0

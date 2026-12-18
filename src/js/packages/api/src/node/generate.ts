@@ -35,7 +35,57 @@ export function filterByTags(document: Json, tags: readonly string[]): Json {
     }
     if (standardMethods.some((m) => m in kept)) paths[path] = kept;
   }
-  return { ...document, paths };
+  return pruneComponents({ ...document, paths });
+}
+
+/** Whether any operation of the document carries one of `tags`. */
+export const hasTaggedOperations = (document: Json, tags: readonly string[]): boolean =>
+  isObject(filterByTags(document, tags).paths) && Object.keys(filterByTags(document, tags).paths as Json).length > 0;
+
+/** Drops the component schemas, parameters and responses no operation references (transitively): a module's model holds only its own types. */
+function pruneComponents(document: Json): Json {
+  if (!isObject(document.components)) return document;
+  const components = document.components;
+  const used = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) node.forEach(visit);
+    else if (isObject(node)) {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === '$ref' && typeof value === 'string' && value.startsWith('#/components/')) {
+          if (used.has(value)) continue;
+          used.add(value);
+          const [kind, name] = value.slice('#/components/'.length).split('/');
+          const target =
+            kind !== undefined && name !== undefined && isObject(components[kind])
+              ? components[kind][decodeURIComponent(name.replace(/~1/g, '/').replace(/~0/g, '~'))]
+              : undefined;
+          visit(target);
+        } else visit(value);
+      }
+    }
+  };
+  visit(document.paths);
+  const pruned: Json = {};
+  for (const [kind, entries] of Object.entries(components)) {
+    if (kind === 'securitySchemes' || !isObject(entries)) pruned[kind] = entries;
+    else
+      pruned[kind] = Object.fromEntries(
+        Object.entries(entries).filter(([name]) => used.has(`#/components/${kind}/${name}`)),
+      );
+  }
+  return { ...document, components: pruned };
+}
+
+/** Written first in the starter client a new feature is generated with; `check` tolerates a missing module while it is there. */
+export const starterMarker = '// moderato-api:starter';
+
+/** The generator's starter client is still there (the backend module has not been built yet). */
+export function holdsStarter(directory: string): boolean {
+  try {
+    return readFileSync(join(directory, 'index.ts'), 'utf8').startsWith(starterMarker);
+  } catch {
+    return false;
+  }
 }
 
 const fetchFile = (fetch: string | undefined) =>

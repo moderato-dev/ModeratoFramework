@@ -46,10 +46,19 @@ describe('Wiring a feature into the end-to-end areas', () => {
         setGenerator: (_: string, c: PlopTypes.PlopGeneratorConfig) => (config = c),
         getDestBasePath: () => app,
       } as unknown as PlopTypes.NodePlopAPI;
-      registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0' });
+      registerModeratoGenerators(plop, {
+        directory: 'src/js/features',
+        scope: '@acme',
+        app: 'Acme',
+        moderatoVersion: '1.2.0',
+      });
       const action = (config!.actions as PlopTypes.ActionType[])[0] as PlopTypes.CustomActionFunction;
 
-      await action({ name: 'customer-notes' }, {} as PlopTypes.CustomActionConfig<string>, {} as PlopTypes.NodePlopAPI);
+      await action(
+        { name: 'customer-notes', module: 'Notes' },
+        {} as PlopTypes.CustomActionConfig<string>,
+        {} as PlopTypes.NodePlopAPI,
+      );
 
       expect(readFileSync(join(app, areasPath), 'utf8')).toContain('"@customer-notes"');
     } finally {

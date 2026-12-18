@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +82,71 @@ describe('the generated functions call apiFetch with the request init', () => {
     expect(init.idempotencyKey).toBe('k1');
     expect(init.method).toBe('PUT');
     expect(init.body).toBe('{"name":"x"}');
+  });
+});
+
+describe('a feature generated for a module', () => {
+  it('prunes the models no kept operation uses', async () => {
+    const withOther = {
+      ...document,
+      components: {
+        ...(document.components as Record<string, unknown>),
+        schemas: {
+          ...(document.components as { schemas: object }).schemas,
+          Unrelated: { type: 'object', properties: {} },
+        },
+      },
+    };
+    const files = await generateClient(withOther, { tags: ['Banking'] });
+    expect(Object.keys(files).some((p) => /unrelated/i.test(p))).toBe(false);
+    expect(Object.keys(files).some((p) => p.startsWith('model/'))).toBe(true);
+  });
+
+  const setup = (extra: string[] = []) => {
+    const work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
+    cpSync(join(fixtures, 'openapi.json'), join(work, 'openapi.json'));
+    for (const file of extra) {
+      mkdirSync(join(work, 'src/api/generated'), { recursive: true });
+      writeFileSync(join(work, 'src/api/generated', file), '// moderato-api:starter\n');
+      writeFileSync(join(work, 'src/api/generated/fetch.ts'), 'x\n');
+    }
+    return work;
+  };
+  const args = (work: string) => [
+    '--cwd',
+    work,
+    '--input',
+    'openapi.json',
+    '--tags',
+    'Nope',
+    '--output',
+    'src/api/generated',
+  ];
+  let work = '';
+  afterEach(() => {
+    rmSync(work, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+
+  it('generate refuses a tag no operation carries and leaves the folder alone', async () => {
+    work = setup(['index.ts']);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await main(['generate', ...args(work)])).toBe(1);
+    expect(error.mock.calls.flat().join('\n')).toContain('no operation tagged Nope');
+    expect(readFileSync(join(work, 'src/api/generated/index.ts'), 'utf8')).toContain('starter');
+  });
+
+  it('check passes with a warning while the folder holds the starter client', async () => {
+    work = setup(['index.ts']);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await main(['check', ...args(work)])).toBe(0);
+    expect(warn.mock.calls.flat().join('\n')).toContain('no operation tagged Nope');
+  });
+
+  it('check fails for an empty filter when the folder is not the starter', async () => {
+    work = setup();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await main(['check', ...args(work)])).toBe(1);
   });
 });
 

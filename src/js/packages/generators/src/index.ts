@@ -12,6 +12,7 @@ export { featureNames, validateFeatureName, type FeatureNames } from './names.js
 
 interface Answers {
   name: string;
+  module: string;
   directory: string;
   scope: string;
   app: string;
@@ -22,7 +23,9 @@ interface Answers {
 }
 
 /** Answers an app fixes once (its `turbo/generators/config.ts`) instead of asking for them on every feature. */
-export type GeneratorDefaults = Partial<Pick<Answers, 'directory' | 'scope' | 'app' | 'moderatoVersion' | 'languages'>>;
+export type GeneratorDefaults = Partial<
+  Pick<Answers, 'directory' | 'scope' | 'app' | 'module' | 'moderatoVersion' | 'languages'>
+>;
 
 const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
   (
@@ -32,6 +35,12 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
         name: 'name',
         message: 'Feature name (kebab-case, e.g. customer-notes)',
         validate: validateFeatureName,
+      },
+      {
+        type: 'input',
+        name: 'module',
+        message: 'Backend module of the feature, PascalCase (the OpenAPI tag, e.g. Catalog)',
+        validate: (value: string) => /^[A-Z][A-Za-z0-9]*$/.test(value) || 'PascalCase, like the module name (Catalog)',
       },
       { type: 'input', name: 'directory', message: 'Parent directory of feature packages', default: 'src/js/features' },
       { type: 'input', name: 'app', message: 'App name in PascalCase (the host is <App>.Host)', default: 'App' },
@@ -61,6 +70,7 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
             name: a.name,
             scope: a.scope,
             app: a.app,
+            module: a.module,
             moderatoVersion: a.moderatoVersion,
             ...(a.languages ? { languages: a.languages } : {}),
           },

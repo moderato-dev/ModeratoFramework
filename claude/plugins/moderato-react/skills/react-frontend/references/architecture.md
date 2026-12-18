@@ -30,7 +30,7 @@ src/js/features/       one package per feature (generated)
 
 ## New feature
 ```bash
-pnpm gen:feature --args customer-notes      # creates src/js/features/features-customer-notes
+pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/js/features/features-customer-notes
 ```
 Then by hand (the generator prints them):
 1. `package.json` of `apps/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.

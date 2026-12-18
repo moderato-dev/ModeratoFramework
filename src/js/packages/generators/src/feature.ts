@@ -5,6 +5,8 @@ export interface FeatureOptions {
   name: string;
   /** npm scope of the app's packages (`@acme`). */
   scope: string;
+  /** The backend module the feature belongs to, PascalCase (`Catalog`): the host tags each operation with it, so the client filters on it. */
+  module: string;
   /** The app's name in PascalCase (`Acme`): its API client generates from `../../../<App>.Host/openapi/<App>.Host.json`. */
   app: string;
   /** Version range of the `@moderato-dev/*` packages: the framework version, or `workspace:*` inside the framework. */
@@ -68,8 +70,8 @@ function packageJson(n: FeatureNames, o: FeatureOptions) {
     exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
     files: ['dist'],
     scripts: {
-      generate: `moderato-api generate --input ${hostDocument(o)} --tags ${n.pascal} --output src/api/generated && moderato-i18n generate`,
-      build: `moderato-api check --input ${hostDocument(o)} --tags ${n.pascal} --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json`,
+      generate: `moderato-api generate --input ${hostDocument(o)} --tags ${o.module} --output src/api/generated && moderato-i18n generate`,
+      build: `moderato-api check --input ${hostDocument(o)} --tags ${o.module} --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json`,
       typecheck: 'tsc -p tsconfig.json',
       lint: 'eslint . && moderato-i18n validate --sources src',
       test: 'vitest run',
@@ -141,7 +143,7 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
 
 const problem = { $ref: '#/components/schemas/ProblemDetails' };
 
-function openApi(n: FeatureNames) {
+function openApi(n: FeatureNames, module: string) {
   const item = `${n.pascal}Response`;
   return json({
     openapi: '3.2.0',
@@ -154,7 +156,7 @@ function openApi(n: FeatureNames) {
       [`/api/${n.kebab}`]: {
         get: {
           operationId: `List${n.pascal}`,
-          tags: [n.pascal],
+          tags: [module],
           parameters: [
             { name: 'page', in: 'query', schema: { type: 'integer', format: 'int32', default: 1 } },
             { name: 'pageSize', in: 'query', schema: { type: 'integer', format: 'int32', default: 25 } },
@@ -172,7 +174,7 @@ function openApi(n: FeatureNames) {
       [`/api/${n.kebab}/{id}`]: {
         get: {
           operationId: `Get${n.pascal}`,
-          tags: [n.pascal],
+          tags: [module],
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
           responses: {
             '200': {
@@ -499,8 +501,8 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
     directory: `features-${n.kebab}`,
     packageName: `${options.scope}/features-${n.kebab}`,
     namespace: n.kebab,
-    starterOpenApi: openApi(n),
-    tag: n.pascal,
+    starterOpenApi: openApi(n, options.module),
+    tag: options.module,
     baseLocalePath: `src/locales/${base}.json`,
     files: {
       'package.json': packageJson(n, options),

@@ -270,8 +270,8 @@ try {
   write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument);
   console.log('   api: a changed OpenAPI document is reported as drift, as designed');
 
-  step(`pnpm gen:feature --args ${FRONTEND_FEATURE}`);
-  pnpm(['gen:feature', '--args', FRONTEND_FEATURE]);
+  step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);
+  pnpm(['gen:feature', '--args', FRONTEND_FEATURE, MODULE]);
   // The generator lists the feature's end-to-end area next to the template's @app (#58).
   const e2eAreas = JSON.parse(read('src', 'js', 'apps', 'e2e', 'areas.json')).areas;
   if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/js/features/features-${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/js/apps/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);

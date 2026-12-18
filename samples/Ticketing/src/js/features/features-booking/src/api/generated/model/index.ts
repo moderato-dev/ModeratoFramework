@@ -6,11 +6,6 @@
  */
 
 export * from './applyDiscountCodeRequest.js';
-export * from './auditRecordItem.js';
-export * from './auditRecordItemScopeParameters.js';
-export * from './auditRecordsQuery.js';
-export * from './auditWireFieldChange.js';
-export * from './auditWireValue.js';
 export * from './cancellationReason.js';
 export * from './changeHallLayoutRequest.js';
 export * from './createDiscountCodeRequest.js';
@@ -39,7 +34,6 @@ export * from './orderLineResponse.js';
 export * from './orderListItem.js';
 export * from './orderResponse.js';
 export * from './orderState.js';
-export * from './pagedResultOfAuditRecordItem.js';
 export * from './pagedResultOfDiscountCodeListItem.js';
 export * from './pagedResultOfHallListItem.js';
 export * from './pagedResultOfOrderListItem.js';

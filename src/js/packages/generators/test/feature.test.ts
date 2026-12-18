@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { featureNames, featureTemplate, renderFeature, validateFeatureName } from '../src/index.js';
 
-const options = { name: 'customer-notes', scope: '@acme', app: 'Acme', moderatoVersion: '0.1.0' };
+const options = { name: 'customer-notes', scope: '@acme', app: 'Acme', module: 'Notes', moderatoVersion: '0.1.0' };
 
 describe('Feature names', () => {
   it('derive every spelling from kebab-case', () => {
@@ -50,10 +50,10 @@ describe('The feature template', () => {
     expect(pkg.scripts['build']).toContain('moderato-i18n check');
   });
 
-  it('generates from the host document filtered to its module', () => {
+  it('generates from the host document filtered to its module (the tag is the module name, not the feature name)', () => {
     const host = '../../../Acme.Host/openapi/Acme.Host.json';
-    expect(pkg.scripts['generate']).toContain(`--input ${host} --tags CustomerNotes --output src/api/generated`);
-    expect(pkg.scripts['build']).toContain(`moderato-api check --input ${host} --tags CustomerNotes`);
+    expect(pkg.scripts['generate']).toContain(`--input ${host} --tags Notes --output src/api/generated`);
+    expect(pkg.scripts['build']).toContain(`moderato-api check --input ${host} --tags Notes`);
   });
 
   it('writes no placeholder OpenAPI document', () => {
@@ -142,10 +142,10 @@ describe('The feature template', () => {
 describe('Rendering a feature', () => {
   it('adds the generated API and message types, so it builds at once', async () => {
     const feature = await renderFeature(options);
-    expect(feature.files['src/api/generated/index.ts']).toContain("export * from './customer-notes/customer-notes.js'");
-    expect(feature.files['src/api/generated/customer-notes/customer-notes.ts']).toContain(
-      'export const getCustomerNotes = async (',
-    );
+    expect(feature.files['src/api/generated/index.ts']).toContain("export * from './notes/notes.js'");
+    expect(feature.files['src/api/generated/index.ts']).toMatch(/^\/\/ moderato-api:starter/);
+    expect(feature.files['.gitattributes']).toContain('linguist-generated');
+    expect(feature.files['src/api/generated/notes/notes.ts']).toContain('export const getCustomerNotes = async (');
     expect(feature.files['src/locales/messages.gen.ts']).toContain("'customer-notes': CustomerNotesMessages");
   });
 });

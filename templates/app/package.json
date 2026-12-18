@@ -21,7 +21,6 @@
   "devDependencies": {
     "@moderato-dev/generators": "MODERATO_VERSION",
     "@turbo/gen": "2.11.14",
-    "orval": "8.54.0",
     "turbo": "2.11.14",
     "typescript": "6.0.3"
   },
@@ -37,12 +36,7 @@
       "@moderato-dev/tsconfig": "file:LOCAL_JS_PATH/moderato-dev-tsconfig-MODERATO_VERSION.tgz",
       "@moderato-dev/ui-contracts": "file:LOCAL_JS_PATH/moderato-dev-ui-contracts-MODERATO_VERSION.tgz",
       "@moderato-dev/ui-tailwind": "file:LOCAL_JS_PATH/moderato-dev-ui-tailwind-MODERATO_VERSION.tgz"
-    },
-//#endif
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "openapi-typescript>typescript": "6"
-      }
     }
+//#endif
   }
 }

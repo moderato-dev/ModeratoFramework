@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { generateClient } from '@moderato-dev/api/node';
+import { generateClient, starterMarker } from '@moderato-dev/api/node';
 import { generateMessageTypes } from '@moderato-dev/i18n/node';
 import { featureTemplate, type FeatureOptions } from './feature.js';
 
@@ -25,7 +25,14 @@ export async function renderFeature(
     packageName: template.packageName,
     files: {
       ...template.files,
-      ...Object.fromEntries(Object.entries(client).map(([path, content]) => [`src/api/generated/${path}`, content])),
+      ...Object.fromEntries(
+        Object.entries(client).map(([path, content]) => [
+          `src/api/generated/${path}`,
+          path === 'index.ts'
+            ? `${starterMarker}: stands in for the module's operations until \`pnpm generate\` finds them in the host document\n${content}`
+            : content,
+        ]),
+      ),
       'src/locales/messages.gen.ts': messages,
       '.gitattributes': 'src/api/generated/** linguist-generated\n',
     },

@@ -24,13 +24,19 @@ const register = (fixed?: Parameters<typeof registerModeratoGenerators>[1]) =>
 
 describe('The moderato-feature generator', () => {
   it('asks for the name, directory, app, scope and version by default', () => {
-    expect(register()).toEqual(['name', 'directory', 'app', 'scope', 'moderatoVersion']);
+    expect(register()).toEqual(['name', 'module', 'directory', 'app', 'scope', 'moderatoVersion']);
   });
 
   it('does not ask what the app fixed once: only the name is left', () => {
-    expect(register({ directory: 'src/js/features', scope: '@acme', app: 'Acme', moderatoVersion: '1.2.0' })).toEqual([
-      'name',
-    ]);
+    expect(
+      register({
+        directory: 'src/js/features',
+        scope: '@acme',
+        app: 'Acme',
+        module: 'Notes',
+        moderatoVersion: '1.2.0',
+      }),
+    ).toEqual(['name']);
   });
 
   it("writes the locale files of the app's languages.json when the app fixes no languages", async () => {
@@ -38,7 +44,7 @@ describe('The moderato-feature generator', () => {
     try {
       writeFileSync(join(app, 'languages.json'), JSON.stringify({ base: 'fr', extra: ['en'] }));
       const { actions } = generator(
-        { directory: 'src/js/features', scope: '@acme', app: 'Acme', moderatoVersion: '1.2.0' },
+        { directory: 'src/js/features', scope: '@acme', app: 'Acme', module: 'Notes', moderatoVersion: '1.2.0' },
         app,
       );
       const action = (actions as PlopTypes.ActionType[])[0] as PlopTypes.CustomActionFunction;
