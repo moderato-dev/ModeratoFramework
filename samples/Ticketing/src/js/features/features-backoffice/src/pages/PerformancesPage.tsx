@@ -6,13 +6,14 @@ import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { allHalls, api, backofficeQueries, findPerformances } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { allHalls, backofficeQueries, findPerformances } from '../api/index.js';
+import { schedulePerformance } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { isBusinessProblem, problemText } from '../format.js';
 import { Pager } from '../Pager.js';
 import { performanceRoute, performancesRoute as route } from '../routes.js';
 
-type Item = components['schemas']['PerformanceListItem'];
+type Item = Model.PerformanceListItem;
 export const stateTone: Record<Item['state'], Tone> = { Draft: 'neutral', OnSale: 'success', Cancelled: 'warning', Completed: 'info' };
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -39,7 +40,7 @@ function SchedulePerformance() {
   const { t } = useTranslation('backoffice');
   const navigate = useNavigate();
   const { data: halls } = useQuery(allHalls);
-  const schedule = useApiMutation(api, 'post', '/api/catalog/performances', { invalidates: [backofficeQueries.all()] });
+  const schedule = useApiMutation((v: { body: Parameters<typeof schedulePerformance>[0] }, init) => schedulePerformance(v.body, init), { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { hallId: null as string | null, title: '', date: null as string | null, startTime: '', endTime: '' },

@@ -5,13 +5,14 @@ import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Tabl
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, backofficeQueries, findPayments } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { backofficeQueries, findPayments } from '../api/index.js';
+import { refundPayment } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { formatMoney, isBusinessProblem, problemText } from '../format.js';
 import { Pager } from '../Pager.js';
 import { paymentsRoute as route } from '../routes.js';
 
-type Item = components['schemas']['PaymentListItem'];
+type Item = Model.PaymentListItem;
 const stateTone: Record<Item['state'], Tone> = { Pending: 'warning', Succeeded: 'success', Failed: 'danger', Cancelled: 'neutral', Refunded: 'info' };
 
 export function PaymentsPage() {
@@ -48,14 +49,14 @@ export function PaymentsPage() {
 
 function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
   const { t } = useTranslation('backoffice');
-  const refund = useApiMutation(api, 'post', '/api/payments/{paymentId}/refund', { invalidates: [backofficeQueries.all()] });
+  const refund = useApiMutation((v: { paymentId: string; body: Parameters<typeof refundPayment>[1] }, init) => refundPayment(v.paymentId, v.body, init), { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { reason: '' },
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await refund.mutateAsync({ params: { path: { paymentId: payment.paymentId } }, body: { reason: value.reason.trim() } });
+        await refund.mutateAsync({ paymentId: payment.paymentId, body: { reason: value.reason.trim() } });
         onClose();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);

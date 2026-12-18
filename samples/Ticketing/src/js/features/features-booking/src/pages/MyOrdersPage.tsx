@@ -4,11 +4,11 @@ import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type Tab
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { findMyOrders } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import type * as Model from '../api/generated/model/index.js';
 import { formatMoney } from '../format.js';
 import { myOrdersRoute as route } from '../routes.js';
 
-type Item = components['schemas']['OrderListItem'];
+type Item = Model.OrderListItem;
 const stateTone: Record<Item['state'], Tone> = { Pending: 'info', AwaitingPayment: 'warning', Paid: 'success', Cancelled: 'neutral', Expired: 'neutral', Refunded: 'neutral' };
 
 export function MyOrdersPage() {

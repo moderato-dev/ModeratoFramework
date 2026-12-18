@@ -21,7 +21,7 @@
   "devDependencies": {
     "@moderato-dev/generators": "MODERATO_VERSION",
     "@turbo/gen": "2.11.14",
-    "openapi-typescript": "7.13.0",
+    "orval": "8.54.0",
     "turbo": "2.11.14",
     "typescript": "6.0.3"
   },
