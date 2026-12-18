@@ -34,7 +34,7 @@ describe('queryScope', () => {
       'detail',
       'a1',
     ]);
-    expect(accounts.queryOptions('list', () => Promise.resolve([])).queryKey).toEqual(['accounts', 'list']);
+    expect(accounts.queryOptions('list', () => Promise.resolve([]), []).queryKey).toEqual(['accounts', 'list']);
   });
 
   it('passes the signal in the request init', async () => {
@@ -43,10 +43,14 @@ describe('queryScope', () => {
     const { result } = renderHook(
       () =>
         useQuery(
-          accounts.queryOptions('detail', (init) => {
-            received = init.signal;
-            return Promise.resolve(account);
-          }),
+          accounts.queryOptions(
+            'detail',
+            (init) => {
+              received = init.signal;
+              return Promise.resolve(account);
+            },
+            ['a1'],
+          ),
         ),
       { wrapper },
     );
@@ -86,7 +90,7 @@ describe('queryScope', () => {
     const { accounts, getAccount, wrapper } = setup({
       'GET /api/accounts/a1': { status: 404, body: { status: 404, code: 'accounts.not-found' } },
     });
-    const { result } = renderHook(() => useQuery(accounts.queryOptions('detail', (i) => getAccount('a1', i))), {
+    const { result } = renderHook(() => useQuery(accounts.queryOptions('detail', (i) => getAccount('a1', i), ['a1'])), {
       wrapper,
     });
     await waitFor(() => {

@@ -27,24 +27,28 @@ export type ApiFetch = <T = unknown>(url: string, init?: ApiRequestInit) => Prom
 
 /**
  * `If-Match` for an update: the strong ETag `"<version>"` built from the `version` of the data you read
- * (or a version number). `setPriceList(id, body, ifMatch(performance))`.
+ * (or a version number; never an already quoted ETag). `setPriceList(id, body, ifMatch(performance))`.
  */
-export function ifMatch(data: { readonly version: number | string } | number | string): {
+export function ifMatch(data: { readonly version: number } | number): {
   headers: { 'If-Match': string };
 } {
   const version = typeof data === 'object' ? data.version : data;
   return { headers: { 'If-Match': `"${version}"` } };
 }
 
-const isAbort = (e: unknown): boolean => e instanceof DOMException && e.name === 'AbortError';
+const isAbort = (e: unknown): boolean => (e as { name?: unknown } | null)?.name === 'AbortError';
 
+const notJson = Symbol('notJson');
+
+/** The parsed JSON body, `undefined` when empty, `notJson` when the content type is not JSON or the text does not parse. */
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
   if (!text) return undefined;
+  if (response.ok && !(response.headers.get('content-type') ?? '').includes('json')) return notJson;
   try {
     return JSON.parse(text) as unknown;
   } catch {
-    return undefined;
+    return response.ok ? notJson : undefined;
   }
 }
 
@@ -59,7 +63,7 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     if (csrf) headers.set(csrf.header, csrf.value);
     if (typeof rest.body === 'string' && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
     const key = idempotencyKey ?? (method === 'POST' ? crypto.randomUUID() : undefined);
-    if (key) headers.set('Idempotency-Key', key);
+    if (key && !headers.has('Idempotency-Key')) headers.set('Idempotency-Key', key);
     const info = { method, path: url };
     let response: Response;
     try {
@@ -78,6 +82,11 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
       throw problem;
     }
     const body = await readBody(response);
+    if (body === notJson) {
+      const problem = ApiProblem.from(response.status, undefined);
+      options.onProblem?.(problem, info);
+      throw problem;
+    }
     if (!response.ok) {
       const problem = ApiProblem.from(response.status, body);
       options.onProblem?.(problem, info);

@@ -10,7 +10,7 @@
 ## API layer (`@moderato-dev/api`, source `src/js/packages/api/src`)
 - Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> --output src/api/schema.gen.ts`; `moderato-api check` (same args) fails when the file is out of date; `build` runs it. Also types the HTTP `QUERY` verb.
 - The generated client (ADR-0048) calls `apiFetch`, the mutator of `@moderato-dev/api`: `createApiFetch({ baseUrl })`; in apps use the shell's `appFetch` (created after startup). It returns the 2xx body (`undefined` for 204) or throws `ApiProblem`; an aborted request throws its `AbortError` and is not reported.
-- Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (`init.idempotencyKey` sets it on any method; `useApiMutation` keeps one per `mutate` variables object across retries and re-submits).
+- Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (`init.idempotencyKey` sets it on any method; `useApiMutation` keeps one per `mutate` variables object across retries and re-submits). Pass a new variables object per intended action and never change it in place: the key belongs to the object (reuse replays the first response, in-place change gets a 422).
 - Concurrency: `ifMatch(data)` (or a version number) returns `{ headers: { 'If-Match': '"<version>"' } }` from the `version` in the body, no ETag is kept on the data: `updatePriceList(id, body, ifMatch(performance))`.
 - `ApiProblem` (`kind`: `validation | unauthorized | forbidden | business | server | network`; `status`, `detail`, `code`, `messageKey`, `parameters`, `traceId`, `fieldErrors`, `isNotFound`, `isConcurrencyConflict`: code `concurrency.*`, never the status alone, since a `StateConflictError` is also 409). `isApiProblem(e)` narrows.
 - Paging: `PagedResult<T>`, `PageRequest` (1-based, default 25, max 100), `normalizePageRequest`, `pageRange`, `paginationOf` (props for `Pagination`).
@@ -20,7 +20,7 @@
 // src/js/features/features-demo/src/api/index.ts: `listDemoRequest`, `getDemoRequest` = generated functions (S3 of #44)
 export const demoQueries = queryScope('demo');   // keys: ['demo'], ['demo', name], ['demo', name, ...keyArgs]
 export const listDemo = (search: DemoSearch) =>
-  demoQueries.queryOptions('list', (init) => listDemoRequest(search, init), [search]);   // init carries the abort signal
+  demoQueries.queryOptions('list', (init) => listDemoRequest(search, init), [search]);   // init carries the abort signal; keyArgs (required) = every argument of the request
 export const getDemo = (id: string) => demoQueries.queryOptions('detail', (init) => getDemoRequest(id, init), [id]);
 ```
 ```ts

@@ -83,6 +83,42 @@ describe('apiFetch', () => {
   });
 });
 
+describe('apiFetch with a body that is not JSON', () => {
+  const html = () => new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html' } });
+
+  it('throws a server problem for a 2xx answer that is not JSON', async () => {
+    const onProblem = vi.fn();
+    const { apiFetch } = setup({ 'GET /api/a': html }, onProblem);
+    const error = await apiFetch('/a').catch((e: unknown) => e);
+    expect(isApiProblem(error) && error.kind).toBe('server');
+    expect(onProblem).toHaveBeenCalledOnce();
+  });
+
+  it('throws a server problem for a 2xx JSON content type with an unparsable body', async () => {
+    const broken = () => new Response('{', { status: 200, headers: { 'content-type': 'application/json' } });
+    const { apiFetch } = setup({ 'GET /api/a': broken });
+    const error = await apiFetch('/a').catch((e: unknown) => e);
+    expect(isApiProblem(error) && error.kind).toBe('server');
+  });
+
+  it('throws a server problem for a 502 with an HTML body', async () => {
+    const bad = () =>
+      new Response('<html>Bad gateway</html>', { status: 502, headers: { 'content-type': 'text/html' } });
+    const { apiFetch } = setup({ 'GET /api/a': bad });
+    const error = await apiFetch('/a').catch((e: unknown) => e);
+    expect(isApiProblem(error) && error.kind).toBe('server');
+    expect(isApiProblem(error) && error.status).toBe(502);
+  });
+});
+
+describe('apiFetch headers', () => {
+  it('keeps an Idempotency-Key header the caller set', async () => {
+    const { apiFetch, calls } = setup({ 'POST /api/a': { status: 201, body: {} } });
+    await apiFetch('/a', { method: 'POST', body: '{}', headers: { 'Idempotency-Key': 'own' } });
+    expect(calls[0]?.headers.get('Idempotency-Key')).toBe('own');
+  });
+});
+
 describe('ifMatch', () => {
   it('formats the version of the data as a strong ETag', () => {
     expect(ifMatch({ version: 7 })).toEqual({ headers: { 'If-Match': '"7"' } });

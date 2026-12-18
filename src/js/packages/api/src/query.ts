@@ -23,7 +23,7 @@ function keyFor(variables: object): string {
 /**
  * The query key factory of a feature: keys `[scope]`, `[scope, name]`, `[scope, name, ...keyArgs]`.
  * `queryOptions` takes a generated function (GET or QUERY) and returns TanStack `queryOptions`
- * (typed data, `ApiProblem` error); spread to override (`staleTime`).
+ * (`keyArgs` = every argument that changes the result, `[]` for none: one cache entry per distinct value; typed data, `ApiProblem` error); spread to override (`staleTime`).
  */
 export function queryScope<const Scope extends string>(scope: Scope) {
   return {
@@ -35,10 +35,10 @@ export function queryScope<const Scope extends string>(scope: Scope) {
     queryOptions: <Data>(
       name: string,
       fn: (init: { signal: AbortSignal }) => Promise<Data>,
-      keyArgs?: readonly unknown[],
+      keyArgs: readonly unknown[],
     ) =>
       queryOptions<Data, ApiProblem, Data>({
-        queryKey: [scope, name, ...(keyArgs ?? [])],
+        queryKey: [scope, name, ...keyArgs],
         queryFn: ({ signal }) => fn({ signal }),
       }),
   };
@@ -57,6 +57,8 @@ export interface ApiMutationOptions<Data, Variables> extends Omit<
 /**
  * A mutation on one generated function: `fn(variables, init)` gets the `Idempotency-Key` in `init`,
  * one per variables object (kept across retries and re-submits of the same `mutate` variables).
+ * Pass a new variables object per intended action and never change it in place: the key belongs to the object
+ * (reusing it replays the first response, changing it in place gets a 422).
  * `ApiProblem` errors, invalidation of related keys.
  */
 export function useApiMutation<Data, Variables extends object>(
