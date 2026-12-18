@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { generateClient, hasTaggedOperations, starterMarker } from '@moderato-dev/api/node';
 import { generateMessageTypes } from '@moderato-dev/i18n/node';
@@ -51,14 +51,21 @@ export async function writeFeature(
   options: FeatureOptions,
   exists: (path: string) => boolean,
 ): Promise<string> {
-  const directory = join(parentDirectory, featureTemplate(options).directory);
-  if (exists(directory)) throw new Error(`${directory} already exists.`);
-  const hostPath = resolve(directory, hostDocument(options));
-  const host = existsSync(hostPath)
-    ? (JSON.parse(readFileSync(hostPath, 'utf8')) as Record<string, unknown>)
-    : undefined;
-  const feature = await renderFeature(options, host);
-  const root = directory;
+  const { directory: name } = featureTemplate(options);
+  const root = join(parentDirectory, name);
+  if (exists(root)) throw new Error(`${root} already exists.`);
+  const hostPath = resolve(root, hostDocument(options));
+  let feature;
+  if (exists(hostPath)) {
+    try {
+      feature = await renderFeature(options, JSON.parse(readFileSync(hostPath, 'utf8')) as Record<string, unknown>);
+    } catch (error) {
+      throw new Error(
+        `The host OpenAPI document ${hostPath} cannot be used (${String(error)}): rebuild the host (dotnet build) and retry.`,
+        { cause: error },
+      );
+    }
+  } else feature = await renderFeature(options);
   for (const [path, content] of Object.entries(feature.files)) {
     const target = join(root, path);
     mkdirSync(dirname(target), { recursive: true });

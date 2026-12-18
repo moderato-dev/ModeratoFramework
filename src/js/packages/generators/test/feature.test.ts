@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { generateClient } from '@moderato-dev/api/node';
 import { featureNames, featureTemplate, renderFeature, validateFeatureName, writeFeature } from '../src/index.js';
 
 const options = { name: 'customer-notes', scope: '@acme', app: 'Acme', module: 'Notes', moderatoVersion: '0.1.0' };
@@ -168,9 +169,14 @@ describe('Rendering a feature', () => {
 
   it('generates from the host document when it already holds the module, so the committed client matches `generate`', async () => {
     const feature = await renderFeature(options, hostDocument);
-    expect(feature.files['src/api/generated/index.ts']).not.toContain('moderato-api:starter');
+    const expected = await generateClient(hostDocument, { tags: ['Notes'] });
+    const generated = Object.fromEntries(
+      Object.entries(feature.files).filter(([path]) => path.startsWith('src/api/generated/')),
+    );
+    expect(generated).toEqual(
+      Object.fromEntries(Object.entries(expected).map(([path, content]) => [`src/api/generated/${path}`, content])),
+    );
     expect(feature.files['src/api/generated/notes/notes.ts']).toContain('listHostNotes');
-    expect(feature.files['src/api/generated/notes/notes.ts']).not.toContain('getCustomerNotes');
   });
 
   it('keeps the starter when the host document lacks the module', async () => {
@@ -184,8 +190,21 @@ describe('Rendering a feature', () => {
     try {
       mkdirSync(join(app, 'src', 'Acme.Host', 'openapi'), { recursive: true });
       writeFileSync(join(app, 'src', 'Acme.Host', 'openapi', 'Acme.Host.json'), JSON.stringify(hostDocument));
-      const root = await writeFeature(join(app, 'src', 'js', 'features'), options, () => false);
+      const root = await writeFeature(join(app, 'src', 'js', 'features'), options, existsSync);
       expect(readFileSync(join(root, 'src/api/generated/notes/notes.ts'), 'utf8')).toContain('listHostNotes');
+    } finally {
+      rmSync(app, { recursive: true, force: true });
+    }
+  });
+
+  it('names the host document and says to rebuild the host when it cannot be read', async () => {
+    const app = mkdtempSync(join(tmpdir(), 'moderato-feature-'));
+    try {
+      mkdirSync(join(app, 'src', 'Acme.Host', 'openapi'), { recursive: true });
+      writeFileSync(join(app, 'src', 'Acme.Host', 'openapi', 'Acme.Host.json'), '{ "paths": ');
+      await expect(writeFeature(join(app, 'src', 'js', 'features'), options, existsSync)).rejects.toThrow(
+        /Acme\.Host\.json.*rebuild the host/s,
+      );
     } finally {
       rmSync(app, { recursive: true, force: true });
     }

@@ -22,10 +22,10 @@ function ensureGitattributes(cwd: string, output: string): void {
   else appendFileSync(file, `${current.endsWith('\n') ? '' : '\n'}${line}\n`);
 }
 
-/** Returns the exit code. */
 /** CI is on for any value but empty, `false` or `0` (case-insensitive). */
 const isCi = (): boolean => !['', 'false', '0'].includes((process.env.CI ?? '').trim().toLowerCase());
 
+/** Returns the exit code. */
 export async function main(argv: string[]): Promise<number> {
   const { positionals, values } = parseArgs({
     args: argv,
