@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { generate as OrvalGenerate } from 'orval';
 
 export interface GenerateClientOptions {
@@ -127,17 +129,28 @@ const withExplicitImports = (content: string): string =>
     .replace(/from '(\.\.?)\/model'/g, "from '$1/model/index.js'")
     .replace(/from '\.\.\/\.\/fetch\.js'/g, "from '../fetch.js'");
 
+/**
+ * `turbo gen` bundles the generator config into CommonJS, where `import.meta.url` is empty and an `import()` becomes a
+ * `require`. orval bundled or required that way fails (`createRequire(import.meta.url)`), so there it must load through
+ * a real `import()` that no bundler touches, from the app that installs it.
+ */
+const nativeImport: (specifier: string) => Promise<unknown> =
+  (import.meta.url as string | undefined) === undefined
+    ? // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the only way to keep `import()` native inside a CommonJS bundle
+      (new Function('specifier', 'return import(specifier)') as (specifier: string) => Promise<unknown>)
+    : (specifier) => import(/* @vite-ignore */ specifier);
+
 /** orval is an optional peer dependency: only the apps that run `moderato-api generate` install it. */
 async function loadOrval(): Promise<{ generate: typeof OrvalGenerate }> {
+  let path: string;
   try {
-    return await import('orval');
-  } catch (error) {
-    if ((error as { code?: string }).code === 'ERR_MODULE_NOT_FOUND')
-      throw new Error(
-        'orval is not installed: add it to devDependencies (exact version of @moderato-dev/api, pnpm add -D orval).',
-      );
-    throw error;
+    path = createRequire(join(process.cwd(), 'package.json')).resolve('orval');
+  } catch {
+    throw new Error(
+      'orval is not installed: add it to devDependencies (exact version of @moderato-dev/api, pnpm add -D orval).',
+    );
   }
+  return (await nativeImport(pathToFileURL(path).href)) as { generate: typeof OrvalGenerate };
 }
 
 function readTree(root: string, directory = root, into: GeneratedFiles = {}): GeneratedFiles {
