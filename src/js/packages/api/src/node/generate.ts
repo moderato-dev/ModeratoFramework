@@ -1,7 +1,7 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { generate } from 'orval';
+import type { generate as OrvalGenerate } from 'orval';
 
 export interface GenerateClientOptions {
   /** Keep only the operations that have one of these tags (until #85 splits the host document per module). */
@@ -57,6 +57,19 @@ const withExplicitImports = (content: string): string =>
     .replace(/from '(\.\.?)\/model'/g, "from '$1/model/index.js'")
     .replace(/from '\.\.\/\.\/fetch\.js'/g, "from '../fetch.js'");
 
+/** orval is an optional peer dependency: only the apps that run `moderato-api generate` install it. */
+async function loadOrval(): Promise<{ generate: typeof OrvalGenerate }> {
+  try {
+    return await import('orval');
+  } catch (error) {
+    if ((error as { code?: string }).code === 'ERR_MODULE_NOT_FOUND')
+      throw new Error(
+        'orval is not installed: add it to devDependencies (exact version of @moderato-dev/api, pnpm add -D orval).',
+      );
+    throw error;
+  }
+}
+
 function readTree(root: string, directory = root, into: GeneratedFiles = {}): GeneratedFiles {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
@@ -71,6 +84,7 @@ function readTree(root: string, directory = root, into: GeneratedFiles = {}): Ge
  * and returns the files: `<tag>/<tag>.ts`, `model/`, `index.ts` and the two-line `fetch.ts`. Writes nothing outside a temp folder.
  */
 export async function generateClient(document: Json, options: GenerateClientOptions = {}): Promise<GeneratedFiles> {
+  const { generate } = await loadOrval();
   const work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
   const log = console.log;
   try {
@@ -89,6 +103,8 @@ export async function generateClient(document: Json, options: GenerateClientOpti
           mode: 'tags-split',
           client: 'fetch',
           clean: false,
+          // A path parameter is data, not URL structure: `getX('a/b')` must not reach another endpoint.
+          urlEncodeParameters: true,
           // Relative imports with a `.js` extension: valid under NodeNext and Bundler alike.
           tsconfig: { compilerOptions: { module: 'nodenext', moduleResolution: 'nodenext' } },
           override: {
@@ -101,9 +117,16 @@ export async function generateClient(document: Json, options: GenerateClientOpti
     );
     console.log = log;
     writeFileSync(join(out, 'fetch.ts'), fetchFile(options.fetch));
-    return Object.fromEntries(
-      Object.entries(readTree(out)).map(([path, content]) => [path, withExplicitImports(content)]),
+    const raw = readTree(out);
+    const files = Object.fromEntries(
+      Object.entries(raw).map(([path, content]) => [path, withExplicitImports(content)]),
     );
+    const hasModels = Object.keys(raw).some((path) => path.startsWith('model/'));
+    if (hasModels && Object.entries(raw).every(([path, content]) => files[path] === content))
+      throw new Error(
+        'moderato-api: the import rewrite matched nothing: the orval output format changed, update withExplicitImports.',
+      );
+    return files;
   } finally {
     console.log = log;
     rmSync(work, { recursive: true, force: true });
@@ -123,8 +146,12 @@ export function changedFiles(directory: string, files: GeneratedFiles): string[]
     .sort();
 }
 
-/** Replaces the generated folder with `files`. */
+/** Replaces the generated folder with `files`; refuses a folder that holds anything but a previous generation (`fetch.ts` is its marker). */
 export function writeClient(directory: string, files: GeneratedFiles): void {
+  if (existsSync(directory) && readdirSync(directory).length > 0 && !existsSync(join(directory, 'fetch.ts')))
+    throw new Error(
+      `${directory} is not a generated folder (no fetch.ts): refusing to replace it. Choose another --output.`,
+    );
   rmSync(directory, { recursive: true, force: true });
   for (const [path, content] of Object.entries(files)) {
     const target = join(directory, path);

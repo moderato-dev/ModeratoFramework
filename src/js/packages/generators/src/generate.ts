@@ -27,6 +27,7 @@ export async function renderFeature(
       ...template.files,
       ...Object.fromEntries(Object.entries(client).map(([path, content]) => [`src/api/generated/${path}`, content])),
       'src/locales/messages.gen.ts': messages,
+      '.gitattributes': 'src/api/generated/** linguist-generated\n',
     },
   };
 }

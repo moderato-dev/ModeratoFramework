@@ -26,7 +26,7 @@
   },
   "peerDependencies": {
     "@turbo/gen": "^2.11.0",
-    "openapi-typescript": "^7.13.0",
+    "orval": "8.54.0",
     "typescript": ">=6.0 <6.1"
   },
   "devDependencies": {
@@ -35,8 +35,9 @@
     "@turbo/gen": "2.11.14",
     "@types/node": "24.19.5",
     "eslint": "9.39.5",
-    "openapi-typescript": "7.13.0",
+    "orval": "8.54.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
-  }
+  },
+  "peerDependenciesMeta": null
 }

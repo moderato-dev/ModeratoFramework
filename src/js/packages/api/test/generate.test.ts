@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { generateClient, type GeneratedFiles } from '../src/node/generate.js';
+import { generateClient, writeClient, type GeneratedFiles } from '../src/node/generate.js';
 import { main } from '../src/node/cli.js';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
@@ -82,6 +82,51 @@ describe('the generated functions call apiFetch with the request init', () => {
     expect(init.idempotencyKey).toBe('k1');
     expect(init.method).toBe('PUT');
     expect(init.body).toBe('{"name":"x"}');
+  });
+});
+
+describe('path parameters', () => {
+  it('a path parameter is URL-encoded', async () => {
+    const files = await generateClient(document);
+    const asModule = (code: string) => `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
+    const probe = asModule(
+      'export const apiFetch = (url, init) => { (globalThis.__urls ??= []).push(url); return Promise.resolve(undefined); };',
+    );
+    const js = ts
+      .transpileModule(files['banking/banking.ts'] ?? '', { compilerOptions: { target: ts.ScriptTarget.ES2022 } })
+      .outputText.replace(/'\.\.\/fetch\.js'/, `'${probe}'`);
+    const generated = (await import(/* @vite-ignore */ asModule(js))) as Record<
+      string,
+      (...args: unknown[]) => Promise<unknown>
+    >;
+    const urls: string[] = [];
+    (globalThis as { __urls?: string[] }).__urls = urls;
+    await generated.getAccount!('a/b?x=1');
+    expect(urls[0]).toBe('/banking/accounts/a%2Fb%3Fx%3D1');
+  });
+});
+
+describe('writing the generated folder', () => {
+  let work = '';
+  afterEach(() => {
+    rmSync(work, { recursive: true, force: true });
+  });
+
+  it('refuses to replace a folder that is not generated', () => {
+    work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
+    writeFileSync(join(work, 'mine.ts'), 'export const mine = 1;\n');
+    expect(() => {
+      writeClient(work, { 'fetch.ts': 'x\n' });
+    }).toThrow(/not a generated folder/);
+    expect(existsSync(join(work, 'mine.ts'))).toBe(true);
+  });
+
+  it('replaces a generated folder and creates a missing one', () => {
+    work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
+    const folder = join(work, 'generated');
+    writeClient(folder, { 'fetch.ts': 'a\n', 'old.ts': 'b\n' });
+    writeClient(folder, { 'fetch.ts': 'a\n' });
+    expect(existsSync(join(folder, 'old.ts'))).toBe(false);
   });
 });
 

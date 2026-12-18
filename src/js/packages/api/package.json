@@ -30,7 +30,8 @@
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.108.0",
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "orval": "8.54.0"
   },
   "devDependencies": {
     "@moderato-dev/eslint-config": "workspace:*",
@@ -44,12 +45,15 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "jsdom": "31.1.0",
+    "orval": "8.54.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
-  "dependencies": {
-    "orval": "8.54.0"
+  "peerDependenciesMeta": {
+    "orval": {
+      "optional": true
+    }
   }
 }

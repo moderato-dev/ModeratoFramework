@@ -10,7 +10,7 @@ const usage = `Usage: moderato-api <generate|check> --input <openapi.json> --out
 
   --output   The generated folder, e.g. src/api/generated (marked linguist-generated in .gitattributes)
   --tags     Keep only the operations with these tags (until the host document is split per module)
-  --fetch    Module that exports apiFetch; default the shell's instance`;
+  --fetch    Module that exports apiFetch, as imported from the generated folder (e.g. ../../fetch.js); default the shell's instance`;
 
 /** Marks the generated folder for GitHub's diff and language statistics. */
 function ensureGitattributes(cwd: string, output: string): void {

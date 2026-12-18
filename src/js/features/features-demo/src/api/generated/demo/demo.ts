@@ -45,7 +45,7 @@ export const getGetDemoUrl = (id: string,) => {
 
 
 
-  return `/api/demo/${id}`
+  return `/api/demo/${encodeURIComponent(String(id))}`
 }
 
 export const getDemo = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<DemoResponse> => {

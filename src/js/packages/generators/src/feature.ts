@@ -47,6 +47,7 @@ const toolVersions = {
   '@types/react-dom': '19.3.0',
   eslint: '9.39.5',
   jsdom: '31.1.0',
+  orval: '8.54.0',
   react: '19.3.1',
   'react-dom': '19.3.1',
   typescript: '6.0.3',
@@ -154,7 +155,6 @@ function openApi(n: FeatureNames) {
         get: {
           operationId: `List${n.pascal}`,
           tags: [n.pascal],
-          tags: [n.pascal],
           parameters: [
             { name: 'page', in: 'query', schema: { type: 'integer', format: 'int32', default: 1 } },
             { name: 'pageSize', in: 'query', schema: { type: 'integer', format: 'int32', default: 25 } },
@@ -172,7 +172,6 @@ function openApi(n: FeatureNames) {
       [`/api/${n.kebab}/{id}`]: {
         get: {
           operationId: `Get${n.pascal}`,
-          tags: [n.pascal],
           tags: [n.pascal],
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
           responses: {
