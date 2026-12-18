@@ -70,7 +70,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 |-|-|
 |Every issue|test first; `status/implemented` with commits + how it was verified; owner closes|
 |Every milestone|summary on its lead issue, self-review, questions to the owner|
-|Weekly|patch release; the weekly dependency PRs (Monday; Dependabot's one grouped PR, #134, until the cut-over below; then Renovate's, ADR-0037); triage new issues and gap entries|
+|Weekly|patch release; the weekly dependency PRs (Monday; Renovate, ADR-0037); triage new issues and gap entries|
 |Critical CVE|patch release as fast as possible|
 |Feature|ships with the next weekly release once verified|
 |.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
@@ -78,7 +78,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
 
 ## Dependency updates
-- `renovate.json` (ADR-0037) is ready but inert until the Renovate GitHub app is installed (owner action, #103). Renovate reads its config from `main`, so the cut-over is after the phase PR merges: install the app, then in the same hour merge a ready change that deletes the `updates` and `multi-ecosystem-groups` entries of `.github/dependabot.yml` (alerts stay on, never dismissed). Never both bots at once.
+- Dependency updates: Renovate (`renovate.json`, ADR-0037); dashboard issue in the repo. Dependabot only for alerts (repository setting, no `.github/dependabot.yml`; never dismissed). Never both bots.
 - The app template ships its own `renovate.json` (#80): one `moderato` group, automerge off by default.
 - Policy invariants are tested in `scripts/tests/renovate-config.test.mjs`; validate with `npx --package renovate renovate-config-validator`.
 
