@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "api:generate": "moderato-api generate --input ../../../ModeratoApp.Host/openapi/ModeratoApp.Host.json --output src/api/schema.gen.ts",
-    "api:check": "moderato-api check --input ../../../ModeratoApp.Host/openapi/ModeratoApp.Host.json --output src/api/schema.gen.ts",
+    "api:generate": "moderato-api generate --input ../../../ModeratoApp.Host/openapi/ModeratoApp.Host.json --output src/api/generated",
+    "api:check": "moderato-api check --input ../../../ModeratoApp.Host/openapi/ModeratoApp.Host.json --output src/api/generated",
     "generate": "moderato-i18n generate --namespace app",
     "build": "pnpm run api:check && moderato-i18n check --namespace app && tsc -p tsconfig.json && vite build",
     "preview": "vite preview",

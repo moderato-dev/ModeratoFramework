@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { featureNames, featureTemplate, renderFeature, validateFeatureName } from '../src/index.js';
 
-const options = { name: 'customer-notes', scope: '@acme', moderatoVersion: '0.1.0' };
+const options = { name: 'customer-notes', scope: '@acme', app: 'Acme', moderatoVersion: '0.1.0' };
 
 describe('Feature names', () => {
   it('derive every spelling from kebab-case', () => {
@@ -48,6 +48,20 @@ describe('The feature template', () => {
     expect(pkg.scripts['build']).toContain('moderato-api check');
     expect(pkg.scripts['build']).toContain('--output src/api/generated');
     expect(pkg.scripts['build']).toContain('moderato-i18n check');
+  });
+
+  it('generates from the host document filtered to its module', () => {
+    const host = '../../../Acme.Host/openapi/Acme.Host.json';
+    expect(pkg.scripts['generate']).toContain(`--input ${host} --tags CustomerNotes --output src/api/generated`);
+    expect(pkg.scripts['build']).toContain(`moderato-api check --input ${host} --tags CustomerNotes`);
+  });
+
+  it('writes no placeholder OpenAPI document', () => {
+    expect(Object.keys(template.files).filter((f) => f.startsWith('openapi/'))).toEqual([]);
+  });
+
+  it('exports one query scope named after the feature', () => {
+    expect(template.files['src/api/index.ts']).toContain("queryScope('customer-notes')");
   });
 
   it('lints with the feature boundaries', () => {
@@ -113,8 +127,8 @@ describe('The feature template', () => {
   });
 
   it('calls its module under /api, as the host mounts it (ADR-0044)', () => {
-    expect(template.files['openapi/customer-notes.json']).toContain('"/api/customer-notes/{id}"');
-    expect(template.files['openapi/customer-notes.json']).toContain('"operationId": "GetCustomerNotes"');
+    expect(template.starterOpenApi).toContain('"/api/customer-notes/{id}"');
+    expect(template.starterOpenApi).toContain('"operationId": "GetCustomerNotes"');
     expect(template.files['test/CustomerNotes.test.tsx']).toContain("url.pathname === '/api/customer-notes'");
   });
 

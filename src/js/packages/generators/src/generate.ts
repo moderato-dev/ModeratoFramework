@@ -9,11 +9,12 @@ export async function renderFeature(
   options: FeatureOptions,
 ): Promise<{ directory: string; packageName: string; files: Record<string, string> }> {
   const template = featureTemplate(options);
-  const openApi = template.files[template.openApiPath];
   const baseLocale = template.files[template.baseLocalePath];
-  if (openApi === undefined || baseLocale === undefined)
-    throw new Error('The feature template lacks its OpenAPI document or base locale.');
-  const client = await generateClient(JSON.parse(openApi) as Record<string, unknown>);
+  if (baseLocale === undefined) throw new Error('The feature template lacks its base locale.');
+  // The starter client stands in for the module's operations until the host document has them (`pnpm generate`).
+  const client = await generateClient(JSON.parse(template.starterOpenApi) as Record<string, unknown>, {
+    tags: [template.tag],
+  });
   const messages = generateMessageTypes({
     namespace: template.namespace,
     source: template.baseLocalePath.slice(template.baseLocalePath.lastIndexOf('/') + 1),

@@ -3,5 +3,5 @@ import { registerModeratoGenerators } from '@moderato-dev/generators';
 import type { PlopTypes } from '@turbo/gen';
 
 export default function generators(plop: PlopTypes.NodePlopAPI): void {
-  registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@ticketing', moderatoVersion: '0.1.0' });
+  registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@ticketing', app: 'Ticketing', moderatoVersion: '0.1.0' });
 }

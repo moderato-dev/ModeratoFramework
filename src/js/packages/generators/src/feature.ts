@@ -5,6 +5,8 @@ export interface FeatureOptions {
   name: string;
   /** npm scope of the app's packages (`@acme`). */
   scope: string;
+  /** The app's name in PascalCase (`Acme`): its API client generates from `../../../<App>.Host/openapi/<App>.Host.json`. */
+  app: string;
   /** Version range of the `@moderato-dev/*` packages: the framework version, or `workspace:*` inside the framework. */
   moderatoVersion: string;
   /** Permission that guards the feature's navigation entry; default `<name>.read`. */
@@ -21,10 +23,12 @@ export interface FeatureTemplate {
   directory: string;
   packageName: string;
   namespace: string;
-  /** Relative path → content. The generated generated API client and `messages.gen.ts` are added by `generateFeature`. */
+  /** Relative path → content. The generated API client and `messages.gen.ts` are added by `renderFeature`. */
   files: Record<string, string>;
-  /** Paths of the inputs for code generation. */
-  openApiPath: string;
+  /** Stand-in for the module's operations in the host document, only so the new feature compiles and tests at once; never written. */
+  starterOpenApi: string;
+  /** Tag of the module's operations in the host document. */
+  tag: string;
   baseLocalePath: string;
 }
 
@@ -49,6 +53,9 @@ const toolVersions = {
   vitest: '5.1.2',
 } as const;
 
+/** The host's OpenAPI document, written by the .NET host build (ADR-0048: filtered per module with `--tags` until #85). */
+const hostDocument = (o: FeatureOptions) => `../../../${o.app}.Host/openapi/${o.app}.Host.json`;
+
 function packageJson(n: FeatureNames, o: FeatureOptions) {
   const m = o.moderatoVersion;
   return json({
@@ -60,11 +67,8 @@ function packageJson(n: FeatureNames, o: FeatureOptions) {
     exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
     files: ['dist'],
     scripts: {
-      generate: `moderato-api generate --input openapi/${n.kebab}.json --output src/api/generated && moderato-i18n generate`,
-      build:
-        'moderato-api check --input openapi/' +
-        n.kebab +
-        '.json --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json',
+      generate: `moderato-api generate --input ${hostDocument(o)} --tags ${n.pascal} --output src/api/generated && moderato-i18n generate`,
+      build: `moderato-api check --input ${hostDocument(o)} --tags ${n.pascal} --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json`,
       typecheck: 'tsc -p tsconfig.json',
       lint: 'eslint . && moderato-i18n validate --sources src',
       test: 'vitest run',
@@ -143,12 +147,13 @@ function openApi(n: FeatureNames) {
     info: {
       title: `${n.title} API`,
       version: '1.0.0',
-      description: "Placeholder: replace with the backend module's exported document (dotnet build writes it).",
+      description: "Stand-in for the module's operations in the host document.",
     },
     paths: {
       [`/api/${n.kebab}`]: {
         get: {
           operationId: `List${n.pascal}`,
+          tags: [n.pascal],
           tags: [n.pascal],
           parameters: [
             { name: 'page', in: 'query', schema: { type: 'integer', format: 'int32', default: 1 } },
@@ -167,6 +172,7 @@ function openApi(n: FeatureNames) {
       [`/api/${n.kebab}/{id}`]: {
         get: {
           operationId: `Get${n.pascal}`,
+          tags: [n.pascal],
           tags: [n.pascal],
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
           responses: {
@@ -494,7 +500,8 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
     directory: `features-${n.kebab}`,
     packageName: `${options.scope}/features-${n.kebab}`,
     namespace: n.kebab,
-    openApiPath: `openapi/${n.kebab}.json`,
+    starterOpenApi: openApi(n),
+    tag: n.pascal,
     baseLocalePath: `src/locales/${base}.json`,
     files: {
       'package.json': packageJson(n, options),
@@ -503,7 +510,6 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
       'eslint.config.js': eslintConfig,
       'vitest.config.ts': vitestConfig,
       'test/setup.ts': testSetup,
-      [`openapi/${n.kebab}.json`]: openApi(n),
       ...localeFiles,
       'src/api/index.ts': apiModule(n),
       'src/search.ts': searchModule(n),

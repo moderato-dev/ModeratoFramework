@@ -14,6 +14,7 @@ interface Answers {
   name: string;
   directory: string;
   scope: string;
+  app: string;
   moderatoVersion: string;
   languages?: string[];
   /** Added by turbo gen. */
@@ -21,7 +22,7 @@ interface Answers {
 }
 
 /** Answers an app fixes once (its `turbo/generators/config.ts`) instead of asking for them on every feature. */
-export type GeneratorDefaults = Partial<Pick<Answers, 'directory' | 'scope' | 'moderatoVersion' | 'languages'>>;
+export type GeneratorDefaults = Partial<Pick<Answers, 'directory' | 'scope' | 'app' | 'moderatoVersion' | 'languages'>>;
 
 const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
   (
@@ -33,6 +34,7 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
         validate: validateFeatureName,
       },
       { type: 'input', name: 'directory', message: 'Parent directory of feature packages', default: 'src/js/features' },
+      { type: 'input', name: 'app', message: 'App name in PascalCase (the host is <App>.Host)', default: 'App' },
       { type: 'input', name: 'scope', message: 'npm scope of the app packages', default: '@app' },
       { type: 'input', name: 'moderatoVersion', message: 'Version of the @moderato-dev packages', default: '0.1.0' },
     ] satisfies PlopTypes.PromptQuestion[]
@@ -40,7 +42,7 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
 
 /**
  * Registers `moderato-feature`. An app's `turbo/generators/config.ts`:
- * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
+ * `registerModeratoGenerators(plop, { directory: 'src/js/features', scope: '@acme', app: 'Acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
  * Languages: the app's `languages.json` (base + extra) in the root, unless fixed here; neither: en and nl.
  */
 export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
@@ -58,6 +60,7 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
           {
             name: a.name,
             scope: a.scope,
+            app: a.app,
             moderatoVersion: a.moderatoVersion,
             ...(a.languages ? { languages: a.languages } : {}),
           },
