@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { generate as OrvalGenerate } from 'orval';
 
@@ -10,7 +10,7 @@ export interface GenerateClientOptions {
   tags?: readonly string[];
   /** Module that exports `apiFetch`; default the shell's instance (`appFetch`). */
   fetch?: string;
-  /** Where orval is looked for when the generator runs bundled (`turbo gen`); default the working directory. */
+  /** The app orval is also looked for in (after this package; the only place when bundled by `turbo gen`); relative to the working directory; default the working directory. */
   cwd?: string;
 }
 
@@ -144,7 +144,7 @@ const nativeImport: (specifier: string) => Promise<unknown> = bundled
 
 /** orval is a peer dependency of `@moderato-dev/api`, installed only by the apps that generate: found next to this package, or (bundled, or a `--cwd` app) from `directory`. */
 async function loadOrval(directory: string): Promise<{ generate: typeof OrvalGenerate }> {
-  const searched = [...(bundled ? [] : [import.meta.url]), join(directory, 'package.json')];
+  const searched = [...(bundled ? [] : [import.meta.url]), join(resolve(directory), 'package.json')];
   let path: string | undefined;
   for (const from of searched) {
     try {
