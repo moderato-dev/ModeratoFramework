@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,13 +24,10 @@ describe('The generators as `turbo gen` loads them (bundled into CommonJS, so im
     const outfile = join(directory, 'generators.cjs');
     await build({ entryPoints: [entry], outfile, bundle: true, format: 'cjs', platform: 'node', logLevel: 'silent' });
     const bundled = require(outfile) as { renderFeature: typeof renderFeature };
-    const feature = await bundled.renderFeature({
-      name: 'products',
-      scope: '@acme',
-      app: 'Acme',
-      module: 'Catalog',
-      moderatoVersion: '0.1.0',
-    });
+    const options = { name: 'products', scope: '@acme', app: 'Acme', module: 'Catalog', moderatoVersion: '0.1.0' };
+    const feature = await bundled.renderFeature(options);
+    // orval stays outside the bundle: it is loaded natively from the app.
+    expect(readFileSync(outfile, 'utf8')).not.toContain('typedoc/package.json');
     expect(Object.keys(feature.files)).toContain('src/api/generated/index.ts');
   }, 60_000);
 });

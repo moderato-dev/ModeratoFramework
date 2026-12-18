@@ -70,6 +70,7 @@ export async function main(argv: string[]): Promise<number> {
     }
     const files = await generateClient(document, {
       tags,
+      cwd,
       ...(typeof values.fetch === 'string' ? { fetch: values.fetch } : {}),
     });
     const changed = changedFiles(output, files);

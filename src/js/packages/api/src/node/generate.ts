@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { generate as OrvalGenerate } from 'orval';
 
 export interface GenerateClientOptions {
@@ -10,6 +10,8 @@ export interface GenerateClientOptions {
   tags?: readonly string[];
   /** Module that exports `apiFetch`; default the shell's instance (`appFetch`). */
   fetch?: string;
+  /** Where orval is looked for when the generator runs bundled (`turbo gen`); default the working directory. */
+  cwd?: string;
 }
 
 type Json = Record<string, unknown>;
@@ -134,22 +136,28 @@ const withExplicitImports = (content: string): string =>
  * `require`. orval bundled or required that way fails (`createRequire(import.meta.url)`), so there it must load through
  * a real `import()` that no bundler touches, from the app that installs it.
  */
-const nativeImport: (specifier: string) => Promise<unknown> =
-  (import.meta.url as string | undefined) === undefined
-    ? // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the only way to keep `import()` native inside a CommonJS bundle
-      (new Function('specifier', 'return import(specifier)') as (specifier: string) => Promise<unknown>)
-    : (specifier) => import(/* @vite-ignore */ specifier);
+const bundled = (import.meta.url as string | undefined) === undefined;
+const nativeImport: (specifier: string) => Promise<unknown> = bundled
+  ? // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the only way to keep `import()` native inside a CommonJS bundle (fails under --disallow-code-generation-from-strings)
+    (new Function('specifier', 'return import(specifier)') as (specifier: string) => Promise<unknown>)
+  : (specifier) => import(/* @vite-ignore */ specifier);
 
-/** orval is an optional peer dependency: only the apps that run `moderato-api generate` install it. */
-async function loadOrval(): Promise<{ generate: typeof OrvalGenerate }> {
-  let path: string;
-  try {
-    path = createRequire(join(process.cwd(), 'package.json')).resolve('orval');
-  } catch {
-    throw new Error(
-      'orval is not installed: add it to devDependencies (exact version of @moderato-dev/api, pnpm add -D orval).',
-    );
+/** orval is a peer dependency of `@moderato-dev/api`, installed only by the apps that generate: found next to this package, or (bundled, or a `--cwd` app) from `directory`. */
+async function loadOrval(directory: string): Promise<{ generate: typeof OrvalGenerate }> {
+  const searched = [...(bundled ? [] : [import.meta.url]), join(directory, 'package.json')];
+  let path: string | undefined;
+  for (const from of searched) {
+    try {
+      path = createRequire(from).resolve('orval');
+      break;
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'MODULE_NOT_FOUND') throw error;
+    }
   }
+  if (path === undefined)
+    throw new Error(
+      `orval is not installed (looked from ${searched.map((f) => (f.startsWith('file:') ? fileURLToPath(f) : f)).join(' and ')}): add it to devDependencies (exact version of @moderato-dev/api, pnpm add -D orval).`,
+    );
   return (await nativeImport(pathToFileURL(path).href)) as { generate: typeof OrvalGenerate };
 }
 
@@ -167,7 +175,7 @@ function readTree(root: string, directory = root, into: GeneratedFiles = {}): Ge
  * and returns the files: `<tag>/<tag>.ts`, `model/`, `index.ts` and the two-line `fetch.ts`. Writes nothing outside a temp folder.
  */
 export async function generateClient(document: Json, options: GenerateClientOptions = {}): Promise<GeneratedFiles> {
-  const { generate } = await loadOrval();
+  const { generate } = await loadOrval(options.cwd ?? process.cwd());
   const work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
   const log = console.log;
   try {
