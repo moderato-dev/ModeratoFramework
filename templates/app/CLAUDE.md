@@ -48,4 +48,6 @@ pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API
 3. `/moderato-engineering:review` before the PR.
 4. General feedback → `/moderato-engineering:framework-feedback`.
 
+Security: `.github/workflows/security.yml` fails on high/critical; triage only in its suppression files (reason + expiry), see the security skill.
+
 File-scoped project rules: `.claude/rules/*.md` with `paths` frontmatter.

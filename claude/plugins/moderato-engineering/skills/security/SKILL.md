@@ -27,6 +27,7 @@ Security by design, not by obscurity.
 - Never forward our token; never tokens in messages or the outbox. External trace headers not trusted; no baggage to third parties.
 
 ## Supply chain
-- Aikido in every PR; new package or major upgrade → human.
+- Template `security.yml` (gitleaks, Trivy, PSRule) fails on high/critical; triage only in its suppression files, each entry with reason and expiry. Paid opt-ins (Aikido, GitHub Code Security) replace it: `${CLAUDE_PLUGIN_ROOT}/skills/security/references/scanning.md`.
+- New package or major upgrade → human.
 
 Review checklist: `${CLAUDE_PLUGIN_ROOT}/skills/review/checklists/security.md`.
