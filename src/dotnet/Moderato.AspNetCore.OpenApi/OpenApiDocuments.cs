@@ -51,8 +51,10 @@ public static class OpenApiDocuments
     }
 
     /// <summary>
-    /// Every response with an <c>ETag</c> header and a JSON body, and whether that body has an integer <c>version</c> property: the input of
-    /// <c>ApiConventions.ETagResponsesCarryAVersion</c> (<c>.Select(r =&gt; new ETagResponse(r.Operation, r.HasVersion))</c>). Editable list items are not checked.
+    /// Every response (per status code) with an <c>ETag</c> header and an <c>application/json</c> body (a 304 has none), and whether that body schema has an
+    /// integer <c>version</c> property: the input of <c>ApiConventions.ETagResponsesCarryAVersion</c>
+    /// (<c>.Select(r =&gt; new ETagResponse(r.Operation, r.HasVersion))</c>). The operation reads <c>GET /route 200</c>. Only the schema's own properties are read
+    /// (<c>allOf</c>/<c>oneOf</c>/<c>anyOf</c> are not resolved). Items of editable lists are not checked (#183).
     /// </summary>
     /// <param name="document">The document.</param>
     /// <returns>The responses, ordered by operation.</returns>
@@ -63,10 +65,9 @@ public static class OpenApiDocuments
             .SelectMany(path => (path.Value.Operations ?? [])
                 .SelectMany(operation => (operation.Value.Responses ?? [])
                     .Where(response => response.Value.Headers?.Keys.Any(name => string.Equals(name, "ETag", StringComparison.OrdinalIgnoreCase)) == true)
-                    .Select(response => (response.Value.Content is { } content && content.TryGetValue("application/json", out var json) ? json.Schema : null))
-                    .Where(schema => schema is not null)
-                    .Select(schema => new OpenApiETagResponse($"{operation.Key.Method.ToUpperInvariant()} {path.Key}", HasIntegerVersion(schema!)))))
-            .DistinctBy(response => response.Operation)
+                    .Select(response => (response.Key, Schema: response.Value.Content is { } content && content.TryGetValue("application/json", out var json) ? json.Schema : null))
+                    .Where(response => response.Schema is not null)
+                    .Select(response => new OpenApiETagResponse($"{operation.Key.Method.ToUpperInvariant()} {path.Key} {response.Key}", HasIntegerVersion(response.Schema!)))))
             .OrderBy(response => response.Operation, StringComparer.Ordinal)];
     }
 

@@ -7,7 +7,7 @@ namespace Moderato.Testing.Architecture;
 public static class ApiConventions
 {
     private const string PagedRule = "List endpoints return PagedResult<T>.";
-    private const string ETagRule = "A response with an ETag has a version property (integer).";
+    private const string ETagRule = "A response with an ETag has a version property (integer) (ADR-0048).";
     private const string ExamplesRule = "Every contract property has an example.";
 
     /// <summary>
