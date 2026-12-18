@@ -40,7 +40,7 @@ const isAbort = (e: unknown): boolean => (e as { name?: unknown } | null)?.name 
 
 const notJson = Symbol('notJson');
 
-/** The parsed JSON body, `undefined` when empty, `notJson` when the content type is not JSON or the text does not parse. */
+/** The parsed JSON body, `undefined` when empty, `notJson` when the content type is not JSON or the text does not parse. A 2xx that is not JSON is a server problem: apiFetch is for JSON APIs only (a file or text download uses fetch). */
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
   if (!text) return undefined;
