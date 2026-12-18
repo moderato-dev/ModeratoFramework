@@ -145,7 +145,8 @@ describe('formatMessageKey', () => {
   describe('west of UTC', () => {
     const zone = process.env.TZ;
     afterEach(() => {
-      process.env.TZ = zone;
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
     });
 
     it('formats a date-only ISO string as that calendar day, not the day before', async () => {

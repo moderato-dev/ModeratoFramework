@@ -42,7 +42,7 @@ jobs:
       - name: Summary
         if: always() && hashFiles('gitleaks.sarif') != ''
         run: |
-          jq -r '"### gitleaks: " + ([.runs[].results[]?.level] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' gitleaks.sarif >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"### gitleaks: " + ([.runs[].results[]? | (.level // "warning")] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' gitleaks.sarif >> "$GITHUB_STEP_SUMMARY"
 
   deps:
     if: github.event.pull_request.draft != true
@@ -68,7 +68,7 @@ jobs:
       - name: Summary
         if: always() && hashFiles('trivy-fs.sarif') != ''
         run: |
-          jq -r '"### trivy-fs: " + ([.runs[].results[]?.level] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' trivy-fs.sarif >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"### trivy-fs: " + ([.runs[].results[]? | (.level // "warning")] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' trivy-fs.sarif >> "$GITHUB_STEP_SUMMARY"
 
   iac:
     if: github.event.pull_request.draft != true
@@ -103,7 +103,7 @@ jobs:
       - name: Summary
         if: always() && hashFiles('trivy-config.sarif') != ''
         run: |
-          jq -r '"### trivy-config: " + ([.runs[].results[]?.level] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' trivy-config.sarif >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"### trivy-config: " + ([.runs[].results[]? | (.level // "warning")] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' trivy-config.sarif >> "$GITHUB_STEP_SUMMARY"
 
   image:
     if: github.event.pull_request.draft != true
@@ -139,7 +139,7 @@ jobs:
       - name: Summary
         if: always() && hashFiles('trivy-image.sarif') != ''
         run: |
-          jq -r '"### trivy-image: " + ([.runs[].results[]?.level] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' trivy-image.sarif >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"### trivy-image: " + ([.runs[].results[]? | (.level // "warning")] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' trivy-image.sarif >> "$GITHUB_STEP_SUMMARY"
 
   sast:
     if: github.event.pull_request.draft != true && vars.SECURITY_SAST == 'true'
@@ -155,7 +155,7 @@ jobs:
       - name: Summary
         if: always() && hashFiles('semgrep.sarif') != ''
         run: |
-          jq -r '"### semgrep: " + ([.runs[].results[]?.level] | group_by(.) | map("\(.[0]) \(length)") | join(", ") | if . == "" then "no findings" else . end)' semgrep.sarif >> "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import collections,json; r=[x.get("level","warning") for run in json.load(open("semgrep.sarif"))["runs"] for x in run.get("results",[])]; c=collections.Counter(r); print("### semgrep: "+(", ".join(f"{k} {v}" for k,v in sorted(c.items())) or "no findings"))' >> "$GITHUB_STEP_SUMMARY"   # the semgrep image has python3, not jq
 
   dast:
     if: github.event.pull_request.draft != true && vars.SECURITY_DAST_URL != ''
