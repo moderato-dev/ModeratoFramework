@@ -398,7 +398,10 @@ export interface components {
              */
             code: string;
         };
-        /** @description One stored audit record, as QUERY /audit/records returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records. */
+        /**
+         * @description One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the
+         *     user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
+         */
         AuditRecordItem: {
             /**
              * Format: uuid
@@ -419,7 +422,7 @@ export interface components {
              */
             parentScopeId?: null | string;
             /**
-             * @description The scope's key; audit.unscoped for changes outside a scope.
+             * @description The scope's key; `audit.unscoped` for changes outside a scope.
              * @example audit.customers.registered
              */
             scopeKey: string;
@@ -433,7 +436,7 @@ export interface components {
              */
             traceId?: null | string;
             /**
-             * @description The user ID; null for system work.
+             * @description The user ID; `null` for system work.
              * @example user-42
              */
             userId?: null | string;
@@ -459,7 +462,7 @@ export interface components {
              */
             entityId: string;
             /**
-             * @description created, changed, deleted or read.
+             * @description `created`, `changed`, `deleted` or `read`.
              * @example created
              */
             action: string;
@@ -468,23 +471,26 @@ export interface components {
              * @example null
              */
             eventKey?: null | string;
-            /** @description The field changes (keys, typed old and new values); empty below level Full. */
+            /** @description The field changes (keys, typed old and new values); empty below level `Full`. */
             changes: components["schemas"]["AuditWireFieldChange"][];
         };
-        /** @description The body of QUERY /audit/records: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (occurredAt, then store order). */
+        /**
+         * @description The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records
+         *     are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order).
+         */
         AuditRecordsQuery: {
             /**
-             * @description The module that owns the object (banking).
+             * @description The module that owns the object (`banking`).
              * @example banking
              */
             module?: null | string;
             /**
-             * @description The object's entity type key (customer).
+             * @description The object's entity type key (`customer`).
              * @example customer
              */
             entityType?: null | string;
             /**
-             * @description The object's ID as invariant text (17); with EntityType: one object's history.
+             * @description The object's ID as invariant text (`17`); with string? AuditRecordsQuery.EntityType: one object's history.
              * @example 17
              */
             entityId?: null | string;
@@ -517,7 +523,7 @@ export interface components {
              */
             occurredBefore?: null | string;
             /**
-             * @description created, changed, deleted or read.
+             * @description `created`, `changed`, `deleted` or `read`.
              * @example changed
              */
             action?: null | string;
@@ -529,7 +535,7 @@ export interface components {
             page?: number;
             /**
              * Format: int32
-             * @description The number of items per page, 1 to MaxPageSize.
+             * @description The number of items per page, 1 to int PageRequest.MaxPageSize.
              * @example 25
              */
             pageSize?: number;
@@ -562,11 +568,7 @@ export interface components {
              */
             value: string;
         };
-        /**
-         * @description Why it was cancelled.
-         * @example ByCustomer
-         * @enum {unknown}
-         */
+        /** @enum {unknown} */
         CancellationReason: "ByCustomer" | "ByBackOffice" | "PaymentFailed" | "PerformanceCancelled" | null;
         /** @description The hall's new seating; replaces the old one (not while performances are still to come in the hall). */
         ChangeHallLayoutRequest: {
@@ -611,7 +613,7 @@ export interface components {
             validFrom: string;
             /**
              * Format: date-time
-             * @description Valid until, exclusive; after ValidFrom.
+             * @description Valid until, exclusive; after DateTimeOffset CreateDiscountCodeRequest.ValidFrom.
              * @example 2027-01-01T00:00:00+00:00
              */
             validUntil: string;
@@ -809,23 +811,25 @@ export interface components {
              * @example 0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48
              */
             performanceId?: null | string;
+            /**
+             * @description Where it stands now.
+             * @example Active
+             */
             status: components["schemas"]["DiscountCodeStatus"];
             /** @description The paid orders that redeemed it, by payment time. */
             redeemedBy: components["schemas"]["DiscountCodeRedemption"][];
         };
         /**
-         * @description Where it stands now.
-         * @example Active
+         * @description Where a discount code stands at a moment, for the back office.
          * @enum {unknown}
          */
         DiscountCodeStatus: "Scheduled" | "Active" | "Exhausted" | "Expired" | "Deactivated";
         /**
-         * @description Group or code.
-         * @example Code
+         * @description The discount an order gets: the best single one, never both.
          * @enum {unknown}
          */
         DiscountKind: "Group" | "Code";
-        /** @description A page of discount codes (HTTP QUERY), by code (then ID); every filter is optional. */
+        /** @description A page of discount codes (HTTP `QUERY`), by code (then ID); every filter is optional. */
         FindDiscountCodesQuery: {
             /**
              * @description Only codes starting with this text (case does not matter).
@@ -851,12 +855,12 @@ export interface components {
             page?: number;
             /**
              * Format: int32
-             * @description The number of items per page, 1 to MaxPageSize.
+             * @description The number of items per page, 1 to int PageRequest.MaxPageSize.
              * @example 25
              */
             pageSize?: number;
         };
-        /** @description A page of orders (HTTP QUERY), newest first (then ID); every filter is optional. */
+        /** @description A page of orders (HTTP `QUERY`), newest first (then ID); every filter is optional. */
         FindOrdersQuery: {
             /**
              * Format: uuid
@@ -890,12 +894,12 @@ export interface components {
             page?: number;
             /**
              * Format: int32
-             * @description The number of items per page, 1 to MaxPageSize.
+             * @description The number of items per page, 1 to int PageRequest.MaxPageSize.
              * @example 25
              */
             pageSize?: number;
         };
-        /** @description A page of payments (HTTP QUERY), newest first (then ID); every filter is optional. */
+        /** @description A page of payments (HTTP `QUERY`), newest first (then ID); every filter is optional. */
         FindPaymentsQuery: {
             state?: null | components["schemas"]["PaymentState"];
             /**
@@ -929,12 +933,12 @@ export interface components {
             page?: number;
             /**
              * Format: int32
-             * @description The number of items per page, 1 to MaxPageSize.
+             * @description The number of items per page, 1 to int PageRequest.MaxPageSize.
              * @example 25
              */
             pageSize?: number;
         };
-        /** @description A page of performances (HTTP QUERY), by start (then ID); every filter is optional. */
+        /** @description A page of performances (HTTP `QUERY`), by start (then ID); every filter is optional. */
         FindPerformancesQuery: {
             /**
              * Format: uuid
@@ -963,7 +967,7 @@ export interface components {
             page?: number;
             /**
              * Format: int32
-             * @description The number of items per page, 1 to MaxPageSize.
+             * @description The number of items per page, 1 to int PageRequest.MaxPageSize.
              * @example 25
              */
             pageSize?: number;
@@ -988,7 +992,7 @@ export interface components {
              */
             capacity: number;
         };
-        /** @description A hall with its seating; Version is the ETag. */
+        /** @description A hall with its seating; long HallResponse.Version is the ETag. */
         HallResponse: {
             /**
              * Format: uuid
@@ -1028,7 +1032,7 @@ export interface components {
             zones: components["schemas"]["ZoneLayout"][];
             /**
              * Format: int64
-             * @description The hall's version: send it back in If-Match to change the layout.
+             * @description The hall's version: send it back in `If-Match` to change the layout.
              * @example 1
              */
             version: number;
@@ -1111,7 +1115,12 @@ export interface components {
             op: "remove";
             path: string;
         })[];
+        /** @description The discount of an order: the best single one. */
         OrderDiscountResponse: {
+            /**
+             * @description Group or code.
+             * @example Code
+             */
             kind: components["schemas"]["DiscountKind"];
             /**
              * @description The code, for a code discount.
@@ -1148,6 +1157,10 @@ export interface components {
              * @example Stalls
              */
             zone: string;
+            /**
+             * @description The ticket type.
+             * @example Adult
+             */
             ticketType: components["schemas"]["ReservationsTicketType"];
             /**
              * Format: int32
@@ -1175,6 +1188,10 @@ export interface components {
              * @example customer-1
              */
             customerId: string;
+            /**
+             * @description Where the order is.
+             * @example Paid
+             */
             state: components["schemas"]["OrderState"];
             /**
              * Format: int32
@@ -1215,7 +1232,15 @@ export interface components {
              * @example 0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48
              */
             performanceId: string;
+            /**
+             * @description Where the order is.
+             * @example Pending
+             */
             state: components["schemas"]["OrderState"];
+            /**
+             * @description The price level the lines were priced at.
+             * @example Normal
+             */
             priceLevel: components["schemas"]["PriceLevel"];
             /** @description One line per seat. */
             lines: components["schemas"]["OrderLineResponse"][];
@@ -1264,8 +1289,7 @@ export interface components {
             version: number;
         };
         /**
-         * @description Where the order is.
-         * @example Paid
+         * @description Where an order is: Pending (seats held) → AwaitingPayment (checkout) → Paid; final: Cancelled, Expired, Refunded.
          * @enum {unknown}
          */
         OrderState: "Pending" | "AwaitingPayment" | "Paid" | "Cancelled" | "Expired" | "Refunded";
@@ -1480,6 +1504,10 @@ export interface components {
              * @example customer-1
              */
             customerId: string;
+            /**
+             * @description Where the payment is.
+             * @example Succeeded
+             */
             state: components["schemas"]["PaymentState"];
             /**
              * Format: int32
@@ -1513,6 +1541,10 @@ export interface components {
              * @example 0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47
              */
             orderId: string;
+            /**
+             * @description Where the payment is.
+             * @example Pending
+             */
             state: components["schemas"]["PaymentState"];
             /**
              * Format: int32
@@ -1567,8 +1599,7 @@ export interface components {
             version: number;
         };
         /**
-         * @description Where the payment is.
-         * @example Pending
+         * @description Where a payment is: Pending → Succeeded | Failed | Cancelled; Succeeded → Refunded.
          * @enum {unknown}
          */
         PaymentState: "Pending" | "Succeeded" | "Failed" | "Cancelled" | "Refunded";
@@ -1603,9 +1634,13 @@ export interface components {
              * @example 2026-12-24T21:00:00+00:00
              */
             endsAt: string;
+            /**
+             * @description Where it is in its life.
+             * @example OnSale
+             */
             state: components["schemas"]["PerformanceState"];
         };
-        /** @description A performance; Version is the ETag. */
+        /** @description A performance; long PerformanceResponse.Version is the ETag. */
         PerformanceResponse: {
             /**
              * Format: uuid
@@ -1636,6 +1671,10 @@ export interface components {
              * @example 2026-12-24T21:00:00+00:00
              */
             endsAt: string;
+            /**
+             * @description Where it is in its life.
+             * @example Draft
+             */
             state: components["schemas"]["PerformanceState"];
             /**
              * @description The prices.
@@ -1650,14 +1689,13 @@ export interface components {
             prices: components["schemas"]["TicketPrice"][];
             /**
              * Format: int64
-             * @description The performance's version: send it back in If-Match to change the price list.
+             * @description The performance's version: send it back in `If-Match` to change the price list.
              * @example 1
              */
             version: number;
         };
         /**
-         * @description Where it is in its life.
-         * @example OnSale
+         * @description Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too).
          * @enum {unknown}
          */
         PerformanceState: "Draft" | "OnSale" | "Cancelled" | "Completed";
@@ -1694,8 +1732,7 @@ export interface components {
             expiresAt: string;
         };
         /**
-         * @description The current demand level of the prices.
-         * @example Normal
+         * @description The demand level of a performance: a factor on Catalog's base prices (Low 0.90, Normal 1.00, High 1.15, Peak 1.30).
          * @enum {unknown}
          */
         PriceLevel: "Low" | "Normal" | "High" | "Peak";
@@ -1774,8 +1811,7 @@ export interface components {
             buyerName: string;
         };
         /**
-         * @description The ticket type.
-         * @example Adult
+         * @description The kind of ticket on an order line: the same names as Catalog's price list (Adult, Child, Senior, Student).
          * @enum {unknown}
          */
         ReservationsTicketType: "Adult" | "Child" | "Senior" | "Student";
@@ -1796,11 +1832,7 @@ export interface components {
              */
             seats: string[];
         };
-        /**
-         * @description Why holds are no longer taken, or absent while on sale.
-         * @example Cancelled
-         * @enum {unknown}
-         */
+        /** @enum {unknown} */
         SalesClosedReason: "Cancelled" | "Completed" | "Started" | null;
         /** @description A new performance in a hall: in the future, at least 60 minutes from the hall's other performances. */
         SchedulePerformanceRequest: {
@@ -1844,6 +1876,10 @@ export interface components {
              * @example Stalls
              */
             zone: string;
+            /**
+             * @description The ticket type.
+             * @example Adult
+             */
             ticketType: components["schemas"]["ReservationsTicketType"];
             /**
              * Format: int32
@@ -1866,6 +1902,10 @@ export interface components {
              * @example 2026-12-18T19:00:00+00:00
              */
             startsAt: string;
+            /**
+             * @description The current demand level of the prices.
+             * @example Normal
+             */
             priceLevel: components["schemas"]["PriceLevel"];
             /**
              * Format: int32
@@ -1902,6 +1942,10 @@ export interface components {
              * @example Stalls
              */
             zone: string;
+            /**
+             * @description Free, held or sold.
+             * @example Free
+             */
             state: components["schemas"]["SeatState"];
         };
         /** @description A seat to hold and the ticket type for it. */
@@ -1911,11 +1955,14 @@ export interface components {
              * @example A1
              */
             seat: string;
+            /**
+             * @description The ticket type.
+             * @example Adult
+             */
             ticketType: components["schemas"]["ReservationsTicketType"];
         };
         /**
-         * @description Free, held or sold.
-         * @example Free
+         * @description Where a seat of a performance is: free, held by an order until a time, or sold. A hold that has lapsed counts as free.
          * @enum {unknown}
          */
         SeatState: "Free" | "Held" | "Sold";
@@ -1940,6 +1987,10 @@ export interface components {
              * @example Stalls
              */
             zone: string;
+            /**
+             * @description The ticket type.
+             * @example Adult
+             */
             ticketType: components["schemas"]["TicketType"];
             /**
              * Format: int32
@@ -1949,8 +2000,7 @@ export interface components {
             priceInCents: number;
         };
         /**
-         * @description The ticket type.
-         * @example Adult
+         * @description The kinds of ticket; every zone has a price for each.
          * @enum {unknown}
          */
         TicketType: "Adult" | "Child" | "Senior" | "Student";
@@ -1999,7 +2049,7 @@ export interface operations {
                  */
                 Page?: number;
                 /**
-                 * @description The number of items per page, 1 to MaxPageSize.
+                 * @description The number of items per page, 1 to int PageRequest.MaxPageSize.
                  * @example 25
                  */
                 PageSize?: number;
