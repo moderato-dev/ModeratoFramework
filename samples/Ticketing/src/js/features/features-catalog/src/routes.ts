@@ -1,4 +1,4 @@
-import { rootRoute } from '@moderato/shell';
+import { rootRoute } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
 import { findPerformances, getPerformance } from './api/index.js';
 

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { generateMessageTypes, namespaceFromPackageName } from './generate.js';
 
 export interface LocaleProjectOptions {
@@ -7,7 +7,7 @@ export interface LocaleProjectOptions {
   cwd?: string;
   /** Locale directory relative to `cwd`; default `src/locales`. */
   dir?: string;
-  /** Base language; default `en`. */
+  /** Base language; default the `base` of the nearest `languages.json` above `cwd` (the app's language list), else `en`. */
   baseLanguage?: string;
   /** Namespace; default derived from the package name (`features-accounts` → `accounts`). */
   namespace?: string;
@@ -26,7 +26,7 @@ export interface LocaleProject {
 export function resolveLocaleProject(options: LocaleProjectOptions = {}): LocaleProject {
   const cwd = resolve(options.cwd ?? process.cwd());
   const dir = join(cwd, options.dir ?? 'src/locales');
-  const baseLanguage = options.baseLanguage ?? 'en';
+  const baseLanguage = options.baseLanguage ?? appBaseLanguage(cwd) ?? 'en';
   let namespace = options.namespace;
   if (!namespace) {
     const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) as { name?: string };
@@ -40,6 +40,15 @@ export function resolveLocaleProject(options: LocaleProjectOptions = {}): Locale
     namespace,
     out: options.out ? join(cwd, options.out) : join(dir, 'messages.gen.ts'),
   };
+}
+
+/** The `base` of the nearest `languages.json` at or above `dir` (`{ "base": "en", "extra": ["nl"] }`). */
+export function appBaseLanguage(dir: string): string | undefined {
+  for (let current = dir; ; current = dirname(current)) {
+    const file = join(current, 'languages.json');
+    if (existsSync(file)) return (JSON.parse(readFileSync(file, 'utf8')) as { base?: string }).base;
+    if (dirname(current) === current) return undefined;
+  }
 }
 
 /** The generated text for a project, normalized to LF. */

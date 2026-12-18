@@ -2,11 +2,14 @@ using Banking.Domain.Shared;
 using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 
+// The Migrator's generated MigrateReferencedModules(...) finds the module by this marker (ADR-0005).
+[assembly: ModuleMigrationsAssembly(typeof(Banking.Database.Migrations.BankingMigrations), BankingNames.ConnectionStringName)]
+
 namespace Banking.Database.Migrations;
 
 /// <summary>
 /// Runs the module's migrations, with its own history <c>banking.VersionInfo</c>: from the app's Migrator (the deploy step) and
-/// from the integration tests (which run the Migrator's own code), never at app start (ADR-0005).
+/// from the module integration tests (which migrate the module alone with `MigrateUp`; the Migrator runs in the app's FlowTests), never at app start (ADR-0005).
 /// </summary>
 public static class BankingMigrations
 {

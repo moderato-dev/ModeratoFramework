@@ -1,6 +1,10 @@
 #nullable enable
 Moderato.Migrations.IdempotencyTableScripts
 Moderato.Migrations.ModuleMigrations
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.ConnectionStringName.get -> string!
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.Migrations.get -> System.Type!
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.ModuleMigrationsAssemblyAttribute(System.Type! migrations, string! connectionStringName) -> void
 Moderato.Migrations.ModuleVersionTable
 Moderato.Migrations.ModuleVersionTable.AppliedOnColumnName.get -> string!
 Moderato.Migrations.ModuleVersionTable.ColumnName.get -> string!
@@ -16,3 +20,10 @@ static Moderato.Migrations.IdempotencyTableScripts.CreateV1(string! schema) -> s
 static Moderato.Migrations.ModuleMigrations.MigrateUp(string! connectionString, string! schema, System.Reflection.Assembly! migrationsAssembly, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
 static Moderato.Migrations.OutboxTableScripts.CreateV1(string! schema) -> string!
 static readonly Moderato.Migrations.ModuleMigrations.LockTimeout -> System.TimeSpan
+const Moderato.Migrations.BffSessionStoreMigrations.Schema = "bff" -> string!
+Moderato.Migrations.BffSessionStoreMigrations
+Moderato.Migrations.Bff.CreateBffSessions
+Moderato.Migrations.Bff.CreateBffSessions.CreateBffSessions() -> void
+override Moderato.Migrations.Bff.CreateBffSessions.Down() -> void
+override Moderato.Migrations.Bff.CreateBffSessions.Up() -> void
+static Moderato.Migrations.BffSessionStoreMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

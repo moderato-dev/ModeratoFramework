@@ -1,4 +1,4 @@
-import type { ButtonProps, ErrorSummaryProps, FormProps, TextFieldProps } from '@moderato/ui-contracts';
+import type { ButtonProps, ErrorSummaryProps, FormProps, TextFieldProps } from '@moderato-dev/ui-contracts';
 
 /** Minimal native implementations of the contracts the shell tests render; the real adapter is tested in ui-tailwind. */
 export const testComponents = {

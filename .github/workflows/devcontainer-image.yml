@@ -2,7 +2,8 @@
 # Repos build FROM the version tag; Dependabot bumps it.
 name: Devcontainer image
 
-# Ready pull requests that change the image (build only), release tags (publish), or on demand (owner, 2026-12-16).
+# Ready pull requests that change the image (build only), called by the release workflow with the release's image tags
+# (publish; ADR-0038), or on demand (publishes the committed version, 0.0.0-dev: the image the repo's devcontainer uses).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -10,32 +11,54 @@ on:
       - src/devcontainer/**
       - version.json
       - .github/workflows/devcontainer-image.yml
-  push:
-    tags: ['v*']
+  workflow_call:
+    inputs:
+      tags:
+        description: Image tags, space-separated (X.Y.Z and the floating aliases it moves)
+        type: string
+        required: true
+      ref:
+        description: Git ref to build (the release tag, so the image holds the stamped tree)
+        type: string
+        default: ''
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true # per pull request or per release tag
+  cancel-in-progress: true # per pull request or ref
 
 env:
   IMAGE: ghcr.io/moderato-dev/moderato-devcontainer
 
 jobs:
   publish:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    # A manual run publishes only from main. The release calls this as workflow_call from any release branch; there
+    # github.event_name and github.ref are the caller's, so a call is recognised by its tags input (empty otherwise).
+    if: inputs.tags != '' || ((github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'))
     name: Build and push
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Version from version.json
+        with:
+          ref: ${{ inputs.ref }} # empty = the triggering commit
+      - name: Image tags (the release's when called, else version.json) and the commit
         id: version
-        run: echo "version=$(jq -r .version version.json)" >> "$GITHUB_OUTPUT"
+        env:
+          TAGS: ${{ inputs.tags }}
+        run: |
+          {
+            echo 'tags<<TAGS_END'
+            for tag in ${TAGS:-$(jq -r .version version.json)}; do echo "$IMAGE:$tag"; done
+            echo "$IMAGE:$(git rev-parse HEAD)"
+            echo TAGS_END
+          } >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -47,6 +70,4 @@ jobs:
           context: src/devcontainer
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }} # pull requests only prove the image builds
-          tags: |
-            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
-            ${{ env.IMAGE }}:${{ github.sha }}
+          tags: ${{ steps.version.outputs.tags }}

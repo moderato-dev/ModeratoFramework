@@ -103,4 +103,4 @@ await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelay
 var beforeTheWeek = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
 await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
 ```
-`RelayAsync`, `Jobs`, `Services` come from `ApiFixture`. Flows across modules: `tests/<App>.FlowTests`. `WelcomingANewCustomer`: account opened → outbox → `RecordAccountOpened` → welcome-bonus job a week later; the same event twice is `Duplicate` (`IMessagePump.DeliverAsync`); an event about an unknown customer is rejected to the dead letters. `RunningTheRecurringJobs`: one summary per tenant.
+`RelayAsync`, `Jobs`, `Services` come from `ModuleFixture`. Flows across modules: `tests/<App>.FlowTests`. `WelcomingANewCustomer`: account opened → outbox → `RecordAccountOpened` → welcome-bonus job a week later; the same event twice is `Duplicate` (`IMessagePump.DeliverAsync`); an event about an unknown customer is rejected to the dead letters. `RunningTheRecurringJobs`: one summary per tenant.

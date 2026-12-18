@@ -3,13 +3,13 @@
 ## Packages
 |Package|Role|
 |-|-|
-|`@moderato/ui-contracts`|Component props/events, layout primitives, messages; no styling|
-|`@moderato/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
-|`@moderato/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
-|`@moderato/api`|`createApi`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
-|`@moderato/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
-|`@moderato/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
-|`@moderato/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
+|`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling|
+|`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
+|`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
+|`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
+|`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
+|`@moderato-dev/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
+|`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
 |`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
 |`apps/web`|Thin app: adapter, shell, features list, layout|
 
@@ -24,30 +24,30 @@ src/js/apps/web/       index.html vite.config.ts size-budget.json public/config.
 src/js/features/       one package per feature (generated)
 ```
 - Root scripts: `build lint typecheck test size` (turbo), `gen:feature`, `api:generate`, `api:check`.
-- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `apps/web/src/api/schema.gen.ts`. Run `dotnet build` before the first `pnpm build`.
+- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `apps/web/src/api/generated`. A feature does the same with `--tags <Module>` into its own `src/api/generated`; the turbo `build` task lists the host document as an input, so a changed document re-runs the check. Run `dotnet build` before the first `pnpm build`.
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `apps/web/dist` (`Host:FrontendPath`).
 - Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment.
 
 ## New feature
 ```bash
-pnpm gen:feature --args customer-notes      # creates src/js/features/features-customer-notes
+pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/js/features/features-customer-notes
 ```
+The client starts as a stand-in; if the host document already holds the module's operations (host built), the generator generates it from the document, so `moderato-api check` sees no drift. `check` is strict when `CI` is set (not empty, `false` or `0`): a still-starter client then fails.
 Then by hand (the generator prints them):
 1. `package.json` of `apps/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `apps/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
-3. Replace the placeholder `openapi/customer-notes.json` (the generated pages are written against it, so it stays until you rewrite them), or point `generate`/`build` at the host's document (`../../../<App>.Host/openapi/<App>.Host.json`) once the pages use the real operations and delete the placeholder; `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
+3. The feature generates from the host's document (`../../../<App>.Host/openapi/<App>.Host.json`, `--tags CustomerNotes`) and writes no OpenAPI file; the starter `src/api/generated` stands in until the backend module exists: then `dotnet build`, rewrite the pages against the real operations and run `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
 4. Make the generated tests pass for the real pages, translate `nl`.
 
 ## Feature layout (generated; `src/js/packages/generators/src/feature.ts`)
 ```
 features-customer-notes/
-  openapi/customer-notes.json      input of the API type generation
   src/
-    api/index.ts                   appApi<paths>(), queryScope, list/get query options
-    api/schema.gen.ts              generated: never edit
+    api/index.ts                   queryScope('customer-notes'), list query options (the starter mirrors `moderato-feature --kind query`: list only, no detail page until a read-one operation exists)
+    api/generated/                 generated by orval: import by operation name, never read or edit
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
     i18n.ts  search.ts  routes.ts  index.ts   (namespace · URL state · lazy routes · public surface)
-    pages/CustomerNotesListPage.tsx  CustomerNotesDetailPage.tsx
+    pages/CustomerNotesListPage.tsx
   test/setup.ts  CustomerNotes.test.tsx       (uses testApp)
 ```
 `package.json` scripts: `generate`, `build` (= `moderato-api check` + `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.

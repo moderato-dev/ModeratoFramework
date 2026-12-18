@@ -69,6 +69,7 @@ builder.AddModeratoJobs(j =>
 |`IJobBackend.CancelAsync(jobId)`|Remove a pending, not running job → `true`; else `false`|
 |`IRecurringJobs`|Runtime port (namespace `Moderato.Jobs`): `AddOrUpdateAsync(id, args, schedule, ianaZone, scope)`, `RemoveAsync(id)`; the runtime applies declarations through it at host start; app code never calls it|
 |`IRecurringJobBackend`|`AddOrUpdateAsync` (unchanged schedule keeps its next occurrence), `RemoveAsync`, `GetIdsAsync`|
+|`JobProcessing`|Registered by the adapter: `IsEnabled` = this host runs the jobs (in-memory `IsWorkerEnabled`, Hangfire `IsServerEnabled`); `IsCrossProcess`: the store is shared between hosts (Hangfire: yes; in-memory: no)|
 |Run a job|`await executor.ExecuteAsync(envelope, jobId, attempt, shutdownToken)`, then carry out the `JobAttemptOutcome` (`Succeeded`, `Retry(delay, error)`, `Dead(error)`, `Interrupted`); native retry off|
 |Run an occurrence|`executor.TriggerRecurringAsync(definition, occurrence)` once per due occurrence; after downtime once|
 |Register|`public static ModeratoJobsBuilder UseX(this ModeratoJobsBuilder j)` → `j.UseAdapter("X", services => …)`|

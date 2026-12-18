@@ -19,35 +19,85 @@ Devcontainer: `.devcontainer/Dockerfile` builds `FROM` the Moderato base image a
 ```bash
 dotnet build                      # writes the OpenAPI document the client is generated from
 pnpm install
-pnpm api:generate                 # src/js/apps/web/src/api/schema.gen.ts; `pnpm api:check` fails on drift
+pnpm api:generate                 # src/js/apps/web/src/api/generated; `pnpm api:check` fails on drift
 pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
 pnpm --filter @moderatoapp/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in apps/web/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
 ## Sign-in
+<!--#if (signIn) -->
+<!--#if (authFake) -->
+Generated with `--auth fake` (ADR-0036).
+<!--#elseif (authOidc) -->
+Generated with `--auth oidc` (ADR-0036).
+<!--#elseif (authWindows) -->
+Generated with `--auth windows` (ADR-0036).
+<!--#else -->
+Generated with `--auth local` (ADR-0036).
+<!--#endif -->
 `Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
+<!--#if (authFake || authOidc) -->
+With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority and audience) must be set: the generated settings only configure the BFF.
+<!--#endif -->
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
-- Locally: `docker compose --profile keycloak up -d`, then `dotnet run --project src/ModeratoApp.Host` and open
-  `https://localhost:7180/bff/login` (Keycloak admin: http://localhost:8080, admin/admin).
+- Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
+  only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
+  Personas: `personas.json` (`<tenant>-admin` (`admin`) and `<tenant>-viewer` (`viewer`) per tenant; the tenants come from `--tenants`, default `acme,globex`); a convention test keeps their tenants
+  and roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
+  `appsettings.Testing.json` points the Testing environment (integration, flow and E2E tests) at the same fake provider.
+  `tools/FakeOidc` is a dev tool (it references `Moderato.Testing.Integration`), never deployed.
+<!--#if (authFake) -->
+- Production: the fake provider is the only provider, so `appsettings.json` has no `Moderato:Bff:Authority` and the host refuses to
+  start outside Development/Testing. Choose a provider before production: set `Moderato:Bff:Authority` (and `RoleClaimType`) with the
+  `oidc` values of the table below.
+<!--#endif -->
+<!--#if (authWindows) -->
+- Windows: `AddModeratoBffWindowsSignIn()` adds the `windows` sign-in scheme (Negotiate: Kerberos/NTLM). `/bff/login?scheme=windows`
+  challenges it once and signs the Windows account into the same session cookie (`sub` = its SID); `/bff/schemes` lists it. Group
+  permissions: `Moderato:Bff:RolePermissions` keyed by group SID. Production: `appsettings.json` has no
+  `Moderato:Bff:Authority`, so Windows is the only sign-in and `/bff/login` challenges it; Development and Testing also have the fake
+  provider (E2E signs in through it). Windows hosts only (IIS, HTTP.sys, Kestrel on Windows); Linux (Kerberos keytab)
+  needs objectSid over LDAP: #166. IIS needs Anonymous authentication enabled and HTTP.sys `Authentication.AllowAnonymous = true`
+  (the login endpoint challenges); register the host's SPN (`HTTP/<host>`).
+<!--#endif -->
+<!--#if (authLocal) -->
+- Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, connection string `Identity`, else `Default`, schema `identity`;
+  the Migrator runs `IdentityMigrations`) and `AddModeratoBffLocalSignIn<IdentityUser>()`. `/bff/login?scheme=local` serves the BFF's
+  sign-in form and signs the account into the same session cookie (`sub` = its Identity user id); `/bff/schemes` lists it. Production:
+  `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
+  fake provider. Accounts: create them with `UserManager<IdentityUser>.CreateAsync(user, password)` (your register endpoint, a seed);
+  role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
+  `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post is rate limited (10 per minute per IP: `BffDefaults.LocalSignInRateLimiterPolicy`, `UseRateLimiter` in `Program.cs`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limit is per client.
+<!--#endif -->
 
-|Realm `moderatoapp`|Value|
-|-|-|
-|Users (password = name)|`acme`: `alice` (`admin`), `carol` (`viewer`) · `globex`: `bob` (`viewer`), `dave` (`admin`). A convention test keeps tenants and roles equal to the host's configuration|
-|Client `moderatoapp-bff`|Confidential, code flow + PKCE (S256); redirect `https://localhost:7180/bff/signin-oidc`, post-logout `…/bff/signout-callback-oidc`|
-|Client `moderatoapp-api`|Public, password grant: bearer tokens for local tools (`JwtBearer`)|
-|ID token|`realm_access.roles` and `tenant_id` (user attribute)|
+|OpenID Connect provider|`Moderato:Bff:Authority`|`RoleClaimType`|Notes|
+|-|-|-|-|
+|Entra ID|`https://login.microsoftonline.com/<tenant-id>/v2.0`|`roles`|App roles of the app registration|
+|Entra External ID|`https://<tenant>.ciamlogin.com/<tenant-id>/v2.0`|`roles`|Customers; app roles as for Entra ID|
+|Google|`https://accounts.google.com`|-|No role claim: roles come from the app|
 
-The client secret in `appsettings.Development.json` is the local realm's (dev only). Other environments: `Moderato:Bff:ClientSecret`
-from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment at the identity provider.
+The client secret in `appsettings.Development.json` is the fake provider's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment
+(`/bff/signin-oidc`, `/bff/signout-callback-oidc`) at the identity provider.
+<!--#else -->
+Generated with `--auth none` (ADR-0036): no user sign-in. The host registers only a scheme that never signs in (`AddModeratoNoSignIn`; no BFF, no bearer tokens, no
+fake provider), so every endpoint of the app's modules allows anonymous access: generate use cases with
+`dotnet new moderato-feature ... --allow-anonymous` (`AllowAnonymous()`, no permission); the convention test `ServingWithoutSignIn`
+fails on one that requires authorization. Framework module endpoints (audit) keep their permission: anonymous callers get 401 (a signed-in user cannot exist). The web
+app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no idle sign-out, no user menu; permission checks in the
+client let everything through. Adding sign-in later: regenerate with `--auth oidc` and copy `Program.cs`, `appsettings*.json`,
+`tools/FakeOidc`, `personas.json`, `main.tsx` and `Layout.tsx`; replace `AllowAnonymous()` with `RequireAuthorization(<permission>)`.
+<!--#endif -->
 
 ## Test
 ```bash
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
+node scripts/e2e/run.mjs --affected     # Playwright flows (src/js/apps/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 
@@ -57,16 +107,21 @@ dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/Mo
 `dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
 
 ## Hosts
-`src/ModeratoApp.Composition` adds what every host runs (platform, messaging, jobs, modules): `AppComposition.cs` and `HostSettings.cs`.
-`src/ModeratoApp.Host` is the web host; modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
+Each host registers its own modules and adapters in its `AppModules.cs` (`Program.cs` calls `builder.AddAppModules()`).
+`builder.AddReferencedModules()` there adds every module the host references (generated at compile time: `AppModules.g.cs`);
+a host that runs a subset: copy the generated lines in place of the call and delete the others (a convention test checks that
+every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `HostSettings.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
 Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with `--worker` (`src/ModeratoApp.Worker`,
-the same modules, no HTTP), set `Host:BackgroundWork=Worker`, `Host:MessagingTransport=AzureServiceBus` and `Host:JobsAdapter=Hangfire`
+its own `AppModules.cs`, no HTTP), set `Host:BackgroundWork=Worker`, `Host:MessagingTransport=AzureServiceBus` and `Host:JobsAdapter=Hangfire`
 in the web host, and run the worker as its own process (`dotnet run --project src/ModeratoApp.Worker`; emulator: `docker compose --profile servicebus up -d`).
 
 ## Add
 ```bash
-dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; prints the lines to add to the composition
+dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; the hosts and the Migrator pick it up
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
-Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013); with a local feed, also remove its `globalPackagesFolder`.
+Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
+`renovate.json`: weekly update PRs on `develop` and `release/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral). The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a secret: a Mend app repo or org secret on GitHub, `RENOVATE_SECRETS` in the Azure DevOps pipeline (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
+
 `azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.
+`.github/workflows/security.yml`: gitleaks, Trivy, PSRule for Azure (Semgrep and ZAP optional via repository variables); triage in `.gitleaksignore`, `.trivyignore`, `ps-rule.yaml`, every entry with reason and expiry. `renovate.json` keeps actions and tools pinned.

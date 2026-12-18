@@ -9,7 +9,7 @@
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
 - [ ] One `SaveChanges` per use case; subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
-- [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations.
+- [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations; the assembly carries `[assembly: ModuleMigrationsAssembly]` (`MigrationsAssemblyIsMarked`), or the Migrator skips the module.
 - [ ] Expand → contract: no drop or rename of a column/table the running release still uses; a new NOT NULL column has a default.
 - [ ] Changed rows or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
 - [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`).

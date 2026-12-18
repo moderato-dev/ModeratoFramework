@@ -1,5 +1,6 @@
 // Pure helpers for scripts/template-smoke.mjs: the manual edits that dotnet new moderato-module / moderato-feature print as
 // instructions (templates/module/src/ModeratoModule/README.md, the "Wire-up" comment of a generated *Endpoint.cs), as text transforms.
+// A new module needs no Migrator or host edit: MigrateReferencedModules and AddReferencedModules are generated.
 // The smoke test applies them exactly as a developer would, so an instruction that no longer works fails the smoke test.
 
 const insertAfter = (text, marker, line) => {
@@ -10,23 +11,6 @@ const insertAfter = (text, marker, line) => {
 const prependUsings = (text, usings) =>
   usings.filter((u) => !new RegExp(`^using ${u.replaceAll(".", "\\.")};`, "m").test(text)).map((u) => `using ${u};`).join('\n').replace(/(.+)/s, '$1\n') + text;
 
-/** Composition and Migrator edits for a new module (README of the module template). `module` is PascalCase. */
-export function wireModuleIntoHost({ module }, files) {
-  const composition = files.composition
-    .replace(/^([ \t]*)if \(HostSettings\.HasModules\)$/m, `$1builder.AddModule<${module}Module>();\n$1if (HostSettings.HasModules)`);
-  if (composition === files.composition) throw new Error('AppComposition.cs: "if (HostSettings.HasModules)" not found');
-  const settings = files.settings.replace(/AuditedModules \{ get; \} = \[(.*?)\];/, (_, current) =>
-    `AuditedModules { get; } = [${[current, `${module}.Domain.Shared.${module}Names.Module`].filter(Boolean).join(', ')}];`);
-  if (settings === files.settings) throw new Error('HostSettings.cs: AuditedModules not found');
-  const migrate =
-    `        cancellationToken.ThrowIfCancellationRequested();\n` +
-    `        ${module}.Database.Migrations.${module}Migrations.MigrateUp(` +
-    `ConnectionString(configuration, ${module}.Domain.Shared.${module}Names.ConnectionStringName), loggerFactory);`;
-  const migrations = files.migrations.replace(/^(\s*)cancellationToken\.ThrowIfCancellationRequested\(\);\n(\s*)AuditMigrations\.MigrateUp\(/m, `${migrate}\n$1cancellationToken.ThrowIfCancellationRequested();\n$2AuditMigrations.MigrateUp(`);
-  if (migrations === files.migrations) throw new Error('Migrator DatabaseMigrations.cs: AuditMigrations.MigrateUp call not found');
-  return { composition: prependUsings(composition, ['Moderato.Modularity', `${module}.Module`]), settings, migrations };
-}
-
 /** `Moderato:Http:Clients:<kebab>` entry the host needs when the module was generated with --integration. */
 export function addHttpClientSetting(appsettings, clientName, baseAddress) {
   const settings = JSON.parse(appsettings);
@@ -34,12 +18,13 @@ export function addHttpClientSetting(appsettings, clientName, baseAddress) {
   return JSON.stringify(settings, null, 2) + '\n';
 }
 
-/** Module edits for a new use case (the "Wire-up" comment of the generated endpoint). */
-export function wireFeatureIntoModule({ module, area, feature }, files) {
+/** Module edits for a new use case (the "Wire-up" comment of the generated endpoint); `allowAnonymous`: no permission to list. */
+export function wireFeatureIntoModule({ module, area, feature, allowAnonymous = false }, files) {
   let moduleSource = files.module;
   moduleSource = insertAfter(moduleSource, '// Handlers: one AddScoped per use case.', `        services.AddScoped<${feature}Handler>();`);
   moduleSource = insertAfter(moduleSource, /\/\/ Endpoints: one Map per use case.*/.exec(moduleSource)?.[0] ?? '// Endpoints', `        app.Map<${feature}Endpoint>();`);
   moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}.${feature}`, `${module}.Application.${area}.${feature}`]);
+  if (allowAnonymous) return { module: moduleSource, permissions: files.permissions };
   const permissions = files.permissions.replace(/All \{ get; \} = \[(.*?)\];/, (_, current) =>
     `All { get; } = [${[current, `${feature}Permissions.Required`].filter(Boolean).join(', ')}];`);
   if (permissions === files.permissions) throw new Error('Permissions class: All not found');

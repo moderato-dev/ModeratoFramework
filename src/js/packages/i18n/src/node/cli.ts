@@ -13,7 +13,7 @@ Commands:
 Options:
   --cwd <dir>        Package root (default: current directory)
   --dir <dir>        Locale directory (default: src/locales)
-  --base <lang>      Base language (default: en)
+  --base <lang>      Base language (default: base of the nearest languages.json, else en)
   --namespace <ns>   Namespace (default: package name without scope and "features-")
   --out <file>       Generated file (default: <dir>/messages.gen.ts)
   --sources <dir>    validate: report keys unused in this directory (default: src)

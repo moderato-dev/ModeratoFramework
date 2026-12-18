@@ -1,4 +1,4 @@
-import { moderatoI18n } from '@moderato/i18n/vite';
+import { moderatoI18n } from '@moderato-dev/i18n/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -10,7 +10,7 @@ const proxy = {
 };
 
 export default defineConfig({
-  plugins: [react(), moderatoI18n({ namespace: 'app' })], // typed message keys from src/locales/en.json
+  plugins: [react(), moderatoI18n({ namespace: 'app' })], // typed message keys from the base language of languages.json
   build: { sourcemap: true, target: 'es2023' },
   server: {
     proxy: { '/api': proxy, '/bff': proxy },

@@ -1,0 +1,8 @@
+#nullable enable
+Moderato.Modules.Identity.Migrations.CreateIdentityAccounts
+Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.CreateIdentityAccounts() -> void
+Moderato.Modules.Identity.Migrations.IdentityMigrations
+const Moderato.Modules.Identity.Migrations.IdentityMigrations.Schema = "identity" -> string!
+override Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.Down() -> void
+override Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.Up() -> void
+static Moderato.Modules.Identity.Migrations.IdentityMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

@@ -1,7 +1,7 @@
 <Project>
   <!-- Imported via <Sdk Name="Moderato.Sdk" /> in Directory.Build.props; version pinned in global.json. -->
   <PropertyGroup>
-    <ModeratoVersion Condition="'$(ModeratoVersion)' == ''">0.1.0</ModeratoVersion>
+    <ModeratoVersion Condition="'$(ModeratoVersion)' == ''">0.0.0-dev</ModeratoVersion>
     <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -9,13 +9,15 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- Needed for IDE0005 and OpenAPI <example>; missing XML docs are not an error. -->
+    <!-- Needed for IDE0005 and the OpenAPI descriptions and examples; missing XML docs are not an error. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- ASP.NET Core's OpenAPI XML comment generator intercepts the host's AddOpenApi call (descriptions and examples from XML docs). -->
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true' or '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <!-- The commit hash (AssemblyInformationalVersion, SourceLink's *.sourcelink.json) changes every compilation on every commit:
-         a full rebuild each time. Only CI and release builds ask git and embed it, for traceability. -->
+         a full rebuild each time (an app with MinVer: the height after the tag also changes the version per commit). Only CI and release builds ask git and embed it, for traceability. -->
     <IncludeSourceRevisionInInformationalVersion Condition="'$(IncludeSourceRevisionInInformationalVersion)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</IncludeSourceRevisionInInformationalVersion>
     <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == '' and '$(ContinuousIntegrationBuild)' != 'true'">false</EnableSourceControlManagerQueries>
     <!-- Gate-only analyzer rules (Moderato.Strict.globalconfig): on in CI, locally with -p:ModeratoStrictAnalysis=true (verify). -->
@@ -63,6 +65,7 @@
     <PackageVersion Include="Moderato.Messaging.InProcess" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Messaging.AzureServiceBus" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modularity" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modularity.Generators" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ProblemDetails" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ETags" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Idempotency" Version="$(ModeratoVersion)" />
@@ -72,6 +75,7 @@
     <PackageVersion Include="Moderato.AspNetCore.Endpoints" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Bff" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Identity" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Bff.SqlServer" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
@@ -83,6 +87,8 @@
     <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Identity" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Identity.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />

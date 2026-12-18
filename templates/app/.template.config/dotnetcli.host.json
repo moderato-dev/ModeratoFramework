@@ -16,6 +16,18 @@
     "worker": {
       "longName": "worker",
       "shortName": ""
+    },
+    "auth": {
+      "longName": "auth",
+      "shortName": ""
+    },
+    "tenants": {
+      "longName": "tenants",
+      "shortName": ""
+    },
+    "languages": {
+      "longName": "languages",
+      "shortName": ""
     }
   }
 }

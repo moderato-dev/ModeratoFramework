@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>The body of <c>GET /bff/user</c>: <c>BffUserResponse</c> of <c>@moderato/shell</c>.</summary>
+/// <summary>The body of <c>GET /bff/user</c>: <c>BffUserResponse</c> of <c>@moderato-dev/shell</c>.</summary>
 /// <param name="Sub">The user id (<c>sub</c>).</param>
 /// <param name="Name">The display name.</param>
 /// <param name="Email">The e-mail address; left out when unknown.</param>

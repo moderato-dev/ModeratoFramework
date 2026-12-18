@@ -1,4 +1,4 @@
-import { createI18n, pickLanguage } from '@moderato/i18n';
+import { createI18n, pickLanguage } from '@moderato-dev/i18n';
 import { demoMessages } from '@playground/features-demo';
 
 export const supportedLanguages = ['en', 'nl', 'fr', 'de'] as const;

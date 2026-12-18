@@ -5,7 +5,7 @@ Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resol
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration" />` in the `<M>.IntegrationTests` project (xUnit v3).
 2. Once per test assembly: `[assembly: AssemblyFixture(typeof(TestSqlServer))]`.
-3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host).
+3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host); no app: [the module host](Moderato.Testing.Integration.ModuleHost.md) (`ModuleHostBuilder`, `ModuleFixture<TModule>`, `DeliverAsync`).
 
 ## Use
 ```csharp

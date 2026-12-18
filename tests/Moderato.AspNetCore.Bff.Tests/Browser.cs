@@ -29,6 +29,10 @@ internal sealed class Browser : IDisposable
     /// <summary>A full-page navigation: no custom headers.</summary>
     public Task<HttpResponseMessage> NavigateAsync(string pathOrUrl) => SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false);
 
+    /// <summary>A full-page navigation that answers an authentication challenge (<c>Authorization</c>, e.g. Negotiate), as the browser does.</summary>
+    public Task<HttpResponseMessage> NavigateAsync(string pathOrUrl, System.Net.Http.Headers.AuthenticationHeaderValue authorization) =>
+        SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false, authorization);
+
     /// <summary>A fetch of the shell: <c>X-CSRF: 1</c> unless <paramref name="hasCsrfHeader"/> is false.</summary>
     public Task<HttpResponseMessage> FetchAsync(string path, HttpMethod? method = null, bool hasCsrfHeader = true) =>
         SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader);
@@ -42,9 +46,10 @@ internal sealed class Browser : IDisposable
 
     public void Dispose() => _client.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string pathOrUrl, bool hasCsrfHeader)
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string pathOrUrl, bool hasCsrfHeader, System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(pathOrUrl, UriKind.RelativeOrAbsolute));
+        request.Headers.Authorization = authorization;
         if (hasCsrfHeader) request.Headers.Add("X-CSRF", "1");
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }

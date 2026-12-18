@@ -35,6 +35,51 @@ internal static class BffClaims
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
+    /// <summary>
+    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (ADR-0036: the SID is the login's
+    /// provider key; no SID, e.g. Negotiate on Linux: <see langword="null"/>, no session), <c>name</c> = the account name, permissions
+    /// from its groups (the identity's role claims) through <see cref="BffOptions.RolePermissions"/>. Nothing else of the Windows
+    /// user (all its group SIDs) reaches the cookie.
+    /// </summary>
+    public static ClaimsPrincipal? ToWindowsSessionPrincipal(ClaimsPrincipal windows, string scheme, BffOptions options, string permissionClaimType)
+    {
+        var subject = windows.FindFirst(ClaimTypes.PrimarySid)?.Value;
+        if (string.IsNullOrEmpty(subject)) return null;
+
+        var identity = windows.Identity as ClaimsIdentity;
+        var claims = new List<Claim>
+        {
+            new(Subject, subject),
+            new(Name, identity?.Name is { Length: > 0 } name ? name : subject),
+            new(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))),
+            new(BffDefaults.SignInSchemeClaimType, scheme),
+        };
+        var groups = identity is null ? [] : windows.FindAll(identity.RoleClaimType).Select(claim => claim.Value);
+        claims.AddRange(Permissions(groups, options.RolePermissions).Select(permission => new Claim(permissionClaimType, permission)));
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
+    }
+
+    /// <summary>
+    /// The session's principal from a local account (ASP.NET Core Identity): <c>sub</c> = the Identity user id (ADR-0036: the
+    /// login's provider key), <c>name</c> = the user name, <c>email</c>, permissions from the account's role claims through
+    /// <see cref="BffOptions.RolePermissions"/>.
+    /// </summary>
+    public static ClaimsPrincipal ToLocalSessionPrincipal(LocalAccount account, string scheme, BffOptions options, string permissionClaimType)
+    {
+        var claims = new List<Claim>
+        {
+            new(Subject, account.Id),
+            new(Name, account.Name),
+            new(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))),
+            new(BffDefaults.SignInSchemeClaimType, scheme),
+        };
+        if (account.Email is { Length: > 0 } email) claims.Add(new Claim(Email, email));
+        claims.AddRange(Permissions(account.Roles, options.RolePermissions).Select(permission => new Claim(permissionClaimType, permission)));
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
+    }
+
     private static IEnumerable<string> Permissions(IEnumerable<string> roles, IDictionary<string, IList<string>> rolePermissions) =>
         roles.SelectMany(role => rolePermissions.TryGetValue(role, out var permissions) ? permissions : [])
             .Distinct(StringComparer.Ordinal)

@@ -1,6 +1,6 @@
-import { useTranslation } from '@moderato/i18n';
-import { Authorized, useRouteParams } from '@moderato/shell';
-import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato/ui-contracts';
+import { useTranslation } from '@moderato-dev/i18n';
+import { Authorized, useRouteParams } from '@moderato-dev/shell';
+import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getPerformance } from '../api/index.js';
 import { formatMoney } from '../format.js';

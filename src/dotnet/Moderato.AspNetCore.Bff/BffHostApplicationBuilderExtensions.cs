@@ -1,8 +1,15 @@
 using System.Globalization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Server.HttpSys;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -16,7 +23,7 @@ namespace Moderato.AspNetCore.Bff;
 /// <summary>Registers the cookie BFF: ASP.NET Core's cookie and OpenID Connect handlers, configured from <c>Moderato:Bff</c>.</summary>
 public static class BffHostApplicationBuilderExtensions
 {
-    private const string AbsoluteExpiryItem = ".moderato.bff.absolute-expiry";
+    private const string AbsoluteExpiryItem = BffTicketStore.AbsoluteExpiryItem;
     private static readonly string[] DefaultScopes = ["openid", "profile", "email"];
 
     /// <summary>
@@ -36,17 +43,118 @@ public static class BffHostApplicationBuilderExtensions
         var options = services.AddOptions<BffOptions>().Bind(builder.Configuration.GetSection(BffDefaults.SectionName));
         if (configure is not null) options.Configure(configure);
         options.ValidateOnStart();
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>>(new BffOptionsValidator()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>(), provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
-        services.AddAuthentication(BffDefaults.CookieScheme)
-            .AddCookie(BffDefaults.CookieScheme)
-            .AddOpenIdConnect(BffDefaults.OpenIdConnectScheme, _ => { });
-        services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme).Configure<IOptions<BffOptions>>((cookie, bff) => ConfigureCookie(cookie, bff.Value));
+        services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
+        AddOpenIdConnectWhenOn(services);
+        services.TryAddSingleton(_ => new InMemorySessionCache());
+        services.TryAddSingleton(provider => new BffTicketStore(
+            SessionCache(provider), provider.GetRequiredService<IDataProtectionProvider>(), provider.GetRequiredService<IOptions<BffOptions>>().Value, provider.GetRequiredService<TimeProvider>()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
+        services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme).Configure<IOptions<BffOptions>, BffTicketStore>((cookie, bff, store) =>
+        {
+            ConfigureCookie(cookie, bff.Value);
+            cookie.SessionStore = store;
+        });
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)
             .Configure<IOptions<BffOptions>, IOptions<TenantResolutionOptions>, IOptions<PermissionOptions>>((oidc, bff, tenancy, permissions) =>
                 ConfigureOpenIdConnect(oidc, bff.Value, tenancy.Value.ClaimType, permissions.Value.ClaimType));
         return builder;
     }
+
+    /// <summary>
+    /// Adds the <c>windows</c> sign-in scheme (ADR-0036): ASP.NET Core's Negotiate handler (Kerberos/NTLM), challenged once at
+    /// <c>/bff/login?scheme=windows</c>; the user it authenticates there is signed into the BFF cookie (<c>sub</c> = SID, permissions
+    /// from the Windows groups through <see cref="BffOptions.RolePermissions"/>; a user without a SID is refused), never authenticated
+    /// per request: IIS and HTTP.sys automatic authentication is off. Without
+    /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme. Windows hosts only (IIS, HTTP.sys, Kestrel on Windows):
+    /// Negotiate on Linux gives no SID (Kerberos keytab with objectSid over LDAP: #166). IIS needs Anonymous authentication enabled and
+    /// HTTP.sys <c>Authentication.AllowAnonymous = true</c> (automatic authentication is off, so the login endpoint challenges).
+    /// Host settings and <see cref="NegotiateOptions"/> stay ASP.NET Core's.
+    /// </summary>
+    /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
+    /// <returns>The same builder.</returns>
+    public static IHostApplicationBuilder AddModeratoBffWindowsSignIn(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var services = builder.Services;
+        services.AddAuthentication().AddNegotiate(BffDefaults.WindowsScheme, "Windows", _ => { });
+        services.Configure<BffOptions>(bff =>
+        {
+            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.WindowsScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.WindowsScheme);
+        });
+        // Windows authentication only at /bff/login (ADR-0036): IIS and HTTP.sys would otherwise put the Windows user on every
+        // request, the session cookie aside. Kestrel ignores these options.
+        services.Configure<IISServerOptions>(iis => iis.AutomaticAuthentication = false);
+        services.Configure<IISOptions>(iis => iis.AutomaticAuthentication = false);
+        services.Configure<HttpSysOptions>(httpSys => httpSys.Authentication.AutomaticAuthentication = false);
+        return builder;
+    }
+
+    /// <summary>
+    /// Adds the <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts. <c>/bff/login?scheme=local</c> redirects to
+    /// the BFF's sign-in form (<see cref="BffDefaults.LocalSignInPath"/>, antiforgery-protected); its post checks the password with
+    /// <see cref="SignInManager{TUser}.CheckPasswordSignInAsync"/> (lockout on failure, Identity's options) and signs the account into
+    /// the BFF cookie (<c>sub</c> = Identity user id, permissions from its role claims through
+    /// <see cref="BffOptions.RolePermissions"/>). Identity's own cookies are never used. The app registers Identity and its store
+    /// first (<c>AddIdentityCore&lt;TUser&gt;().AddSignInManager()</c> + a store, e.g. the identity module's). Without
+    /// <see cref="BffOptions.Authority"/> it is the only sign-in scheme.
+    /// </summary>
+    /// <typeparam name="TUser">The Identity user type, e.g. <see cref="IdentityUser"/>.</typeparam>
+    /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
+    /// <returns>The same builder.</returns>
+    public static IHostApplicationBuilder AddModeratoBffLocalSignIn<TUser>(this IHostApplicationBuilder builder)
+        where TUser : class
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var services = builder.Services;
+        services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, LocalSignInHandler>(BffDefaults.LocalScheme, "Local account", _ => { });
+        services.AddAntiforgery();
+        services.AddRateLimiter(limiter =>
+        {
+            limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            limiter.AddPolicy(BffDefaults.LocalSignInRateLimiterPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "", _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
+        });
+        services.TryAddScoped<LocalSignIn, LocalSignIn<TUser>>();
+        services.Configure<BffOptions>(bff =>
+        {
+            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.LocalScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.LocalScheme);
+        });
+        return builder;
+    }
+
+    /// <summary>
+    /// <c>AddOpenIdConnect</c>, with the scheme itself added only when <see cref="BffOptions.Authority"/> is set: the authentication
+    /// middleware creates every remote handler on every request, and an unconfigured one throws. Reads the settings unvalidated:
+    /// the build-time OpenAPI run lists the schemes and skips the start-up validation.
+    /// </summary>
+    private static void AddOpenIdConnectWhenOn(IServiceCollection services)
+    {
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IPostConfigureOptions<OpenIdConnectOptions>, OpenIdConnectPostConfigureOptions>());
+        services.TryAddTransient<OpenIdConnectHandler>();
+        services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme).Validate(oidc =>
+        {
+            oidc.Validate(BffDefaults.OpenIdConnectScheme);
+            return true;
+        });
+        services.AddOptions<AuthenticationOptions>().Configure<IEnumerable<IConfigureOptions<BffOptions>>, IEnumerable<IPostConfigureOptions<BffOptions>>>(
+            (authentication, setups, postConfigures) =>
+            {
+                if (new OptionsFactory<BffOptions>(setups, postConfigures).Create(Options.DefaultName).HasOpenIdConnect)
+                    authentication.AddScheme<OpenIdConnectHandler>(BffDefaults.OpenIdConnectScheme, OpenIdConnectDefaults.DisplayName);
+            });
+    }
+
+    /// <summary>The keyed session cache; the in-memory fallback only where <see cref="BffSessionStoreValidator"/> allows it.</summary>
+    private static IDistributedCache SessionCache(IServiceProvider provider) =>
+        provider.GetKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey)
+        ?? provider.GetRequiredService<InMemorySessionCache>().Cache;
 
     private static void ConfigureCookie(CookieAuthenticationOptions cookie, BffOptions bff)
     {
@@ -62,7 +170,7 @@ public static class BffHostApplicationBuilderExtensions
         cookie.Events.OnRedirectToAccessDenied = context => Status(context.Response, StatusCodes.Status403Forbidden);
         cookie.Events.OnSigningIn = context =>
         {
-            context.Properties.IsPersistent = false;   // a browser-session cookie; the ticket expires on its own
+            context.Properties.IsPersistent = true;   // survives closing the browser (ADR-0047); the store entry expires with the ticket
             var expiry = context.Options.TimeProvider!.GetUtcNow() + bff.AbsoluteLifetime;
             context.Properties.Items[AbsoluteExpiryItem] = expiry.ToString("O", CultureInfo.InvariantCulture);
             return Task.CompletedTask;
@@ -81,6 +189,9 @@ public static class BffHostApplicationBuilderExtensions
 
     private static void ConfigureOpenIdConnect(OpenIdConnectOptions oidc, BffOptions bff, string tenantClaimType, string permissionClaimType)
     {
+        if (!bff.HasOpenIdConnect)
+            return;   // OpenID Connect is off: not a sign-in scheme (BffOptions.Authority)
+
         var authority = new Uri(bff.Authority);
         oidc.Authority = bff.Authority;
         oidc.RequireHttpsMetadata = !authority.IsLoopback;

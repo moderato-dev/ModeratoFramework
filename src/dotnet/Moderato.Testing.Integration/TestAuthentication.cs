@@ -5,7 +5,7 @@ namespace Moderato.Testing.Integration;
 
 /// <summary>
 /// The test authentication scheme: integration tests sign in from request headers instead of a real IdP (ADR-0017: no
-/// Keycloak in the devcontainer). Lives only in this test package and needs an explicit call;
+/// identity provider container in the devcontainer). Lives only in this test package and needs an explicit call;
 /// <see cref="ModeratoWebApplicationFactory{TEntryPoint}"/> makes it. Refuses to run in Production.
 /// </summary>
 public static class TestAuthentication

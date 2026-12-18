@@ -21,7 +21,7 @@ public sealed class FrameworkVersionsMatching : IDisposable
     private static string Settings(string reference) =>
         $$"""{ "extraKnownMarketplaces": { "moderato": { "source": { "source": "git", "url": "x", "ref": "{{reference}}" } } }, "enabledPlugins": { "moderato@moderato": true } }""";
 
-    private static string PackageJson(string version) => $$"""{ "dependencies": { "@moderato/ui": "^{{version}}", "react": "^19.0.0" } }""";
+    private static string PackageJson(string version) => $$"""{ "dependencies": { "@moderato-dev/ui": "^{{version}}", "react": "^19.0.0" } }""";
 
     [Fact]
     public void Sdk_npm_packages_and_plugin_marketplace_at_the_same_version_conform()
@@ -53,7 +53,7 @@ public sealed class FrameworkVersionsMatching : IDisposable
     public void Dependencies_installed_under_node_modules_are_not_checked()
     {
         Write("global.json", GlobalJson("0.3.0"));
-        Write("node_modules/@moderato/ui/package.json", PackageJson("0.1.0"));
+        Write("node_modules/@moderato-dev/ui/package.json", PackageJson("0.1.0"));
 
         FrameworkConventions.VersionsMatch(_root);
     }

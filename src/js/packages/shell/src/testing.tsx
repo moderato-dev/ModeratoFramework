@@ -1,5 +1,5 @@
-import type { I18n } from '@moderato/i18n';
-import type { UiComponents } from '@moderato/ui-contracts';
+import type { I18n } from '@moderato-dev/i18n';
+import type { UiComponents } from '@moderato-dev/ui-contracts';
 import type { QueryClient } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider, type AnyRoute, type AnyRouter } from '@tanstack/react-router';
 import type { ReactElement } from 'react';

@@ -1,4 +1,4 @@
-import { defineFeature } from '@moderato/shell';
+import { defineFeature } from '@moderato-dev/shell';
 import { discountCodesRoute, hallsRoute, paymentsRoute, performanceRoute, performancesRoute } from './routes.js';
 
 export { backofficeMessages } from './i18n.js';

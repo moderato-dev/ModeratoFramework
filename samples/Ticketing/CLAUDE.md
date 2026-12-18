@@ -2,7 +2,7 @@
 
 Ticketing for event organisers (tenants `acme-events`, `globex-live`): halls with seating, performances with price lists, seat holds and orders, payments at a PSP. Moderato sample app.
 
-Moderato 0.1.0. Conventions come from the Moderato plugins (`.claude/settings.json`); don't derive them elsewhere.
+Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come from the Moderato plugins (`.claude/settings.json`); don't derive them elsewhere.
 
 ## Choices
 |Choice|Value|
@@ -39,7 +39,7 @@ dotnet new moderato-module -n <Module> --app Ticketing
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
 pnpm install && pnpm api:generate && pnpm -r run generate   # frontend clients (web + features): after `dotnet build` wrote src/Ticketing.Host/openapi/Ticketing.Host.json
 pnpm build | lint | typecheck | test | size      # turbo over src/js; `pnpm api:check` fails on a drifted API client
-pnpm gen:feature --args <name>        # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
+pnpm gen:feature --args <name> <Module>  # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
 pnpm --filter @ticketing/web dev   # Vite dev server; proxies /bff and the API to https://localhost:7180
 ```
 

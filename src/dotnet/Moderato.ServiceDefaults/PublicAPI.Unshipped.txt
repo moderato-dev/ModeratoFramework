@@ -80,3 +80,7 @@ static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.MapModeratoHea
 static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.UseModeratoServiceDefaults(this Microsoft.AspNetCore.Builder.WebApplication! app) -> Microsoft.AspNetCore.Builder.WebApplication!
 static Moderato.ServiceDefaults.RequestLimitsEndpointExtensions.WithLongRequestTimeout<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.ServiceDefaults.RequestLimitsEndpointExtensions.WithMaxRequestBodySize<TBuilder>(this TBuilder builder, long bytes) -> TBuilder
+const Moderato.ServiceDefaults.ModeratoAppVersion.HeaderName = "Moderato-App-Version" -> string!
+Moderato.ServiceDefaults.ModeratoAppVersion
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceVersion.get -> string?
+Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceVersion.set -> void

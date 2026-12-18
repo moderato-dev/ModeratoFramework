@@ -19,7 +19,7 @@ public sealed class ProvisioningTheServiceBusEmulator(AppHost host) : IClassFixt
         var expected = topology.ToEmulatorConfig();
         if (Environment.GetEnvironmentVariable("MODERATO_WRITE_EMULATOR_CONFIG") is { Length: > 0 } target)
         {
-            await File.WriteAllTextAsync(Path.Combine(AppRoot(), target), expected, TestContext.Current.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(AppRootLocation.AppRoot(), target), expected, TestContext.Current.CancellationToken);
             return;   // regenerating: nothing to compare
         }
 
@@ -27,12 +27,5 @@ public sealed class ProvisioningTheServiceBusEmulator(AppHost host) : IClassFixt
 
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), JsonNode.Parse(committed)),
             "compose/servicebus-emulator.json is out of date: regenerate it (see the class summary).");
-    }
-
-    private static string AppRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && directory.GetFiles("*.slnx").Length == 0) directory = directory.Parent;
-        return directory?.FullName ?? throw new InvalidOperationException("The solution file was not found above the test output.");
     }
 }

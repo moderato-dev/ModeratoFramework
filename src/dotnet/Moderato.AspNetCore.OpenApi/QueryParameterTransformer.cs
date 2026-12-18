@@ -9,7 +9,7 @@ using Moderato.Contracts;
 namespace Moderato.AspNetCore.OpenApi;
 
 /// <summary>
-/// Query parameters bound with <c>[AsParameters]</c> get the description and example of their property. Initialized
+/// Query parameters bound with <c>[AsParameters]</c>: initialized
 /// <see cref="PageRequest"/> properties (<c>page</c>, <c>pageSize</c>) are optional with their default, as
 /// <c>Moderato.AspNetCore.Endpoints</c> binds them.
 /// </summary>
@@ -32,7 +32,6 @@ internal sealed class QueryParameterTransformer : IOpenApiOperationTransformer
                 if (parameters.OfType<OpenApiParameter>().FirstOrDefault(parameter => parameter.In == ParameterLocation.Query && string.Equals(parameter.Name, name, StringComparison.OrdinalIgnoreCase)) is not { } parameter)
                     continue;
 
-                Document(parameter, property);
                 if (defaults is not null && property.PropertyType.IsValueType && property.GetValue(defaults) is { } value && !value.Equals(Activator.CreateInstance(property.PropertyType)))
                 {
                     parameter.Required = false;
@@ -43,15 +42,5 @@ internal sealed class QueryParameterTransformer : IOpenApiOperationTransformer
         }
 
         return Task.CompletedTask;
-    }
-
-    private static void Document(OpenApiParameter parameter, PropertyInfo property)
-    {
-        if (XmlDocs.Of(property) is not { } doc)
-            return;
-
-        parameter.Description ??= doc.Summary;
-        if (parameter.Example is null && Examples.TryParse(doc.Example, parameter.Schema, out var example) && example is not null)
-            parameter.Example = example;
     }
 }

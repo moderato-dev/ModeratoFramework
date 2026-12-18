@@ -1,13 +1,13 @@
 # Integration tests
 
-## Fixture (`tests/Banking/tests/Banking.IntegrationTests/Fixtures/BankingApi.cs`)
-- `[assembly: AssemblyFixture(typeof(TestSqlServer))]` once; `public sealed class <M>Api(TestSqlServer sql) : ApiFixture<Program>(sql)` per app; test classes use `IClassFixture<<M>Api>`: one database per class, created and migrated before the first test, dropped after.
-- Migrate every module the host installs (the host boots them all: a missing table of another module kills its jobs and subscribers): `OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName]` and `MigrateAsync(cs, ct) => DatabaseMigrations.RunAsync(MigrationConfiguration(cs), ct)` (the Migrator's own code: the test project references `<App>.Migrator`, so the deploy step is tested too). Never EF `EnsureCreated`.
+## Fixture (`tests/Banking/tests/Banking.IntegrationTests/Fixtures/BankingApi.cs`): the module alone, no app
+- `[assembly: AssemblyFixture(typeof(TestSqlServer))]` once; `public sealed class <M>Api(TestSqlServer sql) : ModuleFixture<<M>Module>(sql)` per module (`ModuleHostBuilder`: just `AddModule<T>()` plus the framework defaults on an in-memory test server; no `<App>.Host`, no app reference); test classes use `IClassFixture<<M>Api>`: one database per class, created and migrated before the first test, dropped after.
+- Migrate only the module: `MigrateAsync(cs, ct)` runs the module's own `<M>Migrations.MigrateUp(cs)` (`<M>.Database.Migrations`); `OtherConnectionStringNames` only for names the module reads besides its own. Never EF `EnsureCreated`. The app's Migrator and its settings are tested in `<App>.FlowTests` and the convention tests (the framework repo covers the Migrator run and audit storage through the app template's FlowTests and Ticketing; Banking has no FlowTests).
 - One schema-vs-model test per DbContext: `await SchemaAssert.MatchesModelAsync<<M>DbContext>(api.Services)` (migrations and EF mapping agree; the module template generates it).
-- `ConfigureFactory`: `.WithSetting("environment", "Testing")`, `Moderato:Messaging:Relay:IsEnabled=false`, `Host:IsJobsWorkerEnabled=false`, fakes for external ports (`ReplaceService<T>`, `ConfigureServices`).
-- Tests run relay and jobs themselves, all on `ApiFixture`: `await api.RelayAsync(ct)`; `await api.Jobs.AdvanceAsync(span, api.Time.Advance, ct)` (`Recurring`, `Dead`); `api.Services`; the outbox: `await api.Database.ReadOutboxAsync("<schema>", type, ct)` **before** `RelayAsync` (the relay deletes what it sends).
-- Outbound HTTP is refused at once unless stubbed (non-loopback host: `InvalidOperationException` naming the client; ADR-0029). A module with an outbound integration is stubbed in **every** module fixture of the host: each boots the whole host.
-- A port of another module (`IPayableOrders`) is faked in the tests of the module that reads it: `factory.ReplaceService<IPayableOrders>(new ScriptedPayableOrders(...))` in `ConfigureFactory`; the flow tests use the real one.
+- `ConfigureHost(ModuleHostBuilder)`: `WithTenants("acme", ...)`, `WithSetting`, fakes for external ports (`ReplaceService<T>`, `ConfigureServices`). The host already runs in environment `Testing` with the relay and the job worker off.
+- Tests run relay and jobs themselves, all on the fixture: `await api.RelayAsync(ct)`; `await api.Jobs.AdvanceAsync(span, api.Time.Advance, ct)` (`Recurring`, `Dead`); `api.Services`; the outbox: `await api.Database.ReadOutboxAsync("<schema>", type, ct)` **before** `RelayAsync` (the relay deletes what it sends). Audit: assert the audit event in the module outbox (the audit module is not installed; its storage is tested in `<App>.FlowTests`; Banking has none, the framework repo covers it in the app template and Ticketing). Events of another module come in with `api.Host.DeliverAsync(event, tenant, ct)` (inbox and tenant included); the publisher is not installed.
+- Outbound HTTP is refused at once unless stubbed (non-loopback host: `InvalidOperationException` naming the client; ADR-0029). The stub lives in the fixture of the module that owns the integration, and in `<App>.FlowTests`.
+- A port of another module (`IPayableOrders`) is faked in the tests of the module that reads it: `builder.ReplaceService<IPayableOrders>(new ScriptedPayableOrders(...))` in `ConfigureHost`; the flow tests use the real one.
 - Concurrency rows are deterministic and are **app fixture code** (they depend on the module's tables): decorate the repository so a save first lets "someone else" change and save the same aggregate in another scope, then run the use case; never parallel requests.
 <!-- snippet: concurrent-writes banking-api-configure-factory -->
 ```csharp
@@ -42,11 +42,11 @@ internal sealed class InterleavingAccountRepository(
     }
 }
 
-// Banking.IntegrationTests/Fixtures/BankingApi.cs — settings for tests, relay and jobs worker off (the tests run them), fakes for outbound ports.
-protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
-    .WithSetting("environment", "Testing")
-    .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
-    .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
+// Banking.IntegrationTests/Fixtures/BankingApi.cs — tenants, fakes for outbound ports; the host already has the relay and the jobs worker off (the tests run them).
+protected override void ConfigureHost(ModuleHostBuilder builder) => builder
+    .WithTenants(Acme, Globex)
+    .WithCultures("en", "nl")
+    .WithSetting("Moderato:Http:Clients:sanctions:BaseAddress", "https://sanctions.example.com/v1/")
     .ConfigureServices(services =>
     {
         services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);

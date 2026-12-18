@@ -1,4 +1,4 @@
-import { defineFeature } from '@moderato/shell';
+import { defineFeature } from '@moderato-dev/shell';
 import { myOrdersRoute, orderRoute, seatPickerRoute } from './routes.js';
 
 export { bookingMessages } from './i18n.js';

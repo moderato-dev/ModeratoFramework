@@ -80,6 +80,7 @@ internal sealed class IdentityApp : IAsyncDisposable
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddPermissions(ReadAccounts, OpenAccounts);
+        builder.Services.AddKeyedSingleton<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(BffDefaults.SessionStoreKey, new Microsoft.Extensions.Caching.Distributed.MemoryDistributedCache(Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Caching.Memory.MemoryDistributedCacheOptions())));   // production-like environments need a keyed session store
         builder.AddModeratoBff();
         builder.AddModeratoIdentity(i =>
         {

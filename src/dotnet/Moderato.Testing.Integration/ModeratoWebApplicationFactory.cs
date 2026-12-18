@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
@@ -106,21 +105,10 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Time);
             services.AddModeratoTestAuthentication();
-            RefuseRealOutboundCalls(services);
+            OutboundCalls.RefuseRealCalls(services);
             foreach (var configure in _services) configure(services);
         });
     }
-
-    /// <summary>
-    /// After the app's registrations, before the test's: a client whose handler is still the real network one only reaches loopback
-    /// addresses; a handler a test configured (registered later) replaces this one.
-    /// </summary>
-    private static void RefuseRealOutboundCalls(IServiceCollection services) =>
-        services.ConfigureAll<HttpClientFactoryOptions>(options => options.HttpMessageHandlerBuilderActions.Add(builder =>
-        {
-            if (builder.PrimaryHandler is HttpClientHandler or SocketsHttpHandler)
-                builder.PrimaryHandler = new LoopbackOnlyHandler(builder.Name ?? "(unnamed)", builder.PrimaryHandler);
-        }));
 
     private void EnsureNotConfigured()
     {

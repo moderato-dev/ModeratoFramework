@@ -33,10 +33,10 @@ Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; co
 ```bash
 dotnet build                      # writes the OpenAPI document the client is generated from
 pnpm install
-pnpm api:generate && pnpm -r run generate   # web + every feature's schema.gen.ts; `pnpm api:check` fails on drift
+pnpm api:generate && pnpm -r run generate   # web + every feature's src/api/generated; `pnpm api:check` fails on drift
 pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
 pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in apps/web/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
@@ -70,7 +70,7 @@ dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL
 
 ## Add
 ```bash
-dotnet new moderato-module -n Catalog --app Ticketing        # in this folder; prints the lines to add to the host
+dotnet new moderato-module -n Catalog --app Ticketing        # in this folder; the hosts and the Migrator pick it up
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Switch the `moderato` source in `nuget.config` to your feed before the first commit (ADR-0013); with a local feed, also remove its `globalPackagesFolder`.

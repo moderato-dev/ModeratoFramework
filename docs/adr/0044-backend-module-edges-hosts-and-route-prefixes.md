@@ -17,7 +17,7 @@ Accepted · backend · 2026-12-17
   - Small apps: `AppModules.cs` contains `builder.AddReferencedModules();`. A compile-time source generator (no runtime scanning, so ADR-0019 holds) adds every `IModule` the host project references, plus their adapters' defaults. It emits nothing for a host that does not call it.
   - Eject: the generated `AppModules.g.cs` (visible in the IDE) is normal, readable C# with explicit `builder.AddModule<CatalogModule>()` lines; ejecting = copy its body into `AppModules.cs` in place of the `AddReferencedModules()` call.
   - Safety net: an architecture or start-up test helper checks, from the hosts' registrations, that every declared subscription and job has at least one host that runs it.
-  - Tests: a functional module builds and tests without an app: its test project hosts just the module (or a subset) through `Moderato.Testing`; no host, composition or app project in the way.
+  - Tests: a functional module builds and tests without an app: its test project hosts just the module (or a subset) through `Moderato.Testing.Integration` (`ModuleHostBuilder`, a module host on an in-memory test server; `ModuleFixture<TModule>` adds the module's own migrations and a database per test class; `ModuleHost.DeliverAsync` feeds events of other modules in; the module template and `Banking.IntegrationTests` use it); no host, composition or app project in the way.
 - Background work: `Host:BackgroundWork` = `InProcess` (default, the web host runs it) or `Worker` (the web host only sends and enqueues). A worker needs Azure Service Bus and Hangfire; a host with a worker and in-process adapters fails at start.
 - Routes: a module maps only relative routes; the host mounts each module with `MapGroup`: default `/api/<module in kebab-case>`; framework modules, marked `IFrameworkModule` (`Moderato.Modularity`), `/api/moderato/<module>` (the audit module: `/api/moderato/audit`). `Moderato:Modules:<moduleName>:RoutePrefix` overrides one module (empty = root). App modules cannot mount at or under `/api/moderato`; two modules on the same or a nested prefix stop the host. A module links to its own endpoints by route name (`CreatedAtRoute`), never by a written path.
 - Microservice split: each service mounts its module (at root or the same prefix); a gateway (YARP) or the BFF routes the same public paths.
@@ -34,6 +34,6 @@ Accepted · backend · 2026-12-17
 
 ## Consequences
 - Every route and test gains `/api`; the SPA fallback no longer competes with module routes (ADR-0028 amended).
-- Each host project gets an `AppModules.cs`; the worker project only with `--worker`. The templates still ship `<App>.Composition` until #131 lands (generator, coverage helper, templates, upgrade step).
+- Each host project gets an `AppModules.cs`; the worker project only with `--worker` (#131: `Moderato.Modularity.Generators`, `HostConventions.EverySubscriptionAndJobHasAHost`).
 - The idempotency fingerprint contains the mounted route: changing a prefix starts new keys.
 - The SPA fallback, the dev proxy, `testApp`, the separate API host option and the gateway mapping: ADR-0028 (#34).

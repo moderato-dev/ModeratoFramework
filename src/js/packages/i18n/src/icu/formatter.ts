@@ -1,3 +1,4 @@
+import { TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
 import { IntlMessageFormat, type Formats } from 'intl-messageformat';
 
 export type MessageValue = string | number | boolean | Date | null | undefined;
@@ -80,14 +81,53 @@ function withBooleansAsText(values: MessageValues): MessageValues {
   );
 }
 
+const isoDate = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
+const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A date-only string is a calendar day: `new Date(value)` would be UTC midnight, the day before west of UTC. */
+function toDate(value: string): Date {
+  const match = dateOnly.exec(value);
+  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(value);
+}
+
+/** The names of the `{x, date}` and `{x, time}` arguments, also inside plural and select options. */
+function dateArguments(elements: readonly MessageFormatElement[], names = new Set<string>()): Set<string> {
+  for (const element of elements) {
+    if (element.type === TYPE.date || element.type === TYPE.time) names.add(element.value);
+    else if (element.type === TYPE.plural || element.type === TYPE.select)
+      for (const option of Object.values(element.options)) dateArguments(option.value, names);
+  }
+  return names;
+}
+
+/**
+ * Like `formatIcu`, but throws on an invalid message or a missing argument. ProblemDetails `parameters` are JSON, so an
+ * ISO date string for a `{x, date}` or `{x, time}` argument becomes a `Date` first.
+ */
+export function formatIcuStrict(
+  pattern: string,
+  values: Readonly<Record<string, unknown>>,
+  options: FormatOptions,
+): string {
+  const compiled = compile(pattern, options);
+  const dated = dateArguments(compiled.getAst());
+  const converted = Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [
+      name,
+      dated.has(name) && typeof value === 'string' && isoDate.test(value) ? toDate(value) : value,
+    ]),
+  );
+  const result = compiled.format(withBooleansAsText(converted as MessageValues));
+  return Array.isArray(result) ? result.join('') : String(result);
+}
+
 /**
  * Formats an ICU message with FormatJS `intl-messageformat`. Never throws: an invalid message, or one with a missing
  * argument, is returned unformatted (the generated parameter types prevent the latter).
  */
 export function formatIcu(pattern: string, values: MessageValues, options: FormatOptions): string {
   try {
-    const result = compile(pattern, options).format(withBooleansAsText(values));
-    return Array.isArray(result) ? result.join('') : String(result);
+    return formatIcuStrict(pattern, values, options);
   } catch {
     return pattern;
   }

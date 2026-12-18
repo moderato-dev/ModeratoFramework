@@ -8,9 +8,9 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router';
-import { Button, EmptyState } from '@moderato/ui-contracts';
+import { Button, EmptyState } from '@moderato-dev/ui-contracts';
 import { createContext, createElement, use, type ComponentType, type ReactNode } from 'react';
-import { useAuth } from './auth-react.js';
+import { usePermissions } from './auth-react.js';
 import { useShell } from './context.js';
 import { ProblemView } from './errors.js';
 
@@ -91,12 +91,12 @@ export const defineFeature = <const R extends readonly AnyRoute[]>(feature: Feat
 export const routesOf = <const F extends readonly Feature[]>(features: F): F[number]['routes'][number][] =>
   features.flatMap((f) => [...f.routes]);
 
-/** The navigation entries the current user may see. */
+/** The navigation entries the current user may see (without sign-in: all of them). */
 export function useNavigation(features: readonly Feature[]): NavigationItem[] {
-  const { user } = useAuth();
+  const permissions = usePermissions();
   return features
     .flatMap((f) => f.navigation ?? [])
-    .filter((item) => item.permission === undefined || user.permissions.has(item.permission));
+    .filter((item) => item.permission === undefined || permissions === 'all' || permissions.has(item.permission));
 }
 
 /** The router with the shell's defaults: route error boundary, preload on intent, scroll restoration. */

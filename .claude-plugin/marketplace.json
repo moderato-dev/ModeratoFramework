@@ -11,31 +11,31 @@
       "name": "moderato",
       "source": "./claude/plugins/moderato",
       "description": "Bundle: installs all Moderato plugins in the matching version.",
-      "version": "0.1.0"
+      "version": "0.0.0-dev"
     },
     {
       "name": "moderato-dotnet",
       "source": "./claude/plugins/moderato-dotnet",
       "description": "Backend conventions for .NET: modular monolith, domain modelling, result pattern, API, data access, integrations, multitenancy, audit, testing, scaffolding.",
-      "version": "0.1.0"
+      "version": "0.0.0-dev"
     },
     {
       "name": "moderato-react",
       "source": "./claude/plugins/moderato-react",
       "description": "Frontend conventions for React and TypeScript: architecture, shell, state, forms, UI contracts, testing.",
-      "version": "0.1.0"
+      "version": "0.0.0-dev"
     },
     {
       "name": "moderato-azure",
       "source": "./claude/plugins/moderato-azure",
       "description": "Azure hosting profiles, Bicep, pipelines, monitoring and operations.",
-      "version": "0.1.0"
+      "version": "0.0.0-dev"
     },
     {
       "name": "moderato-engineering",
       "source": "./claude/plugins/moderato-engineering",
       "description": "Cross-cutting engineering: git workflow, security, observability, localization, reviews, Definition of Done, ADRs, framework feedback.",
-      "version": "0.1.0"
+      "version": "0.0.0-dev"
     }
   ]
 }

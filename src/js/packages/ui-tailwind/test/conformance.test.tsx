@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { contractNames } from '@moderato/ui-contracts';
+import { contractNames } from '@moderato-dev/ui-contracts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tailwindComponents } from '../src/index.js';

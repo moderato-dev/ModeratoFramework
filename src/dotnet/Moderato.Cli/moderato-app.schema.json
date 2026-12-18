@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moderato:cli:moderato-app",
+  "title": "moderato new",
+  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "auth"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Location of this schema, for editors; ignored."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the app: the solution, the host projects (<Name>.Host) and the frontend scope (@<name>/web). PascalCase, letters and digits.",
+      "pattern": "^[A-Z][A-Za-z0-9]*$",
+      "x-ask": "Always, unless the request names the app."
+    },
+    "description": {
+      "type": "string",
+      "description": "What the app does, for whom: one sentence under the title of CLAUDE.md.",
+      "default": "",
+      "x-ask": "Always: one sentence; an AI may draft it from the request and confirm it."
+    },
+    "worker": {
+      "type": "boolean",
+      "description": "Adds the worker host (src/<Name>.Worker): the modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire). Without it background work runs in the web host.",
+      "default": false,
+      "x-template-parameter": "worker",
+      "x-ask": "When the app has heavy or long-running background jobs; small apps start without it (ADR-0044)."
+    },
+    "hosting": {
+      "type": "string",
+      "description": "Azure hosting of the backend (CLAUDE.md choices table, Hosting).",
+      "enum": ["undecided", "app-service", "container-apps", "functions"],
+      "x-enum-titles": { "app-service": "App Service", "container-apps": "Container Apps", "functions": "Functions" },
+      "default": "undecided",
+      "x-ask": "When the hosting is known; App Service for a stable, larger app, Container Apps for a small one that scales to zero."
+    },
+    "auth": {
+      "type": "string",
+      "description": "How users sign in (ADR-0036); required, no default. fake: the fake OIDC provider only (choose a provider before production: the host refuses to start outside Development/Testing). oidc: Entra ID, Entra External ID or Google through provider settings. windows: Negotiate (Kerberos/NTLM) into the BFF cookie, the only sign-in without an authority; Development and Testing also sign in through the fake provider. local: ASP.NET Core Identity accounts (identity module) through the BFF's sign-in form, the only sign-in without an authority; Development and Testing also sign in through the fake provider. none: no user sign-in (no BFF, no fake provider). Every sign-in ends in the BFF cookie. CLAUDE.md choices table, Identity provider.",
+      "enum": ["fake", "oidc", "windows", "local", "none"],
+      "x-enum-titles": { "fake": "Fake OIDC (choose a provider before production)", "oidc": "OpenID Connect (Entra ID, Entra External ID or Google)", "windows": "Windows (Negotiate: Kerberos/NTLM)", "local": "Local accounts (ASP.NET Core Identity)", "none": "None: no user sign-in" },
+      "x-template-parameter": "auth",
+      "x-ask": "Always: a business decision per app; never guess it."
+    },
+    "tenants": {
+      "type": "string",
+      "description": "Tenant ids of the app, comma separated, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",
+      "pattern": "^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*)*$",
+      "default": "acme,globex",
+      "x-template-parameter": "tenants",
+      "x-unique-list": true,
+      "x-ask": "When the tenants are known (customers, organisations); otherwise the example tenants stay."
+    },
+    "languages": {
+      "type": "string",
+      "description": "Languages of the app, comma separated language tags, the first is the base (fallback and source of the typed keys): languages.json, read by the host, the web app, the feature generator and the convention tests. A language later: add it to languages.json and run MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests.",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*(,[a-z]{2,3}(-[A-Za-z0-9]{2,8})*)*$",
+      "default": "en,nl",
+      "x-template-parameter": "languages",
+      "x-unique-list": true,
+      "x-ask": "When the app's languages are known; otherwise English (base) and Dutch stay."
+    },
+    "timeZone": {
+      "type": "string",
+      "description": "Default time zone of the app, an IANA id such as Europe/Brussels (CLAUDE.md choices table). Empty: undecided.",
+      "pattern": "^$|^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$",
+      "default": "",
+      "x-ask": "When dates are shown to people or deadlines matter."
+    },
+    "tickets": {
+      "type": "string",
+      "description": "Where the tickets of the app live (CLAUDE.md choices table, Tickets).",
+      "enum": ["undecided", "azure-boards", "github-issues", "jira"],
+      "x-enum-titles": { "azure-boards": "Azure Boards", "github-issues": "GitHub Issues", "jira": "Jira" },
+      "default": "undecided",
+      "x-ask": "When the team tracks work; branch names carry the ticket key."
+    },
+    "ticketKey": {
+      "type": "string",
+      "description": "Ticket key or an example of it (a Jira project key, an Azure Boards work item number); empty: a placeholder.",
+      "default": "",
+      "x-ask": "When tickets is set."
+    },
+    "modules": {
+      "type": "string",
+      "description": "Business modules to create right after the app, comma separated PascalCase names (dotnet new moderato-module -n <Name> --app <App> per module, in order). Not the app name and not Audit. Empty: none; add them later with the new-module skill.",
+      "pattern": "^$|^[A-Z][A-Za-z0-9]*(,[A-Z][A-Za-z0-9]*)*$",
+      "default": "",
+      "x-unique-list": true,
+      "x-ask": "When the business areas are known (one module per bounded context)."
+    },
+    "localFeed": {
+      "type": "string",
+      "description": "Framework development: folder of locally packed Moderato packages (node scripts/pack-local.mjs). Moderato.Templates is installed from it and the app's nuget.config uses it. No trailing slash, no < > & or quotes (it is written into nuget.config). Empty: the Moderato feed (ADR-0013).",
+      "pattern": "^$|^[^<>&\"']*[^<>&\"'/\\\\]$",
+      "default": "",
+      "x-template-parameter": "localFeed"
+    },
+    "localJs": {
+      "type": "string",
+      "description": "Framework development: folder of locally packed @moderato-dev/* tarballs (node scripts/pack-local-js.mjs). No trailing slash, no < > & or quotes. Empty: the Moderato npm registry (ADR-0013).",
+      "pattern": "^$|^[^<>&\"']*[^<>&\"'/\\\\]$",
+      "default": "",
+      "x-template-parameter": "localJs"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import {
   type SpinnerProps,
   type ToastApi,
   type ToastOptions,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import {
   Button as AriaButton,

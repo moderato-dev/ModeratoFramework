@@ -43,7 +43,7 @@ Calling `AddModeratoLocalization` again (one call per module) adds resources; se
 - Embedded resource names: `…locales/<language>.json` (package props) or `….locales.<language>.json` (SDK default).
 
 ## ICU subset
-Same parser at build time (generator) and runtime: everything outside this table is a build error (MODL005). Hand-written: no .NET library fits yet (ADR-0045); `tests/Shared/LocalizationContract/icu-formatting.json` holds the vectors `@moderato/i18n` (FormatJS) formats identically.
+Same parser at build time (generator) and runtime: everything outside this table is a build error (MODL005). Hand-written: no .NET library fits yet (ADR-0045); `tests/Shared/LocalizationContract/icu-formatting.json` holds the vectors `@moderato-dev/i18n` (FormatJS) formats identically.
 
 |Syntax|Output|
 |-|-|

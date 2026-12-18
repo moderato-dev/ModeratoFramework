@@ -1,8 +1,5 @@
 using Ticketing.Host;
 using Ticketing.Host.Seeding;
-using Catalog.Module;
-using Reservations.Module;
-using Payments.Module;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
@@ -12,14 +9,6 @@ using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing;
-using Moderato.Jobs;
-using Moderato.Jobs.Hangfire;
-using Moderato.Jobs.InMemory;
-using Moderato.Messaging;
-using Moderato.Messaging.AzureServiceBus;
-using Moderato.Messaging.InProcess;
-using Moderato.Modularity;
-using Moderato.Modules.Audit;
 using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
 
@@ -36,6 +25,7 @@ builder.Services.AddModeratoEndpoints();
 builder.Services.AddModeratoETags();
 builder.Services.AddModeratoIdempotency();
 // Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).
+builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
 builder.Services.AddModeratoOpenApi(configure: options =>
 {
     var defaultName = options.CreateSchemaReferenceId;
@@ -51,31 +41,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 
-// Messaging and jobs: the adapter is a deployment choice.
-builder.AddModeratoMessaging(messaging =>
-{
-    if (string.Equals(builder.Configuration[HostSettings.MessagingTransport], "AzureServiceBus", StringComparison.OrdinalIgnoreCase))
-        messaging.UseAzureServiceBus();
-    else
-        messaging.UseInProcess();
-});
-builder.AddModeratoJobs(jobs =>
-{
-    if (string.Equals(builder.Configuration[HostSettings.JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
-        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
-    else
-        jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = builder.Configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
-});
-
-// Modules: `dotnet new moderato-module` prints the lines to add here (plus `using Moderato.Modularity;` and the module namespace).
-// The audit module needs at least one audited module, so it joins the host with the first module (HostSettings.AuditedModules).
-builder.AddModule<CatalogModule>();
-builder.AddModule<ReservationsModule>();
-builder.AddModule<PaymentsModule>();
-if (HostSettings.HasModules)
-    builder.AddAuditModule(audit => audit
-        .AuditedModules(HostSettings.AuditedModules)
-        .UseSqlServerConnectionString(HostSettings.AuditConnectionStringName));
+// The modules this host runs and their messaging and job adapters: AppModules.cs.
+builder.AddAppModules();
 
 var app = builder.Build();
 
@@ -103,9 +70,9 @@ app.UseAuthorization();
 app.UseModeratoIdempotency();
 
 if (isBff) app.MapModeratoBff();   // /bff/login, /bff/logout, /bff/user
-// MapModules refuses to run without modules.
+// Each module under its prefix: /api/<module>, framework modules /api/moderato/<module>; Moderato:Modules:<module>:RoutePrefix overrides.
 IEndpointRouteBuilder modules = isBff ? app.MapGroup("").RequireBffCsrfHeader() : app;
-if (HostSettings.HasModules) modules.MapModules();
+modules.MapModules();
 app.MapModeratoOpenApi();
 app.MapModeratoHealthEndpoints();
 

@@ -1,0 +1,51 @@
+# ADR-0047: App-like sessions (server-side session store, silent re-login, revocation) and the PWA app shell
+
+Accepted · security · 2026-12-17
+
+Owner decision 2026-12-17 (#50, factory phase); covers #35 and the logout part of #37. Amends ADR-0026 (session lifetimes, tokens, server-side store) and ADR-0036 (claim roles refresh).
+
+## Context
+- Users expect an installed web app to behave like a native one: no sign-in every morning, yet a stolen laptop or a fired employee must lose access.
+- ADR-0026 keeps the session in the cookie (30 min idle, 8 h absolute, browser-session cookie) with no refresh token; the shell also signs out after 30 min idle. Nothing can end a session early, and IdP roles refresh only at the next sign-in (ADR-0036).
+- An expired session mid-edit sends the tab to the login page and loses the form (#35).
+- The template ships no manifest and no service worker (ADR-0046 left a `refreshApp` hook for one).
+- Guiding rule: less code for client apps, room to customise, no over-engineering.
+
+## Decision
+- **Server-side session store** (native `CookieAuthenticationOptions.SessionStore`): `AddModeratoBff()` always sets `BffTicketStore : ITicketStore`; the cookie carries only the session key (256-bit random, new on every sign-in; a step-up sign-in removes the old entry). The ticket is serialized and encrypted with `IDataProtector` (purpose `Moderato.Bff.Session`): the cache never holds tokens in plain text. The store uses a keyed `IDistributedCache` (`BffDefaults.SessionStoreKey`) and key prefix `bff:`, so the app's own cache (HybridCache) never lands in it. `Moderato.AspNetCore.Bff.SqlServer`: `AddModeratoBffSqlServerSessionStore("<connection>")` (SQL Server cache, table `bff.Sessions`) + `BffSessionStoreMigrations.MigrateUp` for the Migrator; Redis or own = another keyed cache. In-memory is refused outside Development/Testing.
+- **Cookie**: `__Host-` name, HttpOnly, Secure, SameSite=Strict, path `/`, now **persistent**; the OIDC correlation/nonce cookies keep the handler's defaults (the cross-site callback needs only them).
+- **Lifetimes** (`Moderato:Bff`): `IdleTimeout` 30 days (sliding), `AbsoluteLifetime` 90 days (ticket property checked in `OnValidatePrincipal`, as today); the store entry expires with the ticket.
+- **Tokens server side**: `SaveTokens`, `offline_access`. An expired access token is refreshed in `OnValidatePrincipal` and the rotated refresh token stored. Tokens live in their own store entry that only a refresh writes (a sliding renew never overwrites a rotated token, which IdP reuse detection would punish); the refresh lock is per instance, and on `invalid_grant` the entry is re-read first (another instance may have rotated). `invalid_grant` otherwise = revoked at the IdP → session ends, so an IdP password change or disable ends it within one access-token lifetime. A new ID token refreshes the IdP roles. Downstream calls: `HttpContext.GetTokenAsync("access_token")`.
+- **Silent re-login**: `/bff/login` (OIDC) first sends `prompt=none`; `login_required`, `interaction_required`, `consent_required` or `account_selection_required` retries once interactively. Windows is silent already; local accounts show their form.
+- **Revocation** (`IBffSessionRevoker`, checked in `OnValidatePrincipal`, lookups cached ≤ 1 min; markers live at least `AbsoluteLifetime`):
+  - Logout removes the store entry. **Sign out everywhere**: `/bff/logout?…&everywhere=true` (same session-id check) → `RevokeAllAsync(sub)`, a per-user marker; older sessions are rejected.
+  - **Back-channel**: `POST /bff/backchannel-logout`, exempt from the CSRF header; logout token validated (signature, no `alg: none`, `typ` `logout+jwt`, issuer, audience, fresh `iat`, `events`, no `nonce`, `sid` or `sub`) → marks the IdP session (`sid`, kept in the session) or the user.
+  - **Front-channel** (Entra ID sends only this): `GET /bff/frontchannel-logout?iss=&sid=` marks that IdP session only when `iss` matches; without `sid` nothing.
+  - App code calls `RevokeAllAsync` (role change). Local-account password change and security stamp: #167; database roles: role refresh of #123.
+- **Step-up**: `.RequireRecentSignIn(TimeSpan maxAge, string? acr = null)`, an authorization requirement on the session's `auth_time` (and `acr`); fails as 401 `bff.recent-sign-in-required` (`maxAge`, `acr`). The shell re-signs in (`/bff/login?maxAge=&acr=` → `max_age`, `acr_values`; local: the form). The callback checks `auth_time`/`acr` itself (an IdP may ignore `acr_values`) and fails with `bff.sign-in-failed` instead of looping. No `auth_time` = not recent.
+- **Shell**: session check = `GET /bff/user` on tab visible/online and every API 401 (no new endpoint or timer). Gone → **session-expired dialog** over the page; "Sign in" opens `/bff/login?returnUrl=/bff/signed-in` in a new tab, which posts on `BroadcastChannel('moderato-session')` and closes; all tabs reload the user. Network error = offline. Shell idle sign-out (`idleTimeoutMinutes`) defaults to off.
+- **PWA in the template**: `manifest.webmanifest` (icons incl. maskable, `standalone`), apple-touch-icon; offline app shell via `vite-plugin-pwa` (Workbox precache, `registerType: 'prompt'`, `navigateFallbackDenylist`: `/bff/`, the API, `/signin-oidc`, `/signout-*`); `main.tsx` passes its update as `refreshApp` (ADR-0046). CSP unchanged (`worker-src` falls back to `script-src 'self'`).
+- **iOS**: an installed PWA has its own cookie jar (sign in once inside it); a new tab opens outside it, so in standalone mode the shell re-signs in the same window (unsaved-changes prompt still guards).
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Session in the cookie (ADR-0026)|Cannot be revoked; tokens would make it large|
+|Per-user list of session keys for "sign out everywhere"|`IDistributedCache` cannot enumerate, and a read-modify-write list races; a marker is one write. A "your devices" page needs a real table: follow-up|
+|Separate keep-alive/status endpoint or timer|`/bff/user` and normal API calls already slide and report the session|
+|Refresh tokens in the browser, silent renew in an iframe|Tokens in JavaScript (ADR-0026); third-party cookie blocking breaks iframes|
+|Re-login by redirecting the current tab|Loses form state (#35)|
+|Hand-written service worker|Must reimplement precache revisioning; Workbox via `vite-plugin-pwa` is the Vite standard|
+|Duende BFF server-side sessions|Paid (ADR-0006)|
+
+## Consequences
+- Breaking defaults (30 days/90 days, persistent cookie, store required, shell idle sign-out off): upgrade guide; `BffOptions` gains no lifetime options, only defaults change.
+- Each request reads the session entry (SQL Server cache: one row by key); revocation markers add a cached read.
+- `Moderato.AspNetCore.Bff.SqlServer` is a new package; the template's Host and Migrator call it.
+- ADR-0026's "no access or refresh token" and ADR-0036's "claim roles refresh at the next sign-in only" no longer hold for OIDC sessions.
+
+## Follow-ups
+- `feat(bff): list and end own sessions per device` (needs a session table).
+- `feat(bff): Entra ID authentication context (claims challenge) for step-up` (Entra uses `claims`, not `acr_values`).
+- `feat(shell): keep unsaved form input across a same-window re-login` (iOS standalone PWA).
+- `feat(templates): push notifications and background sync for the PWA` (not decided; only when an app needs it).

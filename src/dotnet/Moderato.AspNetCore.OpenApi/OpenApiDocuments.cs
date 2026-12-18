@@ -17,7 +17,7 @@ public static class OpenApiDocuments
     {
         ArgumentNullException.ThrowIfNull(services);
         var provider = services.GetKeyedService<IOpenApiDocumentProvider>(documentName)
-            ?? throw new InvalidOperationException($"No OpenAPI document '{documentName}'. Register it with services.AddModeratoOpenApi(\"{documentName}\").");
+            ?? throw new InvalidOperationException($"No OpenAPI document '{documentName}'. Register it with services.AddOpenApi(\"{documentName}\") and services.AddModeratoOpenApi(\"{documentName}\").");
         return provider.GetOpenApiDocumentAsync(cancellationToken);
     }
 
@@ -49,4 +49,28 @@ public static class OpenApiDocuments
             .OrderBy(property => property.Schema, StringComparer.Ordinal)
             .ThenBy(property => property.Property, StringComparer.Ordinal)];
     }
+
+    /// <summary>
+    /// Every response (per status code) with an <c>ETag</c> header and an <c>application/json</c> body (a 304 has none), and whether that body schema has an
+    /// integer <c>version</c> property: the input of <c>ApiConventions.ETagResponsesCarryAVersion</c>
+    /// (<c>.Select(r =&gt; new ETagResponse(r.Operation, r.HasVersion))</c>). The operation reads <c>GET /route 200</c>. Only the schema's own properties are read
+    /// (<c>allOf</c>/<c>oneOf</c>/<c>anyOf</c> are not resolved). Items of editable lists are not checked (#183).
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The responses, ordered by operation.</returns>
+    public static IReadOnlyList<OpenApiETagResponse> ETagResponses(OpenApiDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return [.. (document.Paths ?? [])
+            .SelectMany(path => (path.Value.Operations ?? [])
+                .SelectMany(operation => (operation.Value.Responses ?? [])
+                    .Where(response => response.Value.Headers?.Keys.Any(name => string.Equals(name, "ETag", StringComparison.OrdinalIgnoreCase)) == true)
+                    .Select(response => (response.Key, Schema: response.Value.Content is { } content && content.TryGetValue("application/json", out var json) ? json.Schema : null))
+                    .Where(response => response.Schema is not null)
+                    .Select(response => new OpenApiETagResponse($"{operation.Key.Method.ToUpperInvariant()} {path.Key} {response.Key}", HasIntegerVersion(response.Schema!)))))
+            .OrderBy(response => response.Operation, StringComparer.Ordinal)];
+    }
+
+    private static bool HasIntegerVersion(IOpenApiSchema schema) =>
+        schema.Properties?.TryGetValue("version", out var version) == true && version.Type?.HasFlag(JsonSchemaType.Integer) == true;
 }

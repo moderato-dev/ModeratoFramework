@@ -1,29 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
-
-const host = {
-  composition: 'var x = 1;\n        if (HostSettings.HasModules)\n            builder.AddAuditModule(a);\n',
-  settings: 'public static IReadOnlyList<string> AuditedModules { get; } = [];',
-  migrations: 'x();\n        cancellationToken.ThrowIfCancellationRequested();\n        AuditMigrations.MigrateUp(ConnectionString(), loggerFactory);',
-};
-
-describe('wireModuleIntoHost', () => {
-  test('adds the module, its audit entry and its migration, with the usings', () => {
-    const wired = wireModuleIntoHost({ module: 'Catalog' }, host);
-    assert.match(wired.composition, /^using Moderato.Modularity;\nusing Catalog.Module;\n/);
-    assert.match(wired.composition, /\n        builder.AddModule<CatalogModule>\(\);\n        if \(HostSettings.HasModules\)/);
-    assert.match(wired.settings, /AuditedModules \{ get; \} = \[Catalog.Domain.Shared.CatalogNames.Module\];/);
-    assert.match(wired.migrations, /cancellationToken\.ThrowIfCancellationRequested\(\);\n        Catalog\.Database\.Migrations\.CatalogMigrations\.MigrateUp\(.*, loggerFactory\);\n        cancellationToken\.ThrowIfCancellationRequested\(\);\n        AuditMigrations\.MigrateUp\(/);
-  });
-  test('a second module is appended to the audited modules', () => {
-    const first = wireModuleIntoHost({ module: 'Catalog' }, host);
-    const second = wireModuleIntoHost({ module: 'Orders' }, { ...host, settings: first.settings });
-    assert.match(second.settings, /= \[Catalog.Domain.Shared.CatalogNames.Module, Orders.Domain.Shared.OrdersNames.Module\];/);
-  });
-  test('fails loudly when the host no longer has the lines the instructions name', () =>
-    assert.throws(() => wireModuleIntoHost({ module: 'Catalog' }, { ...host, composition: 'nothing' }), /AppComposition.cs/));
-});
+import { readFileSync } from 'node:fs';
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 describe('wireFeatureIntoModule', () => {
   const files = {
@@ -36,6 +14,11 @@ describe('wireFeatureIntoModule', () => {
     assert.match(wired.module, /app.Map<AddProductEndpoint>\(\);/);
     assert.match(wired.module, /^using Catalog.Api.Products.AddProduct;\nusing Catalog.Application.Products.AddProduct;\n/);
     assert.match(wired.permissions, /= \[AddProductPermissions.Required\];/);
+  });
+  test('an anonymous use case (--allow-anonymous) registers handler and endpoint and leaves the permissions alone', () => {
+    const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts', allowAnonymous: true }, files);
+    assert.match(wired.module, /app.Map<ListProductsEndpoint>\(\);/);
+    assert.equal(wired.permissions, files.permissions);
   });
 });
 
@@ -74,4 +57,66 @@ describe('wireFeatureIntoWebApp', () => {
   });
   test('fails when the markers are gone', () =>
     assert.throws(() => wireFeatureIntoWebApp({ scope: '@app', feature: 'x' }, { ...files, features: 'nothing' }), /not found/));
+});
+
+describe('the template .npmrc', () => {
+  test('maps the owner scope @moderato-dev to GitHub Packages (it accepts only the owner scope)', () => {
+    for (const file of ['templates/app/.npmrc', 'templates/project/.npmrc'])
+      assert.match(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'), /^@moderato-dev:registry=https:\/\/npm\.pkg\.github\.com$/m);
+  });
+});
+
+describe('moderato-app --auth (ADR-0036)', () => {
+  const template = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
+  const host = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/dotnetcli.host.json', import.meta.url), 'utf8'));
+  test('is a required choice without a default, of fake, oidc, windows, local and none', () => {
+    const auth = template.symbols.auth;
+    assert.equal(auth.datatype, 'choice');
+    assert.equal(auth.isRequired, true);
+    assert.equal(auth.defaultValue, undefined);
+    assert.deepEqual(auth.choices.map((c) => c.choice), ['fake', 'oidc', 'windows', 'local', 'none']);
+    assert.equal(host.symbolInfo.auth.longName, 'auth');
+  });
+  test('none generates no fake provider; no choice generates a start-up guard', () => {
+    const modifiers = template.sources[0].modifiers;
+    assert.ok(modifiers.some((m) => m.condition === '(authNone)' && m.exclude.includes('tools/FakeOidc/**') && m.exclude.includes('personas.json')));
+    assert.ok(!modifiers.some((m) => m.exclude?.includes('src/ModeratoApp.Host/SignInSchemeGuard.cs')), 'local sign-in is built (#161): no start-up guard');
+  });
+});
+
+describe('the Playwright scaffold of the app template (#58)', () => {
+  const file = (path) => readFileSync(new URL(`../../templates/app/${path}`, import.meta.url), 'utf8');
+  const sample = (path) => readFileSync(new URL(`../../samples/Ticketing/${path}`, import.meta.url), 'utf8');
+
+  test('the home flow carries the tag of the area the template lists', () => {
+    const areas = JSON.parse(file('src/js/apps/e2e/areas.json'));
+    assert.deepEqual(Object.keys(areas.areas), ['@app']);
+    assert.match(file('src/js/apps/e2e/tests/home.spec.ts'), /tag: '@app'/);
+  });
+
+  test('the E2E package runs its flows with the script e2e, not test, so pnpm test needs no running stack', () => {
+    const { scripts } = JSON.parse(file('src/js/apps/e2e/package.json'));
+    assert.equal(scripts.e2e, 'playwright test');
+    assert.equal(scripts.test, undefined);
+  });
+
+  test('Playwright is pinned to the version the Ticketing harness uses', () => {
+    const version = (text) => JSON.parse(text).devDependencies['@playwright/test'];
+    assert.equal(version(file('src/js/apps/e2e/package.json')), version(sample('src/js/apps/e2e/package.json')));
+  });
+
+  test('the run script knows no Ticketing names and no payment provider', () => {
+    const run = file('scripts/e2e/run.mjs');
+    assert.doesNotMatch(run, /icketing|Psp/);
+    assert.match(run, /ModeratoApp\.Host/);
+  });
+
+  test('the fake identity provider is started only when the app generated it (not with --auth none)', () => {
+    const run = file('scripts/e2e/run.mjs');
+    assert.match(run, /hasFakeOidc = existsSync/);
+    assert.match(run, /if \(hasFakeOidc\) start\('fake-oidc'/);
+  });
+
+  test('the Ticketing harness and the template share the affected-tags logic', () =>
+    assert.equal(file('scripts/e2e/affected-tags.mjs'), sample('scripts/e2e/affected-tags.mjs')));
 });

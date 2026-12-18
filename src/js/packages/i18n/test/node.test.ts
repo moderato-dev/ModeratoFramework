@@ -43,7 +43,7 @@ describe('generating message types from the base language', () => {
   });
 
   it('registers the namespace for typed useTranslation', () => {
-    expect(output).toContain("declare module '@moderato/i18n' {");
+    expect(output).toContain("declare module '@moderato-dev/i18n' {");
     expect(output).toContain('accounts: AccountsMessages;');
   });
 
@@ -169,6 +169,17 @@ describe('the moderato-i18n CLI', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(main(['validate', '--cwd', invalid])).toBe(1);
     expect(error.mock.calls.flat().join('\n')).toContain("missing key 'accounts.greeting'");
+  });
+
+  it('takes the base language from the nearest languages.json above the package (the app list)', () => {
+    work = mkdtempSync(join(tmpdir(), 'moderato-i18n-app-'));
+    const dir = join(work, 'src/js/features/accounts');
+    cpSync(valid, dir, { recursive: true });
+    writeFileSync(join(work, 'languages.json'), JSON.stringify({ base: 'nl', extra: ['en'] }));
+    writeFileSync(join(dir, 'src/locales/nl.json'), JSON.stringify({ 'accounts.title': 'Rekeningen' }));
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    expect(main(['generate', '--cwd', dir])).toBe(0);
+    expect(readFileSync(join(dir, 'src/locales/messages.gen.ts'), 'utf8')).toContain('from nl.json');
   });
 
   it('prints usage for an unknown command', () => {

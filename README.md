@@ -13,11 +13,12 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Part|Where|Status|
 |-|-|-|
 |Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|Built: dotnet, react, engineering, azure|
-|Decisions|`docs/adr/`|ADR-0001 to 0045, Accepted except 0011 (Experiment), 0045 (Proposed) and 0034, 0035 (moved to the ModeratoFactory repo)|
+|Decisions|`docs/adr/`|ADR-0001 to 0045, Accepted except 0011 (Experiment) and 0034, 0035 (moved to the ModeratoFactory repo)|
 |MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
 |.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
-|JavaScript packages `@moderato/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
+|JavaScript packages `@moderato-dev/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget)|`src/js/`|Built; `apps/playground`, `features/features-demo`|
 |`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/js/packages/generators`|Built, gated by `template-smoke`|
+|Start CLI `dnx Moderato.Cli new <App>` (empty repository → app that builds)|`src/dotnet/Moderato.Cli`|Built, gated by `cli-smoke`|
 |Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
 |Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
 |Project template (copyable files)|`templates/project/`|Built|
@@ -42,9 +43,15 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 5. Feedback close to the code: IDE → commit hook → build → PR.
 6. The framework grows: general feedback becomes a rule, check or skill.
 
+## Start an app
+```bash
+dnx Moderato.Cli new <App>                 # in an empty repository: generate, configure Claude Code, first build
+```
+Parameters, non-interactive use (`--yes`, `--from <file.json>`) and the plan (`--dry-run`): [Moderato.Cli](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md).
+
 ## Plugins
 ```bash
-claude plugin marketplace add <git-url-of-this-repo>
+claude plugin marketplace add moderato-dev/ModeratoFramework --sparse .claude-plugin claude/plugins
 claude plugin install moderato@moderato     # bundle: all plugins
 claude --plugin-dir ./claude/plugins        # local development
 ```

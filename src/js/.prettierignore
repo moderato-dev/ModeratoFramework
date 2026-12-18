@@ -1,5 +1,6 @@
 # Generated (compared byte-for-byte by the generate/check commands) or deliberately broken (test fixtures).
 **/*.gen.ts
+**/generated/**
 **/test/fixtures/**
 **/dist/**
 **/storybook-static/**

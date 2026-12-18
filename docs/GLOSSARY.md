@@ -15,7 +15,15 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module's database; in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0036, `Moderato.AspNetCore.Identity`|
+|Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
+|Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
+|Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
+|Sign out everywhere|Ends every session of the app user (per-user revocation marker)|`IBffSessionRevoker.RevokeAllAsync`|ADR-0047|
+|IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
+|Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
+|Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
+|App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
 |Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
@@ -30,16 +38,20 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
 |Edge|What a host serves from a module: web edge = its endpoints (`IModuleWithEndpoints`), worker edge = the subscriptions and jobs its core declares; raw input → typed values, errors → responses. Core = `IModule.Install`, needed by every host|Minimal API endpoints|ADR-0002, ADR-0012, ADR-0044|
 |Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|
-|App composition|`<App>.Composition`: today's template project that adds platform, adapters and modules for every host (`AddAppComposition(HostKind)`); replaced by App modules with #131|Composition root|ADR-0044|
 |App modules|A host's `AppModules.cs`: the explicit list of modules (and adapters) that host runs, called from `Program.cs` as `builder.AddAppModules()`; `AddReferencedModules()` generates it at compile time from the referenced `IModule`s (eject: copy `AppModules.g.cs`)|Composition root, `<App>.Composition` (replaced)|ADR-0044|
 |Background work|A module's subscriptions and jobs; `Host:BackgroundWork` = `InProcess` (web host) or `Worker` (worker host)|`BackgroundService`|ADR-0044|
+|Message receiving, job processing|Whether a host runs its modules' subscriptions (`MessageReceiving`) and jobs (`JobProcessing`), registered by the adapters; `HostConventions.EverySubscriptionAndJobHasAHost` checks that each has a host|`IsReceivingEnabled`, `IsServerEnabled`, `IsWorkerEnabled`|ADR-0044|
 |Route prefix (module mount)|Path the host mounts a module's relative routes under: `/api/<module>`, framework modules (`IFrameworkModule`) `/api/moderato/<module>`, overridable per module|`MapGroup`|ADR-0044|
+|Generated client|A feature's `src/api/generated/`: one typed fetch function per operation, named after its `operationId`, written by `moderato-api generate` (orval); committed, `linguist-generated`, never edited or read, `moderato-api check` fails on drift|-|ADR-0048|
+|Resource version|The aggregate version a response carries in its body (`version`); sent back as `If-Match: "<version>"` (`ifMatch(data)`). Not the `ETag`: that is the cache validator and may differ (combined validators, `W/` from proxies)|`ETag` / `If-Match` (RFC 9110)|ADR-0048, `dotnet-backend` api.md|
+|Query scope|A feature's query key factory: `queryScope('booking')` → keys `[scope, name, ...keyArgs]`, `queryOptions(name, (init) => fn(..., init), keyArgs)` (not a hook); invalidate the feature with `all()`|TanStack Query `queryOptions`, query key|ADR-0048|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
+|Module host|Test host of one module without an app (`ModuleHostBuilder` in `Moderato.Testing.Integration`): the module, the platform defaults, test sign-in, fake clock, in-memory test server|-|ADR-0044 (Tests)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
-|Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()`, named `<module>.<message type>`|-|ADR-0019|
+|Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|
 |Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
 |Handler|Use-case handler (one command/query) or integration-event handler (one message type)|-|`dotnet-backend`|
 |Job|Queued or recurring background work, name `<module>.<kebab-name>` as the job's `static Name`, args = ids only|-|ADR-0020 (`IJob<TArgs>`)|
@@ -47,6 +59,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Long-running process|Business flow over several steps and transactions, waiting minutes to months (order → payment → seats); never one transaction|-|ADR-0041|
 |Choreography|Long-running process without a coordinator: aggregates own their state, modules react to integration events|-|ADR-0041|
 |Timeout (process)|Delayed job scheduled from an event that calls an idempotent aggregate method at a deadline (hold expiry)|-|ADR-0041, ADR-0020|
+|Timeout subscription|A subscription without a handler class that schedules the module's job: `m.On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)`, deduplication key `<job name>:<correlation>`; `MessageSubscription.TimeoutJob`|`IJobScheduler.ScheduleAsync`|ADR-0041|
 |Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes `…Requested` integration events (as `OrderCheckoutRequested`). Not called saga here: "saga" means different things per library|-|ADR-0041|
 |Durable workflow|Orchestration as code replayed from its history by an engine (Durable Task, Durable Functions, Dapr Workflow, Temporal)|Durable Task SDK (`Microsoft.DurableTask`)|ADR-0041|
 |Error kinds|`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`: base of every domain error; the boundary maps kind → status (`problems.From`) or retry/reject (`MessageOutcome.From`)|Problem Details (`IProblemDetailsService`)|ADR-0018, #15|
@@ -57,11 +70,12 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Strongly typed value|Umbrella for strongly typed IDs and generated value objects: a `readonly partial record struct` wrapping one primitive; `IStronglyTypedValue<TSelf, TValue>`, one catalog and visitor per assembly (`<Module>StronglyTypedValues.Catalog`, `AddStronglyTypedValues`), generated `[JsonConverter]`; package `Moderato.StronglyTypedValues`|-|ADR-0042|
 |ID owned elsewhere|A module's own ID type for an ID another module or external system assigns, marked `[StronglyTypedId(Owner = "reservations")]`: no `New`, no `GuidKind`, never value-generated; the catalog passes the owner; converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043|
 |Migration|Forward-only schema change of one module, `[Migration(yyyy_MM_dd_nnnn)]` class in `<M>.Database.Migrations`; history in `<schema>.VersionInfo`|FluentMigrator `Migration` (not EF Core migrations)|ADR-0005|
-|Migrator|The app's console app `<App>.Migrator`: runs every module's migrations before the new version starts, with DDL rights; any runner (pipeline step, container job) starts it|`Host.CreateApplicationBuilder`|ADR-0005|
+|Migrator|The app's console app `<App>.Migrator`: runs every module's migrations before the new version starts, with DDL rights; any runner (pipeline step, container job) starts it; `MigrateReferencedModules(...)` generates the module list from the referenced `<M>.Database.Migrations` marked `[assembly: ModuleMigrationsAssembly]`|`Host.CreateApplicationBuilder`|ADR-0005|
 |Frozen script|Framework table DDL that never changes once shipped (`OutboxTableScripts.CreateV1`); a new layout is a new `V2` script|-|ADR-0005|
 |Expand → contract|Schema change in two releases: add first (old and new code both work), drop or rename only after the code stopped using it|-|ADR-0005|
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
 |Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
+|App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 
 ## Framework work
 |Term|Meaning|Native .NET term / API|Where|
@@ -76,6 +90,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |ADR|Decision record: the why; skills cite the number|-|`docs/adr/`|
 |Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
 |Shared vectors|Test cases in one JSON file that the .NET and the JavaScript test suites both run, so both stacks behave the same (ICU formatting: `tests/Shared/LocalizationContract`)|-|ADR-0045|
+|Start CLI|`Moderato.Cli`, the .NET tool `moderato`: `dnx Moderato.Cli new <App>` turns an empty repository into an app that builds (templates, Claude Code settings, choices, first build); never re-implements the template|.NET tool, `dnx` (`dotnet tool exec`), System.CommandLine|#147, `Moderato.Cli.md`|
+|App parameters schema|`moderato-app.schema.json` in the start CLI: JSON Schema 2020-12 of every `new` parameter; flags, help, prompts and the validation of answers files read it. `x-ask` = when to ask, `x-template-parameter` = passed to `dotnet new`|JSON Schema|`Moderato.Cli.md`|
+|Answers file|JSON with the parameters of `moderato new` (`--from <file.json>`), validated against the app parameters schema; makes the run non-interactive|-|`Moderato.Cli.md`|
+|Start plan|The ordered steps `moderato new` runs; deterministic from the answers, printed by `--dry-run`|-|`Moderato.Cli.md`|
 |Harness|`samples/Ticketing`: built from skills + templates only to find gaps|-|`README.md`|
 |Gap|Missing or wrong framework piece found while building; becomes an issue, never a sample workaround|-|`framework-feedback`|
 |Gate|Check that must pass: build (0 warnings), CI on ready PRs (tests, docs-check), on-demand nightly (slow tests, pack/template smokes)|-|`docs/MAINTAINING.md`|
@@ -88,6 +106,12 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Upstream first|A fix lands on `main` with a test first, then is backported|-|ADR-0038|
 |Backport|Cherry-pick of a merged `main` fix onto a release branch, opened by `korthout/backport-action` on the label `backport release/N.x`|-|ADR-0038|
 |Preview|Pre-release `vX.Y.0-preview.N` from `main`; npm `next`, image `edge`|NuGet prerelease version|ADR-0038|
+|Dev version|`0.0.0-dev`: the version every committed file and local pack carries; only the release workflow stamps a real one|-|ADR-0038|
+|Floating alias|A tag that moves to the newest version it stands for: npm dist-tags `latest`, `latest-N`, `next`; image tags `X.Y`, `X`, `latest`, `edge`|npm dist-tag|ADR-0038|
 |Weekly release|Pending fixes batched into one release per week; critical and high CVEs ship immediately|-|ADR-0038|
 |Vulnerability PR|Renovate PR fixing a CVE from a Dependabot alert; ignores the schedule|-|ADR-0037|
 |Suppression file|Per-tool list of accepted findings, each with a reason and expiry (`.trivyignore`, `.gitleaksignore`, …)|-|ADR-0037|
+|App version|An app's version: its git tag `vYYYY.N.P` (CalVer: year, release number, patch) computed by MinVer; `service.version` in telemetry|`AssemblyInformationalVersionAttribute`, MinVer|ADR-0046|
+|App version header|`Moderato-App-Version` on every API response; the shell compares it with the frontend build version (`VITE_APP_VERSION`)|-|ADR-0046|
+|New version banner|The shell's non-blocking "new version available – refresh" notice on a version mismatch; refresh goes through `refreshApp` (PWA hook)|-|ADR-0046|
+|Hotfix branch|`hotfix/YYYY.N` from the live tag `vYYYY.N.0`; its next patch tag deploys the fix|-|ADR-0046|

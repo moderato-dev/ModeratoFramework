@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The start CLI (#147): a .NET tool package, run with `dnx Moderato.Cli new <App>`. It installs the matching
+       Moderato.Templates and runs `dotnet new moderato-app`; the parameters live in moderato-app.schema.json. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>moderato</ToolCommandName>
+    <RootNamespace>Moderato.Cli</RootNamespace>
+    <!-- An executable: nothing compiles against it, so no public API files. -->
+    <ModeratoPublicApi>false</ModeratoPublicApi>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <EmbeddedResource Include="moderato-app.schema.json" LogicalName="moderato-app.schema.json" />
+    <InternalsVisibleTo Include="Moderato.Cli.Tests" />
+  </ItemGroup>
+</Project>

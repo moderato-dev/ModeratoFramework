@@ -12,7 +12,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
 |Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
-|Languages|base en; nl (`locales/*.json` per module)|
+|Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|
 |Tickets|<Azure Boards>, key <1234>|
 
@@ -27,11 +27,18 @@ dotnet build                          # 0 warnings: warnings are errors
 dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
 eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
 dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every database (creates them in Development)
+<!--#if (signIn) -->
+dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect provider on http://localhost:5290 (personas.json)
+<!--#endif -->
 dotnet new moderato-module -n <Module> --app ModeratoApp
+<!--#if (signIn) -->
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+<!--#else -->
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query --allow-anonymous   # no sign-in (--auth none)
+<!--#endif -->
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json
 pnpm build | lint | typecheck | test | size      # turbo over src/js; `pnpm api:check` fails on a drifted API client
-pnpm gen:feature --args <name>        # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
+pnpm gen:feature --args <name> <Module>  # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
 pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API to https://localhost:7180
 ```
 
@@ -40,5 +47,7 @@ pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API
 2. Generate, then implement test-driven (the generated tests fail first, on purpose).
 3. `/moderato-engineering:review` before the PR.
 4. General feedback → `/moderato-engineering:framework-feedback`.
+
+Security: `.github/workflows/security.yml` fails on high/critical; triage only in its suppression files (reason + expiry), see the security skill.
 
 File-scoped project rules: `.claude/rules/*.md` with `paths` frontmatter.

@@ -1,12 +1,12 @@
 using System.Net;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Contracts.Performances;
+using Microsoft.AspNetCore.Http;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Contracts.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
-using Moderato.AspNetCore.Endpoints;
 using Moderato.Testing.Integration;
 using CatalogPerformanceId = Catalog.Domain.Shared.Performances.PerformanceId;
 using CatalogTicketType = Catalog.Domain.Shared.Performances.TicketType;
@@ -33,7 +33,7 @@ public static class ReservationsCalls
         client.SendAsync(HttpMethod.Post, route, body, request => request.WithIdempotencyKey(key ?? Guid.NewGuid().ToString()));
 
     public static Task<HttpResponseMessage> QueryAsync(this HttpClient client, string route, object query) =>
-        client.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), route, query);
+        client.SendAsync(new HttpMethod(HttpMethods.Query), route, query);
 
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<T>(ReservationsJson.Options, Cancellation) ?? throw new InvalidOperationException("Empty body.");

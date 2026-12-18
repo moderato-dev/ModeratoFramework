@@ -58,9 +58,8 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 ## Wire it into the host (src/Ticketing.Host)
 |File|Add|
 |-|-|
-|`Program.cs`|`using Payments.Module;` and `builder.AddModule<PaymentsModule>();`|
-|`HostSettings.cs`|`Payments.Domain.Shared.PaymentsNames.Module` in `AuditedModules`|
-|`../Ticketing.Migrator/DatabaseMigrations.cs`|before the audit module's lines: `cancellationToken.ThrowIfCancellationRequested();` and `Payments.Database.Migrations.PaymentsMigrations.MigrateUp(ConnectionString(configuration, Payments.Domain.Shared.PaymentsNames.ConnectionStringName), loggerFactory);`|
+|`AppModules.cs`|nothing: `builder.AddReferencedModules()` adds and audits the module (referenced by pattern)|
+|`../Ticketing.Migrator/DatabaseMigrations.cs`|nothing: `MigrateReferencedModules` runs the module's migrations (found by `[assembly: ModuleMigrationsAssembly]` in `PaymentsMigrations.cs`)|
 
 ## Tests
 - `tests/Payments.Domain.Tests`: the aggregate.

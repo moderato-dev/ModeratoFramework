@@ -10,7 +10,7 @@ namespace Banking.IntegrationTests.Flows;
 
 /// <summary>
 /// Account opened → outbox → <c>RecordAccountOpened</c> (inbox) → primary account recorded and, for the first account, the
-/// welcome bonus job scheduled a week later (ADR-0021: the job is scheduled by the subscriber, not by the use case).
+/// welcome bonus job scheduled a week later by the timeout on <c>banking.welcome-bonus-due.v1</c> (ADR-0041; ADR-0021: scheduled by a subscriber, not by the use case).
 /// </summary>
 [Trait("Category", "slow")]
 public sealed class WelcomingANewCustomer(BankingApi api) : IClassFixture<BankingApi>

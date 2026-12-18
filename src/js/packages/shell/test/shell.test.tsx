@@ -1,5 +1,5 @@
-import { ApiProblem } from '@moderato/api';
-import { Button, Form, Text, TextField, type UiComponents } from '@moderato/ui-contracts';
+import { ApiProblem } from '@moderato-dev/api';
+import { Button, Form, Text, TextField, type UiComponents } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import {
   createBrowserHistory,
@@ -15,7 +15,7 @@ import { userEvent } from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  appApi,
+  appFetch,
   Authorized,
   bindField,
   configureApi,
@@ -30,8 +30,10 @@ import {
   rootRoute,
   routesOf,
   shouldRetry,
+  startApp,
   ShellProvider,
   UnsavedChangesGuard,
+  useAuth,
   useNavigation,
   type BffAuth,
   type User,
@@ -343,14 +345,109 @@ describe('The shell', () => {
   });
 });
 
+describe('An app without sign-in (auth: false)', () => {
+  function renderPublicApp(path: string) {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const queryClient = createShellQueryClient();
+    const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+      history: createMemoryHistory({ initialEntries: [path] }),
+    });
+    render(
+      <ShellProvider
+        config={parseRuntimeConfig({ apiBaseUrl: '/api', idleTimeoutMinutes: 1 })}
+        auth={false}
+        queryClient={queryClient}
+        components={components}
+        navigate={vi.fn()}
+        layout={Layout}
+        telemetry={vi.fn()}
+      >
+        <RouterProvider router={router} />
+      </ShellProvider>,
+    );
+    return { fetchSpy };
+  }
+
+  it('renders the page at once without calling the BFF', async () => {
+    const { fetchSpy } = renderPublicApp('/accounts');
+    expect(await screen.findByRole('heading', { name: 'Accounts' })).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it('shows every navigation entry and action: the API decides, there is no user to check', async () => {
+    renderPublicApp('/accounts');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveTextContent('Audit');
+    expect(screen.getByRole('button', { name: 'Close account' })).toBeInTheDocument();
+  });
+
+  it('has no user: useAuth says the app runs without sign-in', async () => {
+    const telemetry = vi.fn();
+    function UserName() {
+      return <p>{useAuth().user.name}</p>;
+    }
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <ShellProvider
+        config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
+        auth={false}
+        queryClient={createShellQueryClient()}
+        components={components}
+        navigate={vi.fn()}
+        telemetry={telemetry}
+      >
+        <UserName />
+      </ShellProvider>,
+    );
+    await waitFor(() => {
+      expect(telemetry.mock.calls.map(([event]) => (event as { message?: string }).message)).toContainEqual(
+        expect.stringContaining('without sign-in'),
+      );
+    });
+    vi.mocked(console.error).mockRestore();
+  });
+});
+
+describe('startApp without sign-in', () => {
+  it('shows a 401 as a logged problem: no login redirect, no BFF call', async () => {
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal('navigator', { sendBeacon, userAgent: 'test' });
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: Request | string) => {
+        const url = typeof input === 'string' ? input : input.url;
+        calls.push(url);
+        return Promise.resolve(
+          url.endsWith('/config.json')
+            ? Response.json({ apiBaseUrl: 'https://api.example', telemetryEndpoint: '/telemetry' })
+            : Response.json(
+                { status: 401, title: 'Unauthorized' },
+                { status: 401, headers: { 'content-type': 'application/problem+json' } },
+              ),
+        );
+      }),
+    );
+    const queryClient = createShellQueryClient();
+    const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+      history: createMemoryHistory({ initialEntries: ['/accounts'] }),
+    });
+    await startApp({ router, queryClient, components, container: document.createElement('div'), signIn: false });
+
+    await expect(appFetch('/ping')).rejects.toBeInstanceOf(ApiProblem);
+
+    expect(sendBeacon).toHaveBeenCalledWith('/telemetry', expect.any(Blob));
+    expect(calls.some((url) => url.includes('/bff'))).toBe(false);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('The app API client', () => {
   it('can be declared before startup and is created on first use', async () => {
-    const api = appApi<{
-      '/ping': { get: { responses: { 200: { content: { 'application/json': { ok: boolean } } } } } };
-    }>();
     const fetch = vi.fn<(request: Request) => Promise<Response>>(() => Promise.resolve(Response.json({ ok: true })));
     configureApi({ baseUrl: 'https://api.example', fetch });
-    await expect(api.get('/ping')).resolves.toEqual({ ok: true });
+    await expect(appFetch('/ping')).resolves.toEqual({ ok: true });
     expect(fetch.mock.calls[0]![0].headers.get('X-CSRF')).toBe('1');
   });
 

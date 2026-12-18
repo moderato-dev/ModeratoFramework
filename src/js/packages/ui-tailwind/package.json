@@ -1,7 +1,7 @@
 {
-  "name": "@moderato/ui-tailwind",
-  "version": "0.1.0",
-  "description": "Reference UI adapter: implements every @moderato/ui-contracts component with native HTML and React Aria; BEM + CSS modules on Tailwind v4 tokens.",
+  "name": "@moderato-dev/ui-tailwind",
+  "version": "0.0.0-dev",
+  "description": "Reference UI adapter: implements every @moderato-dev/ui-contracts component with native HTML and React Aria; BEM + CSS modules on Tailwind v4 tokens.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -32,15 +32,15 @@
     "react-aria-components": "1.23.0"
   },
   "peerDependencies": {
-    "@moderato/ui-contracts": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/size-budget": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
-    "@moderato/ui-contracts": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/size-budget": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
     "@storybook/addon-a11y": "11.0.4",
     "@storybook/react-vite": "11.0.4",
     "@tailwindcss/vite": "4.3.5",

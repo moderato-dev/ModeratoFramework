@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.Contracts;
 using Moderato.Domain;
+using Moderato.Jobs.Abstractions;
 using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
@@ -76,6 +77,26 @@ public sealed class ModuleMessagingBuilder
         where TEvent : class, IIntegrationEvent<TEvent>
         where THandler : class, IIntegrationEventHandler<TEvent> =>
         SubscribesAs<TEvent, THandler>(TEvent.MessageType);
+
+    internal ModuleMessagingBuilder ScheduleTimeout<TEvent, TJob, TArgs>(TimeoutDefinition<TEvent, TArgs> timeout)
+        where TEvent : class, IIntegrationEvent<TEvent>
+        where TJob : class, IJob<TArgs>
+        where TArgs : notnull
+    {
+        if (!timeout.JobName.StartsWith(Module + ".", StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                $"Module '{Module}' schedules only its own jobs as timeouts (names starting with '{Module}.'), not {typeof(TJob).Name} ('{timeout.JobName}').");
+        }
+
+        var subscription = new MessageSubscription(
+            $"{Module}.{TEvent.MessageType}", Module, TEvent.MessageType, typeof(TEvent), typeof(TimeoutScheduler<TEvent, TArgs>))
+        {
+            TimeoutJob = typeof(TJob),
+        };
+        _registration.Add(new TimeoutSubscriptionEntry<TEvent, TArgs>(subscription, timeout));
+        return this;
+    }
 
     /// <summary>
     /// Framework message families only: subscribes to a module-dependent wire name (<see cref="PublishesAs{TEvent}"/>). Application

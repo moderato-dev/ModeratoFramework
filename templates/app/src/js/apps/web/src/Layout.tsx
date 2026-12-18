@@ -1,13 +1,24 @@
-import { useTranslation } from '@moderato/i18n';
-import { ColorSchemeSelect, useAuth, useNavigation } from '@moderato/shell';
-import { Button, Link, Stack, Text } from '@moderato/ui-contracts';
+import { useTranslation } from '@moderato-dev/i18n';
+//#if (signIn)
+import { ColorSchemeSelect, useAuth, useNavigation } from '@moderato-dev/shell';
+import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts';
+//#else
+import { ColorSchemeSelect, useNavigation } from '@moderato-dev/shell';
+import { Link, Stack } from '@moderato-dev/ui-contracts';
+//#endif
 import type { ReactNode } from 'react';
 import { features } from './features.js';
 
+//#if (signIn)
 /** The app frame: landmarks, navigation from the features the user may use, colour scheme and sign-out. */
+//#else
+/** The app frame: landmarks, navigation from the features, colour scheme (no sign-in: no user menu). */
+//#endif
 export function Layout({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation('app');
+  //#if (signIn)
   const { user, logout } = useAuth();
+  //#endif
   const navigation = useNavigation(features);
   return (
     <Stack gap="lg">
@@ -24,10 +35,12 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
           <Stack direction="row" align="center">
             <ColorSchemeSelect />
+            {/*#if (signIn) */}
             <Text tone="muted">{user.name}</Text>
             <Button size="sm" onPress={logout}>
               {t('signOut')}
             </Button>
+            {/*#endif */}
           </Stack>
         </Stack>
       </header>

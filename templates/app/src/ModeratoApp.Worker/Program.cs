@@ -1,9 +1,13 @@
-using ModeratoApp.Composition;
+using System.Text.Json;
+using Moderato.Auditing;
+using Moderato.Localization;
+using Moderato.MultiTenancy;
+using Moderato.ServiceDefaults;
 
 namespace ModeratoApp.Worker;
 
 /// <summary>
-/// The worker host: the same modules as the web host, their subscriptions (Service Bus) and jobs (Hangfire), no HTTP. A namespaced
+/// The worker host: the subscriptions (Service Bus) and jobs (Hangfire) of the modules in its AppModules.cs, no HTTP. A namespaced
 /// entry point: the convention tests reference this project next to the web host and its global <c>Program</c>.
 /// </summary>
 public static class Program
@@ -19,11 +23,21 @@ public static class Program
 
     /// <summary>The worker host's builder, for <see cref="Main"/> and the tests.</summary>
     /// <param name="args">The command line.</param>
-    /// <returns>The builder with the app's composition.</returns>
+    /// <returns>The builder with the platform and the modules.</returns>
     public static HostApplicationBuilder CreateBuilder(string[] args)
     {
         var builder = Host.CreateApplicationBuilder(args);
-        builder.AddAppComposition(HostKind.Worker);
+        builder.AddModeratoServiceDefaults();
+        builder.Services.AddModeratoMultiTenancy(builder.Configuration);
+        builder.Services.AddModeratoAuditing();
+        builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = BaseLanguage());   // languages.json
+        builder.AddAppModules();
         return builder;
+    }
+
+    private static string BaseLanguage()
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "languages.json")));
+        return document.RootElement.GetProperty("base").GetString()!;
     }
 }

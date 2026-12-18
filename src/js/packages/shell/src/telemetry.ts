@@ -1,4 +1,4 @@
-import { isApiProblem, type ApiProblem } from '@moderato/api';
+import { isApiProblem, type ApiProblem } from '@moderato-dev/api';
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
 
 export type TelemetryEvent =
@@ -31,11 +31,12 @@ export function createTelemetrySink(endpoint: string | undefined): TelemetrySink
 
 /**
  * Logs API problems the user can act on (4xx, without a session-ended 401) and every 5xx, with the
- * backend's `traceId` so a support request finds the server trace.
+ * backend's `traceId` so a support request finds the server trace. `sessionEnds: false` (an app without sign-in): a 401
+ * is no ended session, so it is logged too.
  */
-export function problemLogger(sink: TelemetrySink): (problem: ApiProblem) => void {
+export function problemLogger(sink: TelemetrySink, { sessionEnds = true } = {}): (problem: ApiProblem) => void {
   return (problem) => {
-    if (problem.kind === 'network' || problem.status === 401) return;
+    if (problem.kind === 'network' || (sessionEnds && problem.status === 401)) return;
     sink({
       kind: 'problem',
       status: problem.status,

@@ -4,9 +4,11 @@
 //   Module (src/ModeratoModule/ModeratoModule.Module/ModeratoModuleModule.cs):
 //     Install:       services.AddScoped<ModeratoFeatureHandler>();
 //     MapEndpoints:  app.Map<ModeratoFeatureEndpoint>();            (plus the two usings)
+//#if (requiresPermission)
 //   Permissions (ModeratoModule.Application.Contracts): add ModeratoFeaturePermissions.Required to ModeratoModulePermissions.All.
+//#endif
 //#if (isCommand)
-//   Translations (ModeratoModule.Domain.Shared/locales/en.json and nl.json): "moderato-area.moderato-feature-not-allowed": "<text>".
+//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json): "moderato-area.moderato-feature-not-allowed": "<text>".
 //#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -32,7 +34,11 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
         app.MapPost("/moderato-area", HandleAsync)
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
+//#if (requiresPermission)
            .RequireAuthorization(ModeratoFeaturePermissions.Required)
+//#else
+           .AllowAnonymous()   // no sign-in (ADR-0036): anyone may call it
+//#endif
            .Produces<ModeratoFeatureResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -52,7 +58,11 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
         app.MapGet("/moderato-area", HandleAsync)
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
+//#if (requiresPermission)
            .RequireAuthorization(ModeratoFeaturePermissions.Required)
+//#else
+           .AllowAnonymous()   // no sign-in (ADR-0036): anyone may call it
+//#endif
            .Produces<PagedResult<ModeratoFeatureItem>>()
            .ProducesValidationProblem();
 

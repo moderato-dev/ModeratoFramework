@@ -1,25 +1,34 @@
-import { queryScope } from '@moderato/api';
-import { appApi } from '@moderato/shell';
-import type { paths } from './schema.gen.js';
-
-/** The feature's typed client: same instance as the rest of the app (CSRF, traceparent, 401 → login). */
-export const api = appApi<paths>();
+import { queryScope } from '@moderato-dev/api';
+import {
+  findDiscountCodes as findDiscountCodesRequest,
+  findPayments as findPaymentsRequest,
+  findPerformances as findPerformancesRequest,
+  getHall as getHallRequest,
+  getPerformance as getPerformanceRequest,
+  listHalls as listHallsRequest,
+} from './generated/index.js';
 
 /** Query keys start with 'backoffice': invalidate `backofficeQueries.all()` after a change. */
-export const backofficeQueries = queryScope(api, 'backoffice');
+export const backofficeQueries = queryScope('backoffice');
 
 export const listHalls = (page: number) =>
-  backofficeQueries.get('halls', '/api/catalog/halls', { params: { query: { Page: page, PageSize: 25 } } });
-export const getHall = (hallId: string) => backofficeQueries.get('hall', '/api/catalog/halls/{hallId}', { params: { path: { hallId } } });
+  backofficeQueries.queryOptions('halls', (init) => listHallsRequest({ Page: page, PageSize: 25 }, init), [page]);
+export const getHall = (hallId: string) =>
+  backofficeQueries.queryOptions('hall', (init) => getHallRequest(hallId, init), [hallId]);
 
 export const findPerformances = (page: number) =>
-  backofficeQueries.query('performances', '/api/catalog/performances', { body: { page, pageSize: 25 } });
+  backofficeQueries.queryOptions('performances', (init) => findPerformancesRequest({ page, pageSize: 25 }, init), [page]);
 /** Halls for the hall picker of the schedule form. */
-export const allHalls = backofficeQueries.get('halls-all', '/api/catalog/halls', { params: { query: { Page: 1, PageSize: 100 } } });
+export const allHalls = backofficeQueries.queryOptions(
+  'halls-all',
+  (init) => listHallsRequest({ Page: 1, PageSize: 100 }, init),
+  [],
+);
 export const getPerformance = (performanceId: string) =>
-  backofficeQueries.get('performance', '/api/catalog/performances/{performanceId}', { params: { path: { performanceId } } });
+  backofficeQueries.queryOptions('performance', (init) => getPerformanceRequest(performanceId, init), [performanceId]);
 
 export const findDiscountCodes = (page: number) =>
-  backofficeQueries.query('discount-codes', '/api/reservations/discount-codes', { body: { page, pageSize: 25 } });
+  backofficeQueries.queryOptions('discount-codes', (init) => findDiscountCodesRequest({ page, pageSize: 25 }, init), [page]);
 
-export const findPayments = (page: number) => backofficeQueries.query('payments', '/api/payments', { body: { page, pageSize: 25 } });
+export const findPayments = (page: number) =>
+  backofficeQueries.queryOptions('payments', (init) => findPaymentsRequest({ page, pageSize: 25 }, init), [page]);

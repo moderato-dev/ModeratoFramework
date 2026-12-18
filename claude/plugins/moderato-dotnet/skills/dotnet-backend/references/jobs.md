@@ -35,16 +35,18 @@ public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWe
 - The executor runs it in a new scope with tenant, user, culture, trace and audit scope restored.
 - A job that only queries and publishes may live in `Infrastructure.Database` next to the DbContext (`PublishDailyBalanceSummaryJob`).
 
-## Schedule from an event subscriber, not from the use case
-The scheduler is not transactional with the database. A job caused by a state change is scheduled by the subscriber of the integration event (`RecordAccountOpened`):
+## Schedule from an integration event, not from the use case
+The scheduler is not transactional with the database. A job caused by a state change is scheduled when its integration event arrives: the use case publishes the event (with the due time), the module's timeout schedules the job (ADR-0041):
 <!-- snippet: schedule-welcome-bonus -->
 ```csharp
-// Banking.Application/Customers/PrimaryAccount/RecordAccountOpened.cs
-await jobs.ScheduleAsync(
-    new PayWelcomeBonusArgs(integrationEvent.AccountId), runAt,
-    JobOptions.Deduplicate(integrationEvent.AccountId.ToString()), cancellationToken);
+// Banking.Module/BankingModule.cs — a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
+.On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
+    e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
 ```
-Deduplication key (scoped by tenant and job name): a redelivered event schedules once while the job is pending. Best effort; idempotency stays the guarantee.
+- `On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)` in the module's `AddMessaging`: wire name and job name come from the types; it is the module's one subscription to the event (listed in `IMessagingRegistry` with `TimeoutJob`). The job belongs to the module (`AddJobs`).
+- One subscription per event (ADR-0041): for a second reaction to the same fact, publish a dedicated `…Due` event and schedule the timeout on it. A missing `IJobScheduler` or unregistered job fails the host start.
+- Deduplication key `<job name>:<correlation>` (scoped by tenant): a redelivered event schedules once while the job is pending. Best effort; idempotency stays the guarantee. A later event that makes the timeout moot needs nothing: the job checks the state and returns `Succeeded`.
+- A subscriber that also changes state schedules itself: `IJobScheduler.ScheduleAsync(args, runAt, JobOptions.Deduplicate(key), ct)` before its save.
 
 ## Register (per module, in `Install`)
 <!-- snippet: module-jobs -->

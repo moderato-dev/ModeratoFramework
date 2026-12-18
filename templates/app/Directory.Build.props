@@ -17,6 +17,16 @@
     <!-- Multi-tenant app (ADR-0042): Moderato.Sdk adds the multitenancy package next to each Moderato.Layer.* package. -->
     <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
 
+    <!-- The app's languages live in languages.json (ADR-0009): its base language is the one the locale files are checked against. -->
+    <ModeratoBaseLanguage>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)languages.json')), '"base"\s*:\s*"([^"]+)"').Groups[1].Value)</ModeratoBaseLanguage>
+
+    <!-- The app version is the git tag v<year>.<n>.<patch> (CalVer, ADR-0046), computed by MinVer (Directory.Packages.props): never set
+         Version here or pass -p:Version. An untagged commit gets a pre-release (2026.3.1-alpha.0.4); CI must fetch the full history and tags. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <!-- Outside a git checkout (a fresh dotnet new, an exported source tree) MinVer warns and uses 0.0.0-alpha.0: only a message locally;
+         in CI the warning stays (an error there: no tags fetched) and a container build passes -p:MinVerVersionOverride=<version>. -->
+    <MSBuildWarningsAsMessages Condition="'$(ContinuousIntegrationBuild)' != 'true' and '$(TF_BUILD)' != 'true' and '$(CI)' != 'true'">$(MSBuildWarningsAsMessages);MINVER1001</MSBuildWarningsAsMessages>
+
     <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath Condition="'$(MODERATO_ARTIFACTS_PATH)' != ''">$(MODERATO_ARTIFACTS_PATH)</ArtifactsPath>

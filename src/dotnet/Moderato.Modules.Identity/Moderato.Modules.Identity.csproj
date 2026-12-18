@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The identity module (ADR-0036), first slice (#161): ASP.NET Core Identity accounts on EF Core (SQL Server) in schema
+    `identity`; its migrations are in Moderato.Modules.Identity.Migrations. App users and logins follow (#123).
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />
+  </ItemGroup>
+</Project>

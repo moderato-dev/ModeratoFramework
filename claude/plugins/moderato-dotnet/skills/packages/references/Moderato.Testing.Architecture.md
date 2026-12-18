@@ -19,7 +19,8 @@ public sealed class FollowingTheModuleConventions
         .Application(typeof(DepositHandler).Assembly)
         .Infrastructure(typeof(BankingDbContext).Assembly, typeof(SanctionsScreeningClient).Assembly)
         .Api(typeof(Banking.Api.BankingPolicies).Assembly)
-        .Module(typeof(Banking.Module.BankingModule).Assembly));
+        .Module(typeof(Banking.Module.BankingModule).Assembly)
+        .Migrations(typeof(Banking.Database.Migrations.BankingMigrations).Assembly));
 
     [Fact]
     public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Banking.DomainIsPure();
@@ -32,6 +33,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
@@ -68,6 +72,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
+|Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
@@ -78,8 +83,10 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
+|A response with an `ETag` has an integer `version` property (ADR-0048: clients send it as `If-Match`)|`ApiConventions.ETagResponsesCarryAVersion(responses)`|`ETagResponse` list from `OpenApiDocuments.ETagResponses(document)`; every response with an `ETag` header and an `application/json` body (a 304 has none), per status code; only the schema's own properties; items of editable lists are not checked (#183)|
+|Every subscription and job has a host (ADR-0044)|`HostConventions.EverySubscriptionAndJobHasAHost(web.Services, worker.Services)`|Each host built as deployed; per subscription a host with `MessageReceiving.IsEnabled` that has it, per job a host with `JobProcessing.IsEnabled`; a host whose adapter does not cross processes (in-process, in-memory) only covers its own; no host given fails; fails with the subscriptions and jobs no host runs|
 |The host loads no migrations (ADR-0005)|`HostConventions.HostLoadsNoMigrations(typeof(Program).Assembly)`|Host assembly; walks its references (not System/Microsoft) and reads its `deps.json` when present; fails on `FluentMigrator*` or `*.Migrations` with the reference path|
-|Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato/*`), `.claude/settings.json` marketplace `ref`|
+|Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato-dev/*`), `.claude/settings.json` marketplace `ref`|
 
 Analyzer-owned only (not repeated): `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), `CancellationToken` forwarding (CA2016), own-module layer direction (MOD0501).
 
@@ -101,6 +108,15 @@ public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture
 
         ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
             .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
+    }
+
+    [Fact]
+    public async Task Every_response_with_an_ETag_has_a_version()
+    {
+        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+
+        ApiConventions.ETagResponsesCarryAVersion(OpenApiDocuments.ETagResponses(document)
+            .Select(response => new ETagResponse(response.Operation, response.HasVersion)));
     }
 }
 ```

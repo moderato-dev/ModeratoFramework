@@ -20,6 +20,14 @@ public sealed class RegisteringJobs
     }
 
     [Fact]
+    public void Lists_the_names_of_the_registered_jobs()
+    {
+        var services = JobsTestHost.Services(jobs => jobs.AddJob<SendReceiptJob>());
+
+        Assert.Equal(["shop.send-receipt"], services.BuildServiceProvider().GetRequiredService<IJobRegistry>().JobNames);
+    }
+
+    [Fact]
     public void Registers_the_job_class_as_scoped()
     {
         var services = JobsTestHost.Services(jobs => jobs.AddJob<SendReceiptJob>());

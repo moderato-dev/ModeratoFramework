@@ -1,6 +1,6 @@
 {
-  "name": "@moderato/ui-contracts",
-  "version": "0.1.0",
+  "name": "@moderato-dev/ui-contracts",
+  "version": "0.0.0-dev",
   "description": "Component contracts (props and events) that features use; an adapter package supplies the implementations.",
   "license": "UNLICENSED",
   "type": "module",
@@ -24,8 +24,8 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

@@ -54,15 +54,6 @@ public static class HostSettings
             ?? throw new InvalidOperationException($"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
     }
 
-    /// <summary>
-    /// The modules whose changes are audited (<c>IModule.Name</c>); <c>dotnet new moderato-module</c> prints the entry to add, e.g.
-    /// <c>CatalogNames.Module</c>. Empty: no audit module (it refuses to run without one).
-    /// </summary>
-    public static IReadOnlyList<string> AuditedModules { get; } = [Catalog.Domain.Shared.CatalogNames.Module, Reservations.Domain.Shared.ReservationsNames.Module, Payments.Domain.Shared.PaymentsNames.Module];
-
-    /// <summary>Whether the host has a module yet: <c>MapModules</c> and the audit module refuse to run without one.</summary>
-    public static bool HasModules => AuditedModules.Count > 0;
-
     /// <summary>The cultures of the app: English (default) and Dutch.</summary>
     public static readonly string[] Cultures = ["en", "nl"];
 }

@@ -1,11 +1,11 @@
 {
   "name": "moderato-azure",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "description": "Moderato Azure conventions: hosting profiles, Bicep with Azure Verified Modules, naming, security configuration, pipelines, monitoring.",
   "dependencies": [
     {
       "name": "moderato-engineering",
-      "version": "=0.1.0"
+      "version": "=0.0.0-dev"
     }
   ],
   "license": "LicenseRef-Moderato-Proprietary",

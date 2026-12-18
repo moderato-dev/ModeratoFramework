@@ -25,3 +25,18 @@ static Moderato.AspNetCore.OpenApi.OpenApiDocuments.GetJsonAsync(System.IService
 static Moderato.AspNetCore.OpenApi.OpenApiDocuments.SchemaProperties(Microsoft.OpenApi.OpenApiDocument! document) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty!>!
 static Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.operator !=(Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? left, Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? right) -> bool
 static Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty.operator ==(Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? left, Moderato.AspNetCore.OpenApi.OpenApiSchemaProperty? right) -> bool
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.<Clone>$() -> Moderato.AspNetCore.OpenApi.OpenApiETagResponse!
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.Deconstruct(out string! Operation, out bool HasVersion) -> void
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.Equals(Moderato.AspNetCore.OpenApi.OpenApiETagResponse? other) -> bool
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.HasVersion.get -> bool
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.HasVersion.init -> void
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.OpenApiETagResponse(string! Operation, bool HasVersion) -> void
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.Operation.get -> string!
+Moderato.AspNetCore.OpenApi.OpenApiETagResponse.Operation.init -> void
+override Moderato.AspNetCore.OpenApi.OpenApiETagResponse.Equals(object? obj) -> bool
+override Moderato.AspNetCore.OpenApi.OpenApiETagResponse.GetHashCode() -> int
+override Moderato.AspNetCore.OpenApi.OpenApiETagResponse.ToString() -> string!
+static Moderato.AspNetCore.OpenApi.OpenApiETagResponse.operator !=(Moderato.AspNetCore.OpenApi.OpenApiETagResponse? left, Moderato.AspNetCore.OpenApi.OpenApiETagResponse? right) -> bool
+static Moderato.AspNetCore.OpenApi.OpenApiETagResponse.operator ==(Moderato.AspNetCore.OpenApi.OpenApiETagResponse? left, Moderato.AspNetCore.OpenApi.OpenApiETagResponse? right) -> bool
+static Moderato.AspNetCore.OpenApi.OpenApiDocuments.ETagResponses(Microsoft.OpenApi.OpenApiDocument! document) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.OpenApi.OpenApiETagResponse!>!

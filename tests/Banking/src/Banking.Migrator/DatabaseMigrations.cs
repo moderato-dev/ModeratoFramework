@@ -1,8 +1,7 @@
-using Banking.Database.Migrations;
-using Banking.Domain.Shared;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moderato.Jobs.Hangfire;
+using Moderato.Migrations;
 using Moderato.Modules.Audit.Migrations;
 
 namespace Banking.Migrator;
@@ -30,8 +29,8 @@ public static class DatabaseMigrations
     public static async Task RunAsync(IConfiguration configuration, CancellationToken cancellationToken, ILoggerFactory? loggerFactory = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        cancellationToken.ThrowIfCancellationRequested();
-        BankingMigrations.MigrateUp(Required(configuration, BankingNames.ConnectionStringName), loggerFactory);
+        // Modules: every referenced <M>.Database.Migrations ([assembly: ModuleMigrationsAssembly]), generated, in name order.
+        ReferencedModuleMigrations.MigrateReferencedModules(name => Required(configuration, name), loggerFactory, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         AuditMigrations.MigrateUp(Required(configuration, AuditConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();

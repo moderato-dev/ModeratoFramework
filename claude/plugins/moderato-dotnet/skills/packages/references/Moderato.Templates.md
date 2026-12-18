@@ -2,13 +2,15 @@
 
 `dotnet new` templates derived from the compiled Banking reference: `moderato-app`, `moderato-module`, `moderato-feature`.
 
+A new app: `dnx Moderato.Cli new <App>` does install + `moderato-app` + Claude Code settings + first build ([Moderato.Cli](Moderato.Cli.md)).
+
 ## Install
 1. `dotnet new install Moderato.Templates` (from the Moderato feed; locally: `dotnet new install .nuget-local/Moderato.Templates.<version>.nupkg`)
 2. Generate: app once, then modules and features inside the app root.
 
 ## Use
 ```bash
-dotnet new moderato-app -n Ticketing                                # [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
+dotnet new moderato-app -n Ticketing --auth fake                    # --auth fake|oidc|windows|local|none (required); [--tenants acme,globex] [--languages en,nl] [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
 cd Ticketing
 dotnet new moderato-module -n Catalog --app Ticketing               # [--integration Sanctions]
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command   # or query; [--area Products]
@@ -16,16 +18,16 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 
 |Template|Creates|You still do (printed, exact lines in the generated files)|
 |-|-|-|
-|`moderato-app`|`.slnx`, `Ticketing.Composition` (replaced by per-host `AppModules.cs` with #131, ADR-0044; `AppComposition.AddAppComposition(HostKind)`: platform, adapters, modules for every host; `HostSettings`), `Ticketing.Host` (web pipeline, `seed` hook `Seeding/DemoData.cs` (empty), OpenAPI at build), `--worker`: `Ticketing.Worker` (generic host, same modules; Service Bus + Hangfire; web host `Host:BackgroundWork=Worker`), `Ticketing.Migrator` (every database: modules, audit, Hangfire; creates a missing database in Development), `ConventionTests` (+ the host loads no migrations) (+ emulator topology and Keycloak realm vs configuration), `FlowTests` (flows across modules, one placeholder),  the frontend (below), `global.json` (Moderato.Sdk), `nuget.config`, `Directory.*`, `.devcontainer/`, `compose.yaml`, `CLAUDE.md`, `.claude/settings.json`, `README.md`|Replace the feeds in `nuget.config` (and drop its `globalPackagesFolder`) / `.npmrc` when generated with `--local-feed` / `--local-js`; `dotnet build`, `pnpm install`, `pnpm api:generate` before the first `pnpm build`|
-|`moderato-module`|8 projects (incl. `Database.Migrations`; + `Infrastructure.<Integration>`), `Domain.Tests`, `IntegrationTests` (+ schema-vs-model test), `<Module>ModuleConventions.cs`; adds them to the solution|Composition: `AddModule<>()`, `HostSettings.AuditedModules`; Migrator: `MigrateUp` line (`src/<Module>/README.md`)|
+|`moderato-app`|`.slnx`, `Ticketing.Host` (web pipeline, `AppModules.cs`: adapters and `AddReferencedModules()`, `HostSettings`, `seed` hook `Seeding/DemoData.cs` (empty), OpenAPI at build), `--worker`: `Ticketing.Worker` (generic host, own `AppModules.cs`; Service Bus + Hangfire; web host `Host:BackgroundWork=Worker`), `Ticketing.Migrator` (every database: modules, audit, Hangfire; creates a missing database in Development), `ConventionTests` (+ the host loads no migrations, every subscription and job has a host) (+ emulator topology; with sign-in: `personas.json` and the fake OIDC provider vs configuration), `FlowTests` (flows across modules, one placeholder),  the frontend (below), `global.json` (Moderato.Sdk), `nuget.config`, `Directory.*`, `.devcontainer/`, `compose.yaml`, `CLAUDE.md`, `.claude/settings.json`, `README.md`|Replace the feeds in `nuget.config` (and drop its `globalPackagesFolder`) / `.npmrc` when generated with `--local-feed` / `--local-js`; `dotnet build`, `pnpm install`, `pnpm api:generate` before the first `pnpm build`|
+|`moderato-module`|8 projects (incl. `Database.Migrations`; + `Infrastructure.<Integration>`), `Domain.Tests`, `IntegrationTests` (+ schema-vs-model test), `<Module>ModuleConventions.cs`; adds them to the solution|None: the hosts (`AddReferencedModules()`) and the Migrator (`MigrateReferencedModules(...)`) pick the module up; settings in `src/<Module>/README.md`|
 |`moderato-feature`|Contract(s), error union (command), handler, endpoint, permission, domain + integration test|Module: handler + `Map<>()`, permission in `All`, translations (comment atop the endpoint)|
 
 - The generated root is self-contained (own `global.json`, `nuget.config` with `<clear />`, `Directory.Build.props`, `Directory.Packages.props`, `pnpm-workspace.yaml`), so it can live inside another repository (the Ticketing sample is in `samples/`): keep those files.
 - Local feed or hive for testing templates: `dotnet new install <nupkg> --debug:custom-hive <folder>` (see `scripts/template-smoke.mjs`).
-- The frontend of `moderato-app`: pnpm workspace (`package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.npmrc`, `turbo/generators/config.ts`), `src/js/apps/web` (shell, `ui-tailwind`, i18n en/nl, `public/config.json`, start page, Vite proxy of `/api` and `/bff` to `https://localhost:7180`, MSW in tests only, size budget) and `src/js/features/` for `pnpm gen:feature --args <name>` (feature steps: `react-frontend` skill, architecture). The API client is generated from `src/<App>.Host/openapi/<App>.Host.json` (`pnpm api:generate`; `pnpm api:check` fails on drift).
+- The frontend of `moderato-app`: pnpm workspace (`package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.npmrc`, `turbo/generators/config.ts`), `src/js/apps/web` (shell, `ui-tailwind`, i18n en/nl, `public/config.json`, start page, Vite proxy of `/api` and `/bff` to `https://localhost:7180`, MSW in tests only, size budget) and `src/js/features/` for `pnpm gen:feature --args <name> <Module>` (feature steps: `react-frontend` skill, architecture). The API client is generated from `src/<App>.Host/openapi/<App>.Host.json` (`pnpm api:generate`; `pnpm api:check` fails on drift).
 - The host serves the built web app (`FrontendHosting`): files from `Host:FrontendPath`, else `wwwroot` (publish copies `dist` there), else `../js/apps/web/dist`; `index.html` for every GET or HEAD that matched no endpoint and is outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` (ADR-0028). Unknown API paths and missing built files keep their 404; no build present: API only. Tested by `ServingTheFrontend` in the generated convention tests.
 - The generated tests fail first, on purpose: `<Feature>Rules` (`Assert.Fail`) and the success case of `<Feature>OverHttp`; the handler throws `NotImplementedException`.
-- The composition and the convention tests reference module projects by pattern; without modules the audit module is skipped (it refuses to run empty) and `MapModules` maps nothing. Modules are mounted at `/api/<module>` (ADR-0044).
+- The hosts (`AddReferencedModules()`) and the convention tests reference module projects by pattern; without modules the audit module is skipped (it refuses to run empty) and `MapModules` maps nothing. Modules are mounted at `/api/<module>` (ADR-0044).
 - Third-party versions are in the app's `Directory.Packages.props` (copy of the framework's pins); `Directory.Build.targets` copies package XML docs next to the assemblies (OpenAPI examples).
 
 ## Configure
@@ -33,7 +35,7 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 |-|-|-|
 |`--moderato-version`|framework version|`Moderato.Sdk` version in `global.json`|
 |`--local-feed`|none|Folder of locally packed NuGet packages as the `moderato` source; packages extract into `<folder>-packages` (`globalPackagesFolder`), never the shared global packages folder (same version, new content per pack); no trailing slash|
-|`--local-js`|none|Folder of locally packed `@moderato/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: Azure Artifacts registry placeholder. After repacking: `pnpm install --force`|
+|`--local-js`|none|Folder of locally packed `@moderato-dev/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: GitHub Packages registry (ADR-0013). After repacking: `pnpm install --force`|
 |`--integration`|none|Adds the outbound HTTP project; needs `Moderato:Http:Clients:<kebab>:BaseAddress`|
 |`--kind`, `--area`|`command`, aggregate + `s`|Use case kind; folder, namespace and the resource route (`POST`/`GET /<area>`); the contracts use `<Aggregate>Id`, which must exist in `Domain.Shared`|
 

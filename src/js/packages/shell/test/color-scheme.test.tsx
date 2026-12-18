@@ -1,4 +1,4 @@
-import { UiProvider, type SelectProps, type UiComponents } from '@moderato/ui-contracts';
+import { UiProvider, type SelectProps, type UiComponents } from '@moderato-dev/ui-contracts';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';

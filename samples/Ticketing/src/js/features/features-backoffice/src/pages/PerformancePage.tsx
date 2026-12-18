@@ -1,17 +1,18 @@
-import { isApiProblem, useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { canSave, UnsavedChangesGuard, useRouteParams } from '@moderato/shell';
-import { Alert, Badge, Button, Card, DescriptionList, Dialog, Form, NumberField, PageHeader, Stack } from '@moderato/ui-contracts';
+import { ifMatch, isApiProblem, useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { canSave, UnsavedChangesGuard, useRouteParams } from '@moderato-dev/shell';
+import { Alert, Badge, Button, Card, DescriptionList, Dialog, Form, NumberField, PageHeader, Stack } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, getHall, getPerformance } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { getHall, getPerformance } from '../api/index.js';
+import { cancelPerformance, putPerformanceOnSale, setPriceList } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { isBusinessProblem, problemText } from '../format.js';
 import { performanceRoute as route } from '../routes.js';
 import { stateTone } from './PerformancesPage.js';
 
-type TicketType = components['schemas']['TicketType'];
+type TicketType = Model.TicketType;
 const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student'];
 
 export function PerformancePage() {
@@ -21,7 +22,7 @@ export function PerformancePage() {
   const { data: hall } = useSuspenseQuery(getHall(performance.hallId));
   const [failure, setFailure] = useState<string | undefined>();
   const invalidates = [getPerformance(performanceId).queryKey];
-  const putOnSale = useApiMutation(api, 'post', '/api/catalog/performances/{performanceId}/put-on-sale', { invalidates });
+  const putOnSale = useApiMutation((v: { performanceId: string }, init) => putPerformanceOnSale(v.performanceId, init), { invalidates });
   const act = async (run: () => Promise<unknown>) => {
     setFailure(undefined);
     try {
@@ -38,7 +39,7 @@ export function PerformancePage() {
         actions={
           <Stack direction="row">
             {performance.state === 'Draft' ? (
-              <Button isPending={putOnSale.isPending} onPress={() => void act(() => putOnSale.mutateAsync({ params: { path: { performanceId } } }))} testId="put-on-sale">
+              <Button isPending={putOnSale.isPending} onPress={() => void act(() => putOnSale.mutateAsync({ performanceId }))} testId="put-on-sale">
                 {t('performance.putOnSale')}
               </Button>
             ) : null}
@@ -63,7 +64,7 @@ export function PerformancePage() {
 function CancelPerformance({ performanceId, onFailure }: { performanceId: string; onFailure: (message: string) => void }) {
   const { t } = useTranslation('backoffice');
   const [isOpen, setOpen] = useState(false);
-  const cancel = useApiMutation(api, 'post', '/api/catalog/performances/{performanceId}/cancel', { invalidates: [getPerformance(performanceId).queryKey] });
+  const cancel = useApiMutation((v: { performanceId: string }, init) => cancelPerformance(v.performanceId, init), { invalidates: [getPerformance(performanceId).queryKey] });
   return (
     <>
       <Button variant="danger" onPress={() => { setOpen(true); }} testId="cancel-performance">
@@ -83,7 +84,7 @@ function CancelPerformance({ performanceId, onFailure }: { performanceId: string
               variant="danger"
               isPending={cancel.isPending}
               onPress={() => {
-                cancel.mutateAsync({ params: { path: { performanceId } } }).catch((error: unknown) => { onFailure(problemText(error, t('performance.failed'))); }).finally(() => { setOpen(false); });
+                cancel.mutateAsync({ performanceId }).catch((error: unknown) => { onFailure(problemText(error, t('performance.failed'))); }).finally(() => { setOpen(false); });
               }}
             >
               {t('performance.cancel.confirm')}
@@ -97,14 +98,14 @@ function CancelPerformance({ performanceId, onFailure }: { performanceId: string
   );
 }
 
-type Performance = components['schemas']['PerformanceResponse'];
+type Performance = Model.PerformanceResponse;
 
 /** Zone × ticket type grid of prices in euros (blank = not offered); saved with `If-Match` of the version the page read. */
 function PriceList({ performance, zones, onFailure }: { performance: Performance; zones: string[]; onFailure: (message: string | undefined) => void }) {
   const { t } = useTranslation('backoffice');
   const cells = zones.flatMap((zone) => ticketTypes.map((type) => ({ zone, type })));
-  const save = useApiMutation(api, 'put', '/api/catalog/performances/{performanceId}/price-list', {
-    setData: (_data, variables) => getPerformance(variables.params.path.performanceId).queryKey,
+  const save = useApiMutation((v: { performanceId: string; body: Parameters<typeof setPriceList>[1]; current: Parameters<typeof ifMatch>[0] }, init) => setPriceList(v.performanceId, v.body, { ...init, ...ifMatch(v.current) }), {
+    setData: (_data, variables) => getPerformance(variables.performanceId).queryKey,
   });
   const form = useForm({
     defaultValues: {
@@ -120,7 +121,7 @@ function PriceList({ performance, zones, onFailure }: { performance: Performance
         return euros === null || euros === undefined ? [] : [{ zone, ticketType: type, priceInCents: Math.round(euros * 100) }];
       });
       try {
-        await save.mutateAsync({ params: { path: { performanceId: performance.performanceId } }, body: { prices }, ifMatch: performance });
+        await save.mutateAsync({ performanceId: performance.performanceId, body: { prices }, current: performance });
         formApi.reset(value);
       } catch (error) {
         if (isApiProblem(error) && (error.status === 412 || error.status === 428)) onFailure(t('prices.stale'));

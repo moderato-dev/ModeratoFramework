@@ -21,15 +21,16 @@ app.UseModeratoIdempotency();
 app.MapModules(); app.MapModeratoOpenApi(); app.MapModeratoHealthEndpoints();
 ```
 The template host also supports `Host:Authentication=Bff` (default): `UseModeratoBff()` right after `UseAuthentication()`, `MapModeratoBff()`, and `RequireBffCsrfHeader()` on the module group; `JwtBearer` as above (Banking).
-Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoAuditing` (the template: in `AppComposition.AddAppComposition`, shared with the worker host), `AddModeratoProblemDetails`, `AddModeratoEndpoints` (also `AddAuthorization`), `AddModeratoETags`, `AddModeratoIdempotency`, `AddModeratoOpenApi`, authentication, `AddModeratoCurrentUser`, `AddModeratoTenantResolution`, then messaging, jobs, modules, `AddAuditModule`. Cookie BFF hosts: [security skill](../../../../moderato-engineering/skills/security/SKILL.md).
+Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoAuditing` (`Program.cs` of each host), `AddModeratoProblemDetails`, `AddModeratoEndpoints` (also `AddAuthorization`), `AddModeratoETags`, `AddModeratoIdempotency`, `AddModeratoOpenApi`, authentication, `AddModeratoCurrentUser`, `AddModeratoTenantResolution`, then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`). Cookie BFF hosts: [security skill](../../../../moderato-engineering/skills/security/SKILL.md).
 
 ## OpenAPI
-- OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; contract projects `GenerateDocumentationFile`.
+- OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; descriptions and examples from the native XML comment generator: the host calls `AddOpenApi("v1")` before `AddModeratoOpenApi()` (start-up fails otherwise).
 - Written at build to `<Host>/openapi/<Host>.json` (committed; the build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy).
 - Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); schema names are the simple type name and must be unique across modules: a collision fails the build, so give contract types of different modules different names (`ReservationsTicketType`) or set `CreateSchemaReferenceId`.
 - Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared`; the document then lists the names.
 - Error records must not have a parameter named `Code` (it hides `DomainError.Code`, MODL003): use `EnteredCode`.
 - A JSON Patch `test` compares the serialized text: a client sends the value exactly as it read it (a `DateTimeOffset` re-formatted with `:O` fails with 409). CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from the file.
+- A response with `ProducesETag()` has an integer `version` property in its body: the frontend sends it as `If-Match` (ADR-0048); convention `ETagResponsesCarryAVersion`.
 - Header metadata (`ETag`, `If-Match`, `Idempotency-Key`, `Idempotent-Replayed`, `Retry-After`) comes from `IRequestHeaderMetadata`/`IResponseHeaderMetadata` (`Moderato.AspNetCore.Endpoints`); attached by `ProducesETag()`, `RequireIfMatch()`, `RequireIdempotencyKey()`.
 
 ## Validation

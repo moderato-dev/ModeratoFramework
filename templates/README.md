@@ -1,6 +1,6 @@
 # Templates
 
-`project/`: the copyable project folder (`moderato-app` generates the same files, plus the host, the tests and the frontend); replace `<...>` and `YOUR-ORG` / `YOUR-FEED`.
+`project/`: the copyable project folder (`moderato-app` generates the same files, plus the host, the tests and the frontend); replace `<...>`; Moderato packages come from GitHub Packages with the token in `MODERATO_PACKAGES_TOKEN` (ADR-0013).
 
 |File|Purpose|
 |-|-|
@@ -15,19 +15,21 @@
 |`nuget.config`, `.npmrc`|Moderato packages only from the Moderato feed (ADR-0013)|
 
 ## Generators
+A new app in one command: `dnx Moderato.Cli new <App>` (installs the templates below, runs `moderato-app`, writes `.claude/settings.json`, fills the `CLAUDE.md` choices, first build): [Moderato.Cli](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md).
+
 `dotnet new install Moderato.Templates`; built from `templates/{app,module,feature}` (derived from `tests/Banking`), tested by `node scripts/template-smoke.mjs`. Details: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).
 
 |Command|Creates|
 |-|-|
-|`dotnet new moderato-app -n <App>`|Solution: composition (modules + adapters for every host), web host (serves the built web app; modules at `/api/<module>`), `--worker`: worker host, convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
+|`dotnet new moderato-app -n <App> --auth <scheme>`|`--tenants` (default `acme,globex`: tenant ids, comma separated; settings and personas), `--languages` (default `en,nl`: language tags, base first; `languages.json`, the one list the host, web app, generators and convention tests read; other languages than en and nl get their locale files from `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests`), `--auth` (required, ADR-0036): `fake` (the fake OIDC provider only; refuses to start outside Development/Testing until a real authority is set), `oidc` (Entra ID, Entra External ID, Google), `windows` (Negotiate into the BFF cookie, the only sign-in in production; Development and Testing also have the fake provider), `local` (ASP.NET Core Identity accounts in the identity module, the BFF's sign-in form at `/bff/login?scheme=local`, the only sign-in in production; Development and Testing also have the fake provider), `none` (no sign-in: no BFF, no fake provider, a scheme that answers 401/403 (`AddModeratoNoSignIn`); the web app starts with `signIn: false`, use cases get `--allow-anonymous`, convention test `ServingWithoutSignIn`). Solution: web host (serves the built web app; modules at `/api/<module>`; its own `AppModules.cs`: adapters + `AddReferencedModules()`), `--worker`: worker host (same idea), convention tests, devcontainer, compose, files above, and the frontend: pnpm workspace, `src/js/apps/web`, `src/js/features/`|
 |`dotnet new moderato-module -n <M> --app <App>`|All module projects and tests|
-|`dotnet new moderato-feature -n <UseCase> --module <M> --aggregate <A> --kind command\|query`|Contract, errors, handler, endpoint, failing-first tests|
-|`pnpm gen:feature --args <name>` (`turbo gen moderato-feature`)|Frontend feature package in `src/js/features` (`@moderato/generators`)|
+|`dotnet new moderato-feature -n <UseCase> --module <M> --aggregate <A> --kind command\|query`|Contract, errors, handler, endpoint, failing-first tests; `--allow-anonymous` (always with an `--auth none` app): `AllowAnonymous()` instead of a permission|
+|`pnpm gen:feature --args <name> <Module>` (`turbo gen moderato-feature`)|Frontend feature package in `src/js/features` (`@moderato-dev/generators`)|
 
 - Local dependencies: devcontainer (one container, no Docker inside, SQL Server on demand via `scripts/dev/start-sql.sh`) in every project; `compose.yaml` on a Docker host. No Aspire (ADR-0017).
 - Skills: `new-module`, `new-feature` (`moderato-dotnet`) drive these commands and the manual wiring.
 
 ## Frontend of the app template
-- `@moderato/*` are not published yet: pack them with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` has the Azure Artifacts placeholder (ADR-0013).
+- Until the first release, or to try unreleased changes: pack `@moderato-dev/*` with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --auth fake --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` points `@moderato-dev` at GitHub Packages (ADR-0013).
 - First run: `dotnet build` (writes the OpenAPI document), `pnpm install`, `pnpm api:generate`, `pnpm build`. Dev: `pnpm --filter @<app>/web dev` with the host on `https://localhost:7180`.
 - The host serves `src/js/apps/web/dist`: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).

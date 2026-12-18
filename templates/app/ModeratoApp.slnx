@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/ModeratoApp.Composition/ModeratoApp.Composition.csproj" />
     <Project Path="src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
     <Project Path="src/ModeratoApp.Migrator/ModeratoApp.Migrator.csproj" />
     <!--#if (worker) -->
@@ -10,5 +9,11 @@
   <Folder Name="/tests/">
     <Project Path="tests/ModeratoApp.ConventionTests/ModeratoApp.ConventionTests.csproj" />
     <Project Path="tests/ModeratoApp.FlowTests/ModeratoApp.FlowTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/E2eDatabase/E2eDatabase.csproj" />
+    <!--#if (signIn) -->
+    <Project Path="tools/FakeOidc/FakeOidc.csproj" />
+    <!--#endif -->
   </Folder>
 </Solution>

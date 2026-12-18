@@ -27,6 +27,16 @@ Moderato.Messaging.MessagePumpOptions.MaxHandlerAttempts.set -> void
 Moderato.Messaging.MessagePumpOptions.MessagePumpOptions() -> void
 Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>
 Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>.HandleWith<THandler>() -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.IntegrationEventSubscriptionBuilder<TEvent>.ScheduleTimeout<TJob, TArgs>(System.Func<TEvent!, TArgs>! args, System.Func<TEvent!, System.DateTimeOffset>! dueAt, System.Func<TEvent!, object!>! correlation) -> Moderato.Messaging.ModuleMessagingBuilder!
+Moderato.Messaging.MessageReceiving
+Moderato.Messaging.MessageReceiving.<Clone>$() -> Moderato.Messaging.MessageReceiving!
+Moderato.Messaging.MessageReceiving.IsCrossProcess.get -> bool
+Moderato.Messaging.MessageReceiving.IsCrossProcess.init -> void
+Moderato.Messaging.MessageReceiving.Deconstruct(out bool IsEnabled, out bool IsCrossProcess) -> void
+Moderato.Messaging.MessageReceiving.Equals(Moderato.Messaging.MessageReceiving? other) -> bool
+Moderato.Messaging.MessageReceiving.IsEnabled.get -> bool
+Moderato.Messaging.MessageReceiving.IsEnabled.init -> void
+Moderato.Messaging.MessageReceiving.MessageReceiving(bool IsEnabled, bool IsCrossProcess) -> void
 Moderato.Messaging.MessageTypeName
 Moderato.Messaging.MessagingHostApplicationBuilderExtensions
 Moderato.Messaging.MessagingServiceCollectionExtensions
@@ -67,6 +77,11 @@ Moderato.Messaging.OutboxRelayOptions.RetryJitterRatio.set -> void
 Moderato.Messaging.OutboxRelayOptions.RetryMaxDelay.get -> System.TimeSpan
 Moderato.Messaging.OutboxRelayOptions.RetryMaxDelay.set -> void
 Moderato.Messaging.OutboxRelayOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
+override Moderato.Messaging.MessageReceiving.Equals(object? obj) -> bool
+override Moderato.Messaging.MessageReceiving.GetHashCode() -> int
+override Moderato.Messaging.MessageReceiving.ToString() -> string!
+static Moderato.Messaging.MessageReceiving.operator !=(Moderato.Messaging.MessageReceiving? left, Moderato.Messaging.MessageReceiving? right) -> bool
+static Moderato.Messaging.MessageReceiving.operator ==(Moderato.Messaging.MessageReceiving? left, Moderato.Messaging.MessageReceiving? right) -> bool
 static Moderato.Messaging.MessageTypeName.IsValid(string? messageType) -> bool
 static Moderato.Messaging.MessagingHostApplicationBuilderExtensions.AddModeratoMessaging(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.Messaging.MessagingServiceCollectionExtensions.AddMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! module, System.Action<Moderato.Messaging.ModuleMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -151,6 +166,8 @@ Moderato.Messaging.MessageSubscription.EventType.get -> System.Type!
 Moderato.Messaging.MessageSubscription.EventType.init -> void
 Moderato.Messaging.MessageSubscription.HandlerType.get -> System.Type!
 Moderato.Messaging.MessageSubscription.HandlerType.init -> void
+Moderato.Messaging.MessageSubscription.TimeoutJob.get -> System.Type?
+Moderato.Messaging.MessageSubscription.TimeoutJob.init -> void
 Moderato.Messaging.MessageSubscription.MessageSubscription(string! Name, string! Module, string! MessageType, System.Type! EventType, System.Type! HandlerType) -> void
 Moderato.Messaging.MessageSubscription.MessageType.get -> string!
 Moderato.Messaging.MessageSubscription.MessageType.init -> void

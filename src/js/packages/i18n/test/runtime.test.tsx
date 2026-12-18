@@ -1,9 +1,10 @@
 import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   createI18n,
   defineNamespace,
+  formatMessageKey,
   getTranslator,
   I18nProvider,
   icuFormat,
@@ -122,5 +123,60 @@ describe('pickLanguage', () => {
   it('picks the first preferred language that is supported, matching on the language part', () => {
     expect(pickLanguage(['en', 'nl', 'fr'], ['de-DE', 'nl-BE', 'en'])).toBe('nl-BE');
     expect(pickLanguage(['en', 'nl'], ['de-DE'])).toBe('en');
+  });
+});
+
+describe('formatMessageKey', () => {
+  const orders = defineNamespace('orders', {
+    en: () => ({
+      'orders.late': 'Due on {when, date}.',
+      'orders.shared': 'from orders',
+      'orders.max': 'At most {max, number}.',
+    }),
+  });
+  const billing = defineNamespace('billing', { en: () => ({ 'orders.shared': 'from billing' }) });
+  const make = (namespaces: ReturnType<typeof defineNamespace>[]) => createI18n({ language: 'en-US', namespaces });
+
+  it('formats an ISO date string parameter for a date argument', async () => {
+    const i18n = await make([orders]);
+    expect(formatMessageKey(i18n, 'orders.late', { when: '2026-03-04' })).toBe('Due on 3/4/2026.');
+  });
+
+  describe('west of UTC', () => {
+    const zone = process.env.TZ;
+    afterEach(() => {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    });
+
+    it('formats a date-only ISO string as that calendar day, not the day before', async () => {
+      process.env.TZ = 'America/Los_Angeles';
+      // A locale no other test formats with: the Intl formatters are memoized with the time zone they were created in.
+      const i18n = await createI18n({ language: 'en-GB', namespaces: [orders] });
+      expect(formatMessageKey(i18n, 'orders.late', { when: '2026-12-17' })).toBe('Due on 17/12/2026.');
+    });
+  });
+
+  it('formats an ISO date string inside a plural or select option', async () => {
+    const nested = defineNamespace('nested', {
+      en: () => ({ 'nested.when': '{kind, select, a {Due on {when, date}.} other {none}}' }),
+    });
+    const i18n = await make([nested]);
+    expect(formatMessageKey(i18n, 'nested.when', { kind: 'a', when: '2026-03-04' })).toBe('Due on 3/4/2026.');
+  });
+
+  it('returns undefined when an argument is missing, so the caller falls back to the detail', async () => {
+    const i18n = await make([orders]);
+    expect(formatMessageKey(i18n, 'orders.max', {})).toBeUndefined();
+  });
+
+  it('returns undefined for an unknown key', async () => {
+    const i18n = await make([orders]);
+    expect(formatMessageKey(i18n, 'orders.unknown')).toBeUndefined();
+  });
+
+  it('takes the first namespace that has the key', async () => {
+    const i18n = await make([orders, billing]);
+    expect(formatMessageKey(i18n, 'orders.shared')).toBe('from orders');
   });
 });

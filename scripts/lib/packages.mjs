@@ -36,12 +36,12 @@ export function parseNewPackageArgs(argv) {
 // bundles (Layer.*, no code) stand outside. Names without `Moderato.`; the suffix rule wins over the table.
 const LEVEL_TABLE = {
   0: ['Results', 'StronglyTypedValues', 'StronglyTypedValues.Generators', 'Contracts', 'Localization.Generators'],
-  1: ['Domain', 'Context', 'Modularity', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
+  1: ['Domain', 'Context', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
   2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus'],
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
-const FAMILY_LEVEL = { AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling' };
+const FAMILY_LEVEL = { AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
 // Level-1 packages every level-1 package may use.
 const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 const JS_LEVEL = {
@@ -49,9 +49,9 @@ const JS_LEVEL = {
   tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling',
 };
 
-/** Level of a `Moderato.*` or `@moderato/*` package: 0-3, 'tooling', 'bundle', or undefined (not in the table). */
+/** Level of a `Moderato.*` or `@moderato-dev/*` package: 0-3, 'tooling', 'bundle', or undefined (not in the table). */
 export function packageLevel(id) {
-  if (id.startsWith('@moderato/')) return JS_LEVEL[id.slice('@moderato/'.length)];
+  if (id.startsWith('@moderato-dev/')) return JS_LEVEL[id.slice('@moderato-dev/'.length)];
   const name = id.replace(/^Moderato\./, '');
   const segments = name.split('.');
   if (segments.length > 1 && segments.at(-1) in SUFFIX_LEVEL) return SUFFIX_LEVEL[segments.at(-1)];
@@ -61,7 +61,7 @@ export function packageLevel(id) {
 
 // Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/js.
 const family = (id) => {
-  if (id.startsWith('@moderato/')) return id;
+  if (id.startsWith('@moderato-dev/')) return id;
   const [first, second] = id.replace(/^Moderato\./, '').split('.');
   return first === 'Modules' ? `Modules.${second}` : first;
 };
@@ -72,14 +72,17 @@ export function levelRuleViolation(from, to) {
   if (lf === undefined || lt === undefined) return `${lf === undefined ? from : to} has no level: add it to the level table in scripts/lib/packages.mjs (${from} -> ${to})`;
   if (typeof lf !== 'number') return undefined;
   if (typeof lt !== 'number') return `${from} (level ${lf}) references ${to} (${lt}): only bundles reference a bundle; tooling is never a runtime dependency`;
+  if (family(to) === 'Testing' && family(from) !== 'Testing') return `${from} references ${to}: only tests reference Testing packages`;
   if (lt > lf) return `${from} (level ${lf}) references ${to} (level ${lt}): a higher level; a package references only lower levels`;
   if (lt < lf || lf === 0 || family(from) === family(to)) return undefined;
+  // Test support composes a host from the level-2 integrations, as an app does; only test projects reference it.
+  if (lf === 2 && family(from) === 'Testing') return undefined;
   const short = to.replace(/^Moderato\./, '');
   if (lf === 1 && (short.endsWith('.Abstractions') || FOUNDATIONS.includes(short))) return undefined;
   if (lf === 3 && short.endsWith('.Contracts')) return undefined;
   const rule = {
     1: "on level 1 only the own family, another family's .Abstractions or a foundation (Domain, Context, Modularity, Localization)",
-    2: 'on level 2 only the own family',
+    2: 'on level 2 only the own family (Testing may compose the others)',
     3: 'on level 3 another module only through its contracts',
   }[lf];
   return `${from} references ${to} on the same level ${lf}: ${rule}`;
@@ -91,7 +94,7 @@ export const FOLDERS = ['/Build/', '/Level0/', '/Level1/', '/Level2/', '/Modules
 export function solutionFolder(id) {
   const level = packageLevel(id);
   if (level === undefined) throw new Error(`${id} has no package level: add it to the level table in scripts/lib/packages.mjs (ADR-0042)`);
-  if (level === 'tooling') return id === 'Moderato.Templates' ? '/Templates/' : '/Build/';
+  if (level === 'tooling') return ['Moderato.Templates', 'Moderato.Cli'].includes(id) ? '/Templates/' : '/Build/';
   if (level === 'bundle') return '/Layers/';
   if (level === 3) return '/Modules/';
   return family(id) === 'Testing' ? '/Testing/' : `/Level${level}/`;

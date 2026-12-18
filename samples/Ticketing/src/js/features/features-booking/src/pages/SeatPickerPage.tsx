@@ -1,17 +1,18 @@
-import { isApiProblem, useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { useRouteParams } from '@moderato/shell';
-import { Alert, Badge, Button, Card, Checkbox, Form, PageHeader, Select, Stack, Text } from '@moderato/ui-contracts';
+import { isApiProblem, useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { useRouteParams } from '@moderato-dev/shell';
+import { Alert, Badge, Button, Card, Checkbox, Form, PageHeader, Select, Stack, Text } from '@moderato-dev/ui-contracts';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { api, bookingQueries, getPerformance, getSeatMap } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { bookingQueries, getPerformance, getSeatMap } from '../api/index.js';
+import { placeOrder } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { formatMoney, problemText } from '../format.js';
 import { orderRoute, seatPickerRoute as route } from '../routes.js';
 
-type TicketType = components['schemas']['TicketType'];
-type Seat = components['schemas']['SeatMapSeat'];
+type TicketType = Model.ReservationsTicketType;
+type Seat = Model.SeatMapSeat;
 
 /** The most seats one order may hold. */
 const maxSeats = 8;
@@ -35,7 +36,7 @@ export function SeatPickerPage() {
   const { data: seatMap } = useSuspenseQuery({ ...getSeatMap(performanceId), refetchInterval: 15_000 });
   const [selection, setSelection] = useState<Record<string, TicketType>>({});
   const [problem, setProblem] = useState<{ conflict: boolean; detail: string } | undefined>();
-  const hold = useApiMutation(api, 'post', '/api/reservations/orders');
+  const hold = useApiMutation((v: { body: Parameters<typeof placeOrder>[0] }, init) => placeOrder(v.body, init));
 
   const price = (zone: string, type: TicketType) => seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;
   const typesOf = (zone: string) => seatMap.prices.filter((p) => p.zone === zone).map((p) => p.ticketType);

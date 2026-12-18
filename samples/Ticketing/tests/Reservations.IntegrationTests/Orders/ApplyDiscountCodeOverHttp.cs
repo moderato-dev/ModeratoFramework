@@ -57,7 +57,7 @@ public sealed class ApplyDiscountCodeOverHttp(ReservationsApi api) : IClassFixtu
 
         Assert.Equal("NO-SUCH-CODE", (await unknown.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "discount-codes.unknown")).GetParameter<string>("enteredCode"));
         var problem = await otherPerformance.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "discount-codes.not-applicable");
-        Assert.Equal("other-performance", problem.GetParameter<string>("reason"));
+        Assert.Equal("otherPerformance", problem.GetParameter<string>("reason"));
         await lapsed.AssertProblemAsync(HttpStatusCode.Conflict, "orders.hold-expired");
     }
 

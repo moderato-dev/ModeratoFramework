@@ -1,6 +1,12 @@
-export { createApi, etagOf, toIfMatch, withEtag, type Api, type ApiOptions, type ApiRequestInfo } from './client.js';
+export {
+  createApiFetch,
+  ifMatch,
+  type ApiFetch,
+  type ApiFetchOptions,
+  type ApiRequestInfo,
+  type ApiRequestInit,
+} from './fetch.js';
 export { ApiProblem, isApiProblem, toFieldName, type ApiProblemKind, type ProblemDetailsBody } from './problem.js';
-export type * from './types.js';
 export {
   defaultPageSize,
   emptyPage,
@@ -11,4 +17,4 @@ export {
   type PagedResult,
   type PageRequest,
 } from './paging.js';
-export { queryScope, shareKeepingEtag, useApiMutation, type ApiMutationOptions } from './query.js';
+export { queryScope, useApiMutation, type ApiMutationOptions } from './query.js';

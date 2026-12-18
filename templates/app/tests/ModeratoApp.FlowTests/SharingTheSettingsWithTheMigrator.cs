@@ -1,4 +1,4 @@
-using ModeratoApp.Composition;
+using ModeratoApp.Host;
 using ModeratoApp.Migrator;
 
 namespace ModeratoApp.FlowTests;
@@ -12,6 +12,6 @@ public sealed class SharingTheSettingsWithTheMigrator
     [Fact]
     public void The_Migrator_reads_the_connection_string_names_and_the_jobs_adapter_of_the_host() =>
         Assert.Equal(
-            (HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName, HostSettings.JobsConnectionStringName, HostSettings.JobsAdapter),
-            (DatabaseMigrations.DefaultConnectionStringName, DatabaseMigrations.AuditConnectionStringName, DatabaseMigrations.JobsConnectionStringName, DatabaseMigrations.JobsAdapter));
+            (HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName, HostSettings.IdentityConnectionStringName, HostSettings.JobsConnectionStringName, HostSettings.JobsAdapter),
+            (DatabaseMigrations.DefaultConnectionStringName, DatabaseMigrations.AuditConnectionStringName, DatabaseMigrations.IdentityConnectionStringName, DatabaseMigrations.JobsConnectionStringName, DatabaseMigrations.JobsAdapter));
 }

@@ -1,7 +1,7 @@
 {
-  "name": "@moderato/api",
-  "version": "0.1.0",
-  "description": "Typed API layer over openapi-fetch: ProblemDetails errors, Idempotency-Key, ETag/If-Match, QUERY, paging and TanStack Query helpers; codegen with drift check.",
+  "name": "@moderato-dev/api",
+  "version": "0.0.0-dev",
+  "description": "Fetch mutator for the generated client: ProblemDetails errors, Idempotency-Key, If-Match from the body version, paging and TanStack Query helpers; codegen with drift check.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
@@ -28,27 +28,14 @@
     "lint": "eslint .",
     "test": "vitest run"
   },
-  "dependencies": {
-    "openapi-fetch": "0.17.0",
-    "openapi-typescript-helpers": "0.1.0"
-  },
   "peerDependencies": {
     "@tanstack/react-query": "^5.108.0",
-    "openapi-typescript": "^7.13.0",
     "react": "^19.0.0",
-    "typescript": ">=5.9.0 <6.1.0"
-  },
-  "peerDependenciesMeta": {
-    "openapi-typescript": {
-      "optional": true
-    },
-    "typescript": {
-      "optional": true
-    }
+    "orval": "8.54.0"
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@tanstack/react-query": "5.108.7",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
@@ -58,10 +45,15 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "jsdom": "31.1.0",
-    "openapi-typescript": "7.13.0",
+    "orval": "8.54.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "orval": {
+      "optional": true
+    }
   }
 }

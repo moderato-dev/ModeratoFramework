@@ -1,6 +1,6 @@
-import { useTranslation } from '@moderato/i18n';
-import { defineFeature, rootRoute } from '@moderato/shell';
-import { PageHeader } from '@moderato/ui-contracts';
+import { useTranslation } from '@moderato-dev/i18n';
+import { defineFeature, rootRoute } from '@moderato-dev/shell';
+import { PageHeader } from '@moderato-dev/ui-contracts';
 import { createRoute } from '@tanstack/react-router';
 
 function Home() {

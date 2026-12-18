@@ -81,6 +81,7 @@ public static class JobsServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(new JobsRuntimeOptions(adapter, builder.DefaultRetryPolicy, builder.RandomSource));
         services.TryAddSingleton(provider => new JobRegistry(provider.GetServices<ModuleJobs>()));
+        services.TryAddSingleton<IJobRegistry>(provider => provider.GetRequiredService<JobRegistry>());
         services.TryAddSingleton(_ => new JobSerializer(json));
         services.TryAddSingleton(provider => new JobsMetrics(provider.GetService<IMeterFactory>()));
         services.TryAddSingleton<IJobExecutor>(provider => new JobExecutor(

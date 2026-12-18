@@ -15,11 +15,14 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md', 'llms.txt']), none));
   test('a skill outside the package references runs no build job', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-react/skills/forms/SKILL.md']), none));
+  test('the release scripts run no build job (their node tests run in checks)', () =>
+    assert.deepEqual(affectedJobs(['scripts/release.mjs', 'scripts/lib/release.mjs', '.github/workflows/release.yml']), none));
   test('a package reference (read by the .NET tests, packed as the package README) runs the .NET job with pack-smoke', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md']), only('dotnet', 'pack')));
   test('a package the templates reference directly also runs template-smoke', () => {
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj']), only('dotnet', 'pack', 'template'));
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Modules.Audit/AuditModule.cs']), only('dotnet', 'pack', 'template'));
+    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Modules.Identity/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
   });
   test('a JS package change runs the frontend job and E2E-fast, not the .NET job', () =>
     assert.deepEqual(affectedJobs(['src/js/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
@@ -29,6 +32,18 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['tests/Shared/LocalizationContract/icu-formatting.json']), only('dotnet', 'frontend')));
   test('a package change runs the .NET job with pack-smoke', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Results/Result.cs']), only('dotnet', 'pack')));
+  test('the start CLI runs cli-smoke with the .NET job and pack-smoke, not template-smoke', () =>
+    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Cli/CliApp.cs']), only('dotnet', 'pack', 'cli')));
+  test('the CLI smoke script runs only cli-smoke', () =>
+    assert.deepEqual(affectedJobs(['scripts/cli-smoke.mjs']), only('cli')));
+  test('the app template files the CLI reads or edits also run cli-smoke', () => {
+    for (const file of ['templates/app/.template.config/template.json', 'templates/app/CLAUDE.md', 'templates/app/.claude/settings.json'])
+      assert.deepEqual(affectedJobs([file]), only('dotnet', 'template', 'e2e', 'cli'), file);
+  });
+  test('the shared JS pack helper also runs cli-smoke', () =>
+    assert.ok(affectedJobs(['scripts/lib/jspackages.mjs']).cli));
+  test('another app template file leaves cli-smoke to the nightly run', () =>
+    assert.deepEqual(affectedJobs(['templates/app/src/ModeratoApp.Host/Program.cs']), only('dotnet', 'template', 'e2e')));
   test('an SDK change also runs template-smoke', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Sdk/Sdk/Sdk.props']), only('dotnet', 'pack', 'template')));
   test('a template change runs the .NET job, template-smoke and E2E-fast', () =>
@@ -80,8 +95,13 @@ describe('workflows guard the Actions minutes (Free plan, #133)', () => {
   const dir = join(repoRoot(new URL('../x.mjs', import.meta.url).href), '.github', 'workflows');
   const workflows = readdirSync(dir).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(join(dir, f), 'utf8')]);
 
+  test('release.yml queues releases instead of cancelling one halfway (a half-published version cannot be reused)', () => {
+    const release = workflows.find(([file]) => file === 'release.yml')[1];
+    assert.match(release, /^concurrency:\n {2}group: release\n {2}cancel-in-progress: false(?: #.*)?$/m);
+  });
+
   for (const [file, text] of workflows) {
-    test(`${file} cancels a superseded run of the same workflow and ref`, () => {
+    if (file !== 'release.yml') test(`${file} cancels a superseded run of the same workflow and ref`, () => {
       // A called workflow (e2e-fast.yml) names its group: `github.workflow` is the caller's name there.
       assert.match(text, /^concurrency:\n {2}group: (?:\$\{\{ github\.workflow \}\}|[a-z0-9-]+)-\$\{\{ github\.(?:event\.pull_request\.number \|\| github\.)?ref \}\}$/m);
       assert.match(text, /^\s+cancel-in-progress: true(?: #.*)?$/m);
@@ -94,10 +114,6 @@ describe('workflows guard the Actions minutes (Free plan, #133)', () => {
     });
     test(`${file} has a timeout on every job that runs on a runner`, () =>
       assert.equal((text.match(/^\s+timeout-minutes: \d+/gm) ?? []).length, (text.match(/^\s+runs-on: /gm) ?? []).length));
-    test(`${file} never runs on a push to a branch (release tags only)`, () => {
-      const push = text.match(/^ {2}push:\n((?: {4}.*\n)+)/m);
-      if (push) assert.match(push[1], /^ {4}tags:/m);
-      assert.doesNotMatch(push?.[1] ?? '', /branches/);
-    });
+    test(`${file} never runs on a push`, () => assert.doesNotMatch(text, /^ {2}push:/m));
   }
 });

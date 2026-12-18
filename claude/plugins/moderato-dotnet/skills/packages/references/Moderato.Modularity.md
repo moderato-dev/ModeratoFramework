@@ -4,7 +4,7 @@
 
 ## Install
 1. `<PackageReference Include="Moderato.Modularity" />` (or via `Moderato.Layer.Api`)
-2. Per module, in the host: `builder.AddModule<BankingModule>()`.
+2. Per module, in the host's `AppModules.cs`: `builder.AddModule<BankingModule>()`, or all referenced modules at once with `builder.AddReferencedModules()` ([Moderato.Modularity.Generators](Moderato.Modularity.Generators.md)).
 
 ## Use
 ```csharp

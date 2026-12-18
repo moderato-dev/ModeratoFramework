@@ -1,5 +1,5 @@
-export { appApi, configureApi, createShellQueryClient, shouldRetry } from './api.js';
-export { Authorized, AuthProvider, useAuth, usePermission, userQueryKey } from './auth-react.js';
+export { appFetch, configureApi, createShellQueryClient, shouldRetry } from './api.js';
+export { Authorized, AuthProvider, useAuth, usePermission, usePermissions, userQueryKey } from './auth-react.js';
 export {
   BffContractError,
   createBffAuth,
@@ -20,9 +20,17 @@ export { loadRuntimeConfig, parseRuntimeConfig, RuntimeConfigError, type Runtime
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary, ProblemView } from './errors.js';
 export { applyServerErrors, bindCheckbox, bindField, canSave, errorSummaryOf, fieldError, rules } from './form.js';
+export {
+  createSessionWatch,
+  sessionChannelName,
+  type SessionChannel,
+  type SessionMessage,
+  type SessionWatch,
+  type SessionWatchOptions,
+} from './session.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
 export { useIdleTimeout, type IdleTimeoutOptions } from './idle.js';
-export { defaultShellMessages, describeError, type ShellMessages } from './messages.js';
+export { defaultShellMessages, describeError, type FormatMessageKey, type ShellMessages } from './messages.js';
 export {
   createAppRouter,
   defineFeature,
@@ -37,6 +45,13 @@ export {
   type ShellRouterContext,
 } from './routing.js';
 export { defineSearch, listSearch, searchParam, stripDefaults, type SearchOf, type SearchParam } from './search.js';
+export {
+  appVersionHeader,
+  createAppVersionWatch,
+  reloadPage,
+  withAppVersion,
+  type AppVersionWatch,
+} from './version.js';
 export { ShellProvider, startApp, type ShellProviderProps, type StartAppOptions } from './start.js';
 export {
   createTelemetrySink,

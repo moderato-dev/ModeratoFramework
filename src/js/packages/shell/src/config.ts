@@ -4,7 +4,7 @@ export interface RuntimeConfig {
   apiBaseUrl: string;
   /** Base URL of the BFF endpoints (`/bff/user`, `/bff/login`, …). Default: same origin (`''`). */
   bffBaseUrl: string;
-  /** Minutes without activity before the shell signs the user out. `0` disables it. Default 30. */
+  /** Minutes without activity before the shell signs the user out. `0` disables it (default: the session lasts, ADR-0047); set it for shared devices. */
   idleTimeoutMinutes: number;
   /** Where Core Web Vitals and client errors are beaconed. Absent: console only. */
   telemetryEndpoint?: string;
@@ -23,7 +23,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
   if (!isRecord(raw)) throw new RuntimeConfigError('config.json must contain a JSON object.');
   const problems: string[] = [];
-  const { apiBaseUrl, bffBaseUrl = '', idleTimeoutMinutes = 30, telemetryEndpoint } = raw;
+  const { apiBaseUrl, bffBaseUrl = '', idleTimeoutMinutes = 0, telemetryEndpoint } = raw;
   if (typeof apiBaseUrl !== 'string' || apiBaseUrl === '') problems.push('apiBaseUrl must be a non-empty string');
   if (typeof bffBaseUrl !== 'string') problems.push('bffBaseUrl must be a string');
   if (typeof idleTimeoutMinutes !== 'number' || !Number.isFinite(idleTimeoutMinutes) || idleTimeoutMinutes < 0) {

@@ -28,7 +28,7 @@ describe('jsManifests', () => {
 
 describe('withManifestVersion', () => {
   test('replaces the package version and leaves the rest byte for byte', () => {
-    const text = '{\n  "name": "@moderato/x",\n  "version": "0.1.0",\n  "files": ["dist"],\n  "dependencies": { "a": "version" }\n}\n';
+    const text = '{\n  "name": "@moderato-dev/x",\n  "version": "0.1.0",\n  "files": ["dist"],\n  "dependencies": { "a": "version" }\n}\n';
     assert.equal(withManifestVersion(text, '0.2.0'), text.replace('0.1.0', '0.2.0'));
   });
   test('does not touch a dependency named version', () =>
@@ -37,10 +37,10 @@ describe('withManifestVersion', () => {
 
 describe('moderatoPackages', () => {
   const manifests = {
-    'src/js/packages/api/package.json': { name: '@moderato/api', version: '0.1.0' },
-    'src/js/packages/shell/package.json': { name: '@moderato/shell', version: '0.1.0' },
+    'src/js/packages/api/package.json': { name: '@moderato-dev/api', version: '0.1.0' },
+    'src/js/packages/shell/package.json': { name: '@moderato-dev/shell', version: '0.1.0' },
     'src/js/features/demo/package.json': { name: '@app/features-demo', version: '0.1.0', private: true },
-    'src/js/apps/web/package.json': { name: '@moderato/internal', version: '0.1.0', private: true },
+    'src/js/apps/web/package.json': { name: '@moderato-dev/internal', version: '0.1.0', private: true },
   };
   let dir;
   before(() => {
@@ -52,11 +52,11 @@ describe('moderatoPackages', () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  test('are the non-private @moderato/* packages, sorted by name', () =>
+  test('are the non-private @moderato-dev/* packages, sorted by name', () =>
     assert.deepEqual(moderatoPackages(dir, (m) => manifests[m]).map((p) => [p.name, p.dir]), [
-      ['@moderato/api', 'src/js/packages/api'],
-      ['@moderato/shell', 'src/js/packages/shell'],
+      ['@moderato-dev/api', 'src/js/packages/api'],
+      ['@moderato-dev/shell', 'src/js/packages/shell'],
     ]));
   test('get the tarball name pnpm pack gives them', () =>
-    assert.equal(tarballName('@moderato/ui-tailwind', '0.1.0'), 'moderato-ui-tailwind-0.1.0.tgz'));
+    assert.equal(tarballName('@moderato-dev/ui-tailwind', '0.1.0'), 'moderato-dev-ui-tailwind-0.1.0.tgz'));
 });

@@ -1,24 +1,25 @@
-import { useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { applyServerErrors, bindField, errorSummaryOf, rules, useRouteSearch } from '@moderato/shell';
-import { Alert, Badge, Button, Card, DateField, EmptyState, ErrorSummary, Form, NumberField, PageHeader, Stack, Table, TextField, type TableColumn } from '@moderato/ui-contracts';
+import { useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { applyServerErrors, bindField, errorSummaryOf, rules, useRouteSearch } from '@moderato-dev/shell';
+import { Alert, Badge, Button, Card, DateField, EmptyState, ErrorSummary, Form, NumberField, PageHeader, Stack, Table, TextField, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, backofficeQueries, findDiscountCodes } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { backofficeQueries, findDiscountCodes } from '../api/index.js';
+import { createDiscountCode, deactivateDiscountCode } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { isBusinessProblem, problemText } from '../format.js';
 import { Pager } from '../Pager.js';
 import { discountCodesRoute as route } from '../routes.js';
 
-type Item = components['schemas']['DiscountCodeListItem'];
+type Item = Model.DiscountCodeListItem;
 const codePattern = /^[A-Za-z0-9-]+$/;
 
 export function DiscountCodesPage() {
   const { t } = useTranslation('backoffice');
   const { page } = useRouteSearch(route);
   const { data, isPending } = useQuery({ ...findDiscountCodes(page), placeholderData: keepPreviousData });
-  const deactivate = useApiMutation(api, 'post', '/api/reservations/discount-codes/{discountCodeId}/deactivate', { invalidates: [backofficeQueries.all()] });
+  const deactivate = useApiMutation((v: { discountCodeId: string }, init) => deactivateDiscountCode(v.discountCodeId, init), { invalidates: [backofficeQueries.all()] });
   const columns: TableColumn<Item>[] = [
     { id: 'code', header: t('codes.column.code'), isRowHeader: true, cell: (c) => c.code },
     { id: 'percentage', header: t('codes.column.percentage'), cell: (c) => t('codes.percentage', { percentage: c.percentage }) },
@@ -30,7 +31,7 @@ export function DiscountCodesPage() {
       header: '',
       cell: (c) =>
         c.isActive ? (
-          <Button size="sm" variant="secondary" aria-label={t('codes.deactivate', { code: c.code })} onPress={() => void deactivate.mutateAsync({ params: { path: { discountCodeId: c.discountCodeId } } })}>
+          <Button size="sm" variant="secondary" aria-label={t('codes.deactivate', { code: c.code })} onPress={() => void deactivate.mutateAsync({ discountCodeId: c.discountCodeId })}>
             {t('codes.deactivateShort')}
           </Button>
         ) : null,
@@ -48,7 +49,7 @@ export function DiscountCodesPage() {
 
 function CreateCode() {
   const { t } = useTranslation('backoffice');
-  const create = useApiMutation(api, 'post', '/api/reservations/discount-codes', { invalidates: [backofficeQueries.all()] });
+  const create = useApiMutation((v: { body: Parameters<typeof createDiscountCode>[0] }, init) => createDiscountCode(v.body, init), { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { code: '', percentage: null as number | null, validFrom: null as string | null, validUntil: null as string | null, maxRedemptions: null as number | null },

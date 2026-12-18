@@ -11,10 +11,7 @@ namespace Moderato.AspNetCore.Endpoints;
 /// <summary>Maps endpoints and modules: explicitly, no scanning.</summary>
 public static class EndpointRouteBuilderExtensions
 {
-    /// <summary>The HTTP method of complex searches (RFC 9110 extension, OpenAPI 3.2 <c>query</c>): safe, idempotent, with a body.</summary>
-    public const string Query = "QUERY";
-
-    private static readonly string[] QueryMethod = [Query];
+    private static readonly string[] QueryMethod = [HttpMethods.Query];
 
     /// <summary>Maps <typeparamref name="TEndpoint"/> on <paramref name="app"/>: <c>app.Map&lt;OpenAccountEndpoint&gt;()</c>.</summary>
     /// <typeparam name="TEndpoint">The endpoint.</typeparam>
@@ -29,7 +26,8 @@ public static class EndpointRouteBuilderExtensions
     }
 
     /// <summary>
-    /// Maps an HTTP <c>QUERY</c> endpoint (<c>MapMethods(pattern, ["QUERY"], handler)</c>). A complex parameter binds from the
+    /// Maps an HTTP <c>QUERY</c> endpoint (RFC 10008: safe, idempotent, with a body), which is
+    /// <c>MapMethods(pattern, [HttpMethods.Query], handler)</c>. A complex parameter binds from the
     /// JSON body, as for <c>POST</c>; OpenAPI 3.2 documents it as a <c>query</c> operation.
     /// </summary>
     /// <param name="app">The route builder.</param>

@@ -28,7 +28,7 @@ public sealed class DescribingEndpoints : IAsyncLifetime
     {
         Assert.True(Describe("EligibleCustomersForAccount").Single().IsList);
         Assert.Equal(typeof(PagedResult<string>), Describe("EligibleCustomersForAccount").Single().ResponseType);
-        Assert.Equal("QUERY", Describe("EligibleCustomersForAccount").Single().HttpMethod);
+        Assert.Equal(HttpMethods.Query, Describe("EligibleCustomersForAccount").Single().HttpMethod);
     }
 
     [Fact]

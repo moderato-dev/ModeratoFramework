@@ -1,4 +1,4 @@
-# Changelog from PR titles (ADR-0015). Run: npx git-cliff -o CHANGELOG.md
+# Changelog from PR titles (ADR-0015). The release workflow slices one version into the GitHub release (#106); `(#123)` links on GitHub.
 [changelog]
 header = "# Changelog\n"
 body = """
@@ -18,9 +18,6 @@ footer = ""
 conventional_commits = true
 filter_unconventional = true
 protect_breaking_commits = true
-commit_preprocessors = [
-  { pattern = '^Merged PR \d+: ', replace = "" },   # Azure DevOps squash/merge prefix
-]
 commit_parsers = [
   { message = "^feat", group = "<!-- 1 -->Features" },
   { message = "^fix", group = "<!-- 2 -->Fixes" },

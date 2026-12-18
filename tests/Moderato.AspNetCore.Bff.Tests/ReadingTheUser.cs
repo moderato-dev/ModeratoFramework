@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary><c>GET /bff/user</c>, as <c>@moderato/shell</c> (<c>auth.ts</c>) reads it.</summary>
+/// <summary><c>GET /bff/user</c>, as <c>@moderato-dev/shell</c> (<c>auth.ts</c>) reads it.</summary>
 public sealed class ReadingTheUser
 {
     [Fact]

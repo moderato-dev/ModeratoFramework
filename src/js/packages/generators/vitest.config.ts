@@ -1,3 +1,4 @@
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({ test: { environment: 'node' } });
+// Rendering a feature runs orval: slow under a parallel turbo run.
+export default defineConfig({ test: { environment: 'node', testTimeout: 60_000 } });

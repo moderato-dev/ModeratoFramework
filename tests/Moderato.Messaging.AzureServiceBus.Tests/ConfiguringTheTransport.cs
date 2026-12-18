@@ -18,6 +18,21 @@ public sealed class ConfiguringTheTransport : IDisposable
 
     public void Dispose() => _hosts.ForEach(host => host.Dispose());
 
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("false", false)]
+    public void Tells_whether_this_host_receives_its_subscriptions(string isReceivingEnabled, bool isReceiving)
+    {
+        var services = Services(new Dictionary<string, string?>
+        {
+            ["Moderato:Messaging:AzureServiceBus:ConnectionStringName"] = "servicebus",
+            ["ConnectionStrings:servicebus"] = EmulatorConnectionString,
+            ["Moderato:Messaging:AzureServiceBus:IsReceivingEnabled"] = isReceivingEnabled,
+        });
+
+        Assert.Equal(isReceiving, services.GetRequiredService<MessageReceiving>().IsEnabled);
+    }
+
     [Fact]
     public void Binds_the_options_from_their_configuration_section()
     {

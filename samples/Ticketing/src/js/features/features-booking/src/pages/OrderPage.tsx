@@ -1,6 +1,6 @@
-import { isApiProblem, useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { applyServerErrors, bindField, errorSummaryOf, rules, useAuth, useRouteParams } from '@moderato/shell';
+import { isApiProblem, useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { applyServerErrors, bindField, errorSummaryOf, rules, useAuth, useRouteParams } from '@moderato-dev/shell';
 import {
   Alert,
   Badge,
@@ -19,16 +19,17 @@ import {
   TextField,
   type TableColumn,
   type Tone,
-} from '@moderato/ui-contracts';
+} from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, getOrder, getPayment } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { getOrder, getPayment } from '../api/index.js';
+import { applyDiscountCode, cancelOrder, removeDiscountCode, requestCheckout } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { formatMoney, problemText } from '../format.js';
 import { orderRoute as route } from '../routes.js';
 
-type Order = components['schemas']['OrderResponse'];
+type Order = Model.OrderResponse;
 type OrderState = Order['state'];
 
 const stateTone: Record<OrderState, Tone> = { Pending: 'info', AwaitingPayment: 'warning', Paid: 'success', Cancelled: 'neutral', Expired: 'neutral', Refunded: 'neutral' };
@@ -118,15 +119,15 @@ const codePattern = /^[A-Za-z0-9-]+$/;
 function DiscountSection({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
   const invalidates = [getOrder(order.orderId).queryKey];
-  const apply = useApiMutation(api, 'post', '/api/reservations/orders/{orderId}/discount-code', { invalidates });
-  const remove = useApiMutation(api, 'delete', '/api/reservations/orders/{orderId}/discount-code', { invalidates });
+  const apply = useApiMutation((v: { orderId: string; body: Parameters<typeof applyDiscountCode>[1] }, init) => applyDiscountCode(v.orderId, v.body, init), { invalidates });
+  const remove = useApiMutation((v: { orderId: string }, init) => removeDiscountCode(v.orderId, init), { invalidates });
   const [codeError, setCodeError] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { code: '' },
     onSubmit: async ({ value, formApi }) => {
       setCodeError(undefined);
       try {
-        await apply.mutateAsync({ params: { path: { orderId: order.orderId } }, body: { code: value.code.trim() } });
+        await apply.mutateAsync({ orderId: order.orderId, body: { code: value.code.trim() } });
         formApi.reset();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
@@ -138,7 +139,7 @@ function DiscountSection({ order }: { order: Order }) {
     return (
       <Stack direction="row" align="center">
         <Text>{t('code.applied', { code: order.discount.code ?? '', percentage: order.discount.percentage })}</Text>
-        <Button size="sm" variant="secondary" isPending={remove.isPending} onPress={() => void remove.mutateAsync({ params: { path: { orderId: order.orderId } } })}>
+        <Button size="sm" variant="secondary" isPending={remove.isPending} onPress={() => void remove.mutateAsync({ orderId: order.orderId })}>
           {t('code.remove')}
         </Button>
       </Stack>
@@ -186,14 +187,14 @@ const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function BuyerForm({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
   const { user } = useAuth();
-  const checkout = useApiMutation(api, 'post', '/api/reservations/orders/{orderId}/checkout', { invalidates: [getOrder(order.orderId).queryKey] });
+  const checkout = useApiMutation((v: { orderId: string; body: Parameters<typeof requestCheckout>[1] }, init) => requestCheckout(v.orderId, v.body, init), { invalidates: [getOrder(order.orderId).queryKey] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await checkout.mutateAsync({ params: { path: { orderId: order.orderId } }, body: { buyerName: value.buyerName.trim(), buyerEmail: value.buyerEmail.trim() } });
+        await checkout.mutateAsync({ orderId: order.orderId, body: { buyerName: value.buyerName.trim(), buyerEmail: value.buyerEmail.trim() } });
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
         if (unmatched.length > 0 || (isApiProblem(error) && error.kind !== 'validation')) setFailure(problemText(error, t('buyer.failed')));
@@ -238,7 +239,7 @@ function BuyerForm({ order }: { order: Order }) {
 function CancelOrder({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
   const [isOpen, setOpen] = useState(false);
-  const cancel = useApiMutation(api, 'post', '/api/reservations/orders/{orderId}/cancel', { invalidates: [getOrder(orderId).queryKey] });
+  const cancel = useApiMutation((v: { orderId: string }, init) => cancelOrder(v.orderId, init), { invalidates: [getOrder(orderId).queryKey] });
   return (
     <Stack direction="row">
       <Button variant="ghost" onPress={() => { setOpen(true); }} testId="cancel-order">
@@ -257,7 +258,7 @@ function CancelOrder({ orderId }: { orderId: string }) {
             <Button
               variant="danger"
               isPending={cancel.isPending}
-              onPress={() => void cancel.mutateAsync({ params: { path: { orderId } } }).then(() => { setOpen(false); })}
+              onPress={() => void cancel.mutateAsync({ orderId }).then(() => { setOpen(false); })}
             >
               {t('order.cancel.confirm')}
             </Button>

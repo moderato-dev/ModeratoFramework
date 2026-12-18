@@ -12,11 +12,12 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |-|-|
 |`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case|
 |`IModuleWithEndpoints`|`void MapEndpoints(IEndpointRouteBuilder app)`; implemented next to `IModule`|
-|`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`, `Query = "QUERY"`|
+|`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`|
 |`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property's initial value: initializers, and the default of any other non-nullable value type (a `bool` filter), which ASP.NET Core would otherwise require (bodiless 400) (MapModules applies it per module)|
 |`PermissionServiceCollectionExtensions.AddPermissions`|`AddPermissions(params IEnumerable<string>)`: one policy per permission, name = permission; `AddAuthorizationCore` only, so a worker host installs the module too|
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`AnyPermissionEndpointConventionBuilderExtensions`|`RequireAnyPermission(params string[])`: authenticated user with at least one of them (claim `ClaimType`); anonymous 401, none 403. Two `RequireAuthorization(p)` calls require both|
+|`NoSignInServiceCollectionExtensions.AddModeratoNoSignIn`|App without user sign-in (`--auth none`, ADR-0036): one default scheme that never signs in; challenge 401, forbid 403, both Problem Details. Without a scheme an anonymous call to a protected endpoint fails with 500. Allow-anonymous endpoints are unaffected|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
 |`ModuleRoutes`|`DefaultPrefix(module)` (`/api/<kebab>`; an `IFrameworkModule` `/api/moderato/<kebab>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(module, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
 |`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|

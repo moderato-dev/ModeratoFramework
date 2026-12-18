@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <!-- Drives the generator with CSharpGeneratorDriver directly (no Microsoft.CodeAnalysis.*.Testing: no net11 reference assemblies, own asserts). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Modularity.Generators/Moderato.Modularity.Generators.csproj" />
+    <!-- Generated code is compiled against the real AddModule. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <!-- Generated MigrateReferencedModules is compiled against the real ModuleMigrationsAssemblyAttribute. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

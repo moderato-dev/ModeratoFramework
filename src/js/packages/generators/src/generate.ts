@@ -1,28 +1,47 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { generateSchema } from '@moderato/api/node';
-import { generateMessageTypes } from '@moderato/i18n/node';
-import { featureTemplate, type FeatureOptions } from './feature.js';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { generateClient, hasTaggedOperations, starterMarker } from '@moderato-dev/api/node';
+import { generateMessageTypes } from '@moderato-dev/i18n/node';
+import { featureTemplate, hostDocument, type FeatureOptions } from './feature.js';
 
-/** Every file of the feature, including the generated API types and message types, so it builds at once. */
+/** Every file of the feature, including the generated API client and message types, so it builds at once. */
 export async function renderFeature(
   options: FeatureOptions,
+  /** The host's OpenAPI document, when it is there: a module it already holds is generated from it, exactly as `moderato-api generate` would, so `check` sees no drift. */
+  host?: Record<string, unknown>,
 ): Promise<{ directory: string; packageName: string; files: Record<string, string> }> {
   const template = featureTemplate(options);
-  const openApi = template.files[template.openApiPath];
   const baseLocale = template.files[template.baseLocalePath];
-  if (openApi === undefined || baseLocale === undefined)
-    throw new Error('The feature template lacks its OpenAPI document or base locale.');
-  const schema = await generateSchema(JSON.parse(openApi) as Record<string, unknown>, { source: template.openApiPath });
+  if (baseLocale === undefined) throw new Error('The feature template lacks its base locale.');
+  // The starter client stands in for the module's operations until the host document has them (`pnpm generate`).
+  const fromHost = host !== undefined && hasTaggedOperations(host, [template.tag]);
+  const client = await generateClient(
+    fromHost ? host : (JSON.parse(template.starterOpenApi) as Record<string, unknown>),
+    {
+      tags: [template.tag],
+    },
+  );
   const messages = generateMessageTypes({
     namespace: template.namespace,
-    source: 'en.json',
+    source: template.baseLocalePath.slice(template.baseLocalePath.lastIndexOf('/') + 1),
     messages: JSON.parse(baseLocale) as Record<string, unknown>,
   });
   return {
     directory: template.directory,
     packageName: template.packageName,
-    files: { ...template.files, 'src/api/schema.gen.ts': schema, 'src/locales/messages.gen.ts': messages },
+    files: {
+      ...template.files,
+      ...Object.fromEntries(
+        Object.entries(client).map(([path, content]) => [
+          `src/api/generated/${path}`,
+          path === 'index.ts' && !fromHost
+            ? `${starterMarker}: stands in for the module's operations until \`pnpm generate\` finds them in the host document\n${content}`
+            : content,
+        ]),
+      ),
+      'src/locales/messages.gen.ts': messages,
+      '.gitattributes': 'src/api/generated/** linguist-generated\n',
+    },
   };
 }
 
@@ -32,9 +51,21 @@ export async function writeFeature(
   options: FeatureOptions,
   exists: (path: string) => boolean,
 ): Promise<string> {
-  const feature = await renderFeature(options);
-  const root = join(parentDirectory, feature.directory);
+  const { directory: name } = featureTemplate(options);
+  const root = join(parentDirectory, name);
   if (exists(root)) throw new Error(`${root} already exists.`);
+  const hostPath = resolve(root, hostDocument(options));
+  let feature;
+  if (exists(hostPath)) {
+    try {
+      feature = await renderFeature(options, JSON.parse(readFileSync(hostPath, 'utf8')) as Record<string, unknown>);
+    } catch (error) {
+      throw new Error(
+        `The host OpenAPI document ${hostPath} cannot be used (${String(error)}): rebuild the host (dotnet build) and retry.`,
+        { cause: error },
+      );
+    }
+  } else feature = await renderFeature(options);
   for (const [path, content] of Object.entries(feature.files)) {
     const target = join(root, path);
     mkdirSync(dirname(target), { recursive: true });

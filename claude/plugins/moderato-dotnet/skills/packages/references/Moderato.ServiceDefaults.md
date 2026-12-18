@@ -39,6 +39,7 @@ app.Run();
 |`/health/live`|Process is up, runs no check|
 |`/health/ready`|Checks tagged `ModeratoHealth.ReadyTag` (`AddReadinessCheck`); 503 when unhealthy|
 |Health body|`Healthy`, `Degraded` or `Unhealthy` only; never names, descriptions or exceptions; anonymous, no rate limit, no timeout, no span|
+|App version (ADR-0046)|`ServiceVersion` → OpenTelemetry `service.version` and the `Moderato-App-Version` header (`ModeratoAppVersion.HeaderName`) on every response, `/health/*` included; the shell compares it with its build version|
 |Headers|`X-Content-Type-Options`, `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy`, HSTS (HTTPS, not Development); an endpoint's own value wins|
 |CSP|API responses: `ContentSecurityPolicy` (nothing loads). HTML pages (`text/html`, e.g. the SPA index the host serves): `HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls; inline styles, no inline scripts or `eval`; never framed). An API-only host never sends the HTML policy|
 |CORS|Only the configured origins (wildcards refused at start); none configured = no CORS|
@@ -50,11 +51,12 @@ app.Run();
 |Setting|Default|
 |-|-|
 |`ServiceName`|`OTEL_SERVICE_NAME`, else the application name|
+|`ServiceVersion`|Informational version of the entry assembly (MinVer: the git tag) without `+metadata`|
 |`Limits.RequestTimeout` · `LongRequestTimeout`|30 s · 5 min|
 |`Limits.MaxRequestBodySize` · `ShutdownTimeout`|1 MiB · 30 s|
 |`SecurityHeaders.ContentSecurityPolicy` · `HtmlContentSecurityPolicy`|`default-src 'none'; frame-ancestors 'none'` · same-origin SPA policy (see CSP)|
 |`SecurityHeaders.PermissionsPolicy` · `ReferrerPolicy` · `HstsMaxAge`|all features off · `no-referrer` · 365 days|
-|`Cors.AllowedOrigins` · `AllowedHeaders` · `ExposedHeaders` · `AllowedMethods`|none · incl. `Idempotency-Key`, `If-Match` · `ETag`, `Location`, `Retry-After` · incl. `QUERY`|
+|`Cors.AllowedOrigins` · `AllowedHeaders` · `ExposedHeaders` · `AllowedMethods`|none · incl. `Idempotency-Key`, `If-Match` · `ETag`, `Location`, `Retry-After`, `Moderato-App-Version` · incl. `QUERY`|
 |`RateLimiting.IsEnabled` · `PermitLimit` · `Window`|true · 300 · 1 min|
 |`RateLimiting.StrictPermitLimit` · `StrictWindow`|10 · 1 min|
 |`LogBuffering.IsEnabled` · `BufferedLevel` · `FlushFromStatusCode` · `MaxBufferSizeInBytes`|true · Debug · 400 · 1 MiB|

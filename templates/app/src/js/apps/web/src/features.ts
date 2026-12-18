@@ -1,4 +1,4 @@
-import type { NamespaceDefinition } from '@moderato/i18n';
+import type { NamespaceDefinition } from '@moderato-dev/i18n';
 import { homeFeature } from './home.js';
 // features:import
 

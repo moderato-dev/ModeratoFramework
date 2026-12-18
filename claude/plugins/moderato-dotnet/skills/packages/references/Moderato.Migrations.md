@@ -4,11 +4,13 @@ Database migrations per module on FluentMigrator (ADR-0005): the runner with a h
 
 ## Install
 1. `<PackageReference Include="Moderato.Migrations" />` in `<M>.Database.Migrations` (next to a reference to `<M>.Domain.Shared`, never the DbContext).
-2. One runner class per module; the app's Migrator (`<App>.Migrator`) calls it, the integration tests run the Migrator's code.
+2. One runner class per module, marked for the Migrator with `[assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), <M>Names.ConnectionStringName)]`; the app's Migrator (`<App>.Migrator`) runs every marked module with the generated `ReferencedModuleMigrations.MigrateReferencedModules(...)` ([Moderato.Modularity.Generators](Moderato.Modularity.Generators.md)), the integration tests run the Migrator's code.
 
 ## Use
 ```csharp
 // Banking.Database.Migrations/BankingMigrations.cs
+[assembly: ModuleMigrationsAssembly(typeof(Banking.Database.Migrations.BankingMigrations), BankingNames.ConnectionStringName)]
+
 public static void MigrateUp(string connectionString) =>
     ModuleMigrations.MigrateUp(connectionString, BankingNames.Schema, typeof(BankingMigrations).Assembly);
 
@@ -21,9 +23,11 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |Type|Meaning|
 |-|-|
 |`ModuleMigrations.MigrateUp(connectionString, schema, assembly, loggerFactory?)`|Applies every pending `[Migration]` of the assembly, with the history `<schema>.VersionInfo`; idempotent; logs the module and each applied migration. Runs of one module take turns: `sp_getapplock` on `Moderato.Migrations:<schema>` (session, own connection, `LockTimeout` 10 min, then `TimeoutException`)|
+|`[assembly: ModuleMigrationsAssembly(migrations, connectionStringName)]`|Marks `<M>.Database.Migrations` for the Migrator's generated `MigrateReferencedModules`: it calls `migrations.MigrateUp(connectionString(connectionStringName), loggerFactory)`; an unmarked assembly is not run|
 |`ModuleVersionTable(schema)`|FluentMigrator's `IVersionTableMetaData` for that history; owns the schema (creates it before the first migration)|
 |`OutboxTableScripts.CreateV1(schema)`|Outbox, inbox and their HiLo sequence (`Moderato.EntityFrameworkCore.Outbox`); frozen|
 |`IdempotencyTableScripts.CreateV1(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen|
+|`BffSessionStoreMigrations.MigrateUp(connectionString)`|The BFF session table `bff.Sessions` (layout of `dotnet sql-cache create`, [Moderato.AspNetCore.Bff.SqlServer](Moderato.AspNetCore.Bff.SqlServer.md)), history `bff.VersionInfo`; one line in the Migrator|
 
 ## Rules
 - Scripts never change once shipped: a new layout is a new `V2` script and a new migration. Schemas must be plain identifiers (`ArgumentException` otherwise).

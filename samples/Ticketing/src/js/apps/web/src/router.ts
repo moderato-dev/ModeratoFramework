@@ -1,4 +1,4 @@
-import { createAppRouter, createShellQueryClient, rootRoute, routesOf } from '@moderato/shell';
+import { createAppRouter, createShellQueryClient, rootRoute, routesOf } from '@moderato-dev/shell';
 import { features } from './features.js';
 
 export const queryClient = createShellQueryClient();

@@ -1,0 +1,4 @@
+# ZAP baseline rules (ADR-0037), only used when the repository variable SECURITY_DAST_URL is set.
+# Columns: rule id, action (FAIL, WARN, IGNORE), reason. Every IGNORE needs a reason and an expiry in the third column.
+# Example:
+# 10096	IGNORE	(Timestamp disclosure: reason, expires 2027-03-31)

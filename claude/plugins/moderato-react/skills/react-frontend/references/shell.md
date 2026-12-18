@@ -1,9 +1,10 @@
-# Shell (`@moderato/shell`)
+# Shell (`@moderato-dev/shell`)
 
 Source: `src/js/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
 ```ts
 // templates/app/src/js/apps/web/src/main.tsx
-await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n: await createAppI18n() });
+const i18n = await createAppI18n();
+await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION, messages });
 ```
 It watches the colour scheme (other tabs' picks), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
@@ -12,16 +13,18 @@ It watches the colour scheme (other tabs' picks), loads `/config.json`, configur
 |-|-|
 |`apiBaseUrl`|Base URL of the API (non-empty); `/` when the host serves API and app on one origin|
 |`bffBaseUrl`|Base URL of the BFF; `''` = same origin|
-|`idleTimeoutMinutes`|Idle sign-out; `0` disables; default 30. Equal to the host's `Moderato:Bff:IdleTimeout` (the cookie's sliding timeout)|
+|`idleTimeoutMinutes`|Idle sign-out after this many minutes without activity in any tab; default `0` = off (the session lasts, ADR-0047); set it for apps on shared devices|
 |`telemetryEndpoint`|Optional beacon target for web vitals and client errors|
 
 ## BFF contract (no tokens in JavaScript)
 Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
 - `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, permissions[], logoutUrl }`; `401` = no session.
 - Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
-- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `auth.login()` with the current location.
-- `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
+- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `session.expire()` → the session-expired dialog (below), not a redirect.
+- `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` (default off) without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
+- Session-expired dialog (ADR-0047, `session.ts`): `createSessionWatch` runs `GET /bff/user` (`auth.loadUser`) when the tab becomes visible and when the browser comes online, and every API 401 expires it too. No session → a non-dismissable dialog over the page (`messages.shell.sessionExpired`): the page and its form state stay. "Sign in" opens `/bff/login?returnUrl=/bff/signed-in` in a new tab; that page (the BFF's `/bff/signed-in`) posts `signed-in` on `BroadcastChannel('moderato-session')` and closes itself; every tab then reloads the user and closes the dialog, and the user saves again. Logging out in one tab shows the dialog in the others (`signed-out`). A network error is offline, not signed out. An installed iOS web app (`navigator.standalone`, own cookie jar) re-signs in in the same window (`auth.login()`; unsaved input is lost, #175). No dialog with `signIn: false`. The `signed-in` message is only a hint: the shell checks `/bff/user` and closes the dialog only when a user comes back. `BroadcastChannel` reaches tabs of one origin: the BFF must be on the same origin as the SPA (the template serves both from the host).
 - `useAuth()` → `{ user, logout }`; `user.id` (BFF `sub`) is the backend's `ICurrentUser.UserId` (the app user id, ADR-0036): a "my orders" list needs no user filter in the request, the handler filters on the current user; `usePermission('x.read')`, `<Authorized permission="x.read">` hide what the user may not do; the API enforces.
+- No sign-in (`--auth none`, ADR-0036): the template passes `startApp({ ..., signIn: false })` (`ShellProvider auth={false}`; `auth` is required, so a sign-in app that forgets the client does not compile): no `/bff` calls, no idle sign-out, a 401 is a logged problem, not a login; the layout has no user menu. `useAuth()` throws (no user); `usePermission`, `<Authorized>` and `useNavigation` let everything through (`usePermissions()` = `'all'`): the anonymous API decides.
 
 ## Hosting the built app
 The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
@@ -31,18 +34,19 @@ The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.
 |-|-|
 |Routes, navigation|`rootRoute`, `defineFeature`, `routesOf`, `useNavigation`, `createAppRouter`|
 |Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`, `defineSearch`, `listSearch`, `searchParam`|
-|API client|`appApi<paths>()`, `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
-|Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`|
+|API client|`appFetch` (the generated client's mutator), `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
+|Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`: a business error shows the catalogue text for `messageKey` + `parameters` (any namespace of the app's i18n that has the key), else `detail`, else `title` (ADR-0045)|
 |Colour scheme (light, dark, system)|`<ColorSchemeSelect />` (label "Colour scheme") in the layout; `useColorScheme()`; remembered per browser. Before the first paint `public/color-scheme.js` (loaded in `index.html` `<head>`; a file, not inline, because of the CSP) sets `data-color-scheme`; `startApp` re-applies it and follows other tabs (`watchColorScheme`)|
 |Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
 |Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
+|New version (ADR-0046)|`startApp({ appVersion: import.meta.env.VITE_APP_VERSION })` (the template does): each API response's `Moderato-App-Version` header is compared with it; on any mismatch (a rollback to an older version too) `ShellProvider` shows a non-blocking banner (`messages.shell.newVersion`) with a refresh. A local build (no `VITE_APP_VERSION`) never compares. Refresh = `refreshApp` (default `reloadPage`); unsaved changes still meet the guard's browser prompt. A PWA passes `refreshApp`: post `SKIP_WAITING` to `registration.waiting`, reload on `controllerchange` (the template has no service worker)|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
 |Texts of the shell|`messages: { shell, ui }` of `ShellProvider`: translate them from the app's namespace|
 
 ## Testing a feature: `testApp()`
 ```ts
 // src/js/packages/generators/src/feature.ts (generated test)
-import { testApp } from '@moderato/shell/testing';
+import { testApp } from '@moderato-dev/shell/testing';
 const { element, router } = testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
 render(element);
 ```

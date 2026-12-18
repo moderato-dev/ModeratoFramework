@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -44,12 +45,12 @@ internal sealed class BffApp : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null, Action<WebApplicationBuilder>? arrange = null)
+    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null, Action<WebApplicationBuilder>? arrange = null, string environmentName = "Testing", bool hasSessionStore = true)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
         var backchannel = identityProvider.CreateBackchannelHandler();
-        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environmentName });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -87,12 +88,15 @@ internal sealed class BffApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
+        builder.Services.AddRateLimiter(_ => { });   // the host's UseRateLimiter needs the services; the local sign-in adds its policy
         builder.Services.AddModeratoTenantResolution();
+        if (hasSessionStore) builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));   // the real stores run on the real clock
         arrange?.Invoke(builder);
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
         app.UseModeratoTenantResolution();
@@ -103,6 +107,7 @@ internal sealed class BffApp : IAsyncDisposable
         modules.MapGet("/accounts", (ITenantContext tenant, ICurrentUser user) => TypedResults.Ok(new AccountsResponse(tenant.TenantId?.ToString(), user.UserId)))
             .RequireAuthorization(ReadAccounts);
         modules.MapPost("/accounts", () => TypedResults.NoContent()).RequireAuthorization(OpenAccounts);
+        modules.MapGet("/session-claims", (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(user.Claims.Select(claim => claim.Type))).RequireAuthorization().SkipTenantResolution();
         modules.MapGet("/session-scheme", (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(user.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value)).RequireAuthorization();
         modules.MapQuery("/accounts", () => TypedResults.Ok()).RequireAuthorization(ReadAccounts);
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();
@@ -110,6 +115,15 @@ internal sealed class BffApp : IAsyncDisposable
 
         await app.StartAsync(TestContext.Current.CancellationToken);
         return new BffApp(app, identityProvider, backchannel, time);
+    }
+
+    /// <summary>The ticket the session store holds for the browser's cookie (the cookie itself carries only the session key).</summary>
+    public async Task<Microsoft.AspNetCore.Authentication.AuthenticationTicket> StoredTicketAsync(Browser browser)
+    {
+        var options = Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme);
+        var stub = options.TicketDataFormat.Unprotect(Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Value)!;
+        var key = stub.Principal.FindFirst("Microsoft.AspNetCore.Authentication.Cookies-SessionId")!.Value;
+        return (await options.SessionStore!.RetrieveAsync(key))!;
     }
 
     public Browser CreateBrowser() => new(_app.GetTestServer(), Time);

@@ -1,15 +1,19 @@
-import { queryScope } from '@moderato/api';
-import { appApi } from '@moderato/shell';
+import { queryScope } from '@moderato-dev/api';
 import type { DemoSearch } from '../search.js';
-import type { paths } from './schema.gen.js';
-
-/** The feature's typed client: same instance as the rest of the app (CSRF, traceparent, 401 → login). */
-export const api = appApi<paths>();
+import { getDemo as getDemoRequest, listDemo as listDemoRequest } from './generated/index.js';
 
 /** Query keys start with 'demo': invalidate `demoQueries.all()` after a change. */
-export const demoQueries = queryScope(api, 'demo');
+export const demoQueries = queryScope('demo');
 
-export const listDemo = ({ page, pageSize, q }: DemoSearch) =>
-  demoQueries.get('list', '/api/demo', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
+export const listDemo = (search: DemoSearch) =>
+  demoQueries.queryOptions(
+    'list',
+    (init) =>
+      listDemoRequest(
+        { page: search.page, pageSize: search.pageSize, ...(search.q ? { search: search.q } : {}) },
+        init,
+      ),
+    [search],
+  );
 
-export const getDemo = (id: string) => demoQueries.get('detail', '/api/demo/{id}', { params: { path: { id } } });
+export const getDemo = (id: string) => demoQueries.queryOptions('detail', (init) => getDemoRequest(id, init), [id]);

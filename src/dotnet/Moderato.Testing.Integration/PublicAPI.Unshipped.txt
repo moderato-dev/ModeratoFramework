@@ -103,6 +103,38 @@ Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.ReplaceS
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.Time.get -> Microsoft.Extensions.Time.Testing.FakeTimeProvider!
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.WithConnectionString(string! name, string! connectionString) -> Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint!>!
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.WithSetting(string! key, string? value) -> Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint!>!
+Moderato.Testing.Integration.ModuleFixture<TModule>
+Moderato.Testing.Integration.ModuleFixture<TModule>.CreateAnonymousClient() -> System.Net.Http.HttpClient!
+Moderato.Testing.Integration.ModuleFixture<TModule>.CreateClientAs(Moderato.Testing.Integration.TestUser! user) -> System.Net.Http.HttpClient!
+Moderato.Testing.Integration.ModuleFixture<TModule>.CreateClientAs(System.Func<Moderato.Testing.Integration.TestUser!, Moderato.Testing.Integration.TestUser!>! user) -> System.Net.Http.HttpClient!
+Moderato.Testing.Integration.ModuleFixture<TModule>.Host.get -> Moderato.Testing.Integration.ModuleHost!
+Moderato.Testing.Integration.ModuleFixture<TModule>.Jobs.get -> Moderato.Jobs.InMemory.InMemoryJobs!
+Moderato.Testing.Integration.ModuleFixture<TModule>.ModuleFixture(Moderato.Testing.Integration.TestSqlServer! sqlServer) -> void
+Moderato.Testing.Integration.ModuleFixture<TModule>.RelayAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Testing.Integration.ModuleFixture<TModule>.Services.get -> System.IServiceProvider!
+Moderato.Testing.Integration.ModuleFixture<TModule>.Time.get -> Microsoft.Extensions.Time.Testing.FakeTimeProvider!
+Moderato.Testing.Integration.ModuleHost
+Moderato.Testing.Integration.ModuleHost.CreateAnonymousClient() -> System.Net.Http.HttpClient!
+Moderato.Testing.Integration.ModuleHost.CreateClientAs(Moderato.Testing.Integration.TestUser! user) -> System.Net.Http.HttpClient!
+Moderato.Testing.Integration.ModuleHost.CreateClientAs(System.Func<Moderato.Testing.Integration.TestUser!, Moderato.Testing.Integration.TestUser!>! user) -> System.Net.Http.HttpClient!
+Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, string! tenant, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
+Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, string! tenant, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
+Moderato.Testing.Integration.ModuleHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Moderato.Testing.Integration.ModuleHost.InTenantAsync<T>(string! tenant, System.Func<System.IServiceProvider!, System.Threading.Tasks.Task<T>!>! work) -> System.Threading.Tasks.Task<T>!
+Moderato.Testing.Integration.ModuleHost.Jobs.get -> Moderato.Jobs.InMemory.InMemoryJobs!
+Moderato.Testing.Integration.ModuleHost.RelayAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Testing.Integration.ModuleHost.Services.get -> System.IServiceProvider!
+Moderato.Testing.Integration.ModuleHost.Time.get -> Microsoft.Extensions.Time.Testing.FakeTimeProvider!
+Moderato.Testing.Integration.ModuleHostBuilder
+Moderato.Testing.Integration.ModuleHostBuilder.AddModule<TModule>() -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.ConfigureHost(System.Action<Microsoft.Extensions.Hosting.IHostApplicationBuilder!>! configure) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.ConfigureServices(System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! configure) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.ReplaceService<TService>(TService! implementation) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Testing.Integration.ModuleHost!>!
+Moderato.Testing.Integration.ModuleHostBuilder.WithConnectionString(string! name, string! connectionString) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.WithCultures(params string![]! cultures) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.WithSetting(string! key, string? value) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.ModuleHostBuilder.WithTenants(params string![]! tenantIds) -> Moderato.Testing.Integration.ModuleHostBuilder!
 Moderato.Testing.Integration.OutboxMessageRow
 Moderato.Testing.Integration.OutboxMessageRow.<Clone>$() -> Moderato.Testing.Integration.OutboxMessageRow!
 Moderato.Testing.Integration.OutboxMessageRow.Body.get -> System.Text.Json.JsonElement
@@ -160,6 +192,7 @@ Moderato.Testing.Integration.TestUser.WithId(string! id) -> Moderato.Testing.Int
 Moderato.Testing.Integration.TestUser.WithPermissions(params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Testing.Integration.TestUser!
 Moderato.Testing.Integration.TestUser.WithRoles(params System.Collections.Generic.IEnumerable<string!>! roles) -> Moderato.Testing.Integration.TestUser!
 abstract Moderato.Testing.Integration.ApiFixture<TEntryPoint>.ConnectionStringName.get -> string!
+abstract Moderato.Testing.Integration.ModuleFixture<TModule>.ConnectionStringName.get -> string!
 const Moderato.Testing.Integration.FakeOidcProviderOptions.SectionName = "FakeOidc" -> string!
 const Moderato.Testing.Integration.HttpRequestExtensions.IdempotencyKeyHeader = "Idempotency-Key" -> string!
 const Moderato.Testing.Integration.TestAuthentication.SchemeName = "Moderato.Test" -> string!
@@ -183,6 +216,8 @@ override Moderato.Testing.Integration.FakeOidcUser.Equals(object? obj) -> bool
 override Moderato.Testing.Integration.FakeOidcUser.GetHashCode() -> int
 override Moderato.Testing.Integration.FakeOidcUser.ToString() -> string!
 override Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder! builder) -> void
+override Moderato.Testing.Integration.ModuleFixture<TModule>.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
+override Moderato.Testing.Integration.ModuleFixture<TModule>.InitializeAsync() -> System.Threading.Tasks.ValueTask
 override Moderato.Testing.Integration.OutboxMessageRow.Equals(object? obj) -> bool
 override Moderato.Testing.Integration.OutboxMessageRow.GetHashCode() -> int
 override Moderato.Testing.Integration.OutboxMessageRow.ToString() -> string!
@@ -209,6 +244,7 @@ static Moderato.Testing.Integration.HttpResponseAssertions.AssertStatusAsync(thi
 static Moderato.Testing.Integration.HttpResponseAssertions.AssertValidationProblemAsync(this System.Net.Http.HttpResponseMessage! response, params System.Collections.Generic.IEnumerable<string!>! fields) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.HttpValidationProblemDetails!>!
 static Moderato.Testing.Integration.HttpResponseAssertions.ReadPageAsync<T>(this System.Net.Http.HttpResponseMessage! response, System.Text.Json.JsonSerializerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Moderato.Contracts.PagedResult<T>!>!
 static Moderato.Testing.Integration.HttpResponseAssertions.ReadPageAsync<T>(this System.Net.Http.HttpResponseMessage! response, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Moderato.Contracts.PagedResult<T>!>!
+static Moderato.Testing.Integration.ModuleHostBuilder.For<TModule>() -> Moderato.Testing.Integration.ModuleHostBuilder!
 static Moderato.Testing.Integration.OutboxMessageRow.operator !=(Moderato.Testing.Integration.OutboxMessageRow? left, Moderato.Testing.Integration.OutboxMessageRow? right) -> bool
 static Moderato.Testing.Integration.OutboxMessageRow.operator ==(Moderato.Testing.Integration.OutboxMessageRow? left, Moderato.Testing.Integration.OutboxMessageRow? right) -> bool
 static Moderato.Testing.Integration.OutboxReader.ReadOutboxAsync(this Moderato.Testing.Integration.TestDatabase! database, string! schema, string? type = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Testing.Integration.OutboxMessageRow!>!>!
@@ -230,3 +266,5 @@ virtual Moderato.Testing.Integration.ApiFixture<TEntryPoint>.OtherConnectionStri
 virtual Moderato.Testing.Integration.DatabaseFixture.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
 virtual Moderato.Testing.Integration.DatabaseFixture.InitializeAsync() -> System.Threading.Tasks.ValueTask
 virtual Moderato.Testing.Integration.DatabaseFixture.MigrateAsync(string! connectionString, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual Moderato.Testing.Integration.ModuleFixture<TModule>.ConfigureHost(Moderato.Testing.Integration.ModuleHostBuilder! builder) -> void
+virtual Moderato.Testing.Integration.ModuleFixture<TModule>.OtherConnectionStringNames.get -> System.Collections.Generic.IReadOnlyCollection<string!>!

@@ -2,7 +2,7 @@ using System.Net;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>Idle timeout (sliding, default 30 minutes like the shell's <c>idleTimeoutMinutes</c>) and absolute lifetime (default 8 hours).</summary>
+/// <summary>Idle timeout (sliding, default 30 days) and absolute lifetime (default 90 days), ADR-0047.</summary>
 public sealed class ExpiringTheSession
 {
     private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
@@ -13,10 +13,24 @@ public sealed class ExpiringTheSession
         await using var app = await BffApp.StartAsync();
         using var browser = await app.SignedInBrowserAsync(Jan);
 
-        app.Time.Advance(TimeSpan.FromMinutes(31));
+        app.Time.Advance(TimeSpan.FromDays(31));
         using var response = await browser.FetchAsync("/bff/user");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_session_slides_for_30_days_by_default()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = await app.SignedInBrowserAsync(Jan);
+
+        for (var i = 0; i < 5; i++)
+        {
+            app.Time.Advance(TimeSpan.FromDays(25));
+            using var response = await browser.FetchAsync("/bff/user");
+            Assert.Equal(i < 3 ? HttpStatusCode.OK : HttpStatusCode.Unauthorized, response.StatusCode);   // 90 days absolute ends it at day 100
+        }
     }
 
     [Fact]
@@ -27,7 +41,7 @@ public sealed class ExpiringTheSession
 
         for (var i = 0; i < 4; i++)
         {
-            app.Time.Advance(TimeSpan.FromMinutes(20));
+            app.Time.Advance(TimeSpan.FromDays(20));
             using var response = await browser.FetchAsync("/bff/user");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }

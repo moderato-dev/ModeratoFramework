@@ -1,10 +1,12 @@
 # Moderato.AspNetCore.Bff
 
-The server side of the cookie BFF of `@moderato/shell` (`auth.ts`): OpenID Connect code flow + PKCE against any standards-compliant identity provider (Keycloak locally, Entra ID in Azure), a small `__Host-` session cookie that authenticates the API on the same host, `/bff/login`, `/bff/logout`, `/bff/user`, `/bff/schemes`, and the `X-CSRF: 1` rule. Several sign-in schemes end in the one session cookie (ADR-0036); with [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md) the session's `sub` is the app user id and permissions come from its role providers. ASP.NET Core's cookie and OIDC handlers only (ADR-0006: no Duende).
+The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID Connect code flow + PKCE against any standards-compliant identity provider (the fake OIDC provider locally, Entra ID in Azure), a small `__Host-` session cookie that authenticates the API on the same host, `/bff/login`, `/bff/logout`, `/bff/user`, `/bff/schemes`, and the `X-CSRF: 1` rule. Several sign-in schemes end in the one session cookie (ADR-0036); with [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md) the session's `sub` is the app user id and permissions come from its role providers. ASP.NET Core's cookie, OIDC and Negotiate handlers and ASP.NET Core Identity's `SignInManager` only (ADR-0006: no Duende).
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff" />` in the host (opt-in, not in `Moderato.Layer.Host`: JWT-bearer-only hosts don't need the OIDC handler).
-2. `builder.AddModeratoBff()` (binds `Moderato:Bff`), `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()`, and `RequireBffCsrfHeader()` on the group of the module endpoints.
+2. `builder.AddModeratoBff()` (binds `Moderato:Bff`) and a session store: `builder.AddModeratoBffSqlServerSessionStore("Default")` ([package](Moderato.AspNetCore.Bff.SqlServer.md); the Migrator creates the table), `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()`, and `RequireBffCsrfHeader()` on the group of the module endpoints.
+3. Windows sign-in (`--auth windows`): `builder.AddModeratoBffWindowsSignIn()` after `AddModeratoBff()` adds the `windows` scheme (`AddNegotiate`: Kerberos/NTLM). Windows hosts only (IIS, HTTP.sys, Kestrel on Windows); Linux (Kerberos keytab) needs objectSid over LDAP: #166. IIS: Windows authentication on and Anonymous authentication enabled; HTTP.sys: `Authentication.AllowAnonymous = true` (`AutomaticAuthentication` is turned off: no Windows user per request, so the login endpoint challenges). `NegotiateOptions` stay ASP.NET Core's. Without `Authority` OpenID Connect is off and `windows` is the only sign-in. With `Moderato.AspNetCore.Identity` not yet: its validator stops the host (every sign-in must be an app user's).
+4. Local sign-in (`--auth local`, in-app accounts): register ASP.NET Core Identity and a store (`AddIdentityCore<TUser>().AddSignInManager()` + a store; the identity module's EF Core store: [`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)), then `builder.AddModeratoBffLocalSignIn<TUser>()` adds the `local` scheme and the sign-in form at `/bff/login/local`. Identity's options apply (password rules, lockout: 5 failures → 5 min by default, `RequireConfirmedAccount`); Identity's own cookies are never used. Without `Authority` `local` is the only sign-in. Not with `Moderato.AspNetCore.Identity` yet (#123), like `windows`. The sign-in post carries a fixed-window rate limit (10 per minute per remote IP, policy `BffDefaults.LocalSignInRateLimiterPolicy`, 429): add `app.UseRateLimiter()` before `UseModeratoBff()` (behind a proxy: `UseForwardedHeaders` first), or replace the policy under that name. A timing-equal check hashes for unknown users too; accounts with two-factor enabled are refused (`two-factor-unsupported` in the log: no second step yet). Register and password reset are the app's endpoints on Identity's `UserManager<TUser>` (`CreateAsync`, `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync`, an `IEmailSender<TUser>` for the link): no UI in the framework yet. The session does not follow a password change until it expires (no security-stamp re-validation yet: #123).
 
 ## Use
 ```csharp
@@ -35,7 +37,13 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |-|-|
 |`GET /bff/login?returnUrl=/x`|302 to the authorize endpoint (`response_type=code`, S256 `code_challenge`, `state`, `nonce`); signed in: 302 to `/x`|
 |`GET /bff/login?scheme=<name>&returnUrl=/x`|Challenges that sign-in scheme (one of `/bff/schemes`); other names 400 `bff.unknown-sign-in-scheme`|
-|`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first, then `AdditionalSignInSchemes` (`no-store`)|
+|`GET /bff/login?scheme=windows&returnUrl=/x`|401 `WWW-Authenticate: Negotiate`; the browser repeats the request with its token: session cookie (only the mapped claims, `sub` = SID), 302 to `/x`. No SID: 403 `bff.sign-in-failed`, a warning log, no session. Negotiate only here, never per request|
+|`GET /bff/login?scheme=local&returnUrl=/x`|302 to `/bff/login/local?returnUrl=/x`, the sign-in form|
+|`GET /bff/login/local?returnUrl=/x`|200 HTML form (user name, password, antiforgery token; `no-store`, CSP `frame-ancestors 'none'`, no script); signed in: 302 to `/x`. Only with the `local` scheme|
+|`POST /bff/login/local` (form: `userName`, `password`, `returnUrl`, `__RequestVerificationToken`)|Antiforgery, then `CheckPasswordSignInAsync` with lockout: session cookie (`sub` = Identity user id), 302 to `returnUrl`. Wrong password, unknown user, locked out or not allowed: 302 back to the form with `error=sign-in-failed` (one message, no account enumeration), an information log with the reason only (no user name, no password; two-factor accounts too). No or invalid token: 400 `bff.sign-in-form-invalid`|
+|`GET /bff/login` without `Authority`|Challenges the first additional sign-in scheme (`windows`, `local`)|
+|`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first (when `Authority` is set), then `AdditionalSignInSchemes` (`no-store`)|
+|`GET /bff/signed-in`|The page the shell's session-expired dialog signs in to (`/bff/login?returnUrl=/bff/signed-in`, a new tab): posts `signed-in` on `BroadcastChannel('moderato-session')` and closes itself; static, `no-store`, CSP allows only its own script by hash (ADR-0047)|
 |Callback `POST /bff/signin-oidc`|Session cookie, 302 to `returnUrl`; not a local path (`//host`, `/\host`, absolute, control characters) → `/`|
 |`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, permissions[], logoutUrl }` (`no-store`); no session 401. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
 |`GET /bff/logout?sid=<id>&returnUrl=/x`|Clears the cookie, 302 to `end_session_endpoint` (`id_token_hint`, `client_id`, `post_logout_redirect_uri`), then to `/x`. Signs out the current login's scheme only (`bff_scheme` claim, default OpenID Connect), and only when it can sign out (a persona: cookie only, 302 to `/x`)|
@@ -47,31 +55,31 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 ## Session
 |Aspect|Choice|
 |-|-|
-|Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, browser-session (no `Expires`)|
+|Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, persistent (`Expires`; ADR-0047). It holds only the session key|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
-|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token|
+|Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token. `windows`: `sub` = SID (required: the login's provider key, ADR-0036), `name` = account name (`CONTOSO\alice`), `permission` per mapped group (the identity's role claims: group SIDs). `local`: `sub` = Identity user id (the login's provider key), `name` = user name, `email`, `permission` per mapped role claim of the account (Identity's `IUserClaimsPrincipalFactory`, e.g. `UserManager.AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`)|
 |Tokens|Only the ID token (for `id_token_hint`: logout without a confirmation prompt). No access or refresh token: same-host API calls need none|
-|Lifetime|Sliding `IdleTimeout` (30 min = shell `idleTimeoutMinutes`), plus `AbsoluteLifetime` (8 h) from sign-in|
-|Store|In the cookie (no server-side store); change `CookieAuthenticationOptions.SessionStore` for one|
+|Lifetime|Sliding `IdleTimeout` (30 days), plus `AbsoluteLifetime` (90 days) from sign-in (ticket property, checked in `OnValidatePrincipal`); the store entry expires with the ticket (ADR-0047)|
+|Store|Server side, always: `BffTicketStore` (`ITicketStore`) over the keyed `IDistributedCache` `BffDefaults.SessionStoreKey`, keys `bff:<256-bit random, new per sign-in>`, the serialized ticket encrypted with Data Protection (purpose `Moderato.Bff.Session`); the app's own cache never holds sessions. [`Moderato.AspNetCore.Bff.SqlServer`](Moderato.AspNetCore.Bff.SqlServer.md) registers it (table `bff.Sessions`); Redis or own: register another keyed cache. Development and Testing fall back to memory; elsewhere the host refuses to start without a keyed cache|
 
 ## Configure (`Moderato:Bff`)
 |Setting|Default|Meaning|
 |-|-|-|
-|`Authority`|—|Issuer URL; HTTPS, plain HTTP only on loopback (local Keycloak)|
-|`ClientId`|—|Client at the identity provider|
+|`Authority`|—|Issuer URL; HTTPS, plain HTTP only on loopback (the local fake OIDC provider). Empty: OpenID Connect is off, only allowed with an additional sign-in scheme (`windows`, `local`)|
+|`ClientId`|—|Client at the identity provider; required with `Authority`|
 |`ClientSecret`|empty (public client, PKCE only)|Confidential client; configuration only, never code|
 |`AdditionalScopes`|—|On top of `openid profile email`|
-|`AdditionalSignInSchemes`|—|More sign-in schemes that sign into the BFF cookie (`persona`: added by `AddPersonaSignIn()`)|
+|`AdditionalSignInSchemes`|—|More sign-in schemes that sign into the BFF cookie (`persona`: added by `AddPersonaSignIn()`, `windows`: by `AddModeratoBffWindowsSignIn()`, `local`: by `AddModeratoBffLocalSignIn<TUser>()`). Each must be a registered authentication scheme (checked at start). `windows` is signed in from the login request's Negotiate result, mapped to the session claims; `local` from its form post; others are challenged and sign in themselves|
 |`RoleClaimType`|`roles`|Claim or JSON path: `roles` (Entra ID app roles), `realm_access.roles`, `resource_access.<client>.roles` (Keycloak)|
-|`RolePermissions`|empty|Role → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
+|`RolePermissions`|empty|Role (or Windows group, or local account role claim) → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
 |`TenantClaimType`|`tenant_id`|ID token claim with the tenant id|
-|`IdleTimeout` · `AbsoluteLifetime`|30 min · 8 h|Validated: positive, absolute ≥ idle|
+|`IdleTimeout` · `AbsoluteLifetime`|30 days · 90 days|Validated: positive, absolute ≥ idle|
 |`CookieName`|`__Host-bff`|Must start with `__Host-`; cookies ignore ports: one name per app on localhost|
 
-Invalid settings fail at start (`OptionsValidationException`). Roles, tenant and email must be in the **ID token** (userinfo is not read).
+Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).
 
 ## Not built
-- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the two problem codes.
+- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the problem codes. Local sign-in: two-factor, passkeys, register/reset UI, an app's own sign-in page (the form needs the antiforgery token), security-stamp re-validation.
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · [Shell](../../../../moderato-react/skills/react-frontend/references/shell.md) · ADR-0006 · ADR-0017 (Keycloak in compose, tests use a fake identity provider)

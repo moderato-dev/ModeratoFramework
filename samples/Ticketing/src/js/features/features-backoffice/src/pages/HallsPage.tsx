@@ -1,20 +1,21 @@
-import { useApiMutation } from '@moderato/api';
-import { useTranslation } from '@moderato/i18n';
-import { applyServerErrors, bindField, errorSummaryOf, rules, useRouteSearch } from '@moderato/shell';
-import { Alert, Button, Card, EmptyState, ErrorSummary, Form, NumberField, PageHeader, Stack, Table, TextField, type TableColumn } from '@moderato/ui-contracts';
+import { useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { applyServerErrors, bindField, errorSummaryOf, rules, useRouteSearch } from '@moderato-dev/shell';
+import { Alert, Button, Card, EmptyState, ErrorSummary, Form, NumberField, PageHeader, Stack, Table, TextField, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, backofficeQueries, listHalls } from '../api/index.js';
-import type { components } from '../api/schema.gen.js';
+import { backofficeQueries, listHalls } from '../api/index.js';
+import { createHall } from '../api/generated/index.js';
+import type * as Model from '../api/generated/model/index.js';
 import { isBusinessProblem, problemText } from '../format.js';
 import { Pager } from '../Pager.js';
 import { hallsRoute as route } from '../routes.js';
 
-type Hall = components['schemas']['HallListItem'];
+type Hall = Model.HallListItem;
 
 /** One zone of `rows` rows (A, B, …) with `seatsPerRow` seats each (A1, A2, …): seat labels are unique within the hall. */
-const zoneOf = (name: string, rows: number, seatsPerRow: number): components['schemas']['ZoneLayout'] => ({
+const zoneOf = (name: string, rows: number, seatsPerRow: number): Model.ZoneLayout => ({
   name,
   rows: Array.from({ length: rows }, (_, r) => {
     const label = String.fromCharCode(65 + r);
@@ -42,7 +43,7 @@ export function HallsPage() {
 
 function CreateHall() {
   const { t } = useTranslation('backoffice');
-  const create = useApiMutation(api, 'post', '/api/catalog/halls', { invalidates: [backofficeQueries.all()] });
+  const create = useApiMutation((v: { body: Parameters<typeof createHall>[0] }, init) => createHall(v.body, init), { invalidates: [backofficeQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { name: '', zone: '', rows: null as number | null, seatsPerRow: null as number | null },

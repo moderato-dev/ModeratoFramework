@@ -1,7 +1,19 @@
 {
   "navigation": "Main",
   "@navigation": "Accessible name of the main navigation.",
+  //#if (signIn)
   "signOut": "Sign out",
+  //#endif
   "home.title": "Welcome",
-  "home.body": "This is the start page of the app."
+  "home.body": "This is the start page of the app.",
+  //#if (signIn)
+  "sessionExpired.title": "You have been signed out",
+  "@sessionExpired.title": "Dialog over the page when the session is gone; the page and its form stay (ADR-0047).",
+  "sessionExpired.body": "Sign in again to continue. Your page stays open, so you can save your changes afterwards.",
+  "sessionExpired.signIn": "Sign in",
+  //#endif
+  "newVersion.title": "A new version is available",
+  "@newVersion.title": "Banner when the server runs a newer version than this page (ADR-0046).",
+  "newVersion.body": "Save your work, then refresh to use it.",
+  "newVersion.refresh": "Refresh"
 }

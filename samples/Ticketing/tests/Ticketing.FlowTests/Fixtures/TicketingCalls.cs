@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Contracts.Performances;
-using Moderato.AspNetCore.Endpoints;
+using Microsoft.AspNetCore.Http;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts.Payments;
@@ -114,7 +114,7 @@ public static class TicketingCalls
     public static async Task<int> RedemptionsAsync(this TicketingApi api, string code)
     {
         using var office = api.BackOffice();
-        using var response = await office.SendAsync(new HttpMethod(EndpointRouteBuilderExtensions.Query), "/api/reservations/discount-codes",
+        using var response = await office.SendAsync(new HttpMethod(HttpMethods.Query), "/api/reservations/discount-codes",
             new FindDiscountCodesQuery { CodeStartsWith = code });
         return Assert.Single((await response.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items).Redemptions;
     }

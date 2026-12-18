@@ -1,19 +1,19 @@
 # Moderato (framework repository)
 
 Framework for .NET 11 / React / Azure apps; its main consumer is an AI building from the skills. Goal: `README.md` (Goal). Decisions: `docs/adr/`. Maintaining: `docs/MAINTAINING.md`.
-Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
+Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`; `.claude/settings.json` registers this repo as the `moderato` marketplace, enables its plugin and allows only read, build and test commands (owner-approved; the owner changes it).
 
 ## Repo map
 |Path|What|
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
 |`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
-|`src/js/`|`@moderato/*` packages, playground|
+|`src/js/`|`@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
 |`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
 |`docs/adr/`|Why (skills cite the number)|
-|`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates; CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
+|`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates, release (`release.yml`); CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
 
 ## Change impact
 |You change|Also update|Gate|
@@ -21,7 +21,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`.
 |Convention (rule)|skill reference, checklist, Banking snippet, analyzer or convention test (help link → ADR)|tests, docs-check|
 |Banking code inside a snippet region|`node scripts/snippets.mjs` (rewrites the skill blocks)|Banking tests, docs-check|
 |Package public API|`PublicAPI.Unshipped.txt` (RS0016/RS0017 fail the build until it matches), `<Package>.md`, skills that use it, Banking snippet; breaking → `!` + upgrade guide|build, `pack-smoke`|
-|Template or generator|`new-feature`/`new-module` skill|`template-smoke`|
+|Template or generator|`new-feature`/`new-module` skill; an app template parameter → `moderato-app.schema.json` (`Moderato.Cli`)|`template-smoke`, `cli-smoke`|
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|
 |Skill or plugin|`llms.txt` (`build-llms-txt`)|docs-check|
@@ -45,6 +45,7 @@ dotnet test --solution Moderato.slnx -p:ModeratoSlowTests=true   # + SQL Server 
 dotnet test --project tests/Moderato.Messaging.AzureServiceBus.Tests -p:ModeratoServiceBusTests=true   # + Service Bus emulator (Docker host only)
 node scripts/pack-smoke.mjs               # gate for package changes: pack + build a consumer of the packed SDK
 node scripts/template-smoke.mjs           # gate for template changes (slow): generate app + module + feature, build, test; reuses current packs (--pack forces)
+node scripts/cli-smoke.mjs                # gate for Moderato.Cli: dnx the packed tool with --from in a fresh repo, first build
 (cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
@@ -58,7 +59,7 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 ## Rules
 - TDD always: failing test first. Class + test names read as a specification.
 - Follow the plugins' conventions; this repo eats its own cooking.
-- One version for everything: `version.json` + `node scripts/sync-version.mjs`.
+- One version for everything: `version.json` + `node scripts/sync-version.mjs`; committed it stays `0.0.0-dev`, only `release.yml` makes a version (ADR-0038).
 - Docs: one home per fact (`docs/README.md`), same commit as the code, short. Run `node scripts/docs-check.mjs` before committing.
 - Terms: `docs/GLOSSARY.md`; native .NET terms and APIs first.
 - Long builds/tests: in the background, output to a log file, then search it.

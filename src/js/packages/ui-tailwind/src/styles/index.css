@@ -1,4 +1,4 @@
-/* What apps import once: @import '@moderato/ui-tailwind/styles.css'. */
+/* What apps import once: @import '@moderato-dev/ui-tailwind/styles.css'. */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/preflight.css' layer(base);
 @import './theme.css';

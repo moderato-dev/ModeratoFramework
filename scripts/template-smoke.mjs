@@ -7,20 +7,21 @@
 //   --pack     always pack
 //   --no-pack  reuse the current .nuget-local/, repack the templates only
 //   --keep     keep the generated folder (its path is printed)
-// Frontend: the generated app's pnpm workspace resolves @moderato/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
+// Frontend: the generated app's pnpm workspace resolves @moderato-dev/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
 // installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
 // Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers; then one SQL Server
 // container (scripts/lib/test-sql.mjs) serves every slow stage through MODERATO_TEST_SQL instead of a Testcontainers start per stage (#114).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
+import { walk } from './lib/walk.mjs';
 import { LOCAL_PACKAGES } from './lib/nuget.mjs';
 import { startTestSqlServer } from './lib/test-sql.mjs';
 import { phaseTimer, formatDuration } from './lib/phases.mjs';
 import { currentPackInputsHash, readPackStamp, packIsCurrent } from './lib/pack-inputs.mjs';
-import { wireModuleIntoHost, wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
 const feed = join(root, '.nuget-local');
@@ -32,6 +33,8 @@ const work = mkdtempSync(join(tmpdir(), 'moderato-template-smoke-'));
 const hive = join(work, 'hive');
 const app = join(work, 'Ticketing');
 mkdirSync(hive);
+// An app lives in a git repository: MinVer (ADR-0046) warns outside one, and CI (CI=true) keeps that warning, an error.
+for (const args of [['init', '-q'], ['-c', 'user.name=smoke', '-c', 'user.email=smoke@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'smoke']]) execFileSync('git', args, { cwd: work });
 
 const APP = 'Ticketing';
 const MODULE = 'Catalog';
@@ -41,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 2 + 5 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; identity provider: 2; background work: 5; worker (--worker): 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 6 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2); worker tenants = host tenants: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -111,31 +114,120 @@ try {
     if (!listed.includes(shortName)) { console.error(listed); throw new Error(`Template ${shortName} is not installed`); }
   }
 
-  step(`moderato-app -n ${APP} --worker`);
-  dotnetNew(['moderato-app', '-n', APP, '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
+  // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
+  step('moderato-app without --auth fails; --auth none, windows and local generate and build');
+  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
+  if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
+  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
+  const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
+  if (/Bff|JwtBearer|Authentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
+  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
+  if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
+  if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
+  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
+  if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
+  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('IdentityMigrations.MigrateUp')) throw new Error('--auth local does not migrate the identity module');
+  if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
+  // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
+    const locales = join(work, generated, 'src', 'js', 'apps', 'web', 'src', 'locales');
+    for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
+      try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
+    }
+  }
+  // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
+    const dir = join(work, generated);
+    run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
+  }
+  rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
+
+  // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
+  // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
+  step('--auth none: module + anonymous feature build, conventions and the web app pass without sign-in');
+  const noSignInWeb = noSignIn('src', 'js', 'apps', 'web', 'src');
+  if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
+  const inNoSignIn = { cwd: noSignIn() };
+  const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
+  dotnetNew(['moderato-module', '-n', MODULE, '--app', 'NoSignIn'], noSignIn());
+  const noSignInModule = (...p) => noSignIn('src', MODULE, ...p);
+  for (const id of ['ProductId', 'SupplierId']) writeFileSync(noSignInModule(`${MODULE}.Domain.Shared`, `${id}.cs`), `namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ${id}(Guid Value);\n`);
+  const noSignInModuleFile = noSignInModule(`${MODULE}.Module`, `${MODULE}Module.cs`);
+  writeFileSync(noSignInModuleFile, 'using Moderato.StronglyTypedValues;\n' + readFileSync(noSignInModuleFile, 'utf8').replace(`// services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`));
+  const noSignInPermissionsFile = noSignInModule(`${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`);
+  const addNoSignInFeature = (feature, aggregate, allowAnonymous, kind = 'query') => {
+    dotnetNew(['moderato-feature', '-n', feature, '--module', MODULE, '--aggregate', aggregate, '--kind', kind, '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
+    const wired = wireFeatureIntoModule({ module: MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
+    writeFileSync(noSignInModuleFile, wired.module);
+    writeFileSync(noSignInPermissionsFile, wired.permissions);
+    if (kind === 'command') {   // its domain error needs a text in each of the app's languages (default en,nl)
+      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+        const file = noSignInModule(`${MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
+        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${kebab(feature)}-not-allowed`, text));
+      }
+    }
+  };
+  addNoSignInFeature('ListProducts', 'Product', true);
+  addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
+  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProducts', 'ListProductsEndpoint.cs'), 'utf8');
+  if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
+  const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
+  if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
+  // The module ships messages and en + nl: write the emulator topology (the app's languages are en, nl), then the conventions pass.
+  run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
+  console.log(`   test: ${/succeeded:\s*(\d+)/.exec(noSignInGreen)?.[1] ?? '?'} passed (--auth none conventions, anonymous feature mapped)`);
+  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []]]) {
+    run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
+  }
+  console.log('   pnpm install, api:generate, build, lint, typecheck, test: ok (web app without sign-in)');
+  addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
+  run('dotnet', ['build', '-m:1', '--no-restore', ...lockFree], inNoSignIn);
+  const noSignInRed = run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, expectFailure: true });
+  if (!noSignInRed.includes('Every_endpoint_of_the_app_modules_allows_anonymous_access') || !noSignInRed.includes('ListSuppliers')) { console.error(noSignInRed); throw new Error('--auth none: a feature that requires authorization is not named by ServingWithoutSignIn'); }
+  console.log('   test: red for a feature without --allow-anonymous, as designed (ServingWithoutSignIn)');
+  rmSync(noSignIn(), { recursive: true, force: true });
+
+  step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam --languages en,fr`);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso,fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  step('security workflow and triage files (#102)');
+  for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
+    if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);
+  if (!readFileSync(join(app, '.github/workflows/security.yml'), 'utf8').includes('${{ github.workflow }}'))
+    throw new Error('The template engine mangled the ${{ }} expressions in security.yml');
+  if (read('languages.json').trim() !== '{ "base": "en", "extra": ["fr"] }') throw new Error(`--languages en,fr not applied in languages.json: ${read('languages.json')}`);
+  // --tenants fills the host and worker settings and the personas; the identity-provider convention test (in the app tests) proves personas == host tenants.
+  for (const file of [['src', `${APP}.Host`, 'appsettings.json'], ['src', `${APP}.Worker`, 'appsettings.json'], ['personas.json']]) {
+    const text = readFileSync(join(app, ...file), 'utf8');
+    if (/acme|globex/i.test(text) || !text.includes('contoso') || !text.includes('fabrikam')) throw new Error(`--tenants contoso,fabrikam not applied in ${file.join('/')}`);
+  }
+  // Tenant names live in the settings only: no generated source file (flows, fixtures, tests) spells one.
+  for (const file of walk(app, { skip: ['bin', 'obj', 'node_modules'] }).filter((f) => f.endsWith('.cs')))
+    if (/\b(contoso|fabrikam|acme|globex)\b/i.test(readFileSync(join(app, file), 'utf8'))) throw new Error(`A tenant name is spelled in ${file}; tests take it from the settings (Tenant, OtherTenant).`);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
-  passes('app', [built], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)
+  // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
+  const webLocales = ['src', 'js', 'apps', 'web', 'src', 'locales'];
+  isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_LOCALES: '1' } });
+  if (!existsSync(join(app, ...webLocales, 'fr.json')) || existsSync(join(app, ...webLocales, 'nl.json'))) throw new Error('MODERATO_WRITE_LOCALES=1 did not write fr.json and remove nl.json');
+  passes('app', [built], APP_TESTS + 3);   // + FlowTests (fast): the Migrator shares the host's settings 1, the tenant names 2
 
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
   if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
+  // No Migrator or host edit: MigrateReferencedModules and AddReferencedModules pick the module up (generated).
   const hostDir = ['src', `${APP}.Host`];
-  const compositionDir = ['src', `${APP}.Composition`];
-  const wiredHost = wireModuleIntoHost({ module: MODULE }, {
-    composition: read(...compositionDir, 'AppComposition.cs'),
-    settings: read(...compositionDir, 'HostSettings.cs'),
-    migrations: read('src', `${APP}.Migrator`, 'DatabaseMigrations.cs'),
-  });
-  write([...compositionDir, 'AppComposition.cs'], wiredHost.composition);
-  write([...compositionDir, 'HostSettings.cs'], wiredHost.settings);
-  write(['src', `${APP}.Migrator`, 'DatabaseMigrations.cs'], wiredHost.migrations);
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
-  // The module registers messages: regenerate the emulator topology, as the convention test says (it fails while stale).
-  isRed('stale emulator config', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date']);
-  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
-  passes('app + module', [], APP_TESTS + 1 + 7 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 7; module domain tests: 2
+  // The module registers messages and ships en + nl: regenerate the emulator topology and the locale files, as the convention tests say (they fail while stale).
+  isRed('stale emulator config and module locales', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date', 'locales/fr.json']);
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json', MODERATO_WRITE_LOCALES: '1' } });
+  passes('app + module', [], APP_TESTS + 3 + 8 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 8; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -155,8 +247,8 @@ try {
     write([...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`], wired.module);
     write([...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`], wired.permissions);
     if (feature.kind === 'command') {
-      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;
-      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;   // the app's languages: en,fr (languages.json)
+      for (const [locale, text] of [['en', 'Not allowed.'], ['fr', 'Non autorisé.']]) {
         const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
         write(file, addTranslation(read(...file), key, text));
       }
@@ -178,8 +270,11 @@ try {
   write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument);
   console.log('   api: a changed OpenAPI document is reported as drift, as designed');
 
-  step(`pnpm gen:feature --args ${FRONTEND_FEATURE}`);
-  pnpm(['gen:feature', '--args', FRONTEND_FEATURE]);
+  step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);
+  pnpm(['gen:feature', '--args', FRONTEND_FEATURE, MODULE]);
+  // The generator lists the feature's end-to-end area next to the template's @app (#58).
+  const e2eAreas = JSON.parse(read('src', 'js', 'apps', 'e2e', 'areas.json')).areas;
+  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/js/features/features-${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/js/apps/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
   const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
     packageJson: read('src', 'js', 'apps', 'web', 'package.json'),
     features: read('src', 'js', 'apps', 'web', 'src', 'features.ts'),
@@ -198,8 +293,13 @@ try {
     }
     console.log(`   pnpm ${script}: ok ${formatDuration(performance.now() - at)}`);
   }
+  // The Playwright scaffold: it typechecks and lists the home flow (--list starts no browser and no stack).
+  pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'typecheck']);
+  const flows = pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'exec', 'playwright', 'test', '--list']);
+  if (!/home\.spec\.ts.*start page/.test(flows)) throw new Error(`playwright test --list does not list the home flow:\n${flows}`);
+  console.log('   e2e: @app/e2e typechecks and lists the home flow');
   buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
-  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 7);
+  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 8);
 
   if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
     step('one SQL Server container for every slow stage');
@@ -209,9 +309,9 @@ try {
   }
   if ((consumer.MODERATO_TEST_SQL ?? '').trim()) {
     step('slow tests of the generated module (SQL Server available)');
-    passes('the host is ready on the migrated database', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
+    passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
-    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 3);   // + the settings check
+    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 5);   // + the settings check, the tenant names 2
     isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 

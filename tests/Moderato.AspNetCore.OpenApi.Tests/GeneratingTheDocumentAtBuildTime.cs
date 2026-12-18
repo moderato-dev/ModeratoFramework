@@ -43,6 +43,7 @@ public sealed class GeneratingTheDocumentAtBuildTime
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
         builder.Services.AddOptions<PartnerOptions>().ValidateDataAnnotations().ValidateOnStart();
+        builder.Services.AddOpenApi("v1");
         builder.Services.AddModeratoOpenApi("v1", configure: null, isGeneratingDocument);
         var app = builder.Build();
         app.MapModeratoOpenApi();

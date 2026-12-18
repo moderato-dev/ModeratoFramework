@@ -35,7 +35,7 @@ public static class ModeratoServiceDefaultsExtensions
     /// Registers: <c>ValidateScopes</c> + <c>ValidateOnBuild</c> in every environment, <see cref="TimeProvider.System"/>, OpenTelemetry (traces, metrics,
     /// logs; ASP.NET Core, HttpClient, runtime and SqlClient instrumentation; the Context, Messaging and Jobs sources and meters; OTLP when
     /// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set; Azure Monitor when a connection string is configured), per-request log buffering, health checks,
-    /// request timeouts, CORS with explicit origins, rate limit policies and the shutdown timeout.
+    /// request timeouts, CORS with explicit origins, rate limit policies, the shutdown timeout and the app version (<c>service.version</c>, a header on every response).
     /// </summary>
     /// <param name="builder">The host builder.</param>
     /// <param name="configure">Code defaults for <see cref="ModeratoServiceDefaultsOptions"/>; configuration overrides them.</param>
@@ -51,10 +51,12 @@ public static class ModeratoServiceDefaultsExtensions
         var validation = ModeratoServiceDefaultsOptionsValidator.Check(settings);
         if (validation.Failed) throw new OptionsValidationException(Options.DefaultName, typeof(ModeratoServiceDefaultsOptions), validation.Failures);
 
+        settings.ServiceVersion ??= ModeratoAppVersion.OfEntryAssembly();
         var services = builder.Services;
         services.AddOptions<ModeratoServiceDefaultsOptions>()
             .Configure(options => configure?.Invoke(options))
             .BindConfiguration(ModeratoServiceDefaultsOptions.SectionName)
+            .PostConfigure(options => options.ServiceVersion ??= settings.ServiceVersion)
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<ModeratoServiceDefaultsOptions>, ModeratoServiceDefaultsOptionsValidator>();
 
@@ -72,7 +74,7 @@ public static class ModeratoServiceDefaultsExtensions
     }
 
     /// <summary>
-    /// Adds the middleware of the defaults, in this order: log-buffer flush, security headers, CORS, rate limiter, request timeout, body size limit.
+    /// Adds the middleware of the defaults, in this order: log-buffer flush, security headers, app version header, CORS, rate limiter, request timeout, body size limit.
     /// Call it first (after <c>UseExceptionHandler</c> if the exception handler should see the buffered logs flushed, before it otherwise),
     /// before authentication; see <c>Moderato.ServiceDefaults</c> for the full host order.
     /// </summary>
@@ -83,6 +85,7 @@ public static class ModeratoServiceDefaultsExtensions
 
         if (settings.LogBuffering.IsEnabled) app.UseMiddleware<LogBufferFlushMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
+        if (!string.IsNullOrWhiteSpace(settings.ServiceVersion)) app.UseMiddleware<AppVersionHeaderMiddleware>(settings.ServiceVersion);
         if (settings.Cors.AllowedOrigins.Length > 0) app.UseCors(ModeratoPolicies.Cors);
         if (settings.RateLimiting.IsEnabled) app.UseRateLimiter();
         app.UseRequestTimeouts();
@@ -116,7 +119,7 @@ public static class ModeratoServiceDefaultsExtensions
         });
 
         var telemetry = builder.Services.AddOpenTelemetry()
-            .ConfigureResource(resource => resource.AddService(serviceName))
+            .ConfigureResource(resource => resource.AddService(serviceName, serviceVersion: settings.ServiceVersion))
             .WithTracing(tracing => tracing
                 .AddSource(ContextTelemetry.ActivitySourceName, MessagingTelemetry.ActivitySourceName, JobsTelemetry.ActivitySourceName)
                 .AddAspNetCoreInstrumentation(options =>

@@ -123,7 +123,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             .On<PaymentSucceededIntegrationEvent>().HandleWith<RecordSucceededPayment>()
             .On<PaymentFailedIntegrationEvent>().HandleWith<RecordFailedPayment>()
             // Its own events: the effects on the other aggregates, each in its own transaction
-            .On<OrderPlacedIntegrationEvent>().HandleWith<ScheduleHoldExpiry>()
+            .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireHoldJob, ExpireHoldArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId)
             .On<OrderCancelledIntegrationEvent>().HandleWith<ReleaseOrderSeats>()
             .On<OrderExpiredIntegrationEvent>().HandleWith<ReleaseOrderSeats>()
             .On<OrderPaidIntegrationEvent>().HandleWith<SellOrderSeats>()

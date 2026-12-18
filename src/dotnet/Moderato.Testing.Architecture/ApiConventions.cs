@@ -7,6 +7,7 @@ namespace Moderato.Testing.Architecture;
 public static class ApiConventions
 {
     private const string PagedRule = "List endpoints return PagedResult<T>.";
+    private const string ETagRule = "A response with an ETag has a version property (integer) (ADR-0048).";
     private const string ExamplesRule = "Every contract property has an example.";
 
     /// <summary>
@@ -32,6 +33,16 @@ public static class ApiConventions
         var offenders = properties.Where(property => !property.HasExample).Select(property => $"{property.Schema}.{property.Property} has no example");
 
         Convention.Require(ExamplesRule, offenders);
+    }
+
+    /// <summary>Rule: a response with an <c>ETag</c> carries the same version as an integer <c>version</c> property in its body, because clients send that property as <c>If-Match</c> (ADR-0048).</summary>
+    /// <param name="responses">The responses with an ETag header of the generated OpenAPI document.</param>
+    public static void ETagResponsesCarryAVersion(IEnumerable<ETagResponse> responses)
+    {
+        ArgumentNullException.ThrowIfNull(responses);
+        var offenders = responses.Where(response => !response.HasVersion).Select(response => $"{response.Operation} sends an ETag but its response has no integer 'version' property");
+
+        Convention.Require(ETagRule, offenders);
     }
 
     private static bool IsPagedResult(Type? type) => type is { IsGenericType: true } && type.GetGenericTypeDefinition() == typeof(PagedResult<>);

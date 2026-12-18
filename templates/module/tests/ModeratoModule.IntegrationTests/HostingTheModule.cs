@@ -8,7 +8,7 @@ namespace ModeratoModule.IntegrationTests;
 public sealed class HostingTheModule(ModeratoModuleApi api) : IClassFixture<ModeratoModuleApi>
 {
     [Fact]
-    public async Task The_host_is_ready_with_the_module_installed_on_its_migrated_database()
+    public async Task The_module_is_ready_on_its_migrated_database_without_the_app()
     {
         using var client = api.CreateAnonymousClient();
 

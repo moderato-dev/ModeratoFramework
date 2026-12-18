@@ -47,6 +47,7 @@ jobs:
         run: dotnet test --solution Moderato.slnx -c Release --no-restore -p:ModeratoSlowTests=true -p:ModeratoServiceBusTests=true
       - run: node scripts/pack-smoke.mjs
       - run: node scripts/template-smoke.mjs
+      - run: node scripts/cli-smoke.mjs
 
   ticketing:
     name: Ticketing sample

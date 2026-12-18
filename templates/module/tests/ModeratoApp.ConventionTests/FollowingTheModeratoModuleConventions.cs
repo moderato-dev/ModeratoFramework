@@ -19,7 +19,8 @@ public sealed class FollowingTheModeratoModuleConventions
         .Infrastructure(Assembly.Load("ModeratoModule.Infrastructure.Database"))
 //#endif
         .Api(Assembly.Load("ModeratoModule.Api"))
-        .Module(Assembly.Load("ModeratoModule.Module")));
+        .Module(Assembly.Load("ModeratoModule.Module"))
+        .Migrations(Assembly.Load("ModeratoModule.Database.Migrations")));
 
     [Fact]
     public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Conventions.DomainIsPure();
@@ -34,25 +35,39 @@ public sealed class FollowingTheModeratoModuleConventions
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
+    public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();
+
+    [Fact]
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
 
     [Fact]
     public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat(ModeratoModuleNames.Module);
 
     [Fact]
-    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
-        Conventions.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
-        {
-            ["en"] = KeysOf("en"),
-            ["nl"] = KeysOf("nl"),
-        });
+    public void Every_domain_error_is_translated_in_every_app_language() =>
+        Conventions.DomainErrorsAreTranslated(AppLanguages().ToDictionary(language => language, KeysOf));
+
+    /// <summary>
+    /// The languages of languages.json (the app root, copied next to the host's assembly). A missing locale file is
+    /// TranslatingIntoTheAppLanguages's finding (with the command that writes it), so only the present files are compared here.
+    /// </summary>
+    private static IEnumerable<string> AppLanguages()
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "languages.json"));
+        using var document = JsonDocument.Parse(stream);
+        var languages = document.RootElement;
+        string[] all = [languages.GetProperty("base").GetString()!, .. languages.GetProperty("extra").EnumerateArray().Select(language => language.GetString()!)];
+        return [.. all.Where(language => File.Exists(LocaleFile(language)))];
+    }
 
     private static IEnumerable<string> KeysOf(string locale)
     {
-        // The test project copies every module's locales/*.json (see its csproj): locales/<Module>/<project>/locales/<locale>.json.
-        var path = Path.Combine(AppContext.BaseDirectory, "locales", "ModeratoModule", "ModeratoModule.Domain.Shared", "locales", $"{locale}.json");
-        using var stream = File.OpenRead(path);
+        using var stream = File.OpenRead(LocaleFile(locale));
         using var document = JsonDocument.Parse(stream);
         return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
     }
+
+    // The test project copies every module's locales/*.json (see its csproj): locales/<Module>/<project>/locales/<locale>.json.
+    private static string LocaleFile(string locale) =>
+        Path.Combine(AppContext.BaseDirectory, "locales", "ModeratoModule", "ModeratoModule.Domain.Shared", "locales", $"{locale}.json");
 }

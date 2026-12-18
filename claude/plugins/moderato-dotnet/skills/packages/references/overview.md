@@ -8,6 +8,7 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |`Moderato.Sdk`|MSBuild SDK: strict props, `.globalconfig`, lock files, `Moderato.*` versions, adds `Moderato.Analyzers` (opt out: `<ModeratoAnalyzers>false</ModeratoAnalyzers>`)|—|
 |`Moderato.Analyzers`|`MOD0xxx`: results (never discard, exhaustive switches), `Is`/`Has`/`Can`, no `IQueryable` from repositories, no `DateTime.Now`, layer and module references; code fixes (`Moderato.Analyzers.CodeFixes`, same package)|analyzer only|
 |`Moderato.Templates`|`dotnet new` template pack: `moderato-app`, `moderato-module`, `moderato-feature` (installed, not referenced)|—|
+|`Moderato.Cli`|Start CLI (.NET tool `moderato`): `dnx Moderato.Cli new <App>` installs the matching templates, generates, configures Claude Code and builds; parameters in a shipped JSON Schema (run, not referenced)|—|
 
 ## Package levels (ADR-0042)
 A package depends only on lower levels. The suffix shows the project layer: `.Primitives` (level 0) → `Domain.Shared`, contracts, messages; `.Abstractions` (level 1) → `Application` and up; no suffix (runtime package, level 1) → `Module`, host, adapters; a technology segment (level 2) → `Api`, `Infrastructure.*`, host. Each package's `<Description>` starts with its project layer. An opt-in family (multitenancy: `ModeratoMultiTenancy`, [Moderato.Sdk](Moderato.Sdk.md)) is referenced only by apps that use it.
@@ -31,6 +32,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Context`|Execution context (trace, culture, user, tenant, audit scope) shared by requests, jobs and messages|
 |`Moderato.Modularity`|`IModule`, `AddModule<T>()`|
+|`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
@@ -48,7 +50,8 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
-|`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
+|`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
+|`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency`|One concern each|EF Core (SQL Server)|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
@@ -63,6 +66,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|
 |-|-|
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
+|`Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0036), first slice: ASP.NET Core Identity accounts on EF Core in schema `identity` for the BFF's `local` sign-in · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
 One per module project; multitenancy packages come through `ModeratoMultiTenancy`, not the bundles.
@@ -76,18 +80,18 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
 |`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency) + Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Localization|
-|`….Host`|Modularity, ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
+|`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
 
 ## JavaScript (`src/js/packages`)
 |Package|Contents|
 |-|-|
-|`@moderato/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|
-|`@moderato/api`|OpenAPI types and client (ProblemDetails, ETag, idempotency key, `QUERY`), query key factory, `moderato-api` generator|
-|`@moderato/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
-|`@moderato/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
-|`@moderato/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
-|`@moderato/generators`|`turbo gen moderato-feature`|
-|`@moderato/size-budget`|Gzipped bundle budgets that fail the build|
+|`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|
+|`@moderato-dev/api`|Fetch mutator of the generated client (ProblemDetails, idempotency key, `ifMatch`), query scope, `useApiMutation`, `moderato-api` generator (orval)|
+|`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
+|`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
+|`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
+|`@moderato-dev/generators`|`turbo gen moderato-feature`|
+|`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

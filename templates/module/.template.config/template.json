@@ -88,16 +88,6 @@
           "text": "Add the new projects to the solution (dotnet sln add)."
         }
       ]
-    },
-    {
-      "id": "instructions",
-      "description": "Wire the module into the host",
-      "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
-      "manualInstructions": [
-        {
-          "text": "Next: wire the module into the host (3 lines, exact text in src/<Module>/README.md), then dotnet build && dotnet test."
-        }
-      ]
     }
   ],
   "primaryOutputs": [

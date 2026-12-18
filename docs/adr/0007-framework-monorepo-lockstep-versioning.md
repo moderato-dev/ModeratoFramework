@@ -9,8 +9,8 @@ Accepted · framework · 2026-12-07
 - One repo `moderato`: `claude/`, `src/dotnet`, `src/js`, `templates/`, `tests/Banking`, `docs/`. The JavaScript workspace root is the repo root (`pnpm-workspace.yaml`, `turbo.json`, `package.json`; packages under `src/js`). One version (`version.json`) for everything; plugin tags `<plugin>--v<version>`.
 - `Moderato.Sdk`: MSBuild SDK via NuGet, pinned in `global.json`. Ships strict props, analyzers, `.globalconfig`, and `PackageVersion` of all `Moderato.*`.
 - Project keeps only a small `.editorconfig`.
-- A check verifies SDK, `@moderato/*` and plugin versions match.
-- Names: `Moderato.*`, `@moderato/*`, `moderato-*`.
+- A check verifies SDK, `@moderato-dev/*` and plugin versions match.
+- Names: `Moderato.*`, `@moderato-dev/*`, `moderato-*`.
 
 ## Rejected
 |Alternative|Why|

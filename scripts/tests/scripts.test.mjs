@@ -21,6 +21,20 @@ describe('entry points run on this platform', () => {
   test('sync-version --check starts and does not crash on a path error', () => {
     try { run('sync-version.mjs', '--check'); } catch (e) { assert.ok(!/ENOENT|Cannot find/.test(e.stderr), e.stderr); }
   });
+  test('sync-version --set refuses a version the release workflow cannot make and writes nothing', () => {
+    const before = readFileSync(join(scripts, '..', 'version.json'), 'utf8');
+    assert.throws(() => run('sync-version.mjs', '--set', '1.2'), (e) => /not a release/.test(e.stderr) && e.status === 1);
+    assert.equal(readFileSync(join(scripts, '..', 'version.json'), 'utf8'), before);
+  });
+  test('release without a command prints the usage and fails', () =>
+    assert.throws(() => run('release.mjs'), (e) => /Usage/.test(e.stderr) && e.status === 1));
+  test('release notes prints one version of a changelog file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'notes-'));
+    try {
+      writeFileSync(join(dir, 'CHANGELOG.md'), '# Changelog\n\n## 1.0.1 · 2026-12-20\n\n### Fixes\n- A\n\n## 1.0.0 · 2026-12-13\n');
+      assert.equal(run('release.mjs', 'notes', '1.0.1', join(dir, 'CHANGELOG.md')), '### Fixes\n- A\n');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
   test('build-llms-txt --check does not crash on a path error', () => {
     try { run('build-llms-txt.mjs', '--check'); } catch (e) { assert.ok(!/ENOENT|Cannot find/.test(e.stderr), e.stderr); }
   });

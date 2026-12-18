@@ -11,7 +11,7 @@
   ],
   "identity": "Moderato.Template.App",
   "name": "Moderato application",
-  "description": "A Moderato solution: the composition (modules and adapters for every host), the web host (pipeline, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --worker adds the worker host. Add modules with moderato-module.",
+  "description": "A Moderato solution: the web host (pipeline, its modules and adapters in AppModules.cs, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --auth (required) picks the sign-in: fake, oidc, windows, local or none; --worker adds the worker host. Add modules with moderato-module.",
   "shortName": "moderato-app",
   "tags": {
     "language": "C#",
@@ -24,13 +24,13 @@
       "type": "parameter",
       "datatype": "text",
       "description": "Moderato version: the Moderato.Sdk version in global.json (all Moderato.* packages follow it).",
-      "defaultValue": "0.1.0",
+      "defaultValue": "0.0.0-dev",
       "replaces": "MODERATO_VERSION"
     },
     "localFeed": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Folder of locally packed Moderato packages (node scripts/pack-local.mjs in the framework repo), used as the moderato source in nuget.config; packages extract into <folder>-packages, never the shared global packages folder. No trailing slash. Empty: the Azure Artifacts placeholder.",
+      "description": "Folder of locally packed Moderato packages (node scripts/pack-local.mjs in the framework repo), used as the moderato source in nuget.config; packages extract into <folder>-packages, never the shared global packages folder. No trailing slash. Empty: the GitHub Packages feed (ADR-0013).",
       "defaultValue": "",
       "replaces": "LOCAL_FEED_PATH"
     },
@@ -47,15 +47,163 @@
     "localJs": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Folder of locally packed @moderato/* tarballs (node scripts/pack-local-js.mjs in the framework repo): pnpm.overrides in package.json point at them. Empty: the Azure Artifacts placeholder in .npmrc.",
+      "description": "Folder of locally packed @moderato-dev/* tarballs (node scripts/pack-local-js.mjs in the framework repo): pnpm.overrides in package.json point at them. Empty: the GitHub Packages registry in .npmrc (ADR-0013).",
       "defaultValue": "",
       "replaces": "LOCAL_JS_PATH"
     },
     "worker": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Adds the worker host (src/ModeratoApp.Worker): the same modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
+      "description": "Adds the worker host (src/ModeratoApp.Worker, its own AppModules.cs): the modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
       "defaultValue": "false"
+    },
+    "auth": {
+      "type": "parameter",
+      "datatype": "choice",
+      "isRequired": true,
+      "description": "How users sign in (ADR-0036); required, no default. fake, oidc, windows and local generate the fake OIDC provider (tools/FakeOidc, personas.json) for Development and Testing.",
+      "choices": [
+        {
+          "choice": "fake",
+          "description": "Fake OIDC (choose a provider before production): the fake provider is the only provider; outside Development/Testing the host refuses to start until Moderato:Bff:Authority names a real one."
+        },
+        {
+          "choice": "oidc",
+          "description": "OpenID Connect: Entra ID, Entra External ID or Google through provider settings (README); Development signs in through the fake provider."
+        },
+        {
+          "choice": "windows",
+          "description": "Windows authentication (Negotiate: Kerberos/NTLM) at /bff/login?scheme=windows, ending in the BFF cookie; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
+        },
+        {
+          "choice": "local",
+          "description": "Local accounts (ASP.NET Core Identity, identity module) at /bff/login?scheme=local, the BFF's sign-in form, ending in the BFF cookie; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
+        },
+        {
+          "choice": "none",
+          "description": "No user sign-in (API or worker only, or a public site): no BFF, no bearer tokens, no fake provider; endpoints must allow anonymous access."
+        }
+      ]
+    },
+    "tenants": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Tenant ids, comma separated (lowercase letters, digits, hyphens; the first is the one tests act in): Moderato:MultiTenancy:Tenants of the host and the worker, and an admin and a viewer persona per tenant in personas.json (not with --auth none). The CLI validates the names; plain dotnet new does not.",
+      "defaultValue": "acme,globex"
+    },
+    "tenantsJson": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "tenants",
+        "steps": [
+          {
+            "regex": "([^,]+)",
+            "replacement": "{ \"Id\": \"$1\", \"Name\": \"$1\" }"
+          },
+          {
+            "regex": "\\},\\{",
+            "replacement": "}, {"
+          }
+        ]
+      },
+      "replaces": "{ \"Id\": \"acme\", \"Name\": \"acme\" }, { \"Id\": \"globex\", \"Name\": \"globex\" }"
+    },
+    "personasJson": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "tenants",
+        "steps": [
+          {
+            "regex": "([^,]+)",
+            "replacement": "{ \"id\": \"$1-admin\", \"name\": \"$1 admin\", \"tenant\": \"$1\", \"roles\": [\"admin\"], \"email\": \"admin@$1.example\" }, { \"id\": \"$1-viewer\", \"name\": \"$1 viewer\", \"tenant\": \"$1\", \"roles\": [\"viewer\"], \"email\": \"viewer@$1.example\" }"
+          },
+          {
+            "regex": "\\},\\{",
+            "replacement": "}, {"
+          }
+        ]
+      },
+      "replaces": "{ \"id\": \"acme-admin\", \"name\": \"acme admin\", \"tenant\": \"acme\", \"roles\": [\"admin\"], \"email\": \"admin@acme.example\" }, { \"id\": \"acme-viewer\", \"name\": \"acme viewer\", \"tenant\": \"acme\", \"roles\": [\"viewer\"], \"email\": \"viewer@acme.example\" }, { \"id\": \"globex-admin\", \"name\": \"globex admin\", \"tenant\": \"globex\", \"roles\": [\"admin\"], \"email\": \"admin@globex.example\" }, { \"id\": \"globex-viewer\", \"name\": \"globex viewer\", \"tenant\": \"globex\", \"roles\": [\"viewer\"], \"email\": \"viewer@globex.example\" }"
+    },
+    "languages": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Languages of the app, comma separated language tags, the first is the base (the fallback and the source of the typed keys): languages.json, which the host, the web app, the feature generator and the convention tests read. Other languages than en and nl: MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests writes their locale files from the base. The CLI validates the tags; plain dotnet new does not.",
+      "defaultValue": "en,nl"
+    },
+    "languagesJson": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "languages",
+        "steps": [
+          {
+            "regex": "\\s+",
+            "replacement": ""
+          },
+          {
+            "regex": "([^,]+)",
+            "replacement": "\"$1\""
+          },
+          {
+            "regex": "^(\"[^\"]+\"),?",
+            "replacement": "{ \"base\": $1, \"extra\": ["
+          },
+          {
+            "regex": "$",
+            "replacement": "] }"
+          },
+          {
+            "regex": "\",\"",
+            "replacement": "\", \""
+          }
+        ]
+      },
+      "replaces": "{ \"base\": \"en\", \"extra\": [\"nl\"] }"
+    },
+    "baseLanguage": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "languages",
+        "steps": [
+          {
+            "regex": "^\\s*([^,\\s]+)[\\s\\S]*$",
+            "replacement": "lang=\"$1\""
+          }
+        ]
+      },
+      "replaces": "lang=\"en\""
+    },
+    "authFake": {
+      "type": "computed",
+      "value": "(auth == \"fake\")"
+    },
+    "authOidc": {
+      "type": "computed",
+      "value": "(auth == \"oidc\")"
+    },
+    "authWindows": {
+      "type": "computed",
+      "value": "(auth == \"windows\")"
+    },
+    "authLocal": {
+      "type": "computed",
+      "value": "(auth == \"local\")"
+    },
+    "authNone": {
+      "type": "computed",
+      "value": "(auth == \"none\")"
+    },
+    "signIn": {
+      "type": "computed",
+      "value": "(auth != \"none\")"
     },
     "hasLocalJs": {
       "type": "computed",
@@ -77,7 +225,22 @@
           "condition": "(!worker)",
           "exclude": [
             "src/ModeratoApp.Worker/**",
-            "tests/ModeratoApp.ConventionTests/RunningTheWorker.cs"
+            "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs"
+          ]
+        },
+        {
+          "condition": "(authNone)",
+          "exclude": [
+            "tools/FakeOidc/**",
+            "personas.json",
+            "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
+            "src/ModeratoApp.Host/appsettings.Testing.json"
+          ]
+        },
+        {
+          "condition": "(signIn)",
+          "exclude": [
+            "tests/ModeratoApp.ConventionTests/ServingWithoutSignIn.cs"
           ]
         }
       ]
@@ -115,6 +278,33 @@
         }
       ]
     },
+    "**/*.ts*": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "//#if",
+              "{/*#if"
+            ],
+            "actionableElse": [
+              "//#else",
+              "{/*#else"
+            ],
+            "actionableElseif": [
+              "//#elseif",
+              "{/*#elseif"
+            ],
+            "endif": [
+              "//#endif",
+              "{/*#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
+          }
+        }
+      ]
+    },
     "**/.npmrc": {
       "operations": [
         {
@@ -133,6 +323,32 @@
           "configuration": {
             "style": "line",
             "token": "//"
+          }
+        }
+      ]
+    },
+    "**/*.md": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "<!--#if"
+            ],
+            "actionableElse": [
+              "#else",
+              "<!--#else"
+            ],
+            "actionableElseif": [
+              "#elseif",
+              "<!--#elseif"
+            ],
+            "endif": [
+              "#endif",
+              "<!--#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
           }
         }
       ]

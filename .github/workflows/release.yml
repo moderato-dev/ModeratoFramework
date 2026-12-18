@@ -1,0 +1,219 @@
+# Releases the framework (ADR-0038, ADR-0013, #106, #77): the only place a version is made. Committed files carry 0.0.0-dev;
+# this workflow stamps the version (sync-version --set) on a detached commit that only the tag points at (no branch changes;
+# the Claude Code marketplace installs plugins from git, so the tag must carry the real version), packs, publishes Moderato.* (NuGet) and @moderato-dev/* (npm) to GitHub
+# Packages and the devcontainer image to GHCR, moves the floating aliases, then creates the immutable GitHub release (the tag is pushed right after plan).
+# Logic: scripts/release.mjs + scripts/lib/release.mjs (tested); this file only wires the steps.
+name: Release
+
+# Actions minutes (#133): dispatched only (weekly batch, a CVE fix, a preview); no schedule, no tag trigger (the workflow
+# stamps and tags itself). Dispatched from main or release/N.x: the version comes from the commits since the last release.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: release (X.Y.Z, main or release/N.x) or preview (X.Y.0-preview.N, main)
+        type: choice
+        options: [release, preview]
+        default: release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false # never stop a release halfway; the next one waits
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NODE_VERSION: '26'
+  NUGET_FEED: https://nuget.pkg.github.com/moderato-dev/index.json
+  NPM_REGISTRY: https://npm.pkg.github.com
+
+jobs:
+  plan:
+    name: Version and aliases
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      latest: ${{ steps.plan.outputs.latest }}
+      npm-tag: ${{ steps.plan.outputs.npm-tag }}
+      npm-aliases: ${{ steps.plan.outputs.npm-aliases }}
+      image-tags: ${{ steps.plan.outputs.image-tags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every tag and commit: the version comes from the history
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+        run: node scripts/release.mjs plan >> "$GITHUB_OUTPUT"
+
+  tag:
+    needs: plan
+    name: Stamped tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # pushes the tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Created before anything is published, so a re-run of a failed job (not a new dispatch) finishes the same version.
+      - name: Commit the stamped tree on a detached HEAD, tag that commit, push only the tag
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          git checkout --detach
+          node scripts/sync-version.mjs --set "$VERSION"
+          node scripts/build-llms-txt.mjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message "chore(release): $TAG"
+          git tag "$TAG"
+          # This push does not start this workflow again: it uses GITHUB_TOKEN (a PAT would trigger a second run).
+          git push origin "refs/tags/$TAG"
+
+  pack:
+    needs: [plan, tag]
+    name: Stamp and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # provenance attestations (ADR-0013)
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.plan.outputs.tag }} # the stamped commit
+          fetch-depth: 0 # changelog
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Stamp the version (a no-op on the stamped tag; keeps the pack independent of the checkout)
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: node scripts/sync-version.mjs --set "$VERSION"
+      - name: Pack NuGet (Moderato.*, Moderato.Sdk, templates)
+        run: dotnet pack Moderato.slnx -c Release -o release/nuget -p:ContinuousIntegrationBuild=true
+      - name: Pack npm (@moderato-dev/*)
+        run: |
+          node scripts/pack-local-js.mjs
+          mkdir -p release/npm && cp .npm-local/*.tgz release/npm/
+      - name: Release notes (git-cliff, cliff.toml; previews fold into the release that follows them)
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          ignore=(); [ "$PRERELEASE" = true ] || ignore=(--ignore-tags preview)
+          # An explicit range: the previous release's tag is on its own stamp commit, not in this tag's history (none for the first release).
+          range=$(node scripts/release.mjs range "$TAG")
+          npx --yes git-cliff@2.14.2 ${range:+"$range"} --tag "$TAG" "${ignore[@]}" -o release/CHANGELOG.md
+          node scripts/release.mjs notes "$VERSION" release/CHANGELOG.md > release/notes.md
+          cat release/notes.md
+      - name: Provenance attestations (public repository; private ones need GitHub Enterprise Cloud)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/nuget/*.nupkg
+            release/npm/*.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          retention-days: 7
+
+  publish:
+    needs: [plan, tag, pack]
+    name: Publish packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write # the only job (with the image) that writes packages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: global.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: NuGet to GitHub Packages (a version already pushed by a failed run is skipped; versions are immutable)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: dotnet nuget push "release/nuget/*.nupkg" --source "$NUGET_FEED" --api-key "$GITHUB_TOKEN" --skip-duplicate
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: ${{ env.NPM_REGISTRY }}
+          scope: '@moderato-dev' # only @moderato-dev/* goes to GitHub Packages (setup-node writes @scope:registry), never to npmjs
+      - name: npm to GitHub Packages, under its dist-tag (never latest by default), then the other aliases
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          NPM_TAG: ${{ needs.plan.outputs.npm-tag }}
+          NPM_ALIASES: ${{ needs.plan.outputs.npm-aliases }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          for tgz in release/npm/*.tgz; do
+            name=$(tar -xOzf "$tgz" package/package.json | jq -r .name)
+            # npm view of a missing version exits 0 with empty output when the package exists: test the output
+            if [ -n "$(npm view "$name@$VERSION" version 2>/dev/null)" ]; then echo "$name@$VERSION is already published"; else npm publish "$tgz" --tag "$NPM_TAG"; fi
+            for alias in $NPM_ALIASES; do npm dist-tag add "$name@$VERSION" "$alias"; done
+          done
+
+  image:
+    needs: [plan, publish]
+    name: Devcontainer image
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/devcontainer-image.yml
+    with:
+      tags: ${{ needs.plan.outputs.image-tags }}
+      ref: refs/tags/${{ needs.plan.outputs.tag }}
+
+  github-release:
+    needs: [plan, publish, image]
+    name: GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Create the release (immutable releases are a repository setting, ADR-0038)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          LATEST: ${{ needs.plan.outputs.latest }}
+        run: |
+          prerelease=(); [ "$PRERELEASE" = true ] && prerelease=(--prerelease)
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+            --notes-file release/notes.md "${prerelease[@]}" --latest="$LATEST"

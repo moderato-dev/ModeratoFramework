@@ -1,10 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
   <!--
-    The optional worker host (moderato-app template, worker option): the modules' subscriptions and jobs, outside the web process, from
-    the same modules (ModeratoApp.Composition). No HTTP. Needs Azure Service Bus and Hangfire; the web host runs with
+    The optional worker host (moderato-app template, worker option): the modules' subscriptions and jobs, outside the web process; its
+    modules in AppModules.cs (all referenced modules, or a subset). No HTTP. Needs Azure Service Bus and Hangfire; the web host runs with
     Host:BackgroundWork = Worker. Scale it on its own (e.g. KEDA on the Service Bus subscriptions).
   -->
   <ItemGroup>
-    <ProjectReference Include="../ModeratoApp.Composition/ModeratoApp.Composition.csproj" />
+    <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Localization" />
+    <PackageReference Include="Moderato.Modules.Audit" />
+    <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
+    <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <ProjectReference Include="../*/*.Module/*.Module.csproj" />
+  </ItemGroup>
+
+  <!-- The app's languages (the base language of the localization), next to the worker's assembly. -->
+  <ItemGroup>
+    <Content Include="../../languages.json" Link="languages.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

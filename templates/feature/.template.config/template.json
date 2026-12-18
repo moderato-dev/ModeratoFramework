@@ -79,6 +79,16 @@
       "type": "computed",
       "value": "kind == \"query\""
     },
+    "allowAnonymous": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "The endpoint allows anonymous access (AllowAnonymous) instead of requiring a permission: no permission class, a test that anyone gets the response. Always in an app generated with --auth none (ADR-0036); otherwise only for a deliberately public endpoint."
+    },
+    "requiresPermission": {
+      "type": "computed",
+      "value": "(!allowAnonymous)"
+    },
     "app": {
       "type": "parameter",
       "datatype": "text",
@@ -157,6 +167,12 @@
           "exclude": [
             "**/ModeratoFeatureQuery.cs",
             "**/ModeratoFeatureItem.cs"
+          ]
+        },
+        {
+          "condition": "(allowAnonymous)",
+          "exclude": [
+            "**/ModeratoFeaturePermissions.cs"
           ]
         },
         {

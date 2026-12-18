@@ -2,6 +2,9 @@ using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 using Catalog.Domain.Shared;
 
+// The Migrator's generated MigrateReferencedModules(...) finds the module by this marker (ADR-0005).
+[assembly: ModuleMigrationsAssembly(typeof(Catalog.Database.Migrations.CatalogMigrations), CatalogNames.ConnectionStringName)]
+
 namespace Catalog.Database.Migrations;
 
 /// <summary>

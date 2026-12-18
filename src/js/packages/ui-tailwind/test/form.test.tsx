@@ -1,4 +1,4 @@
-import { Button, ErrorSummary, Form, TextField } from '@moderato/ui-contracts';
+import { Button, ErrorSummary, Form, TextField } from '@moderato-dev/ui-contracts';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';

@@ -1,6 +1,6 @@
 # Moderato
 
-> Framework for .NET 11, React and Azure business apps. Version 0.1.0. Conventions live in Claude Code skills; decisions in ADRs.
+> Framework for .NET 11, React and Azure business apps. Version 0.0.0-dev. Conventions live in Claude Code skills; decisions in ADRs.
 
 ## Start
 - [README](README.md): parts and principles
@@ -13,8 +13,8 @@
 - [moderato-dotnet/new-feature](claude/plugins/moderato-dotnet/skills/new-feature/SKILL.md): Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, test-driven, from the dotnet new template. Use when asked to add a feature, use case, endpoint or operation to a module.
 - [moderato-dotnet/new-module](claude/plugins/moderato-dotnet/skills/new-module/SKILL.md): Scaffolds a new module in a Moderato modular monolith with the dotnet new template and wires it into the host. Use when asked to add a business domain or module.
 - [moderato-dotnet/packages](claude/plugins/moderato-dotnet/skills/packages/SKILL.md): Explains which Moderato NuGet packages exist, which layer may use them and how to install, adopt and configure each one. Use when adding, choosing or configuring a Moderato package, or when a project file references Moderato.*.
-- [moderato-engineering/framework-feedback](claude/plugins/moderato-engineering/skills/framework-feedback/SKILL.md): Classifies review feedback or a user correction and proposes where it belongs - code fix only, project rule, or Moderato framework rule. Use after resolving a review comment so the same remark does not return.
-- [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, release and hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
+- [moderato-engineering/framework-feedback](claude/plugins/moderato-engineering/skills/framework-feedback/SKILL.md): Classifies review feedback, a user correction or an automated structured finding and proposes where it belongs - code fix only, project rule, or Moderato framework rule. Use after resolving a review comment so the same remark does not return.
+- [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, tag-based releases (CalVer), hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
 - [moderato-engineering/localization](claude/plugins/moderato-engineering/skills/localization/SKILL.md): Applies Moderato localization conventions shared by backend and frontend - JSON with ICU MessageFormat, typed keys, code-defined contracts, validation of all languages. Use when adding or changing user-facing text, error messages, translation files or keys.
 - [moderato-engineering/observability](claude/plugins/moderato-engineering/skills/observability/SKILL.md): Applies Moderato observability conventions - OpenTelemetry in backend and frontend, trace propagation through HTTP, events and jobs, log buffering, Application Insights. Use when adding logging or instrumentation, or propagating context through messages.
 - [moderato-engineering/review](claude/plugins/moderato-engineering/skills/review/SKILL.md): Reviews current changes in an independent context against the Moderato architecture, security, Definition of Done and test-quality checklists, and scores the auto-merge whitelist. Use before opening a pull request or when asked to review a branch or diff.
@@ -51,6 +51,7 @@
 - [Integration tests](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/integration-tests.md)
 - [Moderato.Analyzers](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md)
 - [Moderato.AspNetCore.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Auditing.md)
+- [Moderato.AspNetCore.Bff.SqlServer](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.SqlServer.md)
 - [Moderato.AspNetCore.Bff](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.md)
 - [Moderato.AspNetCore.ETags](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.ETags.md)
 - [Moderato.AspNetCore.Endpoints](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Endpoints.md)
@@ -62,6 +63,7 @@
 - [Moderato.Auditing.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Abstractions.md)
 - [Moderato.Auditing.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Primitives.md)
 - [Moderato.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.md)
+- [Moderato.Cli](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md)
 - [Moderato.Context](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Context.md)
 - [Moderato.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Contracts.md)
 - [Moderato.Domain](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Domain.md)
@@ -93,10 +95,13 @@
 - [Moderato.Messaging.InProcess](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Messaging.InProcess.md)
 - [Moderato.Messaging](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Messaging.md)
 - [Moderato.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Migrations.md)
+- [Moderato.Modularity.Generators](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modularity.Generators.md)
 - [Moderato.Modularity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modularity.md)
 - [Moderato.Modules.Audit.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.Contracts.md)
 - [Moderato.Modules.Audit.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.Migrations.md)
 - [Moderato.Modules.Audit](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md)
+- [Moderato.Modules.Identity.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Migrations.md)
+- [Moderato.Modules.Identity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.md)
 - [Moderato.MultiTenancy.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.Abstractions.md)
 - [Moderato.MultiTenancy.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.Primitives.md)
 - [Moderato.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.md)
@@ -108,6 +113,7 @@
 - [Moderato.Templates](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md)
 - [Moderato.Testing.Architecture](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Architecture.md)
 - [Moderato.Testing.Integration.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.EntityFrameworkCore.md)
+- [Moderato.Testing.Integration: module host (ADR-0044)](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.ModuleHost.md)
 - [Moderato.Testing.Integration](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.md)
 - [Moderato.Testing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.md)
 - [Package overview](claude/plugins/moderato-dotnet/skills/packages/references/overview.md)
@@ -115,10 +121,11 @@
 - [Definition of Done](claude/plugins/moderato-engineering/skills/review/checklists/definition-of-done.md)
 - [Security](claude/plugins/moderato-engineering/skills/review/checklists/security.md)
 - [Test quality](claude/plugins/moderato-engineering/skills/review/checklists/test-quality.md)
+- [Security scanning](claude/plugins/moderato-engineering/skills/security/references/scanning.md)
 - [Upgrade to 0.1.0](claude/plugins/moderato-engineering/skills/upgrade/versions/0.1.0.md)
 - [Frontend architecture](claude/plugins/moderato-react/skills/react-frontend/references/architecture.md)
 - [Forms and errors](claude/plugins/moderato-react/skills/react-frontend/references/forms-and-errors.md)
-- [Shell (`@moderato/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
+- [Shell (`@moderato-dev/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
 - [State and data](claude/plugins/moderato-react/skills/react-frontend/references/state-and-data.md)
 - [UI and styling](claude/plugins/moderato-react/skills/react-frontend/references/ui-and-styling.md)
 
@@ -149,7 +156,7 @@
 - [ADR-0024: Context propagation, module names, tenant id](docs/adr/0024-backend-context-propagation-and-names.md)
 - [ADR-0025: Idempotency: one transaction, stored answers](docs/adr/0025-backend-idempotency-transaction-design.md)
 - [ADR-0026: Frontend sign-in through the host's own BFF](docs/adr/0026-security-frontend-sign-in-via-own-bff.md)
-- [ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port (i18n: see ADR-0045, proposed), QUERY codegen, size budget](docs/adr/0027-frontend-styling-i18n-codegen-and-size.md)
+- [ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port (i18n: see ADR-0045), QUERY codegen, size budget](docs/adr/0027-frontend-styling-i18n-codegen-and-size.md)
 - [ADR-0028: Frontend in the app template: local tarballs, host-served build](docs/adr/0028-frontend-in-the-app-template.md)
 - [ADR-0029: Test fixtures refuse outbound HTTP unless stubbed](docs/adr/0029-testing-fixtures-refuse-unstubbed-outbound-http.md)
 - [ADR-0030: Start-up validation is skipped during the build-time OpenAPI run](docs/adr/0030-backend-startup-validation-skipped-at-build-time-openapi.md)
@@ -168,6 +175,9 @@
 - [ADR-0043: IDs assigned elsewhere: own local type naming its owner, no `New`](docs/adr/0043-backend-ids-assigned-elsewhere.md)
 - [ADR-0044: Module edges, hosts and route prefixes](docs/adr/0044-backend-module-edges-hosts-and-route-prefixes.md)
 - [ADR-0045: ICU via FormatJS in the frontend, vectors shared with the backend](docs/adr/0045-frontend-icu-via-formatjs-and-shared-vectors.md)
+- [ADR-0046: App versions from git tags (MinVer, CalVer), version header, new version banner](docs/adr/0046-process-app-versions-from-git-tags.md)
+- [ADR-0047: App-like sessions (server-side session store, silent re-login, revocation) and the PWA app shell](docs/adr/0047-security-app-like-sessions-and-pwa.md)
+- [ADR-0048: API client generated by orval: typed fetch functions, version in the body, QUERY as queries](docs/adr/0048-frontend-api-client-generated-by-orval.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

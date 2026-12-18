@@ -32,6 +32,13 @@ public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
         outbox.Publish(
             new AccountOpenedIntegrationEvent(domainEvent.AccountId, domainEvent.CustomerId, domainEvent.OpenedAt, domainEvent.IsFirstAccount),
             domainEvent.CustomerId.ToString());   // partition: one customer's events in order
+        if (domainEvent.IsFirstAccount)
+        {
+            outbox.Publish(
+                new WelcomeBonusDueIntegrationEvent(domainEvent.AccountId, domainEvent.OpenedAt.AddDays(AccountConstants.WelcomeBonusDelayInDays)),
+                domainEvent.CustomerId.ToString());
+        }
+
         return ValueTask.CompletedTask;
     }
 }
@@ -42,7 +49,7 @@ A domain event handler only translates; it never changes another aggregate. A do
 <!-- snippet: record-account-opened -->
 ```csharp
 // Banking.Application/Customers/PrimaryAccount/RecordAccountOpened.cs
-public sealed class RecordAccountOpened(ICustomerRepository customers, IJobScheduler jobs, TimeProvider time)
+public sealed class RecordAccountOpened(ICustomerRepository customers)
     : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
 {
     public async Task<MessageOutcome> HandleAsync(
@@ -52,14 +59,6 @@ public sealed class RecordAccountOpened(ICustomerRepository customers, IJobSched
         var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
         if (customer is null)
             return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
-
-        if (integrationEvent.IsFirstAccount)
-        {
-            var runAt = time.GetUtcNow().AddDays(AccountConstants.WelcomeBonusDelayInDays);
-            await jobs.ScheduleAsync(
-                new PayWelcomeBonusArgs(integrationEvent.AccountId), runAt,
-                JobOptions.Deduplicate(integrationEvent.AccountId.ToString()), cancellationToken);
-        }
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
@@ -84,11 +83,16 @@ Never discard a `MessageOutcome` (MOD0101). Handlers tolerate repeats and out-of
 services.AddMessaging(Name, messaging => messaging
     .Publishes<AccountOpenedIntegrationEvent>()
     .Publishes<DailyBalanceSummaryIntegrationEvent>()
+    .Publishes<WelcomeBonusDueIntegrationEvent>()
     .Handles<AccountOpened, PublishAccountOpened>()
     .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
+    // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
+    .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
+        e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
     .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
 ```
 - `Publishes<TEvent>()` and `On<TEvent>().HandleWith<THandler>()` read the wire name from the contract; `THandler : IIntegrationEventHandler<TEvent>` is checked by the compiler. `On<T>()` without `HandleWith` fails at registration. No lambda handlers: the handler class translates the event into the use case, errors included.
+- A timeout needs no handler class: `On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)` schedules the module's job ([jobs.md](jobs.md)); it is the module's one subscription to that event.
 - A module may subscribe to its own integration events (`Publishes<T>()` and `On<T>()` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
 - The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
 - One subscription per module per message type (`<module>.<type>`). Another module subscribes to the publisher's contract type with its own handler.

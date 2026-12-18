@@ -46,7 +46,7 @@ export const featureBoundaries: Rule.RuleModule = {
     messages: {
       otherFeature:
         "Features never import each other ('{{name}}'). Share through ui-contracts, the shell or a shared package, or compose in the app.",
-      adapter: "Features import components from '@moderato/ui-contracts', never from an adapter ('{{name}}').",
+      adapter: "Features import components from '@moderato-dev/ui-contracts', never from an adapter ('{{name}}').",
       deepImport: "Import '{{name}}' through its public surface (package entry), not its files.",
       outsidePackage: "Relative import '{{source}}' leaves the package; import the other package by name.",
     },

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "baseBranchPatterns": [
+    "$default",
+    "/^release\\/.*/"
+  ],
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "minimumReleaseAge": "3 days",
+  "commitMessagePrefix": "chore(deps):",
+  "dependencyDashboard": true,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "groupName": null,
+    "schedule": [
+      "at any time"
+    ],
+    "minimumReleaseAge": "0 days",
+    "labels": [
+      "security"
+    ]
+  },
+  "packageRules": [
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "github-actions"
+    },
+    {
+      "matchManagers": [
+        "nuget"
+      ],
+      "groupName": "dotnet third-party",
+      "matchPackageNames": [
+        "*",
+        "!Moderato.*"
+      ]
+    },
+    {
+      "matchManagers": [
+        "npm"
+      ],
+      "groupName": "npm third-party",
+      "matchPackageNames": [
+        "*",
+        "!@moderato-dev/*"
+      ]
+    },
+    {
+      "matchManagers": [
+        "dockerfile",
+        "devcontainer"
+      ],
+      "groupName": "container third-party",
+      "matchPackageNames": [
+        "*",
+        "!ghcr.io/moderato-dev/moderato-devcontainer"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Moderato lockstep: SDK, packages and devcontainer tag move together. Set automerge to true once the app's risk analysis is recorded (ADR-0010); patches only. Last of the update rules, so it wins over the generic automerge rules.",
+      "matchPackageNames": [
+        "Moderato.Sdk",
+        "Moderato.*",
+        "@moderato-dev/*",
+        "ghcr.io/moderato-dev/moderato-devcontainer"
+      ],
+      "groupName": "moderato",
+      "groupSlug": "moderato",
+      "automerge": false,
+      "minimumReleaseAge": "0 days"
+    },
+    {
+      "matchBaseBranches": [
+        "/^release\\/.*/"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    }
+  ],
+  "hostRules": [
+    {
+      "matchHost": "nuget.pkg.github.com",
+      "hostType": "nuget",
+      "username": "moderato-feed",
+      "password": "{{ secrets.MODERATO_PACKAGES_TOKEN }}"
+    },
+    {
+      "matchHost": "npm.pkg.github.com",
+      "hostType": "npm",
+      "token": "{{ secrets.MODERATO_PACKAGES_TOKEN }}"
+    },
+    {
+      "matchHost": "ghcr.io",
+      "hostType": "docker",
+      "username": "moderato-feed",
+      "password": "{{ secrets.MODERATO_PACKAGES_TOKEN }}"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tool versions in security.yml, marked with a '# renovate: datasource=... depName=...' line",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/security\\.yml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*\\w+_VERSION: (?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    }
+  ]
+}

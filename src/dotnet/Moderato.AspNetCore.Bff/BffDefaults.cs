@@ -1,8 +1,11 @@
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato/shell</c> (<c>auth.ts</c>).</summary>
+/// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato-dev/shell</c> (<c>auth.ts</c>).</summary>
 public static class BffDefaults
 {
+    /// <summary>The service key of the <see cref="Microsoft.Extensions.Caching.Distributed.IDistributedCache"/> that holds the server-side sessions (ADR-0047).</summary>
+    public const string SessionStoreKey = "Moderato.Bff.Session";
+
     /// <summary>The configuration section of <see cref="BffOptions"/>.</summary>
     public const string SectionName = "Moderato:Bff";
 
@@ -11,6 +14,32 @@ public static class BffDefaults
 
     /// <summary>The OpenID Connect scheme: only <c>/bff/login</c> challenges it, only <c>/bff/logout</c> signs out of it.</summary>
     public const string OpenIdConnectScheme = "Moderato.Bff.OpenIdConnect";
+
+    /// <summary>
+    /// The Windows sign-in scheme (Negotiate: Kerberos/NTLM, ADR-0036), added by
+    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffWindowsSignIn"/>: <c>/bff/login?scheme=windows</c>.
+    /// </summary>
+    public const string WindowsScheme = "windows";
+
+    /// <summary>
+    /// The local sign-in scheme (ASP.NET Core Identity accounts, ADR-0036), added by
+    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>: <c>/bff/login?scheme=local</c> redirects
+    /// to the sign-in form at <see cref="LocalSignInPath"/>.
+    /// </summary>
+    public const string LocalScheme = "local";
+
+    /// <summary>
+    /// The local sign-in form: <c>GET</c> serves it (with an antiforgery token), <c>POST</c> (form fields <c>userName</c>,
+    /// <c>password</c>, <c>returnUrl</c>, the token) checks the password and signs into the session cookie.
+    /// </summary>
+    public const string LocalSignInPath = "/bff/login/local";
+
+    /// <summary>
+    /// The rate limiter policy of the sign-in post: a fixed window of 10 posts per minute per remote IP, registered by
+    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>, enforced once the host calls
+    /// <c>app.UseRateLimiter()</c> (before the endpoints). Replace the policy by adding your own under this name.
+    /// </summary>
+    public const string LocalSignInRateLimiterPolicy = "moderato-bff-local-sign-in";
 
     /// <summary>The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.</summary>
     public const string CsrfHeaderName = "X-CSRF";
@@ -32,6 +61,12 @@ public static class BffDefaults
 
     /// <summary><c>GET /bff/user</c> with <c>X-CSRF: 1</c>: the signed-in user, or 401.</summary>
     public const string UserPath = "/bff/user";
+
+    /// <summary>
+    /// <c>GET /bff/signed-in</c>: the page the shell's session-expired dialog signs in to (<c>/bff/login?returnUrl=/bff/signed-in</c>, a new tab):
+    /// it posts <c>signed-in</c> on the <c>moderato-session</c> BroadcastChannel and closes itself (ADR-0047).
+    /// </summary>
+    public const string SignedInPath = "/bff/signed-in";
 
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";

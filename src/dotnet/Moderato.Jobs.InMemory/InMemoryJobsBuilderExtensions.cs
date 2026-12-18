@@ -24,6 +24,7 @@ public static class InMemoryJobsBuilderExtensions
         {
             services.TryAddSingleton(TimeProvider.System);
             services.AddSingleton(options);
+            services.AddSingleton(new JobProcessing(options.IsWorkerEnabled, IsCrossProcess: false));
             services.AddSingleton(provider => new InMemoryJobs(provider.GetRequiredService<TimeProvider>(), provider));
             services.AddSingleton<IJobBackend>(provider => provider.GetRequiredService<InMemoryJobs>());
             services.AddSingleton<IRecurringJobBackend>(provider => provider.GetRequiredService<InMemoryJobs>());

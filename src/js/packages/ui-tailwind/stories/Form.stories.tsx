@@ -1,4 +1,4 @@
-import { Button, ErrorSummary, Form, Stack, TextField } from '@moderato/ui-contracts';
+import { Button, ErrorSummary, Form, Stack, TextField } from '@moderato-dev/ui-contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

@@ -6,7 +6,7 @@ describe('Runtime config', () => {
     expect(parseRuntimeConfig({ apiBaseUrl: '/api' })).toEqual({
       apiBaseUrl: '/api',
       bffBaseUrl: '',
-      idleTimeoutMinutes: 30,
+      idleTimeoutMinutes: 0,
     });
   });
 

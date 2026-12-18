@@ -84,6 +84,7 @@ Moderato.AspNetCore.Bff.BffSignInScheme.Equals(Moderato.AspNetCore.Bff.BffSignIn
 Moderato.AspNetCore.Bff.BffSignInScheme.Name.get -> string!
 Moderato.AspNetCore.Bff.BffSignInScheme.Name.init -> void
 const Moderato.AspNetCore.Bff.BffDefaults.SchemesPath = "/bff/schemes" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SignedInPath = "/bff/signed-in" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.SignInSchemeClaimType = "bff_scheme" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.UnknownSignInScheme = "bff.unknown-sign-in-scheme" -> string!
 override Moderato.AspNetCore.Bff.BffSchemesResponse.Equals(object? obj) -> bool
@@ -96,3 +97,12 @@ static Moderato.AspNetCore.Bff.BffSchemesResponse.operator !=(Moderato.AspNetCor
 static Moderato.AspNetCore.Bff.BffSchemesResponse.operator ==(Moderato.AspNetCore.Bff.BffSchemesResponse? left, Moderato.AspNetCore.Bff.BffSchemesResponse? right) -> bool
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator !=(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator ==(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
+const Moderato.AspNetCore.Bff.BffDefaults.WindowsScheme = "windows" -> string!
+static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffWindowsSignIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFailed = "bff.sign-in-failed" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.LocalScheme = "local" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInPath = "/bff/login/local" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInRateLimiterPolicy = "moderato-bff-local-sign-in" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFormInvalid = "bff.sign-in-form-invalid" -> string!
+static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn<TUser>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+const Moderato.AspNetCore.Bff.BffDefaults.SessionStoreKey = "Moderato.Bff.Session" -> string!

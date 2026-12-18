@@ -1,0 +1,21 @@
+{
+  "all": [
+    "src/ModeratoApp.Host/",
+    "src/js/apps/web/",
+    "src/js/packages/",
+    "src/js/apps/e2e/tests/support/",
+    "src/js/apps/e2e/playwright.config.ts",
+    "src/js/apps/e2e/package.json",
+    "scripts/e2e/",
+    "personas.json",
+    "tools/",
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "global.json",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "areas": {
+    "@app": ["src/js/apps/e2e/tests/home.spec.ts"]
+  }
+}

@@ -1,4 +1,4 @@
-import { useUiEnvironment, type DescriptionListProps, type TableProps } from '@moderato/ui-contracts';
+import { useUiEnvironment, type DescriptionListProps, type TableProps } from '@moderato-dev/ui-contracts';
 import type { ReactElement } from 'react';
 import {
   Cell,

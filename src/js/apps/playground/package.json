@@ -1,6 +1,6 @@
 {
   "name": "@playground/app",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "private": true,
   "description": "Smallest Moderato app: shell, Tailwind adapter and one generated feature, against an MSW mock of the BFF and API.",
   "type": "module",
@@ -14,11 +14,11 @@
     "size": "moderato-size"
   },
   "dependencies": {
-    "@moderato/api": "workspace:*",
-    "@moderato/i18n": "workspace:*",
-    "@moderato/shell": "workspace:*",
-    "@moderato/ui-contracts": "workspace:*",
-    "@moderato/ui-tailwind": "workspace:*",
+    "@moderato-dev/api": "workspace:*",
+    "@moderato-dev/i18n": "workspace:*",
+    "@moderato-dev/shell": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
+    "@moderato-dev/ui-tailwind": "workspace:*",
     "@playground/features-demo": "workspace:*",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
@@ -26,9 +26,9 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@moderato/eslint-config": "workspace:*",
-    "@moderato/size-budget": "workspace:*",
-    "@moderato/tsconfig": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/size-budget": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

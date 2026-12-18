@@ -1,0 +1,66 @@
+# Moderato.Modularity.Generators
+
+Incremental source generators, found at compile time (no runtime scanning: ADR-0019, ADR-0044); each emits nothing in a project that does not call it. No runtime dependency.
+- `builder.AddReferencedModules()` in a host project adds every module the project references, as explicit `builder.AddModule<T>()` lines in the generated `AppModules.g.cs`.
+- `ReferencedModuleMigrations.MigrateReferencedModules(connectionString, loggerFactory, cancellationToken)` in the app's Migrator runs every referenced module's migrations (ADR-0005), as explicit `<M>Migrations.MigrateUp(...)` lines in the generated `ReferencedModuleMigrations.g.cs`.
+
+## Install
+1. Via `Moderato.Layer.Host` in each host project (web host, worker host), or `<PackageReference Include="Moderato.Modularity.Generators" />` (the Migrator).
+2. The host references the module projects (`<ProjectReference Include="../*/*.Module/*.Module.csproj" />`); its `AppModules.cs` calls the method.
+3. The Migrator references the modules' migrations (`<ProjectReference Include="../*/*.Database.Migrations/*.Database.Migrations.csproj" />`), each marked `[assembly: ModuleMigrationsAssembly(...)]` ([Moderato.Migrations](Moderato.Migrations.md)); its `DatabaseMigrations.RunAsync` calls the method before the audit module.
+
+## Use
+```csharp
+// <App>.Host/AppModules.cs — Program.cs calls builder.AddAppModules()
+internal static class AppModules
+{
+    public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
+    {
+        builder.AddReferencedModules();   // generated: AppModules.g.cs
+        return builder;
+    }
+}
+```
+```csharp
+// Generated (IDE: Dependencies > Analyzers > Moderato.Modularity.Generators > AppModules.g.cs)
+public static IHostApplicationBuilder AddReferencedModules(this IHostApplicationBuilder builder)
+{
+    builder.AddModule<global::Catalog.Module.CatalogModule>();
+    builder.AddModule<global::Orders.Module.OrdersModule>();
+    return builder;
+}
+```
+
+```csharp
+// <App>.Migrator/DatabaseMigrations.cs — RunAsync, before AuditMigrations.MigrateUp
+ReferencedModuleMigrations.MigrateReferencedModules(name => ConnectionString(configuration, name), loggerFactory, cancellationToken);
+
+// Generated (ReferencedModuleMigrations.g.cs, namespace Moderato.Migrations)
+public static void MigrateReferencedModules(Func<string, string> connectionString, ILoggerFactory? loggerFactory, CancellationToken cancellationToken)
+{
+    cancellationToken.ThrowIfCancellationRequested();
+    global::Catalog.Database.Migrations.CatalogMigrations.MigrateUp(connectionString("Catalog"), loggerFactory);
+    cancellationToken.ThrowIfCancellationRequested();
+    global::Orders.Database.Migrations.OrdersMigrations.MigrateUp(connectionString("Orders"), loggerFactory);
+}
+```
+
+## Behaviour
+|Case|Result|
+|-|-|
+|Module found|Public, non-abstract, non-generic class implementing `IModule` with a public parameterless constructor, in a referenced assembly (also transitively, e.g. through a package)|
+|Order|By fully qualified type name|
+|Framework module (`IFrameworkModule`, e.g. the audit module)|Left out: it takes options (`AddAuditModule(...)`)|
+|Module declared in the host project itself|Left out (a host has no modules of its own)|
+|Project does not call `AddReferencedModules()`|No generated file; calling it without the generator does not compile|
+|Module added twice (generated and by hand)|`AddModule` throws at start|
+|Migrations found|A referenced assembly with `[assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), <name>)]`; an unmarked one (e.g. the audit module's, which the Migrator calls itself) is left out|
+|Migrations order|By fully qualified `<M>Migrations` name; cancellation checked before each module|
+
+## Eject
+A Migrator that runs a subset: copy the generated body of `MigrateReferencedModules` into `DatabaseMigrations.cs` in place of the call.
+A host that runs a subset of the modules: copy the generated body into `AppModules.cs` in place of the `AddReferencedModules()` call and delete the lines it does not run. `HostConventions.EverySubscriptionAndJobHasAHost` (`Moderato.Testing.Architecture`) checks that every subscription and job still has a host.
+
+## Rules
+- [Architecture: wiring](../../dotnet-backend/references/architecture.md)
+- ADR-0019 (compile-time generation), ADR-0044 (hosts and app modules), ADR-0005 (the Migrator)

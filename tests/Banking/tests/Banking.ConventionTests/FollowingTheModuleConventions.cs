@@ -20,7 +20,8 @@ public sealed class FollowingTheModuleConventions
         .Application(typeof(DepositHandler).Assembly)
         .Infrastructure(typeof(BankingDbContext).Assembly, typeof(SanctionsScreeningClient).Assembly)
         .Api(typeof(Banking.Api.BankingPolicies).Assembly)
-        .Module(typeof(Banking.Module.BankingModule).Assembly));
+        .Module(typeof(Banking.Module.BankingModule).Assembly)
+        .Migrations(typeof(Banking.Database.Migrations.BankingMigrations).Assembly));
 
     [Fact]
     public void The_domain_sees_only_the_BCL_and_the_framework_kernel() => Banking.DomainIsPure();
@@ -33,6 +34,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();

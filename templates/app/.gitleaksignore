@@ -1,0 +1,5 @@
+# gitleaks triage (ADR-0037): one fingerprint per line, copied from the finding (commit:file:rule:line).
+# Every entry has a reason (comment line above it) and an expiry date in that comment; remove the line when it expires.
+# Example:
+# Reason: test fixture, not a real key. Expires 2027-03-31.
+# 0123abcd:src/Fixtures/key.txt:generic-api-key:1
