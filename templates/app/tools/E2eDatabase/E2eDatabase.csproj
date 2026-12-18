@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Creates and drops the throwaway database of an end-to-end run (scripts/e2e/run.mjs): no sqlcmd needed on the machine.
-    NOT deployed. Usage: dotnet run --project tools/E2eDatabase create|drop NAME; server: MODERATO_TEST_SQL
+    NOT deployed. Usage (from the app folder): dotnet run, project tools/E2eDatabase, arguments create|drop NAME; server: MODERATO_TEST_SQL
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
