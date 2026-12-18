@@ -231,6 +231,54 @@ describe('The session-expired dialog', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it('a user check started before the session expired does not close the dialog', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    const fetch = vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)));
+    const watch = createSessionWatch({ auth: createBffAuth({ bffBaseUrl: '', fetch }) });
+
+    const pending = watch.check();
+    watch.expire();
+    answer(json(user));
+    await pending;
+
+    expect(watch.isExpired()).toBe(true);
+  });
+
+  it('a user check started before another tab signed out does not close the dialog', async () => {
+    const [mine, other] = channelPair();
+    let answer: (response: Response) => void = () => undefined;
+    const fetch = vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)));
+    const watch = createSessionWatch({ auth: createBffAuth({ bffBaseUrl: '', fetch }), createChannel: () => mine });
+    const stop = watch.start();
+
+    const pending = watch.check();
+    other.postMessage('signed-out');
+    answer(json(user));
+    await pending;
+    stop();
+
+    expect(watch.isExpired()).toBe(true);
+  });
+
+  it('a later check does not reload the user after a signed-in message whose check failed on the network', async () => {
+    const [mine, other] = channelPair();
+    const responses = [() => Promise.reject(new TypeError('Failed to fetch')), () => Promise.resolve(json(user))];
+    const fetch = vi.fn(() => responses.shift()?.() ?? Promise.resolve(json(user)));
+    const watch = createSessionWatch({ auth: createBffAuth({ bffBaseUrl: '', fetch }), createChannel: () => mine });
+    const reloaded = vi.fn();
+    watch.onSignedIn(reloaded);
+    const stop = watch.start();
+
+    other.postMessage('signed-in');
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+    await watch.check();
+    stop();
+
+    expect(reloaded).not.toHaveBeenCalled();
+  });
+
   it('does nothing in an app without sign-in', () => {
     const watch = createSessionWatch({ auth: false });
 

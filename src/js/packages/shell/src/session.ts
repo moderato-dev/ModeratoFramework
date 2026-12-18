@@ -83,6 +83,8 @@ export function createSessionWatch({
       }
     } catch {
       // Network error or a failing server: offline is not signed out, and the next check tries again.
+      // The signed-in message this check was for is not carried over to a later, unrelated check.
+      if (id === latestCheck) reloadUser = false;
     }
   };
   return {
@@ -96,7 +98,9 @@ export function createSessionWatch({
       return () => signedInListeners.delete(listener);
     },
     expire() {
-      if (auth) set(true);
+      if (!auth) return;
+      latestCheck++;
+      set(true);
     },
     check,
     signIn() {
@@ -121,7 +125,10 @@ export function createSessionWatch({
         if (event.data === 'signed-in') {
           reloadUser = true;
           void check();
-        } else if (event.data === 'signed-out') set(true);
+        } else if (event.data === 'signed-out') {
+          latestCheck++;
+          set(true);
+        }
       });
       return () => {
         document.removeEventListener('visibilitychange', onVisible);
