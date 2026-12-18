@@ -8,7 +8,7 @@
 |Global store|Only if truly needed|
 
 ## API layer (`@moderato-dev/api`, source `src/js/packages/api/src`)
-- Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> --output src/api/schema.gen.ts`; `moderato-api check` (same args) fails when the file is out of date; `build` runs it. Also types the HTTP `QUERY` verb.
+- Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> [--tags <Module>] --output src/api/generated` writes one typed function per `operationId`, HTTP `QUERY` included; `moderato-api check` (same args) fails when the folder is out of date; `build` runs it. Import from `./generated`, never read or edit it; `orval` is a devDependency of every package that generates.
 - The generated client (ADR-0048) calls `apiFetch`, the mutator of `@moderato-dev/api`: `createApiFetch({ baseUrl })`; in apps use the shell's `appFetch` (created after startup). It returns the 2xx body (`undefined` for 204) or throws `ApiProblem`; an aborted request throws its `AbortError` and is not reported.
 - Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (`init.idempotencyKey` sets it on any method; `useApiMutation` keeps one per `mutate` variables object across retries and re-submits). Pass a new variables object per intended action and never change it in place: the key belongs to the object (reuse replays the first response, in-place change gets a 422).
 - Concurrency: `ifMatch(data)` (or a version number) returns `{ headers: { 'If-Match': '"<version>"' } }` from the `version` in the body, no ETag is kept on the data: `updatePriceList(id, body, ifMatch(performance))`.
