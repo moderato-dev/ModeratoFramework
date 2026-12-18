@@ -54,6 +54,11 @@ export async function main(argv: string[]): Promise<number> {
     if (tags.length && !hasTaggedOperations(document, tags)) {
       const missing = `no operation tagged ${tags.join(', ')} in ${relative(cwd, input)}: build the host first (the tag is the module name).`;
       if (command === 'check' && holdsStarter(output)) {
+        // A misspelled module must not stay green: CI has no excuse, the host is built there.
+        if (process.env.CI) {
+          console.error(`${relative(cwd, output)} still holds the starter client: ${missing}`);
+          return 1;
+        }
         console.warn(`${relative(cwd, output)} holds the starter client: ${missing}`);
         return 0;
       }

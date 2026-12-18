@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { generateClient, writeClient, type GeneratedFiles } from '../src/node/generate.js';
+import { filterByTags, generateClient, writeClient, type GeneratedFiles } from '../src/node/generate.js';
 import { main } from '../src/node/cli.js';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
@@ -138,9 +138,50 @@ describe('a feature generated for a module', () => {
 
   it('check passes with a warning while the folder holds the starter client', async () => {
     work = setup(['index.ts']);
+    vi.stubEnv('CI', '');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(await main(['check', ...args(work)])).toBe(0);
     expect(warn.mock.calls.flat().join('\n')).toContain('no operation tagged Nope');
+    vi.unstubAllEnvs();
+  });
+
+  it('prunes models reached through a discriminator mapping or a percent-encoded reference', () => {
+    const doc = {
+      openapi: '3.2.0',
+      info: { title: 't', version: '1' },
+      paths: {
+        '/a': {
+          get: {
+            operationId: 'GetA',
+            tags: ['M'],
+            responses: {
+              '200': {
+                description: 'ok',
+                content: { 'application/json': { schema: { $ref: '#/components/schemas/Base' } } },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          Base: { type: 'object', discriminator: { propertyName: 'k', mapping: { d: 'Derived' } } },
+          Derived: { type: 'object', properties: { x: { $ref: '#/components/schemas/Odd%20Name' } } },
+          'Odd Name': { type: 'object' },
+          Other: { type: 'object' },
+        },
+      },
+    };
+    const kept = (filterByTags(doc, ['M']).components as { schemas: object }).schemas;
+    expect(Object.keys(kept).sort()).toEqual(['Base', 'Derived', 'Odd Name']);
+  });
+
+  it('check fails in CI even while the folder holds the starter, so a misspelled module is found', async () => {
+    work = setup(['index.ts']);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.stubEnv('CI', 'true');
+    expect(await main(['check', ...args(work)])).toBe(1);
+    vi.unstubAllEnvs();
   });
 
   it('check fails for an empty filter when the folder is not the starter', async () => {

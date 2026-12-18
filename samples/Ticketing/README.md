@@ -36,7 +36,7 @@ pnpm install
 pnpm api:generate && pnpm -r run generate   # web + every feature's src/api/generated; `pnpm api:check` fails on drift
 pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
 pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in apps/web/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 

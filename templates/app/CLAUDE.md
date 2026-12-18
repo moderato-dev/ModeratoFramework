@@ -38,7 +38,7 @@ dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregat
 <!--#endif -->
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json
 pnpm build | lint | typecheck | test | size      # turbo over src/js; `pnpm api:check` fails on a drifted API client
-pnpm gen:feature --args <name>        # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
+pnpm gen:feature --args <name> <Module>  # frontend feature package in src/js/features; then register it in apps/web/src/features.ts
 pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API to https://localhost:7180
 ```
 

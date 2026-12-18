@@ -39,39 +39,58 @@ export function filterByTags(document: Json, tags: readonly string[]): Json {
 }
 
 /** Whether any operation of the document carries one of `tags`. */
-export const hasTaggedOperations = (document: Json, tags: readonly string[]): boolean =>
-  isObject(filterByTags(document, tags).paths) && Object.keys(filterByTags(document, tags).paths as Json).length > 0;
+export const hasTaggedOperations = (document: Json, tags: readonly string[]): boolean => {
+  const { paths } = filterByTags(document, tags);
+  return isObject(paths) && Object.keys(paths).length > 0;
+};
+
+/** `#/components/<kind>/<name>` → `<kind>/<name>` with the JSON pointer escapes resolved (percent-decoding first, then `~1`, `~0`: RFC 6901). */
+function componentKey(ref: string): string | undefined {
+  if (!ref.startsWith('#/components/')) return undefined;
+  try {
+    return ref
+      .slice('#/components/'.length)
+      .split('/')
+      .map((part) => decodeURIComponent(part).replace(/~1/g, '/').replace(/~0/g, '~'))
+      .join('\u0000');
+  } catch {
+    return undefined;
+  }
+}
 
 /** Drops the component schemas, parameters and responses no operation references (transitively): a module's model holds only its own types. */
 function pruneComponents(document: Json): Json {
   if (!isObject(document.components)) return document;
   const components = document.components;
   const used = new Set<string>();
+  const use = (ref: string): void => {
+    const key = componentKey(ref);
+    if (key === undefined || used.has(key)) return;
+    used.add(key);
+    const [kind, name] = key.split('\u0000');
+    const group = kind === undefined ? undefined : components[kind];
+    if (name !== undefined && isObject(group)) visit(group[name]);
+  };
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) node.forEach(visit);
     else if (isObject(node)) {
       for (const [key, value] of Object.entries(node)) {
-        if (key === '$ref' && typeof value === 'string' && value.startsWith('#/components/')) {
-          if (used.has(value)) continue;
-          used.add(value);
-          const [kind, name] = value.slice('#/components/'.length).split('/');
-          const target =
-            kind !== undefined && name !== undefined && isObject(components[kind])
-              ? components[kind][decodeURIComponent(name.replace(/~1/g, '/').replace(/~0/g, '~'))]
-              : undefined;
-          visit(target);
-        } else visit(value);
+        if (key === '$ref' && typeof value === 'string') use(value);
+        // A discriminator maps values to schemas by `$ref` or by bare schema name.
+        else if (key === 'mapping' && isObject(value))
+          for (const target of Object.values(value))
+            if (typeof target === 'string') use(target.startsWith('#') ? target : `#/components/schemas/${target}`);
+        visit(value);
       }
     }
   };
   visit(document.paths);
+  visit(document.webhooks);
   const pruned: Json = {};
   for (const [kind, entries] of Object.entries(components)) {
     if (kind === 'securitySchemes' || !isObject(entries)) pruned[kind] = entries;
     else
-      pruned[kind] = Object.fromEntries(
-        Object.entries(entries).filter(([name]) => used.has(`#/components/${kind}/${name}`)),
-      );
+      pruned[kind] = Object.fromEntries(Object.entries(entries).filter(([name]) => used.has(`${kind}\u0000${name}`)));
   }
   return { ...document, components: pruned };
 }

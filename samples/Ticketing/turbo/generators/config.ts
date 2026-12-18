@@ -1,4 +1,4 @@
-// `pnpm gen:feature` (turbo gen) discovers this file. The only question left is the feature's name.
+// `pnpm gen:feature` (turbo gen) discovers this file. The questions left are the feature's name and its backend module (the OpenAPI tag).
 import { registerModeratoGenerators } from '@moderato-dev/generators';
 import type { PlopTypes } from '@turbo/gen';
 
