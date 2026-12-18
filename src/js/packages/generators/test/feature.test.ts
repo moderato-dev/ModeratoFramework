@@ -46,6 +46,7 @@ describe('The feature template', () => {
 
   it('fails the build when generated code drifts from its sources', () => {
     expect(pkg.scripts['build']).toContain('moderato-api check');
+    expect(pkg.scripts['build']).toContain('--output src/api/generated');
     expect(pkg.scripts['build']).toContain('moderato-i18n check');
   });
 
@@ -113,7 +114,7 @@ describe('The feature template', () => {
 
   it('calls its module under /api, as the host mounts it (ADR-0044)', () => {
     expect(template.files['openapi/customer-notes.json']).toContain('"/api/customer-notes/{id}"');
-    expect(template.files['src/api/index.ts']).toContain("'/api/customer-notes/{id}'");
+    expect(template.files['openapi/customer-notes.json']).toContain('"operationId": "GetCustomerNotes"');
     expect(template.files['test/CustomerNotes.test.tsx']).toContain("url.pathname === '/api/customer-notes'");
   });
 
@@ -127,7 +128,10 @@ describe('The feature template', () => {
 describe('Rendering a feature', () => {
   it('adds the generated API and message types, so it builds at once', async () => {
     const feature = await renderFeature(options);
-    expect(feature.files['src/api/schema.gen.ts']).toContain('"/api/customer-notes/{id}"');
+    expect(feature.files['src/api/generated/index.ts']).toContain("export * from './customer-notes/customer-notes.js'");
+    expect(feature.files['src/api/generated/customer-notes/customer-notes.ts']).toContain(
+      'export const getCustomerNotes = async (',
+    );
     expect(feature.files['src/locales/messages.gen.ts']).toContain("'customer-notes': CustomerNotesMessages");
   });
 });

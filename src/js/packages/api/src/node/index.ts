@@ -1,1 +1,8 @@
-export { generateSchema, type GenerateSchemaOptions } from './generate.js';
+export {
+  changedFiles,
+  filterByTags,
+  generateClient,
+  writeClient,
+  type GenerateClientOptions,
+  type GeneratedFiles,
+} from './generate.js';

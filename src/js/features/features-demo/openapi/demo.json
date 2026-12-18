@@ -9,6 +9,7 @@
     "/api/demo": {
       "get": {
         "operationId": "ListDemo",
+        "tags": ["Demo"],
         "parameters": [
           {
             "name": "page",
@@ -63,6 +64,7 @@
     "/api/demo/{id}": {
       "get": {
         "operationId": "GetDemo",
+        "tags": ["Demo"],
         "parameters": [
           {
             "name": "id",

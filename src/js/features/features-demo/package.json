@@ -14,8 +14,8 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/demo.json --output src/api/schema.gen.ts && moderato-i18n generate",
-    "build": "moderato-api check --input openapi/demo.json --output src/api/schema.gen.ts && moderato-i18n check && tsc -p tsconfig.build.json",
+    "generate": "moderato-api generate --input openapi/demo.json --output src/api/generated && moderato-i18n generate",
+    "build": "moderato-api check --input openapi/demo.json --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --sources src",
     "test": "vitest run"

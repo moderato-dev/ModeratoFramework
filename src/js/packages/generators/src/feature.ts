@@ -21,7 +21,7 @@ export interface FeatureTemplate {
   directory: string;
   packageName: string;
   namespace: string;
-  /** Relative path → content. The generated `schema.gen.ts` and `messages.gen.ts` are added by `generateFeature`. */
+  /** Relative path → content. The generated generated API client and `messages.gen.ts` are added by `generateFeature`. */
   files: Record<string, string>;
   /** Paths of the inputs for code generation. */
   openApiPath: string;
@@ -60,11 +60,11 @@ function packageJson(n: FeatureNames, o: FeatureOptions) {
     exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
     files: ['dist'],
     scripts: {
-      generate: `moderato-api generate --input openapi/${n.kebab}.json --output src/api/schema.gen.ts && moderato-i18n generate`,
+      generate: `moderato-api generate --input openapi/${n.kebab}.json --output src/api/generated && moderato-i18n generate`,
       build:
         'moderato-api check --input openapi/' +
         n.kebab +
-        '.json --output src/api/schema.gen.ts && moderato-i18n check && tsc -p tsconfig.build.json',
+        '.json --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json',
       typecheck: 'tsc -p tsconfig.json',
       lint: 'eslint . && moderato-i18n validate --sources src',
       test: 'vitest run',
@@ -149,6 +149,7 @@ function openApi(n: FeatureNames) {
       [`/api/${n.kebab}`]: {
         get: {
           operationId: `List${n.pascal}`,
+          tags: [n.pascal],
           parameters: [
             { name: 'page', in: 'query', schema: { type: 'integer', format: 'int32', default: 1 } },
             { name: 'pageSize', in: 'query', schema: { type: 'integer', format: 'int32', default: 25 } },
@@ -166,6 +167,7 @@ function openApi(n: FeatureNames) {
       [`/api/${n.kebab}/{id}`]: {
         get: {
           operationId: `Get${n.pascal}`,
+          tags: [n.pascal],
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
           responses: {
             '200': {
@@ -262,20 +264,17 @@ function locales(n: FeatureNames): Record<string, Record<string, string>> {
 
 function apiModule(n: FeatureNames) {
   return `import { queryScope } from '@moderato-dev/api';
-import { appApi } from '@moderato-dev/shell';
 import type { ${n.pascal}Search } from '../search.js';
-import type { paths } from './schema.gen.js';
-
-/** The feature's typed client: same instance as the rest of the app (CSRF, traceparent, 401 → login). */
-export const api = appApi<paths>();
+import { get${n.pascal} as get${n.pascal}Request, list${n.pascal} as list${n.pascal}Request } from './generated/index.js';
 
 /** Query keys start with '${n.kebab}': invalidate \`${n.camel}Queries.all()\` after a change. */
-export const ${n.camel}Queries = queryScope(api, '${n.kebab}');
+export const ${n.camel}Queries = queryScope('${n.kebab}');
 
 export const list${n.pascal} = ({ page, pageSize, q }: ${n.pascal}Search) =>
-  ${n.camel}Queries.get('list', '/api/${n.kebab}', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
+  ${n.camel}Queries.queryOptions('list', (init) => list${n.pascal}Request({ page, pageSize, ...(q ? { search: q } : {}) }, init), [page, pageSize, q]);
 
-export const get${n.pascal} = (id: string) => ${n.camel}Queries.get('detail', '/api/${n.kebab}/{id}', { params: { path: { id } } });
+export const get${n.pascal} = (id: string) =>
+  ${n.camel}Queries.queryOptions('detail', (init) => get${n.pascal}Request(id, init), [id]);
 `;
 }
 

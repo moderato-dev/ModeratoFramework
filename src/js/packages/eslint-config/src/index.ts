@@ -65,7 +65,16 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
   const { tsconfigRootDir, role, typeChecked = true } = options;
   const react = role !== 'node';
   const configs: Linter.Config[] = [
-    { ignores: ['**/dist/**', '**/coverage/**', '**/storybook-static/**', '**/*.gen.ts', ...(options.ignores ?? [])] },
+    {
+      ignores: [
+        '**/dist/**',
+        '**/coverage/**',
+        '**/storybook-static/**',
+        '**/*.gen.ts',
+        '**/generated/**',
+        ...(options.ignores ?? []),
+      ],
+    },
     js.configs.recommended,
     ...((typeChecked ? tseslint.configs.strictTypeChecked : tseslint.configs.strict) as Linter.Config[]),
     {

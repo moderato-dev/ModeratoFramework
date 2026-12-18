@@ -1,130 +1,134 @@
-import openapiTS, { astToString } from 'openapi-typescript';
-import ts from 'typescript';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { generate } from 'orval';
 
-export interface GenerateSchemaOptions {
-  /** Shown in the header (path of the committed OpenAPI file). */
-  source: string;
+export interface GenerateClientOptions {
+  /** Keep only the operations that have one of these tags (until #85 splits the host document per module). */
+  tags?: readonly string[];
+  /** Module that exports `apiFetch`; default the shell's instance (`appFetch`). */
+  fetch?: string;
 }
 
 type Json = Record<string, unknown>;
 
-/** Synthetic path prefix: the QUERY operation travels as a `post` of this path through openapi-typescript. */
-const marker = '\u0000QUERY ';
+/** Relative path (forward slashes) → content of every generated file. */
+export type GeneratedFiles = Record<string, string>;
 
 const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/**
- * openapi-typescript 7 ignores OpenAPI 3.2 `query` operations (and 3.1 `x-oai-additionalOperations.QUERY`).
- * Move each to a synthetic path as `post` so it is typed, then put it back as `query` on the real path in the AST.
- */
-function liftQueryOperations(document: Json): { document: Json; queryPaths: string[] } {
-  if (!isObject(document.paths)) return { document, queryPaths: [] };
+const standardMethods = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace', 'query'];
+
+/** The document with only the operations tagged with one of `tags` (paths left without an operation are dropped). */
+export function filterByTags(document: Json, tags: readonly string[]): Json {
+  if (!isObject(document.paths)) return document;
+  const wanted = new Set(tags);
+  const keep = (operation: unknown) =>
+    isObject(operation) && Array.isArray(operation.tags) && operation.tags.some((t) => wanted.has(String(t)));
   const paths: Json = {};
-  const queryPaths: string[] = [];
   for (const [path, item] of Object.entries(document.paths)) {
-    if (!isObject(item)) {
-      paths[path] = item;
-      continue;
+    if (!isObject(item)) continue;
+    const kept: Json = {};
+    for (const [key, value] of Object.entries(item)) {
+      if (!standardMethods.includes(key) || keep(value)) kept[key] = value;
     }
-    const { query, ['x-oai-additionalOperations']: additional, ...rest } = item;
-    const fromExtension = isObject(additional) ? additional.QUERY : undefined;
-    const operation = query ?? fromExtension;
-    const others = isObject(additional)
-      ? Object.fromEntries(Object.entries(additional).filter(([m]) => m !== 'QUERY'))
-      : {};
-    paths[path] = Object.keys(others).length ? { ...rest, 'x-oai-additionalOperations': others } : rest;
-    if (isObject(operation)) {
-      paths[`${marker}${path}`] = {
-        ...(isObject(rest.parameters) || Array.isArray(rest.parameters) ? { parameters: rest.parameters } : {}),
-        post: operation,
-      };
-      queryPaths.push(path);
-    }
+    if (standardMethods.some((m) => m in kept)) paths[path] = kept;
   }
-  return { document: { ...document, paths }, queryPaths };
+  return { ...document, paths };
 }
 
-const nameOf = (member: ts.TypeElement): string | undefined =>
-  member.name && (ts.isStringLiteral(member.name) || ts.isIdentifier(member.name)) ? member.name.text : undefined;
+const fetchFile = (fetch: string | undefined) =>
+  fetch === undefined
+    ? "export { appFetch as apiFetch } from '@moderato-dev/shell';\n"
+    : `export { apiFetch } from '${fetch}';\n`;
 
-function withQueryMembers(nodes: readonly ts.Node[], queryPaths: readonly string[]): ts.Node[] {
-  if (!queryPaths.length) return [...nodes];
-  const f = ts.factory;
-  return nodes.map((node) => {
-    if (!ts.isInterfaceDeclaration(node) || node.name.text !== 'paths') return node;
-    const members = [...node.members];
-    const realByPath = new Map(members.map((m) => [nameOf(m), m]));
-    const result: ts.TypeElement[] = [];
-    const queryTypes = new Map<string, ts.TypeNode>();
-    for (const member of members) {
-      const name = nameOf(member);
-      if (
-        name?.startsWith(marker) &&
-        ts.isPropertySignature(member) &&
-        member.type &&
-        ts.isTypeLiteralNode(member.type)
-      ) {
-        const post = member.type.members.find((m) => nameOf(m) === 'post');
-        if (post && ts.isPropertySignature(post) && post.type) queryTypes.set(name.slice(marker.length), post.type);
-      }
-    }
-    const queryMember = (type: ts.TypeNode): ts.PropertySignature =>
-      f.createPropertySignature(undefined, f.createIdentifier('query'), undefined, type);
-    for (const member of members) {
-      const name = nameOf(member);
-      if (name?.startsWith(marker)) {
-        const path = name.slice(marker.length);
-        if (
-          realByPath.has(path) ||
-          !ts.isPropertySignature(member) ||
-          !member.type ||
-          !ts.isTypeLiteralNode(member.type)
-        )
-          continue;
-        // Path with only a QUERY operation: rename the synthetic member, `post` becomes `query`.
-        const type = member.type.members.map((m) =>
-          nameOf(m) === 'post' && ts.isPropertySignature(m) && m.type ? queryMember(m.type) : m,
-        );
-        result.push(
-          f.createPropertySignature(undefined, f.createStringLiteral(path), undefined, f.createTypeLiteralNode(type)),
-        );
-        continue;
-      }
-      const queryType = name ? queryTypes.get(name) : undefined;
-      if (queryType && ts.isPropertySignature(member) && member.type && ts.isTypeLiteralNode(member.type)) {
-        const type = [...member.type.members, queryMember(queryType)];
-        result.push(
-          f.updatePropertySignature(
-            member,
-            member.modifiers,
-            member.name,
-            member.questionToken,
-            f.createTypeLiteralNode(type),
-          ),
-        );
-        continue;
-      }
-      result.push(member);
-    }
-    return f.updateInterfaceDeclaration(
-      node,
-      node.modifiers,
-      node.name,
-      node.typeParameters,
-      node.heritageClauses,
-      result,
+/** What orval checks the mutator file for while it runs; replaced by {@link fetchFile} afterwards. */
+const mutatorStub = `export const apiFetch = async <T>(url: string, init?: RequestInit): Promise<T> => {
+  void url;
+  void init;
+  return undefined as T;
+};
+`;
+
+/** orval leaves the `model` folder import and a `.././` segment as they are; NodeNext needs `index.js`. */
+const withExplicitImports = (content: string): string =>
+  content
+    .replace(/from '(\.\.?)\/model'/g, "from '$1/model/index.js'")
+    .replace(/from '\.\.\/\.\/fetch\.js'/g, "from '../fetch.js'");
+
+function readTree(root: string, directory = root, into: GeneratedFiles = {}): GeneratedFiles {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) readTree(root, path, into);
+    else into[path.slice(root.length + 1).replace(/\\/g, '/')] = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+  }
+  return into;
+}
+
+/**
+ * Runs orval (fetch client, one function per operationId, `apiFetch` as the mutator) on the OpenAPI document
+ * and returns the files: `<tag>/<tag>.ts`, `model/`, `index.ts` and the two-line `fetch.ts`. Writes nothing outside a temp folder.
+ */
+export async function generateClient(document: Json, options: GenerateClientOptions = {}): Promise<GeneratedFiles> {
+  const work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
+  const log = console.log;
+  try {
+    const input = join(work, 'openapi.json');
+    const out = join(work, 'generated');
+    mkdirSync(out, { recursive: true });
+    writeFileSync(input, JSON.stringify(options.tags?.length ? filterByTags(document, options.tags) : document));
+    writeFileSync(join(out, 'fetch.ts'), mutatorStub);
+    console.log = () => undefined;
+    await generate(
+      {
+        input: { target: input },
+        output: {
+          target: join(out, 'api.ts'),
+          schemas: join(out, 'model'),
+          mode: 'tags-split',
+          client: 'fetch',
+          clean: false,
+          // Relative imports with a `.js` extension: valid under NodeNext and Bundler alike.
+          tsconfig: { compilerOptions: { module: 'nodenext', moduleResolution: 'nodenext' } },
+          override: {
+            fetch: { includeHttpResponseReturnType: false },
+            mutator: { path: join(out, 'fetch.ts'), name: 'apiFetch' },
+          },
+        },
+      },
+      work,
     );
-  });
+    console.log = log;
+    writeFileSync(join(out, 'fetch.ts'), fetchFile(options.fetch));
+    return Object.fromEntries(
+      Object.entries(readTree(out)).map(([path, content]) => [path, withExplicitImports(content)]),
+    );
+  } finally {
+    console.log = log;
+    rmSync(work, { recursive: true, force: true });
+  }
 }
 
-/** TypeScript types (`paths`, `components`, `operations`) for openapi-fetch, including QUERY operations. */
-export async function generateSchema(document: Json, options: GenerateSchemaOptions): Promise<string> {
-  const lifted = liftQueryOperations(document);
-  const ast = await openapiTS(lifted.document as unknown as Parameters<typeof openapiTS>[0], {
-    silent: true,
-    defaultNonNullable: false,
-  });
-  const body = astToString(withQueryMembers(ast, lifted.queryPaths)).replace(/\r\n/g, '\n');
-  return `// Generated by moderato-api from ${options.source}. Do not edit: run \`moderato-api generate\`.\n${body}`;
+/** The files whose content differs from what is on disk in `directory` (missing, changed or no longer generated). */
+export function changedFiles(directory: string, files: GeneratedFiles): string[] {
+  let existing: GeneratedFiles = {};
+  try {
+    existing = readTree(directory);
+  } catch {
+    // no folder yet: everything is missing
+  }
+  return [...new Set([...Object.keys(files), ...Object.keys(existing)])]
+    .filter((path) => files[path] !== existing[path])
+    .sort();
+}
+
+/** Replaces the generated folder with `files`. */
+export function writeClient(directory: string, files: GeneratedFiles): void {
+  rmSync(directory, { recursive: true, force: true });
+  for (const [path, content] of Object.entries(files)) {
+    const target = join(directory, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  }
 }

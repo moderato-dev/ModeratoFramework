@@ -1,10 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { generateSchema } from '@moderato-dev/api/node';
+import { generateClient } from '@moderato-dev/api/node';
 import { generateMessageTypes } from '@moderato-dev/i18n/node';
 import { featureTemplate, type FeatureOptions } from './feature.js';
 
-/** Every file of the feature, including the generated API types and message types, so it builds at once. */
+/** Every file of the feature, including the generated API client and message types, so it builds at once. */
 export async function renderFeature(
   options: FeatureOptions,
 ): Promise<{ directory: string; packageName: string; files: Record<string, string> }> {
@@ -13,7 +13,7 @@ export async function renderFeature(
   const baseLocale = template.files[template.baseLocalePath];
   if (openApi === undefined || baseLocale === undefined)
     throw new Error('The feature template lacks its OpenAPI document or base locale.');
-  const schema = await generateSchema(JSON.parse(openApi) as Record<string, unknown>, { source: template.openApiPath });
+  const client = await generateClient(JSON.parse(openApi) as Record<string, unknown>);
   const messages = generateMessageTypes({
     namespace: template.namespace,
     source: template.baseLocalePath.slice(template.baseLocalePath.lastIndexOf('/') + 1),
@@ -22,7 +22,11 @@ export async function renderFeature(
   return {
     directory: template.directory,
     packageName: template.packageName,
-    files: { ...template.files, 'src/api/schema.gen.ts': schema, 'src/locales/messages.gen.ts': messages },
+    files: {
+      ...template.files,
+      ...Object.fromEntries(Object.entries(client).map(([path, content]) => [`src/api/generated/${path}`, content])),
+      'src/locales/messages.gen.ts': messages,
+    },
   };
 }
 
