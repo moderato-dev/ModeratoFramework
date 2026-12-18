@@ -5,7 +5,7 @@ import { createMemoryHistory, createRoute } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  appApi,
+  appFetch,
   createAppRouter,
   createBffAuth,
   createSessionWatch,
@@ -314,9 +314,7 @@ describe('startApp', () => {
     await startApp({ router, queryClient, components, container });
     await screen.findByLabelText('Note');
 
-    await appApi<{ '/ping': { get: { responses: { 200: object } } } }>()
-      .get('/ping')
-      .catch(() => undefined);
+    await appFetch('/ping').catch(() => undefined);
 
     expect(await screen.findByRole('alertdialog', { name: 'You have been signed out' })).toBeTruthy();
     vi.unstubAllGlobals();

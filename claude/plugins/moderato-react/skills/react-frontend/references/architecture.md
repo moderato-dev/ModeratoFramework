@@ -6,7 +6,7 @@
 |`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling|
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
-|`@moderato-dev/api`|`createApi`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
+|`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
 |`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
 |`@moderato-dev/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
 |`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
@@ -43,7 +43,7 @@ Then by hand (the generator prints them):
 features-customer-notes/
   openapi/customer-notes.json      input of the API type generation
   src/
-    api/index.ts                   appApi<paths>(), queryScope, list/get query options
+    api/index.ts                   queryScope, list/get query options
     api/schema.gen.ts              generated: never edit
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
     i18n.ts  search.ts  routes.ts  index.ts   (namespace · URL state · lazy routes · public surface)

@@ -15,7 +15,7 @@ import { userEvent } from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  appApi,
+  appFetch,
   Authorized,
   bindField,
   configureApi,
@@ -435,9 +435,7 @@ describe('startApp without sign-in', () => {
     });
     await startApp({ router, queryClient, components, container: document.createElement('div'), signIn: false });
 
-    await expect(appApi<{ '/ping': { get: { responses: { 200: object } } } }>().get('/ping')).rejects.toBeInstanceOf(
-      ApiProblem,
-    );
+    await expect(appFetch('/ping')).rejects.toBeInstanceOf(ApiProblem);
 
     expect(sendBeacon).toHaveBeenCalledWith('/telemetry', expect.any(Blob));
     expect(calls.some((url) => url.includes('/bff'))).toBe(false);
@@ -447,12 +445,9 @@ describe('startApp without sign-in', () => {
 
 describe('The app API client', () => {
   it('can be declared before startup and is created on first use', async () => {
-    const api = appApi<{
-      '/ping': { get: { responses: { 200: { content: { 'application/json': { ok: boolean } } } } } };
-    }>();
     const fetch = vi.fn<(request: Request) => Promise<Response>>(() => Promise.resolve(Response.json({ ok: true })));
     configureApi({ baseUrl: 'https://api.example', fetch });
-    await expect(api.get('/ping')).resolves.toEqual({ ok: true });
+    await expect(appFetch('/ping')).resolves.toEqual({ ok: true });
     expect(fetch.mock.calls[0]![0].headers.get('X-CSRF')).toBe('1');
   });
 

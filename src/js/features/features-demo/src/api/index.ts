@@ -1,15 +1,23 @@
-import { queryScope } from '@moderato-dev/api';
-import { appApi } from '@moderato-dev/shell';
+import { queryScope, type ApiRequestInit } from '@moderato-dev/api';
+import { appFetch } from '@moderato-dev/shell';
 import type { DemoSearch } from '../search.js';
-import type { paths } from './schema.gen.js';
+import type { components } from './schema.gen.js';
 
-/** The feature's typed client: same instance as the rest of the app (CSRF, traceparent, 401 → login). */
-export const api = appApi<paths>();
+type DemoResponse = components['schemas']['DemoResponse'];
+type PagedDemo = components['schemas']['PagedResultOfDemoResponse'];
 
 /** Query keys start with 'demo': invalidate `demoQueries.all()` after a change. */
-export const demoQueries = queryScope(api, 'demo');
+export const demoQueries = queryScope('demo');
 
-export const listDemo = ({ page, pageSize, q }: DemoSearch) =>
-  demoQueries.get('list', '/api/demo', { params: { query: { page, pageSize, ...(q ? { search: q } : {}) } } });
+// Hand-written until the feature uses the generated client (S3 of #44): same shape as the generated functions.
+const listDemoRequest = ({ page, pageSize, q }: DemoSearch, init?: ApiRequestInit) => {
+  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize), ...(q ? { search: q } : {}) });
+  return appFetch<PagedDemo>(`/api/demo?${query.toString()}`, init);
+};
+const getDemoRequest = (id: string, init?: ApiRequestInit) =>
+  appFetch<DemoResponse>(`/api/demo/${encodeURIComponent(id)}`, init);
 
-export const getDemo = (id: string) => demoQueries.get('detail', '/api/demo/{id}', { params: { path: { id } } });
+export const listDemo = (search: DemoSearch) =>
+  demoQueries.queryOptions('list', (init) => listDemoRequest(search, init), [search]);
+
+export const getDemo = (id: string) => demoQueries.queryOptions('detail', (init) => getDemoRequest(id, init), [id]);

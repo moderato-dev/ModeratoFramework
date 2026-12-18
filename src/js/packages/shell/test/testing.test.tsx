@@ -4,17 +4,12 @@ import { render, screen } from '@testing-library/react';
 import type { UiComponents } from '@moderato-dev/ui-contracts';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { appApi, defineFeature, rootRoute, usePermission } from '../src/index.js';
+import { appFetch, defineFeature, rootRoute, usePermission } from '../src/index.js';
 import { testApp } from '../src/testing.js';
 import { testComponents } from './ui.js';
 
-type Paths = {
-  '/api/greeting': { get: { responses: { 200: { content: { 'application/json': { text: string } } } } } };
-};
-const api = appApi<Paths>();
-
 function Greeting() {
-  const { data } = useQuery({ queryKey: ['greeting'], queryFn: () => api.get('/api/greeting') });
+  const { data } = useQuery({ queryKey: ['greeting'], queryFn: () => appFetch<{ text: string }>('/api/greeting') });
   const canEdit = usePermission('greeting.edit');
   return (
     <p>

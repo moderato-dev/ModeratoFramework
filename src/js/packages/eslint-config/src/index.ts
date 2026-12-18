@@ -47,7 +47,7 @@ const businessImports = [
     message: 'UI components hold no server state; features fetch data.',
   },
   {
-    group: ['openapi-fetch', '@moderato-dev/api', '@moderato-dev/api/*'],
+    group: ['@moderato-dev/api', '@moderato-dev/api/*'],
     message: 'UI components do not call the API.',
   },
   { group: ['@moderato-dev/shell', '@moderato-dev/shell/*'], message: 'UI components do not depend on the shell.' },

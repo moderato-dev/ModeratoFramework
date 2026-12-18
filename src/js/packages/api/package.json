@@ -1,7 +1,7 @@
 {
   "name": "@moderato-dev/api",
   "version": "0.0.0-dev",
-  "description": "Typed API layer over openapi-fetch: ProblemDetails errors, Idempotency-Key, ETag/If-Match, QUERY, paging and TanStack Query helpers; codegen with drift check.",
+  "description": "Fetch mutator for the generated client: ProblemDetails errors, Idempotency-Key, If-Match from the body version, paging and TanStack Query helpers; codegen with drift check.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
@@ -27,10 +27,6 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run"
-  },
-  "dependencies": {
-    "openapi-fetch": "0.17.0",
-    "openapi-typescript-helpers": "0.1.0"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.108.0",

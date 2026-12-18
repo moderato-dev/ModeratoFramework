@@ -1,4 +1,4 @@
-export { appApi, configureApi, createShellQueryClient, shouldRetry } from './api.js';
+export { appFetch, configureApi, createShellQueryClient, shouldRetry } from './api.js';
 export { Authorized, AuthProvider, useAuth, usePermission, usePermissions, userQueryKey } from './auth-react.js';
 export {
   BffContractError,

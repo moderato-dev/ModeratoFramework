@@ -34,7 +34,7 @@ The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.
 |-|-|
 |Routes, navigation|`rootRoute`, `defineFeature`, `routesOf`, `useNavigation`, `createAppRouter`|
 |Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`, `defineSearch`, `listSearch`, `searchParam`|
-|API client|`appApi<paths>()`, `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
+|API client|`appFetch` (the generated client's mutator), `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
 |Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`: a business error shows the catalogue text for `messageKey` + `parameters` (any namespace of the app's i18n that has the key), else `detail`, else `title` (ADR-0045)|
 |Colour scheme (light, dark, system)|`<ColorSchemeSelect />` (label "Colour scheme") in the layout; `useColorScheme()`; remembered per browser. Before the first paint `public/color-scheme.js` (loaded in `index.html` `<head>`; a file, not inline, because of the CSP) sets `data-color-scheme`; `startApp` re-applies it and follows other tabs (`watchColorScheme`)|
 |Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
