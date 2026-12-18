@@ -16,6 +16,7 @@ import { existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
+import { walk } from './lib/walk.mjs';
 import { LOCAL_PACKAGES } from './lib/nuget.mjs';
 import { startTestSqlServer } from './lib/test-sql.mjs';
 import { phaseTimer, formatDuration } from './lib/phases.mjs';
@@ -43,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 6;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2)
+const APP_TESTS = 4 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 6 + 1;   // app conventions: 4 (API 2, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2); worker tenants = host tenants: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -204,6 +205,9 @@ try {
     const text = readFileSync(join(app, ...file), 'utf8');
     if (/acme|globex/i.test(text) || !text.includes('contoso') || !text.includes('fabrikam')) throw new Error(`--tenants contoso,fabrikam not applied in ${file.join('/')}`);
   }
+  // Tenant names live in the settings only: no generated source file (flows, fixtures, tests) spells one.
+  for (const file of walk(app, { skip: ['bin', 'obj', 'node_modules'] }).filter((f) => f.endsWith('.cs')))
+    if (/\b(contoso|fabrikam|acme|globex)\b/i.test(readFileSync(join(app, file), 'utf8'))) throw new Error(`A tenant name is spelled in ${file}; tests take it from the settings (Tenant, OtherTenant).`);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
   // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
@@ -211,7 +215,7 @@ try {
   isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_LOCALES: '1' } });
   if (!existsSync(join(app, ...webLocales, 'fr.json')) || existsSync(join(app, ...webLocales, 'nl.json'))) throw new Error('MODERATO_WRITE_LOCALES=1 did not write fr.json and remove nl.json');
-  passes('app', [built], APP_TESTS + 1);   // + FlowTests: the Migrator shares the host's settings (fast)
+  passes('app', [built], APP_TESTS + 3);   // + FlowTests (fast): the Migrator shares the host's settings 1, the tenant names 2
 
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
@@ -223,7 +227,7 @@ try {
   // The module registers messages and ships en + nl: regenerate the emulator topology and the locale files, as the convention tests say (they fail while stale).
   isRed('stale emulator config and module locales', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date', 'locales/fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json', MODERATO_WRITE_LOCALES: '1' } });
-  passes('app + module', [], APP_TESTS + 1 + 8 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 8; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 3 + 8 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 8; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -299,7 +303,7 @@ try {
     step('slow tests of the generated module (SQL Server available)');
     passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
-    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 3);   // + the settings check
+    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 5);   // + the settings check, the tenant names 2
     isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 

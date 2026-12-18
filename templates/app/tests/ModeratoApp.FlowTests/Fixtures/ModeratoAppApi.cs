@@ -13,8 +13,11 @@ namespace ModeratoApp.FlowTests.Fixtures;
 /// </summary>
 public sealed class ModeratoAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
 {
-    /// <summary>The tenant the flows act in: the first of <c>Moderato:MultiTenancy:Tenants</c> (the <c>tenants</c> template parameter).</summary>
-    public string Tenant => Services.GetRequiredService<IConfiguration>().GetSection("Moderato:MultiTenancy:Tenants").GetChildren().First()["Id"]!;
+    /// <summary>The tenant the flows act in: the first of <c>Moderato:MultiTenancy:Tenants</c> (the <c>tenants</c> template parameter). Never a constant in a test.</summary>
+    public string Tenant => ConfiguredTenants.First(Services.GetRequiredService<IConfiguration>());
+
+    /// <summary>Another tenant (the second one configured), for the tests that prove tenant isolation (a 404 across tenants).</summary>
+    public string OtherTenant => ConfiguredTenants.Second(Services.GetRequiredService<IConfiguration>());
 
     protected override string ConnectionStringName => HostSettings.DefaultConnectionStringName;
 

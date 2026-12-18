@@ -224,7 +224,8 @@
         {
           "condition": "(!worker)",
           "exclude": [
-            "src/ModeratoApp.Worker/**"
+            "src/ModeratoApp.Worker/**",
+            "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs"
           ]
         },
         {
