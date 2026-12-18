@@ -153,6 +153,10 @@ try {
   if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
   const inNoSignIn = { cwd: noSignIn() };
   const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
+  // A new app has no modules yet: its OpenAPI document has no paths and api:generate must still pass (#202).
+  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []]])
+    run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
+  console.log('   pnpm api:generate: ok (no modules yet, no paths)');
   dotnetNew(['moderato-module', '-n', MODULE, '--app', 'NoSignIn'], noSignIn());
   const noSignInModule = (...p) => noSignIn('src', MODULE, ...p);
   for (const id of ['ProductId', 'SupplierId']) writeFileSync(noSignInModule(`${MODULE}.Domain.Shared`, `${id}.cs`), `namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ${id}(Guid Value);\n`);

@@ -58,6 +58,25 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
   });
 });
 
+describe('an app without modules yet (#202)', () => {
+  it('generates from a document without paths: the empty model index has nothing to rewrite', async () => {
+    const empty = { openapi: '3.2.0', info: { title: 'Probe.Host | v1', version: '1.0.0' }, paths: {} };
+    const files = await generateClient(empty);
+    expect(Object.keys(files).sort()).toEqual(['fetch.ts', 'model/index.ts']);
+  }, 60_000);
+});
+
+describe('every relative import of the generated client names its .js file (NodeNext)', () => {
+  it('holds for the fixture document', async () => {
+    const files = await generateClient(document);
+    const imports = Object.values(files).flatMap((content) =>
+      [...content.matchAll(/from '(\.\.?\/[^']*)'/g)].map((m) => m[1]),
+    );
+    expect(imports.length).toBeGreaterThan(0);
+    expect(imports.filter((specifier) => !specifier?.endsWith('.js'))).toEqual([]);
+  }, 60_000);
+});
+
 describe('the generated functions call apiFetch with the request init', () => {
   it('passes signal and idempotencyKey through, adding method and body', async () => {
     const files = await generateClient(document);

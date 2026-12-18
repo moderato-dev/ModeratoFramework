@@ -5,12 +5,17 @@ The start CLI: one command turns an empty repository into a Moderato app that bu
 ## Install
 Nothing to install: `dnx Moderato.Cli new <App>` (= `dotnet tool exec Moderato.Cli`) fetches the tool from the Moderato feed (ADR-0013). Its version is the framework version: it installs `Moderato.Templates` of the same version.
 
-An empty repository has no `nuget.config` yet (the generated app brings its own), so `dnx` and `dotnet new install` need the feed once per machine, in the user-level NuGet config; GitHub Packages needs a token also to read (a classic PAT with `read:packages`, as `MODERATO_PACKAGES_TOKEN` in the app's `nuget.config`):
-```bash
-dotnet nuget add source https://nuget.pkg.github.com/moderato-dev/index.json --name moderato \
-  --username <github-user> --password "$MODERATO_PACKAGES_TOKEN" --store-password-in-clear-text
+An empty repository has no `nuget.config` yet (the generated app brings its own), so `dnx` and `dotnet new install` need the feed from a `nuget.config` in a parent folder of the repository (NuGet reads those too; nothing in the user-level config changes). GitHub Packages needs a token also to read: a classic PAT with `read:packages`, exported as `MODERATO_PACKAGES_TOKEN` (the app's `nuget.config` and `.npmrc` read the same variable):
+```xml
+<!-- ../nuget.config, next to the repository folder -->
+<configuration>
+  <packageSources><add key="moderato" value="https://nuget.pkg.github.com/moderato-dev/index.json" /></packageSources>
+  <packageSourceCredentials>
+    <moderato><add key="Username" value="moderato" /><add key="ClearTextPassword" value="%MODERATO_PACKAGES_TOKEN%" /></moderato>
+  </packageSourceCredentials>
+</configuration>
 ```
-CI: the same command with the pipeline's secret variable, before the `dnx` step.
+CI: the same file, with the pipeline's secret variable as `MODERATO_PACKAGES_TOKEN`, before the `dnx` step.
 
 ## Use
 ```bash
