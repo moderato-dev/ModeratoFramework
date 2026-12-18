@@ -1,4 +1,4 @@
-# PSRule for Azure (ADR-0037): runs on infra/ when Bicep exists. Fails on Error-level rules.
+# PSRule for Azure (ADR-0037): runs on infra/ when Bicep exists. Any failing rule fails the run unless suppressed or excluded below.
 # Triage: suppress a rule for one resource under `suppression`, with a reason and an expiry (comment above the entry).
 requires:
   PSRule: '>=2.9.0'

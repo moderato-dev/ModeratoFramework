@@ -67,6 +67,27 @@ describe('the template security workflow', () => {
     assert.match(workflow, /severity:\s*'HIGH,CRITICAL'/);
     assert.match(workflow, /exit-code:\s*'?1'?/);
   });
+  test('limits SARIF output to the severity on every Trivy step (else exit-code fails on LOW/MEDIUM)', () => {
+    const steps = workflow.split(/^\s*- (?=uses:)/m).filter((s) => s.startsWith('uses: aquasecurity/trivy-action@'));
+    assert.equal(steps.length, 3);
+    for (const s of steps) assert.match(s, /limit-severities-for-sarif:\s*true/);
+  });
+  test('uploads each Trivy SARIF file with its own category, skipping a missing file', () => {
+    const upload = job('sarif');
+    for (const c of ['trivy-fs', 'trivy-config', 'trivy-image']) {
+      assert.match(upload, new RegExp(`category: ${c}\\b`), c);
+      assert.match(upload, new RegExp(`hashFiles\\('sarif/${c}/${c}\\.sarif'\\) != ''`), c);
+    }
+    assert.equal(upload.match(/upload-sarif@/g).length, 3);
+  });
+  test('passes the detected Dockerfile through env, not an expression inside run', () => {
+    assert.doesNotMatch(workflow, /run:.*\$\{\{ steps\./);
+    assert.match(job('image'), /DOCKERFILE: \$\{\{ steps\.detect\.outputs\.dockerfile \}\}/);
+  });
+  test('writes a findings summary per scanner job', () => {
+    for (const name of ['secrets', 'deps', 'iac', 'image', 'sast'])
+      assert.match(job(name), /GITHUB_STEP_SUMMARY/, name);
+  });
   test('downloads the gitleaks CLI with a pinned version and a sha256 check', () => {
     const secrets = job('secrets');
     assert.match(secrets, /GITLEAKS_VERSION: \d+\.\d+\.\d+/);
@@ -96,6 +117,7 @@ describe('the template Renovate config', () => {
     const manager = config.customManagers.find((m) => m.managerFilePatterns.some((p) => p.includes('security')));
     assert.ok(manager);
     assert.equal(manager.customType, 'regex');
+    assert.equal(manager.extractVersionTemplate, '^v?(?<version>.+)$');
     assert.match(workflow, /# renovate: datasource=github-releases depName=gitleaks\/gitleaks/);
   });
 });

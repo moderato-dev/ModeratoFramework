@@ -13,7 +13,7 @@ Decision: ADR-0037. One responsibility, one tool: never two scanners on one repo
 |dast (optional)|ZAP baseline, repo variable `SECURITY_DAST_URL`|`.zap/rules.tsv`|
 
 - Fails on HIGH/CRITICAL (dependencies and images: only with a fix). Runs on ready PRs, on demand and via `workflow_call` from the release workflow; no schedule.
-- SARIF is a workflow artifact; set `SECURITY_SARIF_UPLOAD=true` for the Security tab (public repo or GitHub Code Security only).
+- SARIF is a workflow artifact; set `SECURITY_SARIF_UPLOAD=true` for the Security tab (public repo or GitHub Code Security only). Only Trivy SARIF goes to the Security tab (one upload per category: trivy-fs, trivy-config, trivy-image); gitleaks and Semgrep SARIF stay artifacts. A `workflow_call` caller must grant `security-events: write` on the calling job, else the upload fails. Each scanner job also writes a findings count per level to the job summary.
 - Actions are pinned to a commit SHA with the version in a comment; trivy-action never by tag. Renovate updates them (template `renovate.json`). A gitleaks version bump also needs the new `GITLEAKS_SHA256` from the release's checksums file.
 
 ## Triage
