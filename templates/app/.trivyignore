@@ -1,0 +1,5 @@
+# Trivy triage (ADR-0037): the one place dependency, config and image CVEs are triaged.
+# Every entry has a reason (comment line above it) and an expiry (exp:YYYY-MM-DD, at most 90 days out); an expired entry fails the scan again.
+# Example:
+# Reason: not reachable, the vulnerable parser is not used. Tracked in #123.
+# CVE-2026-00000 exp:2027-03-31

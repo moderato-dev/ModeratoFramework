@@ -193,6 +193,11 @@ try {
 
   step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam --languages en,fr`);
   dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso,fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  step('security workflow and triage files (#102)');
+  for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
+    if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);
+  if (!readFileSync(join(app, '.github/workflows/security.yml'), 'utf8').includes('${{ github.workflow }}'))
+    throw new Error('The template engine mangled the ${{ }} expressions in security.yml');
   if (read('languages.json').trim() !== '{ "base": "en", "extra": ["fr"] }') throw new Error(`--languages en,fr not applied in languages.json: ${read('languages.json')}`);
   // --tenants fills the host and worker settings and the personas; the identity-provider convention test (in the app tests) proves personas == host tenants.
   for (const file of [['src', `${APP}.Host`, 'appsettings.json'], ['src', `${APP}.Worker`, 'appsettings.json'], ['personas.json']]) {

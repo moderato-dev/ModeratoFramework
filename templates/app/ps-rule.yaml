@@ -1,0 +1,14 @@
+# PSRule for Azure (ADR-0037): runs on infra/ when Bicep exists. Fails on Error-level rules.
+# Triage: suppress a rule for one resource under `suppression`, with a reason and an expiry (comment above the entry).
+requires:
+  PSRule: '>=2.9.0'
+include:
+  module:
+    - PSRule.Rules.Azure
+configuration:
+  AZURE_BICEP_FILE_EXPANSION: true
+output:
+  culture: [en-US]
+# suppression:
+#   # Reason: public by design (the web app). Expires 2027-03-31.
+#   Azure.AppService.HTTPS: [app-web]
