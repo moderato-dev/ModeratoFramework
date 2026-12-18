@@ -42,3 +42,15 @@ test("the sample's copy is the template's script", () =>
   assert.equal(
     readFileSync(new URL('../../samples/Ticketing/scripts/e2e/affected-tags.mjs', import.meta.url), 'utf8'),
     readFileSync(new URL('../../templates/app/scripts/e2e/affected-tags.mjs', import.meta.url), 'utf8')));
+
+describe('the areas.json of the app template', () => {
+  const template = JSON.parse(readFileSync(new URL('../../templates/app/src/js/apps/e2e/areas.json', import.meta.url), 'utf8'));
+
+  test('a change to the home flow selects the @app area', () =>
+    assert.deepEqual(selectTags(['src/js/apps/e2e/tests/home.spec.ts'], template), ['@app']));
+
+  test('a change the host depends on selects every area', () =>
+    assert.deepEqual(selectTags(['src/ModeratoApp.Host/Program.cs'], template), ['@app']));
+
+  test('a change to docs selects nothing', () => assert.deepEqual(selectTags(['README.md'], template), []));
+});

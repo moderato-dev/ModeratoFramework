@@ -272,6 +272,9 @@ try {
 
   step(`pnpm gen:feature --args ${FRONTEND_FEATURE}`);
   pnpm(['gen:feature', '--args', FRONTEND_FEATURE]);
+  // The generator lists the feature's end-to-end area next to the template's @app (#58).
+  const e2eAreas = JSON.parse(read('src', 'js', 'apps', 'e2e', 'areas.json')).areas;
+  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/js/features/features-${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/js/apps/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
   const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
     packageJson: read('src', 'js', 'apps', 'web', 'package.json'),
     features: read('src', 'js', 'apps', 'web', 'src', 'features.ts'),
@@ -290,6 +293,11 @@ try {
     }
     console.log(`   pnpm ${script}: ok ${formatDuration(performance.now() - at)}`);
   }
+  // The Playwright scaffold: it typechecks and lists the home flow (--list starts no browser and no stack).
+  pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'typecheck']);
+  const flows = pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'exec', 'playwright', 'test', '--list']);
+  if (!/home\.spec\.ts.*start page/.test(flows)) throw new Error(`playwright test --list does not list the home flow:\n${flows}`);
+  console.log('   e2e: @app/e2e typechecks and lists the home flow');
   buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
   passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 8);
 

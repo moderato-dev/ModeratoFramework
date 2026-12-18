@@ -83,3 +83,40 @@ describe('moderato-app --auth (ADR-0036)', () => {
     assert.ok(!modifiers.some((m) => m.exclude?.includes('src/ModeratoApp.Host/SignInSchemeGuard.cs')), 'local sign-in is built (#161): no start-up guard');
   });
 });
+
+describe('the Playwright scaffold of the app template (#58)', () => {
+  const file = (path) => readFileSync(new URL(`../../templates/app/${path}`, import.meta.url), 'utf8');
+  const sample = (path) => readFileSync(new URL(`../../samples/Ticketing/${path}`, import.meta.url), 'utf8');
+
+  test('the home flow carries the tag of the area the template lists', () => {
+    const areas = JSON.parse(file('src/js/apps/e2e/areas.json'));
+    assert.deepEqual(Object.keys(areas.areas), ['@app']);
+    assert.match(file('src/js/apps/e2e/tests/home.spec.ts'), /tag: '@app'/);
+  });
+
+  test('the E2E package runs its flows with the script e2e, not test, so pnpm test needs no running stack', () => {
+    const { scripts } = JSON.parse(file('src/js/apps/e2e/package.json'));
+    assert.equal(scripts.e2e, 'playwright test');
+    assert.equal(scripts.test, undefined);
+  });
+
+  test('Playwright is pinned to the version the Ticketing harness uses', () => {
+    const version = (text) => JSON.parse(text).devDependencies['@playwright/test'];
+    assert.equal(version(file('src/js/apps/e2e/package.json')), version(sample('src/js/apps/e2e/package.json')));
+  });
+
+  test('the run script knows no Ticketing names and no payment provider', () => {
+    const run = file('scripts/e2e/run.mjs');
+    assert.doesNotMatch(run, /icketing|Psp/);
+    assert.match(run, /ModeratoApp\.Host/);
+  });
+
+  test('the fake identity provider is started only when the app generated it (not with --auth none)', () => {
+    const run = file('scripts/e2e/run.mjs');
+    assert.match(run, /hasFakeOidc = existsSync/);
+    assert.match(run, /if \(hasFakeOidc\) start\('fake-oidc'/);
+  });
+
+  test('the Ticketing harness and the template share the affected-tags logic', () =>
+    assert.equal(file('scripts/e2e/affected-tags.mjs'), sample('scripts/e2e/affected-tags.mjs')));
+});

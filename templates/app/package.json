@@ -13,6 +13,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "size": "turbo run size",
+    "e2e": "node scripts/e2e/run.mjs",
     "gen:feature": "turbo gen moderato-feature",
     "api:generate": "pnpm --filter @moderatoapp/web run api:generate",
     "api:check": "pnpm --filter @moderatoapp/web run api:check"

@@ -19,6 +19,7 @@ argument-hint: "<Module> <UseCase> <Aggregate> command|query"
    - [ ] data annotations + `/// <example>` on contracts; `[StronglyTypedId]` types, not primitives, in routes and contracts
    - [ ] translations for new error and audit keys, all languages
    - [ ] `.Audited(key, lambda)`, `RequireAuthorization(...)` (`AllowAnonymous()` without sign-in), `.RequireIdempotencyKey()` (create), `.RequireIfMatch()` (PUT) or JSON Patch (`test` + `replace`)
+   - [ ] end-to-end area: the area of the frontend feature (`pnpm gen:feature` added `@<feature>` to `src/js/apps/e2e/areas.json`) lists this module's folder (`src/<Module>/`), so a backend change selects its flows with `node scripts/e2e/run.mjs --affected`
    - [ ] paging for lists (`PageRequest`, `PagedResult`), `CancellationToken` everywhere
    - [ ] integration rows of the scenario table ([integration-tests.md](../dotnet-testing/references/integration-tests.md)); event handler, subscriber or job: [messaging.md](../dotnet-backend/references/messaging.md), [jobs.md](../dotnet-backend/references/jobs.md)
 6. **Verify**: `dotnet build` (0 warnings) and `dotnet test -p:ModeratoSlowTests=true`; only then run `/moderato-engineering:review`.

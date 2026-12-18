@@ -97,6 +97,7 @@ client let everything through. Adding sign-in later: regenerate with `--auth oid
 ```bash
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
+node scripts/e2e/run.mjs --affected     # Playwright flows (src/js/apps/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 

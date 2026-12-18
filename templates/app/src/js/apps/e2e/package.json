@@ -1,0 +1,17 @@
+{
+  "name": "@moderatoapp/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright end-to-end flows against the running app (host + fake identity provider, scripts/e2e/run.mjs); not part of `pnpm test`.",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@moderato-dev/tsconfig": "MODERATO_VERSION",
+    "@playwright/test": "1.60.0",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}
