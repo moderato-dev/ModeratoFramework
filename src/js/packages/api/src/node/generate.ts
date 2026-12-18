@@ -212,11 +212,16 @@ export async function generateClient(document: Json, options: GenerateClientOpti
     const files = Object.fromEntries(
       Object.entries(raw).map(([path, content]) => [path, withExplicitImports(content)]),
     );
-    const hasModels = Object.keys(raw).some((path) => path.startsWith('model/'));
-    if (hasModels && Object.entries(raw).every(([path, content]) => files[path] === content))
-      throw new Error(
-        'moderato-api: the import rewrite matched nothing: the orval output format changed, update withExplicitImports.',
-      );
+    // An app without modules yet has an empty model index and nothing to rewrite (#202): check the result, not the rewrite.
+    for (const [path, content] of Object.entries(files)) {
+      const bare = [...content.matchAll(/^(?:import|export|\})[^'\n]*from '(\.\.?\/[^']*)'/gm)]
+        .map((m) => m[1])
+        .find((s) => !s?.endsWith('.js'));
+      if (bare !== undefined)
+        throw new Error(
+          `moderato-api: ${path} imports '${bare}' without .js: the orval output format changed, update withExplicitImports.`,
+        );
+    }
     return files;
   } finally {
     console.log = log;
