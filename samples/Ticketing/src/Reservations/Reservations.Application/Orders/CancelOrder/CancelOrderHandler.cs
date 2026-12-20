@@ -12,7 +12,11 @@ namespace Reservations.Application.Orders.CancelOrder;
 /// <param name="time">The clock.</param>
 /// <param name="user">The current user.</param>
 /// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
-public sealed class CancelOrderHandler(IOrderRepository orders, TimeProvider time, ICurrentUser user, IAuthorizationService authorization)
+public sealed class CancelOrderHandler(
+    IOrderRepository orders,
+    TimeProvider time,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="orderId">The order.</param>
@@ -23,6 +27,7 @@ public sealed class CancelOrderHandler(IOrderRepository orders, TimeProvider tim
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
             return (CancelOrderError)new OrderNotFoundError(orderId);
+
         if (order.State == OrderState.Cancelled) return Result.Ok();   // already: nothing changes
         var isOwner = string.Equals(order.CustomerId, user.UserId, StringComparison.Ordinal);
         var cancelled = order.Cancel(isOwner ? CancellationReason.ByCustomer : CancellationReason.ByBackOffice, time);

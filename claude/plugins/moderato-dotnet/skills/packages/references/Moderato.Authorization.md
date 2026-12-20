@@ -1,6 +1,6 @@
 # Moderato.Authorization
 
-Resource-based authorization in the application layer: the handler loads the resource and asks `IAuthorizationService`; the rule lives in one `AuthorizationHandler<OperationAuthorizationRequirement, TResource>`. Same answer over HTTP, in a message and in a job. Host-neutral (`Microsoft.AspNetCore.Authorization`, not the web framework).
+Resource-based authorization in the application layer: the handler loads the resource and asks `IAuthorizationService`; the rule lives in one `AuthorizationHandler<OperationAuthorizationRequirement, TResource>`. Same answer over HTTP, in a message and in a job. Host-neutral (`Microsoft.AspNetCore.Authorization`, not the web framework). Why: ADR-0049.
 
 ## Install
 1. `<PackageReference Include="Moderato.Authorization" />` (or via `Moderato.Layer.Application`)
@@ -25,6 +25,7 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(requirement);
         ArgumentNullException.ThrowIfNull(resource);
+
         if (requirement != AccountOperations.Read)
             return;
 
@@ -38,7 +39,10 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
 }
 
 // Banking.Application/Accounts/GetAccount/GetAccountHandler.cs — The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
-public sealed class GetAccountHandler(IAccountRepository accounts, ICurrentUser user, IAuthorizationService authorization)
+public sealed class GetAccountHandler(
+    IAccountRepository accounts,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     public async Task<Result<AccountResponse, AccountNotFoundError>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
     {

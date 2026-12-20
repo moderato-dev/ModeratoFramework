@@ -13,7 +13,11 @@ namespace Reservations.Application.Orders.RequestCheckout;
 /// <param name="time">The clock.</param>
 /// <param name="user">The current user.</param>
 /// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
-public sealed class RequestCheckoutHandler(IOrderRepository orders, TimeProvider time, ICurrentUser user, IAuthorizationService authorization)
+public sealed class RequestCheckoutHandler(
+    IOrderRepository orders,
+    TimeProvider time,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="orderId">The order.</param>
@@ -28,6 +32,7 @@ public sealed class RequestCheckoutHandler(IOrderRepository orders, TimeProvider
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
             return (RequestCheckoutError)new OrderNotFoundError(orderId);
+
         var wasAwaitingPayment = order.State == OrderState.AwaitingPayment;
         var requested = order.RequestCheckout(buyer.Value, time);
         if (requested.IsFailure) return (RequestCheckoutError)requested.Error;

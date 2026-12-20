@@ -11,7 +11,10 @@ namespace Reservations.Application.Orders.RemoveDiscountCode;
 /// <param name="orders">The orders.</param>
 /// <param name="user">The current user.</param>
 /// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
-public sealed class RemoveDiscountCodeHandler(IOrderRepository orders, ICurrentUser user, IAuthorizationService authorization)
+public sealed class RemoveDiscountCodeHandler(
+    IOrderRepository orders,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="orderId">The order.</param>
@@ -22,6 +25,7 @@ public sealed class RemoveDiscountCodeHandler(IOrderRepository orders, ICurrentU
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
             return (RemoveDiscountCodeError)new OrderNotFoundError(orderId);
+
         if (order.DiscountCode is null && order.State == OrderState.Pending) return Result.Ok();   // nothing to remove: no save
         var removed = order.RemoveDiscountCode();
         if (removed.IsFailure) return (RemoveDiscountCodeError)removed.Error;

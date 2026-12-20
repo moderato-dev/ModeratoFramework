@@ -16,7 +16,12 @@ namespace Reservations.Application.Orders.ApplyDiscountCode;
 /// <param name="time">The clock.</param>
 /// <param name="user">The current user.</param>
 /// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
-public sealed class ApplyDiscountCodeHandler(IOrderRepository orders, IDiscountCodeRepository discountCodes, TimeProvider time, ICurrentUser user, IAuthorizationService authorization)
+public sealed class ApplyDiscountCodeHandler(
+    IOrderRepository orders,
+    IDiscountCodeRepository discountCodes,
+    TimeProvider time,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="orderId">The order.</param>
@@ -29,6 +34,7 @@ public sealed class ApplyDiscountCodeHandler(IOrderRepository orders, IDiscountC
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
             return (ApplyDiscountCodeError)new OrderNotFoundError(orderId);
+
         var discountCode = await discountCodes.FindByCodeAsync(request.Code.Trim().ToUpperInvariant(), cancellationToken);
         if (discountCode is null) return (ApplyDiscountCodeError)new UnknownDiscountCodeError(request.Code);
         var applied = order.ApplyDiscountCode(discountCode, time);

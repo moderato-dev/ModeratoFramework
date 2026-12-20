@@ -12,7 +12,10 @@ namespace Reservations.Application.Orders.GetOrder;
 /// <param name="orders">The orders.</param>
 /// <param name="user">The current user.</param>
 /// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
-public sealed class GetOrderHandler(IOrderRepository orders, ICurrentUser user, IAuthorizationService authorization)
+public sealed class GetOrderHandler(
+    IOrderRepository orders,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     /// <summary>Reads the order.</summary>
     /// <param name="orderId">The order.</param>
@@ -23,6 +26,7 @@ public sealed class GetOrderHandler(IOrderRepository orders, ICurrentUser user, 
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Read))
             return new OrderNotFoundError(orderId);
+
         return OrderMapping.ToResponse(order);
     }
 }

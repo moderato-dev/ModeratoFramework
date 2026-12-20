@@ -12,7 +12,10 @@ namespace Payments.Application.Payments.GetPayment;
 /// <param name="payments">The payments.</param>
 /// <param name="user">The current user.</param>
 /// <param name="authorization">Decides with <see cref="PaymentAuthorizationHandler"/>.</param>
-public sealed class GetPaymentForOrderHandler(IPaymentRepository payments, ICurrentUser user, IAuthorizationService authorization)
+public sealed class GetPaymentForOrderHandler(
+    IPaymentRepository payments,
+    ICurrentUser user,
+    IAuthorizationService authorization)
 {
     /// <summary>Reads the payment.</summary>
     /// <param name="orderId">The order.</param>

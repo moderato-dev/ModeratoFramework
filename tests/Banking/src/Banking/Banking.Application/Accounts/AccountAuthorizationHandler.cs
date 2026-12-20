@@ -21,6 +21,7 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(requirement);
         ArgumentNullException.ThrowIfNull(resource);
+
         if (requirement != AccountOperations.Read)
             return;
 
