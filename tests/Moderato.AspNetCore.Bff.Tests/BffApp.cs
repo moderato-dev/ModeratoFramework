@@ -94,16 +94,15 @@ internal sealed class BffApp : IAsyncDisposable
         arrange?.Invoke(builder);
 
         var app = builder.Build();
+        var signIn = app.Services.GetRequiredService<ISignInPipeline>();   // as UseModerato() (Moderato.Hosting) runs it
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
-        app.UseRateLimiter();
-        app.UseModeratoBff();
+        signIn.UseAfterAuthentication(app);
         app.UseModeratoCurrentUser();
         app.UseModeratoTenantResolution();
         app.UseAuthorization();
 
-        app.MapModeratoBff();
-        var modules = app.MapGroup("").RequireBffCsrfHeader();
+        var modules = signIn.MapEndpoints(app);
         modules.MapGet("/accounts", (ITenantContext tenant, ICurrentUser user) => TypedResults.Ok(new AccountsResponse(tenant.TenantId?.ToString(), user.UserId)))
             .RequireAuthorization(ReadAccounts);
         modules.MapPost("/accounts", () => TypedResults.NoContent()).RequireAuthorization(OpenAccounts);

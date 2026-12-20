@@ -88,3 +88,6 @@ static Moderato.AspNetCore.Endpoints.ModuleRoutes.DefaultPrefix(Moderato.Modular
 static Moderato.AspNetCore.Endpoints.ModuleRoutes.Prefix(Moderato.Modularity.IModule! module, Microsoft.Extensions.Configuration.IConfiguration? configuration) -> string!
 Moderato.AspNetCore.Endpoints.NoSignInServiceCollectionExtensions
 static Moderato.AspNetCore.Endpoints.NoSignInServiceCollectionExtensions.AddModeratoNoSignIn(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.AspNetCore.Endpoints.ISignInPipeline
+Moderato.AspNetCore.Endpoints.ISignInPipeline.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
+Moderato.AspNetCore.Endpoints.ISignInPipeline.UseAfterAuthentication(Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> void

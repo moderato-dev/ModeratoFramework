@@ -37,9 +37,10 @@ Generated with `--auth windows` (ADR-0036).
 <!--#else -->
 Generated with `--auth local` (ADR-0036).
 <!--#endif -->
-`Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
-<!--#if (authFake || authOidc) -->
-With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority and audience) must be set: the generated settings only configure the BFF.
+<!--#if (bearer) -->
+The API takes bearer tokens only (`--api-auth bearer`: `builder.AddModeratoBearer()` in `Program.cs`, settings `Authentication:Schemes:Bearer`: authority and audience), for a frontend hosted elsewhere. The cookie BFF instead: `builder.AddModeratoBff()` and the `Moderato.AspNetCore.Bff` package.
+<!--#else -->
+The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.cs`). Bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` packages and their lines; settings `Authentication:Schemes:Bearer` (authority and audience).
 <!--#endif -->
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in

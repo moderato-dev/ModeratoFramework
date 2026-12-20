@@ -26,19 +26,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!--#if (signIn) -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <!--#endif -->
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Moderato.Layer.Api" />
-    <!--#if (signIn) -->
+    <!--#if (bff) -->
     <PackageReference Include="Moderato.AspNetCore.Bff" />
     <PackageReference Include="Moderato.AspNetCore.Bff.SqlServer" />
     <!--#endif -->
     <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Hosting" />
     <PackageReference Include="Moderato.Modules.Audit" />
     <!--#if (authLocal) -->
     <PackageReference Include="Moderato.Modules.Identity" />

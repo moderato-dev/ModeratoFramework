@@ -16,12 +16,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Hosting" />
     <PackageReference Include="Moderato.Layer.Api" />
     <PackageReference Include="Moderato.AspNetCore.Bff" />
     <PackageReference Include="Moderato.Modules.Audit" />

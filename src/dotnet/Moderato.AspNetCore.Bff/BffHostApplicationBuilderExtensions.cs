@@ -29,8 +29,8 @@ public static class BffHostApplicationBuilderExtensions
     /// <summary>
     /// The session cookie becomes the default scheme (authenticate; challenge answers 401, forbid 403, never a redirect); the
     /// OpenID Connect handler (code flow + PKCE, confidential client when <see cref="BffOptions.ClientSecret"/> is set) signs in
-    /// only through <c>/bff/login</c>. Then <c>app.UseModeratoBff()</c> after <c>UseAuthentication()</c>, and
-    /// <c>app.MapModeratoBff()</c>.
+    /// only through <c>/bff/login</c>. <c>UseModerato()</c> (<c>Moderato.Hosting</c>) then adds <c>app.UseModeratoBff()</c> after
+    /// <c>UseAuthentication()</c>, <c>app.MapModeratoBff()</c> and <c>RequireBffCsrfHeader()</c> on the module endpoints.
     /// </summary>
     /// <param name="builder">The host builder; options bind from <c>Moderato:Bff</c>.</param>
     /// <param name="configure">Changes after binding, e.g. in tests.</param>
@@ -46,6 +46,7 @@ public static class BffHostApplicationBuilderExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>(), provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
         services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
+        services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);
         services.TryAddSingleton(_ => new InMemorySessionCache());
         services.TryAddSingleton(provider => new BffTicketStore(

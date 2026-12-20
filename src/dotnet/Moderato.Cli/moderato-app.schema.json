@@ -64,6 +64,15 @@
       "x-template-parameter": "auth",
       "x-ask": "Always: a business decision per app; never guess it."
     },
+    "apiAuth": {
+      "type": "string",
+      "description": "How the API authenticates the signed-in user (not with auth none): bff: the cookie BFF on this host (builder.AddModeratoBff(), the web app signs in at /bff/login). bearer: bearer tokens only (builder.AddModeratoBearer(), Authentication:Schemes:Bearer), for a frontend hosted elsewhere; only with auth fake or oidc (windows and local sign in through the BFF). One line in the host's Program.cs: switch later by changing it (+ package).",
+      "enum": ["bff", "bearer"],
+      "x-enum-titles": { "bff": "Cookie BFF on this host", "bearer": "Bearer tokens (frontend hosted elsewhere)" },
+      "default": "bff",
+      "x-template-parameter": "apiAuth",
+      "x-ask": "When the frontend is hosted elsewhere or other clients call the API with tokens; otherwise bff."
+    },
     "tenants": {
       "type": "string",
       "description": "Tenant ids of the app, comma separated, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",

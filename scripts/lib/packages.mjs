@@ -41,7 +41,7 @@ const LEVEL_TABLE = {
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
-const FAMILY_LEVEL = { AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
+const FAMILY_LEVEL = { Hosting: 2, AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
 // Level-1 packages every level-1 package may use.
 const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 const JS_LEVEL = {
@@ -75,14 +75,14 @@ export function levelRuleViolation(from, to) {
   if (family(to) === 'Testing' && family(from) !== 'Testing') return `${from} references ${to}: only tests reference Testing packages`;
   if (lt > lf) return `${from} (level ${lf}) references ${to} (level ${lt}): a higher level; a package references only lower levels`;
   if (lt < lf || lf === 0 || family(from) === family(to)) return undefined;
-  // Test support composes a host from the level-2 integrations, as an app does; only test projects reference it.
-  if (lf === 2 && family(from) === 'Testing') return undefined;
+  // Test support and the host composition (Moderato.Hosting, ADR-0051) compose a host from the level-2 integrations, as an app does.
+  if (lf === 2 && ['Testing', 'Hosting'].includes(family(from))) return undefined;
   const short = to.replace(/^Moderato\./, '');
   if (lf === 1 && (short.endsWith('.Abstractions') || FOUNDATIONS.includes(short))) return undefined;
   if (lf === 3 && short.endsWith('.Contracts')) return undefined;
   const rule = {
     1: "on level 1 only the own family, another family's .Abstractions or a foundation (Domain, Context, Modularity, Localization)",
-    2: 'on level 2 only the own family (Testing may compose the others)',
+    2: 'on level 2 only the own family (Testing and Hosting may compose the others)',
     3: 'on level 3 another module only through its contracts',
   }[lf];
   return `${from} references ${to} on the same level ${lf}: ${rule}`;

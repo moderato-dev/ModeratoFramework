@@ -23,6 +23,7 @@ internal static class ChoicesTable
         {
             null => value,
             "none" => Title("auth")!,
+            "fake" or "oidc" when (string?)answers["apiAuth"] == "bearer" => $"{Title("auth")} · bearer tokens",
             _ => $"{Title("auth")} · BFF",
         });
         SetRow(lines, "Default time zone", value => Text("timeZone") is { Length: > 0 } zone ? zone : value);

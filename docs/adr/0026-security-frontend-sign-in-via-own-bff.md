@@ -11,7 +11,7 @@ Amendment decided 2026-12-17: server-side session store, 30-day/90-day lifetimes
 - Duende BFF is paid (ADR-0006); the ASP.NET Core cookie and OpenID Connect handlers are enough.
 
 ## Decision
-- `Moderato.AspNetCore.Bff`, opt-in in the host (`Host:Authentication=Bff` in the app template; `JwtBearer` for a frontend hosted elsewhere): OIDC code flow with PKCE against any standards-compliant provider (Keycloak locally, Entra ID in Azure), `/bff/login`, `/bff/logout`, `/bff/user`.
+- `Moderato.AspNetCore.Bff`, opt-in in the host (`builder.AddModeratoBff()` in the app template; `builder.AddModeratoBearer()` for a frontend hosted elsewhere, ADR-0051): OIDC code flow with PKCE against any standards-compliant provider (Keycloak locally, Entra ID in Azure), `/bff/login`, `/bff/logout`, `/bff/user`.
 - Session: a `__Host-bff` cookie (`HttpOnly`, `Secure`, `SameSite=Strict`, no domain), claims in the cookie, sliding idle timeout (30 min) plus an absolute lifetime (8 h). Only the ID token is kept (for `id_token_hint`); no access or refresh token: same-host API calls need none.
 - CSRF: a request that carries the session cookie must send `X-CSRF: 1` on every method (`RequireBffCsrfHeader()` on the module group, 400 `bff.csrf-header-required`). Requests without the cookie (bearer clients, test sign-in, webhooks) pass.
 - The API answers 401/403 as Problem Details, never a redirect.

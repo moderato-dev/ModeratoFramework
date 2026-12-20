@@ -10,6 +10,7 @@
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
 - [ ] One `SaveChanges` per use case; subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
+- [ ] Web host `Program.cs`: `AddModeratoDefaults` + one line per capability + `app.UseModerato()`; no hand-written pipeline, no runtime BFF/bearer switch (ejected only with a reason, from the list in `Moderato.Hosting.md`; ADR-0051)
 - [ ] Messaging transport and job adapter chosen in code in the host (`AppModules.cs`): in-process/in-memory in Development and Testing, the production adapter elsewhere; no `Host:*` adapter key; the host references only the adapter packages it uses.
 - [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations; the assembly carries `[assembly: ModuleMigrationsAssembly]` (`MigrationsAssemblyIsMarked`), or the Migrator skips the module.
 - [ ] Expand → contract: no drop or rename of a column/table the running release still uses; a new NOT NULL column has a default.

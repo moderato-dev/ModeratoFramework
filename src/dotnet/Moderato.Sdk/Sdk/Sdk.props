@@ -106,5 +106,6 @@
     <PackageVersion Include="Moderato.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Authorization" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

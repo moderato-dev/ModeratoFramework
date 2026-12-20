@@ -8,23 +8,20 @@
 - Code: [example-application-api.md](example-application-api.md).
 
 ## Host pipeline
-Order matters (copy `tests/Banking/src/Banking.Host/Program.cs`; the template's `Program.cs` has it):
+`Program.cs` of the web host = one line per capability, then `app.UseModerato()` ([Moderato.Hosting](../../packages/references/Moderato.Hosting.md), ADR-0051):
+<!-- snippet: host-one-line-per-capability -->
 ```csharp
-app.UseModeratoServiceDefaults();
-app.UseRequestLocalization(...);      // before problems: the culture is AsyncLocal, outer 404/401/500 problems stay translated
-app.UseModeratoProblemDetails();
-app.UseAuthentication();
-app.UseModeratoCurrentUser();
-app.UseModeratoTenantResolution();
-app.UseAuthorization();
-app.UseModeratoIdempotency();
-app.MapModules(); app.MapModeratoOpenApi(); app.MapModeratoHealthEndpoints();
+// Banking.Host/Program.cs
+builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, current user (Moderato.Hosting)
+builder.AddModeratoMultiTenancy();                     // tenants from configuration, tenant from the token
+builder.AddModeratoBearer();                           // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
+builder.Services.AddOpenApi("v1");                     // in the host project: the XML comment generator intercepts this call
 ```
-The template host also supports `Host:Authentication=Bff` (default): `UseModeratoBff()` right after `UseAuthentication()`, `MapModeratoBff()`, and `RequireBffCsrfHeader()` on the module group; `JwtBearer` as above (Banking).
-Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoAuditing` (`Program.cs` of each host), `AddModeratoProblemDetails`, `AddModeratoEndpoints` (also `AddAuthorization`), `AddModeratoETags`, `AddModeratoIdempotency`, `AddModeratoOpenApi`, authentication, `AddModeratoCurrentUser`, `AddModeratoTenantResolution`, then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`). Cookie BFF hosts: [security skill](../../../../moderato-engineering/skills/security/SKILL.md).
+- Capabilities: `AddModeratoMultiTenancy()`; sign-in: `AddModeratoBff()` (cookie BFF, `Moderato.AspNetCore.Bff`, [security skill](../../../../moderato-engineering/skills/security/SKILL.md)) or `AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`; switch = change that line (+ package). Then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`).
+- `UseModerato()` builds the pipeline in its order for what was registered; never hand-write it. To change the order, eject: the exact list and the reasons are in [Moderato.Hosting](../../packages/references/Moderato.Hosting.md), What UseModerato does.
 
 ## OpenAPI
-- OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; descriptions and examples from the native XML comment generator: the host calls `AddOpenApi("v1")` before `AddModeratoOpenApi()` (start-up fails otherwise).
+- OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; descriptions and examples from the native XML comment generator: the host calls `builder.Services.AddOpenApi("v1")` itself next to `AddModeratoDefaults` (which adds `AddModeratoOpenApi()`; start-up fails without it).
 - Written at build to `<Host>/openapi/<Host>.json` (committed; the build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy).
 - Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); schema names are the simple type name and must be unique across modules: a collision fails the build, so give contract types of different modules different names (`ReservationsTicketType`) or set `CreateSchemaReferenceId`.
 - Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared`; the document then lists the names.
