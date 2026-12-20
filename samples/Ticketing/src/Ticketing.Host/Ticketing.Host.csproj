@@ -11,8 +11,8 @@
   </PropertyGroup>
 
   <!-- dotnet publish serves the web app from wwwroot: build it first (pnpm build). -->
-  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../js/apps/web/dist/index.html')">
-    <None Include="../js/apps/web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../web/dist/index.html')">
+    <None Include="../web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

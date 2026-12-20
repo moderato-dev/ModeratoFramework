@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The E2E-fast tags a change touches (frontend-testing skill): changed paths → Playwright tags, from src/js/apps/e2e/areas.json.
+// The E2E-fast tags a change touches (frontend-testing skill): changed paths → Playwright tags, from src/e2e/areas.json.
 //   node scripts/e2e/affected-tags.mjs [--base <ref>] [--areas <file>]   prints "@catalog|@booking" (a --grep), or nothing
 // Changed = every difference with the base (default: where HEAD left origin's default branch; E2E_BASE overrides) plus untracked
 // files, relative to the app folder (run it there). areas.json: { "all": [paths every flow depends on], "areas": { "@tag": [paths] } };
@@ -39,7 +39,7 @@ function changedPaths(ref) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
-  const areasFile = option('--areas') ?? 'src/js/apps/e2e/areas.json';
+  const areasFile = option('--areas') ?? 'src/e2e/areas.json';
   if (!existsSync(areasFile)) {
     console.error(`No ${areasFile}: no end-to-end areas yet.`);
     process.exit(0);

@@ -3,7 +3,7 @@ using Microsoft.Extensions.FileProviders;
 namespace ModeratoApp.Host;
 
 /// <summary>
-/// Serves the built web app (<c>src/js/apps/web/dist</c>) from the host: the files, then <c>index.html</c> for every GET or HEAD outside
+/// Serves the built web app (<c>src/web/dist</c>) from the host: the files, then <c>index.html</c> for every GET or HEAD outside
 /// <c>/api</c> and the host's own paths that matched no endpoint (a client-side route). Those paths and missing built files keep their 404.
 /// </summary>
 public static class FrontendHosting
@@ -24,7 +24,7 @@ public static class FrontendHosting
         ArgumentNullException.ThrowIfNull(environment);
         var configured = configuration[HostSettings.FrontendPath];
         string[] candidates = string.IsNullOrWhiteSpace(configured)
-            ? [Path.Combine(environment.ContentRootPath, "wwwroot"), Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "js", "apps", "web", "dist"))]
+            ? [Path.Combine(environment.ContentRootPath, "wwwroot"), Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "web", "dist"))]
             : [Path.GetFullPath(configured, environment.ContentRootPath)];
         return candidates.FirstOrDefault(folder => File.Exists(Path.Combine(folder, "index.html")));
     }

@@ -25,9 +25,9 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Modules.Identity/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
   });
   test('a JS package change runs the frontend job and E2E-fast, not the .NET job', () =>
-    assert.deepEqual(affectedJobs(['src/js/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
+    assert.deepEqual(affectedJobs(['src/web/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
   test('the feature generator also runs template-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/js/packages/generators/src/index.ts']), only('frontend', 'template', 'e2e')));
+    assert.deepEqual(affectedJobs(['src/web/packages/generators/src/index.ts']), only('frontend', 'template', 'e2e')));
   test('the shared localization contract runs both the .NET and the frontend job', () =>
     assert.deepEqual(affectedJobs(['tests/Shared/LocalizationContract/icu-formatting.json']), only('dotnet', 'frontend')));
   test('a package change runs the .NET job with pack-smoke', () =>
@@ -52,6 +52,11 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.AspNetCore.Bff/Bff.cs']), only('dotnet', 'pack', 'template', 'e2e')));
   test('a Ticketing module API runs only E2E-fast (the sample is not in Moderato.slnx)', () =>
     assert.deepEqual(affectedJobs(['samples/Ticketing/src/Catalog/Catalog.Api/Endpoints.cs']), only('e2e')));
+  test('a Ticketing web app, feature package or end-to-end test runs only E2E-fast', () =>
+    assert.deepEqual(
+      affectedJobs(['samples/Ticketing/src/web/src/main.tsx', 'samples/Ticketing/src/web-features/booking/src/index.ts', 'samples/Ticketing/src/e2e/tests/booking.spec.ts']),
+      only('e2e'),
+    ));
   test('a script test runs no build job (the always-on checks run it)', () =>
     assert.deepEqual(affectedJobs(['scripts/tests/walk.test.mjs', 'scripts/docs-check.mjs']), none));
   test('an unknown root file runs the .NET job (unknown counts as affecting the build)', () =>
@@ -61,7 +66,7 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['scripts/lib/ci-changes.mjs']), only(...ALL_JOBS));
   });
   test('the jobs of several files add up', () =>
-    assert.deepEqual(affectedJobs(['docs/README.md', 'src/js/apps/playground/main.tsx', 'tests/Moderato.Results.Tests/X.cs']), only('dotnet', 'frontend', 'e2e')));
+    assert.deepEqual(affectedJobs(['docs/README.md', 'src/web/playground/main.tsx', 'tests/Moderato.Results.Tests/X.cs']), only('dotnet', 'frontend', 'e2e')));
 });
 
 describe('scripts/ci/changes.mjs writes the job outputs', () => {
