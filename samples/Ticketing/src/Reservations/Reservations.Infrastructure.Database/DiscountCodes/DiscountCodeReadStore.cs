@@ -2,6 +2,7 @@ using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes.FindDiscountCodes;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Querying;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;
 
@@ -10,24 +11,16 @@ namespace Reservations.Infrastructure.Database.DiscountCodes;
 public sealed class DiscountCodeReadStore(ReservationsDbContext db) : IDiscountCodeReadStore
 {
     /// <inheritdoc />
-    public async Task<PagedResult<DiscountCodeListItem>> FindAsync(FindDiscountCodesQuery query, CancellationToken cancellationToken)
+    public Task<PagedResult<DiscountCodeListItem>> FindAsync(FindDiscountCodesQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var codes = db.DiscountCodes.AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(query.CodeStartsWith))
-        {
-            var prefix = query.CodeStartsWith.Trim().ToUpperInvariant();
-            codes = codes.Where(d => d.Code.StartsWith(prefix));
-        }
-
-        if (query.IsActive is { } isActive) codes = codes.Where(d => d.IsActive == isActive);
-        if (query.PerformanceId is { } performanceId) codes = codes.Where(d => d.PerformanceId == performanceId);
-
-        var total = await codes.LongCountAsync(cancellationToken);
-        var items = await codes
+        var prefix = query.CodeStartsWith?.Trim().ToUpperInvariant();
+        return db.DiscountCodes.AsNoTracking()
+            .WhereIf(!string.IsNullOrEmpty(prefix), d => d.Code.StartsWith(prefix!))
+            .WhereIf(query.IsActive is not null, d => d.IsActive == query.IsActive)
+            .WhereIf(query.PerformanceId is not null, d => d.PerformanceId == query.PerformanceId)
             .OrderBy(d => d.Code).ThenBy(d => d.Id)
-            .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
-            .Select(d => new DiscountCodeListItem
+            .ToPagedResultAsync(query, d => new DiscountCodeListItem
             {
                 DiscountCodeId = d.Id,
                 Code = d.Code,
@@ -38,8 +31,6 @@ public sealed class DiscountCodeReadStore(ReservationsDbContext db) : IDiscountC
                 Redemptions = d.RedemptionCount,
                 PerformanceId = d.PerformanceId,
                 IsActive = d.IsActive,
-            })
-            .ToListAsync(cancellationToken);
-        return PagedResult.Create(items, query, total);
+            }, cancellationToken);
     }
 }

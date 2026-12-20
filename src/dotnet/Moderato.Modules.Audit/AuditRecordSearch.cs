@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 
@@ -18,29 +19,22 @@ internal sealed class AuditRecordSearch(AuditDbContext db, ITenantContext? tenan
         ArgumentNullException.ThrowIfNull(query);
 
         var tenantId = tenantContext?.TenantId?.Value;
-        var records = db.Records.AsNoTracking().Where(r => r.TenantId == tenantId);
-        if (query.Module is { } module) records = records.Where(r => r.Module == module);
-        if (query.EntityType is { } entityType) records = records.Where(r => r.EntityType == entityType);
-        if (query.EntityId is { } entityId) records = records.Where(r => r.EntityId == entityId);
-        if (query.UserId is { } userId) records = records.Where(r => r.UserId == userId);
-        if (query.ScopeId is { } scopeId) records = records.Where(r => r.ScopeId == scopeId);
-        if (query.TraceId is { } traceId) records = records.Where(r => r.TraceId == traceId);
-        if (query.OccurredFrom is { } from) records = records.Where(r => r.OccurredAt >= from);
-        if (query.OccurredBefore is { } before) records = records.Where(r => r.OccurredAt < before);
-        if (query.Action is { } action) records = records.Where(r => r.Action == action);
+        var page = await db.Records.AsNoTracking()
+            .Where(r => r.TenantId == tenantId)
+            .WhereIf(query.Module is not null, r => r.Module == query.Module)
+            .WhereIf(query.EntityType is not null, r => r.EntityType == query.EntityType)
+            .WhereIf(query.EntityId is not null, r => r.EntityId == query.EntityId)
+            .WhereIf(query.UserId is not null, r => r.UserId == query.UserId)
+            .WhereIf(query.ScopeId is not null, r => r.ScopeId == query.ScopeId)
+            .WhereIf(query.TraceId is not null, r => r.TraceId == query.TraceId)
+            .WhereIf(query.OccurredFrom is not null, r => r.OccurredAt >= query.OccurredFrom)
+            .WhereIf(query.OccurredBefore is not null, r => r.OccurredAt < query.OccurredBefore)
+            .WhereIf(query.Action is not null, r => r.Action == query.Action)
+            .OrderByDescending(r => r.OccurredAt)
+            .ThenByDescending(r => r.Sequence)
+            .ToPagedResultAsync(query, r => r, cancellationToken).ConfigureAwait(false);
 
-        var total = await records.LongCountAsync(cancellationToken).ConfigureAwait(false);
-        var skip = (long)(query.Page - 1) * query.PageSize;
-        var rows = skip >= total
-            ? []
-            : await records
-                .OrderByDescending(r => r.OccurredAt)
-                .ThenByDescending(r => r.Sequence)
-                .Skip((int)skip)
-                .Take(query.PageSize)
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
-
-        return PagedResult.Create([.. rows.Select(ToItem)], query, total);
+        return PagedResult.Create([.. page.Items.Select(ToItem)], query, page.TotalItems);
     }
 
     private static AuditRecordItem ToItem(AuditRecordRow row) => new()

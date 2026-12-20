@@ -72,6 +72,7 @@
 - [Moderato.EntityFrameworkCore.Idempotency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Idempotency.md)
 - [Moderato.EntityFrameworkCore.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.MultiTenancy.md)
 - [Moderato.EntityFrameworkCore.Outbox](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Outbox.md)
+- [Moderato.EntityFrameworkCore.Querying](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Querying.md)
 - [Moderato.EntityFrameworkCore.StronglyTypedValues](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.StronglyTypedValues.md)
 - [Moderato.Http](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Http.md)
 - [Moderato.Idempotency.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Idempotency.Abstractions.md)

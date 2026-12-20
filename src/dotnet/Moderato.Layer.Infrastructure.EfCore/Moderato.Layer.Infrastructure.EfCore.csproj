@@ -11,6 +11,7 @@
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

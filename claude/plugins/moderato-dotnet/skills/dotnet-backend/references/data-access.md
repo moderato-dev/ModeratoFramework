@@ -8,6 +8,7 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 - Whole aggregate in and out; no `IQueryable`, no lazy loading, fully materialized. Storage rows (`AccountRow`, `internal`) differ from the domain model: `ToDomain()` / `ApplyFrom(aggregate)`.
 - `GetAsync` → `AsNoTracking` read; `SaveAsync(aggregate)` → `Task<Result<ConcurrencyConflictError>>`: load the tracked row, `ApplyFrom`, dispatch domain events (`IDomainEventDispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)`), then `db.SaveAggregateAsync(row, aggregate, ct)` (checks the aggregate's version; conflict or deleted → `ConcurrencyConflictError`).
 - Read side: specific read stores (ports in `Application`, e.g. `ICustomerAccountsReadStore`); plain SQL allowed; frontend filters travel as data and are translated here.
+- A read store: `AsNoTracking()`, optional filters with `.WhereIf(query.X is not null, r => r.X == query.X)`, a stable order (`OrderBy(…).ThenBy(r => r.Id)`), then `.ToPagedResultAsync(query, r => new Item { … }, ct)` (one count, one page, projected in SQL; `Moderato.EntityFrameworkCore.Querying`). No hand-rolled `Skip`/`Take` (MOD0402).
 - Inject the module's outbox: `[FromKeyedServices(BankingNames.Module)] IOutbox outbox`.
 
 ## DbContext (`BankingDbContext`)

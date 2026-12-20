@@ -5,6 +5,7 @@
 - [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint maps by kind (`problems.From(error)`), overrides above `_ => problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
+- [ ] Read stores: optional filters with `WhereIf`, stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.

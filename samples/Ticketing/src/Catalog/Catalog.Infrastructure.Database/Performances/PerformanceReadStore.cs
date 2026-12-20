@@ -2,6 +2,7 @@ using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances.FindPerformances;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Querying;
 
 namespace Catalog.Infrastructure.Database.Performances;
 
@@ -10,20 +11,16 @@ namespace Catalog.Infrastructure.Database.Performances;
 public sealed class PerformanceReadStore(CatalogDbContext db) : IPerformanceReadStore
 {
     /// <inheritdoc />
-    public async Task<PagedResult<PerformanceListItem>> FindAsync(FindPerformancesQuery query, CancellationToken cancellationToken)
+    public Task<PagedResult<PerformanceListItem>> FindAsync(FindPerformancesQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var performances = db.Performances.AsNoTracking();
-        if (query.HallId is { } hallId) performances = performances.Where(p => p.HallId == hallId);
-        if (query.State is { } state) performances = performances.Where(p => p.State == state);
-        if (query.StartsFrom is { } from) performances = performances.Where(p => p.StartsAt >= from);
-        if (query.StartsBefore is { } before) performances = performances.Where(p => p.StartsAt < before);
-
-        var total = await performances.LongCountAsync(cancellationToken);
-        var items = await performances
+        return db.Performances.AsNoTracking()
+            .WhereIf(query.HallId is not null, p => p.HallId == query.HallId)
+            .WhereIf(query.State is not null, p => p.State == query.State)
+            .WhereIf(query.StartsFrom is not null, p => p.StartsAt >= query.StartsFrom)
+            .WhereIf(query.StartsBefore is not null, p => p.StartsAt < query.StartsBefore)
             .OrderBy(p => p.StartsAt).ThenBy(p => p.Id)
-            .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
-            .Select(p => new PerformanceListItem
+            .ToPagedResultAsync(query, p => new PerformanceListItem
             {
                 PerformanceId = p.Id,
                 HallId = p.HallId,
@@ -31,8 +28,6 @@ public sealed class PerformanceReadStore(CatalogDbContext db) : IPerformanceRead
                 StartsAt = p.StartsAt,
                 EndsAt = p.EndsAt,
                 State = p.State,
-            })
-            .ToListAsync(cancellationToken);
-        return PagedResult.Create(items, query, total);
+            }, cancellationToken);
     }
 }

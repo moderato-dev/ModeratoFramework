@@ -1,6 +1,5 @@
 # Example: repository, DbContext, registration, migration
-
-Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking.Database.Migrations`. Contents: repository · DbContext · registration · migration.
+Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking.Database.Migrations`. Contents: repository · DbContext · registration · migration. Module wiring: [example-module.md](example-module.md).
 
 <!-- snippet: account-repository -->
 ```csharp
@@ -70,6 +69,22 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
 }
 ```
 
+<!-- snippet: read-store -->
+```csharp
+// Banking.Infrastructure.Database/Accounts/CustomerAccountsReadStore.cs — optional filters with WhereIf; ordered, counted, paged and projected in SQL.
+public async Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
+{
+    if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken))
+        return null;
+
+    return await db.Accounts.AsNoTracking()
+        .Where(a => a.CustomerId == customerId)
+        .WhereIf(!query.IsClosedIncluded, a => !a.IsClosed)
+        .OrderBy(a => a.OpenedAt).ThenBy(a => a.Id)
+        .ToPagedResultAsync(query, a => new AccountListItem { AccountId = a.Id, Name = a.Name, Balance = a.Balance, IsClosed = a.IsClosed }, cancellationToken);
+}
+```
+
 <!-- snippet: add-banking-database use-banking-database -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDatabaseServiceCollectionExtensions.cs
@@ -132,5 +147,3 @@ public sealed class CreateBankingTables : Migration
 }
 ```
 `BankingMigrations.MigrateUp(connectionString)` (`ModuleMigrations.MigrateUp` with the module's schema) runs it; `Banking.Migrator` calls it (generated `MigrateReferencedModules`, found by `[assembly: ModuleMigrationsAssembly]`) before the host starts, the integration tests through the same code (never at app start).
-
-Module wiring: [example-module.md](example-module.md).
