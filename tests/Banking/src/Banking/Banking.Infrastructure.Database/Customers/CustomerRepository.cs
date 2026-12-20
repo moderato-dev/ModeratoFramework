@@ -10,28 +10,17 @@ namespace Banking.Infrastructure.Database.Customers;
 public sealed class CustomerRepository(BankingDbContext db) : ICustomerRepository
 {
     /// <inheritdoc />
-    public async Task<Customer?> GetAsync(CustomerId customerId, CancellationToken cancellationToken)
-    {
-        var row = await db.Customers.AsNoTracking().SingleOrDefaultAsync(c => c.Id == customerId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Customer?> GetAsync(CustomerId customerId, CancellationToken cancellationToken) =>
+        db.Customers.SingleOrDefaultAsync(c => c.Id == customerId, cancellationToken);
 
     /// <inheritdoc />
     public async Task<CustomerId> AddAsync(Customer customer, CancellationToken cancellationToken)
     {
-        var row = new CustomerRow();
-        row.ApplyFrom(customer);
-        db.Customers.Add(row);
-        var saved = await db.SaveAggregateAsync(row, customer, cancellationToken);
-        return saved.IsSuccess ? row.Id : throw new InvalidOperationException("A new customer cannot conflict.");
+        var saved = await db.SaveAggregateAsync(customer, cancellationToken);
+        return saved.IsSuccess ? customer.Id : throw new InvalidOperationException("A new customer cannot conflict.");
     }
 
     /// <inheritdoc />
-    public async Task<Result<ConcurrencyConflictError>> SaveAsync(Customer customer, CancellationToken cancellationToken)
-    {
-        var row = await db.Customers.SingleOrDefaultAsync(c => c.Id == customer.Id, cancellationToken);
-        if (row is null) return new ConcurrencyConflictError();   // deleted since it was loaded
-        row.ApplyFrom(customer);
-        return await db.SaveAggregateAsync(row, customer, cancellationToken);
-    }
+    public Task<Result<ConcurrencyConflictError>> SaveAsync(Customer customer, CancellationToken cancellationToken) =>
+        db.SaveAggregateAsync(customer, cancellationToken);
 }

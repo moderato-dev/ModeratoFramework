@@ -9,6 +9,10 @@ namespace Banking.Domain.Customers;
 /// </summary>
 public sealed class Customer : AggregateRoot
 {
+    private Customer()
+    {
+    }
+
     private Customer(CustomerId id, CustomerName name, string? onlineBankingUserId, bool isBlocked, AccountReference? primaryAccount, long version)
         : base(version)
     {
@@ -20,13 +24,13 @@ public sealed class Customer : AggregateRoot
     }
 
     /// <summary>The ID; <c>default</c> until the customer is stored (identity).</summary>
-    public CustomerId Id { get; }
+    public CustomerId Id { get; private set; }
 
     /// <summary>The name.</summary>
-    public CustomerName Name { get; }
+    public CustomerName Name { get; private set; }
 
     /// <summary>The identity provider's user ID of the customer's own online banking login, if any: the holder of its accounts.</summary>
-    public string? OnlineBankingUserId { get; }
+    public string? OnlineBankingUserId { get; private set; }
 
     /// <summary>Whether the bank blocked the customer: no new accounts.</summary>
     public bool IsBlocked { get; private set; }
@@ -41,7 +45,7 @@ public sealed class Customer : AggregateRoot
     public static Customer Register(CustomerName name, string? onlineBankingUserId) =>
         new(default, name, onlineBankingUserId, isBlocked: false, primaryAccount: null, version: 0);
 
-    /// <summary>Rebuilds a stored customer.</summary>
+    /// <summary>Rebuilds a stored customer: tests build on it (EF Core loads through the private constructor).</summary>
     /// <param name="id">The ID.</param>
     /// <param name="name">The name.</param>
     /// <param name="onlineBankingUserId">The customer's own login, if any.</param>

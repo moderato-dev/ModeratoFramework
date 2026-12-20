@@ -5,20 +5,24 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 
 ## Repositories
 - Interface in `Domain` (`IAccountRepository`), implementation in `Infrastructure.Database`: `public sealed class AccountRepository(...)`, registered `AddScoped` in `Add<M>Database`.
-- Whole aggregate in and out; no `IQueryable`, no lazy loading, fully materialized. Storage rows (`AccountRow`, `internal`) differ from the domain model: `ToDomain()` / `ApplyFrom(aggregate)`.
-- `GetAsync` → `AsNoTracking` read; `SaveAsync(aggregate)` → `Task<Result<ConcurrencyConflictError>>`: load the tracked row, `ApplyFrom`, dispatch domain events (`IDomainEventDispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)`), then `db.SaveAggregateAsync(row, aggregate, ct)` (checks the aggregate's version; conflict or deleted → `ConcurrencyConflictError`).
+- Whole aggregate in and out; no `IQueryable`, no lazy loading, fully materialized. EF Core maps the aggregate itself (ADR-0049): no row class, no `ToDomain`/`ApplyFrom`.
+- `GetAsync` → tracked load (`db.Accounts.SingleOrDefaultAsync(...)`, owned children included); `SaveAsync(aggregate)` → `Task<Result<ConcurrencyConflictError>>`: dispatch domain events (`IDomainEventDispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)`), then `db.SaveAggregateAsync(aggregate, ct)` (adds a new one; checks the loaded version; conflict or deleted → `ConcurrencyConflictError`).
+- Children → owned child tables: the domain keeps `private readonly List<OrderLine> _lines` behind `IReadOnlyList<OrderLine> Lines`; `order.OwnsMany(o => o.Lines, line => { line.ToTable("OrderLines"); line.WithOwner().HasForeignKey("OrderId"); line.IsTenantOwned(); line.HasAuditColumns(); })`. A removed child is deleted; any child change raises the root's version.
+- JSON only through EF Core (`OwnsMany(...).ToJson()`, `ComplexProperty(...).ToJson()`) for a value list never queried or constrained; never `JsonSerializer` into a string column.
+- Domain shape EF Core needs: a private constructor it can bind (or a private parameterless one), `{ get; private set; }`, collections in a private `List<T>` field. Multi-field value (`AccountReference`) → `ComplexProperty` (columns on the owner's table, `HasColumnName`); hand-written value record → `HasConversion(v => v.Value, s => X.FromStorage(s))`.
+- Opt-in separate persistence model (legacy table shape; say why in the repository's summary): `<Aggregate>Row`, `HasVersion(r => r.Version)`, `SaveAggregateAsync(row, aggregate, ct)`.
 - Read side: specific read stores (ports in `Application`, e.g. `ICustomerAccountsReadStore`); plain SQL allowed; frontend filters travel as data and are translated here.
 - A read store: `AsNoTracking()`, optional filters with `.WhereIf(query.X is not null, r => r.X == query.X)`, a stable order (`OrderBy(…).ThenBy(r => r.Id)`), then `.ToPagedResultAsync(query, r => new Item { … }, ct)` (one count, one page, projected in SQL; `Moderato.EntityFrameworkCore.Querying`). No hand-rolled `Skip`/`Take` (MOD0402).
 - Inject the module's outbox: `[FromKeyedServices(BankingNames.Module)] IOutbox outbox`.
 
 ## DbContext (`BankingDbContext`)
-- `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedValues(idCatalogs)` and `Properties<string>().HaveMaxLength(StringLengths.Default)` (no string column is `nvarchar(max)` by accident); `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per row: `ToTable`, `HasMaxLength(StringLengths.Name)` or a module constant where the length is not the default (a deliberate `nvarchar(max)`: `HasColumnType("nvarchar(max)")`), `HasVersion(r => r.Version)`, `IsTenantOwned()`, `HasAuditColumns()`.
+- `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedValues(idCatalogs)` and `Properties<string>().HaveMaxLength(StringLengths.Default)` (no string column is `nvarchar(max)` by accident); `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per aggregate: `ToTable`, `HasMaxLength(StringLengths.Name)` or a module constant where the length is not the default (a deliberate `nvarchar(max)`: `HasColumnType("nvarchar(max)")`), `HasVersion()`, `IsTenantOwned()`, `HasAuditColumns()`; per owned child table: `ToTable`, `IsTenantOwned()`, `HasAuditColumns()`.
 - Registration: `AddDbContext<…>(o => o.UseSqlServer(configuration.GetConnectionString(name) ?? throw …).UseTenantIsolation())`; no `EnableRetryOnFailure` (idempotency needs a user transaction). The connection string is read lazily (inside the options lambda): the build-time OpenAPI run starts `Program` without connection strings.
 - Tables are created by migrations, never by EF Core.
-- A strongly typed value is one column (`UseStronglyTypedValues`); LINQ over its `.Value` does not translate: compare whole values (`c.Email == email`) or map a separate column. A `decimal` value object states its precision in `ConfigureConventions`: `configurationBuilder.Properties<Price>().HavePrecision(18, 2)`.
+- A strongly typed value is one column (`UseStronglyTypedValues`); LINQ over its `.Value` does not translate: compare whole values (`c.Email == email`); search inside it with `((string)(object)c.Name).Contains(s)` (a `CAST`, not sargable). A `decimal` value object states its precision in `ConfigureConventions`: `configurationBuilder.Properties<Price>().HavePrecision(18, 2)`.
 
 ## Versions
-- Version = application-incremented `bigint` on the root row (not `rowversion`); ETag = version. Writes past `SaveAggregateAsync` (raw SQL, `ExecuteUpdate`) must set `Version = Version + 1`.
+- Version = application-incremented `bigint` on the root table (not `rowversion`); ETag = version. Writes past `SaveAggregateAsync` (raw SQL, `ExecuteUpdate`) must set `Version = Version + 1`.
 
 ## Tenants
 - `IsTenantOwned()` adds `TenantId varchar(63)`, a query filter and a save guard; fail-closed (a query on a tenant-owned row in host scope throws). Only `BypassForHostMaintenance(reason)` bypasses. Details: [multitenancy.md](multitenancy.md).
@@ -47,7 +51,7 @@ public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<
 - Schema camelCase per module; tables, columns PascalCase; tenant column first in every index.
 - IDs `int`/`long` identity; `Guid` with `GuidKind.SqlServerSequential` when needed (a v7 Guid is out of insert order on SQL Server). Money `decimal(19,2)`.
 - Real delete; audit keeps history; soft delete only on domain request.
-- Audit columns (`CreatedAt/By`, `ChangedAt/By`) on every aggregate table.
+- Audit columns (`CreatedAt/By`, `ChangedAt/By`) on every aggregate table and child table.
 
 ## Caching
 - HybridCache (memory; Redis as L2 when scaling). Invalidation mandatory: changing module publishes an event; handler removes tagged entries.

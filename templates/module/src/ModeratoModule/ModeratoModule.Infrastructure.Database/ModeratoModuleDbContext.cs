@@ -13,16 +13,23 @@ namespace ModeratoModule.Infrastructure.Database;
 /// <summary>
 /// The module's DbContext: schema <c>moderatoModule</c>, typed IDs, <c>StringLengths.Default</c> for every string column,
 /// tenant isolation, and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations,
-/// never by EF Core. An aggregate's storage row is configured in <c>OnModelCreating</c> with the rest of the module's
-/// conventions:
+/// never by EF Core. EF Core maps the aggregate itself (ADR-0049), configured in <c>OnModelCreating</c> with the rest of
+/// the module's conventions; children are owned child tables:
 /// <code>
-/// modelBuilder.Entity&lt;CustomerRow&gt;(customer =>
+/// modelBuilder.Entity&lt;Order&gt;(order =>
 /// {
-///     customer.ToTable("Customers");
-///     customer.Property(c => c.Name).HasMaxLength(StringLengths.Name); // only where not the default
-///     customer.HasVersion(c => c.Version);   // one version per aggregate root (optimistic concurrency)
-///     customer.IsTenantOwned();              // TenantId column, query filter, set on insert
-///     customer.HasAuditColumns();            // CreatedAt/By, ChangedAt/By
+///     order.ToTable("Orders");
+///     order.Property(o => o.Customer).HasMaxLength(StringLengths.Name); // only where not the default
+///     order.HasVersion();                    // AggregateRoot.Version (optimistic concurrency); Events not mapped
+///     order.IsTenantOwned();                 // TenantId column, query filter, set on insert
+///     order.HasAuditColumns();               // CreatedAt/By, ChangedAt/By
+///     order.OwnsMany(o => o.Lines, line =>   // child table, loaded and saved with the order
+///     {
+///         line.ToTable("OrderLines");
+///         line.WithOwner().HasForeignKey("OrderId");
+///         line.IsTenantOwned();
+///         line.HasAuditColumns();
+///     });
 /// });
 /// </code>
 /// </summary>

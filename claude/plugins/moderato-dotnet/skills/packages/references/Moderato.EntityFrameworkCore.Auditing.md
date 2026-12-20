@@ -4,27 +4,28 @@ Audits a module's EF Core changes (ADR-0004): a `SaveChanges` interceptor diffs 
 
 ## Install
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Auditing" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
-2. Rows: `entity.HasAuditColumns()`; module: `m.UseEntityFrameworkAuditing<TDbContext>(...)` next to `m.UseEntityFrameworkOutbox<TDbContext>()`; levels: `services.AddAuditPolicy(...)` (Moderato.Auditing).
+2. Aggregates and their owned child tables: `HasAuditColumns()`; module: `m.UseEntityFrameworkAuditing<TDbContext>(...)` next to `m.UseEntityFrameworkOutbox<TDbContext>()`; levels: `services.AddAuditPolicy(...)` (Moderato.Auditing).
 3. Migration: the four audit columns on every audited table (below). `AddModeratoAuditing()` is called for you.
 
 ## Use
 ```csharp
-// BankingDbContext.OnModelCreating: every aggregate row gets the audit columns
-modelBuilder.Entity<CustomerRow>(customer =>
+// BankingDbContext.OnModelCreating: every aggregate table and owned child table gets the audit columns
+modelBuilder.Entity<Customer>(customer =>
 {
     customer.ToTable("Customers");
     customer.HasAuditColumns();   // CreatedAt, CreatedBy, ChangedAt, ChangedBy (shadow properties)
+    customer.OwnsMany(c => c.Notes, note => { note.ToTable("CustomerNotes"); note.HasAuditColumns(); });
 });
 
-// BankingModule.Install: explicit row → entity type mapping (storage model ≠ domain model), personal data outside the domain
+// BankingModule.Install: explicit type → entity type mapping, personal data outside the domain
 services.AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
     .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("iban").Ignore("lastSeenAt"))
     .Entity("draft", AuditLevel.Off));
 services.AddMessaging("banking", m => m
     .UseEntityFrameworkOutbox<BankingDbContext>()
     .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
-        .Entity<CustomerRow>("customer", customer => customer.Id)
-        .Entity<NoteRow>("note", note => note.Id)));
+        .Entity<Customer>("customer", customer => customer.Id)
+        .Entity<Account>("account", account => account.Id)));
 
 // Handler: the scope gives the records their business meaning; the repository's SaveChanges does the rest
 using var action = scopes.Begin("audit.customers.registered", new Dictionary<string, AuditValue> { ["customerName"] = "Ada" });
@@ -34,7 +35,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |-|-|
 |`UseEntityFrameworkAuditing<TDbContext>(audit)`|Publishes `<module>.audit-recorded.v1`, keyed scoped `IAuditRecordSink`, interceptor on `TDbContext`|
 |`AuditedEntitiesBuilder.Entity<TRow>(entityType, id, fields?)`|Exact row type → entity type key + ID (read after the insert); `fields.Field(nameof(Row.Prop), "key")` renames|
-|`HasAuditColumns()`|Shadow columns, stamped on every insert/update of the row, whatever the level. `CreatedAt`, `CreatedBy`, `ChangedAt`, `ChangedBy` are reserved: a row property with one of these names fails at model build (use `StartedAt`)|
+|`HasAuditColumns()`|On an entity or an owned child table (`OwnsMany`/`OwnsOne` with `ToTable`; not on `ToJson()`). Shadow columns, stamped on every insert/update of the row, whatever the level. `CreatedAt`, `CreatedBy`, `ChangedAt`, `ChangedBy` are reserved: a row property with one of these names fails at model build (use `StartedAt`)|
 |`AuditColumns`|Column names (`EF.Property<DateTimeOffset>(row, AuditColumns.CreatedAt)` in queries)|
 |`AuditRecordedIntegrationEvent`|The wire contract below, in [Moderato.Auditing.Primitives](Moderato.Auditing.Primitives.md)|
 |`EntityFrameworkAuditing.UnscopedKey`|`audit.unscoped`: scope key of saves outside an audit scope (one new scope ID per save)|

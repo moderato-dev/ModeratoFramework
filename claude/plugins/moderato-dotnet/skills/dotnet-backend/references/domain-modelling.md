@@ -3,7 +3,7 @@
 ## Aggregates
 - Always valid; small; derive from `AggregateRoot` (`Version`, `Raise`, `DequeueEvents`). Banking has two: `Customer` and `Account` (each its own repository and version).
 - One action changes one aggregate. A rule that needs another aggregate reads it and gets it passed in (`Account.Open(customer, openAccounts, name, time)`).
-- Static factories: `Open`/`Register` create (version 0, raise events); `FromStorage(...)` rebuilds without checks. No public constructors.
+- Static factories: `Open`/`Register` create (version 0, raise events); `FromStorage(...)` rebuilds without checks (tests build on it; EF Core loads through the private constructor, ADR-0049). No public constructors.
 - Domain methods as pure as possible: data and `TimeProvider` passed in.
 - A rule that can fail returns `Result<TError>` / `Result<T, TRuleError>`; a command that cannot fail returns `void`.
 - No god aggregates, no `XxxManager`, no generic "domain services".
@@ -23,7 +23,7 @@
 - `[StronglyTypedId] public readonly partial record struct CustomerId(long Value);` in `Domain.Shared`; `Moderato.StronglyTypedValues.Generators` adds `IId<TSelf, TValue>`, `IParsable` and `<Module>StronglyTypedValues.Catalog` (`BankingStronglyTypedValues.Catalog`) per assembly. `TValue`: `int`, `long`, `Guid`, `string`.
 - Register once in `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)`. OpenAPI and EF Core read the catalog (no per-ID code); JSON (API, messages, job arguments) uses the generated `[JsonConverter]`, routes and query strings the generated `IParsable`.
 - An ID has no validation (`From`, parsing and JSON accept every value); a value with rules is a value object.
-- Typed IDs everywhere in code: routes (`CustomerId customerId`), contracts (`required AccountId AccountId`), rows. On the wire they are primitives (`42`, `"0193…"`).
+- Typed IDs everywhere in code: routes (`CustomerId customerId`), contracts (`required AccountId AccountId`), aggregates. On the wire they are primitives (`42`, `"0193…"`).
 - Default `long` identity (`CustomerId`); a `Guid` when the ID is needed before the insert (`AccountId.New(time)`); say why in the XML comment.
 - A `Guid` ID states its kind: `[StronglyTypedId(GuidKind.SqlServerSequential)]` for a SQL Server key (v7 is out of insert order there), `GuidKind.V7` when it is ordered elsewhere, `GuidKind.V4` when it must not reveal its time. The generator adds `New`.
 - An ID you store but do not own (another module's order ID, a PSP reference): own type in your `Domain.Shared` naming the owner, `[StronglyTypedId(Owner = "reservations")]` (module name as a literal, or `"psp"`): no `New`, no `GuidKind`, never an identity column. Convert at the module edge (`OrderId.From(e.OrderId.Value)`); the owner's type never enters your `Domain`. No foreign key across modules: react to the owner's integration event (`OrderCancelled`) or accept a dangling reference shown as "unknown" (ADR-0043).

@@ -14,7 +14,7 @@ namespace Banking.Domain.Accounts;
 /// </summary>
 public sealed class Account : AggregateRoot
 {
-    // <snippet-hide> private constructor, properties with private setters
+    // <snippet-hide> private constructor (EF Core binds it), properties with private setters
     private Account(
         AccountId id, CustomerId customerId, AccountName name, decimal balance, WithdrawalLimit withdrawalLimit,
         DateTimeOffset openedAt, bool isClosed, bool isWelcomeBonusPaid, long version)
@@ -31,10 +31,10 @@ public sealed class Account : AggregateRoot
     }
 
     /// <summary>The ID, known before the account is stored.</summary>
-    public AccountId Id { get; }
+    public AccountId Id { get; private set; }
 
     /// <summary>The holder.</summary>
-    public CustomerId CustomerId { get; }
+    public CustomerId CustomerId { get; private set; }
 
     /// <summary>The name the holder gave it.</summary>
     public AccountName Name { get; private set; }
@@ -46,7 +46,7 @@ public sealed class Account : AggregateRoot
     public WithdrawalLimit WithdrawalLimit { get; private set; }
 
     /// <summary>When the account was opened.</summary>
-    public DateTimeOffset OpenedAt { get; }
+    public DateTimeOffset OpenedAt { get; private set; }
 
     /// <summary>Whether the account is closed: no more money moves or changes.</summary>
     public bool IsClosed { get; private set; }
@@ -76,22 +76,6 @@ public sealed class Account : AggregateRoot
         account.Raise(new AccountOpened(account.Id, customer.Id, name, openedAt, IsFirstAccount: openAccounts == 0));
         return account;
     }
-
-    /// <summary>Rebuilds a stored account.</summary>
-    /// <param name="id">The ID.</param>
-    /// <param name="customerId">The holder.</param>
-    /// <param name="name">The name.</param>
-    /// <param name="balance">The balance.</param>
-    /// <param name="withdrawalLimit">The withdrawal limit.</param>
-    /// <param name="openedAt">When it was opened.</param>
-    /// <param name="isClosed">Whether it is closed.</param>
-    /// <param name="isWelcomeBonusPaid">Whether the welcome bonus was paid.</param>
-    /// <param name="version">The stored version.</param>
-    /// <returns>The account.</returns>
-    public static Account FromStorage(
-        AccountId id, CustomerId customerId, AccountName name, decimal balance, WithdrawalLimit withdrawalLimit,
-        DateTimeOffset openedAt, bool isClosed, bool isWelcomeBonusPaid, long version) =>
-        new(id, customerId, name, balance, withdrawalLimit, openedAt, isClosed, isWelcomeBonusPaid, version);
 
     /// <summary>Deposits money.</summary>
     /// <param name="amount">The checked amount.</param>

@@ -3,31 +3,19 @@ Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking
 
 <!-- snippet: account-repository -->
 ```csharp
-// Banking.Infrastructure.Database/Accounts/AccountRepository.cs — the storage row (AccountRow, internal) is separate from the aggregate; schema "banking", PascalCase tables and columns.
+// Banking.Infrastructure.Database/Accounts/AccountRepository.cs — EF Core maps the aggregate itself (ADR-0049): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
 public sealed class AccountRepository(
     BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IAccountRepository
 {
-    public async Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken)
-    {
-        var row = await db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) =>
+        db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken);   // tracked: SaveAsync saves what changed
 
     // … CountOpenAsync
 
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
     {
-        var row = await db.Accounts.SingleOrDefaultAsync(a => a.Id == account.Id, cancellationToken);
-        if (row is null)
-        {
-            if (account.Version != 0) return new ConcurrencyConflictError();   // deleted since it was loaded
-            row = new AccountRow { Id = account.Id };
-            db.Accounts.Add(row);
-        }
-
-        row.ApplyFrom(account);
         await dispatcher.DispatchAsync(account.DequeueEvents(), outbox, cancellationToken);   // stages integration events
-        return await db.SaveAggregateAsync(row, account, cancellationToken);                  // one SaveChanges, version-guarded
+        return await db.SaveAggregateAsync(account, cancellationToken);                       // adds a new one; one SaveChanges, version-guarded
     }
 }
 ```
@@ -53,15 +41,17 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        // … CustomerRow: the same shape
-        modelBuilder.Entity<AccountRow>(account =>
+        // … Customer: the same shape, PrimaryAccount as a complex property
+        modelBuilder.Entity<Account>(account =>
         {
             account.ToTable("Accounts");
-            account.Property(a => a.Name).HasMaxLength(StringLengths.Name);
+            account.Property(a => a.Name).HasMaxLength(StringLengths.Name)
+                .HasConversion(name => name.Value, value => AccountName.FromStorage(value));
             account.Property(a => a.Balance).HasPrecision(19, 2);
-            account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2);
+            account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2)
+                .HasConversion(limit => limit.Value, value => WithdrawalLimit.FromStorage(value));
             account.HasIndex(a => a.CustomerId);
-            account.HasVersion(a => a.Version); // application-incremented bigint
+            account.HasVersion();               // AggregateRoot.Version: application-incremented bigint
             account.IsTenantOwned();            // TenantId column, query filter, save guard
             account.HasAuditColumns();
         });
@@ -81,7 +71,7 @@ public async Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId,
         .Where(a => a.CustomerId == customerId)
         .WhereIf(!query.IsClosedIncluded, a => !a.IsClosed)
         .OrderBy(a => a.OpenedAt).ThenBy(a => a.Id)
-        .ToPagedResultAsync(query, a => new AccountListItem { AccountId = a.Id, Name = a.Name, Balance = a.Balance, IsClosed = a.IsClosed }, cancellationToken);
+        .ToPagedResultAsync(query, a => new AccountListItem { AccountId = a.Id, Name = a.Name.Value, Balance = a.Balance, IsClosed = a.IsClosed }, cancellationToken);
 }
 ```
 
@@ -105,12 +95,12 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
     return services;
 }
 
-// Banking.Infrastructure.Database/BankingMessagingBuilderExtensions.cs — outbox/inbox + auditing of the aggregate rows.
+// Banking.Infrastructure.Database/BankingMessagingBuilderExtensions.cs — outbox/inbox + auditing of the aggregates.
 public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuilder messaging) => messaging
     .UseEntityFrameworkOutbox<BankingDbContext>()
     .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
-        .Entity<CustomerRow>("customer", row => row.Id)
-        .Entity<AccountRow>("account", row => row.Id));
+        .Entity<Customer>("customer", customer => customer.Id)
+        .Entity<Account>("account", account => account.Id));
 ```
 
 <!-- snippet: create-banking-tables -->
