@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Banking.Domain.Shared.Accounts;
+using Moderato.Contracts;
 
 namespace Banking.Application.Contracts.Accounts;
 
@@ -9,7 +10,7 @@ public sealed record OpenAccountRequest
 {
     /// <summary>The account's name.</summary>
     /// <example>Holiday savings</example>
-    [Required, MaxLength(AccountConstants.NameMaxLength), RegularExpression(AccountConstants.NamePattern)]
+    [Required, MaxLength(StringLengths.Name), RegularExpression(AccountConstants.NamePattern)]
     public required string Name { get; init; }
 }
 // </snippet:open-account-request>

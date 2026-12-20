@@ -6,9 +6,6 @@ public static class AccountConstants
     /// <summary>Most open accounts per customer.</summary>
     public const int MaxAccountsPerCustomer = 5;
 
-    /// <summary>Longest account name.</summary>
-    public const int NameMaxLength = 100;
-
     /// <summary>Letters, digits, spaces, dots, apostrophes and hyphens.</summary>
     public const string NamePattern = @"^[\p{L}\p{N} .'-]+$";
 

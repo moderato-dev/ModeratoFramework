@@ -16,7 +16,7 @@ argument-hint: "<Module> <UseCase> <Aggregate> command|query"
 4. **TDD**: replace the failing `<UseCase>Rules` by one failing domain test per rule → code → green (`FakeTimeProvider`, `AssertFailure().Is<T>()`); then make `<UseCase>OverHttp` pass.
 5. **Complete**, as a checklist:
    - [ ] each error a `sealed record` of its kind (`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`), in the use-case `union`, one cast per return; endpoint `problems.From(error)`, overrides (field names) in a switch above `_ => problems.From(error)`
-   - [ ] data annotations + `/// <example>` on contracts; `[StronglyTypedId]` types, not primitives, in routes and contracts
+   - [ ] data annotations + `/// <example>` on contracts, text lengths from `StringLengths` (`[MaxLength(StringLengths.Name)]`; a module constant only where different); `[StronglyTypedId]` types, not primitives, in routes and contracts
    - [ ] translations for new error and audit keys, all languages
    - [ ] `.Audited(key, lambda)`, `RequireAuthorization(...)` (`AllowAnonymous()` without sign-in), `.RequireIdempotencyKey()` (create), `.RequireIfMatch()` (PUT) or JSON Patch (`test` + `replace`)
    - [ ] end-to-end area: the area of the frontend feature (`pnpm gen:feature` added `@<feature>` to `src/js/apps/e2e/areas.json`) lists this module's folder (`src/<Module>/`), so a backend change selects its flows with `node scripts/e2e/run.mjs --affected`

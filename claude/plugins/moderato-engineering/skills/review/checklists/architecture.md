@@ -12,6 +12,7 @@
 - [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations; the assembly carries `[assembly: ModuleMigrationsAssembly]` (`MigrationsAssemblyIsMarked`), or the Migrator skips the module.
 - [ ] Expand → contract: no drop or rename of a column/table the running release still uses; a new NOT NULL column has a default.
 - [ ] Changed rows or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
+- [ ] Text lengths from `StringLengths` (module constant only where different); the DbContext sets `Properties<string>().HaveMaxLength(StringLengths.Default)`; no accidental `nvarchar(max)`.
 - [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`).
 - [ ] No excluded package (ADR-0006); new package justified.
 - [ ] `ModeratoAnalyzers=false` only with a reason in the project file.

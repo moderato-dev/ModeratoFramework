@@ -1,7 +1,7 @@
 using Banking.Domain.Shared;
-using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Customers;
 using FluentMigrator;
+using Moderato.Contracts;
 using Moderato.Migrations;
 
 namespace Banking.Database.Migrations;
@@ -25,7 +25,7 @@ public sealed class CreateBankingTables : Migration
         Create.Table("Customers").InSchema(SchemaName)
             .WithColumn("Id").AsInt64().NotNullable().PrimaryKey("PK_Customers").Identity()
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("Name").AsString(CustomerConstants.NameMaxLength).NotNullable()
+            .WithColumn("Name").AsString(StringLengths.Name).NotNullable()
             .WithColumn("OnlineBankingUserId").AsString(CustomerConstants.OnlineBankingUserIdMaxLength).Nullable()
             .WithColumn("IsBlocked").AsBoolean().NotNullable()
             .WithColumn("PrimaryAccountId").AsGuid().Nullable()
@@ -44,7 +44,7 @@ public sealed class CreateBankingTables : Migration
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
             .WithColumn("CustomerId").AsInt64().NotNullable().ForeignKey("FK_Accounts_Customers", SchemaName, "Customers", "Id")
             // <snippet-hide> Name, Balance, WithdrawalLimit, OpenedAt, IsClosed, IsWelcomeBonusPaid
-            .WithColumn("Name").AsString(AccountConstants.NameMaxLength).NotNullable()
+            .WithColumn("Name").AsString(StringLengths.Name).NotNullable()
             .WithColumn("Balance").AsDecimal(19, 2).NotNullable()
             .WithColumn("WithdrawalLimit").AsDecimal(19, 2).NotNullable()
             .WithColumn("OpenedAt").AsDateTimeOffset().NotNullable()

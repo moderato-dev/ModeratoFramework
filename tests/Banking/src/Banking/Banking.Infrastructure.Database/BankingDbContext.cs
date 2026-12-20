@@ -1,9 +1,9 @@
 using Banking.Domain.Shared;
-using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Customers;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Database.Customers;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
@@ -35,7 +35,11 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.UseStronglyTypedValues(idCatalogs);
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
+    }
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -47,7 +51,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
         modelBuilder.Entity<CustomerRow>(customer =>
         {
             customer.ToTable("Customers");
-            customer.Property(c => c.Name).HasMaxLength(CustomerConstants.NameMaxLength);
+            customer.Property(c => c.Name).HasMaxLength(StringLengths.Name);
             customer.Property(c => c.OnlineBankingUserId).HasMaxLength(CustomerConstants.OnlineBankingUserIdMaxLength);
             customer.HasVersion(c => c.Version);
             customer.IsTenantOwned();
@@ -57,7 +61,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
         modelBuilder.Entity<AccountRow>(account =>
         {
             account.ToTable("Accounts");
-            account.Property(a => a.Name).HasMaxLength(AccountConstants.NameMaxLength);
+            account.Property(a => a.Name).HasMaxLength(StringLengths.Name);
             account.Property(a => a.Balance).HasPrecision(19, 2);
             account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2);
             account.HasIndex(a => a.CustomerId);

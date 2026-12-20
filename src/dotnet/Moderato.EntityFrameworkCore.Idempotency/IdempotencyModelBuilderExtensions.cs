@@ -7,7 +7,8 @@ public static class IdempotencyModelBuilderExtensions
 {
     /// <summary>
     /// Maps <see cref="IdempotencyTables.TableName"/> into the model's default schema (the module's:
-    /// <c>modelBuilder.HasDefaultSchema("banking")</c>). Call it in <c>OnModelCreating</c>; the table comes from the module's
+    /// <c>modelBuilder.HasDefaultSchema("banking")</c>). Every column states its length, so a module's default string length
+    /// (<c>StringLengths.Default</c>) never changes it. Call it in <c>OnModelCreating</c>; the table comes from the module's
     /// migration (<c>IdempotencyTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
     /// </summary>
     /// <param name="modelBuilder">The module's model builder.</param>
@@ -26,6 +27,7 @@ public static class IdempotencyModelBuilderExtensions
             record.Property(r => r.Endpoint).HasMaxLength(450);
             record.Property(r => r.IdempotencyKey).HasMaxLength(255);
             record.Property(r => r.RequestHash).HasMaxLength(64).IsUnicode(false);
+            record.Property(r => r.ResponseHeaders).HasColumnType("nvarchar(max)");
             record.HasIndex(r => r.ExpiresAt, $"IX_{IdempotencyTables.TableName}_ExpiresAt");
         });
         return modelBuilder;

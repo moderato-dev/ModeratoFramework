@@ -37,6 +37,7 @@
 - `TValue`: `string`, `int`, `long`, `decimal`, `Guid`, `DateOnly`. Details: [Moderato.StronglyTypedValues.Generators](../../packages/references/Moderato.StronglyTypedValues.Generators.md).
 
 ## Constants
-- Limits, lengths, patterns in `Domain.Shared` (`AccountConstants`); reused by domain, data annotations, EF configuration, lookups.
+- Limits, lengths, patterns in `Domain.Shared` (`AccountConstants`); reused by domain, data annotations, EF configuration, migrations, lookups.
+- Text lengths: `StringLengths` (`Moderato.Contracts`): `Code` 64 · `Name` 128 · `Email` 256 · `Description` 2000 · `Url` 2048. A module constant only where a length differs (`DiscountCodeConstants.CodeMaxLength`).
 
 Code: [example-domain.md](example-domain.md).

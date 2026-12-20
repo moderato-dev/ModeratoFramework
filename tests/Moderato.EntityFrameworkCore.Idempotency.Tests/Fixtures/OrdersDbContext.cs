@@ -19,7 +19,7 @@ public sealed class NoteRow
     public string Marker { get; set; } = string.Empty;
 }
 
-/// <summary>The orders module's DbContext: its own schema, its rows, the outbox and the idempotency records.</summary>
+/// <summary>The orders module's DbContext: its own schema, the default string length, its rows, the outbox and the idempotency records.</summary>
 public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbContext(options)
 {
     public const string Schema = "orders";
@@ -29,6 +29,9 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
     public DbSet<OrderRow> Orders => Set<OrderRow>();
 
     public DbSet<NoteRow> Notes => Set<NoteRow>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

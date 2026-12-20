@@ -1685,7 +1685,7 @@
             "examples": [
               "love"
             ],
-            "maxLength": 200,
+            "maxLength": 128,
             "type": [
               "null",
               "string"
@@ -1921,7 +1921,7 @@
             "examples": [
               "Holiday savings"
             ],
-            "maxLength": 100,
+            "maxLength": 128,
             "pattern": "^[\\p{L}\\p{N} .'-]+$",
             "type": "string",
             "description": "The account's name."
@@ -2189,7 +2189,7 @@
             "examples": [
               "Ada Lovelace"
             ],
-            "maxLength": 200,
+            "maxLength": 128,
             "pattern": "^[\\p{L}\\p{M} .'-]+$",
             "type": "string",
             "description": "The customer's full name."
@@ -2218,7 +2218,7 @@
             "examples": [
               "Rainy day"
             ],
-            "maxLength": 100,
+            "maxLength": 128,
             "pattern": "^[\\p{L}\\p{N} .'-]+$",
             "type": "string",
             "description": "The new name."

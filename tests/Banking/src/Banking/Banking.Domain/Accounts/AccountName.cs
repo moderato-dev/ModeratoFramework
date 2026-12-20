@@ -1,10 +1,11 @@
 using System.Text.RegularExpressions;
 using Banking.Domain.Shared.Accounts;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Domain.Accounts;
 
-/// <summary>An account's name: trimmed, at most <see cref="AccountConstants.NameMaxLength"/> characters.</summary>
+/// <summary>An account's name: trimmed, at most <see cref="StringLengths.Name"/> characters.</summary>
 public sealed partial record AccountName
 {
     private AccountName(string value) => Value = value;
@@ -19,7 +20,7 @@ public sealed partial record AccountName
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed)) return new InvalidAccountNameError(AccountNameProblem.Empty);
-        if (trimmed.Length > AccountConstants.NameMaxLength) return new InvalidAccountNameError(AccountNameProblem.TooLong);
+        if (trimmed.Length > StringLengths.Name) return new InvalidAccountNameError(AccountNameProblem.TooLong);
         if (!NameRegex().IsMatch(trimmed)) return new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
         return new AccountName(trimmed);
     }

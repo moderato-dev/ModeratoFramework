@@ -42,7 +42,12 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
     // … DbSets
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.UseStronglyTypedValues(idCatalogs);
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -53,7 +58,7 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
         modelBuilder.Entity<AccountRow>(account =>
         {
             account.ToTable("Accounts");
-            account.Property(a => a.Name).HasMaxLength(AccountConstants.NameMaxLength);
+            account.Property(a => a.Name).HasMaxLength(StringLengths.Name);
             account.Property(a => a.Balance).HasPrecision(19, 2);
             account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2);
             account.HasIndex(a => a.CustomerId);
