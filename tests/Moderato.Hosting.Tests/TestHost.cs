@@ -37,8 +37,10 @@ internal static class TestHost
     public static HttpClient Client(this WebApplication app, string? userId = null, string? tenantId = null)
     {
         var client = app.GetTestClient();
-        if (userId is not null) client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
-        if (tenantId is not null) client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
+        if (userId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
+        if (tenantId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
         return client;
     }
 

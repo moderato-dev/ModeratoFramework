@@ -79,6 +79,7 @@ public static class ModeratoHostingExtensions
     public static WebApplication UseModerato(this WebApplication app, Action<WebApplication>? beforeAuthentication = null)
     {
         ArgumentNullException.ThrowIfNull(app);
+
         var signIn = app.Services.GetService<ISignInPipeline>();
         var isMultiTenant = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ITenantResolver));
 
