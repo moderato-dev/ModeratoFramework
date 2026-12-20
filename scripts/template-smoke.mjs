@@ -143,7 +143,7 @@ try {
   if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
   for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
-    const locales = join(work, generated, 'src', 'js', 'apps', 'web', 'src', 'locales');
+    const locales = join(work, generated, 'src', 'web', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
@@ -159,7 +159,7 @@ try {
   // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
   // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
   step('--auth none: module + anonymous feature build, conventions and the web app pass without sign-in');
-  const noSignInWeb = noSignIn('src', 'js', 'apps', 'web', 'src');
+  const noSignInWeb = noSignIn('src', 'web', 'src');
   if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
   const inNoSignIn = { cwd: noSignIn() };
   const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
@@ -229,7 +229,7 @@ try {
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
   // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
-  const webLocales = ['src', 'js', 'apps', 'web', 'src', 'locales'];
+  const webLocales = ['src', 'web', 'src', 'locales'];
   isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_LOCALES: '1' } });
   if (!existsSync(join(app, ...webLocales, 'fr.json')) || existsSync(join(app, ...webLocales, 'nl.json'))) throw new Error('MODERATO_WRITE_LOCALES=1 did not write fr.json and remove nl.json');
@@ -291,14 +291,14 @@ try {
   step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);
   pnpm(['gen:feature', '--args', FRONTEND_FEATURE, MODULE]);
   // The generator lists the feature's end-to-end area next to the template's @app (#58).
-  const e2eAreas = JSON.parse(read('src', 'js', 'apps', 'e2e', 'areas.json')).areas;
-  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/js/features/features-${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/js/apps/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
+  const e2eAreas = JSON.parse(read('src', 'e2e', 'areas.json')).areas;
+  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/web-features/${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
   const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
-    packageJson: read('src', 'js', 'apps', 'web', 'package.json'),
-    features: read('src', 'js', 'apps', 'web', 'src', 'features.ts'),
+    packageJson: read('src', 'web', 'package.json'),
+    features: read('src', 'web', 'src', 'features.ts'),
   });
-  write(['src', 'js', 'apps', 'web', 'package.json'], wiredWeb.packageJson);
-  write(['src', 'js', 'apps', 'web', 'src', 'features.ts'], wiredWeb.features);
+  write(['src', 'web', 'package.json'], wiredWeb.packageJson);
+  write(['src', 'web', 'src', 'features.ts'], wiredWeb.features);
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
   for (const script of ['build', 'lint', 'typecheck', 'test', 'size']) {
     const at = performance.now();

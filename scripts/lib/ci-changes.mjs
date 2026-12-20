@@ -11,7 +11,7 @@ const EVERYTHING = ['.github/workflows/ci.yml', '.github/workflows/e2e-fast.yml'
 const NOT_DOTNET = [
   'docs/**', '*.md', 'llms.txt', 'LICENSE', 'cliff.toml',
   'claude/**', '!claude/plugins/moderato-dotnet/skills/packages/references/**',
-  'src/js/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc',
+  'src/web/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc',
   'samples/**', 'src/devcontainer/**', '.devcontainer/**',
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
@@ -19,7 +19,7 @@ const NOT_DOTNET = [
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
-const FRONTEND = ['src/js/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];
+const FRONTEND = ['src/web/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];
 
 const PACK = [
   'src/dotnet/**', 'claude/plugins/moderato-dotnet/skills/packages/references/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
@@ -27,7 +27,7 @@ const PACK = [
 ];
 
 const TEMPLATE = [
-  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/js/packages/generators/**',
+  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/web/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
   'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
   'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.*/**', 'src/dotnet/Moderato.Testing/**',
@@ -44,8 +44,9 @@ const CLI = [
 
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.
 const E2E = [
-  'src/js/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
-  'samples/Ticketing/src/js/**', 'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
+  'src/web/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
+  'samples/Ticketing/src/web/**', 'samples/Ticketing/src/web-*/**', 'samples/Ticketing/src/e2e/**',
+  'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',
 ];
 

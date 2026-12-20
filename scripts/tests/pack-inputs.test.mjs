@@ -4,7 +4,7 @@ import { isPackInput, packInputsHash, packIsCurrent } from '../lib/pack-inputs.m
 
 describe('isPackInput', () => {
   test('package sources, templates and the shared build files are inputs', () => {
-    for (const f of ['src/dotnet/Moderato.Domain/Entity.cs', 'src/js/packages/ui/src/index.ts', 'templates/app/README.md', 'Directory.Packages.props', 'version.json', 'global.json', 'pnpm-lock.yaml']) {
+    for (const f of ['src/dotnet/Moderato.Domain/Entity.cs', 'src/web/packages/ui/src/index.ts', 'templates/app/README.md', 'Directory.Packages.props', 'version.json', 'global.json', 'pnpm-lock.yaml']) {
       assert.equal(isPackInput(f), true, f);
     }
   });

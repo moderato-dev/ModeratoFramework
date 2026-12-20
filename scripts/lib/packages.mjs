@@ -59,7 +59,7 @@ export function packageLevel(id) {
   return level === undefined ? FAMILY_LEVEL[segments[0]] : Number(level);
 }
 
-// Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/js.
+// Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/web.
 const family = (id) => {
   if (id.startsWith('@moderato-dev/')) return id;
   const [first, second] = id.replace(/^Moderato\./, '').split('.');

@@ -10,7 +10,7 @@ namespace ModeratoApp.Host;
 public static class HostSettings
 {
     /// <summary>
-    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see the web host's <c>FrontendHosting</c>);
+    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../web/dist</c> (see the web host's <c>FrontendHosting</c>);
     /// no build there: the host serves the API only.
     /// </summary>
     public const string FrontendPath = "Host:FrontendPath";

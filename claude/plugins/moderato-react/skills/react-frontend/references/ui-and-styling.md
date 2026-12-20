@@ -8,7 +8,7 @@
 ## Styling rule
 Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); components style BEM-named classes in CSS modules with `@apply` of token-backed utilities or `var(--token)`; TSX never contains utility classes.
 ```css
-/* src/js/packages/ui-tailwind/src/components/actions.module.css */
+/* src/web/packages/ui-tailwind/src/components/actions.module.css */
 @reference '../styles/theme.css';
 .button { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium; }
 .button--primary { @apply bg-primary text-text-inverse; }

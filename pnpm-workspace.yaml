@@ -1,6 +1,6 @@
 # Workspace root = repo root: the devcontainer mounts its node_modules volume here (ADR-0017).
-# All JavaScript lives under src/js (ADR-0007).
+# All JavaScript lives under src/web (ADR-0007).
 packages:
-  - src/js/packages/*
-  - src/js/features/*
-  - src/js/apps/*
+  - src/web/packages/*
+  - src/web/features/*
+  - src/web/playground
