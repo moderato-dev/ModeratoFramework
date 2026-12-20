@@ -4,6 +4,7 @@ using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,10 @@ public sealed class CloseAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/accounts/{accountId}/close", HandleAsync)
+        app.MapPost("/accounts/{accountId}/close",
+            ([FromRoute] AccountId accountId, [FromServices] CloseAccountHandler handler, HttpContext context,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(accountId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("CloseAccount")
            .WithSummary("Closes an empty account.")
            .RequireAuthorization(BankingPermissions.AccountsManage)
@@ -26,10 +30,4 @@ public sealed class CloseAccountEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        AccountId accountId, CloseAccountHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(accountId, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.From(error));
 }

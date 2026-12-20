@@ -1,8 +1,8 @@
 # API
 
 ## Endpoints
-- Minimal APIs; one `public sealed class XEndpoint : IEndpoint` per use case in `<M>.Api/<Area>/<UseCase>/` with `public static void Map(IEndpointRouteBuilder app)` and a private static `HandleAsync`. The module lists them: `MapEndpoints(app) => app.Map<A>().Map<B>()`; Routes are relative: the host mounts the module (`MapModules()`, `/api/banking`; framework modules `/api/moderato/<x>`; `Moderato:Modules:<module>:RoutePrefix` overrides, ADR-0044). A location to an own endpoint: `TypedResults.CreatedAtRoute(value, "GetAccount", new { accountId })`, never a written path.
-- Declare `WithName`, `WithSummary`, `RequireAuthorization(permission)`, every response (`Produces…`, `ProducesProblem(StatusCodes.*)`). Map every error explicitly ([results-and-errors.md](results-and-errors.md)); return `TypedResults`.
+- Minimal APIs; one `public sealed class XEndpoint : IEndpoint` per use case in `<M>.Api/<Area>/<UseCase>/` with `public static void Map(IEndpointRouteBuilder app)`; the handler is an inline lambda in `Map*` (MOD0801) and every parameter names its source: `[FromRoute]`, `[FromQuery]`, `[FromBody]`, `[FromHeader]`, `[FromServices]`, `[AsParameters]` (MOD0802; `CancellationToken`, `HttpContext`, `ClaimsPrincipal`, `IfMatchVersion` need none). The answer is one expression: `handler.HandleAsync(...).ToOk()` / `.ToCreated(routeName, ok => routeValues)` / `.ToNoContent()` / `.ToResult(ok => ...)`, errors as Problem Details by kind ([results-and-errors.md](results-and-errors.md)). The module lists them: `MapEndpoints(app) => app.Map<A>().Map<B>()`; Routes are relative: the host mounts the module (`MapModules()`, `/api/banking`; framework modules `/api/moderato/<x>`; `Moderato:Modules:<module>:RoutePrefix` overrides, ADR-0044). A location to an own endpoint: `.ToCreated("GetAccount", ok => new { accountId = ok.AccountId })` (or `TypedResults.CreatedAtRoute`), never a written path.
+- Declare `WithName`, `WithSummary`, `RequireAuthorization(permission)`, every response (`Produces…`, `ProducesProblem(StatusCodes.*)`). Map every error explicitly ([results-and-errors.md](results-and-errors.md)); return `TypedResults` or the result helpers.
 - Typed IDs in route parameters (`CustomerId customerId`, bound via `IParsable`; invalid → 400); no route constraints.
 - Permissions (ADR-0039): `<module>.<area>.<action>`, kebab-case, flat constants in `<M>.Application.Contracts` (`BankingPermissions.AccountsOpen = "banking.accounts.open"`) plus `All`. Granularity is the module's choice: default one per use case (the feature template); coarser per area (`manage`/`read`) only in an app module whose roles never split them; a framework module always one per use case or action. Modules ship permissions, never roles; `services.AddPermissions(BankingPermissions.All)` makes each a policy. Nested classes trip CA1034. Composite policies in `<M>.Api` (`BankingPolicies`). An endpoint open to several permissions: `.RequireAnyPermission(a, b)` (two `RequireAuthorization` calls require both). Object-level checks: `IAuthorizationService` in the endpoint, handler narrows; a resource of one owner (an order) is for the owner or the back office (manage permission): anyone else gets 404, not 403, so existence does not leak. A list for buyers returns only the caller's own rows (the endpoint sets the owner filter from `ICurrentUser`).
 - Code: [example-application-api.md](example-application-api.md).
@@ -34,11 +34,11 @@ Services: `AddModeratoServiceDefaults`, `AddModeratoMultiTenancy`, `AddModeratoA
 - Header metadata (`ETag`, `If-Match`, `Idempotency-Key`, `Idempotent-Replayed`, `Retry-After`) comes from `IRequestHeaderMetadata`/`IResponseHeaderMetadata` (`Moderato.AspNetCore.Endpoints`); attached by `ProducesETag()`, `RequireIfMatch()`, `RequireIdempotencyKey()`.
 
 ## Validation
-- Backend validates everything. Shape → data annotations (400, `ProducesValidationProblem()`); value objects at the edge → `problems.Validation(e, field)` (400); rules → domain (422).
+- Backend validates everything. Shape → data annotations (400, `ProducesValidationProblem()`); value objects at the edge → `Problems.Validation(e, field)` (400); rules → domain (422).
 - Helper endpoints (e.g. uniqueness check) for async form validation, behind the strict rate-limit policy.
 
 ## QUERY
-Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, HandleAsync)`, request type derives `PageRequest`; response `PagedResult<T>`.
+Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, ([FromBody] XQuery query, [FromServices] XHandler handler, CancellationToken ct) => ...)`, request type derives `PageRequest`; response `PagedResult<T>`.
 
 ## Paging
 - Always; default 25, max 100 (more → 400); out-of-range page → 200 empty list + correct metadata.
@@ -46,10 +46,10 @@ Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, HandleAs
 - Stable default sort per type, unique key as tiebreaker. Offset paging; cursor only with a reason.
 
 ## Concurrency
-- Aggregate `Version` → strong `ETag`. Read: `MapGetAndHead(...).ProducesETag()`, `TypedResults.Ok(x).WithETag(x.Version, context)` (304 on `If-None-Match`, no body on HEAD).
+- Aggregate `Version` → strong `ETag`. Read: `MapGetAndHead(...).ProducesETag()`, `.ToResult(x => TypedResults.Ok(x).WithETag(x.Version, context))` (304 on `If-None-Match`, no body on HEAD).
 |Update style|Rule|
 |-|-|
-|PUT + `If-Match` (default)|`.RequireIfMatch()`, parameter `IfMatchVersion expected`; missing 428, malformed 400; handler returns `StaleVersionError` (412) before changing anything; save conflict `ConcurrencyConflictError` (409)|
+|PUT + `If-Match` (default)|`.RequireIfMatch()`, parameter `IfMatchVersion expected` (binds itself); missing 428, malformed 400; handler returns `StaleVersionError` (412) before changing anything; save conflict `ConcurrencyConflictError` (409)|
 |PATCH (JSON Patch)|Operations `test` + `replace` only: a `test` of the original value before every `replace`; a list is one field (`test` + `replace` the whole list); `add`/`remove`/`move`/`copy` → 400. `ApplyWithTests` → failing test 409 listing fields; patched model re-validated by the domain (422); no `If-Match`: the version read with the patch model guards the save (409)|
 
 ## Idempotency

@@ -9,7 +9,7 @@
 
 ## Use
 ```csharp
-app.MapPost("/customers/{customerId:long}/accounts", HandleAsync)
+app.MapPost("/customers/{customerId:long}/accounts", ([FromRoute] long customerId, [FromBody] OpenAccountRequest request, ...) => ...)
    .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
    .RequireIdempotencyKey();
 

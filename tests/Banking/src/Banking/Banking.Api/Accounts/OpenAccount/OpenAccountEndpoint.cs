@@ -5,6 +5,7 @@ using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -19,7 +20,17 @@ public sealed class OpenAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/customers/{customerId}/accounts", HandleAsync)
+        app.MapPost("/customers/{customerId}/accounts",
+            ([FromRoute] CustomerId customerId, [FromBody] OpenAccountRequest request, [FromServices] OpenAccountHandler handler,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+                    "GetAccount",
+                    ok => new { accountId = ok.AccountId },
+                    error => error switch
+                    {
+                        InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
+                        _ => Problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
+                    }))
            .WithName("OpenAccount")
            .WithSummary("Opens a new bank account for a customer.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
@@ -28,15 +39,5 @@ public sealed class OpenAccountEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        CustomerId customerId, OpenAccountRequest request, OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(customerId, request, cancellationToken)).Match(
-            ok => TypedResults.CreatedAtRoute(ok, "GetAccount", new { accountId = ok.AccountId }),
-            error => error switch
-            {
-                InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
-                _ => problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
-            });
 }
 // </snippet:open-account-endpoint>

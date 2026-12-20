@@ -3,10 +3,9 @@ using Payments.Application.Contracts.Payments;
 using Payments.Application.Payments.FindPayments;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Contracts;
 
 namespace Payments.Api.Payments.FindPayments;
 
@@ -15,13 +14,11 @@ public sealed class FindPaymentsEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapQuery("", HandleAsync)
+        app.MapQuery("",
+            async ([FromBody] FindPaymentsQuery query, [FromServices] FindPaymentsHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("FindPayments")
            .WithSummary("Finds payments by state, order, customer and start time, newest first, then ID.")
            .RequireAuthorization(PaymentsPermissions.Read)
            .ProducesValidationProblem();
-
-    private static async Task<Ok<PagedResult<PaymentListItem>>> HandleAsync(
-        FindPaymentsQuery query, FindPaymentsHandler handler, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }

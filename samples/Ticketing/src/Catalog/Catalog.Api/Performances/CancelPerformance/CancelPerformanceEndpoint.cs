@@ -3,6 +3,7 @@ using Catalog.Application.Performances.CancelPerformance;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -15,7 +16,9 @@ public sealed class CancelPerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/performances/{performanceId}/cancel", HandleAsync)
+        app.MapPost("/performances/{performanceId}/cancel",
+            ([FromRoute] PerformanceId performanceId, [FromServices] CancelPerformanceHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
            .WithName("CancelPerformance")
            .WithSummary("Cancels a draft or a performance on sale, until it starts.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
@@ -24,10 +27,4 @@ public sealed class CancelPerformanceEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        PerformanceId performanceId, CancelPerformanceHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(performanceId, cancellationToken)).Match(
-            () => TypedResults.NoContent(),
-            error => problems.From(error));
 }

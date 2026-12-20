@@ -4,6 +4,7 @@ using Banking.Application.Customers.GetCustomer;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
@@ -16,17 +17,14 @@ public sealed class GetCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGetAndHead("/customers/{customerId}", HandleAsync)
+        app.MapGetAndHead("/customers/{customerId}",
+            ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler, HttpContext context,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(customerId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetCustomer")
            .WithSummary("Reads a customer.")
            .RequireAuthorization(BankingPermissions.CustomersRead)
            .Produces<CustomerResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);
-
-    private static async Task<IResult> HandleAsync(
-        CustomerId customerId, GetCustomerHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(customerId, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.From(error));
 }

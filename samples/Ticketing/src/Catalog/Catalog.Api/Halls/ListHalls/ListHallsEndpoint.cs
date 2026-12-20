@@ -3,10 +3,9 @@ using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls.ListHalls;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Contracts;
 
 namespace Catalog.Api.Halls.ListHalls;
 
@@ -15,13 +14,11 @@ public sealed class ListHallsEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGet("/halls", HandleAsync)
+        app.MapGet("/halls",
+            async ([AsParameters] ListHallsQuery query, [FromServices] ListHallsHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("ListHalls")
            .WithSummary("Lists the halls by name, then ID; optional name search.")
            .RequireAuthorization(CatalogPermissions.Read)
            .ProducesValidationProblem();
-
-    private static async Task<Ok<PagedResult<HallListItem>>> HandleAsync(
-        [AsParameters] ListHallsQuery query, ListHallsHandler handler, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }

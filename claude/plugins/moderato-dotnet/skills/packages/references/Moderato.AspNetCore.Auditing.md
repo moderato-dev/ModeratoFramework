@@ -12,7 +12,7 @@ Declarative audit scopes on endpoints (ADR-0004): `.Audited("audit.accounts.open
 app.MapPost("/accounts", handler).Audited("audit.accounts.opened");
 
 // Parameters from the endpoint's one argument of that type (body, route value)
-app.MapPost("/customers/{customerId:long}/accounts", HandleAsync)
+app.MapPost("/customers/{customerId:long}/accounts", ([FromRoute] long customerId, [FromBody] OpenAccountRequest request, ...) => ...)
    .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name });
 
 // Parameters from several arguments: by position
@@ -23,7 +23,7 @@ app.MapPost("/customers/{customerId:long}/accounts", HandleAsync)
    });
 
 // Reads: a scope only when the module's policy sets the entity to Reads
-app.MapGet("/statements/{statementId:long}", HandleAsync)
+app.MapGet("/statements/{statementId:long}", ([FromRoute] long statementId, ...) => ...)
    .AuditedRead("audit.statements.viewed", "banking", "statement", (long statementId) => new() { ["statementId"] = statementId });
 ```
 

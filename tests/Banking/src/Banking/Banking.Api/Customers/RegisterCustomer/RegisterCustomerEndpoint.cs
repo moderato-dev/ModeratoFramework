@@ -4,6 +4,7 @@ using Banking.Application.Customers.RegisterCustomer;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,17 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/customers", HandleAsync)
+        app.MapPost("/customers",
+            ([FromBody] RegisterCustomerRequest request, [FromServices] RegisterCustomerHandler handler,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(request, cancellationToken).ToCreated(
+                    "GetCustomer",
+                    ok => new { customerId = ok.CustomerId },
+                    error => error switch
+                    {
+                        InvalidCustomerNameError e => Problems.Validation(e, nameof(RegisterCustomerRequest.Name)),
+                        _ => Problems.From(error),
+                    }))
            .WithName("RegisterCustomer")
            .WithSummary("Registers a customer after the sanctions screening.")
            .RequireAuthorization(BankingPermissions.CustomersRegister)
@@ -25,14 +36,4 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
            .Audited("audit.customers.registered")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        RegisterCustomerRequest request, RegisterCustomerHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.CreatedAtRoute(ok, "GetCustomer", new { customerId = ok.CustomerId }),
-            error => error switch
-            {
-                InvalidCustomerNameError e => problems.Validation(e, nameof(RegisterCustomerRequest.Name)),
-                _ => problems.From(error),
-            });
 }

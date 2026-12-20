@@ -5,6 +5,7 @@ using Banking.Domain.Shared.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -23,7 +24,28 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPatch("/accounts/{accountId}", HandleAsync)
+        app.MapPatch("/accounts/{accountId}",
+            async ([FromRoute] AccountId accountId, [FromBody] JsonPatchDocument<AccountPatch> patch,
+                   [FromServices] ChangeAccountSettingsHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+            {
+                var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
+                if (current.IsFailure)
+                    return Problems.From(current.Error);
+
+                var patched = patch.ApplyWithTests(current.Value.Model);
+                if (patched.IsFailure)
+                    return Problems.From(patched.Error);
+
+                return await handler.HandleAsync(accountId, patched.Value, current.Value.Version, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
+                    error => error switch
+                    {
+                        // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
+                        InvalidAccountNameError e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        InvalidWithdrawalLimitError e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        _ => Problems.From(error),
+                    });
+            })
            .WithName("ChangeAccountSettings")
            .WithSummary("Changes an account's settings with JSON Patch (test before replace).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
@@ -33,28 +55,5 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        AccountId accountId, JsonPatchDocument<AccountPatch> patch, ChangeAccountSettingsHandler handler, IProblemFactory problems,
-        HttpContext context, CancellationToken cancellationToken)
-    {
-        var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
-        if (current.IsFailure)
-            return problems.From(current.Error);
-
-        var patched = patch.ApplyWithTests(current.Value.Model);
-        if (patched.IsFailure)
-            return problems.From(patched.Error);
-
-        return (await handler.HandleAsync(accountId, patched.Value, current.Value.Version, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => error switch
-            {
-                // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
-                InvalidAccountNameError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                InvalidWithdrawalLimitError e => problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                _ => problems.From(error),
-            });
-    }
 }
 // </snippet:change-account-settings-endpoint>

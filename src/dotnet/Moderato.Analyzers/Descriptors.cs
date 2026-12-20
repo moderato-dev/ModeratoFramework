@@ -206,4 +206,26 @@ internal static class Descriptors
         "System.Text.Json never calls a converter for an absent member: a value object it leaves out stays an unvalidated default. "
         + "Make it a constructor parameter (positional record) or 'required'; optional is 'EmailAddress?' (ADR-0042).",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.RequiredValueObjectMember));
+
+    public static readonly DiagnosticDescriptor EndpointHandlerNotInline = new(
+        DiagnosticIds.EndpointHandlerNotInline,
+        "Endpoint handler is not an inline lambda",
+        "The handler '{0}' of {1} is not an inline lambda",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "An endpoint reads as one expression: route, binding and answer in the Map call. "
+        + "Write the handler as a lambda: ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, CancellationToken ct) => handler.HandleAsync(accountId, ct).ToOk().",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.EndpointHandlerNotInline));
+
+    public static readonly DiagnosticDescriptor ImplicitBindingSource = new(
+        DiagnosticIds.ImplicitBindingSource,
+        "Endpoint parameter names no binding source",
+        "'{0}' names no binding source: add [FromRoute], [FromQuery], [FromBody], [FromHeader], [FromServices] or [AsParameters]",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Inferred binding hides where a value comes from and changes when a type gains TryParse or a service registration. "
+        + "Exempt: CancellationToken, HttpContext, HttpRequest, HttpResponse, ClaimsPrincipal, form files, Stream, PipeReader and types with a static BindAsync.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ImplicitBindingSource));
 }

@@ -4,6 +4,7 @@ using Reservations.Application.DiscountCodes.GetDiscountCode;
 using Reservations.Domain.Shared.DiscountCodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
@@ -19,16 +20,12 @@ public sealed class GetDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGetAndHead("/discount-codes/{discountCodeId}", HandleAsync)
+        app.MapGetAndHead("/discount-codes/{discountCodeId}",
+            ([FromRoute] DiscountCodeId discountCodeId, [FromServices] GetDiscountCodeHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(discountCodeId, cancellationToken).ToOk())
            .WithName("GetDiscountCode")
            .WithSummary("Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders that redeemed it.")
            .RequireAuthorization(ReservationsPermissions.DiscountsManage)
            .Produces<DiscountCodeResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound);
-
-    private static async Task<IResult> HandleAsync(
-        DiscountCodeId discountCodeId, GetDiscountCodeHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(discountCodeId, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok),
-            error => problems.From(error));
 }

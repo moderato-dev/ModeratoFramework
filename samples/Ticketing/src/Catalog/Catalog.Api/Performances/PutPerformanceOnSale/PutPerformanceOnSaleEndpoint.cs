@@ -3,6 +3,7 @@ using Catalog.Application.Performances.PutPerformanceOnSale;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -15,7 +16,9 @@ public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/performances/{performanceId}/put-on-sale", HandleAsync)
+        app.MapPost("/performances/{performanceId}/put-on-sale",
+            ([FromRoute] PerformanceId performanceId, [FromServices] PutPerformanceOnSaleHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
            .WithName("PutPerformanceOnSale")
            .WithSummary("Puts a draft on sale: its price list covers every zone × ticket type and it has not started.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
@@ -24,10 +27,4 @@ public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        PerformanceId performanceId, PutPerformanceOnSaleHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(performanceId, cancellationToken)).Match(
-            () => TypedResults.NoContent(),
-            error => problems.From(error));
 }

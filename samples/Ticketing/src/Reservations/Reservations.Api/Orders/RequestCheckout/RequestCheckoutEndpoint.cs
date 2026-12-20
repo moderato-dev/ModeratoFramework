@@ -5,6 +5,7 @@ using Reservations.Domain.Shared.Orders;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -18,7 +19,15 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/orders/{orderId}/checkout", HandleAsync)
+        app.MapPost("/orders/{orderId}/checkout",
+            async ([FromRoute] OrderId orderId, [FromBody] RequestCheckoutRequest request, [FromServices] RequestCheckoutHandler handler, [FromServices] ICurrentUser user,
+                   [FromServices] IAuthorizationService authorization, HttpContext context, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), request, cancellationToken).ToNoContent(error => error switch
+                {
+                    InvalidBuyerError e => Problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
+                        ? nameof(RequestCheckoutRequest.BuyerEmail) : nameof(RequestCheckoutRequest.BuyerName)),
+                    _ => Problems.From(error),
+                })))
            .WithName("RequestCheckout")
            .WithSummary("Checks out a pending order with the buyer's email and name: it awaits payment until its hold lapses.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
@@ -27,16 +36,4 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        OrderId orderId, RequestCheckoutRequest request, RequestCheckoutHandler handler, ICurrentUser user, IAuthorizationService authorization,
-        IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), request, cancellationToken)).Match(
-            () => TypedResults.NoContent(),
-            error => error switch
-            {
-                InvalidBuyerError e => problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
-                    ? nameof(RequestCheckoutRequest.BuyerEmail) : nameof(RequestCheckoutRequest.BuyerName)),
-                _ => problems.From(error),
-            });
 }

@@ -3,6 +3,7 @@ using Reservations.Application.DiscountCodes.DeactivateDiscountCode;
 using Reservations.Domain.Shared.DiscountCodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -15,7 +16,9 @@ public sealed class DeactivateDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/discount-codes/{discountCodeId}/deactivate", HandleAsync)
+        app.MapPost("/discount-codes/{discountCodeId}/deactivate",
+            ([FromRoute] DiscountCodeId discountCodeId, [FromServices] DeactivateDiscountCodeHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(discountCodeId, cancellationToken).ToNoContent())
            .WithName("DeactivateDiscountCode")
            .WithSummary("Deactivates a discount code: orders that hold it keep it, no new order can apply it.")
            .RequireAuthorization(ReservationsPermissions.DiscountsManage)
@@ -23,10 +26,4 @@ public sealed class DeactivateDiscountCodeEndpoint : IEndpoint
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        DiscountCodeId discountCodeId, DeactivateDiscountCodeHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(discountCodeId, cancellationToken)).Match(
-            () => TypedResults.NoContent(),
-            error => problems.From(error));
 }

@@ -113,6 +113,27 @@ public sealed class SwitchingOverAnErrorUnion
         """);
 
     [Fact]
+    public Task With_a_discard_arm_that_maps_the_error_kind_through_Problems_is_not_reported() => Verify.VerifyAsync(Errors + """
+        namespace Moderato.AspNetCore.ProblemDetails
+        {
+            public static class Problems
+            {
+                public static int From<TError>(TError error) where TError : notnull => 0;
+                public static int Validation<TError>(TError error, string field) where TError : notnull => 400;
+            }
+        }
+
+        public static class Map
+        {
+            public static int Status(OpenError error) => error switch
+            {
+                NameError e => Moderato.AspNetCore.ProblemDetails.Problems.Validation(e, "Name"),
+                _ => Moderato.AspNetCore.ProblemDetails.Problems.From(error),
+            };
+        }
+        """);
+
+    [Fact]
     public Task With_a_discard_arm_that_maps_the_error_kind_is_not_reported() => Verify.VerifyAsync(Errors + """
         namespace Moderato.AspNetCore.ProblemDetails
         {

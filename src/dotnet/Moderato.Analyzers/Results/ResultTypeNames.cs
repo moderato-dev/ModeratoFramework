@@ -35,6 +35,7 @@ internal static class ResultTypeNames
     public static readonly string[] ErrorKindMappers =
     [
         "Moderato.AspNetCore.ProblemDetails.IProblemFactory",
+        "Moderato.AspNetCore.ProblemDetails.Problems",
         "Moderato.Messaging.Abstractions.MessageOutcome",
     ];
 

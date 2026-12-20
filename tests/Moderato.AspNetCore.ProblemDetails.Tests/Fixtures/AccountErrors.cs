@@ -36,3 +36,5 @@ public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
         CustomerBlockedError e => e,
     };
 }
+
+public union RenameError(InvalidAccountNameError, CustomerNotFoundError);

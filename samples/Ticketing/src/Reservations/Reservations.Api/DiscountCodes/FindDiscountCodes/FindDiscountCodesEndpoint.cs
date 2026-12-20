@@ -3,10 +3,9 @@ using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes.FindDiscountCodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Contracts;
 
 namespace Reservations.Api.DiscountCodes.FindDiscountCodes;
 
@@ -15,13 +14,11 @@ public sealed class FindDiscountCodesEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapQuery("/discount-codes", HandleAsync)
+        app.MapQuery("/discount-codes",
+            async ([FromBody] FindDiscountCodesQuery query, [FromServices] FindDiscountCodesHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("FindDiscountCodes")
            .WithSummary("Finds discount codes by code prefix, activity and performance, by code, then ID.")
            .RequireAnyPermission(ReservationsPermissions.DiscountsManage, ReservationsPermissions.Read)
            .ProducesValidationProblem();
-
-    private static async Task<Ok<PagedResult<DiscountCodeListItem>>> HandleAsync(
-        FindDiscountCodesQuery query, FindDiscountCodesHandler handler, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }

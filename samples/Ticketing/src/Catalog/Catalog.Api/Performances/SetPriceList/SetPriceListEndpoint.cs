@@ -4,6 +4,7 @@ using Catalog.Application.Performances.SetPriceList;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,16 @@ public sealed class SetPriceListEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPut("/performances/{performanceId}/price-list", HandleAsync)
+        app.MapPut("/performances/{performanceId}/price-list",
+            ([FromRoute] PerformanceId performanceId, [FromBody] SetPriceListRequest request, IfMatchVersion expected,
+             [FromServices] SetPriceListHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+                handler.HandleAsync(performanceId, request, expected.Version, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
+                    error => error switch
+                    {
+                        DuplicatePriceError e => Problems.Validation(e, nameof(SetPriceListRequest.Prices)),
+                        _ => Problems.From(error),
+                    }))
            .WithName("SetPriceList")
            .WithSummary("Replaces a draft's price list (euro cents per zone × ticket type); immutable once on sale.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
@@ -28,15 +38,4 @@ public sealed class SetPriceListEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        PerformanceId performanceId, SetPriceListRequest request, IfMatchVersion expected, SetPriceListHandler handler, IProblemFactory problems,
-        HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(performanceId, request, expected.Version, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => error switch
-            {
-                DuplicatePriceError e => problems.Validation(e, nameof(SetPriceListRequest.Prices)),
-                _ => problems.From(error),
-            });
 }

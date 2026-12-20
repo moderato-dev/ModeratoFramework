@@ -4,6 +4,7 @@ using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
@@ -16,18 +17,14 @@ public sealed class CustomerAccountsEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGet("/customers/{customerId}/accounts", HandleAsync)
+        app.MapGet("/customers/{customerId}/accounts",
+            ([FromRoute] CustomerId customerId, [AsParameters] CustomerAccountsQuery query, [FromServices] CustomerAccountsHandler handler,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(customerId, query, cancellationToken).ToOk())
            .WithName("CustomerAccounts")
            .WithSummary("Lists a customer's accounts, oldest first.")
            .RequireAuthorization(BankingPermissions.AccountsRead)
            .Produces<PagedResult<AccountListItem>>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound);
-
-    private static async Task<IResult> HandleAsync(
-        CustomerId customerId, [AsParameters] CustomerAccountsQuery query, CustomerAccountsHandler handler, IProblemFactory problems,
-        CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(customerId, query, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok),
-            error => problems.From(error));
 }

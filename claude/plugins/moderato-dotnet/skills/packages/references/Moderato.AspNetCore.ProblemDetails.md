@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.ProblemDetails
 
-Every error response as RFC 9457 Problem Details: domain errors via `IProblemFactory` (translated `detail`, `code`, `parameters`), validation and binding failures (400), unexpected exceptions (generic 500), and bodiless statuses (401/403/404/405/415). Builds on ASP.NET Core's `AddProblemDetails`, `AddValidation`, `UseExceptionHandler`, `UseStatusCodePages`.
+Every error response as RFC 9457 Problem Details: domain errors via `ToOk`/`ToCreated`/`ToNoContent` and `Problems` (over `IProblemFactory`; translated `detail`, `code`, `parameters`), validation and binding failures (400), unexpected exceptions (generic 500), and bodiless statuses (401/403/404/405/415). Builds on ASP.NET Core's `AddProblemDetails`, `AddValidation`, `UseExceptionHandler`, `UseStatusCodePages`.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.ProblemDetails" />` (or via `Moderato.Layer.Api`)
@@ -11,27 +11,27 @@ Every error response as RFC 9457 Problem Details: domain errors via `IProblemFac
 |Type|Use|
 |-|-|
 |`IProblemFactory`|`IResult From<TError>(TError domainError)` (status by error kind); `IResult Create<TError>(TError domainError, int statusCode)` (400–599, an override); `IResult Validation<TError>(TError domainError, string field)` (400, `errors[field]`). `TError`: a `DomainError` or a union of them (`DomainError.From`)|
+|`ResultHttpExtensions`|On `Task<Result<…>>`: `ToOk(error?)` 200, `ToCreated(routeName, ok => routeValues, error?)` 201 + `Location`, `ToNoContent(error?)` 204, `ToResult(ok => IResult, error?)`; an error → `error(e)` when given, else `Problems.From(e)`|
+|`Problems`|`From`, `Create`, `Validation` as results: resolve `IProblemFactory` from `RequestServices` when written, so an endpoint needs no factory parameter|
 |`ModeratoProblemDetailsOptions`|`ErrorTypeBaseUri`, `IsExceptionDetailIncluded`|
 |`ProblemMembers`|Extension member names: `code`, `messageKey`, `parameters`, `traceId`, `exception`|
 
 ## Use
 ```csharp
-// The boundary names the field; every other error by its kind (MOD0103 allows this one catch-all arm).
-private static async Task<IResult> HandleAsync(long customerId, OpenAccountRequest request,
-    OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken)
-{
-    var result = await handler.HandleAsync(customerId, request, cancellationToken);
-    return result.Match(
-        ok => TypedResults.CreatedAtRoute(ok, "GetAccount", new { accountId = ok.AccountId }),
-        error => error switch
-        {
-            InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-            _ => problems.From(error),
-        });
-}
+// One expression: success → typed result, error → problem by kind; the override names the field (MOD0103 allows this catch-all arm).
+app.MapPost("/customers/{customerId}/accounts", ([FromRoute] CustomerId customerId, [FromBody] OpenAccountRequest request,
+    [FromServices] OpenAccountHandler handler, CancellationToken cancellationToken) =>
+        handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+            "GetAccount",
+            ok => new { accountId = ok.AccountId },
+            error => error switch
+            {
+                InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
+                _ => Problems.From(error),
+            }));
 ```
 
-`problems.From(new MaxAccountsReachedError(Actual: 5, Maximum: 5))` (a `RuleViolationError`) with `Accept-Language: nl`:
+`Problems.From(new MaxAccountsReachedError(Actual: 5, Maximum: 5))` (a `RuleViolationError`) with `Accept-Language: nl`:
 ```json
 {
   "type": "https://docs.example.com/errors/accounts.max-reached",

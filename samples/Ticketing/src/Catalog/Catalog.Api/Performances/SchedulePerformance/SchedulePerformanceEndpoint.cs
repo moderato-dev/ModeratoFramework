@@ -4,6 +4,7 @@ using Catalog.Application.Performances.SchedulePerformance;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,17 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/performances", HandleAsync)
+        app.MapPost("/performances",
+            ([FromBody] SchedulePerformanceRequest request, [FromServices] SchedulePerformanceHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(request, cancellationToken).ToCreated(
+                    "GetPerformance",
+                    ok => new { performanceId = ok.PerformanceId },
+                    error => error switch
+                    {
+                        InvalidPerformanceTitleError e => Problems.Validation(e, nameof(SchedulePerformanceRequest.Title)),
+                        InvalidPerformanceTimesError e => Problems.Validation(e, nameof(SchedulePerformanceRequest.EndsAt)),
+                        _ => Problems.From(error),
+                    }))
            .WithName("SchedulePerformance")
            .WithSummary("Schedules a draft performance in a hall: in the future, 60 minutes from the hall's other performances.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
@@ -26,15 +37,4 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
            .Produces<SchedulePerformanceResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        SchedulePerformanceRequest request, SchedulePerformanceHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.CreatedAtRoute(ok, "GetPerformance", new { performanceId = ok.PerformanceId }),
-            error => error switch
-            {
-                InvalidPerformanceTitleError e => problems.Validation(e, nameof(SchedulePerformanceRequest.Title)),
-                InvalidPerformanceTimesError e => problems.Validation(e, nameof(SchedulePerformanceRequest.EndsAt)),
-                _ => problems.From(error),
-            });
 }

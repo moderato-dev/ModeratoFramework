@@ -4,6 +4,7 @@ using Catalog.Application.Halls.ChangeHallLayout;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,10 @@ public sealed class ChangeHallLayoutEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPut("/halls/{hallId}/layout", HandleAsync)
+        app.MapPut("/halls/{hallId}/layout",
+            ([FromRoute] HallId hallId, [FromBody] ChangeHallLayoutRequest request, IfMatchVersion expected,
+             [FromServices] ChangeHallLayoutHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+                handler.HandleAsync(hallId, request, expected.Version, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("ChangeHallLayout")
            .WithSummary("Replaces a hall's seating; not while performances are still to come in the hall.")
            .RequireAuthorization(CatalogPermissions.HallsManage)
@@ -28,11 +32,4 @@ public sealed class ChangeHallLayoutEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        HallId hallId, ChangeHallLayoutRequest request, IfMatchVersion expected, ChangeHallLayoutHandler handler, IProblemFactory problems,
-        HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(hallId, request, expected.Version, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.From(error));
 }
