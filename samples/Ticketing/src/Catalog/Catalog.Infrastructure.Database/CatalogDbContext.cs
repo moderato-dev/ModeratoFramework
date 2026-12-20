@@ -1,9 +1,8 @@
 using Catalog.Domain.Shared;
-using Catalog.Domain.Shared.Halls;
-using Catalog.Domain.Shared.Performances;
 using Catalog.Infrastructure.Database.Halls;
 using Catalog.Infrastructure.Database.Performances;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
@@ -31,7 +30,11 @@ public sealed class CatalogDbContext(
     internal DbSet<PerformanceRow> Performances => Set<PerformanceRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(catalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.UseStronglyTypedValues(catalogs);
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
+    }
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -42,7 +45,8 @@ public sealed class CatalogDbContext(
         modelBuilder.Entity<HallRow>(hall =>
         {
             hall.ToTable("Halls");
-            hall.Property(h => h.Name).HasMaxLength(HallConstants.NameMaxLength);
+            hall.Property(h => h.Name).HasMaxLength(StringLengths.Name);
+            hall.Property(h => h.Layout).HasColumnType("nvarchar(max)");
             hall.HasVersion(h => h.Version);
             hall.IsTenantOwned();
             hall.HasAuditColumns();
@@ -50,7 +54,8 @@ public sealed class CatalogDbContext(
         modelBuilder.Entity<PerformanceRow>(performance =>
         {
             performance.ToTable("Performances");
-            performance.Property(p => p.Title).HasMaxLength(PerformanceConstants.TitleMaxLength);
+            performance.Property(p => p.Title).HasMaxLength(StringLengths.Name);
+            performance.Property(p => p.Prices).HasColumnType("nvarchar(max)");
             performance.Property(p => p.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
             performance.HasVersion(p => p.Version);
             performance.IsTenantOwned();

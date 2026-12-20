@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
@@ -27,7 +28,11 @@ public sealed class PaymentsDbContext(
     internal DbSet<PaymentRow> Payments => Set<PaymentRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(catalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.UseStronglyTypedValues(catalogs);
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
+    }
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -42,10 +47,11 @@ public sealed class PaymentsDbContext(
             payment.Property(p => p.Currency).HasMaxLength(PaymentConstants.CurrencyLength).IsUnicode(false);
             payment.Property(p => p.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
             payment.Property(p => p.ProviderReference).HasMaxLength(PaymentConstants.ProviderReferenceMaxLength).IsUnicode(false);
-            payment.Property(p => p.RedirectUrl).HasMaxLength(PaymentConstants.RedirectUrlMaxLength).IsUnicode(false);
+            payment.Property(p => p.RedirectUrl).HasMaxLength(StringLengths.Url).IsUnicode(false);
             payment.Property(p => p.FailureReason).HasMaxLength(PaymentConstants.ReasonMaxLength);
             payment.Property(p => p.RefundReason).HasMaxLength(PaymentConstants.ReasonMaxLength);
             payment.Property(p => p.RefundReference).HasMaxLength(PaymentConstants.ProviderReferenceMaxLength).IsUnicode(false);
+            payment.Property(p => p.ProviderEvents).HasColumnType("nvarchar(max)");
             payment.HasVersion(p => p.Version);
             payment.IsTenantOwned();
             payment.HasAuditColumns();

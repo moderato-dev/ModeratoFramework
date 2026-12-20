@@ -6,7 +6,7 @@ public enum CustomerNameProblem
     /// <summary>Empty or white space.</summary>
     Empty,
 
-    /// <summary>Longer than <see cref="CustomerConstants.NameMaxLength"/>.</summary>
+    /// <summary>Longer than <see cref="Moderato.Contracts.StringLengths.Name"/>.</summary>
     TooLong,
 
     /// <summary>Characters outside <see cref="CustomerConstants.NamePattern"/>.</summary>

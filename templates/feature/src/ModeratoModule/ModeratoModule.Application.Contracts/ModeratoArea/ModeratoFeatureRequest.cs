@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Moderato.Contracts;
 
 namespace ModeratoModule.Application.Contracts.ModeratoArea;
 
@@ -7,6 +8,6 @@ public sealed record ModeratoFeatureRequest
 {
     /// <summary>The name of the ModeratoAggregate.</summary>
     /// <example>Example</example>
-    [Required, MaxLength(100)]
+    [Required, MaxLength(StringLengths.Name)]
     public required string Name { get; init; }
 }

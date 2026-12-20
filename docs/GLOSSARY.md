@@ -74,6 +74,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Frozen script|Framework table DDL that never changes once shipped (`OutboxTableScripts.CreateV1`); a new layout is a new `V2` script|-|ADR-0005|
 |Expand → contract|Schema change in two releases: add first (old and new code both work), drop or rename only after the code stopped using it|-|ADR-0005|
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
+|String length|Max length of a text value: shared `StringLengths` (`Code`, `Name`, `Email`, `Description`, `Url`; `Default` for every unconfigured string column), a module constant only where different|`[MaxLength]`, EF Core `HasMaxLength`, pre-convention configuration `Properties<string>().HaveMaxLength`|#215|
 |Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
 |App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 

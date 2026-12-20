@@ -12,9 +12,6 @@ public static class PaymentConstants
     /// <summary>Longest reference the PSP gives a session, a refund or a notification.</summary>
     public const int ProviderReferenceMaxLength = 100;
 
-    /// <summary>Longest URL of the PSP's payment page.</summary>
-    public const int RedirectUrlMaxLength = 500;
-
     /// <summary>Longest failure or refund reason.</summary>
     public const int ReasonMaxLength = 200;
 }

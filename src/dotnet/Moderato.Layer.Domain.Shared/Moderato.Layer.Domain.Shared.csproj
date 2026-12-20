@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>For Domain.Shared: results, strongly typed values and error keys with their generators.</Description>
+    <Description>For Domain.Shared: results, strongly typed values, shared string lengths and error keys with their generators.</Description>
     <!-- Meta-package: no code, only dependencies on its parts. -->
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
@@ -12,6 +12,7 @@
   -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" PrivateAssets="none" />

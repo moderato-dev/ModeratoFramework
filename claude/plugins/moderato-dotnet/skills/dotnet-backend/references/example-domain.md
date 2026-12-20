@@ -70,7 +70,7 @@ public readonly partial record struct CustomerName
     {
         if (value.Length == 0)
             return new InvalidCustomerNameError(CustomerNameProblem.Empty);
-        if (value.Length > CustomerConstants.NameMaxLength)
+        if (value.Length > StringLengths.Name)
             return new InvalidCustomerNameError(CustomerNameProblem.TooLong);
         if (!NameRegex().IsMatch(value))
             return new InvalidCustomerNameError(CustomerNameProblem.InvalidCharacters);

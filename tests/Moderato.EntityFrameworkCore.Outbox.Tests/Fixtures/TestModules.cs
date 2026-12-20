@@ -12,12 +12,15 @@ public sealed class OrderRow
     public decimal Amount { get; set; }
 }
 
-/// <summary>The orders module's DbContext: its own schema, the aggregate and the outbox/inbox tables.</summary>
+/// <summary>The orders module's DbContext: its own schema, the default string length, the aggregate and the outbox/inbox tables.</summary>
 public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbContext(options)
 {
     public const string Schema = "orders";
 
     public DbSet<OrderRow> Orders => Set<OrderRow>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

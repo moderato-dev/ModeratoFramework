@@ -8,6 +8,7 @@ public static class OutboxModelBuilderExtensions
     /// <summary>
     /// Maps <see cref="OutboxTables.OutboxTableName"/>, <see cref="OutboxTables.InboxTableName"/> and
     /// <see cref="OutboxTables.SequenceName"/> into the model's default schema (the module's: <c>modelBuilder.HasDefaultSchema("banking")</c>).
+    /// Every column states its length, so a module's default string length (<c>StringLengths.Default</c>) never changes it.
     /// Call it in <c>OnModelCreating</c>; the tables come from the module's migration (<c>OutboxTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
     /// </summary>
     /// <param name="modelBuilder">The module's model builder.</param>
@@ -24,6 +25,7 @@ public static class OutboxModelBuilderExtensions
             outbox.Property(r => r.Sequence).UseHiLo(OutboxTables.SequenceName);
             outbox.Property(r => r.Type).HasMaxLength(200);
             outbox.Property(r => r.Source).HasMaxLength(100);
+            outbox.Property(r => r.Headers).HasColumnType("nvarchar(max)");
             outbox.Property(r => r.PartitionKey).HasMaxLength(200);
             outbox.Property(r => r.LastError).HasMaxLength(EntityFrameworkOutboxStore.LastErrorMaxLength);
             outbox.HasIndex(r => r.MessageId, $"IX_{OutboxTables.OutboxTableName}_MessageId").IsUnique();

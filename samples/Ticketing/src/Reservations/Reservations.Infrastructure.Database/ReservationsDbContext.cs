@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
@@ -34,7 +35,11 @@ public sealed class ReservationsDbContext(
     internal DbSet<DiscountCodeRow> DiscountCodes => Set<DiscountCodeRow>();
 
     /// <inheritdoc />
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(catalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.UseStronglyTypedValues(catalogs);
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
+    }
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -45,6 +50,7 @@ public sealed class ReservationsDbContext(
         modelBuilder.Entity<SeatingRow>(seating =>
         {
             seating.ToTable("Seatings");
+            seating.Property(s => s.Seats).HasColumnType("nvarchar(max)");
             seating.Property(s => s.PriceLevel).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
             seating.Property(s => s.ClosedReason).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
             seating.HasVersion(s => s.Version);
@@ -59,8 +65,10 @@ public sealed class ReservationsDbContext(
             order.Property(o => o.PriceLevel).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
             order.Property(o => o.CancellationReason).HasConversion<string>().HasMaxLength(30).IsUnicode(false);
             order.Property(o => o.DiscountCode).HasMaxLength(DiscountCodeConstants.CodeMaxLength);
-            order.Property(o => o.BuyerEmail).HasMaxLength(OrderConstants.BuyerEmailMaxLength);
-            order.Property(o => o.BuyerName).HasMaxLength(OrderConstants.BuyerNameMaxLength);
+            order.Property(o => o.BuyerEmail).HasMaxLength(StringLengths.Email);
+            order.Property(o => o.BuyerName).HasMaxLength(StringLengths.Name);
+            order.Property(o => o.Lines).HasColumnType("nvarchar(max)");
+            order.Property(o => o.RejectedPayments).HasColumnType("nvarchar(max)");
             order.HasVersion(o => o.Version);
             order.IsTenantOwned();
             order.HasAuditColumns();
@@ -69,6 +77,7 @@ public sealed class ReservationsDbContext(
         {
             discountCode.ToTable("DiscountCodes");
             discountCode.Property(d => d.Code).HasMaxLength(DiscountCodeConstants.CodeMaxLength);
+            discountCode.Property(d => d.Redemptions).HasColumnType("nvarchar(max)");
             discountCode.HasVersion(d => d.Version);
             discountCode.IsTenantOwned();
             discountCode.HasAuditColumns();

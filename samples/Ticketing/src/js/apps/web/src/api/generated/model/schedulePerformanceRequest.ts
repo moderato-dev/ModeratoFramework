@@ -13,7 +13,7 @@ export interface SchedulePerformanceRequest {
   hallId: string;
   /**
      * The title.
-     * @maxLength 200
+     * @maxLength 128
      */
   title: string;
   /** The start (ISO 8601 with offset; stored in UTC). */

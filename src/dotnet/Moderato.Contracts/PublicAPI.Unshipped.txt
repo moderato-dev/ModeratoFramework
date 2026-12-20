@@ -38,3 +38,10 @@ virtual Moderato.Contracts.PageRequest.<Clone>$() -> Moderato.Contracts.PageRequ
 virtual Moderato.Contracts.PageRequest.EqualityContract.get -> System.Type!
 virtual Moderato.Contracts.PageRequest.Equals(Moderato.Contracts.PageRequest? other) -> bool
 virtual Moderato.Contracts.PageRequest.PrintMembers(System.Text.StringBuilder! builder) -> bool
+const Moderato.Contracts.StringLengths.Code = 64 -> int
+const Moderato.Contracts.StringLengths.Default = 256 -> int
+const Moderato.Contracts.StringLengths.Description = 2000 -> int
+const Moderato.Contracts.StringLengths.Email = 256 -> int
+const Moderato.Contracts.StringLengths.Name = 128 -> int
+const Moderato.Contracts.StringLengths.Url = 2048 -> int
+Moderato.Contracts.StringLengths

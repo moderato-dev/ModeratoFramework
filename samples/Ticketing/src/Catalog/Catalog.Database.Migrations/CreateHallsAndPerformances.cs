@@ -1,7 +1,6 @@
 using Catalog.Domain.Shared;
-using Catalog.Domain.Shared.Halls;
-using Catalog.Domain.Shared.Performances;
 using FluentMigrator;
+using Moderato.Contracts;
 
 namespace Catalog.Database.Migrations;
 
@@ -17,7 +16,7 @@ public sealed class CreateHallsAndPerformances : Migration
         Create.Table("Halls").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Halls")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("Name").AsString(HallConstants.NameMaxLength).NotNullable()
+            .WithColumn("Name").AsString(StringLengths.Name).NotNullable()
             .WithColumn("Capacity").AsInt32().NotNullable()
             .WithColumn("Layout").AsString(int.MaxValue).NotNullable()
             .WithColumn("Version").AsInt64().NotNullable()
@@ -32,7 +31,7 @@ public sealed class CreateHallsAndPerformances : Migration
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Performances")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
             .WithColumn("HallId").AsGuid().NotNullable().ForeignKey("FK_Performances_Halls", SchemaName, "Halls", "Id")
-            .WithColumn("Title").AsString(PerformanceConstants.TitleMaxLength).NotNullable()
+            .WithColumn("Title").AsString(StringLengths.Name).NotNullable()
             .WithColumn("StartsAt").AsDateTimeOffset().NotNullable()
             .WithColumn("EndsAt").AsDateTimeOffset().NotNullable()
             .WithColumn("State").AsAnsiString(20).NotNullable()

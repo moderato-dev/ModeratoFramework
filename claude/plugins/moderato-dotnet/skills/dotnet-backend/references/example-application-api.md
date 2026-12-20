@@ -10,7 +10,7 @@ public sealed record OpenAccountRequest
 {
     /// <summary>The account's name.</summary>
     /// <example>Holiday savings</example>
-    [Required, MaxLength(AccountConstants.NameMaxLength), RegularExpression(AccountConstants.NamePattern)]
+    [Required, MaxLength(StringLengths.Name), RegularExpression(AccountConstants.NamePattern)]
     public required string Name { get; init; }
 }
 
@@ -87,7 +87,7 @@ public sealed record EligibleCustomersQuery : PageRequest
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>love</example>
-    [MaxLength(CustomerConstants.NameMaxLength)]
+    [MaxLength(StringLengths.Name)]
     public string? Search { get; init; }
 }
 

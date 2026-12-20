@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
 using FluentMigrator;
@@ -23,7 +24,7 @@ public sealed class CreatePayments : Migration
             .WithColumn("State").AsAnsiString(20).NotNullable()
             .WithColumn("StartedAt").AsDateTimeOffset().NotNullable()
             .WithColumn("ProviderReference").AsAnsiString(PaymentConstants.ProviderReferenceMaxLength).Nullable()
-            .WithColumn("RedirectUrl").AsAnsiString(PaymentConstants.RedirectUrlMaxLength).Nullable()
+            .WithColumn("RedirectUrl").AsAnsiString(StringLengths.Url).Nullable()
             .WithColumn("FailureReason").AsString(PaymentConstants.ReasonMaxLength).Nullable()
             .WithColumn("CompletedAt").AsDateTimeOffset().Nullable()
             .WithColumn("IsRefundRequested").AsBoolean().NotNullable()

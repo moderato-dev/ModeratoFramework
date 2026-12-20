@@ -8,7 +8,7 @@
 export type ListHallsParams = {
   /**
    * Part of the name, case-insensitive.
-   * @maxLength 100
+   * @maxLength 128
    */
   Search?: string;
   /**

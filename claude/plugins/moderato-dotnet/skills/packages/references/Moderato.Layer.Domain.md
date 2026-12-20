@@ -15,7 +15,7 @@ For `<M>.Domain`: the [Moderato.Layer.Domain.Shared](Moderato.Layer.Domain.Share
 
 |Part|Why here|
 |-|-|
-|[Moderato.Layer.Domain.Shared](Moderato.Layer.Domain.Shared.md)|Results, strongly typed values (+ generator), error keys (+ generator)|
+|[Moderato.Layer.Domain.Shared](Moderato.Layer.Domain.Shared.md)|Results, strongly typed values (+ generator), shared string lengths, error keys (+ generator)|
 |[Moderato.Domain](Moderato.Domain.md)|`AggregateRoot`, `IDomainEvent`|
 
 ## Rules

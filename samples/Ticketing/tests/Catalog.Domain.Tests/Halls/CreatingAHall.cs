@@ -1,6 +1,7 @@
 using Catalog.Domain.Halls;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Contracts;
 using Moderato.Testing;
 
 namespace Catalog.Domain.Tests.Halls;
@@ -36,9 +37,9 @@ public sealed class CreatingAHall
     [Fact]
     public void A_hall_name_is_at_most_100_characters()
     {
-        HallName.Create(new string('x', HallConstants.NameMaxLength)).AssertSuccess();
+        HallName.Create(new string('x', StringLengths.Name)).AssertSuccess();
 
-        var error = HallName.Create(new string('x', HallConstants.NameMaxLength + 1)).AssertFailure().Is<InvalidHallNameError>();
+        var error = HallName.Create(new string('x', StringLengths.Name + 1)).AssertFailure().Is<InvalidHallNameError>();
 
         Assert.Equal(HallNameProblem.TooLong, error.Reason);
     }

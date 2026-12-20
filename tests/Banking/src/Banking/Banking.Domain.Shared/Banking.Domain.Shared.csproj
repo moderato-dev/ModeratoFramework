@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="$(ModeratoSource)Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Contracts/Moderato.Contracts.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

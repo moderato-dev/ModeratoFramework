@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
@@ -47,8 +48,8 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
             .WithColumn("DiscountCodeId").AsGuid().Nullable()
             .WithColumn("DiscountCode").AsString(DiscountCodeConstants.CodeMaxLength).Nullable()
             .WithColumn("DiscountPercentage").AsInt32().Nullable()
-            .WithColumn("BuyerEmail").AsString(OrderConstants.BuyerEmailMaxLength).Nullable()
-            .WithColumn("BuyerName").AsString(OrderConstants.BuyerNameMaxLength).Nullable()
+            .WithColumn("BuyerEmail").AsString(StringLengths.Email).Nullable()
+            .WithColumn("BuyerName").AsString(StringLengths.Name).Nullable()
             .WithColumn("PaymentId").AsGuid().Nullable()
             .WithColumn("PaidAt").AsDateTimeOffset().Nullable()
             .WithColumn("CancellationReason").AsAnsiString(30).Nullable()
