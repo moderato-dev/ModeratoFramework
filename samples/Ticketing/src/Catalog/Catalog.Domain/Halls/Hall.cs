@@ -7,21 +7,36 @@ namespace Catalog.Domain.Halls;
 /// <summary>A hall of the organiser: a name and a seating layout. Performances are scheduled in it.</summary>
 public sealed class Hall : AggregateRoot
 {
+    private readonly List<SeatInZone> _seats = [];
+    private HallLayout? _layout;
+
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+    private Hall()
+    {
+    }
+#pragma warning restore CS8618
+
     private Hall(HallId id, HallName name, HallLayout layout, long version) : base(version)
     {
         Id = id;
         Name = name;
-        Layout = layout;
+        Use(layout);
     }
 
     /// <summary>The hall's ID.</summary>
-    public HallId Id { get; }
+    public HallId Id { get; private set; }
 
     /// <summary>The hall's name.</summary>
-    public HallName Name { get; }
+    public HallName Name { get; private set; }
 
     /// <summary>The seating.</summary>
-    public HallLayout Layout { get; private set; }
+    public HallLayout Layout => _layout ??= HallLayout.FromSeats(_seats);
+
+    /// <summary>Every seat with its zone and row, in layout order: the stored shape of <see cref="Layout"/> (one row per seat).</summary>
+    public IReadOnlyList<SeatInZone> Seats => _seats;
+
+    /// <summary>The number of seats.</summary>
+    public int Capacity { get; private set; }
 
     /// <summary>Creates a hall.</summary>
     /// <param name="name">Its name.</param>
@@ -46,7 +61,15 @@ public sealed class Hall : AggregateRoot
     {
         ArgumentNullException.ThrowIfNull(layout);
         if (futurePerformances > 0) return new HallHasFuturePerformancesError(futurePerformances);
-        Layout = layout;
+        Use(layout);
         return Result.Ok();
+    }
+
+    private void Use(HallLayout layout)
+    {
+        _layout = layout;
+        _seats.Clear();
+        _seats.AddRange(layout.Seats);
+        Capacity = layout.Capacity;
     }
 }

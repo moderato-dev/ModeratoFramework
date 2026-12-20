@@ -14,8 +14,14 @@ namespace Reservations.Domain.Orders;
 /// </summary>
 public sealed class Order : AggregateRoot
 {
-    private readonly List<OrderLine> _lines;
-    private readonly List<Guid> _rejectedPayments;
+    private readonly List<OrderLine> _lines = [];
+    private List<Guid> _rejectedPayments = [];
+
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+    private Order()
+    {
+    }
+#pragma warning restore CS8618
 
     private Order(
         OrderId id, PerformanceId performanceId, string customerId, IEnumerable<OrderLine> lines, PriceLevel priceLevel, OrderState state,
@@ -26,7 +32,8 @@ public sealed class Order : AggregateRoot
         Id = id;
         PerformanceId = performanceId;
         CustomerId = customerId;
-        _lines = [.. lines];
+        _lines.AddRange(lines);
+        TicketCount = _lines.Count;
         PriceLevel = priceLevel;
         State = state;
         PlacedAt = placedAt;
@@ -38,31 +45,35 @@ public sealed class Order : AggregateRoot
         CancellationReason = cancellationReason;
         ClosedAt = closedAt;
         _rejectedPayments = [.. rejectedPayments];
+        TotalInCents = CalculateTotal();
     }
 
     /// <summary>The order's ID.</summary>
-    public OrderId Id { get; }
+    public OrderId Id { get; private set; }
 
     /// <summary>The performance.</summary>
-    public PerformanceId PerformanceId { get; }
+    public PerformanceId PerformanceId { get; private set; }
 
     /// <summary>The user who placed it (its owner).</summary>
-    public string CustomerId { get; }
+    public string CustomerId { get; private set; }
 
     /// <summary>One line per seat, priced at the hold.</summary>
     public IReadOnlyList<OrderLine> Lines => _lines;
 
+    /// <summary>The number of tickets (one per line).</summary>
+    public int TicketCount { get; private set; }
+
     /// <summary>The price level the lines were priced at.</summary>
-    public PriceLevel PriceLevel { get; }
+    public PriceLevel PriceLevel { get; private set; }
 
     /// <summary>Where the order is.</summary>
     public OrderState State { get; private set; }
 
     /// <summary>When the seats were held.</summary>
-    public DateTimeOffset PlacedAt { get; }
+    public DateTimeOffset PlacedAt { get; private set; }
 
     /// <summary>When the hold lapses; an unpaid order expires then.</summary>
-    public DateTimeOffset ExpiresAt { get; }
+    public DateTimeOffset ExpiresAt { get; private set; }
 
     /// <summary>The discount code entered, if any (the discount itself is <see cref="Discount"/>).</summary>
     public AppliedDiscountCode? DiscountCode { get; private set; }
@@ -92,7 +103,7 @@ public sealed class Order : AggregateRoot
     public OrderDiscount? Discount => DiscountPolicy.Best(_lines.Count, SubtotalInCents, DiscountCode);
 
     /// <summary>What the buyer pays.</summary>
-    public int TotalInCents => SubtotalInCents - (Discount?.AmountInCents ?? 0);
+    public int TotalInCents { get; private set; }
 
     /// <summary>Whether nothing changes any more (cancelled, expired, refunded).</summary>
     public bool IsFinal => State is OrderState.Cancelled or OrderState.Expired or OrderState.Refunded;
@@ -155,6 +166,7 @@ public sealed class Order : AggregateRoot
         var applicable = discountCode.CheckApplicableTo(PerformanceId, now);
         if (applicable.IsFailure) return (ApplyDiscountCodeRuleError)applicable.Error;
         DiscountCode = new AppliedDiscountCode(discountCode.Id, discountCode.Code, discountCode.Percentage);
+        TotalInCents = CalculateTotal();
         return Result.Ok();
     }
 
@@ -164,6 +176,7 @@ public sealed class Order : AggregateRoot
     {
         if (State != OrderState.Pending) return new OrderNotPendingError(State);
         DiscountCode = null;
+        TotalInCents = CalculateTotal();
         return Result.Ok();
     }
 
@@ -278,4 +291,6 @@ public sealed class Order : AggregateRoot
         if (Expire(time)) return true;
         return Cancel(Shared.Orders.CancellationReason.PaymentFailed, time).IsSuccess;
     }
+
+    private int CalculateTotal() => SubtotalInCents - (Discount?.AmountInCents ?? 0);
 }

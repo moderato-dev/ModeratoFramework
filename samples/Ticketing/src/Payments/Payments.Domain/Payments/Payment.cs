@@ -12,7 +12,13 @@ namespace Payments.Domain.Payments;
 /// </summary>
 public sealed class Payment : AggregateRoot
 {
-    private readonly List<string> _providerEvents;
+    private List<string> _providerEvents = [];
+
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+    private Payment()
+    {
+    }
+#pragma warning restore CS8618
 
     private Payment(
         PaymentId id, OrderId orderId, string customerId, int amountInCents, string currency, PaymentState state, DateTimeOffset startedAt,
@@ -39,25 +45,25 @@ public sealed class Payment : AggregateRoot
     }
 
     /// <summary>The ID (also the PSP's idempotency key).</summary>
-    public PaymentId Id { get; }
+    public PaymentId Id { get; private set; }
 
     /// <summary>The order paid for.</summary>
-    public OrderId OrderId { get; }
+    public OrderId OrderId { get; private set; }
 
     /// <summary>The order's customer (user ID): they may see the payment.</summary>
-    public string CustomerId { get; }
+    public string CustomerId { get; private set; }
 
     /// <summary>The amount, in cents of <see cref="Currency"/>.</summary>
-    public int AmountInCents { get; }
+    public int AmountInCents { get; private set; }
 
     /// <summary>ISO 4217.</summary>
-    public string Currency { get; }
+    public string Currency { get; private set; }
 
     /// <summary>Where the payment is.</summary>
     public PaymentState State { get; private set; }
 
     /// <summary>When it was started (checkout), UTC.</summary>
-    public DateTimeOffset StartedAt { get; }
+    public DateTimeOffset StartedAt { get; private set; }
 
     /// <summary>The PSP's reference of the session, once opened.</summary>
     public string? ProviderReference { get; private set; }

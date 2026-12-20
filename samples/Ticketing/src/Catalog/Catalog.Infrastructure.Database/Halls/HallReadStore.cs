@@ -15,8 +15,8 @@ public sealed class HallReadStore(CatalogDbContext db) : IHallReadStore
     {
         ArgumentNullException.ThrowIfNull(query);
         return db.Halls.AsNoTracking()
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Search), h => h.Name.Contains(query.Search!.Trim()))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Search), h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
             .OrderBy(h => h.Name).ThenBy(h => h.Id)
-            .ToPagedResultAsync(query, h => new HallListItem { HallId = h.Id, Name = h.Name, Capacity = h.Capacity }, cancellationToken);
+            .ToPagedResultAsync(query, h => new HallListItem { HallId = h.Id, Name = h.Name.Value, Capacity = h.Capacity }, cancellationToken);
     }
 }

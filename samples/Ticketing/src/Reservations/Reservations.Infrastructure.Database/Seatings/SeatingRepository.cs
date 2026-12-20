@@ -17,27 +17,15 @@ public sealed class SeatingRepository(
     ReservationsDbContext db, [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : ISeatingRepository
 {
     /// <inheritdoc />
-    public async Task<Seating?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken)
-    {
-        var row = await db.Seatings.AsNoTracking().SingleOrDefaultAsync(s => s.Id == performanceId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Seating?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>
+        db.Seatings.SingleOrDefaultAsync(s => s.Id == performanceId, cancellationToken);   // tracked: SaveAsync saves what changed
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Seating seating, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(seating);
-        var row = await db.Seatings.SingleOrDefaultAsync(s => s.Id == seating.Id, cancellationToken);
-        if (row is null)
-        {
-            if (seating.Version != 0) return new ConcurrencyConflictError();
-            row = new SeatingRow { Id = seating.Id };
-            db.Seatings.Add(row);
-        }
-
-        row.ApplyFrom(seating);
         await dispatcher.DispatchAsync(seating.DequeueEvents(), outbox, cancellationToken);
-        return await db.SaveAggregateAsync(row, seating, cancellationToken);
+        return await db.SaveAggregateAsync(seating, cancellationToken);
     }
 
     /// <inheritdoc />

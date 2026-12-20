@@ -17,33 +17,18 @@ public sealed class PaymentRepository(
     PaymentsDbContext db, [FromKeyedServices(PaymentsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IPaymentRepository
 {
     /// <inheritdoc />
-    public async Task<Payment?> GetAsync(PaymentId paymentId, CancellationToken cancellationToken)
-    {
-        var row = await db.Payments.AsNoTracking().SingleOrDefaultAsync(p => p.Id == paymentId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Payment?> GetAsync(PaymentId paymentId, CancellationToken cancellationToken) =>
+        db.Payments.SingleOrDefaultAsync(p => p.Id == paymentId, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<Payment?> FindByOrderAsync(OrderId orderId, CancellationToken cancellationToken)
-    {
-        var row = await db.Payments.AsNoTracking().SingleOrDefaultAsync(p => p.OrderId == orderId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Payment?> FindByOrderAsync(OrderId orderId, CancellationToken cancellationToken) =>
+        db.Payments.SingleOrDefaultAsync(p => p.OrderId == orderId, cancellationToken);
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Payment payment, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(payment);
-        var row = await db.Payments.SingleOrDefaultAsync(p => p.Id == payment.Id, cancellationToken);
-        if (row is null)
-        {
-            if (payment.Version != 0) return new ConcurrencyConflictError();
-            row = new PaymentRow { Id = payment.Id };
-            db.Payments.Add(row);
-        }
-
-        row.ApplyFrom(payment);
         await dispatcher.DispatchAsync(payment.DequeueEvents(), outbox, cancellationToken);
-        return await db.SaveAggregateAsync(row, payment, cancellationToken);
+        return await db.SaveAggregateAsync(payment, cancellationToken);
     }
 }

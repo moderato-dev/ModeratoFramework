@@ -3,7 +3,10 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Domain.Seatings;
 
-/// <summary>A seat of the performance and who has it: free, held by an order until <see cref="HeldUntil"/>, or sold to an order.</summary>
+/// <summary>
+/// A seat of the performance and who has it: free, held by an order until <see cref="HeldUntil"/>, or sold to an order. Its seating
+/// changes it in place (a row of the seating's child table, ADR-0049).
+/// </summary>
 /// <param name="Label">The seat's label, unique in the hall.</param>
 /// <param name="Row">Its row.</param>
 /// <param name="Zone">Its zone (prices are per zone).</param>
@@ -12,6 +15,15 @@ namespace Reservations.Domain.Seatings;
 /// <param name="HeldUntil">When a hold lapses.</param>
 public sealed record Seat(string Label, string Row, string Zone, SeatState State, OrderId? OrderId, DateTimeOffset? HeldUntil)
 {
+    /// <summary>The stored state; a lapsed hold counts as free (<see cref="StateAt"/>).</summary>
+    public SeatState State { get; private set; } = State;
+
+    /// <summary>The order holding or owning it.</summary>
+    public OrderId? OrderId { get; private set; } = OrderId;
+
+    /// <summary>When a hold lapses.</summary>
+    public DateTimeOffset? HeldUntil { get; private set; } = HeldUntil;
+
     /// <summary>A free seat.</summary>
     /// <param name="label">The label.</param>
     /// <param name="row">The row.</param>
@@ -29,4 +41,10 @@ public sealed record Seat(string Label, string Row, string Zone, SeatState State
     /// <param name="now">Now.</param>
     /// <returns><see langword="true"/> when it is someone else's.</returns>
     public bool IsTakenFrom(OrderId orderId, DateTimeOffset now) => StateAt(now) != SeatState.Free && OrderId != orderId;
+
+    internal void Hold(OrderId orderId, DateTimeOffset heldUntil) => (State, OrderId, HeldUntil) = (SeatState.Held, orderId, heldUntil);
+
+    internal void Sell(OrderId orderId) => (State, OrderId, HeldUntil) = (SeatState.Sold, orderId, null);
+
+    internal void Release() => (State, OrderId, HeldUntil) = (SeatState.Free, null, null);
 }

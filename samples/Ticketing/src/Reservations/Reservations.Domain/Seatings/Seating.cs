@@ -13,8 +13,14 @@ namespace Reservations.Domain.Seatings;
 /// </summary>
 public sealed class Seating : AggregateRoot
 {
-    private readonly List<Seat> _seats;
-    private readonly Dictionary<string, int> _indexByLabel;
+    private readonly List<Seat> _seats = [];
+    private Dictionary<string, Seat>? _byLabel;
+
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+    private Seating()
+    {
+    }
+#pragma warning restore CS8618
 
     private Seating(
         PerformanceId id, DateTimeOffset startsAt, DateTimeOffset endsAt, IEnumerable<Seat> seats, PriceLevel priceLevel, SalesClosedReason? closedReason, long version)
@@ -23,20 +29,19 @@ public sealed class Seating : AggregateRoot
         Id = id;
         StartsAt = startsAt;
         EndsAt = endsAt;
-        _seats = [.. seats];
-        _indexByLabel = _seats.Select((seat, index) => (seat.Label, index)).ToDictionary(s => s.Label, s => s.index, StringComparer.Ordinal);
+        _seats.AddRange(seats);
         PriceLevel = priceLevel;
         ClosedReason = closedReason;
     }
 
     /// <summary>The performance (also the seating's ID).</summary>
-    public PerformanceId Id { get; }
+    public PerformanceId Id { get; private set; }
 
     /// <summary>When the performance starts: no holds from then on.</summary>
-    public DateTimeOffset StartsAt { get; }
+    public DateTimeOffset StartsAt { get; private set; }
 
     /// <summary>When it ends.</summary>
-    public DateTimeOffset EndsAt { get; }
+    public DateTimeOffset EndsAt { get; private set; }
 
     /// <summary>Every seat, in layout order.</summary>
     public IReadOnlyList<Seat> Seats => _seats;
@@ -100,7 +105,7 @@ public sealed class Seating : AggregateRoot
             return (HoldSeatsRuleError)new TooManySeatsError(requests.Count, SeatingConstants.MaxSeatsPerOrder);
         var duplicates = requests.GroupBy(request => request.Seat, StringComparer.Ordinal).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
         if (duplicates.Count > 0) return (HoldSeatsRuleError)new DuplicateSeatsError(Labels(duplicates));
-        var unknown = requests.Where(request => !_indexByLabel.ContainsKey(request.Seat)).Select(request => request.Seat).ToList();
+        var unknown = requests.Where(request => !BySeatLabel.ContainsKey(request.Seat)).Select(request => request.Seat).ToList();
         if (unknown.Count > 0) return (HoldSeatsRuleError)new UnknownSeatsError(Labels(unknown));
         var unavailable = requests.Where(request => SeatOf(request.Seat).IsTakenFrom(orderId, now)).Select(request => request.Seat).ToList();
         if (unavailable.Count > 0) return (HoldSeatsRuleError)new SeatsUnavailableError(Labels(unavailable));
@@ -112,8 +117,7 @@ public sealed class Seating : AggregateRoot
             return new OrderLine(seat.Label, seat.Row, seat.Zone, request.TicketType,
                 DemandPricingPolicy.UnitPrice(prices.PriceOf(seat.Zone, request.TicketType), PriceLevel));
         }).ToList();
-        foreach (var request in requests)
-            Replace(SeatOf(request.Seat) with { State = SeatState.Held, OrderId = orderId, HeldUntil = heldUntil });
+        foreach (var request in requests) SeatOf(request.Seat).Hold(orderId, heldUntil);
         return new HeldSeats(lines, PriceLevel, heldUntil);
     }
 
@@ -123,7 +127,7 @@ public sealed class Seating : AggregateRoot
     public bool Release(OrderId orderId)
     {
         var held = _seats.Where(seat => seat.State == SeatState.Held && seat.OrderId == orderId).ToList();
-        foreach (var seat in held) Replace(Seat.Free(seat.Label, seat.Row, seat.Zone));
+        foreach (var seat in held) seat.Release();
         return held.Count > 0;
     }
 
@@ -139,7 +143,7 @@ public sealed class Seating : AggregateRoot
         var now = time.GetUtcNow();
         var taken = seats.Where(label => SeatOf(label).IsTakenFrom(orderId, now)).ToList();
         if (taken.Count > 0) return new SeatsUnavailableError(Labels(taken));
-        foreach (var label in seats) Replace(SeatOf(label) with { State = SeatState.Sold, OrderId = orderId, HeldUntil = null });
+        foreach (var label in seats) SeatOf(label).Sell(orderId);
         return Result.Ok();
     }
 
@@ -168,10 +172,10 @@ public sealed class Seating : AggregateRoot
         return true;
     }
 
-    private Seat SeatOf(string label) =>
-        _indexByLabel.TryGetValue(label, out var index) ? _seats[index] : throw new ArgumentException($"Performance {Id} has no seat {label}.", nameof(label));
+    private Dictionary<string, Seat> BySeatLabel => _byLabel ??= _seats.ToDictionary(seat => seat.Label, StringComparer.Ordinal);
 
-    private void Replace(Seat seat) => _seats[_indexByLabel[seat.Label]] = seat;
+    private Seat SeatOf(string label) =>
+        BySeatLabel.TryGetValue(label, out var seat) ? seat : throw new ArgumentException($"Performance {Id} has no seat {label}.", nameof(label));
 
     private static string Labels(IEnumerable<string> labels) => string.Join(", ", labels);
 }
