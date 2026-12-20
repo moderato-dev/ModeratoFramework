@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Catalog.Domain.Shared.Halls;
+using Moderato.Contracts;
 
 namespace Catalog.Application.Contracts.Halls;
 
@@ -8,7 +8,7 @@ public sealed record CreateHallRequest
 {
     /// <summary>The hall's name.</summary>
     /// <example>Main hall</example>
-    [Required, MaxLength(HallConstants.NameMaxLength)]
+    [Required, MaxLength(StringLengths.Name)]
     public required string Name { get; init; }
 
     /// <summary>The zones, in order.</summary>

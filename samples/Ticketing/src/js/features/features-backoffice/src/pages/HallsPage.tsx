@@ -68,7 +68,7 @@ function CreateHall() {
         <Stack gap="md">
           {failure ? <Alert tone="danger" live="assertive">{failure}</Alert> : null}
           <form.Field name="name" validators={{ onSubmit: rules.required(t('hall.nameRequired')), onBlur: rules.required(t('hall.nameRequired')) }}>
-            {(field) => <TextField {...bindField<string>(field)} label={t('hall.name')} isRequired maxLength={100} testId="hall-name" />}
+            {(field) => <TextField {...bindField<string>(field)} label={t('hall.name')} isRequired maxLength={128} testId="hall-name" />}
           </form.Field>
           <form.Field name="zone" validators={{ onSubmit: rules.required(t('hall.zoneRequired')) }}>
             {(field) => <TextField {...bindField<string>(field)} label={t('hall.zone')} isRequired maxLength={100} testId="hall-zone" />}

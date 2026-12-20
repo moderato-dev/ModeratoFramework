@@ -9,6 +9,6 @@ public enum PerformanceTitleProblem
     /// <summary>No title, or only spaces.</summary>
     Empty,
 
-    /// <summary>Longer than <see cref="PerformanceConstants.TitleMaxLength"/>.</summary>
+    /// <summary>Longer than <see cref="Moderato.Contracts.StringLengths.Name"/>.</summary>
     TooLong,
 }

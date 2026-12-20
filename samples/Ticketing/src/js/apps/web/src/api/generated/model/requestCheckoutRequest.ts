@@ -11,12 +11,12 @@
 export interface RequestCheckoutRequest {
   /**
      * The buyer's email address.
-     * @maxLength 254
+     * @maxLength 256
      */
   buyerEmail: string;
   /**
      * The buyer's name.
-     * @maxLength 200
+     * @maxLength 128
      */
   buyerName: string;
 }

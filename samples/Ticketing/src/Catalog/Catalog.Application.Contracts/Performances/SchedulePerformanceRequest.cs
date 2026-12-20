@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Catalog.Domain.Shared.Halls;
-using Catalog.Domain.Shared.Performances;
+using Moderato.Contracts;
 
 namespace Catalog.Application.Contracts.Performances;
 
@@ -14,7 +14,7 @@ public sealed record SchedulePerformanceRequest
 
     /// <summary>The title.</summary>
     /// <example>Swan Lake</example>
-    [Required, MaxLength(PerformanceConstants.TitleMaxLength)]
+    [Required, MaxLength(StringLengths.Name)]
     public required string Title { get; init; }
 
     /// <summary>The start (ISO 8601 with offset; stored in UTC).</summary>

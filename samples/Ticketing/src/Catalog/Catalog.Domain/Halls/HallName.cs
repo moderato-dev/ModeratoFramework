@@ -1,9 +1,10 @@
 using Catalog.Domain.Shared.Halls;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Domain.Halls;
 
-/// <summary>A hall's name: trimmed, not empty, at most <see cref="HallConstants.NameMaxLength"/> characters.</summary>
+/// <summary>A hall's name: trimmed, not empty, at most <see cref="StringLengths.Name"/> characters.</summary>
 public sealed record HallName
 {
     private HallName(string value) => Value = value;
@@ -18,7 +19,7 @@ public sealed record HallName
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed)) return new InvalidHallNameError(HallNameProblem.Empty);
-        if (trimmed.Length > HallConstants.NameMaxLength) return new InvalidHallNameError(HallNameProblem.TooLong);
+        if (trimmed.Length > StringLengths.Name) return new InvalidHallNameError(HallNameProblem.TooLong);
         return new HallName(trimmed);
     }
 

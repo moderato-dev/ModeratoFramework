@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Reservations.Domain.Shared.Orders;
 using Moderato.Results;
 
@@ -26,11 +27,11 @@ public sealed record Buyer
     {
         var trimmedEmail = email?.Trim() ?? string.Empty;
         var at = trimmedEmail.IndexOf('@', StringComparison.Ordinal);
-        if (at <= 0 || at != trimmedEmail.LastIndexOf('@', StringComparison.Ordinal) || at == trimmedEmail.Length - 1 || trimmedEmail.Length > OrderConstants.BuyerEmailMaxLength)
+        if (at <= 0 || at != trimmedEmail.LastIndexOf('@', StringComparison.Ordinal) || at == trimmedEmail.Length - 1 || trimmedEmail.Length > StringLengths.Email)
             return new InvalidBuyerError(BuyerProblem.EmailInvalid);
         var trimmedName = name?.Trim() ?? string.Empty;
         if (trimmedName.Length == 0) return new InvalidBuyerError(BuyerProblem.NameEmpty);
-        if (trimmedName.Length > OrderConstants.BuyerNameMaxLength) return new InvalidBuyerError(BuyerProblem.NameTooLong);
+        if (trimmedName.Length > StringLengths.Name) return new InvalidBuyerError(BuyerProblem.NameTooLong);
         return new Buyer(trimmedEmail, trimmedName);
     }
 

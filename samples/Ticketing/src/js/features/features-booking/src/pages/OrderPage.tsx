@@ -215,7 +215,7 @@ function BuyerForm({ order }: { order: Order }) {
         <Stack gap="md">
           {failure ? <Alert tone="danger" live="assertive">{failure}</Alert> : null}
           <form.Field name="buyerName" validators={{ onSubmit: rules.required(t('buyer.nameRequired')), onBlur: rules.required(t('buyer.nameRequired')) }}>
-            {(field) => <TextField {...bindField<string>(field)} label={t('buyer.name')} isRequired maxLength={100} autoComplete="name" testId="buyer-name" />}
+            {(field) => <TextField {...bindField<string>(field)} label={t('buyer.name')} isRequired maxLength={128} autoComplete="name" testId="buyer-name" />}
           </form.Field>
           <form.Field
             name="buyerEmail"
@@ -223,7 +223,7 @@ function BuyerForm({ order }: { order: Order }) {
               onSubmit: ({ value }) => rules.required(t('buyer.emailRequired'))({ value }) ?? rules.pattern(emailPattern, t('buyer.emailInvalid'))({ value }),
             }}
           >
-            {(field) => <TextField {...bindField<string>(field)} label={t('buyer.email')} type="email" isRequired maxLength={254} autoComplete="email" testId="buyer-email" />}
+            {(field) => <TextField {...bindField<string>(field)} label={t('buyer.email')} type="email" isRequired maxLength={256} autoComplete="email" testId="buyer-email" />}
           </form.Field>
           <Stack direction="row">
             <Button type="submit" isPending={checkout.isPending} testId="checkout">

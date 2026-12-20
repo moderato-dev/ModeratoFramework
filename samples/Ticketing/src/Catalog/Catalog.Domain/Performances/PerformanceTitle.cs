@@ -1,9 +1,10 @@
 using Catalog.Domain.Shared.Performances;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Domain.Performances;
 
-/// <summary>A performance's title: trimmed, not empty, at most <see cref="PerformanceConstants.TitleMaxLength"/> characters.</summary>
+/// <summary>A performance's title: trimmed, not empty, at most <see cref="StringLengths.Name"/> characters.</summary>
 public sealed record PerformanceTitle
 {
     private PerformanceTitle(string value) => Value = value;
@@ -18,7 +19,7 @@ public sealed record PerformanceTitle
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed)) return new InvalidPerformanceTitleError(PerformanceTitleProblem.Empty);
-        if (trimmed.Length > PerformanceConstants.TitleMaxLength) return new InvalidPerformanceTitleError(PerformanceTitleProblem.TooLong);
+        if (trimmed.Length > StringLengths.Name) return new InvalidPerformanceTitleError(PerformanceTitleProblem.TooLong);
         return new PerformanceTitle(trimmed);
     }
 

@@ -1,6 +1,7 @@
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Contracts;
 using Moderato.Testing;
 using static Catalog.Domain.Tests.StoredPerformances;
 
@@ -44,7 +45,7 @@ public sealed class SchedulingAPerformance
     [InlineData("201", PerformanceTitleProblem.TooLong)]
     public void A_title_is_required_and_at_most_200_characters(string? title, PerformanceTitleProblem problem)
     {
-        var value = title == "201" ? new string('x', PerformanceConstants.TitleMaxLength + 1) : title;
+        var value = title == "201" ? new string('x', StringLengths.Name + 1) : title;
 
         Assert.Equal(problem, PerformanceTitle.Create(value).AssertFailure().Is<InvalidPerformanceTitleError>().Reason);
     }

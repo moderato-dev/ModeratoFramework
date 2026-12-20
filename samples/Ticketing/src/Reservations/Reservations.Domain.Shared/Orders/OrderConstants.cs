@@ -15,12 +15,6 @@ public static class OrderConstants
     /// <summary>A discount never takes the total below this share of the undiscounted total, in percent.</summary>
     public const int MinimumTotalPercentage = 50;
 
-    /// <summary>Longest buyer email (RFC 5321).</summary>
-    public const int BuyerEmailMaxLength = 254;
-
-    /// <summary>Longest buyer name.</summary>
-    public const int BuyerNameMaxLength = 200;
-
     /// <summary>Longest user ID of a customer.</summary>
     public const int CustomerIdMaxLength = 128;
 }

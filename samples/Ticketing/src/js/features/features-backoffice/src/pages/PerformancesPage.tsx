@@ -79,7 +79,7 @@ function SchedulePerformance() {
             )}
           </form.Field>
           <form.Field name="title" validators={{ onSubmit: rules.required(t('performance.titleRequired')), onBlur: rules.required(t('performance.titleRequired')) }}>
-            {(field) => <TextField {...bindField<string>(field)} label={t('performance.title')} isRequired maxLength={200} testId="performance-title" />}
+            {(field) => <TextField {...bindField<string>(field)} label={t('performance.title')} isRequired maxLength={128} testId="performance-title" />}
           </form.Field>
           <form.Field name="date" validators={{ onSubmit: rules.required(t('performance.dateRequired')) }}>
             {(field) => <DateField {...bindField<string | null>(field)} label={t('performance.date')} isRequired testId="performance-date" />}

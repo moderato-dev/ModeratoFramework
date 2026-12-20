@@ -12,7 +12,7 @@ import type { ZoneLayout } from './zoneLayout.js';
 export interface CreateHallRequest {
   /**
      * The hall's name.
-     * @maxLength 100
+     * @maxLength 128
      */
   name: string;
   /**
