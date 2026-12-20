@@ -3,9 +3,9 @@ export interface FeatureOptions {
   name: string;
   /** npm scope of the app's packages (`@acme`). */
   scope: string;
-  /** The backend module the feature belongs to, PascalCase (`Catalog`): the host tags each operation with it, so the client filters on it. */
+  /** The backend module the feature belongs to, PascalCase (`Catalog`): the host tags each operation with it; its client is `<scope>/api/<module-kebab>` (src/web-api). */
   module: string;
-  /** The app's name in PascalCase (`Acme`): its API client generates from `../../<App>.Host/openapi/<App>.Host.json` (from `src/web-features/<kebab>/`). */
+  /** The app's name in PascalCase (`Acme`). */
   app: string;
   /** Version range of the `@moderato-dev/*` packages: the framework version, or `workspace:*` inside the framework. */
   moderatoVersion: string;
@@ -23,11 +23,9 @@ export interface FeatureTemplate {
   directory: string;
   packageName: string;
   namespace: string;
-  /** Relative path → content. The generated API client and `messages.gen.ts` are added by `renderFeature`. */
+  /** Relative path → content. `messages.gen.ts` is added by `renderFeature`. */
   files: Record<string, string>;
-  /** Stand-in for the module's operations in the host document, only so the new feature compiles and tests at once; never written. */
-  starterOpenApi: string;
-  /** Tag of the module's operations in the host document. */
-  tag: string;
+  /** The module's entry of the app's API client: `<scope>/api/<module-kebab>`. */
+  apiModule: string;
   baseLocalePath: string;
 }

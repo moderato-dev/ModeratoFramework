@@ -16,15 +16,11 @@ export const toolVersions = {
   '@types/react-dom': '19.3.0',
   eslint: '9.39.5',
   jsdom: '31.1.0',
-  orval: '8.54.0',
   react: '19.3.1',
   'react-dom': '19.3.1',
   typescript: '6.0.3',
   vitest: '5.1.2',
 } as const;
-
-/** The host's OpenAPI document, written by the .NET host build (ADR-0048: filtered per module with `--tags` until #85). */
-export const hostDocument = (o: Pick<FeatureOptions, 'app'>) => `../../${o.app}.Host/openapi/${o.app}.Host.json`;
 
 export function packageJson(n: FeatureNames, o: FeatureOptions) {
   const m = o.moderatoVersion;
@@ -37,13 +33,14 @@ export function packageJson(n: FeatureNames, o: FeatureOptions) {
     exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
     files: ['dist'],
     scripts: {
-      generate: `moderato-api generate --input ${hostDocument(o)} --tags ${o.module} --output src/api/generated && moderato-i18n generate`,
-      build: `moderato-api check --input ${hostDocument(o)} --tags ${o.module} --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json`,
+      generate: 'moderato-i18n generate',
+      build: 'moderato-i18n check && tsc -p tsconfig.build.json',
       typecheck: 'tsc -p tsconfig.json',
       lint: 'eslint . && moderato-i18n validate --sources src',
       test: 'vitest run',
     },
-    dependencies: {},
+    // The app's one API client (src/web-api, ADR-0048): `pnpm api:generate` after `dotnet build`.
+    dependencies: { [`${o.scope}/api`]: 'workspace:*' },
     peerDependencies: {
       '@moderato-dev/api': m,
       '@moderato-dev/i18n': m,

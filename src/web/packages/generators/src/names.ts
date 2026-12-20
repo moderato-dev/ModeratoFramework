@@ -31,3 +31,6 @@ export function featureNames(input: string): FeatureNames {
     title: title.charAt(0).toUpperCase() + title.slice(1),
   };
 }
+
+/** `CustomerNotes` → `customer-notes`: the module's URL segment and its folder in the API client. */
+export const kebabOf = (pascal: string) => pascal.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '-').toLowerCase();

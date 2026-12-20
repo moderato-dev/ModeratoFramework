@@ -62,7 +62,7 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
 export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
   plop.setGenerator('moderato-feature', {
     description:
-      'A feature package: lazy routes, typed API client, URL state, locales (the languages of languages.json), tests',
+      "A feature package: lazy routes, queries from the app's API client, URL state, locales (the languages of languages.json), tests",
     prompts: questions(fixed),
     actions: [
       async (answers) => {
@@ -86,7 +86,7 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
         const area = wiredAreas
           ? ` Area @${kebab} added to the end-to-end areas.json (add the module's folder, write tests/${kebab}/${kebab}.spec.ts).`
           : '';
-        return `Created ${root}.${area} Next: add "${a.scope}/features-${featureNames(a.name).kebab}": "workspace:*" to the app's package.json, register ${camel}Feature and ${camel}Messages in the app (features.ts), pnpm install.`;
+        return `Created ${root}.${area} Next: add "${a.scope}/features-${kebab}": "workspace:*" to the app's package.json, register ${camel}Feature and ${camel}Messages in the app (features.ts), pnpm install; it calls ${a.scope}/api/<module>: after dotnet build, pnpm api:generate.`;
       },
     ],
   });
