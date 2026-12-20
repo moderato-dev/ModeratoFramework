@@ -17,7 +17,7 @@
 - [ ] EF Core maps the aggregate directly (no row class, no `ToDomain`/`ApplyFrom`; a separate persistence model only with a stated reason); children are owned child tables with `IsTenantOwned()` + `HasAuditColumns()`; JSON only via EF Core `ToJson()`, never `JsonSerializer` into a column (MOD0403; ADR-0050).
 - [ ] Changed aggregates or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
 - [ ] Text lengths from `StringLengths` (module constant only where different); the DbContext sets `Properties<string>().HaveMaxLength(StringLengths.Default)`; no accidental `nvarchar(max)`.
-- [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`).
+- [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`); `Replace*` only swaps one already registered.
 - [ ] No excluded package (ADR-0006); new package justified.
 - [ ] `ModeratoAnalyzers=false` only with a reason in the project file.
 - [ ] `ModeratoLockFiles=false` only with a reason in the project file; changed versions come with updated `packages.lock.json`.

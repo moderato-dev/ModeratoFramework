@@ -224,6 +224,7 @@ describe('registrationNameViolation: a DI registration on the services or a host
     ['static Moderato.ServiceDefaults.ModeratoServiceDefaultsExtensions.UseModeratoServiceDefaults(this Microsoft.AspNetCore.Builder.WebApplication! app) -> Microsoft.AspNetCore.Builder.WebApplication!', 'Use* on the built app (middleware)'],
     ['static Moderato.AspNetCore.Endpoints.EndpointRouteBuilderExtensions.MapModules(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!', 'Map* on the endpoints'],
     ['static Moderato.Jobs.InMemory.InMemoryJobsBuilderExtensions.UseInMemory(this Moderato.Jobs.ModeratoJobsBuilder! jobs, System.Action<Moderato.Jobs.InMemory.InMemoryJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!', 'Use* on a Moderato builder (picks the one implementation)'],
+    ['static Moderato.Jobs.JobsServiceCollectionExtensions.ReplaceModeratoJobsAdapter(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Jobs.ModeratoJobsBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'Replace* on the services (swaps a registration, like the native services.Replace)'],
     ['Moderato.Jobs.ModeratoJobsBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'a member that is not an extension method'],
   ];
   allowed.push(['Moderato.Jobs.JobsServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddModeratoJobs() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'Add* in a C# 14 extension block']);
@@ -232,6 +233,7 @@ describe('registrationNameViolation: a DI registration on the services or a host
     ['static X.Ext.RegisterJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'RegisterJobs'],
     ['static X.Ext.UseBff(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!', 'UseBff'],
     ['static X.Ext.ConfigureIdentity<T>(this Microsoft.AspNetCore.Builder.WebApplicationBuilder! builder) -> Microsoft.AspNetCore.Builder.WebApplicationBuilder!', 'ConfigureIdentity'],
+    ['static X.Ext.ReplacementJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!', 'ReplacementJobs'],
     ['static X.Ext.WithHangfire(this Microsoft.Extensions.Hosting.IHostBuilder! builder) -> Microsoft.Extensions.Hosting.IHostBuilder!', 'WithHangfire'],
   ];
   refused.push(['X.Ext.extension(Microsoft.Extensions.Hosting.IHostApplicationBuilder!).RegisterBff() -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!', 'RegisterBff']);
