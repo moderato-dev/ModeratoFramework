@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Messaging;
 using Moderato.Testing.Integration;
 using ModeratoApp.Host;
 using ModeratoApp.Migrator;
@@ -28,8 +29,8 @@ public sealed class ModeratoAppApi(TestSqlServer sqlServer) : ApiFixture<Program
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
-        .WithSetting(HostSettings.IsJobsWorkerEnabled, "false");
+        .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
+        .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false");
 
     /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>

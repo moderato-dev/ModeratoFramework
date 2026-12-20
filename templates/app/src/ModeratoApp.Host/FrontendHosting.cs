@@ -12,17 +12,17 @@ public static class FrontendHosting
     private static readonly string[] NotTheApp = ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
 
     /// <summary>
-    /// The folder with the built <c>index.html</c>: <see cref="HostSettings.FrontendPath"/>, else <c>wwwroot</c> (a publish puts the
+    /// The folder with the built <c>index.html</c>: <see cref="WebHostOptions.FrontendPath"/>, else <c>wwwroot</c> (a publish puts the
     /// build there), else the web app's <c>dist</c> next to the host (<c>dotnet run</c> after <c>pnpm build</c>).
     /// </summary>
-    /// <param name="configuration">The configuration.</param>
+    /// <param name="options">The host's settings.</param>
     /// <param name="environment">The host environment.</param>
     /// <returns>The folder, or <see langword="null"/> when no build is there.</returns>
-    public static string? Locate(IConfiguration configuration, IHostEnvironment environment)
+    public static string? Locate(WebHostOptions options, IHostEnvironment environment)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(environment);
-        var configured = configuration[HostSettings.FrontendPath];
+        var configured = options.FrontendPath;
         string[] candidates = string.IsNullOrWhiteSpace(configured)
             ? [Path.Combine(environment.ContentRootPath, "wwwroot"), Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "js", "apps", "web", "dist"))]
             : [Path.GetFullPath(configured, environment.ContentRootPath)];

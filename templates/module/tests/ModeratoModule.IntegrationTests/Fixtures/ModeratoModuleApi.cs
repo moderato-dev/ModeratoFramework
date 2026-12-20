@@ -1,3 +1,7 @@
+//#if (hasIntegration)
+using Microsoft.Extensions.Configuration;
+using Moderato.Http;
+//#endif
 using Moderato.Testing.Integration;
 using ModeratoModule.Database.Migrations;
 using ModeratoModule.Domain.Shared;
@@ -29,7 +33,7 @@ public sealed class ModeratoModuleApi(TestSqlServer sqlServer) : ModuleFixture<M
     protected override void ConfigureHost(ModuleHostBuilder builder) => builder
 //#if (hasIntegration)
         // The outbound client needs an address (the test host refuses real calls: stub the handler per test).
-        .WithSetting($"Moderato:Http:Clients:{ModeratoIntegrationClient.ClientName}:BaseAddress", "https://integration.example.com/v1/")
+        .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, ModeratoIntegrationClient.ClientName, nameof(ModeratoHttpClientOptions.BaseAddress)), "https://integration.example.com/v1/")
 //#endif
         .WithTenants(Tenant);
 

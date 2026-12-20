@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
 using Moderato.Messaging;
@@ -18,6 +19,8 @@ public sealed class ServiceBusTicketingApi(TestSqlServer sqlServer) : TicketingA
 {
     public const string ConnectionStringVariable = "MODERATO_TEST_SERVICEBUS";
 
+    private const string ServiceBusConnectionStringName = "servicebus";
+
     private static readonly TimeSpan Round = TimeSpan.FromMilliseconds(250);
 
     /// <summary>The emulator's connection string, or <see langword="null"/> when this run has no Service Bus.</summary>
@@ -27,10 +30,10 @@ public sealed class ServiceBusTicketingApi(TestSqlServer sqlServer) : TicketingA
     {
         ArgumentNullException.ThrowIfNull(factory);
         factory
-            .WithConnectionString("servicebus", ServiceBusConnectionString
+            .WithConnectionString(ServiceBusConnectionStringName, ServiceBusConnectionString
                 ?? throw new InvalidOperationException($"Set {ConnectionStringVariable} to the emulator's connection string (or leave out -p:ModeratoServiceBusTests=true)."))
-            .WithSetting("Moderato:Messaging:AzureServiceBus:ConnectionStringName", "servicebus")
-            .WithSetting("Moderato:Messaging:AzureServiceBus:SessionIdleTimeout", "00:00:00.200")
+            .WithSetting(ConfigurationPath.Combine(AzureServiceBusOptions.SectionName, nameof(AzureServiceBusOptions.ConnectionStringName)), ServiceBusConnectionStringName)
+            .WithSetting(ConfigurationPath.Combine(AzureServiceBusOptions.SectionName, nameof(AzureServiceBusOptions.SessionIdleTimeout)), "00:00:00.200")
             .WithConnectionString(HostSettings.JobsConnectionStringName, Database.ConnectionString)
             .ConfigureServices(services => services
                 .ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus())

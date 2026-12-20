@@ -44,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 9 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 9 (web host 7, with the worker 2); worker tenants = host tenants: 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 10 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };

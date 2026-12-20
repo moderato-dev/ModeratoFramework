@@ -111,7 +111,7 @@ node scripts/e2e/run.mjs --affected     # Playwright flows (src/js/apps/e2e) aga
 Each host registers its own modules and adapters in its `AppModules.cs` (`Program.cs` calls `builder.AddAppModules()`).
 `builder.AddReferencedModules()` there adds every module the host references (generated at compile time: `AppModules.g.cs`);
 a host that runs a subset: copy the generated lines in place of the call and delete the others (a convention test checks that
-every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `HostSettings.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
+every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `WebHostOptions.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
 Adapters are chosen in code in `AppModules.cs`: Development and Testing run the in-process transport and in-memory jobs; other
 environments run the adapters picked at generation (`--messaging azureservicebus`, `--jobs hangfire`; the host references only
 those packages). A flow test on the production adapters replaces them in its fixture (`ReplaceModeratoMessagingTransport`,

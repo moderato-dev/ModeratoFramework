@@ -22,13 +22,15 @@ namespace ModeratoApp.Host;
 /// </summary>
 public static class AppModules
 {
+    private static readonly string BackgroundWorkKey = ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.BackgroundWork));
+
     /// <summary>Adds the messaging transport, the job adapter and the modules.</summary>
     /// <param name="builder">The host builder.</param>
     /// <returns>The same builder.</returns>
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
     {
-        var configuration = builder.Configuration;
-        var hasWorker = HostSettings.HasWorker(configuration);
+        var host = WebHostOptions.Read(builder.Configuration);
+        var hasWorker = host.BackgroundWork == BackgroundWork.Worker;
 #if (hangfire || serviceBus)
         // Development, Testing and the build-time OpenAPI run go without cloud services; a test that needs the production adapters
         // replaces them in its fixture (ReplaceModeratoJobsAdapter, ReplaceModeratoMessagingTransport).
@@ -38,13 +40,13 @@ public static class AppModules
         if (hasWorker && isLocal && !BuildTimeDocument.IsGenerating)
         {
             throw new InvalidOperationException(
-                $"{HostSettings.BackgroundWork} = Worker needs Azure Service Bus and Hangfire; {builder.Environment.EnvironmentName} runs the in-process adapters, which cannot cross processes.");
+                $"{BackgroundWorkKey} = {BackgroundWork.Worker} needs Azure Service Bus and Hangfire; {builder.Environment.EnvironmentName} runs the in-process adapters, which cannot cross processes.");
         }
 #else
         if (hasWorker)
         {
             throw new InvalidOperationException(
-                $"{HostSettings.BackgroundWork} = Worker needs Azure Service Bus and Hangfire (dotnet new moderato-app --worker): the in-process adapters cannot cross processes.");
+                $"{BackgroundWorkKey} = {BackgroundWork.Worker} needs Azure Service Bus and Hangfire (dotnet new moderato-app --worker): the in-process adapters cannot cross processes.");
         }
 #endif
 
@@ -64,11 +66,11 @@ public static class AppModules
         {
 #if (hangfire)
             if (isLocal)
-                jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+                jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
             else
                 jobs.UseHangfire(HostSettings.JobsConnectionStringName, hangfire => hangfire.IsServerEnabled = !hasWorker);
 #else
-            jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+            jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
 #endif
         });
 

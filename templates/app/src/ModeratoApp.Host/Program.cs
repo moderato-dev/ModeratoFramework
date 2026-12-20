@@ -12,12 +12,14 @@ using Microsoft.AspNetCore.Identity;
 using Moderato.Modules.Identity;
 #endif
 using Moderato.AspNetCore.MultiTenancy;
+using Microsoft.Extensions.Options;
 using Moderato.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // One line per capability (Moderato.Hosting); UseModerato builds the pipeline for them.
 builder.AddModeratoDefaults(HostSettings.Cultures);   // languages.json: telemetry, health, limits, problems, endpoints, ETags, idempotency, OpenAPI, current user
+builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();   // this host's own settings (Host)
 builder.AddModeratoMultiTenancy();                     // tenants from Moderato:MultiTenancy:Tenants; the tenant from the session cookie or the token
 #if (bff)
 builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host; bearer tokens instead: builder.AddModeratoBearer()
@@ -59,7 +61,7 @@ if (args is [DemoData.Command, ..])
 }
 
 // The pipeline in its order; to change it, eject: Moderato.Hosting's package page, What UseModerato does.
-var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);
+var frontend = FrontendHosting.Locate(app.Services.GetRequiredService<IOptions<WebHostOptions>>().Value, app.Environment);
 app.UseModerato(beforeAuthentication: frontend is null ? null : web => web.UseFrontend(frontend));   // the built web app; the API and the host's paths are untouched
 
 await app.RunAsync();

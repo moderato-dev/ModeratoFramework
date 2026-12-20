@@ -1,6 +1,9 @@
 using Catalog.Application.Contracts;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Http;
 using Moderato.Jobs.InMemory;
+using Moderato.Messaging;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
 using Payments.Domain.Shared;
@@ -69,10 +72,10 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
         ArgumentNullException.ThrowIfNull(factory);
         factory
             .WithSetting("environment", "Testing")
-            .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
-            .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
-            .WithSetting($"{FakePspOptions.Section}:WebhookSecret", WebhookSecret)
-            .WithSetting($"Moderato:Http:Clients:{FakePspClient.ClientName}:AttemptTimeout", "00:00:00.200")
+            .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
+            .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
+            .WithSetting(ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)), WebhookSecret)
+            .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, FakePspClient.ClientName, nameof(ModeratoHttpClientOptions.AttemptTimeout)), "00:00:00.200")
             .ConfigureServices(services => services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp));
         ConfigureTransport(factory);
     }

@@ -1,14 +1,19 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+#if (serviceBus)
+using Microsoft.Extensions.Configuration;
+#endif
 #if (hangfire)
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
-using ModeratoApp.Host;
 #endif
 #if (serviceBus)
 using Moderato.Messaging;
 using Moderato.Messaging.AzureServiceBus;
+#endif
+#if (hangfire || serviceBus)
+using ModeratoApp.Host;
 #endif
 
 namespace E2eHost;
@@ -32,8 +37,8 @@ internal sealed class ProductionAdapterHost : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
 #if (serviceBus)
         builder
-            .UseSetting($"ConnectionStrings:{ServiceBusConnectionStringName}", serviceBusConnectionString)
-            .UseSetting("Moderato:Messaging:AzureServiceBus:ConnectionStringName", ServiceBusConnectionStringName)
+            .UseSetting(ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, ServiceBusConnectionStringName), serviceBusConnectionString)
+            .UseSetting(ConfigurationPath.Combine(AzureServiceBusOptions.SectionName, nameof(AzureServiceBusOptions.ConnectionStringName)), ServiceBusConnectionStringName)
             .ConfigureTestServices(services => services.ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus()));
 #endif
 #if (hangfire)

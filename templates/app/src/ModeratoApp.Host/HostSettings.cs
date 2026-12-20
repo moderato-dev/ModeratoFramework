@@ -3,37 +3,13 @@ using System.Text.Json;
 namespace ModeratoApp.Host;
 
 /// <summary>
-/// The settings of the web host (section <c>Host</c>), e.g. where the background work runs. The adapters are chosen in code
-/// (<c>AppModules.cs</c>); their settings live in their own sections. The worker host (with <c>--worker</c>) always runs Azure
-/// Service Bus and Hangfire.
+/// The names the web host shares with the Migrator and the tests: the connection strings and the cultures. Its settings:
+/// <see cref="WebHostOptions"/>.
 /// </summary>
 public static class HostSettings
 {
-    /// <summary>
-    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see the web host's <c>FrontendHosting</c>);
-    /// no build there: the host serves the API only.
-    /// </summary>
-    public const string FrontendPath = "Host:FrontendPath";
-
-    /// <summary>
-    /// Where the web host's subscriptions and jobs run. <c>InProcess</c> (default): in the web host. <c>Worker</c>: in the worker host
-    /// (<c>dotnet new moderato-app --worker</c>), which registers its own modules; the web host only sends and enqueues. Needs
-    /// Azure Service Bus and Hangfire (outside Development and Testing, <c>AppModules.cs</c>): the in-process adapters cannot cross
-    /// processes.
-    /// </summary>
-    public const string BackgroundWork = "Host:BackgroundWork";
-
-    /// <summary>Whether <see cref="BackgroundWork"/> is <c>Worker</c>: the worker host runs the subscriptions and jobs.</summary>
-    /// <param name="configuration">The configuration.</param>
-    /// <returns><see langword="true"/> for <c>Worker</c>.</returns>
-    public static bool HasWorker(IConfiguration configuration) =>
-        string.Equals(configuration?[BackgroundWork], "Worker", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// In-memory jobs only: <c>false</c> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
-    /// <c>UseInMemory</c> options are code-only, unlike the relay's <c>Moderato:Messaging:Relay:IsEnabled</c>.
-    /// </summary>
-    public const string IsJobsWorkerEnabled = "Host:IsJobsWorkerEnabled";
+    /// <summary>The configuration section of the connection strings (<c>GetConnectionString</c> reads it).</summary>
+    public const string ConnectionStringsSection = "ConnectionStrings";
 
     /// <summary>The audit module's database.</summary>
     public const string AuditConnectionStringName = "Audit";

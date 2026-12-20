@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
 using Moderato.Messaging;
@@ -22,8 +23,8 @@ internal sealed class ProductionAdapterHost(string serviceBusConnectionString) :
     {
         builder
             .UseEnvironment("Development")
-            .UseSetting($"ConnectionStrings:{ServiceBusConnectionStringName}", serviceBusConnectionString)
-            .UseSetting("Moderato:Messaging:AzureServiceBus:ConnectionStringName", ServiceBusConnectionStringName)
+            .UseSetting(ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, ServiceBusConnectionStringName), serviceBusConnectionString)
+            .UseSetting(ConfigurationPath.Combine(AzureServiceBusOptions.SectionName, nameof(AzureServiceBusOptions.ConnectionStringName)), ServiceBusConnectionStringName)
             .ConfigureTestServices(services => services
                 .ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus())
                 .ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));

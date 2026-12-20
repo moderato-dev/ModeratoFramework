@@ -3,6 +3,7 @@ using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
 using Catalog.Infrastructure.Database.Performances;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
@@ -59,8 +60,8 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
-        .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
+        .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
+        .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
         .ConfigureServices(services =>
         {
             services.AddSingleton<CatalogEventsProbe>();

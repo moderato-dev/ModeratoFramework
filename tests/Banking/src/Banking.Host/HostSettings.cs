@@ -1,14 +1,8 @@
 namespace Banking.Host;
 
-/// <summary>The host's own settings (section <c>Host</c>): which adapters run. The adapters' settings live in their own sections.</summary>
+/// <summary>The names the host shares with the tests: the connection strings and the cultures. Its settings: <see cref="WebHostOptions"/>.</summary>
 public static class HostSettings
 {
-    /// <summary>
-    /// In-memory jobs only: <c>false</c> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
-    /// <c>UseInMemory</c> options are code-only, unlike the relay's <c>Moderato:Messaging:Relay:IsEnabled</c>.
-    /// </summary>
-    public const string IsJobsWorkerEnabled = "Host:IsJobsWorkerEnabled";
-
     /// <summary>The audit module's database.</summary>
     public const string AuditConnectionStringName = "Audit";
 

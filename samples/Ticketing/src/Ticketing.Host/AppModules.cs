@@ -21,7 +21,7 @@ public static class AppModules
     /// <returns>The same builder.</returns>
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
     {
-        var configuration = builder.Configuration;
+        var host = WebHostOptions.Read(builder.Configuration);
 
         // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services; a test that
         // needs the production adapters replaces them in its fixture (ReplaceModeratoJobsAdapter, ReplaceModeratoMessagingTransport).
@@ -36,7 +36,7 @@ public static class AppModules
         builder.AddModeratoJobs(jobs =>
         {
             if (isLocal)
-                jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+                jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
             else
                 jobs.UseHangfire(HostSettings.JobsConnectionStringName);
         });
