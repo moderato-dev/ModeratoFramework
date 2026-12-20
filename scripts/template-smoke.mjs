@@ -231,7 +231,7 @@ try {
   // The module registers messages and ships en + nl: regenerate the emulator topology and the locale files, as the convention tests say (they fail while stale).
   isRed('stale emulator config and module locales', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date', 'locales/fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json', MODERATO_WRITE_LOCALES: '1' } });
-  passes('app + module', [], APP_TESTS + 3 + 8 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 8; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 3 + 10 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 10; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -303,7 +303,7 @@ try {
   if (!/home\.spec\.ts.*start page/.test(flows)) throw new Error(`playwright test --list does not list the home flow:\n${flows}`);
   console.log('   e2e: @app/e2e typechecks and lists the home flow');
   buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
-  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 8);
+  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 10);   // + module conventions: 10
 
   if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
     step('one SQL Server container for every slow stage');
