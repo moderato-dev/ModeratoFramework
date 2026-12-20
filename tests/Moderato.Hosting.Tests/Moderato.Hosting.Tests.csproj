@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Hosting/Moderato.Hosting.csproj" />
+    <!-- Test sign-in by header, AssertProblemAsync. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <Using Include="Xunit" />
+    <Using Include="Moderato.Testing.Integration" />
+  </ItemGroup>
+</Project>

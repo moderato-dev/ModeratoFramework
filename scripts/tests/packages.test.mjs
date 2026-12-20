@@ -39,7 +39,7 @@ describe('packageLevel places every package on its ADR-0042 level', () => {
   const cases = {
     'Moderato.Results': 0, 'Moderato.StronglyTypedValues': 0, 'Moderato.StronglyTypedValues.Generators': 0, 'Moderato.Localization.Generators': 0, 'Moderato.Contracts': 0,
     'Moderato.Domain': 1, 'Moderato.Context': 1, 'Moderato.Modularity': 1, 'Moderato.Localization': 1, 'Moderato.Jobs': 1, 'Moderato.Jobs.InMemory': 1, 'Moderato.Messaging.InProcess': 1,
-    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2,
+    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
     'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
     'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Cli': 'tooling', 'Moderato.Layer.Host': 'bundle',
     '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/generators': 'tooling',
@@ -61,6 +61,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Messaging.Abstractions', 'Moderato.Domain', 'level 1: a foundation'],
     ['Moderato.AspNetCore.Bff', 'Moderato.AspNetCore.Endpoints', 'level 2: own family'],
     ['Moderato.Testing.Integration', 'Moderato.AspNetCore.Endpoints', 'level 2: test support composes a host like an app'],
+    ['Moderato.Hosting', 'Moderato.ServiceDefaults', 'level 2: host composition composes the level-2 integrations'],
+    ['Moderato.Hosting', 'Moderato.AspNetCore.Endpoints', 'level 2: host composition composes the level-2 integrations'],
     ['Moderato.Modules.Audit', 'Moderato.Modules.Audit.Contracts', 'level 3: own module'],
     ['Moderato.Modules.Billing', 'Moderato.Modules.Audit.Contracts', "level 3: another module's contracts"],
     ['Moderato.Layer.Api', 'Moderato.AspNetCore.Endpoints', 'a bundle references across levels'],
@@ -76,6 +78,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Results', 'Moderato.Layer.Domain', /bundle/],
     ['Moderato.AspNetCore.Endpoints', 'Moderato.Testing.Integration', /only tests reference Testing/],
     ['Moderato.Testing.Integration', 'Moderato.Modules.Audit', /higher level/],
+    ['Moderato.AspNetCore.Endpoints', 'Moderato.Hosting', /level 2.*own family/],
+    ['Moderato.Hosting', 'Moderato.Modules.Audit', /higher level/],
     ['Moderato.Modules.Audit', 'Moderato.Testing.Integration', /only tests reference Testing/],
     ['Moderato.Results', 'Moderato.Unknown', /no level/],
     ['@moderato-dev/ui-tailwind', '@moderato-dev/shell', /level 2.*own family/],
@@ -93,7 +97,7 @@ describe('solutionFolder follows the package levels', () => {
     'Moderato.Sdk': '/Build/', 'Moderato.Analyzers': '/Build/', 'Moderato.Analyzers.CodeFixes': '/Build/',
     'Moderato.Results': '/Level0/', 'Moderato.StronglyTypedValues.Generators': '/Level0/', 'Moderato.Contracts': '/Level0/',
     'Moderato.Localization': '/Level1/', 'Moderato.Context': '/Level1/', 'Moderato.Messaging.Abstractions': '/Level1/', 'Moderato.Modularity': '/Level1/',
-    'Moderato.AspNetCore.ETags': '/Level2/', 'Moderato.Jobs.Hangfire': '/Level2/', 'Moderato.Http': '/Level2/', 'Moderato.Migrations': '/Level2/',
+    'Moderato.AspNetCore.ETags': '/Level2/', 'Moderato.Jobs.Hangfire': '/Level2/', 'Moderato.Http': '/Level2/', 'Moderato.Migrations': '/Level2/', 'Moderato.Hosting': '/Level2/',
     'Moderato.Modules.Audit': '/Modules/', 'Moderato.Modules.Audit.Migrations': '/Modules/', 'Moderato.Testing.Integration': '/Testing/', 'Moderato.Testing.Integration.EntityFrameworkCore': '/Testing/', 'Moderato.Layer.Host': '/Layers/', 'Moderato.Templates': '/Templates/', 'Moderato.Cli': '/Templates/',
   };
   for (const [id, folder] of Object.entries(cases)) test(`${id} goes to ${folder}`, () => assert.equal(solutionFolder(id), folder));

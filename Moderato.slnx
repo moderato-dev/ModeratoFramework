@@ -97,6 +97,7 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Querying.Tests/Moderato.EntityFrameworkCore.Querying.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.csproj" />
+    <Project Path="tests/Moderato.Hosting.Tests/Moderato.Hosting.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Hangfire.Tests/Moderato.Jobs.Hangfire.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
