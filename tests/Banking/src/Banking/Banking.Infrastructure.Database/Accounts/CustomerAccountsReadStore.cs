@@ -15,7 +15,8 @@ public sealed class CustomerAccountsReadStore(BankingDbContext db) : ICustomerAc
     /// <inheritdoc />
     public async Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
     {
-        if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken)) return null;
+        if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken))
+            return null;
 
         return await db.Accounts.AsNoTracking()
             .Where(a => a.CustomerId == customerId)

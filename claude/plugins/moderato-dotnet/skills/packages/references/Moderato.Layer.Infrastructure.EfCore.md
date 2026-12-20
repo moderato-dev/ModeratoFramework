@@ -1,6 +1,6 @@
 # Moderato.Layer.Infrastructure.EfCore
 
-Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Server: typed IDs, concurrency, tenant isolation, outbox/inbox, auditing, idempotency, and the messaging runtime the outbox plugs into.
+Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Server: typed IDs, concurrency, tenant isolation, outbox/inbox, auditing, idempotency, read store paging, and the messaging runtime the outbox plugs into.
 
 ## Install
 1. `<PackageReference Include="Moderato.Layer.Infrastructure.EfCore" />` in `<M>.Infrastructure.Database`.
@@ -21,6 +21,7 @@ Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Ser
 |[Moderato.EntityFrameworkCore.Outbox](Moderato.EntityFrameworkCore.Outbox.md)|`UseEntityFrameworkOutbox`, inbox|
 |[Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)|`UseEntityFrameworkAuditing`, `HasAuditColumns`|
 |[Moderato.EntityFrameworkCore.Idempotency](Moderato.EntityFrameworkCore.Idempotency.md)|Durable `IIdempotencyStore`|
+|[Moderato.EntityFrameworkCore.Querying](Moderato.EntityFrameworkCore.Querying.md)|`WhereIf`, `ToPagedResultAsync` in read stores|
 |[Moderato.Messaging](Moderato.Messaging.md)|`AddMessaging`, the runtime the outbox registers into|
 
 ## Rules
