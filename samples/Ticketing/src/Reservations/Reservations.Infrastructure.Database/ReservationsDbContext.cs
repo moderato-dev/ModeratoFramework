@@ -108,8 +108,7 @@ public sealed class ReservationsDbContext(
             discountCode.Property(d => d.Code).HasMaxLength(DiscountCodeConstants.CodeMaxLength);
             discountCode.Ignore(d => d.Redemptions);
             discountCode.PrimitiveCollection<List<OrderId>>("_redemptions").HasColumnName("Redemptions")
-                .HasColumnType("nvarchar(max)")   // EF Core's JSON array of order IDs (the list behind the read-only Redemptions)
-                .ElementType(orderId => orderId.HasConversion<StronglyTypedValueConverter<OrderId, Guid>>());   // the default type mapping does not reach elements
+                .HasColumnType("nvarchar(max)");   // EF Core's JSON array of order IDs (the list behind the read-only Redemptions)
             discountCode.HasVersion();
             discountCode.IsTenantOwned();
             discountCode.HasAuditColumns();

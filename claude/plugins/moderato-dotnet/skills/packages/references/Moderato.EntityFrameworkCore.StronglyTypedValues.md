@@ -21,6 +21,7 @@ public sealed class Customer : AggregateRoot      // mapped directly (ADR-0049)
     public CustomerId Id { get; private set; }     // [StronglyTypedId] record struct (long): bigint identity
     public BranchId? HomeBranch { get; private set; }   // nullable ID: nullable int
     public CustomerName Name { get; private set; } // [ValueObject<string>]: nvarchar
+    public List<OrderId> Orders { get; private set; } = [];   // PrimitiveCollection(...): JSON array of Guids, no ElementType config
 }
 
 // Typed IDs in LINQ translate to SQL parameters of the underlying type
@@ -50,8 +51,8 @@ A `decimal` value object maps to `decimal(18,2)` with an EF Core warning unless 
 LINQ over a converted member's `Value` (`c.Email.Value.StartsWith(…)`) does not translate: compare whole values (`c.Email == email`) or map a separate column.
 
 - `StronglyTypedValueConverter<TSelf, TValue>`: `x.Value` ↔ `TSelf.From(value)` (no validation) (through a generic helper: expression trees cannot call static abstract members).
-- `UseStronglyTypedValues` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`) and `DefaultTypeMapping<TId>()` (query parameters, `FromSql`).
-- Explicit configuration wins: `Property(r => r.Id).ValueGeneratedNever()` keeps an `int`/`long` key out of identity.
+- `UseStronglyTypedValues` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`), `DefaultTypeMapping<TId>()` (query parameters, `FromSql`) and a convention for the elements of a primitive collection (`List<TId>`; `Properties<T>` does not reach elements).
+- Explicit configuration wins: `Property(r => r.Id).ValueGeneratedNever()` keeps an `int`/`long` key out of identity; `ElementType(e => e.HasConversion(...))` replaces the element converter.
 - The model is cached per DbContext type: the catalogs of the first instance count. Catalogs are app-wide singletons, so that is all of them.
 
 ## Behaviour
