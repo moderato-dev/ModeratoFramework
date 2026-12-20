@@ -131,6 +131,7 @@
 - [Shell (`@moderato-dev/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
 - [State and data](claude/plugins/moderato-react/skills/react-frontend/references/state-and-data.md)
 - [UI and styling](claude/plugins/moderato-react/skills/react-frontend/references/ui-and-styling.md)
+- [Write a UI adapter](claude/plugins/moderato-react/skills/react-frontend/references/write-a-ui-adapter.md)
 
 ## Decisions
 - [ADR-0001: Modular monolith, explicit wiring](docs/adr/0001-backend-modular-monolith-explicit-wiring.md)

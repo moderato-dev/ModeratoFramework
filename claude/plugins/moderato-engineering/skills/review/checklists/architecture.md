@@ -4,6 +4,7 @@
 - [ ] One action changes one aggregate; rule lives there; aggregate stays valid.
 - [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint one expression: inline lambda, a binding source on every parameter (MOD0801/MOD0802), `.ToOk()`/`.ToCreated(...)`/`.ToNoContent()`/`.ToResult(...)`, errors by kind, overrides above `_ => Problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
+- [ ] Frontend: one folder per page (`src/pages/<Page>/`: page + its parts + its test), `components/` for parts of > 1 page; UI packages one folder per component (contract + stories in `ui-contracts`, implementation + test in the adapter).
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
 - [ ] Read stores: optional filters with `WhereIf`, stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
