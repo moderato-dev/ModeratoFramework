@@ -18,14 +18,17 @@ public static class ClaimsPrincipalExtensions
         return user.Identities.Any(identity => identity.IsAuthenticated && identity.HasClaim(claimType, permission));
     }
 
-    /// <summary>The user ID of the signed-in <paramref name="user"/> (<see cref="ModeratoClaimTypes.UserId"/>, first match).</summary>
+    /// <summary>
+    /// The user ID of the signed-in <paramref name="user"/>: <see cref="ModeratoClaimTypes.CurrentUserId"/> (the configured user ID of
+    /// <c>ICurrentUser.Principal</c>), else <see cref="ModeratoClaimTypes.UserId"/>, first match.
+    /// </summary>
     /// <param name="user">The principal.</param>
     /// <returns>The user ID, or <see langword="null"/> when anonymous.</returns>
     public static string? FindUserId(this ClaimsPrincipal user)
     {
         ArgumentNullException.ThrowIfNull(user);
         var identities = user.Identities.Where(identity => identity.IsAuthenticated).ToList();
-        return ModeratoClaimTypes.UserId
+        return ModeratoClaimTypes.UserId.Prepend(ModeratoClaimTypes.CurrentUserId)
             .Select(type => identities.Select(identity => identity.FindFirst(type)?.Value).FirstOrDefault(id => !string.IsNullOrWhiteSpace(id)))
             .FirstOrDefault(id => id is not null);
     }

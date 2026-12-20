@@ -53,8 +53,8 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |Unknown culture name|Current culture kept|
 |User or tenant restored|Set on the new scope; ends with the scope|
 |`CurrentUserAccessor.Set` with another user or principal|`InvalidOperationException` (a scope has one user)|
-|`Principal` over HTTP|The request's principal, permission claims included|
-|`Principal` in a message or job|One identity with only `NameIdentifier` = user ID: permissions do not travel, so a permission rule denies there|
+|`Principal` over HTTP|The request's principal, permission claims included, plus one identity with `moderato:user-id` = `UserId` (an app on `oid` gets the same owner answer on every edge)|
+|`Principal` in a message or job|One identity with only the user ID (`NameIdentifier`, `moderato:user-id`): permissions do not travel, so a permission rule denies there|
 |`Principal` without a user|Anonymous|
 |Same carrier type added twice|Registered once|
 

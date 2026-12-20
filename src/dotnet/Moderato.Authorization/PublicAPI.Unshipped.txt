@@ -1,4 +1,5 @@
 #nullable enable
+const Moderato.Authorization.ModeratoClaimTypes.CurrentUserId = "moderato:user-id" -> string!
 const Moderato.Authorization.ModeratoClaimTypes.Permission = "permission" -> string!
 Moderato.Authorization.AuthorizationServiceExtensions
 Moderato.Authorization.ClaimsPrincipalExtensions

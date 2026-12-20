@@ -51,7 +51,7 @@ public sealed class PropagatingTheUser : IDisposable
 
         var principal = scope.ServiceProvider.GetRequiredService<ICurrentUser>().Principal;
         Assert.Equal("user-42", principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-        Assert.Single(principal.Claims);
+        Assert.All(principal.Claims, claim => Assert.Equal("user-42", claim.Value));
     }
 
     [Fact]

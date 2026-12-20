@@ -55,15 +55,15 @@ public sealed class GetAccountHandler(IAccountRepository accounts, ICurrentUser 
 |-|-|
 |`IAuthorizationService.CanAsync(user, resource, operation)`|`Task<bool>`: a handler succeeded `operation` on `resource`|
 |`ClaimsPrincipal.HasPermission(permission, claimType = "permission")`|The authenticated principal carries the permission claim|
-|`ClaimsPrincipal.FindUserId()`|First of `NameIdentifier`, `sub` (authenticated identities); `null` when anonymous|
-|`ModeratoClaimTypes.Permission` · `UserId`|`permission` · `[NameIdentifier, sub]`|
+|`ClaimsPrincipal.FindUserId()`|First of `moderato:user-id` (= `ICurrentUser.UserId`, from `CurrentUserOptions.UserIdClaimTypes`), `NameIdentifier`, `sub` (authenticated identities); `null` when anonymous|
+|`ModeratoClaimTypes.Permission` · `CurrentUserId` · `UserId`|`permission` · `moderato:user-id` · `[NameIdentifier, sub]`|
 
 ## Behaviour
 |Case|Result|
 |-|-|
 |No handler for the resource, or none succeeds|`false`|
 |Anonymous principal|`HasPermission` `false`, `FindUserId` `null`|
-|Message or job (`ICurrentUser.Principal` restored)|User ID only: an owner rule answers as over HTTP; a permission rule denies (permissions never travel)|
+|Message or job (`ICurrentUser.Principal` restored)|User ID only: an owner rule answers as over HTTP; a permission rule denies (permissions never travel; #221)|
 
 ## Configure
 |Setting|Default|Meaning|

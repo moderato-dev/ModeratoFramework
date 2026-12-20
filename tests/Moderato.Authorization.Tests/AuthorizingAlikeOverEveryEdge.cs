@@ -40,6 +40,44 @@ public sealed class AuthorizingAlikeOverEveryEdge : IDisposable
         Assert.Equal(isAllowed, await CanReadAsync(restored.ServiceProvider, document));
     }
 
+    [Theory]
+    [InlineData("object-42", true)]
+    [InlineData("subject-42", false)]
+    public async Task Answers_the_same_when_the_app_reads_the_user_id_from_another_claim(string owner, bool isAllowed)
+    {
+        var document = new Document(owner);
+
+        using var request = _provider.CreateScope();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "subject-42"), new Claim("oid", "object-42")], "Bearer"));
+        request.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set("object-42", principal);
+        var headers = request.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
+
+        using var restored = _provider.CreateScope();
+        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, restored.ServiceProvider);
+
+        Assert.Equal(isAllowed, await CanReadAsync(request.ServiceProvider, document));
+        Assert.Equal(isAllowed, await CanReadAsync(restored.ServiceProvider, document));
+    }
+
+    [Fact]
+    public async Task Allows_a_permission_over_http_only_because_permissions_do_not_travel()
+    {
+        var document = new Document("alice");
+
+        using var request = _provider.CreateScope();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "staff-1"), new Claim(ModeratoClaimTypes.Permission, DocumentAuthorizationHandler.ReadEvery)], "Cookies"));
+        request.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set("staff-1", principal);
+        var headers = request.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
+
+        using var restored = _provider.CreateScope();
+        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, restored.ServiceProvider);
+
+        Assert.True(await CanReadAsync(request.ServiceProvider, document));
+        Assert.False(await CanReadAsync(restored.ServiceProvider, document));
+    }
+
     [Fact]
     public async Task Denies_system_work_without_a_user()
     {

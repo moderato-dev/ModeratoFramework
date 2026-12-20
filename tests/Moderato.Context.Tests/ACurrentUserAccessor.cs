@@ -73,6 +73,30 @@ public sealed class ACurrentUserAccessor
         Assert.Throws<InvalidOperationException>(() => accessor.Set("user-42", new ClaimsPrincipal(new ClaimsIdentity([], "Cookies"))));
     }
 
+    [Fact]
+    public void Has_the_principal_of_the_user_set_after_the_principal_was_read()
+    {
+        var accessor = new CurrentUserAccessor();
+        _ = accessor.Principal;
+
+        accessor.Set("user-42");
+
+        Assert.True(accessor.Principal.Identity?.IsAuthenticated);
+        Assert.Equal("user-42", accessor.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+    }
+
+    [Fact]
+    public void Keeps_the_principal_the_edge_signed_in_after_the_principal_was_read()
+    {
+        var accessor = new CurrentUserAccessor();
+        _ = accessor.Principal;
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
+
+        accessor.Set("user-42", principal);
+
+        Assert.Same(principal, accessor.Principal);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" ")]

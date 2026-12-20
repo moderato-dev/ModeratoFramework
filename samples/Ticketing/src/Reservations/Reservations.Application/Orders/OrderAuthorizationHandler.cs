@@ -10,6 +10,7 @@ namespace Reservations.Application.Orders;
 /// <summary>
 /// An order is its customer's: they read and change it. The back office (<c>orders.manage</c>) reads and changes every order,
 /// a reader (<c>reservations.read</c>) reads every order. Anyone else: the handler answers not found.
+/// Permissions do not travel: in a message or job only the owner rule allows (#221).
 /// </summary>
 public sealed class OrderAuthorizationHandler : AuthorizationHandler<OperationAuthorizationRequirement, Order>
 {

@@ -29,6 +29,13 @@ public sealed class ReadingThePrincipal
         Assert.Equal("alice", Principal(new Claim("sub", "alice")).FindUserId());
 
     [Fact]
+    public void Finds_the_user_id_of_the_current_user_before_the_name_identifier() =>
+        Assert.Equal("object-42", new ClaimsPrincipal([
+            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "subject-42")], "Bearer"),
+            new ClaimsIdentity([new Claim(ModeratoClaimTypes.CurrentUserId, "object-42")], "Moderato.Context"),
+        ]).FindUserId());
+
+    [Fact]
     public void Finds_no_user_id_when_anonymous() =>
         Assert.Null(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "alice")])).FindUserId());
 

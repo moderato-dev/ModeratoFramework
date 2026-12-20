@@ -11,7 +11,7 @@ public sealed class CurrentUserAccessor : ICurrentUser
     public string? UserId { get; private set; }
 
     /// <inheritdoc/>
-    public ClaimsPrincipal Principal => _principal ??= CurrentUserPrincipal.Of(UserId);
+    public ClaimsPrincipal Principal => _principal ?? CurrentUserPrincipal.Of(UserId);
 
     /// <summary>Sets the user of this scope. Setting the same user again is allowed; another user is an error.</summary>
     /// <param name="userId">The user ID.</param>
@@ -28,7 +28,10 @@ public sealed class CurrentUserAccessor : ICurrentUser
         UserId = userId;
     }
 
-    /// <summary>Sets the user of this scope with the principal the edge signed in (its permissions included), for authorization.</summary>
+    /// <summary>
+    /// Sets the user of this scope with the principal the edge signed in (its permissions included), for authorization. Adds one
+    /// identity with <paramref name="userId"/> to <paramref name="principal"/>, so an owner rule reads the configured user ID on every edge.
+    /// </summary>
     /// <param name="userId">The user ID, read from <paramref name="principal"/>.</param>
     /// <param name="principal">The signed-in principal.</param>
     /// <exception cref="ArgumentException"><paramref name="userId"/> is empty.</exception>
@@ -42,6 +45,7 @@ public sealed class CurrentUserAccessor : ICurrentUser
         }
 
         Set(userId);
+        CurrentUserPrincipal.Stamp(principal, userId);
         _principal = principal;
     }
 }
