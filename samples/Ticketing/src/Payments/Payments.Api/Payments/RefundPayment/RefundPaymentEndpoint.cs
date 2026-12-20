@@ -4,6 +4,7 @@ using Payments.Application.Payments.RefundPayment;
 using Payments.Domain.Shared.Payments;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -20,7 +21,11 @@ public sealed class RefundPaymentEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/{paymentId}/refund", HandleAsync)
+        app.MapPost("/{paymentId}/refund",
+            ([FromRoute] PaymentId paymentId, [FromBody] RefundPaymentRequest request, [FromServices] RefundPaymentHandler handler,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(paymentId, request, cancellationToken)
+                    .ToResult(ok => TypedResults.AcceptedAtRoute(ok, "GetPaymentForOrder", new { orderId = ok.OrderId })))
            .WithName("RefundPayment")
            .WithSummary("Asks for the full refund of a succeeded payment; the PSP pays it back asynchronously (202).")
            .RequireAuthorization(PaymentsPermissions.Refund)
@@ -30,10 +35,4 @@ public sealed class RefundPaymentEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        PaymentId paymentId, RefundPaymentRequest request, RefundPaymentHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(paymentId, request, cancellationToken)).Match(
-            ok => TypedResults.AcceptedAtRoute(ok, "GetPaymentForOrder", new { orderId = ok.OrderId }),
-            error => problems.From(error));
 }

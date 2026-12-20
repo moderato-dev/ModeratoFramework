@@ -4,6 +4,7 @@ using Catalog.Application.Halls.CreateHall;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,16 @@ public sealed class CreateHallEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/halls", HandleAsync)
+        app.MapPost("/halls",
+            ([FromBody] CreateHallRequest request, [FromServices] CreateHallHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(request, cancellationToken).ToCreated(
+                    "GetHall",
+                    ok => new { hallId = ok.HallId },
+                    error => error switch
+                    {
+                        InvalidHallNameError e => Problems.Validation(e, nameof(CreateHallRequest.Name)),
+                        _ => Problems.From(error),
+                    }))
            .WithName("CreateHall")
            .WithSummary("Creates a hall with its seating (at most 500 seats, seat labels unique within the hall).")
            .RequireAuthorization(CatalogPermissions.HallsManage)
@@ -26,14 +36,4 @@ public sealed class CreateHallEndpoint : IEndpoint
            .Produces<CreateHallResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        CreateHallRequest request, CreateHallHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.CreatedAtRoute(ok, "GetHall", new { hallId = ok.HallId }),
-            error => error switch
-            {
-                InvalidHallNameError e => problems.Validation(e, nameof(CreateHallRequest.Name)),
-                _ => problems.From(error),
-            });
 }

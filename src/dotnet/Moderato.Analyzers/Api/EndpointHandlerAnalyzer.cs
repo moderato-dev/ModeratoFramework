@@ -8,6 +8,7 @@ namespace Moderato.Analyzers.Api;
 /// <summary>
 /// MOD0801: the <c>Delegate</c> handler of a <c>Map*</c> call inside an <c>IEndpoint</c> is not an inline lambda.
 /// MOD0802: a parameter of that lambda has no binding source attribute and is not a type ASP.NET Core binds by itself.
+/// Test projects are exempt (fixtures exercise ASP.NET Core's own inference).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
@@ -51,7 +52,7 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
         {
             var endpoint = start.Compilation.GetTypeByMetadataName(EndpointInterface);
             var handlerType = start.Compilation.GetSpecialType(SpecialType.System_Delegate);
-            if (endpoint is null)
+            if (endpoint is null || CompilationKinds.IsTestProject(start.Compilation))
                 return;
 
             var attributes = Resolve(start.Compilation, BindingAttributes);

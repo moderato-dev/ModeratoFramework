@@ -36,7 +36,7 @@ Code fix MOD0301: `DateTimeOffset.UtcNow` → `time.GetUtcNow()`, `DateTimeOffse
 
 ## Recognition
 - Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, the error kinds, `MustUseAttribute`; `IProblemFactory`, `Problems`, `MessageOutcome` for the MOD0103 exemption); `IEndpoint`, the ASP.NET Core binding attributes for MOD0801/MOD0802; error union = `union` whose cases all derive from `DomainError` (or are such unions).
-- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102, MOD0105 and MOD0107. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105, MOD0106, MOD0107.
+- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102, MOD0105, MOD0107, MOD0801 and MOD0802. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105, MOD0106, MOD0107.
 - Module project = assembly name `<M>.Domain.Shared`, `<M>.Domain`, `<M>.Application.Contracts`, `<M>.Application`, `<M>.Infrastructure.<Adapter>` (one segment), `<M>.Api`, `<M>.Module`; `<M>` is everything before the suffix (`Banking`, `Moderato.Modules.Audit`). `Moderato.*` framework packages, vendor assemblies (`Microsoft.*`, `System.*`, `Azure.*`, `OpenTelemetry.*`, e.g. `Microsoft.Extensions.AmbientMetadata.Application`), tests, hosts: not module projects (so a module cannot start with those prefixes), so name a host `<App>.Host`, never `*.Api`/`*.Module`.
 - Layer rules run on all references the compiler sees, transitive ones included; they are reported at build (compilation end), not while typing.
 

@@ -3,6 +3,7 @@ using Payments.Application.Payments.RecordNotification;
 using Payments.Domain.Payments;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Moderato.AspNetCore.Endpoints;
@@ -21,7 +22,32 @@ public sealed partial class ReceiveFakePspNotificationEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/webhooks/fake-psp", HandleAsync)
+        app.MapPost("/webhooks/fake-psp",
+            async (HttpRequest request, [FromServices] IPaymentProvider provider, [FromServices] TenantSelection tenant,
+                   [FromServices] RecordProviderNotificationHandler handler, [FromServices] ILogger<ReceiveFakePspNotificationEndpoint> logger,
+                   CancellationToken cancellationToken) =>
+            {
+                using var reader = new StreamReader(request.Body, Encoding.UTF8);
+                var body = await reader.ReadToEndAsync(cancellationToken);
+                var notification = provider.ReadNotification(body, request.Headers[provider.SignatureHeader].FirstOrDefault());
+                if (notification is null)
+                {
+                    LogRefused(logger);
+                    return TypedResults.Unauthorized();
+                }
+
+                if (!await tenant.TrySelectAsync(notification.MerchantAccount, cancellationToken))
+                {
+                    LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
+                    return TypedResults.Ok();
+                }
+
+                return await handler.HandleAsync(notification, cancellationToken).ToResult(outcome =>
+                {
+                    if (outcome == NotificationOutcome.UnknownPayment) LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
+                    return TypedResults.Ok();
+                });
+            })
            .WithName("ReceiveFakePspNotification")
            .WithSummary("The FakePsp's signed notification that a session was paid or declined (webhook; HMAC-SHA256 over the raw body).")
            .AllowAnonymous()
@@ -29,34 +55,6 @@ public sealed partial class ReceiveFakePspNotificationEndpoint : IEndpoint
            .Produces(StatusCodes.Status200OK)
            .ProducesProblem(StatusCodes.Status401Unauthorized)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        HttpRequest request, IPaymentProvider provider, TenantSelection tenant, RecordProviderNotificationHandler handler, IProblemFactory problems,
-        ILogger<ReceiveFakePspNotificationEndpoint> logger, CancellationToken cancellationToken)
-    {
-        using var reader = new StreamReader(request.Body, Encoding.UTF8);
-        var body = await reader.ReadToEndAsync(cancellationToken);
-        var notification = provider.ReadNotification(body, request.Headers[provider.SignatureHeader].FirstOrDefault());
-        if (notification is null)
-        {
-            LogRefused(logger);
-            return TypedResults.Unauthorized();
-        }
-
-        if (!await tenant.TrySelectAsync(notification.MerchantAccount, cancellationToken))
-        {
-            LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
-            return TypedResults.Ok();
-        }
-
-        return (await handler.HandleAsync(notification, cancellationToken)).Match(
-            outcome =>
-            {
-                if (outcome == NotificationOutcome.UnknownPayment) LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
-                return TypedResults.Ok();
-            },
-            error => problems.From(error));
-    }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Refused a FakePsp notification: missing, invalid or stale signature, or unreadable.")]
     private static partial void LogRefused(ILogger logger);

@@ -5,6 +5,7 @@ using Catalog.Domain.Shared.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -21,7 +22,27 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPatch("/performances/{performanceId}", HandleAsync)
+        app.MapPatch("/performances/{performanceId}",
+            async ([FromRoute] PerformanceId performanceId, [FromBody] JsonPatchDocument<PerformancePatch> patch,
+                   [FromServices] ChangePerformanceHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+            {
+                var current = await handler.GetPatchModelAsync(performanceId, cancellationToken);
+                if (current.IsFailure)
+                    return Problems.From(current.Error);
+
+                var patched = patch.ApplyWithTests(current.Value.Model);
+                if (patched.IsFailure)
+                    return Problems.From(patched.Error);
+
+                return await handler.HandleAsync(performanceId, patched.Value, current.Value.Version, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
+                    error => error switch
+                    {
+                        InvalidPerformanceTitleError e => Problems.Validation(e, nameof(PerformancePatch.Title)),
+                        InvalidPerformanceTimesError e => Problems.Validation(e, nameof(PerformancePatch.EndsAt)),
+                        _ => Problems.From(error),
+                    });
+            })
            .WithName("ChangePerformance")
            .WithSummary("Changes a performance's title or times with JSON Patch (a test of the current value before every replace).")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
@@ -32,24 +53,4 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        PerformanceId performanceId, JsonPatchDocument<PerformancePatch> patch, ChangePerformanceHandler handler, IProblemFactory problems,
-        HttpContext context, CancellationToken cancellationToken)
-    {
-        var current = await handler.GetPatchModelAsync(performanceId, cancellationToken);
-        if (current.IsFailure) return problems.From(current.Error);
-        var patched = patch.ApplyWithTests(current.Value.Model);
-        if (patched.IsFailure)
-            return problems.From(patched.Error);
-
-        return (await handler.HandleAsync(performanceId, patched.Value, current.Value.Version, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => error switch
-            {
-                InvalidPerformanceTitleError e => problems.Validation(e, nameof(PerformancePatch.Title)),
-                InvalidPerformanceTimesError e => problems.Validation(e, nameof(PerformancePatch.EndsAt)),
-                _ => problems.From(error),
-            });
-    }
 }

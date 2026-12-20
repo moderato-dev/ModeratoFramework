@@ -4,6 +4,7 @@ using Banking.Application.Customers.BlockCustomer;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,10 @@ public sealed class BlockCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/customers/{customerId}/block", HandleAsync)
+        app.MapPost("/customers/{customerId}/block",
+            ([FromRoute] CustomerId customerId, [FromServices] BlockCustomerHandler handler, HttpContext context,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(customerId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("BlockCustomer")
            .WithSummary("Blocks a customer: no new accounts.")
            .RequireAuthorization(BankingPermissions.CustomersBlock)
@@ -25,10 +29,4 @@ public sealed class BlockCustomerEndpoint : IEndpoint
            .Produces<CustomerResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        CustomerId customerId, BlockCustomerHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(customerId, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.From(error));
 }

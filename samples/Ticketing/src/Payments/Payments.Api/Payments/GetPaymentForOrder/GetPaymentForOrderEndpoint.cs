@@ -4,6 +4,7 @@ using Payments.Domain.Shared.Payments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
@@ -20,18 +21,15 @@ public sealed class GetPaymentForOrderEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGetAndHead("/orders/{orderId}/payment", HandleAsync)
+        app.MapGetAndHead("/orders/{orderId}/payment",
+            async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler, [FromServices] ICurrentUser user,
+                   [FromServices] IAuthorizationService authorization, HttpContext context, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, await PaymentCallers.ReaderAsync(user, context.User, authorization), cancellationToken)
+                    .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetPaymentForOrder")
            .WithSummary("Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.")
            .RequireAuthorization()
            .Produces<PaymentResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);
-
-    private static async Task<IResult> HandleAsync(
-        OrderId orderId, GetPaymentForOrderHandler handler, ICurrentUser user, IAuthorizationService authorization, IProblemFactory problems,
-        HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(orderId, await PaymentCallers.ReaderAsync(user, context.User, authorization), cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.From(error));
 }

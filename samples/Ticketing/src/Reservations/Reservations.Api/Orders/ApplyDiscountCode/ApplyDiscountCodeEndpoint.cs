@@ -5,6 +5,7 @@ using Reservations.Domain.Shared.Orders;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -18,7 +19,10 @@ public sealed class ApplyDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/orders/{orderId}/discount-code", HandleAsync)
+        app.MapPost("/orders/{orderId}/discount-code",
+            async ([FromRoute] OrderId orderId, [FromBody] ApplyDiscountCodeRequest request, [FromServices] ApplyDiscountCodeHandler handler, [FromServices] ICurrentUser user,
+                   [FromServices] IAuthorizationService authorization, HttpContext context, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), request, cancellationToken).ToNoContent())
            .WithName("ApplyDiscountCode")
            .WithSummary("Applies a discount code to a pending order; it replaces another code, and counts only when it beats the group discount.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
@@ -28,11 +32,4 @@ public sealed class ApplyDiscountCodeEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        OrderId orderId, ApplyDiscountCodeRequest request, ApplyDiscountCodeHandler handler, ICurrentUser user, IAuthorizationService authorization,
-        IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), request, cancellationToken)).Match(
-            () => TypedResults.NoContent(),
-            error => problems.From(error));
 }

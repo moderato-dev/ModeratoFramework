@@ -4,6 +4,7 @@ using Reservations.Domain.Shared.Orders;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,10 @@ public sealed class CancelOrderEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/orders/{orderId}/cancel", HandleAsync)
+        app.MapPost("/orders/{orderId}/cancel",
+            async ([FromRoute] OrderId orderId, [FromServices] CancelOrderHandler handler, [FromServices] ICurrentUser user,
+                   [FromServices] IAuthorizationService authorization, HttpContext context, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), cancellationToken).ToNoContent())
            .WithName("CancelOrder")
            .WithSummary("Cancels a pending or checked-out order (its customer or the back office) and releases its seats.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
@@ -25,11 +29,4 @@ public sealed class CancelOrderEndpoint : IEndpoint
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        OrderId orderId, CancelOrderHandler handler, ICurrentUser user, IAuthorizationService authorization,
-        IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), cancellationToken)).Match(
-            () => TypedResults.NoContent(),
-            error => problems.From(error));
 }

@@ -4,6 +4,7 @@ using Reservations.Application.Seatings.GetSeatMap;
 using Reservations.Domain.Shared.Seatings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
@@ -19,17 +20,13 @@ public sealed class GetSeatMapEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGetAndHead("/performances/{performanceId}/seat-map", HandleAsync)
+        app.MapGetAndHead("/performances/{performanceId}/seat-map",
+            ([FromRoute] PerformanceId performanceId, [FromServices] GetSeatMapHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+                handler.HandleAsync(performanceId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetSeatMap")
            .WithSummary("Reads a performance's seat map: every seat's state and the current price per zone and ticket type; ETag = version.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read)
            .Produces<SeatMapResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);
-
-    private static async Task<IResult> HandleAsync(
-        PerformanceId performanceId, GetSeatMapHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(performanceId, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-            error => problems.From(error));
 }

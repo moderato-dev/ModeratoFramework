@@ -3,10 +3,9 @@ using Banking.Application.Contracts.Customers;
 using Banking.Application.Customers.EligibleCustomers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Contracts;
 
 namespace Banking.Api.Customers.EligibleCustomers;
 
@@ -17,14 +16,13 @@ public sealed class EligibleCustomersEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapQuery("/customers/eligible-for-account", HandleAsync)
+        app.MapQuery("/customers/eligible-for-account",
+            async ([FromBody] EligibleCustomersQuery query, [FromServices] EligibleCustomersLookupHandler handler,
+                   CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("EligibleCustomersForAccount")
            .WithSummary("Customers who can open an account now.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
            .ProducesValidationProblem();
-
-    private static async Task<Ok<PagedResult<CustomerLookupItem>>> HandleAsync(
-        EligibleCustomersQuery query, EligibleCustomersLookupHandler handler, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }
 // </snippet:eligible-customers-endpoint>

@@ -116,4 +116,15 @@ public sealed class MappingAnEndpoint
             private static int Handle(long id) => 1;
         }
         """ + Shapes, "Banking.Api");
+
+    [Fact]
+    public Task Test_projects_are_not_checked() => Verify.VerifyAsync(Usings + """
+        public sealed class OpenAccountEndpoint : IEndpoint
+        {
+            public static void Map(IEndpointRouteBuilder app) =>
+                app.MapPost("/customers/{customerId}/accounts", Handle);
+
+            private static int Handle(long customerId) => 1;
+        }
+        """ + Shapes, "Banking.Api.Tests");
 }

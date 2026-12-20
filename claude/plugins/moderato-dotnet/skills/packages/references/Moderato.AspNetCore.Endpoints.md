@@ -10,7 +10,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 ## Types
 |Type|Use|
 |-|-|
-|`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case|
+|`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case; handler inline, binding explicit (MOD0801/MOD0802)|
 |`IModuleWithEndpoints`|`void MapEndpoints(IEndpointRouteBuilder app)`; implemented next to `IModule`|
 |`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`|
 |`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property's initial value: initializers, and the default of any other non-nullable value type (a `bool` filter), which ASP.NET Core would otherwise require (bodiless 400) (MapModules applies it per module)|
@@ -25,27 +25,24 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 
 ## Use
 ```csharp
-// Route value is the typed ID (IParsable)
+// Inline lambda, a binding source on every parameter (MOD0801/MOD0802); route value is the typed ID (IParsable)
 public sealed class GetCustomerEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGet("/customers/{customerId}", Handle)
+        app.MapGet("/customers/{customerId}", ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler,
+            CancellationToken cancellationToken) => handler.HandleAsync(customerId, cancellationToken).ToOk())
            .WithName("GetCustomer")
            .RequireAuthorization(BankingPermissions.AccountsRead);
-
-    private static Ok<CustomerResponse> Handle(CustomerId customerId) =>
-        TypedResults.Ok(new CustomerResponse { CustomerId = customerId, Name = "Jan Janssens" });
 }
 
 // HTTP QUERY with a JSON body: complex searches
 public sealed class EligibleCustomersEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapQuery("/customers/eligible-for-account", Handle)
+        app.MapQuery("/customers/eligible-for-account", async ([FromBody] EligibleCustomersQuery query,
+            [FromServices] EligibleCustomersHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("EligibleCustomersForAccount");
-
-    private static Ok<PagedResult<string>> Handle(EligibleCustomersQuery query) =>
-        TypedResults.Ok(PagedResult.Create<string>([query.Search ?? "all"], query, totalItems: 1));
 }
 
 // The module: the framework makes the group, the module lists its endpoints

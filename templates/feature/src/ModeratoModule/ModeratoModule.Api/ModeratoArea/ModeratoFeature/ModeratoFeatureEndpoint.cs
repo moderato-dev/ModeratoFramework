@@ -12,6 +12,7 @@
 //#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 //#if (isCommand)
@@ -31,7 +32,9 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/moderato-area", HandleAsync)
+        app.MapPost("/moderato-area",
+            ([FromBody] ModeratoFeatureRequest request, [FromServices] ModeratoFeatureHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(request, cancellationToken).ToOk())   // errors by kind; overrides: results-and-errors.md
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
 //#if (requiresPermission)
@@ -42,12 +45,6 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
            .Produces<ModeratoFeatureResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        ModeratoFeatureRequest request, ModeratoFeatureHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok),
-            error => problems.From(error));   // by error kind; override single errors in a switch (results-and-errors.md)
 }
 //#else
 /// <summary><c>GET /api/moderato-module/moderato-area?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>
@@ -55,7 +52,9 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGet("/moderato-area", HandleAsync)
+        app.MapGet("/moderato-area",
+            async ([AsParameters] ModeratoFeatureQuery query, [FromServices] ModeratoFeatureHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
 //#if (requiresPermission)
@@ -65,9 +64,5 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
 //#endif
            .Produces<PagedResult<ModeratoFeatureItem>>()
            .ProducesValidationProblem();
-
-    private static async Task<IResult> HandleAsync(
-        [AsParameters] ModeratoFeatureQuery query, ModeratoFeatureHandler handler, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }
 //#endif

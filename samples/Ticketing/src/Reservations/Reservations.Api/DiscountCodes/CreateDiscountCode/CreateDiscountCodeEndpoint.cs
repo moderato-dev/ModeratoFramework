@@ -4,6 +4,7 @@ using Reservations.Application.DiscountCodes.CreateDiscountCode;
 using Reservations.Domain.Shared.DiscountCodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,16 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/discount-codes", HandleAsync)
+        app.MapPost("/discount-codes",
+            ([FromBody] CreateDiscountCodeRequest request, [FromServices] CreateDiscountCodeHandler handler, CancellationToken cancellationToken) =>
+                handler.HandleAsync(request, cancellationToken).ToCreated(
+                    "GetDiscountCode",
+                    ok => new { discountCodeId = ok.DiscountCodeId },
+                    error => error switch
+                    {
+                        InvalidDiscountCodeError e => Problems.Validation(e, FieldOf(e.Problem)),
+                        _ => Problems.From(error),
+                    }))
            .WithName("CreateDiscountCode")
            .WithSummary("Creates a discount code: percentage, validity, maximum of redemptions, optionally for one performance.")
            .RequireAuthorization(ReservationsPermissions.DiscountsManage)
@@ -26,16 +36,6 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
            .Produces<CreateDiscountCodeResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        CreateDiscountCodeRequest request, CreateDiscountCodeHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(request, cancellationToken)).Match(
-            ok => TypedResults.CreatedAtRoute(ok, "GetDiscountCode", new { discountCodeId = ok.DiscountCodeId }),
-            error => error switch
-            {
-                InvalidDiscountCodeError e => problems.Validation(e, FieldOf(e.Problem)),
-                _ => problems.From(error),
-            });
 
     private static string FieldOf(DiscountCodeDefinitionProblem problem) => problem switch
     {

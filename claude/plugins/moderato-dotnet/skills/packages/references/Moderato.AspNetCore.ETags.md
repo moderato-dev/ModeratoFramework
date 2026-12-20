@@ -9,30 +9,29 @@ Optimistic concurrency over HTTP: the aggregate version as a strong `ETag`, `HEA
 ## Use
 ```csharp
 // GET + HEAD in one endpoint (ASP.NET Core answers HEAD on a MapGet route with 405)
-app.MapGetAndHead("/accounts/{accountId}", HandleAsync)
+app.MapGetAndHead("/accounts/{accountId}", ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, HttpContext context,
+    CancellationToken cancellationToken) =>
+        handler.HandleAsync(accountId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
    .RequireAuthorization(BankingPermissions.AccountsRead)
    .Produces<AccountResponse>().ProducesETag().ProducesProblem(404);
 
-// ETag = version; If-None-Match match → 304 without body; HEAD → headers only
-ok => TypedResults.Ok(ok).WithETag(ok.Version, context)
+// ETag = version (WithETag above); If-None-Match match → 304 without body; HEAD → headers only
 
-// PUT: If-Match required; the expected version is a typed parameter, the handler compares it
-app.MapPut("/accounts/{accountId}", RenameAsync).RequireIfMatch();
-
-private static async Task<IResult> RenameAsync(AccountId accountId, RenameAccountRequest request, IfMatchVersion expected,
-    RenameAccountHandler handler, IProblemFactory problems, HttpContext context, CancellationToken cancellationToken) =>
-    (await handler.HandleAsync(accountId, request, expected.Version, cancellationToken)).Match(
-        ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
-        error => problems.From(error));   // StaleVersionError 412 (expected.Version != aggregate.Version), ConcurrencyConflictError 409
+// PUT: If-Match required; the expected version is a typed parameter (binds itself), the handler compares it
+app.MapPut("/accounts/{accountId}", ([FromRoute] AccountId accountId, [FromBody] RenameAccountRequest request, IfMatchVersion expected,
+    [FromServices] RenameAccountHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+        handler.HandleAsync(accountId, request, expected.Version, cancellationToken)
+            .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))   // StaleVersionError 412, ConcurrencyConflictError 409
+   .RequireIfMatch();
 
 // PATCH: current values → patch model → ApplyWithTests → handler (rules → 422)
-app.MapPatch("/accounts/{accountId}", async (AccountId accountId, JsonPatchDocument<AccountPatch> patch, ...) =>
+app.MapPatch("/accounts/{accountId}", async ([FromRoute] AccountId accountId, [FromBody] JsonPatchDocument<AccountPatch> patch, ...) =>
 {
     var current = await reader.GetPatchModelAsync(accountId, cancellationToken);   // AccountPatch + version
     var patched = patch.ApplyWithTests(current.Model);
     if (patched.IsFailure)
-        return problems.From(patched.Error);   // PatchConflictError 409 (fields: ["/name"]), InvalidPatchError 400 (path, reason)
-    return (await handler.HandleAsync(accountId, patched.Value, current.Version, cancellationToken)).Match(...);
+        return Problems.From(patched.Error);   // PatchConflictError 409 (fields: ["/name"]), InvalidPatchError 400 (path, reason)
+    return await handler.HandleAsync(accountId, patched.Value, current.Version, cancellationToken).ToResult(...);
 });
 ```
 

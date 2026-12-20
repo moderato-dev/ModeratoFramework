@@ -4,6 +4,7 @@ using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
@@ -17,7 +18,14 @@ public sealed class DepositEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/accounts/{accountId}/deposits", HandleAsync)
+        app.MapPost("/accounts/{accountId}/deposits",
+            ([FromRoute] AccountId accountId, [FromBody] MoneyRequest request, [FromServices] DepositHandler handler,
+             CancellationToken cancellationToken) =>
+                handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
+                {
+                    InvalidAmountError e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
+                    _ => Problems.From(error),
+                }))
            .WithName("Deposit")
            .WithSummary("Deposits money into an account.")
            .RequireAuthorization(BankingPermissions.AccountsTransact)
@@ -27,14 +35,4 @@ public sealed class DepositEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
-
-    private static async Task<IResult> HandleAsync(
-        AccountId accountId, MoneyRequest request, DepositHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(accountId, request, cancellationToken)).Match(
-            ok => TypedResults.Ok(ok),
-            error => error switch
-            {
-                InvalidAmountError e => problems.Validation(e, nameof(MoneyRequest.Amount)),
-                _ => problems.From(error),
-            });
 }
