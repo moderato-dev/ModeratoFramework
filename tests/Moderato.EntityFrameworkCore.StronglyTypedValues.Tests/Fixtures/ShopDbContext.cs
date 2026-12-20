@@ -31,7 +31,11 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
         modelBuilder.HasDefaultSchema("shop");
         modelBuilder.Entity<CustomerRow>().ToTable("Customers");
         modelBuilder.Entity<BranchRow>().ToTable("Branches");
-        modelBuilder.Entity<OrderRow>().ToTable("Orders");
+        modelBuilder.Entity<OrderRow>(order =>
+        {
+            order.ToTable("Orders");
+            order.PrimitiveCollection(o => o.ReplacedOrders);   // no element conversion here: UseStronglyTypedValues sets it
+        });
         modelBuilder.Entity<InvoiceRow>().ToTable("Invoices");
         modelBuilder.Entity<CurrencyRow>(currency =>
         {
@@ -67,6 +71,8 @@ public sealed class OrderRow
     public CustomerId CustomerId { get; set; }
 
     public CurrencyCode Currency { get; set; }
+
+    public ICollection<OrderId> ReplacedOrders { get; } = [];
 }
 
 public sealed class CurrencyRow

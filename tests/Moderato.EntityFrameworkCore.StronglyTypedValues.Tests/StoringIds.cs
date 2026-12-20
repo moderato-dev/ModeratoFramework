@@ -54,6 +54,24 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
     }
 
     [Fact]
+    public async Task Reads_a_primitive_collection_of_ids_back()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero));
+        var order = new OrderRow { Id = OrderId.New(time), CustomerId = new CustomerId(7), Currency = new CurrencyCode("EUR") };
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        order.ReplacedOrders.Add(OrderId.New(time));
+        await using (var db = database.CreateContext())
+        {
+            db.Orders.Add(order);
+            await db.SaveChangesAsync(Cancellation);
+        }
+
+        await using var reader = database.CreateContext();
+
+        Assert.Equal(order.ReplacedOrders, (await reader.Orders.SingleAsync(o => o.Id == order.Id, Cancellation)).ReplacedOrders);
+    }
+
+    [Fact]
     public async Task SqlServerSequential_keys_come_back_in_creation_order_from_ORDER_BY()
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 9, 0, 0, TimeSpan.Zero));
