@@ -1,0 +1,5 @@
+#nullable enable
+Moderato.Hosting.ModeratoHostingExtensions
+static Moderato.Hosting.ModeratoHostingExtensions.AddModeratoBearer(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Hosting.ModeratoHostingExtensions.AddModeratoDefaults(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Collections.Generic.IReadOnlyList<string!>! cultures) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Hosting.ModeratoHostingExtensions.UseModerato(this Microsoft.AspNetCore.Builder.WebApplication! app, System.Action<Microsoft.AspNetCore.Builder.WebApplication!>? beforeAuthentication = null) -> Microsoft.AspNetCore.Builder.WebApplication!
