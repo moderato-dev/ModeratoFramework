@@ -1,6 +1,5 @@
 using Banking.Application.Contracts.Customers;
 using Banking.Application.Customers.EligibleCustomers;
-using Banking.Domain.Customers;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
