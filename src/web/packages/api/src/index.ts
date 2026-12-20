@@ -17,4 +17,10 @@ export {
   type PagedResult,
   type PageRequest,
 } from './paging.js';
-export { queryScope, useApiMutation, type ApiMutationOptions } from './query.js';
+export {
+  queryScope,
+  useApiMutation,
+  type ApiMutationDefinition,
+  type ApiMutationOptions,
+  type ApiNoBody,
+} from './query.js';

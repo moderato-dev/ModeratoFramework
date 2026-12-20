@@ -41,7 +41,21 @@ export function queryScope<const Scope extends string>(scope: Scope) {
         queryKey: [scope, name, ...keyArgs],
         queryFn: ({ signal }) => fn({ signal }),
       }),
+    /** Key `[scope, name]`; `fn(variables, init)`: the variables are the request body, `init` carries the Idempotency-Key. For {@link useApiMutation}. */
+    mutationOptions: <Data, Variables extends object>(
+      name: string,
+      fn: (variables: Variables, init: ApiRequestInit) => Promise<Data>,
+    ): ApiMutationDefinition<Data, Variables> => ({ mutationKey: [scope, name], mutationFn: fn }),
   };
+}
+
+/** The variables of a mutation without a request body: pass a new `{}` per intended action (it carries the Idempotency-Key). */
+export type ApiNoBody = Record<string, never>;
+
+/** What the generated `<operation>Mutation(...)` returns: the call with its path parameters bound. */
+export interface ApiMutationDefinition<Data, Variables extends object> {
+  mutationKey: QueryKey;
+  mutationFn: (variables: Variables, init: ApiRequestInit) => Promise<Data>;
 }
 
 export interface ApiMutationOptions<Data, Variables> extends Omit<
@@ -55,19 +69,23 @@ export interface ApiMutationOptions<Data, Variables> extends Omit<
 }
 
 /**
- * A mutation on one generated function: `fn(variables, init)` gets the `Idempotency-Key` in `init`,
+ * A mutation on the generated mutation options (`useApiMutation(renameAccountMutation(id), { invalidates })`)
+ * or on a function `fn(variables, init)`, which gets the `Idempotency-Key` in `init`,
  * one per variables object (kept across retries and re-submits of the same `mutate` variables).
  * Pass a new variables object per intended action and never change it in place: the key belongs to the object
  * (reusing it replays the first response, changing it in place gets a 422).
  * `ApiProblem` errors, invalidation of related keys.
  */
 export function useApiMutation<Data, Variables extends object>(
-  fn: (variables: Variables, init: ApiRequestInit) => Promise<Data>,
+  mutation: ApiMutationDefinition<Data, Variables> | ApiMutationDefinition<Data, Variables>['mutationFn'],
   options: ApiMutationOptions<Data, Variables> = {},
 ): UseMutationResult<Data, ApiProblem, Variables> {
   const queryClient = useQueryClient();
   const { invalidates, setData, onSuccess, ...rest } = options;
+  const { mutationKey, mutationFn: fn } =
+    typeof mutation === 'function' ? { mutationKey: undefined, mutationFn: mutation } : mutation;
   return useMutation<Data, ApiProblem, Variables>({
+    ...(mutationKey === undefined ? {} : { mutationKey }),
     ...rest,
     mutationFn: (variables) => fn(variables, { idempotencyKey: keyFor(variables) }),
     onSuccess: async (data, variables, onMutateResult, context) => {

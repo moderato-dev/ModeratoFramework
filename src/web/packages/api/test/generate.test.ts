@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,8 +47,18 @@ describe('one client per app: a folder per module with query and mutation option
     paths: {
       ...(document.paths as Record<string, unknown>),
       '/customer-notes/{noteId}': {
-        get: { operationId: 'GetNote', tags: ['CustomerNotes'], parameters: [{ name: 'noteId', in: 'path', required: true, schema: { type: 'string' } }], responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } } } },
-        delete: { operationId: 'RemoveNote', tags: ['CustomerNotes'], parameters: [{ name: 'noteId', in: 'path', required: true, schema: { type: 'string' } }], responses: { '204': { description: 'gone' } } },
+        get: {
+          operationId: 'GetNote',
+          tags: ['CustomerNotes'],
+          parameters: [{ name: 'noteId', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } } },
+        },
+        delete: {
+          operationId: 'RemoveNote',
+          tags: ['CustomerNotes'],
+          parameters: [{ name: 'noteId', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '204': { description: 'gone' } },
+        },
       },
     },
   };
@@ -60,7 +70,9 @@ describe('one client per app: a folder per module with query and mutation option
   it('writes a folder per module: its functions, its query and mutation options and an index', () => {
     for (const module of ['banking', 'customer-notes'])
       for (const file of [`${module}.ts`, 'queries.ts', 'index.ts']) expect(files[`${module}/${file}`]).toBeDefined();
-    expect(files['customer-notes/index.ts']).toBe("export * from './customer-notes.js';\nexport * from './queries.js';\n");
+    expect(files['customer-notes/index.ts']).toBe(
+      "export * from './customer-notes.js';\nexport * from './queries.js';\n",
+    );
   });
 
   it('shares one model folder between the modules', () => {
@@ -75,8 +87,12 @@ describe('one client per app: a folder per module with query and mutation option
       "export const getAccountQuery = (accountId: string) =>\n  bankingQueries.queryOptions('getAccount', (init) => getAccount(accountId, init), [accountId]);",
     );
     expect(queries).toContain('export const listAccountsQuery = (params?: ListAccountsParams) =>');
-    expect(queries).toContain('export const eligibleCustomersForAccountQuery = (eligibleCustomersQuery: EligibleCustomersQuery) =>');
-    expect(files['customer-notes/queries.ts']).toContain("export const customerNotesQueries = queryScope('customer-notes');");
+    expect(queries).toContain(
+      'export const eligibleCustomersForAccountQuery = (eligibleCustomersQuery: EligibleCustomersQuery) =>',
+    );
+    expect(files['customer-notes/queries.ts']).toContain(
+      "export const customerNotesQueries = queryScope('customer-notes');",
+    );
   });
 
   it('emits mutation options: path parameters bound when the hook is made, the body as the variables', () => {
@@ -84,7 +100,7 @@ describe('one client per app: a folder per module with query and mutation option
       "export const renameAccountMutation = (accountId: string, request?: ApiRequestInit) =>\n  bankingQueries.mutationOptions('renameAccount', (renameAccountRequest: RenameAccountRequest, init) =>\n    renameAccount(accountId, renameAccountRequest, { ...request, ...init }),\n  );",
     );
     expect(files['customer-notes/queries.ts']).toContain(
-      "customerNotesQueries.mutationOptions('removeNote', (_: ApiNoBody, init) => removeNote(noteId, { ...request, ...init }))",
+      "customerNotesQueries.mutationOptions('removeNote', (_: ApiNoBody, init) =>\n    removeNote(noteId, { ...request, ...init }),",
     );
   });
 
