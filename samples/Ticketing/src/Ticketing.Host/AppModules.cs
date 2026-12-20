@@ -1,3 +1,4 @@
+using Moderato.AspNetCore.OpenApi;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
 using Moderato.Jobs.InMemory;
@@ -22,20 +23,22 @@ public static class AppModules
     {
         var configuration = builder.Configuration;
 
-        // Messaging and jobs: the adapter is a deployment choice.
+        // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services; a test that
+        // needs the production adapters replaces them in its fixture (ReplaceModeratoJobsAdapter, ReplaceModeratoMessagingTransport).
+        var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
         builder.AddModeratoMessaging(messaging =>
         {
-            if (string.Equals(configuration[HostSettings.MessagingTransport], "AzureServiceBus", StringComparison.OrdinalIgnoreCase))
-                messaging.UseAzureServiceBus();
-            else
+            if (isLocal)
                 messaging.UseInProcess();
+            else
+                messaging.UseAzureServiceBus();
         });
         builder.AddModeratoJobs(jobs =>
         {
-            if (string.Equals(configuration[HostSettings.JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
-                jobs.UseHangfire(HostSettings.JobsConnectionStringName);
-            else
+            if (isLocal)
                 jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+            else
+                jobs.UseHangfire(HostSettings.JobsConnectionStringName);
         });
 
         // Every module this project references (src/*/*.Module), generated at compile time: AppModules.g.cs.

@@ -24,7 +24,7 @@ public sealed class MigratingEveryModuleOfTheHost(WholeHostApi api) : IClassFixt
     [Fact]
     public void The_migration_configuration_carries_the_settings_the_Migrator_reads()
     {
-        Assert.Equal("Hangfire", api.MigratedWith!["Host:JobsAdapter"]);
+        Assert.Equal("Hangfire", api.MigratedWith!["Moderato:Migrations:Example"]);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class WholeHostApi(TestSqlServer sqlServer) : ApiFixture<Program>(
     /// <summary>What the Migrator's <c>DatabaseMigrations.RunAsync(configuration, ct)</c> gets.</summary>
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
-        MigratedWith = MigrationConfiguration(connectionString, new Dictionary<string, string?> { ["Host:JobsAdapter"] = "Hangfire" });
+        MigratedWith = MigrationConfiguration(connectionString, new Dictionary<string, string?> { ["Moderato:Migrations:Example"] = "Hangfire" });
         return TestMigrations.RunAsync(MigratedWith.GetConnectionString(ConnectionStringName)!, cancellationToken);
     }
 }

@@ -112,6 +112,35 @@ public static class JobsServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>
+    /// Replaces the job adapter the host chose with another, after the host registered its services: for a test fixture that runs
+    /// the production adapter (<c>ConfigureTestServices</c>) while the host uses the in-memory one in <c>Testing</c>. The jobs,
+    /// the retry policy and the JSON options of the host stay.
+    /// </summary>
+    /// <param name="services">The host's services, with <see cref="AddModeratoJobs"/> already called.</param>
+    /// <param name="configure">Chooses the new adapter (<c>UseHangfire(…)</c>, <c>UseInMemory()</c>).</param>
+    /// <returns>The same services, for chaining.</returns>
+    /// <exception cref="InvalidOperationException">The host has no job runtime yet, or no new adapter is chosen.</exception>
+    public static IServiceCollection ReplaceModeratoJobsAdapter(this IServiceCollection services, Action<ModeratoJobsBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+        var runtime = services.SingleOrDefault(d => d.ServiceType == typeof(JobsRuntimeOptions))
+            ?? throw new InvalidOperationException("No job adapter to replace: the host calls AddModeratoJobs first.");
+        var adapter = services.Single(d => d.ServiceType == typeof(JobsAdapterRegistration));
+        foreach (var descriptor in ((JobsAdapterRegistration)adapter.ImplementationInstance!).Descriptors)
+            services.Remove(descriptor);
+        services.Remove(adapter);
+        services.Remove(runtime);
+
+        var builder = new ModeratoJobsBuilder(services);
+        configure(builder);
+        var name = builder.AdapterName
+            ?? throw new InvalidOperationException("No job adapter: call UseHangfire(…) or another adapter in ReplaceModeratoJobsAdapter.");
+        services.AddSingleton(((JobsRuntimeOptions)runtime.ImplementationInstance!) with { AdapterName = name });
+        return services;
+    }
+
     // Logging is optional: a host without AddLogging still runs jobs.
     private static ILogger Logger<T>(IServiceProvider provider) =>
         (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<T>();

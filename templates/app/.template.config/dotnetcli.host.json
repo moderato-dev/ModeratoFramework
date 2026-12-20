@@ -17,6 +17,14 @@
       "longName": "worker",
       "shortName": ""
     },
+    "jobs": {
+      "longName": "jobs",
+      "shortName": ""
+    },
+    "messaging": {
+      "longName": "messaging",
+      "shortName": ""
+    },
     "auth": {
       "longName": "auth",
       "shortName": ""

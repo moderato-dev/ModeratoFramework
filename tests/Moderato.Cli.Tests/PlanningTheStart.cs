@@ -39,6 +39,14 @@ public sealed class PlanningTheStart
     }
 
     [Fact]
+    public void The_chosen_adapters_become_the_jobs_and_messaging_options_of_the_template()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "jobs": "hangfire", "messaging": "azureservicebus" }""");
+
+        Assert.Contains("--jobs hangfire --messaging azureservicebus", plan[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_tenants_become_the_tenants_option_of_the_template()
     {
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam" }""");

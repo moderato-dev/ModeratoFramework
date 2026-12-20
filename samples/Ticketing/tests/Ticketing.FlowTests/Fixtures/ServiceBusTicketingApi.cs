@@ -1,10 +1,14 @@
+using Moderato.Jobs;
+using Moderato.Jobs.Hangfire;
+using Moderato.Messaging;
+using Moderato.Messaging.AzureServiceBus;
 using Moderato.Testing.Integration;
 using Ticketing.Host;
 
 namespace Ticketing.FlowTests.Fixtures;
 
 /// <summary>
-/// The same host on the production adapters: Azure Service Bus (the emulator of <c>compose.yaml</c>, profile <c>servicebus</c>,
+/// The same host on the production adapters, which replace the in-process ones the host runs in Testing: Azure Service Bus (the emulator of <c>compose.yaml</c>, profile <c>servicebus</c>,
 /// topology from <c>compose/servicebus-emulator.json</c>) and Hangfire (schema <c>hangfire</c> in the test database, installed by
 /// the Migrator). The relay stays manual so a round is deterministic on the sending side; the Service Bus processors and the
 /// Hangfire workers run for real and are waited for. The clock stays fake: Hangfire polls on it, so every round moves it a second.
@@ -19,23 +23,18 @@ public sealed class ServiceBusTicketingApi(TestSqlServer sqlServer) : TicketingA
     /// <summary>The emulator's connection string, or <see langword="null"/> when this run has no Service Bus.</summary>
     public static string? ServiceBusConnectionString => Environment.GetEnvironmentVariable(ConnectionStringVariable) is { Length: > 0 } value ? value : null;
 
-    protected override IReadOnlyDictionary<string, string?> MigrationSettings(string connectionString) => new Dictionary<string, string?>
-    {
-        [HostSettings.JobsAdapter] = "Hangfire",
-        [$"ConnectionStrings:{HostSettings.JobsConnectionStringName}"] = connectionString,
-    };
-
     protected override void ConfigureTransport(ModeratoWebApplicationFactory<Program> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);
         factory
-            .WithSetting(HostSettings.MessagingTransport, "AzureServiceBus")
             .WithConnectionString("servicebus", ServiceBusConnectionString
                 ?? throw new InvalidOperationException($"Set {ConnectionStringVariable} to the emulator's connection string (or leave out -p:ModeratoServiceBusTests=true)."))
             .WithSetting("Moderato:Messaging:AzureServiceBus:ConnectionStringName", "servicebus")
             .WithSetting("Moderato:Messaging:AzureServiceBus:SessionIdleTimeout", "00:00:00.200")
-            .WithSetting(HostSettings.JobsAdapter, "Hangfire")
-            .WithConnectionString(HostSettings.JobsConnectionStringName, Database.ConnectionString);
+            .WithConnectionString(HostSettings.JobsConnectionStringName, Database.ConnectionString)
+            .ConfigureServices(services => services
+                .ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus())
+                .ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));
     }
 
     /// <summary>Relays, moves the clock a second and waits a moment, until <paramref name="isDone"/> holds or the patience runs out.</summary>

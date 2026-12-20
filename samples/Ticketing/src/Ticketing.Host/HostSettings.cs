@@ -22,12 +22,6 @@ public static class HostSettings
     /// </summary>
     public const string FrontendPath = "Host:FrontendPath";
 
-    /// <summary><c>InProcess</c> (default) or <c>AzureServiceBus</c> (<c>Moderato:Messaging:AzureServiceBus</c>).</summary>
-    public const string MessagingTransport = "Host:MessagingTransport";
-
-    /// <summary><c>InMemory</c> (default) or <c>Hangfire</c> (connection string <see cref="JobsConnectionStringName"/>).</summary>
-    public const string JobsAdapter = "Host:JobsAdapter";
-
     /// <summary>
     /// In-memory jobs only: <c>false</c> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
     /// <c>UseInMemory</c> options are code-only, unlike the relay's <c>Moderato:Messaging:Relay:IsEnabled</c>.

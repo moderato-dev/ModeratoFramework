@@ -3,8 +3,9 @@ using System.Text.Json;
 namespace ModeratoApp.Host;
 
 /// <summary>
-/// The settings of the web host (section <c>Host</c>): which adapters run and where the background work runs. The adapters'
-/// settings live in their own sections. The worker host (with <c>--worker</c>) always runs Azure Service Bus and Hangfire.
+/// The settings of the web host (section <c>Host</c>), e.g. where the background work runs. The adapters are chosen in code
+/// (<c>AppModules.cs</c>); their settings live in their own sections. The worker host (with <c>--worker</c>) always runs Azure
+/// Service Bus and Hangfire.
 /// </summary>
 public static class HostSettings
 {
@@ -29,31 +30,13 @@ public static class HostSettings
     /// </summary>
     public const string FrontendPath = "Host:FrontendPath";
 
-    /// <summary><c>InProcess</c> (default) or <c>AzureServiceBus</c> (<c>Moderato:Messaging:AzureServiceBus</c>).</summary>
-    public const string MessagingTransport = "Host:MessagingTransport";
-
-    /// <summary><c>InMemory</c> (default) or <c>Hangfire</c> (connection string <see cref="JobsConnectionStringName"/>).</summary>
-    public const string JobsAdapter = "Host:JobsAdapter";
-
     /// <summary>
     /// Where the web host's subscriptions and jobs run. <c>InProcess</c> (default): in the web host. <c>Worker</c>: in the worker host
     /// (<c>dotnet new moderato-app --worker</c>), which registers its own modules; the web host only sends and enqueues. Needs
-    /// <see cref="MessagingTransport"/> <c>AzureServiceBus</c> and <see cref="JobsAdapter"/> <c>Hangfire</c>: the in-process adapters
-    /// cannot cross processes.
+    /// Azure Service Bus and Hangfire (outside Development and Testing, <c>AppModules.cs</c>): the in-process adapters cannot cross
+    /// processes.
     /// </summary>
     public const string BackgroundWork = "Host:BackgroundWork";
-
-    /// <summary>Whether <see cref="MessagingTransport"/> is Azure Service Bus.</summary>
-    /// <param name="configuration">The configuration.</param>
-    /// <returns><see langword="true"/> for <c>AzureServiceBus</c>.</returns>
-    public static bool IsAzureServiceBus(IConfiguration configuration) =>
-        string.Equals(configuration?[MessagingTransport], "AzureServiceBus", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Whether <see cref="JobsAdapter"/> is Hangfire.</summary>
-    /// <param name="configuration">The configuration.</param>
-    /// <returns><see langword="true"/> for <c>Hangfire</c>.</returns>
-    public static bool IsHangfire(IConfiguration configuration) =>
-        string.Equals(configuration?[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether <see cref="BackgroundWork"/> is <c>Worker</c>: the worker host runs the subscriptions and jobs.</summary>
     /// <param name="configuration">The configuration.</param>

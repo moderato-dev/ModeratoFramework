@@ -18,11 +18,8 @@ public static class DatabaseMigrations
     /// <summary>Hangfire's database (the host's <c>HostSettings.JobsConnectionStringName</c>).</summary>
     public const string JobsConnectionStringName = "Jobs";
 
-    /// <summary>The host's jobs adapter (<c>HostSettings.JobsAdapter</c>): Hangfire's schema only when it runs the jobs.</summary>
-    public const string JobsAdapter = "Host:JobsAdapter";
-
-    /// <summary>Migrates the modules, the audit module, and Hangfire's schema when Hangfire runs the jobs.</summary>
-    /// <param name="configuration">Connection strings with the same names as the host's, and <see cref="JobsAdapter"/>.</param>
+    /// <summary>Migrates the modules, the audit module, and Hangfire's schema (the host references Hangfire).</summary>
+    /// <param name="configuration">Connection strings with the same names as the host's.</param>
     /// <param name="cancellationToken">Cancels the run between modules (each migration is its own transaction).</param>
     /// <param name="loggerFactory">Logs each module and every applied migration (the Migrator's console); none: silent (tests).</param>
     /// <returns>A task that completes when every database is up to date.</returns>
@@ -34,8 +31,7 @@ public static class DatabaseMigrations
         cancellationToken.ThrowIfCancellationRequested();
         AuditMigrations.MigrateUp(Required(configuration, AuditConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();
-        if (string.Equals(configuration[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
-            await HangfireJobsSchema.InstallAsync(Required(configuration, JobsConnectionStringName), cancellationToken: cancellationToken);
+        await HangfireJobsSchema.InstallAsync(Required(configuration, JobsConnectionStringName), cancellationToken: cancellationToken);
     }
 
     private static string Required(IConfiguration configuration, string name) =>

@@ -38,21 +38,24 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddModeratoCurrentUser();
 builder.Services.AddModeratoTenantResolution();
 
-// Messaging and jobs: the adapter is a deployment choice.
+// <snippet:adapters-chosen-in-code>
+// Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
+var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
 builder.AddModeratoMessaging(messaging =>
 {
-    if (string.Equals(builder.Configuration[HostSettings.MessagingTransport], "AzureServiceBus", StringComparison.OrdinalIgnoreCase))
-        messaging.UseAzureServiceBus();
-    else
+    if (isLocal)
         messaging.UseInProcess();
+    else
+        messaging.UseAzureServiceBus();
 });
 builder.AddModeratoJobs(jobs =>
 {
-    if (string.Equals(builder.Configuration[HostSettings.JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
-        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
-    else
+    if (isLocal)
         jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = builder.Configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+    else
+        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
 });
+// </snippet:adapters-chosen-in-code>
 
 // Modules.
 builder.AddModule<BankingModule>();

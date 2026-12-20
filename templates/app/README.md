@@ -111,9 +111,12 @@ Each host registers its own modules and adapters in its `AppModules.cs` (`Progra
 `builder.AddReferencedModules()` there adds every module the host references (generated at compile time: `AppModules.g.cs`);
 a host that runs a subset: copy the generated lines in place of the call and delete the others (a convention test checks that
 every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `HostSettings.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
-Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with `--worker` (`src/ModeratoApp.Worker`,
-its own `AppModules.cs`, no HTTP), set `Host:BackgroundWork=Worker`, `Host:MessagingTransport=AzureServiceBus` and `Host:JobsAdapter=Hangfire`
-in the web host, and run the worker as its own process (`dotnet run --project src/ModeratoApp.Worker`; emulator: `docker compose --profile servicebus up -d`).
+Adapters are chosen in code in `AppModules.cs`: Development and Testing run the in-process transport and in-memory jobs; other
+environments run the adapters picked at generation (`--messaging azureservicebus`, `--jobs hangfire`; the host references only
+those packages). A flow test on the production adapters replaces them in its fixture (`ReplaceModeratoMessagingTransport`,
+`ReplaceModeratoJobsAdapter`). Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with
+`--worker` (`src/ModeratoApp.Worker`, its own `AppModules.cs`, no HTTP; implies Azure Service Bus and Hangfire), set
+`Host:BackgroundWork=Worker` in the web host, and run the worker as its own process (`dotnet run --project src/ModeratoApp.Worker`; emulator: `docker compose --profile servicebus up -d`).
 
 ## Add
 ```bash

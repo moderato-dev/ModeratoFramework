@@ -77,7 +77,7 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
     /// <exception cref="InvalidOperationException">The app runs its jobs on another adapter (Hangfire).</exception>
     public InMemoryJobs Jobs => Services.GetService<InMemoryJobs>() ?? throw new InvalidOperationException(
         "The app has no in-memory job adapter. Tests run jobs by hand on it: register it with services.AddModeratoJobs(jobs => jobs.UseInMemory()) "
-        + "(the host's choice of adapter, e.g. a Host:JobsAdapter setting the fixture sets).");
+        + "(the host chooses it in code, in-memory in Testing; a fixture that replaced it with ReplaceModeratoJobsAdapter has none).");
 
     /// <summary>
     /// One relay pass (<see cref="OutboxRelay.RelayOnceAsync"/>): every module's committed outbox messages to their subscribers, as
