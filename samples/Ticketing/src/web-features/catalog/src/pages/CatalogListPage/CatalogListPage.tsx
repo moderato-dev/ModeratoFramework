@@ -1,7 +1,7 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { Badge, EmptyState, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useQuery } from '@tanstack/react-query';
-import { findPerformances } from '../api/index.js';
+import { findPerformances } from '../../api/index.js';
 
 export function CatalogListPage() {
   const { t } = useTranslation('catalog');

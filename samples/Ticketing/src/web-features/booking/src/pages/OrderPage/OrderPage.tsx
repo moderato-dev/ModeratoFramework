@@ -23,11 +23,11 @@ import {
 import { useForm } from '@tanstack/react-form';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { getOrder, getPayment } from '../api/index.js';
-import { applyDiscountCode, cancelOrder, removeDiscountCode, requestCheckout } from '../api/generated/index.js';
-import type * as Model from '../api/generated/model/index.js';
-import { formatMoney, problemText } from '../format.js';
-import { orderRoute as route } from '../routes.js';
+import { getOrder, getPayment } from '../../api/index.js';
+import { applyDiscountCode, cancelOrder, removeDiscountCode, requestCheckout } from '../../api/generated/index.js';
+import type * as Model from '../../api/generated/model/index.js';
+import { formatMoney, problemText } from '../../lib/format.js';
+import { orderRoute as route } from '../../routes.js';
 
 type Order = Model.OrderResponse;
 type OrderState = Order['state'];

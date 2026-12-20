@@ -123,6 +123,10 @@ describe('The feature template', () => {
     expect(setup).toContain('asyncUtilTimeout');
   });
 
+  it('gives each page test file time for its first lazy route', () => {
+    expect(template.files['vitest.config.ts']).toContain('testTimeout: 15_000');
+  });
+
   it('loads its pages lazily and guards navigation with a permission', () => {
     expect(template.files['src/routes.ts']).toContain(
       "lazyRouteComponent(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",

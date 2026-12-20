@@ -3,10 +3,10 @@ import { useAuth, useRouteSearch } from '@moderato-dev/shell';
 import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { findMyOrders } from '../api/index.js';
-import type * as Model from '../api/generated/model/index.js';
-import { formatMoney } from '../format.js';
-import { myOrdersRoute as route } from '../routes.js';
+import { findMyOrders } from '../../api/index.js';
+import type * as Model from '../../api/generated/model/index.js';
+import { formatMoney } from '../../lib/format.js';
+import { myOrdersRoute as route } from '../../routes.js';
 
 type Item = Model.OrderListItem;
 const stateTone: Record<Item['state'], Tone> = { Pending: 'info', AwaitingPayment: 'warning', Paid: 'success', Cancelled: 'neutral', Expired: 'neutral', Refunded: 'neutral' };

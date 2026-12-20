@@ -5,12 +5,12 @@ import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Tabl
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { backofficeQueries, findPayments } from '../api/index.js';
-import { refundPayment } from '../api/generated/index.js';
-import type * as Model from '../api/generated/model/index.js';
-import { formatMoney, isBusinessProblem, problemText } from '../format.js';
-import { Pager } from '../Pager.js';
-import { paymentsRoute as route } from '../routes.js';
+import { backofficeQueries, findPayments } from '../../api/index.js';
+import { refundPayment } from '../../api/generated/index.js';
+import type * as Model from '../../api/generated/model/index.js';
+import { formatMoney, isBusinessProblem, problemText } from '../../lib/format.js';
+import { Pager } from '../../components/Pager.js';
+import { paymentsRoute as route } from '../../routes.js';
 
 type Item = Model.PaymentListItem;
 const stateTone: Record<Item['state'], Tone> = { Pending: 'warning', Succeeded: 'success', Failed: 'danger', Cancelled: 'neutral', Refunded: 'info' };

@@ -5,12 +5,12 @@ import { Alert, Badge, Button, Card, DescriptionList, Dialog, Form, NumberField,
 import { useForm } from '@tanstack/react-form';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { getHall, getPerformance } from '../api/index.js';
-import { cancelPerformance, putPerformanceOnSale, setPriceList } from '../api/generated/index.js';
-import type * as Model from '../api/generated/model/index.js';
-import { isBusinessProblem, problemText } from '../format.js';
-import { performanceRoute as route } from '../routes.js';
-import { stateTone } from './PerformancesPage.js';
+import { getHall, getPerformance } from '../../api/index.js';
+import { cancelPerformance, putPerformanceOnSale, setPriceList } from '../../api/generated/index.js';
+import type * as Model from '../../api/generated/model/index.js';
+import { isBusinessProblem, problemText } from '../../lib/format.js';
+import { performanceRoute as route } from '../../routes.js';
+import { stateTone } from '../PerformancesPage/PerformancesPage.js';
 
 type TicketType = Model.TicketType;
 const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student'];

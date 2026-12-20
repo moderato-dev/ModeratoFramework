@@ -2,9 +2,9 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { Authorized, useRouteParams } from '@moderato-dev/shell';
 import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { getPerformance } from '../api/index.js';
-import { formatMoney } from '../format.js';
-import { catalogDetailRoute as route } from '../routes.js';
+import { getPerformance } from '../../api/index.js';
+import { formatMoney } from '../../lib/format.js';
+import { catalogDetailRoute as route } from '../../routes.js';
 
 export function CatalogDetailPage() {
   const { t, language } = useTranslation('catalog');

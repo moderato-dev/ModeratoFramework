@@ -5,12 +5,12 @@ import { Alert, Button, Card, EmptyState, ErrorSummary, Form, NumberField, PageH
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { backofficeQueries, listHalls } from '../api/index.js';
-import { createHall } from '../api/generated/index.js';
-import type * as Model from '../api/generated/model/index.js';
-import { isBusinessProblem, problemText } from '../format.js';
-import { Pager } from '../Pager.js';
-import { hallsRoute as route } from '../routes.js';
+import { backofficeQueries, listHalls } from '../../api/index.js';
+import { createHall } from '../../api/generated/index.js';
+import type * as Model from '../../api/generated/model/index.js';
+import { isBusinessProblem, problemText } from '../../lib/format.js';
+import { Pager } from '../../components/Pager.js';
+import { hallsRoute as route } from '../../routes.js';
 
 type Hall = Model.HallListItem;
 

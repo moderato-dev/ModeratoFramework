@@ -7,12 +7,12 @@ export const catalogListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'catalog',
   loader: ({ context }) => context.queryClient.query({ ...findPerformances, staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/CatalogListPage.js'), 'CatalogListPage'),
+  component: lazyRouteComponent(() => import('./pages/CatalogListPage/CatalogListPage.js'), 'CatalogListPage'),
 });
 
 export const catalogDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'catalog/$performanceId',
   loader: ({ context, params }) => context.queryClient.query({ ...getPerformance(params.performanceId), staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/CatalogDetailPage.js'), 'CatalogDetailPage'),
+  component: lazyRouteComponent(() => import('./pages/CatalogDetailPage/CatalogDetailPage.js'), 'CatalogDetailPage'),
 });

@@ -5,11 +5,11 @@ import { Alert, Badge, Button, Card, Checkbox, Form, PageHeader, Select, Stack, 
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { bookingQueries, getPerformance, getSeatMap } from '../api/index.js';
-import { placeOrder } from '../api/generated/index.js';
-import type * as Model from '../api/generated/model/index.js';
-import { formatMoney, problemText } from '../format.js';
-import { orderRoute, seatPickerRoute as route } from '../routes.js';
+import { bookingQueries, getPerformance, getSeatMap } from '../../api/index.js';
+import { placeOrder } from '../../api/generated/index.js';
+import type * as Model from '../../api/generated/model/index.js';
+import { formatMoney, problemText } from '../../lib/format.js';
+import { orderRoute, seatPickerRoute as route } from '../../routes.js';
 
 type TicketType = Model.ReservationsTicketType;
 type Seat = Model.SeatMapSeat;
