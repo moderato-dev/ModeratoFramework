@@ -140,7 +140,7 @@ try {
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
-  if (!bearerHost.includes('builder.AddModeratoBearer();') || /AddModeratoBff\(|Moderato\.AspNetCore\.Bff/.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
+  if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
   for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
     const locales = join(work, generated, 'src', 'js', 'apps', 'web', 'src', 'locales');
@@ -214,7 +214,7 @@ try {
   if (!readFileSync(join(app, '.github/workflows/security.yml'), 'utf8').includes('${{ github.workflow }}'))
     throw new Error('The template engine mangled the ${{ }} expressions in security.yml');
   // --worker = Service Bus + Hangfire: E2E-full starts the host through tools/E2eHost, which replaces the in-process adapters in code (#210).
-  const e2eHost = read('tools', 'E2eHost', 'Program.cs');
+  const e2eHost = read('tools', 'E2eHost', 'Program.cs') + read('tools', 'E2eHost', 'ProductionAdapterHost.cs');
   if (!e2eHost.includes('ReplaceModeratoMessagingTransport') || !e2eHost.includes('ReplaceModeratoJobsAdapter') || !read(`${APP}.slnx`).includes('tools/E2eHost/E2eHost.csproj'))
     throw new Error('--worker: tools/E2eHost does not replace both adapters or is not in the solution');
   if (read('languages.json').trim() !== '{ "base": "en", "extra": ["fr"] }') throw new Error(`--languages en,fr not applied in languages.json: ${read('languages.json')}`);
