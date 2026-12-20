@@ -136,7 +136,7 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
 
         var policy = scope.GetRequiredService<IAuditPolicy>();
         var changes = new List<PendingAudit>();
-        foreach (var entry in entries)
+        foreach (var entry in entries.Concat(tracker.Entries().Where(PendingAudit.HasChangedOwnedValue)))
         {
             if (!entities.TryGetValue(entry.Metadata.ClrType, out var entity)) continue;
             var level = policy.GetLevel(module, entity.EntityType);

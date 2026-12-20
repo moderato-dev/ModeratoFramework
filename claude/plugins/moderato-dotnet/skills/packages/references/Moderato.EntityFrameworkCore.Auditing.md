@@ -55,7 +55,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: add them with `IAuditRecordSink`|
 |Field `ValueExcluded` · `Ignored`|Field name only, never a value · not recorded; a save changing only ignored fields records nothing|
 |Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns, the tenant column of a tenant-owned row|
-|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name|
+|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name; an owned value (`OwnsOne`) is part of its owner's record: `<navigation><Property>` (`Buyer.Email` → `buyerEmail`), also when replaced by a new instance. Owned child tables (`OwnsMany`) are not in the record|
 |Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction or one the interceptor begins and commits|
 |Save fails (either save)|Nothing stored: neither the change nor its records|
 |Another interceptor throws in `SavingChanges` (e.g. the tenant write guard registered after this one)|Nothing stored; the next save on that DbContext rolls back the transaction begun for it and forgets its records|

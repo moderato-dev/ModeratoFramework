@@ -52,27 +52,74 @@ internal sealed class PendingAudit
         var action = entry.State switch
         {
             EntityState.Added => AuditAction.Created,
-            EntityState.Modified => AuditAction.Changed,
-            _ => AuditAction.Deleted,
+            EntityState.Deleted => AuditAction.Deleted,
+            _ => AuditAction.Changed,   // Modified, or Unchanged with a changed owned value
         };
 
         var fields = new List<AuditedField>();
-        foreach (var property in entry.Properties)
+        Collect(entry, replaced: null, action, prefix: string.Empty, entity, module, policy, fields);
+
+        // An owned value (OwnsOne, ADR-0049) is part of the row: its fields are "<navigation><Property>" (buyerEmail).
+        foreach (var reference in entry.References)
         {
-            if (!IsAudited(property.Metadata)) continue;
-            var field = entity.FieldName(property.Metadata.Name);
-            var mode = policy.GetFieldMode(module, entity.EntityType, field);
-            if (mode == AuditFieldMode.Ignored) continue;
-            if (action == AuditAction.Changed
-                && (!property.IsModified || property.Metadata.GetValueComparer().Equals(property.OriginalValue, property.CurrentValue)))
+            if (reference.Metadata is not INavigation { IsOnDependent: false, TargetEntityType: var owned } navigation || !owned.IsOwned()
+                || reference.TargetEntry is not { } value)
             {
                 continue;
             }
 
-            fields.Add(new AuditedField(property.Metadata, field, mode == AuditFieldMode.ValueExcluded, action == AuditAction.Created ? null : property.OriginalValue));
+            var valueAction = action == AuditAction.Deleted ? AuditAction.Deleted : value.State switch
+            {
+                EntityState.Added => AuditAction.Created,
+                EntityState.Deleted => AuditAction.Deleted,
+                EntityState.Modified => AuditAction.Changed,
+                _ => (AuditAction?)null,
+            };
+            // A new instance in place of the loaded one (a record changed with "with"): EF Core deletes the old one and adds the new one.
+            var replaced = valueAction == AuditAction.Created ? Replaced(value) : null;
+            if (replaced is not null) valueAction = AuditAction.Changed;
+            if (valueAction is { } changed) Collect(value, replaced, changed, navigation.Name, entity, module, policy, fields);
         }
 
         return action == AuditAction.Changed && fields.Count == 0 ? null : new PendingAudit(entry, entity, module, level, action, fields);
+    }
+
+    /// <summary>An unchanged row whose owned value (<c>OwnsOne</c>) changed (set, changed or removed): the row changed.</summary>
+    public static bool HasChangedOwnedValue(EntityEntry entry) =>
+        entry.State == EntityState.Unchanged
+        && entry.References.Any(reference => reference.Metadata is INavigation { IsOnDependent: false, TargetEntityType: var owned } && owned.IsOwned()
+            && reference.TargetEntry is { State: EntityState.Added or EntityState.Modified or EntityState.Deleted });
+
+    private static void Collect(
+        EntityEntry entry, EntityEntry? replaced, AuditAction action, string prefix, AuditedEntity entity, string module, IAuditPolicy policy,
+        List<AuditedField> fields)
+    {
+        foreach (var property in entry.Properties)
+        {
+            if (!IsAudited(property.Metadata) || (prefix.Length > 0 && property.Metadata.IsForeignKey())) continue;
+            var field = entity.FieldName(prefix + property.Metadata.Name);
+            var mode = policy.GetFieldMode(module, entity.EntityType, field);
+            if (mode == AuditFieldMode.Ignored) continue;
+            var original = action == AuditAction.Created ? null
+                : replaced is not null ? replaced.Property(property.Metadata.Name).OriginalValue
+                : property.OriginalValue;
+            if (action == AuditAction.Changed
+                && ((replaced is null && !property.IsModified) || property.Metadata.GetValueComparer().Equals(original, property.CurrentValue)))
+            {
+                continue;
+            }
+
+            fields.Add(new AuditedField(property, field, mode == AuditFieldMode.ValueExcluded, original, IsRemoved: action == AuditAction.Deleted));
+        }
+    }
+
+    /// <summary>The deleted owned value with the same key as the added <paramref name="value"/>: the instance it replaces.</summary>
+    private static EntityEntry? Replaced(EntityEntry value)
+    {
+        var key = value.Metadata.FindPrimaryKey();
+        if (key is null) return null;
+        return value.Context.ChangeTracker.Entries().FirstOrDefault(other => other.State == EntityState.Deleted && other.Metadata == value.Metadata
+            && key.Properties.All(property => Equals(other.Property(property.Name).CurrentValue, value.Property(property.Name).CurrentValue)));
     }
 
     public AuditRecord ToRecord(AuditRecordHeader header, Guid recordId) => new()
@@ -103,11 +150,11 @@ internal sealed class PendingAudit
     private AuditFieldChange? Change(AuditedField field)
     {
         var oldValue = _action == AuditAction.Created ? null : field.Original;
-        var newValue = _action == AuditAction.Deleted ? null : _entry.Property(field.Property.Name).CurrentValue;
+        var newValue = _action == AuditAction.Deleted || field.IsRemoved ? null : field.Property.CurrentValue;
         if (oldValue is null && newValue is null) return null;
         return field.IsValueExcluded
             ? AuditFieldChange.ValueExcluded(field.Field)
-            : new AuditFieldChange(field.Field, ToAuditValue(field.Property, oldValue), ToAuditValue(field.Property, newValue));
+            : new AuditFieldChange(field.Field, ToAuditValue(field.Property.Metadata, oldValue), ToAuditValue(field.Property.Metadata, newValue));
     }
 
     // Technical columns are never field changes: keys (the entity ID), concurrency tokens, values the database computes,
@@ -154,5 +201,6 @@ internal sealed class PendingAudit
         };
     }
 
-    private sealed record AuditedField(IProperty Property, string Field, bool IsValueExcluded, object? Original);
+    /// <summary>A field of the change: the property entry is read again when the record is built (after the save for generated values).</summary>
+    private sealed record AuditedField(PropertyEntry Property, string Field, bool IsValueExcluded, object? Original, bool IsRemoved);
 }
