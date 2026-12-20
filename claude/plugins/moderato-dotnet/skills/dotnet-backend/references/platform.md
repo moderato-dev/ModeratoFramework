@@ -37,4 +37,4 @@
 - BenchmarkDotNet for hot code; load tests (k6 / Azure Load Testing) on key flows before release.
 
 ## Authorization
-- Permission = policy (`AddPermissions`), `RequireAuthorization(permission)`; granularity and names: ADR-0039 ([api.md](api.md)); roles map to permissions per project (BFF: `Moderato:Bff:RolePermissions`; `JwtBearer` has no such mapping: policies check the `permission` claim, so the token must carry it, or add a claims transformation that applies the same role map). Resource-based via `IAuthorizationService`. IdP per project.
+- Permission = policy (`AddPermissions`), `RequireAuthorization(permission)`; granularity and names: ADR-0039 ([api.md](api.md)); roles map to permissions per project (BFF: `Moderato:Bff:RolePermissions`; `JwtBearer` has no such mapping: policies check the `permission` claim, so the token must carry it, or add a claims transformation that applies the same role map). Resource-based in the handler: `IAuthorizationService.CanAsync` + a resource `AuthorizationHandler` ([api.md](api.md)); in a message or job `ICurrentUser.Principal` carries the user ID only, never permissions. IdP per project.

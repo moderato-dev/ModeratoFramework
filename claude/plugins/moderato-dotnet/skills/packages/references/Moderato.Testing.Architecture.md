@@ -32,6 +32,9 @@ public sealed class FollowingTheModuleConventions
     public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Endpoints_leave_resource_checks_to_the_handlers() => Banking.EndpointsLeaveResourceChecksToHandlers();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
@@ -71,6 +74,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
+|Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|

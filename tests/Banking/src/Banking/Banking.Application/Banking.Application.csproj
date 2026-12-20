@@ -8,5 +8,7 @@
     <ProjectReference Include="../Banking.Application.Contracts/Banking.Application.Contracts.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Authorization/Moderato.Authorization.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Context/Moderato.Context.csproj" />
   </ItemGroup>
 </Project>

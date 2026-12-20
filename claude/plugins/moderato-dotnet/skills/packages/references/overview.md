@@ -31,6 +31,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |-|-|
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Context`|Execution context (trace, culture, user, tenant, audit scope) shared by requests, jobs and messages|
+|`Moderato.Authorization`|Resource-based checks in a handler: `CanAsync`, `HasPermission`, `FindUserId` (on `Microsoft.AspNetCore.Authorization`, no web framework)|
 |`Moderato.Modularity`|`IModule`, `AddModule<T>()`|
 |`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
@@ -76,7 +77,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`….Domain.Shared`|Results, StronglyTypedValues (+generator), Localization.Generators|
 |`….Domain`|`Layer.Domain.Shared` + Domain|
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
-|`….Application`|Results, Context, `Auditing`/`Jobs`/`Messaging.Abstractions`, Localization|
+|`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging.Abstractions`, Localization|
 |`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
 |`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency, Querying) + Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Localization|

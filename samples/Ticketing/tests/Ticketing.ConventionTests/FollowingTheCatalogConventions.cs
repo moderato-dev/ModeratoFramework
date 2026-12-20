@@ -27,6 +27,9 @@ public sealed class FollowingTheCatalogConventions
     public void Every_handler_takes_a_CancellationToken() => Conventions.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Endpoints_leave_resource_checks_to_the_handlers() => Conventions.EndpointsLeaveResourceChecksToHandlers();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]

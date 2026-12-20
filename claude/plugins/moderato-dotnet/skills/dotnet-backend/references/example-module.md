@@ -14,6 +14,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
         services.AddPermissions(BankingPermissions.All);
         services.AddBankingPolicies();
+        services.AddScoped<IAuthorizationHandler, AccountAuthorizationHandler>();   // resource rules: handlers call CanAsync
         services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId"))); // personal data out of the audit

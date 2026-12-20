@@ -11,6 +11,7 @@ using Banking.Api.Customers.BlockCustomer;
 using Banking.Api.Customers.EligibleCustomers;
 using Banking.Api.Customers.GetCustomer;
 using Banking.Api.Customers.RegisterCustomer;
+using Banking.Application.Accounts;
 using Banking.Application.Accounts.ChangeAccountSettings;
 using Banking.Application.Accounts.CloseAccount;
 using Banking.Application.Accounts.CustomerAccounts;
@@ -33,6 +34,7 @@ using Banking.Infrastructure.Database;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Database.Maintenance;
 using Banking.Infrastructure.Sanctions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,6 +64,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
         services.AddPermissions(BankingPermissions.All);
         services.AddBankingPolicies();
+        services.AddScoped<IAuthorizationHandler, AccountAuthorizationHandler>();   // resource rules: handlers call CanAsync
         services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId"))); // personal data out of the audit

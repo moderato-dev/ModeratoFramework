@@ -30,8 +30,8 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`IContextPropagator`|Runs all carriers: `Capture()` → headers; `Restore(...)` → undone in reverse order on dispose|
 |`ContextHeaders`|Header names, see below|
 |`ContextTelemetry`|`ActivitySourceName` = `Moderato.Context`, `RestoreActivityName` = `context.restore`|
-|`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work|
-|`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`; the ASP.NET Core adapter fills it from the claims|
+|`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work. `ClaimsPrincipal Principal`: what a handler authorizes ([Moderato.Authorization](Moderato.Authorization.md))|
+|`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`, or `Set(userId, principal)` (the ASP.NET Core adapter, from the request's principal)|
 
 ## Headers
 |Constant|Header|Carrier|
@@ -52,7 +52,10 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |No or invalid `traceparent`|No activity|
 |Unknown culture name|Current culture kept|
 |User or tenant restored|Set on the new scope; ends with the scope|
-|`CurrentUserAccessor.Set` with another user|`InvalidOperationException` (a scope has one user)|
+|`CurrentUserAccessor.Set` with another user or principal|`InvalidOperationException` (a scope has one user)|
+|`Principal` over HTTP|A copy of the request's principal, permission claims included, plus one identity with `moderato:user-id` = `UserId` (an app on `oid` gets the same owner answer on every edge); `HttpContext.User` and the session stay unchanged|
+|`Principal` in a message or job|One identity with only the user ID (`NameIdentifier`, `moderato:user-id`): permissions do not travel, so a permission rule denies there|
+|`Principal` without a user|Anonymous|
 |Same carrier type added twice|Registered once|
 
 ## Rules

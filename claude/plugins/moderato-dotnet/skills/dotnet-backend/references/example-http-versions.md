@@ -4,20 +4,15 @@ Source: `tests/Banking/src/Banking/Banking.Api/Accounts`. The version of the agg
 
 <!-- snippet: get-account-endpoint -->
 ```csharp
-// Banking.Api/Accounts/GetAccount/GetAccountEndpoint.cs — GET + HEAD, ETag = version; 304 on If-None-Match, no body for HEAD; not the holder's account is 404 too.
+// Banking.Api/Accounts/GetAccount/GetAccountEndpoint.cs — GET + HEAD, ETag = version; 304 on If-None-Match, no body for HEAD. The endpoint checks the permission, the handler the account.
 public sealed class GetAccountEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/accounts/{accountId}",
-            async ([FromRoute] AccountId accountId, ClaimsPrincipal user, [FromServices] IAuthorizationService authorization,
-                   [FromServices] ICurrentUser currentUser, [FromServices] GetAccountHandler handler, HttpContext context,
+            async ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, HttpContext context,
                    CancellationToken cancellationToken) =>
-            {
-                var isStaff = (await authorization.AuthorizeAsync(user, BankingPermissions.AccountsRead)).Succeeded;
-                var viewer = isStaff ? AccountViewer.Staff : AccountViewer.Holder(currentUser.UserId ?? string.Empty);
-                return await handler.HandleAsync(accountId, viewer, cancellationToken)
-                    .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context));
-            })
+                await handler.HandleAsync(accountId, cancellationToken)
+                    .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetAccount")
            .WithSummary("Reads an account.")
            .RequireAuthorization(BankingPolicies.AccountsReadOrReadOwn)

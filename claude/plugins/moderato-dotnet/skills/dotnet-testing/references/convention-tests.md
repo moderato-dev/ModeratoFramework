@@ -14,6 +14,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 |Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|CA2016 forwards|
+|Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|

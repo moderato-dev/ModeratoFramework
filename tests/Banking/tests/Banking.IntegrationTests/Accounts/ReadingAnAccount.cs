@@ -1,6 +1,9 @@
 using System.Net;
+using Banking.Application.Accounts.GetAccount;
 using Banking.Application.Contracts;
 using Banking.IntegrationTests.Fixtures;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
 using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Accounts;
@@ -48,6 +51,25 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
 
         await mine.AssertStatusAsync(HttpStatusCode.OK);
         await theirs.AssertProblemAsync(HttpStatusCode.NotFound, "accounts.not-found");   // existence is not revealed
+    }
+
+    [Fact]
+    public async Task A_holder_reads_their_own_account_in_a_message_or_job_as_over_http()
+    {
+        using var teller = api.Teller();
+        var own = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Mary Kenneth Keller", onlineBankingUserId: "mary"));
+        var other = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("John Backus", onlineBankingUserId: "john"));
+
+        var found = await api.InTenantAsync(BankingApi.Acme, async scope =>
+        {
+            using var restored = scope.GetRequiredService<IContextPropagator>()
+                .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = "mary" }, scope);
+            var handler = scope.GetRequiredService<GetAccountHandler>();
+            return (Mine: (await handler.HandleAsync(own, Cancellation)).IsSuccess,
+                Theirs: (await handler.HandleAsync(other, Cancellation)).IsSuccess);
+        });
+
+        Assert.Equal((true, false), found);
     }
 
     [Fact]

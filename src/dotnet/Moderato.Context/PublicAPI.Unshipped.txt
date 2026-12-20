@@ -27,3 +27,6 @@ Moderato.Context.ICurrentUser.UserId.get -> string?
 static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TCarrier!>! factory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Context.ContextServiceCollectionExtensions.AddModeratoContext(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Context.CurrentUserAccessor.Principal.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.Context.CurrentUserAccessor.Set(string! userId, System.Security.Claims.ClaimsPrincipal! principal) -> void
+Moderato.Context.ICurrentUser.Principal.get -> System.Security.Claims.ClaimsPrincipal!

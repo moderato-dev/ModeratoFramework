@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ using Payments.Api.Payments.ReceiveFakePspNotification;
 using Payments.Api.Payments.RefundPayment;
 using Payments.Application.Contracts;
 using Payments.Application.Contracts.Payments;
+using Payments.Application.Payments;
 using Payments.Application.Payments.CancelPayment;
 using Payments.Application.Payments.FindPayments;
 using Payments.Application.Payments.GetPayment;
@@ -43,6 +45,7 @@ public sealed class PaymentsModule : IModule, IModuleWithEndpoints
     {
         services.AddStronglyTypedValues(PaymentsStronglyTypedValues.Catalog);
         services.AddPermissions(PaymentsPermissions.All);
+        services.AddScoped<IAuthorizationHandler, PaymentAuthorizationHandler>();
         services.AddModeratoLocalization(localization => localization.AddResources(PaymentsMessages.Assembly, PaymentsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit.Entity("payment", AuditLevel.Full));
 

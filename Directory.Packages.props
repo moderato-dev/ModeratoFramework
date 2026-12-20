@@ -21,6 +21,8 @@
     Localization(.Abstractions) ships in Microsoft.AspNetCore.App: reference it only from projects without that framework.
   -->
   <ItemGroup>
+    <!-- Authorization core for host-neutral layers (Moderato.Authorization); ships in Microsoft.AspNetCore.App for web projects. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authorization" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.Caching.SqlServer" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />

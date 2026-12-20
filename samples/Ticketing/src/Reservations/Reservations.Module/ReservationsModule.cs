@@ -1,3 +1,5 @@
+using Reservations.Application.Orders;
+using Microsoft.AspNetCore.Authorization;
 using Catalog.Application.Contracts.Performances;
 using Moderato.Auditing.Primitives;
 using Payments.Application.Contracts.Payments;
@@ -75,6 +77,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
     {
         services.AddStronglyTypedValues(ReservationsStronglyTypedValues.Catalog);
         services.AddPermissions(ReservationsPermissions.All);
+        services.AddScoped<IAuthorizationHandler, OrderAuthorizationHandler>();
         services.AddModeratoLocalization(localization => localization.AddResources(ReservationsMessages.Assembly, ReservationsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("seating", AuditLevel.Full)

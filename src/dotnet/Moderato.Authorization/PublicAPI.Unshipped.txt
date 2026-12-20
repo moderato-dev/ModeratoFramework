@@ -1,0 +1,10 @@
+#nullable enable
+const Moderato.Authorization.ModeratoClaimTypes.CurrentUserId = "moderato:user-id" -> string!
+const Moderato.Authorization.ModeratoClaimTypes.Permission = "permission" -> string!
+Moderato.Authorization.AuthorizationServiceExtensions
+Moderato.Authorization.ClaimsPrincipalExtensions
+Moderato.Authorization.ModeratoClaimTypes
+static Moderato.Authorization.AuthorizationServiceExtensions.CanAsync(this Microsoft.AspNetCore.Authorization.IAuthorizationService! authorization, System.Security.Claims.ClaimsPrincipal! user, object! resource, Microsoft.AspNetCore.Authorization.Infrastructure.OperationAuthorizationRequirement! operation) -> System.Threading.Tasks.Task<bool>!
+static Moderato.Authorization.ClaimsPrincipalExtensions.FindUserId(this System.Security.Claims.ClaimsPrincipal! user) -> string?
+static Moderato.Authorization.ClaimsPrincipalExtensions.HasPermission(this System.Security.Claims.ClaimsPrincipal! user, string! permission, string! claimType = "permission") -> bool
+static Moderato.Authorization.ModeratoClaimTypes.UserId.get -> System.Collections.Generic.IReadOnlyList<string!>!
