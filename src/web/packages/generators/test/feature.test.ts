@@ -125,7 +125,7 @@ describe('The feature template', () => {
 
   it('loads its pages lazily and guards navigation with a permission', () => {
     expect(template.files['src/routes.ts']).toContain(
-      "lazyRouteComponent(() => import('./pages/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
+      "lazyRouteComponent(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
     );
     expect(template.files['src/index.ts']).toContain("permission: 'customer-notes.read'");
   });
@@ -134,19 +134,21 @@ describe('The feature template', () => {
     expect(template.starterOpenApi).toContain('"/api/notes/customer-notes"');
     expect(template.starterOpenApi).toContain('"operationId": "ListCustomerNotes"');
     expect(template.starterOpenApi).not.toContain('{id}');
-    expect(template.files['test/CustomerNotes.test.tsx']).toContain("url.pathname === '/api/notes/customer-notes'");
+    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']).toContain(
+      "url.pathname === '/api/notes/customer-notes'",
+    );
   });
 
   it('calls the list operation with the Page and PageSize the backend takes, and has no detail page', () => {
     expect(template.files['src/api/index.ts']).toContain('{ Page: page, PageSize: pageSize }');
     expect(template.files['src/api/index.ts']).not.toContain('search:');
-    expect(template.files['src/pages/CustomerNotesListPage.tsx']).toContain('totalPages ?? 0');
+    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain('totalPages ?? 0');
     expect(Object.keys(template.files).filter((f) => f.includes('DetailPage'))).toEqual([]);
     expect(template.files['src/routes.ts']).not.toContain('Detail');
   });
 
   it('keeps UI plumbing out: pages use contract components only', () => {
-    const page = template.files['src/pages/CustomerNotesListPage.tsx']!;
+    const page = template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']!;
     expect(page).toContain("from '@moderato-dev/ui-contracts'");
     expect(page).not.toMatch(/className=|<div|<table/);
   });

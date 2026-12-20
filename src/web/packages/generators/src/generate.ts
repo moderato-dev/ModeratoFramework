@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { generateClient, hasTaggedOperations, starterMarker } from '@moderato-dev/api/node';
 import { generateMessageTypes } from '@moderato-dev/i18n/node';
-import { featureTemplate, hostDocument, type FeatureOptions } from './feature.js';
+import { featureTemplate, hostDocument, type FeatureOptions } from './feature/index.js';
 
 /** Every file of the feature, including the generated API client and message types, so it builds at once. */
 export async function renderFeature(

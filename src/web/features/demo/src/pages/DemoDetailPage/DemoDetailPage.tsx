@@ -2,8 +2,8 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { DescriptionList, PageHeader, Stack } from '@moderato-dev/ui-contracts';
 import { useRouteParams } from '@moderato-dev/shell';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { getDemo } from '../api/index.js';
-import { demoDetailRoute as route } from '../routes.js';
+import { getDemo } from '../../api/index.js';
+import { demoDetailRoute as route } from '../../routes.js';
 
 export function DemoDetailPage() {
   const { t } = useTranslation('demo');

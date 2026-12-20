@@ -13,8 +13,8 @@ import {
 import { useRouteSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { listDemo } from '../api/index.js';
-import { demoListRoute as route } from '../routes.js';
+import { listDemo } from '../../api/index.js';
+import { demoListRoute as route } from '../../routes.js';
 
 interface Item {
   id: string;
