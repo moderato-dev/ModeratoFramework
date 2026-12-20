@@ -3,7 +3,7 @@
 //   node scripts/e2e/run.mjs                    E2E-fast, every area
 //   node scripts/e2e/run.mjs --affected         only the areas the change touches (scripts/e2e/affected-tags.mjs); none: exit 0
 //   node scripts/e2e/run.mjs --grep @booking    one or more tags ("@catalog|@booking")
-//   node scripts/e2e/run.mjs --full             E2E-full (Service Bus + Hangfire): not available, framework #210
+//   node scripts/e2e/run.mjs --full             E2E-full: the host through tools/E2eHost on the Service Bus emulator (MODERATO_TEST_SERVICEBUS) + Hangfire
 //   --no-build: reuse the last build · --keep: keep the database
 // Needs MODERATO_TEST_SQL (server level). Per run: a fresh database ticketing_e2e_<random>, migrated (src/Ticketing.Migrator) and seeded; FakeOidc
 // (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/js/apps/web/dist) as processes;
@@ -33,16 +33,16 @@ if (!process.env.MODERATO_TEST_SQL) {
   console.error('e2e: set MODERATO_TEST_SQL (devcontainer: eval "$(bash scripts/dev/start-sql.sh)").');
   process.exit(2);
 }
-if (has('--full')) {
-  // The host chooses its adapters in code: in-process in Development and Testing. A host process for E2E-full that runs Service Bus
-  // and Hangfire waits for a framework decision (moderato framework #210); flow tests on the production adapters still run.
-  console.error('e2e: --full is not available: the host runs in-process adapters in Development and Testing (framework #210).');
+if (has('--full') && !process.env.MODERATO_TEST_SERVICEBUS) {
+  console.error('e2e: --full needs MODERATO_TEST_SERVICEBUS, the emulator\'s connection string (docker compose --profile servicebus up -d).');
   process.exit(2);
 }
+// The host chooses in-process adapters in Development; E2E-full serves it through tools/E2eHost, which replaces them in code.
+const hostProject = has('--full') ? 'tools/E2eHost' : 'src/Ticketing.Host';
 
 const started = Date.now();
 if (!has('--no-build')) {
-  for (const project of ['src/Ticketing.Host', 'src/Ticketing.Migrator', 'tools/FakeOidc', 'tools/FakePsp', 'tools/E2eDatabase']) run('dotnet', ['build', project, '-nologo', '-v', 'q']);
+  for (const project of [hostProject, 'src/Ticketing.Migrator', 'tools/FakeOidc', 'tools/FakePsp', 'tools/E2eDatabase']) run('dotnet', ['build', project, '-nologo', '-v', 'q']);
   run('pnpm', ['turbo', 'run', 'build', '--filter=@ticketing/web...']);
 }
 
@@ -82,7 +82,7 @@ try {
   run('dotnet', dotnetRun('src/Ticketing.Host', '--', 'seed'), { env });
   start('fake-oidc', 'tools/FakeOidc');
   start('fake-psp', 'tools/FakePsp');
-  start('host', 'src/Ticketing.Host');
+  start('host', hostProject);
   await waitFor('http://localhost:5290/.well-known/openid-configuration', 'fake-oidc');
   await waitFor('http://localhost:5280/health', 'fake-psp');
   await waitFor('http://localhost:5180/health/ready', 'host');

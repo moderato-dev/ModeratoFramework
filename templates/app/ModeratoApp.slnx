@@ -12,6 +12,9 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/E2eDatabase/E2eDatabase.csproj" />
+    <!--#if (hangfire || serviceBus) -->
+    <Project Path="tools/E2eHost/E2eHost.csproj" />
+    <!--#endif -->
     <!--#if (signIn) -->
     <Project Path="tools/FakeOidc/FakeOidc.csproj" />
     <!--#endif -->

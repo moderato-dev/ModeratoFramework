@@ -275,6 +275,12 @@
           ]
         },
         {
+          "condition": "(!hangfire && !serviceBus)",
+          "exclude": [
+            "tools/E2eHost/**"
+          ]
+        },
+        {
           "condition": "(authNone)",
           "exclude": [
             "tools/FakeOidc/**",

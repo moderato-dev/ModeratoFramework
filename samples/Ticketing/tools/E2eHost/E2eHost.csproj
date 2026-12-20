@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The host of E2E-full (scripts/e2e/run.mjs full): Ticketing.Host on Azure Service Bus (the emulator, MODERATO_TEST_SERVICEBUS) and
+    Hangfire. The host chooses in-process adapters in Development; this tool replaces them in code, as the flow tests' fixture does,
+    and serves the host on Kestrel (https://localhost:7180, http://localhost:5180). NOT deployed.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>E2eHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
+  </ItemGroup>
+</Project>

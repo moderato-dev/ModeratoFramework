@@ -88,7 +88,7 @@ Demo: start the stack above, `pnpm build`, open https://localhost:7180 and pick 
 ### End-to-end tests (Playwright, `src/js/apps/e2e`)
 ```bash
 node scripts/e2e/run.mjs --affected   # E2E-fast, only the areas this change touches (after every ticket); MODERATO_TEST_SQL set
-node scripts/e2e/run.mjs              # all: @catalog, @booking, @backoffice · --grep @booking · --full: Service Bus + Hangfire
+node scripts/e2e/run.mjs              # all: @catalog, @booking, @backoffice · --grep @booking · --full: Service Bus + Hangfire (host via tools/E2eHost)
 ```
 Builds, creates `ticketing_e2e_<random>` (migrated + seeded), starts FakeOidc, FakePsp and the host, runs Chromium, drops the
 database; logs in `artifacts/e2e/`. Paths → tags: `src/js/apps/e2e/areas.json`. First time: `npx playwright install chromium`
