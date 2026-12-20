@@ -147,7 +147,8 @@ export const assemblyMarker = (id) => [
 export const tracksPublicApi = ({ analyzer, meta }) => !analyzer && !meta;
 export const publicApiFile = '#nullable enable\n';
 
-// #28: like the native AddDbContext, a registration on the services or a host builder is Add*; Get* only reads.
+// #28: like the native AddDbContext, a registration on the services or a host builder is Add*; Get* only reads;
+// Replace* swaps one already registered (native services.Replace), e.g. an adapter in a test fixture.
 // Map*/Use* on the built app or the endpoints and Use* on a Moderato builder are other receivers, so not checked.
 const registrationReceiver = /^static ([\w.]+?)\.(\w+)(?:<[^>]*>)?\(this (?:Microsoft\.Extensions\.DependencyInjection\.IServiceCollection|Microsoft\.Extensions\.Hosting\.IHostApplicationBuilder|Microsoft\.AspNetCore\.Builder\.WebApplicationBuilder|Microsoft\.Extensions\.Hosting\.IHostBuilder)!? /;
 
@@ -157,7 +158,7 @@ const extensionBlockRegistration = /^([\w.]+?)\.extension\((?:Microsoft\.Extensi
 /** A PublicAPI.*.txt line that registers services under another name than Add*: the message, else undefined. */
 export function registrationNameViolation(line) {
   const match = registrationReceiver.exec(line) ?? extensionBlockRegistration.exec(line);
-  if (!match || /^(Add|Get)[A-Z]/.test(match[2])) return undefined;
+  if (!match || /^(Add|Get|Replace)[A-Z]/.test(match[2])) return undefined;
   return `${match[1]}.${match[2]}: a registration on the services or a host builder is named Add* (#28), like AddDbContext`;
 }
 
@@ -167,7 +168,7 @@ const genericRegistration = /public static [^(;{]*?\b(\w+)<[^>]*>\(\s*this (\w+)
 /** C# source: one message per generic extension constrained to a host builder whose name is not Add* or Get*. */
 export function genericRegistrationViolations(source, file) {
   return [...source.matchAll(genericRegistration)]
-    .filter(([, name]) => !/^(Add|Get)[A-Z]/.test(name))
+    .filter(([, name]) => !/^(Add|Get|Replace)[A-Z]/.test(name))
     .map(([, name, , receiver]) => `${file}: ${name} extends a ${receiver}: a registration is named Add* (#28), like AddDbContext`);
 }
 

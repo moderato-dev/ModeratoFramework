@@ -27,7 +27,7 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
 - Host: each host's `AppModules.cs` (called from `Program.cs` as `builder.AddAppModules()`) adds its modules and adapters: `builder.AddReferencedModules()` (generated `AddModule<T>()` per referenced module) or an explicit `builder.AddModule<BankingModule>()` list for a subset (ADR-0044); `HostConventions.EverySubscriptionAndJobHasAHost` checks every subscription and job has a host; host pipeline: [api.md](api.md#host-pipeline).
 - `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedValues` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
 - Explicit extension methods; no runtime scanning; generated registration only at compile time through `AddReferencedModules()` (ADR-0044, #131); no mediator.
-- Names (#28): a registration on `IServiceCollection` or a host builder is `Add*` (`AddModeratoJobs`, `Add<M>Database`); `Map*`/`Use*` on the app and endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set.
+- Names (#28): a registration on `IServiceCollection` or a host builder is `Add*` (`AddModeratoJobs`, `Add<M>Database`), `Replace*` when it swaps one already registered (native `services.Replace`; `ReplaceModeratoJobsAdapter` in a test fixture); `Map*`/`Use*` on the app and endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set.
 
 ## Handlers
 - One per use case; only coordinates: convert input, load, call domain, save. Returns `Result<TResponse, TError>`.
