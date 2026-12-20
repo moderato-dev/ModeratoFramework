@@ -10,6 +10,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Sign-in scheme|A named authentication handler per app (`oidc`, `windows`, `local`, `persona`)|Authentication scheme (`AddOpenIdConnect`, `AddNegotiate`, `SignInManager`)|ADR-0036, ADR-0026|
 |Role|Named set of permissions; belongs to the app user, never to a login|`ClaimTypes.Role`|ADR-0036, #83|
 |Permission|Right to run a use case or action (`<module>.<area>.<action>`), defined in code per module; granularity is the module's choice, framework modules one per use case|Authorization policy + requirement (`RequireAuthorization`)|ADR-0039, `security`|
+|Operation (authorization)|What a caller does with one resource (`OrderOperations.Read`); a resource handler decides who may, the use-case handler asks `CanAsync`|`OperationAuthorizationRequirement`, `AuthorizationHandler<TRequirement, TResource>`|#211, `Moderato.Authorization`|
 |Permission category / level|Display group of permissions (like Azure DevOps PAT scopes) / optional preset of dependent permissions; storage stays explicit permissions|-|ADR-0039, #83|
 |Role source|The one origin of an app user's roles per app/environment (claims, groups, database, own)|-|ADR-0036 (`IRoleSource`)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`)|

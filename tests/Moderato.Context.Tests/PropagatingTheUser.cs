@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Context.Tests;
@@ -38,6 +39,19 @@ public sealed class PropagatingTheUser : IDisposable
             .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = "user-42" }, scope.ServiceProvider);
 
         Assert.Equal("user-42", scope.ServiceProvider.GetRequiredService<ICurrentUser>().UserId);
+    }
+
+    [Fact]
+    public void Restores_a_principal_of_the_user_id_without_its_permissions()
+    {
+        using var scope = _provider.CreateScope();
+
+        using var restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>()
+            .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = "user-42" }, scope.ServiceProvider);
+
+        var principal = scope.ServiceProvider.GetRequiredService<ICurrentUser>().Principal;
+        Assert.Equal("user-42", principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+        Assert.Single(principal.Claims);
     }
 
     [Fact]

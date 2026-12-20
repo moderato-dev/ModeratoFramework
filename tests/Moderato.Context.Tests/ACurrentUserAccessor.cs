@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Context.Tests;
@@ -35,6 +36,41 @@ public sealed class ACurrentUserAccessor
         accessor.Set("user-42");
 
         Assert.Throws<InvalidOperationException>(() => accessor.Set("user-43"));
+    }
+
+    [Fact]
+    public void Has_an_anonymous_principal_until_a_user_is_set() =>
+        Assert.False(new CurrentUserAccessor().Principal.Identity?.IsAuthenticated);
+
+    [Fact]
+    public void Has_a_principal_of_the_user_id_when_only_the_id_is_set()
+    {
+        var accessor = new CurrentUserAccessor();
+
+        accessor.Set("user-42");
+
+        Assert.True(accessor.Principal.Identity?.IsAuthenticated);
+        Assert.Equal("user-42", accessor.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+    }
+
+    [Fact]
+    public void Keeps_the_principal_the_edge_signed_in()
+    {
+        var accessor = new CurrentUserAccessor();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42"), new Claim("permission", "orders.read")], "Cookies"));
+
+        accessor.Set("user-42", principal);
+
+        Assert.Same(principal, accessor.Principal);
+    }
+
+    [Fact]
+    public void Refuses_another_principal_once_set()
+    {
+        var accessor = new CurrentUserAccessor();
+        accessor.Set("user-42", new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies")));
+
+        Assert.Throws<InvalidOperationException>(() => accessor.Set("user-42", new ClaimsPrincipal(new ClaimsIdentity([], "Cookies"))));
     }
 
     [Theory]

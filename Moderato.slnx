@@ -24,6 +24,7 @@
   <Folder Name="/Level1/">
     <Project Path="src/dotnet/Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <Project Path="src/dotnet/Moderato.Authorization/Moderato.Authorization.csproj" />
     <Project Path="src/dotnet/Moderato.Context/Moderato.Context.csproj" />
     <Project Path="src/dotnet/Moderato.Domain/Moderato.Domain.csproj" />
     <Project Path="src/dotnet/Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
@@ -34,11 +35,12 @@
     <Project Path="src/dotnet/Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging/Moderato.Messaging.csproj" />
-    <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Project Path="src/dotnet/Moderato.Modularity.Generators/Moderato.Modularity.Generators.csproj" />
+    <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
+    <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
     <Project Path="tests/Moderato.Domain.Tests/Moderato.Domain.Tests.csproj" />
     <Project Path="tests/Moderato.Idempotency.Abstractions.Tests/Moderato.Idempotency.Abstractions.Tests.csproj" />
@@ -49,8 +51,8 @@
     <Project Path="tests/Moderato.Messaging.Abstractions.Tests/Moderato.Messaging.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.InProcess.Tests/Moderato.Messaging.InProcess.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.Tests/Moderato.Messaging.Tests.csproj" />
-    <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
     <Project Path="tests/Moderato.Modularity.Generators.Tests/Moderato.Modularity.Generators.Tests.csproj" />
+    <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
   </Folder>

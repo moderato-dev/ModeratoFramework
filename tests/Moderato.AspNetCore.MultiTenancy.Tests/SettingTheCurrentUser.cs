@@ -41,6 +41,16 @@ public sealed class SettingTheCurrentUser
         Assert.Equal("object-42", await GetUserAsync(client));
     }
 
+    [Fact]
+    public async Task Exposes_the_signed_in_principal_for_authorization()
+    {
+        await using var app = await TestApp.StartAsync(web => web.MapGet("/principal",
+            (ICurrentUser user, Microsoft.AspNetCore.Http.HttpContext http) => ReferenceEquals(user.Principal, http.User) ? "request" : "other"));
+        using var client = app.CreateClient(userId: "alice");
+
+        Assert.Equal("request", await client.GetStringAsync(new Uri("/principal", UriKind.Relative), TestContext.Current.CancellationToken));
+    }
+
     private static void MapUserEcho(WebApplication app) => app.MapGet("/me", (ICurrentUser user) => user.UserId ?? "anonymous");
 
     private static Task<string> GetUserAsync(HttpClient client) =>

@@ -1,7 +1,6 @@
 using Payments.Application.Contracts.Payments;
 using Payments.Application.Payments.GetPayment;
 using Payments.Domain.Shared.Payments;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +8,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Context;
 
 namespace Payments.Api.Payments.GetPaymentForOrder;
 
@@ -22,9 +20,9 @@ public sealed class GetPaymentForOrderEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/orders/{orderId}/payment",
-            async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler, [FromServices] ICurrentUser user,
-                   [FromServices] IAuthorizationService authorization, HttpContext context, CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, await PaymentCallers.ReaderAsync(user, context.User, authorization), cancellationToken)
+            async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler,
+                   HttpContext context, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetPaymentForOrder")
            .WithSummary("Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.")

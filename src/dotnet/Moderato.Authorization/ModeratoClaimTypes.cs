@@ -1,0 +1,13 @@
+using System.Security.Claims;
+
+namespace Moderato.Authorization;
+
+/// <summary>The claim types the framework reads by default.</summary>
+public static class ModeratoClaimTypes
+{
+    /// <summary>One claim per permission (ADR-0039); the default of <c>PermissionOptions.ClaimType</c>.</summary>
+    public const string Permission = "permission";
+
+    /// <summary>The user ID claims, first match wins: <see cref="ClaimTypes.NameIdentifier"/>, then <c>sub</c>; the default of <c>CurrentUserOptions.UserIdClaimTypes</c>.</summary>
+    public static IReadOnlyList<string> UserId { get; } = [ClaimTypes.NameIdentifier, "sub"];
+}

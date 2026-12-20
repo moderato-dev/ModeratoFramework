@@ -1,7 +1,6 @@
 using Reservations.Application.Contracts;
 using Reservations.Application.Orders.RemoveDiscountCode;
 using Reservations.Domain.Shared.Orders;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +8,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Context;
 
 namespace Reservations.Api.Orders.RemoveDiscountCode;
 
@@ -19,9 +17,8 @@ public sealed class RemoveDiscountCodeEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapDelete("/orders/{orderId}/discount-code",
-            async ([FromRoute] OrderId orderId, [FromServices] RemoveDiscountCodeHandler handler, [FromServices] ICurrentUser user,
-                   [FromServices] IAuthorizationService authorization, HttpContext context, CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, await OrderCallers.ManagerAsync(user, context.User, authorization), cancellationToken).ToNoContent())
+            async ([FromRoute] OrderId orderId, [FromServices] RemoveDiscountCodeHandler handler, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, cancellationToken).ToNoContent())
            .WithName("RemoveDiscountCode")
            .WithSummary("Removes the discount code from a pending order; the group discount stays automatic.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
