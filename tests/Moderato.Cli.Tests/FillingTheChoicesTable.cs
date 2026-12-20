@@ -49,6 +49,14 @@ public sealed class FillingTheChoicesTable
         Assert.Equal($"|Identity provider · sign-in|{row}|", Row(Fill($$"""{ "name": "Ticketing", "auth": "{{auth}}" }"""), "Identity provider · sign-in"));
     }
 
+    [Theory]
+    [InlineData("oidc", "OpenID Connect (Entra ID, Entra External ID or Google) · bearer tokens")]
+    [InlineData("windows", "Windows (Negotiate: Kerberos/NTLM) · BFF")]
+    public void Bearer_tokens_fill_the_identity_provider_row_where_the_sign_in_allows_them(string auth, string row)
+    {
+        Assert.Equal($"|Identity provider · sign-in|{row}|", Row(Fill($$"""{ "name": "Ticketing", "auth": "{{auth}}", "apiAuth": "bearer" }"""), "Identity provider · sign-in"));
+    }
+
     [Fact]
     public void A_ticket_system_without_a_key_keeps_the_key_placeholder()
     {

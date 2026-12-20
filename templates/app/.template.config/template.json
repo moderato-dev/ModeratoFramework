@@ -125,6 +125,22 @@
         }
       ]
     },
+    "apiAuth": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "bff",
+      "description": "How the API authenticates the signed-in user (not with --auth none): one line in the host's Program.cs and its package. Switch later: change that line (+ package).",
+      "choices": [
+        {
+          "choice": "bff",
+          "description": "The cookie BFF on this host (Moderato.AspNetCore.Bff, builder.AddModeratoBff()): the web app signs in at /bff/login, the session cookie authenticates the API."
+        },
+        {
+          "choice": "bearer",
+          "description": "Bearer tokens only (builder.AddModeratoBearer(), Authentication:Schemes:Bearer), e.g. for a frontend hosted elsewhere. With --auth fake or oidc only: windows and local sign in through the BFF."
+        }
+      ]
+    },
     "tenants": {
       "type": "parameter",
       "datatype": "text",
@@ -244,6 +260,14 @@
     "signIn": {
       "type": "computed",
       "value": "(auth != \"none\")"
+    },
+    "bearer": {
+      "type": "computed",
+      "value": "(apiAuth == \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"
+    },
+    "bff": {
+      "type": "computed",
+      "value": "(auth != \"none\" && !(apiAuth == \"bearer\" && (auth == \"fake\" || auth == \"oidc\")))"
     },
     "hasLocalJs": {
       "type": "computed",

@@ -4,19 +4,6 @@ namespace Ticketing.Host;
 public static class HostSettings
 {
     /// <summary>
-    /// <c>Bff</c> (default): the frontend signs in through the cookie BFF on this host (<c>Moderato:Bff</c>), the session cookie
-    /// authenticates the API. <c>JwtBearer</c>: bearer tokens only (<c>Authentication:Schemes:Bearer</c>), e.g. for a frontend
-    /// hosted elsewhere.
-    /// </summary>
-    public const string Authentication = "Host:Authentication";
-
-    /// <summary>Whether <see cref="Authentication"/> is the cookie BFF (anything but <c>JwtBearer</c>).</summary>
-    /// <param name="configuration">The configuration.</param>
-    /// <returns><see langword="true"/> for the BFF.</returns>
-    public static bool IsBff(IConfiguration configuration) =>
-        !string.Equals(configuration?[Authentication], "JwtBearer", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
     /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see <see cref="FrontendHosting"/>);
     /// no build there: the host serves the API only.
     /// </summary>

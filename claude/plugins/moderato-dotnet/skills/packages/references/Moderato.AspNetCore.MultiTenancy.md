@@ -4,9 +4,10 @@ The request's user and tenant: fills `ICurrentUser` from the signed-in principal
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.MultiTenancy" />` (or via `Moderato.Layer.Api`)
-2. `services.AddModeratoCurrentUser()`; multi-tenant apps also `services.AddModeratoTenantResolution()` and an `ITenantCatalog` (`AddModeratoMultiTenancy(configuration)` or the tenant module's).
+2. Web host: `builder.AddModeratoDefaults(cultures)` ([Moderato.Hosting](Moderato.Hosting.md)) adds the current user; multi-tenant apps `builder.AddModeratoMultiTenancy()` (tenants from `Moderato:MultiTenancy:Tenants` + `AddModeratoTenantResolution()`), and `app.UseModerato()` puts both middlewares in place. By hand: `services.AddModeratoCurrentUser()`, `services.AddModeratoTenantResolution()` and an `ITenantCatalog` (`AddModeratoMultiTenancy(configuration)` or the tenant module's).
 
 ## Middleware order
+`UseModerato()` adds them in this order; an ejected pipeline keeps it:
 ```csharp
 app.UseExceptionHandler();          // problems for everything below
 app.UseAuthentication();

@@ -16,7 +16,8 @@ builder.Services.AddOpenApi("v1");                     // in the host project: t
 builder.AddAppModules();
 
 var app = builder.Build();
-app.UseModerato(beforeAuthentication: app => app.UseFrontend());
+var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);   // the template's built web app
+app.UseModerato(beforeAuthentication: frontend is null ? null : web => web.UseFrontend(frontend));
 await app.RunAsync();
 ```
 Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Moderato.AspNetCore.Bff` package; its session store line goes with it).

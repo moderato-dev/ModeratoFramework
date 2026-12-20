@@ -116,13 +116,13 @@ try {
 
   // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
   // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
-  step('moderato-app without --auth fails; --auth none, windows and local generate and build');
+  step('moderato-app without --auth fails; --auth none, windows, local and --api-auth bearer generate and build');
   if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
   dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
-  if (/Bff|JwtBearer|Authentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
+  if (/Bff|Bearer|"Authentication"|AddAuthentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
   // Default adapters (--jobs inmemory, --messaging inprocess): only the in-process ones, no Hangfire or Service Bus package (#210).
   const noSignInPackages = ['Host', 'Migrator'].map((p) => readFileSync(noSignIn('src', `NoSignIn.${p}`, `NoSignIn.${p}.csproj`), 'utf8')).join('');
   if (/Moderato\.Jobs\.Hangfire|Moderato\.Messaging\.AzureServiceBus/.test(noSignInPackages)) throw new Error('the default adapters still reference Hangfire or Service Bus');
@@ -137,19 +137,24 @@ try {
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
   if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('IdentityMigrations.MigrateUp')) throw new Error('--auth local does not migrate the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
+  // --api-auth bearer (#207): one line in Program.cs, no BFF package.
+  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
+  if (!bearerHost.includes('builder.AddModeratoBearer();') || /AddModeratoBff\(|Moderato\.AspNetCore\.Bff/.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
     const locales = join(work, generated, 'src', 'js', 'apps', 'web', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
   }
   // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }
   rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
+  rmSync(join(work, 'BearerApi'), { recursive: true, force: true });
 
   // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
   // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
