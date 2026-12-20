@@ -44,7 +44,9 @@ public sealed partial class ReceiveFakePspNotificationEndpoint : IEndpoint
 
                 return await handler.HandleAsync(notification, cancellationToken).ToResult(outcome =>
                 {
-                    if (outcome == NotificationOutcome.UnknownPayment) LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
+                    if (outcome == NotificationOutcome.UnknownPayment)
+                        LogUnknownPayment(logger, notification.EventId, notification.PaymentId.Value);
+
                     return TypedResults.Ok();
                 });
             })

@@ -29,13 +29,16 @@ public sealed class HeaderTenantResolver : ITenantResolver
 }
 
 // Webhook: anonymous, no tenant from the request; the payload names it
-app.MapPost("/webhooks/payments", PaymentWebhookAsync).AllowAnonymous().SkipTenantResolution();
+app.MapPost("/webhooks/payments",
+        async ([FromBody] PaymentNotification notification, [FromServices] TenantSelection tenant, CancellationToken cancellationToken) =>
+        {
+            if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken))
+                return TypedResults.NotFound();
 
-private static async Task<IResult> PaymentWebhookAsync(PaymentNotification notification, TenantSelection tenant, CancellationToken cancellationToken)
-{
-    if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken)) return TypedResults.NotFound();
-    ...   // runs in the payload's tenant from here
-}
+            ...   // runs in the payload's tenant from here
+        })
+   .AllowAnonymous()
+   .SkipTenantResolution();
 ```
 
 ## Behaviour
