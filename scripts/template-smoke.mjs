@@ -44,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 6 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2); worker tenants = host tenants: 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 9 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 9 (web host 7, with the worker 2); worker tenants = host tenants: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -123,6 +123,9 @@ try {
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
   if (/Bff|JwtBearer|Authentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
+  // Default adapters (--jobs inmemory, --messaging inprocess): only the in-process ones, no Hangfire or Service Bus package (#210).
+  const noSignInPackages = ['Host', 'Migrator'].map((p) => readFileSync(noSignIn('src', `NoSignIn.${p}`, `NoSignIn.${p}.csproj`), 'utf8')).join('');
+  if (/Moderato\.Jobs\.Hangfire|Moderato\.Messaging\.AzureServiceBus/.test(noSignInPackages)) throw new Error('the default adapters still reference Hangfire or Service Bus');
   dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');

@@ -3,7 +3,7 @@
 //   node scripts/e2e/run.mjs                    E2E-fast, every area
 //   node scripts/e2e/run.mjs --affected         only the areas the change touches (scripts/e2e/affected-tags.mjs); none: exit 0
 //   node scripts/e2e/run.mjs --grep @booking    one or more tags ("@catalog|@booking")
-//   node scripts/e2e/run.mjs --full             E2E-full: Service Bus emulator (MODERATO_TEST_SERVICEBUS) + Hangfire
+//   node scripts/e2e/run.mjs --full             E2E-full (Service Bus + Hangfire): not available, framework #210
 //   --no-build: reuse the last build · --keep: keep the database
 // Needs MODERATO_TEST_SQL (server level). Per run: a fresh database moderatoapp_e2e_<random>, migrated (src/ModeratoApp.Migrator) and seeded; FakeOidc
 // (:5290, personas.json; only when the app has sign-in) and the host (https://localhost:7180, serves src/js/apps/web/dist) as processes;
@@ -34,8 +34,10 @@ if (!process.env.MODERATO_TEST_SQL) {
   console.error('e2e: set MODERATO_TEST_SQL (devcontainer: eval "$(bash scripts/dev/start-sql.sh)").');
   process.exit(2);
 }
-if (has('--full') && !process.env.MODERATO_TEST_SERVICEBUS) {
-  console.error('e2e: --full needs MODERATO_TEST_SERVICEBUS, the emulator\'s connection string (docker compose --profile servicebus up -d).');
+if (has('--full')) {
+  // The host chooses its adapters in code: in-process in Development and Testing. A host process for E2E-full that runs Service Bus
+  // and Hangfire waits for a framework decision (moderato framework #210); flow tests on the production adapters still run.
+  console.error('e2e: --full is not available: the host runs in-process adapters in Development and Testing (framework #210).');
   process.exit(2);
 }
 
@@ -54,12 +56,6 @@ const env = {
   ConnectionStrings__Identity: connectionString,
   ConnectionStrings__Jobs: connectionString,
   Host__FrontendPath: resolve(root, 'src/js/apps/web/dist'),
-  ...(has('--full') && {
-    Host__MessagingTransport: 'AzureServiceBus',
-    Host__JobsAdapter: 'Hangfire',
-    ConnectionStrings__servicebus: process.env.MODERATO_TEST_SERVICEBUS,
-    Moderato__Messaging__AzureServiceBus__ConnectionStringName: 'servicebus',
-  }),
 };
 
 const processes = [];

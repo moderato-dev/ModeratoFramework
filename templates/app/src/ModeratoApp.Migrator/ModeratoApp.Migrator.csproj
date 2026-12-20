@@ -19,7 +19,9 @@
     <PackageReference Include="Moderato.Modules.Identity.Migrations" />
     <!--#endif -->
     <!-- Hangfire's own schema, when Hangfire runs the jobs. -->
+    <!--#if (hangfire) -->
     <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <!--#endif -->
     <ProjectReference Include="../*/*.Database.Migrations/*.Database.Migrations.csproj" />
     <!-- MigrateReferencedModules(...): one MigrateUp per referenced module, found at compile time. -->
     <PackageReference Include="Moderato.Modularity.Generators" />

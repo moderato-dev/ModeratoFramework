@@ -116,7 +116,7 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 ```csharp
 protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
 protected override Task MigrateAsync(string connectionString, CancellationToken ct) =>
-    DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), ct);   // + settings, e.g. { ["Host:JobsAdapter"] = "Hangfire" }
+    DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), ct);   // + settings the Migrator reads, if any
 ```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).

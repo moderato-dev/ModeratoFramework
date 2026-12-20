@@ -96,7 +96,7 @@ services.AddMessaging(Name, messaging => messaging
 - A module may subscribe to its own integration events (`Publishes<T>()` and `On<T>()` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
 - The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
 - One subscription per module per message type (`<module>.<type>`). Another module subscribes to the publisher's contract type with its own handler.
-- Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (default) or `m.UseAzureServiceBus()`, chosen by configuration (`Host:MessagingTransport`). Exactly one transport.
+- Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (Development and Testing) or `m.UseAzureServiceBus()`, chosen in code by an environment branch (no `Host:*` key; snippet in [jobs.md](jobs.md#host-adapter-chosen-in-code)); the host references only the transport it chose (`--messaging azureservicebus`). Exactly one transport. A test on Service Bus replaces it in its fixture: `services.ReplaceModeratoMessagingTransport(m => m.UseAzureServiceBus())`.
 - Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
 
 ## Audit records travel the same way

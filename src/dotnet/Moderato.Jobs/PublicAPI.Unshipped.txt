@@ -114,6 +114,7 @@ static Moderato.Jobs.JobProcessing.operator ==(Moderato.Jobs.JobProcessing? left
 static Moderato.Jobs.JobsHostApplicationBuilderExtensions.AddModeratoJobs(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Jobs.ModeratoJobsBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.Jobs.JobsServiceCollectionExtensions.AddJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! moduleName, System.Action<Moderato.Jobs.ModuleJobsBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Jobs.JobsServiceCollectionExtensions.AddModeratoJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Jobs.ModeratoJobsBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Jobs.JobsServiceCollectionExtensions.ReplaceModeratoJobsAdapter(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Jobs.ModeratoJobsBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Jobs.RecurringJobDefinition.operator !=(Moderato.Jobs.RecurringJobDefinition? left, Moderato.Jobs.RecurringJobDefinition? right) -> bool
 static Moderato.Jobs.RecurringJobDefinition.operator ==(Moderato.Jobs.RecurringJobDefinition? left, Moderato.Jobs.RecurringJobDefinition? right) -> bool
 ~override Moderato.Jobs.JobAttemptOutcome.Equals(object obj) -> bool

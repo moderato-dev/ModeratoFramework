@@ -128,7 +128,7 @@ public sealed class RunningTheCommandLine : IDisposable
     [Fact]
     public void An_interactive_run_asks_for_the_missing_values()
     {
-        var exit = Run(new RecordingProcesses(), ["new", "--dry-run"], input: new StringReader("Ticketing\n\n\nfunctions\nfake\n\n\n\n"));
+        var exit = Run(new RecordingProcesses(), ["new", "--dry-run"], input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("\"name\": \"Ticketing\"", _out.ToString(), StringComparison.Ordinal);
@@ -138,7 +138,7 @@ public sealed class RunningTheCommandLine : IDisposable
     [Fact]
     public void An_interactive_run_asks_for_auth_with_its_choices_until_one_is_given()
     {
-        var exit = Run(new RecordingProcesses(), ["new", "Ticketing", "--dry-run"], input: new StringReader("\n\n\n\noidc\n\n\n\n"));
+        var exit = Run(new RecordingProcesses(), ["new", "Ticketing", "--dry-run"], input: new StringReader("\n\n\n\n\n\noidc\n\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("auth [fake | oidc | windows | local | none]: ", _out.ToString(), StringComparison.Ordinal);

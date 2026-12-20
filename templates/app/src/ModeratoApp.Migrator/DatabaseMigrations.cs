@@ -1,7 +1,9 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+#if (hangfire)
 using Moderato.Jobs.Hangfire;
+#endif
 using Moderato.Migrations;
 using Moderato.Modules.Audit.Migrations;
 #if (authLocal)
@@ -28,11 +30,8 @@ public static class DatabaseMigrations
     /// <summary>The connection string every database falls back to (the host's <c>HostSettings.DefaultConnectionStringName</c>).</summary>
     public const string DefaultConnectionStringName = "Default";
 
-    /// <summary>The host's jobs adapter (<c>HostSettings.JobsAdapter</c>): Hangfire's schema only when it runs the jobs.</summary>
-    public const string JobsAdapter = "Host:JobsAdapter";
-
-    /// <summary>Migrates every database: the modules, the audit module (and the identity module with local accounts), and Hangfire's schema when Hangfire runs the jobs.</summary>
-    /// <param name="configuration">Connection strings with the same names as the host's, and <see cref="JobsAdapter"/>.</param>
+    /// <summary>Migrates every database: the modules, the audit module (and the identity module with local accounts), and Hangfire's schema when the host references Hangfire.</summary>
+    /// <param name="configuration">Connection strings with the same names as the host's.</param>
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <param name="isCreatingMissingDatabases">Creates a database that does not exist yet (local development; a deployed database is the infrastructure's).</param>
     /// <param name="loggerFactory">Logs each module and every applied migration (the Migrator's console); none: silent (tests).</param>
@@ -57,8 +56,9 @@ public static class DatabaseMigrations
         IdentityMigrations.MigrateUp(ConnectionString(configuration, IdentityConnectionStringName), loggerFactory);
         cancellationToken.ThrowIfCancellationRequested();
 #endif
-        if (string.Equals(configuration[JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
-            await HangfireJobsSchema.InstallAsync(ConnectionString(configuration, JobsConnectionStringName), cancellationToken: cancellationToken);
+#if (hangfire)
+        await HangfireJobsSchema.InstallAsync(ConnectionString(configuration, JobsConnectionStringName), cancellationToken: cancellationToken);
+#endif
     }
 
     /// <summary>The connection string <paramref name="name"/>, else <see cref="DefaultConnectionStringName"/> (as the host reads it).</summary>

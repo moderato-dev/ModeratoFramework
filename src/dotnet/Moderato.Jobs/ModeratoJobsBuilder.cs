@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs;
@@ -71,7 +72,10 @@ public sealed class ModeratoJobsBuilder
         }
 
         AdapterName = name;
+        Services.TryAddSingleton(TimeProvider.System);   // shared with the runtime: never one of the adapter's own services
+        var before = Services.ToHashSet();
         register(Services);
+        Services.AddSingleton(new JobsAdapterRegistration([.. Services.Where(descriptor => !before.Contains(descriptor))]));
         return this;
     }
 }

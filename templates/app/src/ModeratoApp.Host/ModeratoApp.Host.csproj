@@ -43,8 +43,12 @@
     <!--#if (authLocal) -->
     <PackageReference Include="Moderato.Modules.Identity" />
     <!--#endif -->
+    <!--#if (serviceBus) -->
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
+    <!--#endif -->
+    <!--#if (hangfire) -->
     <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <!--#endif -->
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />
   </ItemGroup>
 </Project>

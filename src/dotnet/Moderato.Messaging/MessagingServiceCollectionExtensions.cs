@@ -96,7 +96,29 @@ public static class MessagingServiceCollectionExtensions
             provider.GetRequiredService<TimeProvider>(),
             Logger<OutboxRelayService>(provider))));
 
-        configure(new ModeratoMessagingBuilder(services));
+        new ModeratoMessagingBuilder(services).Configure(configure);
+        return services;
+    }
+
+    /// <summary>
+    /// Replaces the transport the host chose with another, after the host registered its services: for a test fixture that runs
+    /// the production transport (<c>ConfigureTestServices</c>) while the host uses the in-process one in <c>Testing</c>. The
+    /// subscriptions and the relay and pump settings of the host stay.
+    /// </summary>
+    /// <param name="services">The host's services, with <see cref="AddModeratoMessaging"/> already called.</param>
+    /// <param name="configure">Sets the new transport (<c>UseAzureServiceBus(…)</c>, <c>UseInProcess()</c>).</param>
+    /// <returns>The same services.</returns>
+    /// <exception cref="InvalidOperationException">The host has no messaging runtime yet.</exception>
+    public static IServiceCollection ReplaceModeratoMessagingTransport(this IServiceCollection services, Action<ModeratoMessagingBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+        var transport = services.SingleOrDefault(d => d.ServiceType == typeof(MessagingTransportRegistration))
+            ?? throw new InvalidOperationException("No message transport to replace: the host calls AddModeratoMessaging first.");
+        foreach (var descriptor in ((MessagingTransportRegistration)transport.ImplementationInstance!).Descriptors)
+            services.Remove(descriptor);
+        services.Remove(transport);
+        new ModeratoMessagingBuilder(services).Configure(configure);
         return services;
     }
 

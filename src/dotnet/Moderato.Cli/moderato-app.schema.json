@@ -30,6 +30,24 @@
       "x-template-parameter": "worker",
       "x-ask": "When the app has heavy or long-running background jobs; small apps start without it (ADR-0044)."
     },
+    "jobs": {
+      "type": "string",
+      "description": "Job adapter outside Development and Testing (those run in-memory jobs): inmemory (one process, nothing durable) or hangfire (SQL Server). Chosen in code in AppModules.cs; the host references only its package. worker implies hangfire.",
+      "enum": ["inmemory", "hangfire"],
+      "x-enum-titles": { "inmemory": "In-memory", "hangfire": "Hangfire (SQL Server)" },
+      "default": "inmemory",
+      "x-template-parameter": "jobs",
+      "x-ask": "When the app has jobs that must survive a restart or run on more than one instance."
+    },
+    "messaging": {
+      "type": "string",
+      "description": "Message transport outside Development and Testing (those deliver in-process): inprocess (one process) or azureservicebus. Chosen in code in AppModules.cs; the host references only its package. worker implies azureservicebus.",
+      "enum": ["inprocess", "azureservicebus"],
+      "x-enum-titles": { "inprocess": "In-process", "azureservicebus": "Azure Service Bus" },
+      "default": "inprocess",
+      "x-template-parameter": "messaging",
+      "x-ask": "When modules run in more than one process or integration events must survive a restart of the sender."
+    },
     "hosting": {
       "type": "string",
       "description": "Azure hosting of the backend (CLAUDE.md choices table, Hosting).",
