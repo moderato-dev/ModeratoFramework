@@ -24,7 +24,7 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
                     InvalidBuyerError e => Problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
                         ? nameof(RequestCheckoutRequest.BuyerEmail) : nameof(RequestCheckoutRequest.BuyerName)),
                     _ => Problems.From(error),
-                })))
+                }))
            .WithName("RequestCheckout")
            .WithSummary("Checks out a pending order with the buyer's email and name: it awaits payment until its hold lapses.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
