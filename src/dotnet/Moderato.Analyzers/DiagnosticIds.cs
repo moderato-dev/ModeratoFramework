@@ -54,6 +54,12 @@ public static class DiagnosticIds
     public const string MessageTypeName = "MOD0601";
     public const string RequiredValueObjectMember = "MOD0701";
 
+    /// <summary>The handler of a <c>Map*</c> call in an <c>IEndpoint</c> is not an inline lambda.</summary>
+    public const string EndpointHandlerNotInline = "MOD0801";
+
+    /// <summary>A parameter of an endpoint handler names no binding source.</summary>
+    public const string ImplicitBindingSource = "MOD0802";
+
     /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
     public const string UnionEqualitySuppression = "MODS0001";
 

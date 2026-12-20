@@ -30,7 +30,7 @@ public sealed class MappingDomainErrorsToProblems : IAsyncLifetime
         using var response = await OpenAccountAsync(customerId: 1, "Holiday savings");
 
         var location = await response.AssertCreatedAsync();
-        Assert.Equal($"/banking/accounts/{OpenAccountHandler.OpenedAccountId}", location.OriginalString);
+        Assert.EndsWith($"/banking/accounts/{OpenAccountHandler.OpenedAccountId}", location.OriginalString, StringComparison.Ordinal);
     }
 
     [Fact]

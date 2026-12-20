@@ -10,7 +10,7 @@ namespace Moderato.Analyzers.Results;
 /// MOD0103: an arm of a switch expression over an error union that can match more than one case (<c>_</c>, <c>var x</c>,
 /// <c>DomainError e</c>, <c>{ }</c>, <c>not X</c>). MOD0104: a switch statement over an error union.
 /// CS8509 checks exhaustiveness only for switch expressions without such arms. Exempt: a catch-all arm that only calls
-/// <c>IProblemFactory.From</c> or <c>MessageOutcome.From</c>, which map every error by its kind (the override pattern).
+/// <c>IProblemFactory.From</c>, <c>Problems.From</c> or <c>MessageOutcome.From</c>, which map every error by its kind (the override pattern).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ErrorUnionSwitchAnalyzer : DiagnosticAnalyzer

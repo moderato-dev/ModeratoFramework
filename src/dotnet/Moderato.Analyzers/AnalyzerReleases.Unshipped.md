@@ -23,3 +23,5 @@ MOD0503 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0504 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0601 | Moderato | Warning | MessageTypeNameAnalyzer
 MOD0701 | Moderato | Warning | RequiredValueObjectMemberAnalyzer
+MOD0801 | Moderato | Warning | EndpointHandlerAnalyzer
+MOD0802 | Moderato | Warning | EndpointHandlerAnalyzer
