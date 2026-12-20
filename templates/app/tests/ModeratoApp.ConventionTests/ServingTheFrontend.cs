@@ -5,7 +5,7 @@ using ModeratoApp.Host;
 namespace ModeratoApp.ConventionTests;
 
 /// <summary>
-/// The host serves the built web app (<c>src/js/apps/web/dist</c>, <c>Host:FrontendPath</c>): files, and <c>index.html</c> for every GET
+/// The host serves the built web app (<c>src/web/dist</c>, <c>Host:FrontendPath</c>): files, and <c>index.html</c> for every GET
 /// outside <c>/api</c> and the host's own paths (a client-side route). Those paths and missing built files keep their 404.
 /// Each test points the host at its own folder.
 /// </summary>

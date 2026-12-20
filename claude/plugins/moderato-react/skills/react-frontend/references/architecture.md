@@ -11,37 +11,38 @@
 |`@moderato-dev/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
 |`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
 |`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
-|`apps/web`|Thin app: adapter, shell, features list, layout|
+|`src/web`|Thin app: adapter, shell, features list, layout|
 
-Source of truth: `src/js/packages/*/src`.
+Source of truth: `src/web/packages/*/src`.
 
 ## The generated app (`dotnet new moderato-app`, `templates/app`)
 ```
 package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.ts
-src/js/apps/web/       index.html vite.config.ts size-budget.json public/config.json
+src/web/       index.html vite.config.ts size-budget.json public/config.json
   src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts api/index.ts locales/{en,nl}.json
   test/ setup.ts (MSW, tests only) app.test.tsx
-src/js/features/       one package per feature (generated)
+src/e2e/        Playwright flows: areas.json, tests/ (frontend-testing)
+src/web-features/<name>/   one package per feature (generated)
 ```
 - Root scripts: `build lint typecheck test size` (turbo), `gen:feature`, `api:generate`, `api:check`.
-- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `apps/web/src/api/generated`. A feature does the same with `--tags <Module>` into its own `src/api/generated`; the turbo `build` task lists the host document as an input, so a changed document re-runs the check. Run `dotnet build` before the first `pnpm build`.
-- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `apps/web/dist` (`Host:FrontendPath`).
+- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `src/web/src/api/generated`. A feature does the same with `--tags <Module>` into its own `src/api/generated`; the turbo `build` task lists the host document as an input, so a changed document re-runs the check. Run `dotnet build` before the first `pnpm build`.
+- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Host:FrontendPath`).
 - Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment.
 
 ## New feature
 ```bash
-pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/js/features/features-customer-notes
+pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/web-features/customer-notes
 ```
 The client starts as a stand-in; if the host document already holds the module's operations (host built), the generator generates it from the document, so `moderato-api check` sees no drift. `check` is strict when `CI` is set (not empty, `false` or `0`): a still-starter client then fails.
 Then by hand (the generator prints them):
-1. `package.json` of `apps/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
-2. `apps/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
-3. The feature generates from the host's document (`../../../<App>.Host/openapi/<App>.Host.json`, `--tags CustomerNotes`) and writes no OpenAPI file; the starter `src/api/generated` stands in until the backend module exists: then `dotnet build`, rewrite the pages against the real operations and run `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
+1. `package.json` of `src/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
+2. `src/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
+3. The feature generates from the host's document (`../../<App>.Host/openapi/<App>.Host.json`, `--tags CustomerNotes`) and writes no OpenAPI file; the starter `src/api/generated` stands in until the backend module exists: then `dotnet build`, rewrite the pages against the real operations and run `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
 4. Make the generated tests pass for the real pages, translate `nl`.
 
-## Feature layout (generated; `src/js/packages/generators/src/feature.ts`)
+## Feature layout (generated; `src/web/packages/generators/src/feature.ts`)
 ```
-features-customer-notes/
+customer-notes/      (src/web-features/)
   src/
     api/index.ts                   queryScope('customer-notes'), list query options (the starter mirrors `moderato-feature --kind query`: list only, no detail page until a read-one operation exists)
     api/generated/                 generated by orval: import by operation name, never read or edit
@@ -55,7 +56,7 @@ features-customer-notes/
 ## Routing
 - `rootRoute` (shell) renders the app layout around an `<Outlet />`, with the not-found page. Features hang routes under it; the app mounts them.
 ```ts
-// src/js/features/features-demo/src/routes.ts
+// src/web/features/demo/src/routes.ts
 export const demoListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo',
@@ -66,7 +67,7 @@ export const demoListRoute = createRoute({
 });
 ```
 ```ts
-// src/js/features/features-demo/src/index.ts
+// src/web/features/demo/src/index.ts
 export const demoFeature = defineFeature({
   id: 'demo',
   routes: [demoListRoute, demoDetailRoute],
@@ -74,11 +75,11 @@ export const demoFeature = defineFeature({
 });
 ```
 ```ts
-// src/js/apps/playground/src/router.ts
+// src/web/playground/src/router.ts
 export const routeTree = rootRoute.addChildren(routesOf(features));
 export const router = createAppRouter(routeTree, queryClient);
 ```
-- Pages are lazy (`lazyRouteComponent` in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `apps/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
+- Pages are lazy (`lazyRouteComponent` in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `src/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router).
 
 ## Micro-frontends

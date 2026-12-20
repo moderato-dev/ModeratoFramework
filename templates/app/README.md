@@ -15,14 +15,14 @@ Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; co
 Devcontainer: `.devcontainer/Dockerfile` builds `FROM` the Moderato base image at this app's Moderato version; add app tools below it. The image is private: `docker login ghcr.io` with a read-only token (`read:packages`) first.
 
 ## Frontend
-`src/js` is a pnpm workspace (React, Vite, Turborepo): `apps/web` and one package per feature in `features/`.
+The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
 ```bash
 dotnet build                      # writes the OpenAPI document the client is generated from
 pnpm install
-pnpm api:generate                 # src/js/apps/web/src/api/generated; `pnpm api:check` fails on drift
-pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
+pnpm api:generate                 # src/web/src/api/generated; `pnpm api:check` fails on drift
+pnpm build                        # then dotnet run serves src/web/dist (Host:FrontendPath, else wwwroot)
 pnpm --filter @moderatoapp/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name> <Module>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in src/web/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
@@ -98,7 +98,7 @@ client let everything through. Adding sign-in later: regenerate with `--auth oid
 ```bash
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
-node scripts/e2e/run.mjs --affected     # Playwright flows (src/js/apps/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
+node scripts/e2e/run.mjs --affected     # Playwright flows (src/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 

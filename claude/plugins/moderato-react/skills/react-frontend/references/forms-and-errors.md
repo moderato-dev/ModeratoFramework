@@ -1,7 +1,7 @@
 # Forms and errors
 
 ## Forms (TanStack Form + shell helpers)
-Source: `src/js/packages/shell/src/form.ts`; working example: `src/js/packages/shell/test/form.test.tsx`.
+Source: `src/web/packages/shell/src/form.ts`; working example: `src/web/packages/shell/test/form.test.tsx`.
 - Native attributes for accessibility (`required`, `maxLength`, `type`) stay on the fields; the browser's own validation display is off (`Form` renders `<form noValidate>`). Messages come from our rules and the server: inline under the field (`aria-invalid`, `aria-describedby` on the input) and in the `ErrorSummary` (focused on a failed submit; prop `focusOnChange`, default true; each item links to its field).
 - Validation is hand-written for UX (`rules.required`, `rules.maxLength`, `rules.pattern`; reuse simple OpenAPI constraints); the backend stays authoritative. Async validation (uniqueness) via backend helpers.
 - A 400's `errors` land on the matching fields (`applyServerErrors`), shown until the user edits that field; the rest is returned for an alert or toast.
@@ -11,7 +11,7 @@ Source: `src/js/packages/shell/src/form.ts`; working example: `src/js/packages/s
 - A form inside a `Dialog` (refund, confirm): the form owns its submit; close the dialog from `onSuccess`, keep it open and show the alert on a business error. `@tanstack/react-form` is a peer and dev dependency of the feature (the generator adds it).
 
 ```tsx
-// src/js/packages/shell/test/form.test.tsx
+// src/web/packages/shell/test/form.test.tsx
 const form = useForm({
   defaultValues: { name: 'Daily', iban: 'BE68' },
   onSubmit: async ({ value, formApi }) => {

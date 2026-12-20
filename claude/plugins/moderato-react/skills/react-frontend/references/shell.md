@@ -1,8 +1,8 @@
 # Shell (`@moderato-dev/shell`)
 
-Source: `src/js/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
+Source: `src/web/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
 ```ts
-// templates/app/src/js/apps/web/src/main.tsx
+// templates/app/src/web/src/main.tsx
 const i18n = await createAppI18n();
 await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION, messages });
 ```
@@ -27,7 +27,7 @@ Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/
 - No sign-in (`--auth none`, ADR-0036): the template passes `startApp({ ..., signIn: false })` (`ShellProvider auth={false}`; `auth` is required, so a sign-in app that forgets the client does not compile): no `/bff` calls, no idle sign-out, a 401 is a logged problem, not a login; the layout has no user menu. `useAuth()` throws (no user); `usePermission`, `<Authorized>` and `useNavigation` let everything through (`usePermissions()` = `'all'`): the anonymous API decides.
 
 ## Hosting the built app
-The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
+The API host serves `src/web/dist` (`FrontendHosting`): the files, then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
 
 ## Building blocks
 |Need|Use|
@@ -45,7 +45,7 @@ The API host serves `apps/web/dist` (`FrontendHosting`): the files, then `index.
 
 ## Testing a feature: `testApp()`
 ```ts
-// src/js/packages/generators/src/feature.ts (generated test)
+// src/web/packages/generators/src/feature.ts (generated test)
 import { testApp } from '@moderato-dev/shell/testing';
 const { element, router } = testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
 render(element);

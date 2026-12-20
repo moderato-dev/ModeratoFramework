@@ -6,7 +6,7 @@
 //   node scripts/e2e/run.mjs --full             E2E-full: the host through tools/E2eHost on the Service Bus emulator (MODERATO_TEST_SERVICEBUS) + Hangfire
 //   --no-build: reuse the last build · --keep: keep the database
 // Needs MODERATO_TEST_SQL (server level). Per run: a fresh database ticketing_e2e_<random>, migrated (src/Ticketing.Migrator) and seeded; FakeOidc
-// (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/js/apps/web/dist) as processes;
+// (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/web/dist) as processes;
 // Playwright (Chromium) against it. Logs: artifacts/e2e/*.log. Everything is stopped and the database dropped afterwards.
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -53,7 +53,7 @@ const env = {
   ConnectionStrings__Default: connectionString,
   ConnectionStrings__Audit: connectionString,
   ConnectionStrings__Jobs: connectionString,
-  Host__FrontendPath: resolve(root, 'src/js/apps/web/dist'),
+  Host__FrontendPath: resolve(root, 'src/web/dist'),
 };
 
 const processes = [];

@@ -10,7 +10,7 @@ public sealed class WebHostOptions
     public const string Section = "Host";
 
     /// <summary>
-    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see <see cref="FrontendHosting"/>);
+    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../web/dist</c> (see <see cref="FrontendHosting"/>);
     /// no build there: the host serves the API only.
     /// </summary>
     public string? FrontendPath { get; set; }

@@ -1,15 +1,17 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Relative POSIX paths of the package.json of every package, feature and app under src/js (the pnpm workspace). */
+/** Relative POSIX paths of the package.json of every package, feature and the playground under src/web (the pnpm workspace). */
 export function jsManifests(root) {
+  const web = join(root, 'src', 'web');
   const manifests = [];
-  for (const group of ['packages', 'features', 'apps']) {
-    const base = join(root, 'src', 'js', group);
+  for (const group of ['packages', 'features']) {
+    const base = join(web, group);
     if (!existsSync(base)) continue;
     for (const entry of readdirSync(base, { withFileTypes: true }))
-      if (entry.isDirectory() && existsSync(join(base, entry.name, 'package.json'))) manifests.push(`src/js/${group}/${entry.name}/package.json`);
+      if (entry.isDirectory() && existsSync(join(base, entry.name, 'package.json'))) manifests.push(`src/web/${group}/${entry.name}/package.json`);
   }
+  if (existsSync(join(web, 'playground', 'package.json'))) manifests.push('src/web/playground/package.json');
   return manifests;
 }
 

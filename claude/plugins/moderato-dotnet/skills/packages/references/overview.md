@@ -85,7 +85,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
 
-## JavaScript (`src/js/packages`)
+## JavaScript (`src/web/packages`)
 |Package|Contents|
 |-|-|
 |`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|

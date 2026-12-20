@@ -9,7 +9,7 @@ paths:
 
 # Moderato frontend
 
-pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStack Query/Router/Form. `dotnet new moderato-app` generates the workspace and `src/js/apps/web`; `pnpm gen:feature --args <name> <Module>` generates a feature package (details: [architecture.md](references/architecture.md)). The packages are `@moderato-dev/*`; the proof is `src/js/apps/playground`.
+pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStack Query/Router/Form. `dotnet new moderato-app` generates the workspace and `src/web`; `pnpm gen:feature --args <name> <Module>` generates a feature package (details: [architecture.md](references/architecture.md)). The packages are `@moderato-dev/*`; the proof is `src/web/playground`.
 
 ## Rules
 1. Feature pages compose `@moderato-dev/ui-contracts` components: no HTML elements, class names, inline styles or stylesheets (lint `moderato/no-ui-plumbing`). UI adapters hold no business logic: no query, API, shell or feature imports (lint `no-restricted-imports`).
