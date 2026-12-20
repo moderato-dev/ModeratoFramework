@@ -35,6 +35,9 @@ public static class DiagnosticIds
     /// <summary>A repository, domain port or public contract exposes <c>IQueryable</c>.</summary>
     public const string QueryableExposed = "MOD0401";
 
+    /// <summary>A method returning a <c>PagedResult&lt;T&gt;</c> pages a query by hand instead of with <c>ToPagedResultAsync</c>.</summary>
+    public const string ManualPaging = "MOD0402";
+
     /// <summary>A project references a layer of its own module it must not see.</summary>
     public const string LayerReference = "MOD0501";
 

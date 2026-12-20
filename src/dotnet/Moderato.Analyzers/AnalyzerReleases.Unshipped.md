@@ -16,6 +16,7 @@ MOD0201 | Moderato | Warning | BooleanNameAnalyzer
 MOD0301 | Moderato | Warning | SystemClockAnalyzer
 MOD0302 | Moderato | Warning | TestSystemClockAnalyzer
 MOD0401 | Moderato | Warning | QueryableExposureAnalyzer
+MOD0402 | Moderato | Warning | ManualPagingAnalyzer
 MOD0501 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0502 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0503 | Moderato | Warning | LayerReferenceAnalyzer

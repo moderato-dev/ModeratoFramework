@@ -128,6 +128,17 @@ internal static class Descriptors
         + "(<Module>.Application.Contracts) never take or return IQueryable: queries stay in the database project.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.QueryableExposed));
 
+    public static readonly DiagnosticDescriptor ManualPaging = new(
+        DiagnosticIds.ManualPaging,
+        "Page with ToPagedResultAsync",
+        "'{0}' pages a query by hand: use ToPagedResultAsync(request, projection, cancellationToken)",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "A read store that returns PagedResult<T> pages with ToPagedResultAsync (Moderato.EntityFrameworkCore.Querying): "
+        + "one count, one ordered page, projected in SQL.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ManualPaging));
+
     public static readonly DiagnosticDescriptor LayerReference = new(
         DiagnosticIds.LayerReference,
         "Forbidden layer reference",
