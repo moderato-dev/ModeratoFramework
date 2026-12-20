@@ -3,7 +3,7 @@ import { I18nProvider } from '@moderato-dev/i18n';
 import { UiProvider, type DeepPartial, type UiComponents, type UiMessages } from '@moderato-dev/ui-contracts';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
-import { StrictMode, useMemo, type ReactNode } from 'react';
+import { StrictMode, useCallback, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { configureApi } from './api.js';
 import { watchColorScheme } from './color-scheme.js';
@@ -13,6 +13,7 @@ import { loadRuntimeConfig, type RuntimeConfig } from './config.js';
 import { ShellContext, type ShellContextValue } from './context.js';
 import { ErrorBoundary } from './errors.js';
 import { defaultShellMessages, type ShellMessages } from './messages.js';
+import { followDocumentLanguage, shellMessagesOf } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
 import { NewVersionBanner } from './version-banner.js';
@@ -35,6 +36,7 @@ export interface ShellProviderProps {
   navigate: (to: string) => void;
   telemetry?: TelemetrySink;
   i18n?: I18n;
+  /** Overrides; the shell texts come from its own i18n namespace `shell` (en, nl), else English. */
   messages?: { ui?: DeepPartial<UiMessages>; shell?: DeepPartial<ShellMessages> };
   layout?: LayoutComponent;
   /** Rendered while the user loads (and while redirecting to login). */
@@ -48,16 +50,30 @@ export interface ShellProviderProps {
   children: ReactNode;
 }
 
-const mergeShell = (overrides: DeepPartial<ShellMessages> | undefined): ShellMessages => ({
-  ...defaultShellMessages,
+const mergeShell = (base: ShellMessages, overrides: DeepPartial<ShellMessages> | undefined): ShellMessages => ({
+  ...base,
   ...overrides,
-  error: { ...defaultShellMessages.error, ...overrides?.error },
-  unsavedChanges: { ...defaultShellMessages.unsavedChanges, ...overrides?.unsavedChanges },
-  pageNotFound: { ...defaultShellMessages.pageNotFound, ...overrides?.pageNotFound },
-  colorScheme: { ...defaultShellMessages.colorScheme, ...overrides?.colorScheme },
-  newVersion: { ...defaultShellMessages.newVersion, ...overrides?.newVersion },
-  sessionExpired: { ...defaultShellMessages.sessionExpired, ...overrides?.sessionExpired },
+  error: { ...base.error, ...overrides?.error },
+  unsavedChanges: { ...base.unsavedChanges, ...overrides?.unsavedChanges },
+  pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
+  colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
+  newVersion: { ...base.newVersion, ...overrides?.newVersion },
+  sessionExpired: { ...base.sessionExpired, ...overrides?.sessionExpired },
 });
+
+/** The app's current language; re-renders on `changeLanguage`. */
+function useLanguage(i18n: I18n | undefined): string | undefined {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      i18n?.on('languageChanged', onChange);
+      return () => {
+        i18n?.off('languageChanged', onChange);
+      };
+    },
+    [i18n],
+  );
+  return useSyncExternalStore(subscribe, () => i18n?.language);
+}
 
 /** Every provider in its order; `startApp` uses it, tests and Storybook can too. */
 export function ShellProvider({
@@ -80,9 +96,17 @@ export function ShellProvider({
     () => sessionWatch ?? createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl }),
     [sessionWatch, auth, config.bffBaseUrl],
   );
+  const language = useLanguage(i18n);
   const shell = useMemo<ShellContextValue>(
-    () => ({ config, auth, telemetry, session, messages: mergeShell(messages?.shell) }),
-    [config, auth, telemetry, session, messages?.shell],
+    () => ({
+      config,
+      auth,
+      telemetry,
+      session,
+      // The shell namespace in the current language (`language` re-runs this on a change), else English.
+      messages: mergeShell(i18n && language ? shellMessagesOf(i18n) : defaultShellMessages, messages?.shell),
+    }),
+    [config, auth, telemetry, session, i18n, language, messages?.shell],
   );
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
   const framed = (
@@ -130,7 +154,7 @@ export interface StartAppOptions extends Pick<
 }
 
 /**
- * Boots an app: applies and watches the remembered colour scheme, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
+ * Boots an app: applies and watches the remembered colour scheme, keeps `<html lang>` on the i18n language, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
  * 401 → session-expired dialog, problem logging, app version check), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
  */
 export async function startApp({
@@ -143,6 +167,7 @@ export async function startApp({
   ...rest
 }: StartAppOptions): Promise<void> {
   watchColorScheme();
+  if (rest.i18n) followDocumentLanguage(rest.i18n);
   const config = await loadRuntimeConfig(configUrl);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
   const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;

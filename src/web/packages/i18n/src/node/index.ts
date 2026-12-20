@@ -1,5 +1,6 @@
 export { generateMessageTypes, namespaceFromPackageName, type GenerateOptions } from './generate.js';
 export {
+  appLanguages,
   isUpToDate,
   renderMessageTypes,
   resolveLocaleProject,

@@ -12,20 +12,6 @@ export interface AppMessages {
   'home.title': NoParameters;
   /** This is the start page of the app. */
   'home.body': NoParameters;
-  //#if (signIn)
-  /** You have been signed out */
-  'sessionExpired.title': NoParameters;
-  /** Sign in again to continue. Your page stays open, so you can save your changes afterwards. */
-  'sessionExpired.body': NoParameters;
-  /** Sign in */
-  'sessionExpired.signIn': NoParameters;
-  //#endif
-  /** A new version is available */
-  'newVersion.title': NoParameters;
-  /** Save your work, then refresh to use it. */
-  'newVersion.body': NoParameters;
-  /** Refresh */
-  'newVersion.refresh': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

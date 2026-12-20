@@ -1,0 +1,34 @@
+/** The shell's own texts (i18n namespace `shell`, ICU), English. `nl.ts` translates every key; an app overrides one with `messages.shell`. */
+export const en = {
+  loading: 'Loading…',
+  'error.title': 'Something went wrong',
+  'error.retry': 'Try again',
+  'error.reference': 'Reference: {traceId}',
+  'error.network': 'The server cannot be reached. Check your connection.',
+  'error.server': 'The server could not handle the request. Try again later.',
+  'error.forbidden': 'You do not have access to this.',
+  'error.notFound': 'This item does not exist (anymore).',
+  'error.unexpected': 'An unexpected error occurred.',
+  'unsavedChanges.title': 'Leave without saving?',
+  'unsavedChanges.body': 'Your changes will be lost.',
+  'unsavedChanges.stay': 'Stay',
+  'unsavedChanges.leave': 'Leave',
+  'pageNotFound.title': 'Page not found',
+  'pageNotFound.body': 'The address does not exist.',
+  'pageNotFound.home': 'Go to the start page',
+  'colorScheme.label': 'Colour scheme',
+  'colorScheme.system': 'System',
+  'colorScheme.light': 'Light',
+  'colorScheme.dark': 'Dark',
+  'sessionExpired.title': 'You have been signed out',
+  'sessionExpired.body': 'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
+  'sessionExpired.signIn': 'Sign in',
+  'newVersion.title': 'A new version is available',
+  'newVersion.body': 'Save your work, then refresh to use it.',
+  'newVersion.refresh': 'Refresh',
+  /** The build-time unsupported browser page (`moderatoBrowserSupport`), followed by the supported browsers. */
+  'unsupported.title': 'This browser is not supported',
+  'unsupported.body': 'Use a recent version of one of these browsers:',
+};
+
+export type ShellKey = keyof typeof en;
