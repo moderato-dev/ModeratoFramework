@@ -56,6 +56,28 @@ public sealed class TheCombinedModel
         Assert.Equal((true, ValueGenerated.Never), (version.IsConcurrencyToken, version.ValueGenerated));
     }
 
+    [Fact]
+    public void A_directly_mapped_aggregate_has_its_version_as_concurrency_token_and_no_events()
+    {
+        var basket = Model.FindEntityType(typeof(Basket))!;
+        var version = basket.FindProperty(nameof(Basket.Version))!;
+
+        Assert.Equal((true, ValueGenerated.Never), (version.IsConcurrencyToken, version.ValueGenerated));
+        Assert.Null(basket.FindNavigation(nameof(Basket.Events)));
+    }
+
+    [Fact]
+    public void An_owned_child_table_has_the_tenant_and_audit_columns_and_is_filtered_through_its_owner()
+    {
+        var line = Model.FindEntityType(typeof(BasketLine))!;
+
+        Assert.True(line.IsOwned());
+        Assert.Equal("BasketLines", line.GetTableName());
+        Assert.All(ShadowColumns, name => Assert.True(line.FindProperty(name)!.IsShadowProperty()));
+        Assert.Empty(line.GetDeclaredQueryFilters());
+        Assert.Equal([TenantOwnership.QueryFilterName], Model.FindEntityType(typeof(Basket))!.GetDeclaredQueryFilters().Select(f => f.Key));
+    }
+
     // Model building does not connect.
     private static IModel BuildModel()
     {

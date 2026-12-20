@@ -6,7 +6,7 @@ using Moderato.Results;
 namespace Moderato.EntityFrameworkCore.Concurrency;
 
 /// <summary>
-/// Saves an aggregate with optimistic concurrency: the root row's version (<see cref="VersionEntityTypeBuilderExtensions.HasVersion"/>)
+/// Saves an aggregate with optimistic concurrency: the root's version (<c>HasVersion</c>)
 /// must still be the version the aggregate was loaded with. Every save increments it, also when only child rows changed.
 /// A conflict, including a concurrent delete, is a <see cref="ConcurrencyConflictError"/>.
 /// </summary>
@@ -35,6 +35,38 @@ public static class VersionedSaveExtensions
 
         ((IVersionedAggregate)aggregate).AcceptStoredVersion(saved.Value);
         return Result.Ok();
+    }
+
+    /// <summary>
+    /// Saves a directly mapped aggregate (<see cref="VersionEntityTypeBuilderExtensions.HasVersion{TAggregate}(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{TAggregate})"/>)
+    /// with all changes of <paramref name="context"/>: a new aggregate (version 0, not tracked) is added; a loaded one must
+    /// still have its loaded version. Changes of its owned child tables raise the version too.
+    /// </summary>
+    /// <typeparam name="TAggregate">The aggregate type.</typeparam>
+    /// <param name="context">The module's DbContext.</param>
+    /// <param name="aggregate">The new aggregate, or one loaded with this context.</param>
+    /// <param name="cancellationToken">Cancels the save.</param>
+    /// <returns>Success, or a <see cref="ConcurrencyConflictError"/> when someone else saved or deleted the aggregate since it was loaded.</returns>
+    /// <exception cref="InvalidOperationException">A stored aggregate this context does not track (a bug).</exception>
+    public static Task<Result<ConcurrencyConflictError>> SaveAggregateAsync<TAggregate>(
+        this DbContext context, TAggregate aggregate, CancellationToken cancellationToken)
+        where TAggregate : AggregateRoot
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(aggregate);
+
+        if (context.Entry(aggregate).State == EntityState.Detached)
+        {
+            if (aggregate.Version != 0)
+            {
+                throw new InvalidOperationException(
+                    $"The {typeof(TAggregate).Name} aggregate (version {aggregate.Version}) is not tracked: load it with this context before saving it.");
+            }
+
+            context.Add(aggregate);
+        }
+
+        return context.SaveAggregateAsync(aggregate, aggregate, cancellationToken);
     }
 
     /// <summary>

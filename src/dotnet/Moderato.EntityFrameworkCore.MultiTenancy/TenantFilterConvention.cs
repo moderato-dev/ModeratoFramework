@@ -21,7 +21,7 @@ internal sealed class TenantFilterConventionPlugin(ICurrentDbContext currentCont
 }
 
 /// <summary>
-/// Puts the tenant filter on every tenant-owned row type. The filter refers to the DbContext that builds the model as a
+/// Puts the tenant filter on every tenant-owned row type, except owned child tables: they load only through their owner. The filter refers to the DbContext that builds the model as a
 /// constant of its own type; EF Core replaces that constant with the DbContext running the query, so the cached model reads
 /// the current scope's tenant.
 /// </summary>
@@ -36,7 +36,7 @@ internal sealed class TenantFilterConvention(DbContext modelContext) : IModelFin
 
     public void ProcessModelFinalizing(IConventionModelBuilder modelBuilder, IConventionContext<IConventionModelBuilder> context)
     {
-        foreach (var entityType in modelBuilder.Metadata.GetEntityTypes().Where(e => e.IsTenantOwned()))
+        foreach (var entityType in modelBuilder.Metadata.GetEntityTypes().Where(e => e.IsTenantOwned() && !e.IsOwned()))
         {
             if (modelContext is not ITenantIsolatedDbContext)
             {

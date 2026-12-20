@@ -36,6 +36,13 @@ public sealed class OrdersDatabase(TestSqlServer sqlServer) : DatabaseFixture(sq
             CREATE TABLE orders.OrderLines (
                 Id bigint IDENTITY NOT NULL PRIMARY KEY, OrderId bigint NOT NULL REFERENCES orders.Orders (Id) ON DELETE CASCADE,
                 Product nvarchar(100) NOT NULL, Quantity int NOT NULL, TenantId varchar(63) NOT NULL, {AuditColumns});
+            CREATE TABLE orders.Baskets (
+                Id bigint IDENTITY NOT NULL PRIMARY KEY, Customer nvarchar(100) NOT NULL, Version bigint NOT NULL,
+                TenantId varchar(63) NOT NULL, {AuditColumns});
+            CREATE TABLE orders.BasketLines (
+                BasketId bigint NOT NULL REFERENCES orders.Baskets (Id) ON DELETE CASCADE, Id int IDENTITY NOT NULL,
+                Product nvarchar(100) NOT NULL, Quantity int NOT NULL, TenantId varchar(63) NOT NULL, {AuditColumns},
+                PRIMARY KEY (BasketId, Id));
             """, cancellationToken);
         await ExecuteAsync(connectionString, "CREATE SCHEMA invoicing;", cancellationToken);
         await ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(InvoicingDbContext.Schema), cancellationToken);
