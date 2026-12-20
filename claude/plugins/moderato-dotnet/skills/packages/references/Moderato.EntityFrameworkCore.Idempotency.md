@@ -23,7 +23,7 @@ services.AddEntityFrameworkIdempotency<OrdersDbContext>("orders");
 app.MapPost("/orders",
         async ([FromBody] PlaceOrderRequest request, [FromServices] OrdersDbContext db, [FromServices] IOutbox outbox, CancellationToken cancellationToken) =>
         {
-            db.Orders.Add(new OrderRow { Id = request.OrderId, Amount = request.Amount });
+            db.Orders.Add(Order.Place(request.OrderId, request.Amount));   // the aggregate, mapped directly (ADR-0050)
             outbox.Publish(new OrderPlacedIntegrationEvent(request.OrderId, request.Amount), request.OrderId.ToString(CultureInfo.InvariantCulture));
             await db.SaveChangesAsync(cancellationToken);   // not visible to others, no relay nudge yet
             return TypedResults.Created($"/orders/{request.OrderId}", new { orderId = request.OrderId });   // stored, committed, nudged

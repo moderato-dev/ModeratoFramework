@@ -18,27 +18,15 @@ public sealed class PerformanceRepository(
     CatalogDbContext db, [FromKeyedServices(CatalogNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IPerformanceRepository
 {
     /// <inheritdoc />
-    public async Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken)
-    {
-        var row = await db.Performances.AsNoTracking().SingleOrDefaultAsync(p => p.Id == performanceId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>
+        db.Performances.SingleOrDefaultAsync(p => p.Id == performanceId, cancellationToken);   // tracked: SaveAsync saves what changed
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Performance performance, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(performance);
-        var row = await db.Performances.SingleOrDefaultAsync(p => p.Id == performance.Id, cancellationToken);
-        if (row is null)
-        {
-            if (performance.Version != 0) return new ConcurrencyConflictError();   // deleted since it was loaded
-            row = new PerformanceRow { Id = performance.Id };
-            db.Performances.Add(row);
-        }
-
-        row.ApplyFrom(performance);
         await dispatcher.DispatchAsync(performance.DequeueEvents(), outbox, cancellationToken);
-        return await db.SaveAggregateAsync(row, performance, cancellationToken);
+        return await db.SaveAggregateAsync(performance, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -48,23 +36,23 @@ public sealed class PerformanceRepository(
         var (from, to) = times.ClashWindow();
         var rows = await db.Performances.AsNoTracking()
             .Where(p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale))
-            .Where(p => p.StartsAt < to && p.EndsAt > from)
-            .Select(p => new { p.Id, p.StartsAt, p.EndsAt })
+            .Where(p => p.Times.Start < to && p.Times.End > from)
+            .Select(p => new { p.Id, p.Times.Start, p.Times.End })
             .ToListAsync(cancellationToken);
-        return [.. rows.Select(p => new ScheduledSlot(p.Id, PerformanceTimes.FromStorage(p.StartsAt, p.EndsAt)))];
+        return [.. rows.Select(p => new ScheduledSlot(p.Id, PerformanceTimes.FromStorage(p.Start, p.End)))];
     }
 
     /// <inheritdoc />
     public Task<int> CountUpcomingInHallAsync(HallId hallId, DateTimeOffset now, CancellationToken cancellationToken) =>
         db.Performances.CountAsync(
-            p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale) && p.EndsAt > now,
+            p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale) && p.Times.End > now,
             cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<PerformanceId>> ListEndedOnSaleAsync(DateTimeOffset now, int maximum, CancellationToken cancellationToken) =>
         await db.Performances.AsNoTracking()
-            .Where(p => p.State == PerformanceState.OnSale && p.EndsAt <= now)
-            .OrderBy(p => p.EndsAt).ThenBy(p => p.Id)
+            .Where(p => p.State == PerformanceState.OnSale && p.Times.End <= now)
+            .OrderBy(p => p.Times.End).ThenBy(p => p.Id)
             .Select(p => p.Id)
             .Take(maximum)
             .ToListAsync(cancellationToken);

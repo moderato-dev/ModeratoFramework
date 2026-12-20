@@ -1,6 +1,7 @@
+using Catalog.Domain.Halls;
+using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
-using Catalog.Infrastructure.Database.Halls;
-using Catalog.Infrastructure.Database.Performances;
+using Catalog.Domain.Shared.Halls;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
@@ -15,7 +16,7 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Catalog.Infrastructure.Database;
 
 /// <summary>
-/// The module's DbContext: schema <c>catalog</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
+/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>catalog</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
 /// tables, and the halls and performances. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class CatalogDbContext(
@@ -25,9 +26,9 @@ public sealed class CatalogDbContext(
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    internal DbSet<HallRow> Halls => Set<HallRow>();
+    internal DbSet<Hall> Halls => Set<Hall>();
 
-    internal DbSet<PerformanceRow> Performances => Set<PerformanceRow>();
+    internal DbSet<Performance> Performances => Set<Performance>();
 
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -42,22 +43,49 @@ public sealed class CatalogDbContext(
         modelBuilder.HasDefaultSchema(CatalogNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        modelBuilder.Entity<HallRow>(hall =>
+        modelBuilder.Entity<Hall>(hall =>
         {
             hall.ToTable("Halls");
-            hall.Property(h => h.Name).HasMaxLength(StringLengths.Name);
-            hall.Property(h => h.Layout).HasColumnType("nvarchar(max)");
-            hall.HasVersion(h => h.Version);
+            hall.Property(h => h.Name).HasMaxLength(StringLengths.Name)
+                .HasConversion(name => name.Value, value => HallName.FromStorage(value));
+            hall.Ignore(h => h.Layout);
+            hall.OwnsMany(h => h.Seats, seat =>
+            {
+                seat.ToTable("HallSeats");
+                seat.WithOwner().HasForeignKey("HallId");
+                seat.Property(s => s.ZoneName).HasColumnName("Zone").HasMaxLength(HallConstants.ZoneNameMaxLength);
+                seat.Property(s => s.RowLabel).HasColumnName("Row").HasMaxLength(HallConstants.LabelMaxLength);
+                seat.Property(s => s.SeatLabel).HasColumnName("Seat").HasMaxLength(HallConstants.LabelMaxLength);
+                seat.IsTenantOwned();
+                seat.HasAuditColumns();
+            });
+            hall.HasVersion();
             hall.IsTenantOwned();
             hall.HasAuditColumns();
         });
-        modelBuilder.Entity<PerformanceRow>(performance =>
+        modelBuilder.Entity<Performance>(performance =>
         {
             performance.ToTable("Performances");
-            performance.Property(p => p.Title).HasMaxLength(StringLengths.Name);
-            performance.Property(p => p.Prices).HasColumnType("nvarchar(max)");
+            performance.Property(p => p.Title).HasMaxLength(StringLengths.Name)
+                .HasConversion(title => title.Value, value => PerformanceTitle.FromStorage(value));
+            performance.ComplexProperty(p => p.Times, times =>
+            {
+                times.Property(t => t.Start).HasColumnName("StartsAt");
+                times.Property(t => t.End).HasColumnName("EndsAt");
+            });
             performance.Property(p => p.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
-            performance.HasVersion(p => p.Version);
+            performance.Ignore(p => p.PriceList);
+            performance.OwnsMany(p => p.Prices, price =>
+            {
+                price.ToTable("PerformancePrices");
+                price.WithOwner().HasForeignKey("PerformanceId");
+                price.Property(p => p.ZoneName).HasColumnName("Zone").HasMaxLength(HallConstants.ZoneNameMaxLength);
+                price.Property(p => p.TicketType).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+                price.Property(p => p.AmountInCents);   // read-only properties are mapped only when named
+                price.IsTenantOwned();
+                price.HasAuditColumns();
+            });
+            performance.HasVersion();
             performance.IsTenantOwned();
             performance.HasAuditColumns();
         });

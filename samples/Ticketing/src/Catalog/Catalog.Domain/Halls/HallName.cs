@@ -18,8 +18,10 @@ public sealed record HallName
     public static Result<HallName, InvalidHallNameError> Create(string? value)
     {
         var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return new InvalidHallNameError(HallNameProblem.Empty);
-        if (trimmed.Length > StringLengths.Name) return new InvalidHallNameError(HallNameProblem.TooLong);
+        if (string.IsNullOrEmpty(trimmed))
+            return new InvalidHallNameError(HallNameProblem.Empty);
+        if (trimmed.Length > StringLengths.Name)
+            return new InvalidHallNameError(HallNameProblem.TooLong);
         return new HallName(trimmed);
     }
 

@@ -8,9 +8,9 @@ using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
+using Payments.Domain.Payments;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
-using Payments.Infrastructure.Database.Payments;
 
 namespace Payments.Infrastructure.Database;
 
@@ -25,7 +25,7 @@ public sealed class PaymentsDbContext(
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    internal DbSet<PaymentRow> Payments => Set<PaymentRow>();
+    internal DbSet<Payment> Payments => Set<Payment>();
 
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -40,7 +40,7 @@ public sealed class PaymentsDbContext(
         modelBuilder.HasDefaultSchema(PaymentsNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        modelBuilder.Entity<PaymentRow>(payment =>
+        modelBuilder.Entity<Payment>(payment =>
         {
             payment.ToTable("Payments");
             payment.Property(p => p.CustomerId).HasMaxLength(PaymentConstants.CustomerIdMaxLength);
@@ -51,8 +51,8 @@ public sealed class PaymentsDbContext(
             payment.Property(p => p.FailureReason).HasMaxLength(PaymentConstants.ReasonMaxLength);
             payment.Property(p => p.RefundReason).HasMaxLength(PaymentConstants.ReasonMaxLength);
             payment.Property(p => p.RefundReference).HasMaxLength(PaymentConstants.ProviderReferenceMaxLength).IsUnicode(false);
-            payment.Property(p => p.ProviderEvents).HasColumnType("nvarchar(max)");
-            payment.HasVersion(p => p.Version);
+            payment.PrimitiveCollection(p => p.ProviderEvents).HasColumnType("nvarchar(max)");   // EF Core's JSON array of event IDs
+            payment.HasVersion();
             payment.IsTenantOwned();
             payment.HasAuditColumns();
         });

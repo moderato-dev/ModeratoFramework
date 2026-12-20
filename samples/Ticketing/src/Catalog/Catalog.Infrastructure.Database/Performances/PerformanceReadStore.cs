@@ -17,16 +17,16 @@ public sealed class PerformanceReadStore(CatalogDbContext db) : IPerformanceRead
         return db.Performances.AsNoTracking()
             .WhereIf(query.HallId is not null, p => p.HallId == query.HallId)
             .WhereIf(query.State is not null, p => p.State == query.State)
-            .WhereIf(query.StartsFrom is not null, p => p.StartsAt >= query.StartsFrom)
-            .WhereIf(query.StartsBefore is not null, p => p.StartsAt < query.StartsBefore)
-            .OrderBy(p => p.StartsAt).ThenBy(p => p.Id)
+            .WhereIf(query.StartsFrom is not null, p => p.Times.Start >= query.StartsFrom)
+            .WhereIf(query.StartsBefore is not null, p => p.Times.Start < query.StartsBefore)
+            .OrderBy(p => p.Times.Start).ThenBy(p => p.Id)
             .ToPagedResultAsync(query, p => new PerformanceListItem
             {
                 PerformanceId = p.Id,
                 HallId = p.HallId,
-                Title = p.Title,
-                StartsAt = p.StartsAt,
-                EndsAt = p.EndsAt,
+                Title = p.Title.Value,
+                StartsAt = p.Times.Start,
+                EndsAt = p.Times.End,
                 State = p.State,
             }, cancellationToken);
     }

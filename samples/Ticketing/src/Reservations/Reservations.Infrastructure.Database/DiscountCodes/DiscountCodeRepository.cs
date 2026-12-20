@@ -17,33 +17,18 @@ public sealed class DiscountCodeRepository(
     ReservationsDbContext db, [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IDiscountCodeRepository
 {
     /// <inheritdoc />
-    public async Task<DiscountCode?> GetAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken)
-    {
-        var row = await db.DiscountCodes.AsNoTracking().SingleOrDefaultAsync(d => d.Id == discountCodeId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<DiscountCode?> GetAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken) =>
+        db.DiscountCodes.SingleOrDefaultAsync(d => d.Id == discountCodeId, cancellationToken);   // tracked: SaveAsync saves what changed
 
     /// <inheritdoc />
-    public async Task<DiscountCode?> FindByCodeAsync(string code, CancellationToken cancellationToken)
-    {
-        var row = await db.DiscountCodes.AsNoTracking().SingleOrDefaultAsync(d => d.Code == code, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<DiscountCode?> FindByCodeAsync(string code, CancellationToken cancellationToken) =>
+        db.DiscountCodes.SingleOrDefaultAsync(d => d.Code == code, cancellationToken);
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(DiscountCode discountCode, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(discountCode);
-        var row = await db.DiscountCodes.SingleOrDefaultAsync(d => d.Id == discountCode.Id, cancellationToken);
-        if (row is null)
-        {
-            if (discountCode.Version != 0) return new ConcurrencyConflictError();
-            row = new DiscountCodeRow { Id = discountCode.Id };
-            db.DiscountCodes.Add(row);
-        }
-
-        row.ApplyFrom(discountCode);
         await dispatcher.DispatchAsync(discountCode.DequeueEvents(), outbox, cancellationToken);
-        return await db.SaveAggregateAsync(row, discountCode, cancellationToken);
+        return await db.SaveAggregateAsync(discountCode, cancellationToken);
     }
 }

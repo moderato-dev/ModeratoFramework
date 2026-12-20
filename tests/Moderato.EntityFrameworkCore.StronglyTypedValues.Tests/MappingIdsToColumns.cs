@@ -55,6 +55,19 @@ public sealed class MappingIdsToColumns : IDisposable
     }
 
     [Fact]
+    public void Stores_a_primitive_collection_of_ids_as_a_json_array_of_underlying_values()
+    {
+        var replacedOrders = Property<OrderRow>(nameof(OrderRow.ReplacedOrders));
+        var orderId = new OrderId(Guid.CreateVersion7());
+
+        var element = replacedOrders.GetElementType()!.GetTypeMapping();
+
+        Assert.Equal("nvarchar(max)", replacedOrders.GetColumnType());
+        Assert.Equal(orderId.Value, element.Converter!.ConvertToProvider(orderId));
+        Assert.Equal(orderId, element.Converter.ConvertFromProvider(orderId.Value));
+    }
+
+    [Fact]
     public void A_decimal_value_object_takes_the_precision_set_in_ConfigureConventions() =>
         Assert.Equal("decimal(18,2)", Property<InvoiceRow>(nameof(InvoiceRow.Amount)).GetColumnType());
 

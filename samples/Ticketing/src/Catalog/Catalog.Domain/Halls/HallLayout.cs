@@ -78,6 +78,26 @@ public sealed class HallLayout
     /// <returns>The layout.</returns>
     public static HallLayout FromStorage(IReadOnlyList<Zone> zones) => new(zones);
 
+    /// <summary>Rebuilds a stored layout from its seats in layout order (a new zone or row starts where the name changes), without checks.</summary>
+    /// <param name="seats">The stored seats, in layout order.</param>
+    /// <returns>The layout.</returns>
+    public static HallLayout FromSeats(IEnumerable<SeatInZone> seats)
+    {
+        ArgumentNullException.ThrowIfNull(seats);
+        var zones = new List<(string Name, List<(string Label, List<string> Seats)> Rows)>();
+        foreach (var seat in seats)
+        {
+            if (zones.Count == 0 || zones[^1].Name != seat.ZoneName)
+                zones.Add((seat.ZoneName, []));
+            var rows = zones[^1].Rows;
+            if (rows.Count == 0 || rows[^1].Label != seat.RowLabel)
+                rows.Add((seat.RowLabel, []));
+            rows[^1].Seats.Add(seat.SeatLabel);
+        }
+
+        return new([.. zones.Select(zone => new Zone(zone.Name, [.. zone.Rows.Select(row => new SeatRow(row.Label, row.Seats))]))]);
+    }
+
     /// <summary>Whether the hall has a zone of exactly this name.</summary>
     /// <param name="zoneName">The zone name.</param>
     /// <returns><see langword="true"/> when it has.</returns>

@@ -38,6 +38,9 @@ public static class DiagnosticIds
     /// <summary>A method returning a <c>PagedResult&lt;T&gt;</c> pages a query by hand instead of with <c>ToPagedResultAsync</c>.</summary>
     public const string ManualPaging = "MOD0402";
 
+    /// <summary>A module's EF Core infrastructure project serializes JSON by hand with <c>JsonSerializer</c> (ADR-0050).</summary>
+    public const string HandSerializedJson = "MOD0403";
+
     /// <summary>A project references a layer of its own module it must not see.</summary>
     public const string LayerReference = "MOD0501";
 

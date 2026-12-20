@@ -14,7 +14,13 @@ namespace Reservations.Domain.DiscountCodes;
 /// </summary>
 public sealed partial class DiscountCode : AggregateRoot
 {
-    private readonly HashSet<OrderId> _redemptions;
+    private List<OrderId> _redemptions = [];
+
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
+    private DiscountCode()
+    {
+    }
+#pragma warning restore CS8618
 
     private DiscountCode(
         DiscountCodeId id, string code, int percentage, DateTimeOffset validFrom, DateTimeOffset validUntil, int maxRedemptions,
@@ -29,29 +35,30 @@ public sealed partial class DiscountCode : AggregateRoot
         MaxRedemptions = maxRedemptions;
         PerformanceId = performanceId;
         IsActive = isActive;
-        _redemptions = [.. redemptions];
+        _redemptions = [.. redemptions.Distinct()];
+        RedemptionCount = _redemptions.Count;
     }
 
     /// <summary>The ID.</summary>
-    public DiscountCodeId Id { get; }
+    public DiscountCodeId Id { get; private set; }
 
     /// <summary>The code customers enter, upper-case.</summary>
-    public string Code { get; }
+    public string Code { get; private set; }
 
     /// <summary>The percentage off.</summary>
-    public int Percentage { get; }
+    public int Percentage { get; private set; }
 
     /// <summary>Valid from (inclusive).</summary>
-    public DateTimeOffset ValidFrom { get; }
+    public DateTimeOffset ValidFrom { get; private set; }
 
     /// <summary>Valid until (exclusive).</summary>
-    public DateTimeOffset ValidUntil { get; }
+    public DateTimeOffset ValidUntil { get; private set; }
 
     /// <summary>At most this many redemptions.</summary>
-    public int MaxRedemptions { get; }
+    public int MaxRedemptions { get; private set; }
 
     /// <summary>The only performance it applies to, or <see langword="null"/> for all.</summary>
-    public PerformanceId? PerformanceId { get; }
+    public PerformanceId? PerformanceId { get; private set; }
 
     /// <summary>Whether it can still be applied.</summary>
     public bool IsActive { get; private set; }
@@ -60,7 +67,7 @@ public sealed partial class DiscountCode : AggregateRoot
     public IReadOnlyCollection<OrderId> Redemptions => _redemptions;
 
     /// <summary>How often it was redeemed.</summary>
-    public int RedemptionCount => _redemptions.Count;
+    public int RedemptionCount { get; private set; }
 
     /// <summary>How many redemptions are left (never below zero: see the documented race).</summary>
     public int RemainingRedemptions => Math.Max(0, MaxRedemptions - RedemptionCount);
@@ -140,7 +147,15 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <summary>Counts the redemption of a paid order; once per order (idempotent).</summary>
     /// <param name="orderId">The paid order.</param>
     /// <returns>Whether it counted now.</returns>
-    public bool Redeem(OrderId orderId) => _redemptions.Add(orderId);
+    public bool Redeem(OrderId orderId)
+    {
+        if (_redemptions.Contains(orderId))
+            return false;
+
+        _redemptions.Add(orderId);
+        RedemptionCount = _redemptions.Count;
+        return true;
+    }
 
     [GeneratedRegex(DiscountCodeConstants.CodePattern)]
     private static partial Regex CodeRegex();

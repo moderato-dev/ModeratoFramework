@@ -1,7 +1,7 @@
 using Banking.Domain.Shared;
 using Banking.Domain.Shared.Customers;
-using Banking.Infrastructure.Database.Accounts;
-using Banking.Infrastructure.Database.Customers;
+using Banking.Domain.Accounts;
+using Banking.Domain.Customers;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
@@ -17,7 +17,7 @@ namespace Banking.Infrastructure.Database;
 
 // <snippet:banking-db-context>
 /// <summary>
-/// The module's DbContext: schema <c>banking</c>, typed IDs, one version per aggregate root, tenant-owned rows, audit columns,
+/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>banking</c>, typed IDs, one version per aggregate, tenant-owned tables, audit columns,
 /// and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
@@ -25,10 +25,10 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
 {
     // <snippet-hide> DbSets
     /// <summary>Customers.</summary>
-    internal DbSet<CustomerRow> Customers => Set<CustomerRow>();
+    internal DbSet<Customer> Customers => Set<Customer>();
 
     /// <summary>Accounts.</summary>
-    internal DbSet<AccountRow> Accounts => Set<AccountRow>();
+    internal DbSet<Account> Accounts => Set<Account>();
     // </snippet-hide>
 
     /// <inheritdoc />
@@ -47,25 +47,32 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        // <snippet-hide> CustomerRow: the same shape
-        modelBuilder.Entity<CustomerRow>(customer =>
+        // <snippet-hide> Customer: the same shape, PrimaryAccount as a complex property
+        modelBuilder.Entity<Customer>(customer =>
         {
             customer.ToTable("Customers");
             customer.Property(c => c.Name).HasMaxLength(StringLengths.Name);
             customer.Property(c => c.OnlineBankingUserId).HasMaxLength(CustomerConstants.OnlineBankingUserIdMaxLength);
-            customer.HasVersion(c => c.Version);
+            customer.ComplexProperty(c => c.PrimaryAccount, primary =>
+            {
+                primary.Property(p => p.AccountId).HasColumnName("PrimaryAccountId");
+                primary.Property(p => p.OpenedAt).HasColumnName("PrimaryAccountOpenedAt");
+            });
+            customer.HasVersion();
             customer.IsTenantOwned();
             customer.HasAuditColumns();
         });
         // </snippet-hide>
-        modelBuilder.Entity<AccountRow>(account =>
+        modelBuilder.Entity<Account>(account =>
         {
             account.ToTable("Accounts");
-            account.Property(a => a.Name).HasMaxLength(StringLengths.Name);
+            account.Property(a => a.Name).HasMaxLength(StringLengths.Name)
+                .HasConversion(name => name.Value, value => AccountName.FromStorage(value));
             account.Property(a => a.Balance).HasPrecision(19, 2);
-            account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2);
+            account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2)
+                .HasConversion(limit => limit.Value, value => WithdrawalLimit.FromStorage(value));
             account.HasIndex(a => a.CustomerId);
-            account.HasVersion(a => a.Version); // application-incremented bigint
+            account.HasVersion();               // AggregateRoot.Version: application-incremented bigint
             account.IsTenantOwned();            // TenantId column, query filter, save guard
             account.HasAuditColumns();
         });

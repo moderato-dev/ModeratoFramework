@@ -18,27 +18,15 @@ public sealed class OrderRepository(
     ReservationsDbContext db, [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IOrderRepository
 {
     /// <inheritdoc />
-    public async Task<Order?> GetAsync(OrderId orderId, CancellationToken cancellationToken)
-    {
-        var row = await db.Orders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
-        return row?.ToDomain();
-    }
+    public Task<Order?> GetAsync(OrderId orderId, CancellationToken cancellationToken) =>
+        db.Orders.SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);   // tracked: SaveAsync saves what changed
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Order order, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(order);
-        var row = await db.Orders.SingleOrDefaultAsync(o => o.Id == order.Id, cancellationToken);
-        if (row is null)
-        {
-            if (order.Version != 0) return new ConcurrencyConflictError();
-            row = new OrderRow { Id = order.Id };
-            db.Orders.Add(row);
-        }
-
-        row.ApplyFrom(order);
         await dispatcher.DispatchAsync(order.DequeueEvents(), outbox, cancellationToken);
-        return await db.SaveAggregateAsync(row, order, cancellationToken);
+        return await db.SaveAggregateAsync(order, cancellationToken);
     }
 
     /// <inheritdoc />

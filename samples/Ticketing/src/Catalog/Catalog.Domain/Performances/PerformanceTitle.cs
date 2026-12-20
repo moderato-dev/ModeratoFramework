@@ -18,8 +18,10 @@ public sealed record PerformanceTitle
     public static Result<PerformanceTitle, InvalidPerformanceTitleError> Create(string? value)
     {
         var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return new InvalidPerformanceTitleError(PerformanceTitleProblem.Empty);
-        if (trimmed.Length > StringLengths.Name) return new InvalidPerformanceTitleError(PerformanceTitleProblem.TooLong);
+        if (string.IsNullOrEmpty(trimmed))
+            return new InvalidPerformanceTitleError(PerformanceTitleProblem.Empty);
+        if (trimmed.Length > StringLengths.Name)
+            return new InvalidPerformanceTitleError(PerformanceTitleProblem.TooLong);
         return new PerformanceTitle(trimmed);
     }
 

@@ -90,7 +90,7 @@ public readonly partial record struct CustomerName
 // Banking.Domain/Accounts/Account.cs — aggregate: private ctor, factories, a rule returns a Result, Raise an event.
 public sealed class Account : AggregateRoot
 {
-    // … private constructor, properties with private setters
+    // … private constructor (EF Core binds it), properties with private setters
 
     public static Result<Account, OpenAccountRuleError> Open(Customer customer, int openAccounts, AccountName name, TimeProvider time)
     {
@@ -107,11 +107,6 @@ public sealed class Account : AggregateRoot
         account.Raise(new AccountOpened(account.Id, customer.Id, name, openedAt, IsFirstAccount: openAccounts == 0));
         return account;
     }
-
-    public static Account FromStorage(
-        AccountId id, CustomerId customerId, AccountName name, decimal balance, WithdrawalLimit withdrawalLimit,
-        DateTimeOffset openedAt, bool isClosed, bool isWelcomeBonusPaid, long version) =>
-        new(id, customerId, name, balance, withdrawalLimit, openedAt, isClosed, isWelcomeBonusPaid, version);
 
     public Result<AccountClosedError> Deposit(Amount amount) // no value: Result<TError>
     {

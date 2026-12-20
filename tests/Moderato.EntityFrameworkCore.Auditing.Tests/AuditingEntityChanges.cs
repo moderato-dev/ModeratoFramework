@@ -79,6 +79,29 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     }
 
     [Fact]
+    public async Task Records_the_fields_of_an_owned_value_under_its_navigation_and_property_name()
+    {
+        var id = await CreateCustomerAsync();
+
+        await ChangeCustomerAsync(id, customer => customer.Address = new Address("Main street 1", "Ghent"));
+
+        var record = (await database.ReadAuditTrailAsync())[^1];
+        Assert.Equal(["addressCity: text Ghent", "addressStreet: excluded"], record.Changes.Select(Describe).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain("Main street 1", await database.ReadOutboxTextAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Records_a_changed_field_of_an_owned_value_with_its_old_and_new_value()
+    {
+        var id = await CreateCustomerAsync();
+        await ChangeCustomerAsync(id, customer => customer.Address = new Address("Main street 1", "Ghent"));
+
+        await ChangeCustomerAsync(id, customer => customer.Address = customer.Address! with { City = "Bruges" });
+
+        Assert.Contains("addressCity: text Ghent -> text Bruges", (await database.ReadAuditTrailAsync())[^1].Changes.Select(Describe));
+    }
+
+    [Fact]
     public async Task Records_a_deleted_entity_with_its_last_values()
     {
         var id = await CreateCustomerAsync();

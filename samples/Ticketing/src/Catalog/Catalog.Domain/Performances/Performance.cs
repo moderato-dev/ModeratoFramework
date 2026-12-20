@@ -12,6 +12,15 @@ namespace Catalog.Domain.Performances;
 /// </summary>
 public sealed class Performance : AggregateRoot
 {
+    private readonly List<Price> _prices = [];
+    private PriceList? _priceList;
+
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
+    private Performance()
+    {
+    }
+#pragma warning restore CS8618
+
     private Performance(
         PerformanceId id, HallId hallId, PerformanceTitle title, PerformanceTimes times, PriceList priceList, PerformanceState state, long version)
         : base(version)
@@ -20,15 +29,15 @@ public sealed class Performance : AggregateRoot
         HallId = hallId;
         Title = title;
         Times = times;
-        PriceList = priceList;
+        Use(priceList);
         State = state;
     }
 
     /// <summary>The performance's ID.</summary>
-    public PerformanceId Id { get; }
+    public PerformanceId Id { get; private set; }
 
     /// <summary>Its hall.</summary>
-    public HallId HallId { get; }
+    public HallId HallId { get; private set; }
 
     /// <summary>Its title.</summary>
     public PerformanceTitle Title { get; private set; }
@@ -37,7 +46,10 @@ public sealed class Performance : AggregateRoot
     public PerformanceTimes Times { get; private set; }
 
     /// <summary>Its prices.</summary>
-    public PriceList PriceList { get; private set; }
+    public PriceList PriceList => _priceList ??= PriceList.FromStorage([.. _prices]);
+
+    /// <summary>The prices of <see cref="PriceList"/>: its stored shape (one row per zone and ticket type).</summary>
+    public IReadOnlyList<Price> Prices => _prices;
 
     /// <summary>Where it is in its life.</summary>
     public PerformanceState State { get; private set; }
@@ -83,7 +95,7 @@ public sealed class Performance : AggregateRoot
         EnsureOwnHall(hall);
         if (State != PerformanceState.Draft) return (SetPriceListRuleError)new PerformanceNotDraftError(State);
         if (priceList.FirstUnknownZone(hall.Layout) is { } unknown) return (SetPriceListRuleError)new UnknownZoneError(unknown);
-        PriceList = priceList;
+        Use(priceList);
         return Result.Ok();
     }
 
@@ -183,5 +195,12 @@ public sealed class Performance : AggregateRoot
     {
         ArgumentNullException.ThrowIfNull(hall);
         if (hall.Id != HallId) throw new ArgumentException($"Performance {Id} is in hall {HallId}, not in hall {hall.Id}.", nameof(hall));
+    }
+
+    private void Use(PriceList priceList)
+    {
+        _priceList = priceList;
+        _prices.Clear();
+        _prices.AddRange(priceList.Prices);
     }
 }

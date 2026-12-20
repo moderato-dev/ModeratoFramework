@@ -49,6 +49,31 @@ public static class TenantOwnership
         return builder;
     }
 
+    /// <summary>
+    /// Makes an owned child table (<c>OwnsMany</c>/<c>OwnsOne</c> with its own table) tenant-owned: the same required, indexed
+    /// <c>TenantId</c> column, stamped on insert and guarded on every write. No query filter of its own (EF Core has none for
+    /// owned types): it is loaded only through its owner, whose filter applies. The owner must be tenant-owned too.
+    /// </summary>
+    /// <typeparam name="TOwner">The owner.</typeparam>
+    /// <typeparam name="TDependent">The owned child.</typeparam>
+    /// <param name="builder">The child's builder.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    public static OwnedNavigationBuilder<TOwner, TDependent> IsTenantOwned<TOwner, TDependent>(this OwnedNavigationBuilder<TOwner, TDependent> builder)
+        where TOwner : class
+        where TDependent : class
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.Property<TenantId>(TenantIdProperty)
+            .HasConversion<TenantIdConverter>()
+            .HasMaxLength(TenantIdMaxLength)
+            .IsUnicode(false)
+            .IsRequired();
+        builder.HasIndex(TenantIdProperty);
+        builder.HasAnnotation(TenantOwnedAnnotation, true);
+        return builder;
+    }
+
     internal static bool IsTenantOwned(this IReadOnlyEntityType entityType) => entityType.FindAnnotation(TenantOwnedAnnotation) is not null;
 
     private static bool ThrowNotConfigured() => throw new InvalidOperationException(

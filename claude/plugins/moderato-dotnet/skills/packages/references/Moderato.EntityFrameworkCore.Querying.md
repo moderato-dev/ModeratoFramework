@@ -19,7 +19,7 @@ public async Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId,
         .Where(a => a.CustomerId == customerId)
         .WhereIf(!query.IsClosedIncluded, a => !a.IsClosed)
         .OrderBy(a => a.OpenedAt).ThenBy(a => a.Id)
-        .ToPagedResultAsync(query, a => new AccountListItem { AccountId = a.Id, Name = a.Name, Balance = a.Balance, IsClosed = a.IsClosed }, cancellationToken);
+        .ToPagedResultAsync(query, a => new AccountListItem { AccountId = a.Id, Name = a.Name.Value, Balance = a.Balance, IsClosed = a.IsClosed }, cancellationToken);
 }
 ```
 

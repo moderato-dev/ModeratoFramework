@@ -35,7 +35,15 @@ public sealed class CustomerRow
     public bool IsVip { get; set; }
 
     public CustomerStatus Status { get; set; }
+
+    /// <summary>A small value on the customer's own table (EF Core <c>OwnsOne</c>, ADR-0050); none until it is given.</summary>
+    public Address? Address { get; set; }
 }
+
+/// <summary>A postal address: an owned value mapped to columns of its owner's table.</summary>
+/// <param name="Street">The street and number (personal data: audited without its value).</param>
+/// <param name="City">The city.</param>
+public sealed record Address(string Street, string City);
 
 /// <summary>A row with a client-side key (known before the insert).</summary>
 public sealed class NoteRow
@@ -74,6 +82,11 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options)
             customer.Property(c => c.Name).HasMaxLength(100);
             customer.Property(c => c.Iban).HasMaxLength(34);
             customer.Property(c => c.CreditLimit).HasPrecision(18, 2);
+            customer.OwnsOne(c => c.Address, address =>
+            {
+                address.Property(a => a.Street).HasColumnName("AddressStreet").HasMaxLength(100);
+                address.Property(a => a.City).HasColumnName("AddressCity").HasMaxLength(100);
+            });
             customer.HasAuditColumns();
         });
         modelBuilder.Entity<NoteRow>(note =>
@@ -115,7 +128,8 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
         await Sql.ExecuteAsync(connectionString, $"""
             CREATE TABLE banking.Customers (
                 Id bigint IDENTITY NOT NULL PRIMARY KEY, Name nvarchar(100) NOT NULL, Iban nvarchar(34) NULL, LastSeenAt datetimeoffset NULL,
-                CreditLimit decimal(18, 2) NOT NULL, IsVip bit NOT NULL, Status int NOT NULL, {AuditColumns});
+                CreditLimit decimal(18, 2) NOT NULL, IsVip bit NOT NULL, Status int NOT NULL,
+                AddressStreet nvarchar(100) NULL, AddressCity nvarchar(100) NULL, {AuditColumns});
             CREATE TABLE banking.Notes (Id uniqueidentifier NOT NULL PRIMARY KEY, Text nvarchar(200) NOT NULL, {AuditColumns});
             CREATE TABLE banking.Drafts (Id uniqueidentifier NOT NULL PRIMARY KEY, Text nvarchar(200) NOT NULL, {AuditColumns});
             """, cancellationToken);
@@ -130,7 +144,7 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
         services.AddScoped<ITenantContext>(_ => new FakeTenantContext(tenantId));
         services.AddDbContext<BankingDbContext>(options => options.UseSqlServer(ConnectionString));
         services.AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
-            .Entity("customer", customerLevel, customer => customer.ExcludeValue("iban").Ignore("lastSeenAt"))
+            .Entity("customer", customerLevel, customer => customer.ExcludeValue("iban").ExcludeValue("addressStreet").Ignore("lastSeenAt"))
             .Entity("draft", AuditLevel.Off));
         services.AddMessaging("banking", m => m
             .UseEntityFrameworkOutbox<BankingDbContext>()

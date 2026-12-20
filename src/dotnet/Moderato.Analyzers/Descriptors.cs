@@ -139,6 +139,18 @@ internal static class Descriptors
         + "one count, one ordered page, projected in SQL.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ManualPaging));
 
+    public static readonly DiagnosticDescriptor HandSerializedJson = new(
+        DiagnosticIds.HandSerializedJson,
+        "Let EF Core map it",
+        "JsonSerializer.{0} in a persistence project: map the aggregate and its children with EF Core",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "EF Core maps the aggregate directly (ADR-0050): children are owned child tables (OwnsMany), a value list that is never "
+        + "queried is OwnsMany(...).ToJson() or a primitive collection. A JSON string column filled by hand has no constraints "
+        + "and skips audit, tenant and schema checks.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.HandSerializedJson));
+
     public static readonly DiagnosticDescriptor LayerReference = new(
         DiagnosticIds.LayerReference,
         "Forbidden layer reference",

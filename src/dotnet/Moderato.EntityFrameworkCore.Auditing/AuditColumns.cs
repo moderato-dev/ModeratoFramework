@@ -45,6 +45,28 @@ public static class AuditColumns
         return builder;
     }
 
+    /// <summary>
+    /// Adds the audit columns to an owned child table (<c>OwnsMany</c>/<c>OwnsOne</c> with its own table), stamped like the
+    /// root's: an added child gets created, a changed child changed. Not for owned types stored as JSON (<c>ToJson()</c>):
+    /// the owner's row carries those.
+    /// </summary>
+    /// <typeparam name="TOwner">The owner.</typeparam>
+    /// <typeparam name="TDependent">The owned child.</typeparam>
+    /// <param name="builder">The child's builder.</param>
+    /// <returns>The same builder.</returns>
+    public static OwnedNavigationBuilder<TOwner, TDependent> HasAuditColumns<TOwner, TDependent>(this OwnedNavigationBuilder<TOwner, TDependent> builder)
+        where TOwner : class
+        where TDependent : class
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.HasAnnotation(Annotation, true);
+        builder.Property<DateTimeOffset>(CreatedAt);
+        builder.Property<string?>(CreatedBy).HasMaxLength(UserIdMaxLength);
+        builder.Property<DateTimeOffset>(ChangedAt);
+        builder.Property<string?>(ChangedBy).HasMaxLength(UserIdMaxLength);
+        return builder;
+    }
+
     internal static bool IsAuditColumn(string propertyName) =>
         propertyName is CreatedAt or CreatedBy or ChangedAt or ChangedBy;
 }

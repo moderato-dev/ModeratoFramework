@@ -33,6 +33,9 @@ public sealed class FollowingTheReservationsConventions
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
+    public void EF_Core_maps_the_aggregates_without_row_classes() => Conventions.AggregatesAreMappedDirectly();
+
+    [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();
 
     [Fact]
