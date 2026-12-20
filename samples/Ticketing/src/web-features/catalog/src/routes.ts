@@ -1,6 +1,7 @@
 import { rootRoute } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
-import { findPerformances, getPerformance } from './api/index.js';
+import { getPerformanceQuery } from '@ticketing/api/catalog';
+import { findPerformances } from './queries.js';
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */
 export const catalogListRoute = createRoute({
@@ -13,6 +14,6 @@ export const catalogListRoute = createRoute({
 export const catalogDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'catalog/$performanceId',
-  loader: ({ context, params }) => context.queryClient.query({ ...getPerformance(params.performanceId), staleTime: 'static' }),
+  loader: ({ context, params }) => context.queryClient.query({ ...getPerformanceQuery(params.performanceId), staleTime: 'static' }),
   component: lazyRouteComponent(() => import('./pages/CatalogDetailPage/CatalogDetailPage.js'), 'CatalogDetailPage'),
 });

@@ -5,9 +5,9 @@ import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Tabl
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { backofficeQueries, findPayments } from '../../api/index.js';
-import { refundPayment } from '../../api/generated/index.js';
-import type * as Model from '../../api/generated/model/index.js';
+import type * as Model from '@ticketing/api/model';
+import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
+import { findPayments } from '../../queries.js';
 import { formatMoney, isBusinessProblem, problemText } from '../../lib/format.js';
 import { Pager } from '../../components/Pager.js';
 import { paymentsRoute as route } from '../../routes.js';
@@ -49,7 +49,7 @@ export function PaymentsPage() {
 
 function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
   const { t } = useTranslation('backoffice');
-  const refund = useApiMutation((v: { paymentId: string; body: Parameters<typeof refundPayment>[1] }, init) => refundPayment(v.paymentId, v.body, init), { invalidates: [backofficeQueries.all()] });
+  const refund = useApiMutation((v: { paymentId: string; body: Model.RefundPaymentRequest }, init) => refundPayment(v.paymentId, v.body, init), { invalidates: [paymentsQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { reason: '' },

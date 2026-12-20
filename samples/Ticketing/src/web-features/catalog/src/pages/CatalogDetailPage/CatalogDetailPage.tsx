@@ -2,14 +2,14 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { Authorized, useRouteParams } from '@moderato-dev/shell';
 import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { getPerformance } from '../../api/index.js';
+import { getPerformanceQuery } from '@ticketing/api/catalog';
 import { formatMoney } from '../../lib/format.js';
 import { catalogDetailRoute as route } from '../../routes.js';
 
 export function CatalogDetailPage() {
   const { t, language } = useTranslation('catalog');
   const { performanceId } = useRouteParams(route);
-  const { data } = useSuspenseQuery(getPerformance(performanceId));
+  const { data } = useSuspenseQuery(getPerformanceQuery(performanceId));
   const columns: TableColumn<(typeof data.prices)[number]>[] = [
     { id: 'zone', header: t('prices.zone'), isRowHeader: true, cell: (p) => p.zone },
     { id: 'ticketType', header: t('prices.ticketType'), cell: (p) => t(`ticketType.${p.ticketType}`) },

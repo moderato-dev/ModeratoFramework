@@ -5,9 +5,9 @@ import { Alert, Badge, Button, Card, DateField, EmptyState, ErrorSummary, Form, 
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { backofficeQueries, findDiscountCodes } from '../../api/index.js';
-import { createDiscountCode, deactivateDiscountCode } from '../../api/generated/index.js';
-import type * as Model from '../../api/generated/model/index.js';
+import type * as Model from '@ticketing/api/model';
+import { createDiscountCodeMutation, deactivateDiscountCode, reservationsQueries } from '@ticketing/api/reservations';
+import { findDiscountCodes } from '../../queries.js';
 import { isBusinessProblem, problemText } from '../../lib/format.js';
 import { Pager } from '../../components/Pager.js';
 import { discountCodesRoute as route } from '../../routes.js';
@@ -19,7 +19,7 @@ export function DiscountCodesPage() {
   const { t } = useTranslation('backoffice');
   const { page } = useRouteSearch(route);
   const { data, isPending } = useQuery({ ...findDiscountCodes(page), placeholderData: keepPreviousData });
-  const deactivate = useApiMutation((v: { discountCodeId: string }, init) => deactivateDiscountCode(v.discountCodeId, init), { invalidates: [backofficeQueries.all()] });
+  const deactivate = useApiMutation((v: { discountCodeId: string }, init) => deactivateDiscountCode(v.discountCodeId, init), { invalidates: [reservationsQueries.all()] });
   const columns: TableColumn<Item>[] = [
     { id: 'code', header: t('codes.column.code'), isRowHeader: true, cell: (c) => c.code },
     { id: 'percentage', header: t('codes.column.percentage'), cell: (c) => t('codes.percentage', { percentage: c.percentage }) },
@@ -49,7 +49,7 @@ export function DiscountCodesPage() {
 
 function CreateCode() {
   const { t } = useTranslation('backoffice');
-  const create = useApiMutation((v: { body: Parameters<typeof createDiscountCode>[0] }, init) => createDiscountCode(v.body, init), { invalidates: [backofficeQueries.all()] });
+  const create = useApiMutation(createDiscountCodeMutation(), { invalidates: [reservationsQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { code: '', percentage: null as number | null, validFrom: null as string | null, validUntil: null as string | null, maxRedemptions: null as number | null },
@@ -57,13 +57,11 @@ function CreateCode() {
       setFailure(undefined);
       try {
         await create.mutateAsync({
-          body: {
-            code: value.code.trim(),
-            percentage: value.percentage ?? 0,
-            validFrom: new Date(`${value.validFrom ?? ''}T00:00`).toISOString(),
-            validUntil: new Date(`${value.validUntil ?? ''}T23:59`).toISOString(),
-            maxRedemptions: value.maxRedemptions ?? 0,
-          },
+          code: value.code.trim(),
+          percentage: value.percentage ?? 0,
+          validFrom: new Date(`${value.validFrom ?? ''}T00:00`).toISOString(),
+          validUntil: new Date(`${value.validUntil ?? ''}T23:59`).toISOString(),
+          maxRedemptions: value.maxRedemptions ?? 0,
         });
         formApi.reset();
       } catch (error) {

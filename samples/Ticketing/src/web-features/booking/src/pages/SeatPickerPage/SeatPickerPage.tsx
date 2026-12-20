@@ -5,9 +5,9 @@ import { Alert, Badge, Button, Card, Checkbox, Form, PageHeader, Select, Stack, 
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { bookingQueries, getPerformance, getSeatMap } from '../../api/index.js';
-import { placeOrder } from '../../api/generated/index.js';
-import type * as Model from '../../api/generated/model/index.js';
+import { getPerformanceQuery } from '@ticketing/api/catalog';
+import type * as Model from '@ticketing/api/model';
+import { getSeatMapQuery, placeOrderMutation, reservationsQueries } from '@ticketing/api/reservations';
 import { formatMoney, problemText } from '../../lib/format.js';
 import { orderRoute, seatPickerRoute as route } from '../../routes.js';
 
@@ -32,11 +32,11 @@ export function SeatPickerPage() {
   const { performanceId } = useRouteParams(route);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: performance } = useSuspenseQuery(getPerformance(performanceId));
-  const { data: seatMap } = useSuspenseQuery({ ...getSeatMap(performanceId), refetchInterval: 15_000 });
+  const { data: performance } = useSuspenseQuery(getPerformanceQuery(performanceId));
+  const { data: seatMap } = useSuspenseQuery({ ...getSeatMapQuery(performanceId), refetchInterval: 15_000 });
   const [selection, setSelection] = useState<Record<string, TicketType>>({});
   const [problem, setProblem] = useState<{ conflict: boolean; detail: string } | undefined>();
-  const hold = useApiMutation((v: { body: Parameters<typeof placeOrder>[0] }, init) => placeOrder(v.body, init));
+  const hold = useApiMutation(placeOrderMutation());
 
   const price = (zone: string, type: TicketType) => seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;
   const typesOf = (zone: string) => seatMap.prices.filter((p) => p.zone === zone).map((p) => p.ticketType);
@@ -57,13 +57,14 @@ export function SeatPickerPage() {
     setProblem(undefined);
     try {
       const placed = await hold.mutateAsync({
-        body: { performanceId, seats: chosen.map((s) => ({ seat: s.seat, ticketType: selection[s.seat] ?? 'Adult' })) },
+        performanceId,
+        seats: chosen.map((s) => ({ seat: s.seat, ticketType: selection[s.seat] ?? 'Adult' })),
       });
       await navigate({ to: orderRoute.fullPath, params: { orderId: placed.orderId } });
     } catch (error) {
       const conflict = isApiProblem(error) && error.status === 409;
       setProblem({ conflict, detail: problemText(error, '') });
-      if (conflict) await queryClient.invalidateQueries({ queryKey: bookingQueries.key('seat-map') });
+      if (conflict) await queryClient.invalidateQueries({ queryKey: reservationsQueries.key('getSeatMap') });
     }
   };
 

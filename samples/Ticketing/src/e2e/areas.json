@@ -2,6 +2,7 @@
   "all": [
     "src/Ticketing.Host/",
     "src/web/",
+    "src/web-api/",
     "src/e2e/tests/support/",
     "src/e2e/playwright.config.ts",
     "src/e2e/package.json",

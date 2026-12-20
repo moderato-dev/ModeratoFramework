@@ -23,9 +23,15 @@ import {
 import { useForm } from '@tanstack/react-form';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { getOrder, getPayment } from '../../api/index.js';
-import { applyDiscountCode, cancelOrder, removeDiscountCode, requestCheckout } from '../../api/generated/index.js';
-import type * as Model from '../../api/generated/model/index.js';
+import type * as Model from '@ticketing/api/model';
+import { getPaymentForOrderQuery } from '@ticketing/api/payments';
+import {
+  applyDiscountCodeMutation,
+  cancelOrderMutation,
+  getOrderQuery,
+  removeDiscountCodeMutation,
+  requestCheckoutMutation,
+} from '@ticketing/api/reservations';
 import { formatMoney, problemText } from '../../lib/format.js';
 import { orderRoute as route } from '../../routes.js';
 
@@ -39,7 +45,7 @@ export function OrderPage() {
   const { orderId } = useRouteParams(route);
   // While the payment is being made at the PSP, the order changes under us (webhook): keep looking.
   const { data: order } = useSuspenseQuery({
-    ...getOrder(orderId),
+    ...getOrderQuery(orderId),
     refetchInterval: (query) => (query.state.data?.state === 'AwaitingPayment' ? 2000 : false),
   });
   const money = (cents: number) => formatMoney(language, cents, order.currency);
@@ -92,7 +98,7 @@ function StatusMessage({ order }: { order: Order }) {
 function PaymentStep({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
   // The payment is created after checkout through the outbox: until then the API answers 404.
-  const { data: payment } = useQuery({ ...getPayment(orderId), refetchInterval: 1500, throwOnError: false, retry: false });
+  const { data: payment } = useQuery({ ...getPaymentForOrderQuery(orderId), refetchInterval: 1500, throwOnError: false, retry: false });
   if (payment?.state === 'Failed') return <Alert tone="danger">{t('payment.failed', { reason: payment.failureReason ?? '' })}</Alert>;
   if (payment?.redirectUrl) {
     return (
@@ -118,16 +124,16 @@ const codePattern = /^[A-Za-z0-9-]+$/;
 
 function DiscountSection({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
-  const invalidates = [getOrder(order.orderId).queryKey];
-  const apply = useApiMutation((v: { orderId: string; body: Parameters<typeof applyDiscountCode>[1] }, init) => applyDiscountCode(v.orderId, v.body, init), { invalidates });
-  const remove = useApiMutation((v: { orderId: string }, init) => removeDiscountCode(v.orderId, init), { invalidates });
+  const invalidates = [getOrderQuery(order.orderId).queryKey];
+  const apply = useApiMutation(applyDiscountCodeMutation(order.orderId), { invalidates });
+  const remove = useApiMutation(removeDiscountCodeMutation(order.orderId), { invalidates });
   const [codeError, setCodeError] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { code: '' },
     onSubmit: async ({ value, formApi }) => {
       setCodeError(undefined);
       try {
-        await apply.mutateAsync({ orderId: order.orderId, body: { code: value.code.trim() } });
+        await apply.mutateAsync({ code: value.code.trim() });
         formApi.reset();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
@@ -139,7 +145,7 @@ function DiscountSection({ order }: { order: Order }) {
     return (
       <Stack direction="row" align="center">
         <Text>{t('code.applied', { code: order.discount.code ?? '', percentage: order.discount.percentage })}</Text>
-        <Button size="sm" variant="secondary" isPending={remove.isPending} onPress={() => void remove.mutateAsync({ orderId: order.orderId })}>
+        <Button size="sm" variant="secondary" isPending={remove.isPending} onPress={() => void remove.mutateAsync({})}>
           {t('code.remove')}
         </Button>
       </Stack>
@@ -187,14 +193,14 @@ const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function BuyerForm({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
   const { user } = useAuth();
-  const checkout = useApiMutation((v: { orderId: string; body: Parameters<typeof requestCheckout>[1] }, init) => requestCheckout(v.orderId, v.body, init), { invalidates: [getOrder(order.orderId).queryKey] });
+  const checkout = useApiMutation(requestCheckoutMutation(order.orderId), { invalidates: [getOrderQuery(order.orderId).queryKey] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await checkout.mutateAsync({ orderId: order.orderId, body: { buyerName: value.buyerName.trim(), buyerEmail: value.buyerEmail.trim() } });
+        await checkout.mutateAsync({ buyerName: value.buyerName.trim(), buyerEmail: value.buyerEmail.trim() });
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
         if (unmatched.length > 0 || (isApiProblem(error) && error.kind !== 'validation')) setFailure(problemText(error, t('buyer.failed')));
@@ -239,7 +245,7 @@ function BuyerForm({ order }: { order: Order }) {
 function CancelOrder({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
   const [isOpen, setOpen] = useState(false);
-  const cancel = useApiMutation((v: { orderId: string }, init) => cancelOrder(v.orderId, init), { invalidates: [getOrder(orderId).queryKey] });
+  const cancel = useApiMutation(cancelOrderMutation(orderId), { invalidates: [getOrderQuery(orderId).queryKey] });
   return (
     <Stack direction="row">
       <Button variant="ghost" onPress={() => { setOpen(true); }} testId="cancel-order">
@@ -258,7 +264,7 @@ function CancelOrder({ orderId }: { orderId: string }) {
             <Button
               variant="danger"
               isPending={cancel.isPending}
-              onPress={() => void cancel.mutateAsync({ orderId }).then(() => { setOpen(false); })}
+              onPress={() => void cancel.mutateAsync({}).then(() => { setOpen(false); })}
             >
               {t('order.cancel.confirm')}
             </Button>
