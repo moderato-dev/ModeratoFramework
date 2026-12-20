@@ -16,7 +16,7 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
         configurationBuilder.UseStronglyTypedValues(catalogs);
 }
 
-public sealed class Customer : AggregateRoot      // mapped directly (ADR-0049)
+public sealed class Customer : AggregateRoot      // mapped directly (ADR-0050)
 {
     public CustomerId Id { get; private set; }     // [StronglyTypedId] record struct (long): bigint identity
     public BranchId? HomeBranch { get; private set; }   // nullable ID: nullable int

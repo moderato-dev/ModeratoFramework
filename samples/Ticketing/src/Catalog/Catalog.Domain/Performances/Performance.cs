@@ -15,7 +15,7 @@ public sealed class Performance : AggregateRoot
     private readonly List<Price> _prices = [];
     private PriceList? _priceList;
 
-#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
     private Performance()
     {
     }

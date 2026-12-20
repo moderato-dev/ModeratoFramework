@@ -21,7 +21,7 @@ services.AddMessaging("orders", m => m
     .UseEntityFrameworkOutbox<OrdersDbContext>());
 
 // Repository (one use case = one SaveChanges): aggregate + message commit together, or neither
-db.Orders.Add(order);                           // the aggregate, mapped directly (ADR-0049)
+db.Orders.Add(order);                           // the aggregate, mapped directly (ADR-0050)
 outbox.Publish(new OrderPlacedIntegrationEvent(order.Id, order.Amount), order.Id.ToString(CultureInfo.InvariantCulture));
 await db.SaveChangesAsync(cancellationToken);   // then the relay is nudged
 

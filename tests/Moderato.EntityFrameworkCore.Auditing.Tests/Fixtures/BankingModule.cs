@@ -36,7 +36,7 @@ public sealed class CustomerRow
 
     public CustomerStatus Status { get; set; }
 
-    /// <summary>A small value on the customer's own table (EF Core <c>OwnsOne</c>, ADR-0049); none until it is given.</summary>
+    /// <summary>A small value on the customer's own table (EF Core <c>OwnsOne</c>, ADR-0050); none until it is given.</summary>
     public Address? Address { get; set; }
 }
 

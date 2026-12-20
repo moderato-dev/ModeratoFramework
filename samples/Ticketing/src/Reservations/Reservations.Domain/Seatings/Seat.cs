@@ -5,7 +5,7 @@ namespace Reservations.Domain.Seatings;
 
 /// <summary>
 /// A seat of the performance and who has it: free, held by an order until <see cref="HeldUntil"/>, or sold to an order. Its seating
-/// changes it in place (a row of the seating's child table, ADR-0049).
+/// changes it in place (a row of the seating's child table, ADR-0050).
 /// </summary>
 /// <param name="Label">The seat's label, unique in the hall.</param>
 /// <param name="Row">Its row.</param>

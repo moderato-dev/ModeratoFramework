@@ -8,7 +8,7 @@ public sealed partial class ModuleConventions
     private const string QueryableRule = "Repositories, domain ports and public contracts never expose IQueryable.";
     private const string MigrationsMarkerRule = "A module's Database.Migrations assembly carries [assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), ...)] and the type is in that assembly, or the Migrator skips the module.";
     private const string MigrationsMarkerName = "Moderato.Migrations.ModuleMigrationsAssemblyAttribute";
-    private const string DirectMappingRule = "EF Core maps the aggregate itself: no <Aggregate>Row class, no ToDomain copy (ADR-0049); a separate persistence model is named on purpose.";
+    private const string DirectMappingRule = "EF Core maps the aggregate itself: no <Aggregate>Row class, no ToDomain copy (ADR-0050); a separate persistence model is named on purpose.";
     private const int MaxTypeDepth = 8;
     private const BindingFlags AllDeclared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
@@ -32,7 +32,7 @@ public sealed partial class ModuleConventions
     }
 
     /// <summary>
-    /// Rule: no Infrastructure type is a second shape of an aggregate (ADR-0049): a type named <c>&lt;Aggregate&gt;Row</c> for an aggregate
+    /// Rule: no Infrastructure type is a second shape of an aggregate (ADR-0050): a type named <c>&lt;Aggregate&gt;Row</c> for an aggregate
     /// (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly), or a type other than a <c>*Repository</c> with a <c>ToDomain</c>
     /// method returning one. A hand-serialized JSON column is analyzer MOD0403.
     /// </summary>

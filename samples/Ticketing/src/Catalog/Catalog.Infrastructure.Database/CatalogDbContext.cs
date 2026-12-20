@@ -16,7 +16,7 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Catalog.Infrastructure.Database;
 
 /// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0049); schema <c>catalog</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
+/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>catalog</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
 /// tables, and the halls and performances. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class CatalogDbContext(

@@ -14,7 +14,7 @@ public sealed class Payment : AggregateRoot
 {
     private List<string> _providerEvents = [];
 
-#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
     private Payment()
     {
     }

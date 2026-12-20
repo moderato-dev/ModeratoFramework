@@ -30,7 +30,7 @@ public static class VersionEntityTypeBuilderExtensions
     }
 
     /// <summary>
-    /// Maps an aggregate directly (ADR-0049): <see cref="AggregateRoot.Version"/> becomes the optimistic-concurrency version
+    /// Maps an aggregate directly (ADR-0050): <see cref="AggregateRoot.Version"/> becomes the optimistic-concurrency version
     /// (as <see cref="HasVersion{TRow}(EntityTypeBuilder{TRow}, Expression{Func{TRow, long}})"/>) and
     /// <see cref="AggregateRoot.Events"/> is not mapped. Save it with
     /// <see cref="VersionedSaveExtensions.SaveAggregateAsync{TAggregate}(Microsoft.EntityFrameworkCore.DbContext, TAggregate, CancellationToken)"/>.

@@ -4,7 +4,7 @@ Optimistic concurrency per aggregate: an application-incremented `bigint` versio
 
 ## Install
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Concurrency" />` (or via `Moderato.Layer.Infrastructure.EfCore`)
-2. No registration. Model: `HasVersion()` on the aggregate (EF Core maps it directly, ADR-0049); repository: `SaveAggregateAsync(aggregate, ct)`.
+2. No registration. Model: `HasVersion()` on the aggregate (EF Core maps it directly, ADR-0050); repository: `SaveAggregateAsync(aggregate, ct)`.
 
 ## Use
 ```csharp
@@ -26,7 +26,7 @@ public async Task<Result<ConcurrencyConflictError>> SaveAsync(Order order, Cance
 }
 
 // Delete: db.Orders.Remove(order); SaveAggregateAsync(order, ct) deletes only the loaded version.
-// Opt-in separate persistence model (ADR-0049): HasVersion(r => r.Version) on the row; SaveAggregateAsync(row, aggregate, ct).
+// Opt-in separate persistence model (ADR-0050): HasVersion(r => r.Version) on the row; SaveAggregateAsync(row, aggregate, ct).
 ```
 
 |Member|Meaning|

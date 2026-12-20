@@ -10,7 +10,7 @@ public sealed class Hall : AggregateRoot
     private readonly List<SeatInZone> _seats = [];
     private HallLayout? _layout;
 
-#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
     private Hall()
     {
     }

@@ -3,7 +3,7 @@ Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking
 
 <!-- snippet: account-repository -->
 ```csharp
-// Banking.Infrastructure.Database/Accounts/AccountRepository.cs — EF Core maps the aggregate itself (ADR-0049): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
+// Banking.Infrastructure.Database/Accounts/AccountRepository.cs — EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
 public sealed class AccountRepository(
     BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IAccountRepository
 {

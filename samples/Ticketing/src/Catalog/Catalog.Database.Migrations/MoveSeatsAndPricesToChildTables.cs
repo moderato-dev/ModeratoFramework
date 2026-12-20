@@ -5,7 +5,7 @@ using FluentMigrator;
 namespace Catalog.Database.Migrations;
 
 /// <summary>
-/// EF Core maps the aggregates directly (ADR-0049): a hall's seats and a performance's prices move from JSON columns to owned
+/// EF Core maps the aggregates directly (ADR-0050): a hall's seats and a performance's prices move from JSON columns to owned
 /// child tables (tenant column, audit columns), copied in layout order. Expand only: the JSON columns become nullable and stay
 /// until a later release drops them.
 /// </summary>

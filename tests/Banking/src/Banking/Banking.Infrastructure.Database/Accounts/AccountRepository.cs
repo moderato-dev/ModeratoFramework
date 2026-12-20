@@ -11,7 +11,7 @@ using Moderato.Results;
 namespace Banking.Infrastructure.Database.Accounts;
 
 // <snippet:account-repository>
-// EF Core maps the aggregate itself (ADR-0049): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
+// EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
 /// <summary>
 /// Accounts in <c>banking.Accounts</c>. One use case = one save: the aggregate, the integration events of its domain events and the
 /// audit records commit together (ADR-0021).

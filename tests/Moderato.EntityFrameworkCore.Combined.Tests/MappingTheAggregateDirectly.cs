@@ -7,7 +7,7 @@ using Moderato.Testing;
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 
 /// <summary>
-/// EF Core maps the aggregate itself, its children are an owned child table (ADR-0049): the version, the audit columns and the
+/// EF Core maps the aggregate itself, its children are an owned child table (ADR-0050): the version, the audit columns and the
 /// tenant column work on the root table and on the child table alike.
 /// </summary>
 [Collection(SqlServerTests.Name)]

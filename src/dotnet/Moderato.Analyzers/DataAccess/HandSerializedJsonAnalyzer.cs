@@ -9,7 +9,7 @@ namespace Moderato.Analyzers.DataAccess;
 
 /// <summary>
 /// MOD0403: a call on <c>System.Text.Json.JsonSerializer</c> in a module's infrastructure project that uses EF Core
-/// (<c>Microsoft.EntityFrameworkCore.DbContext</c> resolves): a child list kept as a hand-serialized JSON string (ADR-0049).
+/// (<c>Microsoft.EntityFrameworkCore.DbContext</c> resolves): a child list kept as a hand-serialized JSON string (ADR-0050).
 /// Infrastructure projects without EF Core (an HTTP client, a payment provider) are not checked.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]

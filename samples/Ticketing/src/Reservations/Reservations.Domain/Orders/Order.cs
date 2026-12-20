@@ -17,7 +17,7 @@ public sealed class Order : AggregateRoot
     private readonly List<OrderLine> _lines = [];
     private List<Guid> _rejectedPayments = [];
 
-#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
     private Order()
     {
     }

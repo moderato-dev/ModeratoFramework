@@ -19,7 +19,7 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Reservations.Infrastructure.Database;
 
 /// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0049); schema <c>reservations</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
+/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>reservations</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
 /// tables, and the seatings, orders and discount codes. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class ReservationsDbContext(

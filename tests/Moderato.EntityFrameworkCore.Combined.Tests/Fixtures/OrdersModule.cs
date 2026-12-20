@@ -27,7 +27,7 @@ public readonly partial record struct OrderLineId(long Value);
 [StronglyTypedId]
 public readonly partial record struct BasketId(long Value);
 
-/// <summary>An aggregate EF Core maps directly (ADR-0049): no row class; its lines are an owned child table.</summary>
+/// <summary>An aggregate EF Core maps directly (ADR-0050): no row class; its lines are an owned child table.</summary>
 public sealed class Basket : AggregateRoot
 {
     private readonly List<BasketLine> _lines = [];

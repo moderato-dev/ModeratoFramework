@@ -59,7 +59,7 @@ internal sealed class PendingAudit
         var fields = new List<AuditedField>();
         Collect(entry, replaced: null, action, prefix: string.Empty, entity, module, policy, fields);
 
-        // An owned value (OwnsOne, ADR-0049) is part of the row: its fields are "<navigation><Property>" (buyerEmail).
+        // An owned value (OwnsOne, ADR-0050) is part of the row: its fields are "<navigation><Property>" (buyerEmail).
         foreach (var reference in entry.References)
         {
             if (reference.Metadata is not INavigation { IsOnDependent: false, TargetEntityType: var owned } navigation || !owned.IsOwned()

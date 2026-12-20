@@ -16,7 +16,7 @@ public sealed partial class DiscountCode : AggregateRoot
 {
     private List<OrderId> _redemptions = [];
 
-#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0049).
+#pragma warning disable CS8618 // EF Core binds this one and sets every mapped member (ADR-0050).
     private DiscountCode()
     {
     }

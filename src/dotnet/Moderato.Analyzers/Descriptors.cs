@@ -146,7 +146,7 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        "EF Core maps the aggregate directly (ADR-0049): children are owned child tables (OwnsMany), a value list that is never "
+        "EF Core maps the aggregate directly (ADR-0050): children are owned child tables (OwnsMany), a value list that is never "
         + "queried is OwnsMany(...).ToJson() or a primitive collection. A JSON string column filled by hand has no constraints "
         + "and skips audit, tenant and schema checks.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.HandSerializedJson));

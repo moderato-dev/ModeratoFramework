@@ -9,7 +9,7 @@ Accepted · backend · 2026-12-07
 - Domain defines repository interfaces; implementation in `Infrastructure.Database`.
 - Never return `IQueryable`; no lazy loading; results fully materialized.
 - Write: whole aggregate. Read: specific queries in the database project, plain SQL allowed; frontend filters travel as data.
-- Storage model may differ from the domain model (narrowed by ADR-0049: EF Core maps the aggregate directly by default).
+- Storage model may differ from the domain model (narrowed by ADR-0050: EF Core maps the aggregate directly by default).
 
 ## Rejected
 |Alternative|Why|
