@@ -87,9 +87,11 @@ public sealed class HallLayout
         var zones = new List<(string Name, List<(string Label, List<string> Seats)> Rows)>();
         foreach (var seat in seats)
         {
-            if (zones.Count == 0 || zones[^1].Name != seat.ZoneName) zones.Add((seat.ZoneName, []));
+            if (zones.Count == 0 || zones[^1].Name != seat.ZoneName)
+                zones.Add((seat.ZoneName, []));
             var rows = zones[^1].Rows;
-            if (rows.Count == 0 || rows[^1].Label != seat.RowLabel) rows.Add((seat.RowLabel, []));
+            if (rows.Count == 0 || rows[^1].Label != seat.RowLabel)
+                rows.Add((seat.RowLabel, []));
             rows[^1].Seats.Add(seat.SeatLabel);
         }
 

@@ -77,8 +77,10 @@ internal sealed class PendingAudit
             };
             // A new instance in place of the loaded one (a record changed with "with"): EF Core deletes the old one and adds the new one.
             var replaced = valueAction == AuditAction.Created ? Replaced(value) : null;
-            if (replaced is not null) valueAction = AuditAction.Changed;
-            if (valueAction is { } changed) Collect(value, replaced, changed, navigation.Name, entity, module, policy, fields);
+            if (replaced is not null)
+                valueAction = AuditAction.Changed;
+            if (valueAction is { } changed)
+                Collect(value, replaced, changed, navigation.Name, entity, module, policy, fields);
         }
 
         return action == AuditAction.Changed && fields.Count == 0 ? null : new PendingAudit(entry, entity, module, level, action, fields);
@@ -96,10 +98,12 @@ internal sealed class PendingAudit
     {
         foreach (var property in entry.Properties)
         {
-            if (!IsAudited(property.Metadata) || (prefix.Length > 0 && property.Metadata.IsForeignKey())) continue;
+            if (!IsAudited(property.Metadata) || (prefix.Length > 0 && property.Metadata.IsForeignKey()))
+                continue;
             var field = entity.FieldName(prefix + property.Metadata.Name);
             var mode = policy.GetFieldMode(module, entity.EntityType, field);
-            if (mode == AuditFieldMode.Ignored) continue;
+            if (mode == AuditFieldMode.Ignored)
+                continue;
             var original = action == AuditAction.Created ? null
                 : replaced is not null ? replaced.Property(property.Metadata.Name).OriginalValue
                 : property.OriginalValue;
@@ -117,7 +121,8 @@ internal sealed class PendingAudit
     private static EntityEntry? Replaced(EntityEntry value)
     {
         var key = value.Metadata.FindPrimaryKey();
-        if (key is null) return null;
+        if (key is null)
+            return null;
         return value.Context.ChangeTracker.Entries().FirstOrDefault(other => other.State == EntityState.Deleted && other.Metadata == value.Metadata
             && key.Properties.All(property => Equals(other.Property(property.Name).CurrentValue, value.Property(property.Name).CurrentValue)));
     }

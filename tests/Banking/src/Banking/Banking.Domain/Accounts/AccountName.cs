@@ -19,9 +19,12 @@ public sealed partial record AccountName
     public static Result<AccountName, InvalidAccountNameError> Create(string? value)
     {
         var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return new InvalidAccountNameError(AccountNameProblem.Empty);
-        if (trimmed.Length > StringLengths.Name) return new InvalidAccountNameError(AccountNameProblem.TooLong);
-        if (!NameRegex().IsMatch(trimmed)) return new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
+        if (string.IsNullOrEmpty(trimmed))
+            return new InvalidAccountNameError(AccountNameProblem.Empty);
+        if (trimmed.Length > StringLengths.Name)
+            return new InvalidAccountNameError(AccountNameProblem.TooLong);
+        if (!NameRegex().IsMatch(trimmed))
+            return new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
         return new AccountName(trimmed);
     }
 
