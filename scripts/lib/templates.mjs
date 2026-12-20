@@ -1,6 +1,6 @@
 // Pure helpers for scripts/template-smoke.mjs: the manual edits that dotnet new moderato-module / moderato-feature print as
 // instructions (templates/module/src/ModeratoModule/README.md, the "Wire-up" comment of a generated *Endpoint.cs), as text transforms.
-// A new module needs no Migrator or host edit: MigrateReferencedModules and AddReferencedModules are generated.
+// A new module needs no Migrator or host edit: both AddReferencedModules() (host and Migrator) are generated.
 // The smoke test applies them exactly as a developer would, so an instruction that no longer works fails the smoke test.
 
 const insertAfter = (text, marker, line) => {

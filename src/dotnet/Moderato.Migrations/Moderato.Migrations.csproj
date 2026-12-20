@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    For <M>.Database.Migrations and the app's Migrator only (ADR-0005): FluentMigrator never reaches the host or another
+    For <M>.Database.Migrations and the app's Migrator (ModeratoMigrator) only (ADR-0005): FluentMigrator never reaches the host or another
     production assembly. No reference to EF Core: the scripts are frozen DDL, the schema-vs-model test compares them with
     the EF Core model.
   -->
   <ItemGroup>
+    <!-- ModeratoMigrator.RunAsync: Host.CreateApplicationBuilder reads configuration like the web host. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="FluentMigrator.Runner.SqlServer" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
   </ItemGroup>
 </Project>

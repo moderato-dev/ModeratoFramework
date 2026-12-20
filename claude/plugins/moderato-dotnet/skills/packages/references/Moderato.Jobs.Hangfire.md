@@ -5,7 +5,7 @@ The production job adapter: Hangfire core 1.8 on SQL Server (schema `hangfire`) 
 ## Install
 1. `<PackageReference Include="Moderato.Jobs.Hangfire" />` in the host.
 2. `builder.AddModeratoJobs(j => j.UseHangfire("Jobs"))`: connection string `ConnectionStrings:Jobs`.
-3. Deploy pipeline, before the app starts: `await HangfireJobsSchema.InstallAsync(connectionString, "hangfire", ct)` (DDL rights), or run `HangfireJobsSchema.GetInstallScript("hangfire")`.
+3. Before the app starts: `.AddHangfire()` in the app's Migrator (generated when it references this package, [Moderato.Modularity.Generators](Moderato.Modularity.Generators.md)), which runs `HangfireJobsSchema.InstallAsync(connectionString, "hangfire", ct)` (DDL rights); or run `HangfireJobsSchema.GetInstallScript("hangfire")`.
 4. Optional dashboard: `app.MapModeratoJobsDashboard("ops.jobs")` (authorization policy required).
 
 ## Use

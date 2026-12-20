@@ -6,7 +6,7 @@ The central audit module (ADR-0004), reusable as a package: subscribes to `<modu
 1. `<PackageReference Include="Moderato.Modules.Audit" />` in the host.
 2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` mounts it under `/api/moderato/audit` (a framework module, `IFrameworkModule`; `Moderato:Modules:audit:RoutePrefix` overrides).
 3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
-4. Migration: `AuditMigrations.MigrateUp(connectionString)` in the app's Migrator ([Moderato.Modules.Audit.Migrations](Moderato.Modules.Audit.Migrations.md)).
+4. Migration: `.AddAudit()` in the app's Migrator ([Moderato.Modules.Audit.Migrations](Moderato.Modules.Audit.Migrations.md)).
 
 ## Use
 ```csharp

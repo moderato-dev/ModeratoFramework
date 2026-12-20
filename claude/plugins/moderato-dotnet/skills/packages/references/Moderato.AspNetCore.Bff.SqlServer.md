@@ -5,7 +5,7 @@ Keeps the BFF sessions of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff.SqlServer" />` in the host.
 2. `builder.AddModeratoBffSqlServerSessionStore("Default")` next to `AddModeratoBff()`: the name of the connection string under `ConnectionStrings`.
-3. The Migrator runs `BffSessionStoreMigrations.MigrateUp(connectionString)` (`Moderato.Migrations`; schema `bff`, history `bff.VersionInfo`).
+3. The Migrator: `.AddBffSessions()` (`Moderato.Migrations`; `BffSessionStoreMigrations.MigrateUp`, schema `bff`, history `bff.VersionInfo`).
 
 ## Use
 ```csharp

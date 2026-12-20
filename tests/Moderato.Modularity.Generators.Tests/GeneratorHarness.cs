@@ -19,6 +19,10 @@ internal static class GeneratorHarness
 
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest, DocumentationMode.Diagnose);
 
+    public static readonly MetadataReference ModularityReference = MetadataReference.CreateFromFile(typeof(IModule).Assembly.Location);
+
+    public static readonly MetadataReference MigrationsReference = MetadataReference.CreateFromFile(typeof(ModuleMigrations).Assembly.Location);
+
     private static readonly ImmutableArray<MetadataReference> FrameworkReferences = LoadReferences();
 
     /// <summary>The usual host: a static <c>AppModules</c> that calls <c>AddReferencedModules()</c>.</summary>
@@ -38,17 +42,15 @@ internal static class GeneratorHarness
         }
         """;
 
-    /// <summary>The usual Migrator: <c>DatabaseMigrations</c> calls <c>MigrateReferencedModules(...)</c>.</summary>
+    /// <summary>The usual Migrator: <c>DatabaseMigrations</c> calls <c>migrator.AddReferencedModules()</c>.</summary>
     public const string CallingMigrator = """
-        using Microsoft.Extensions.Logging;
         using Moderato.Migrations;
 
         namespace Shop.Migrator;
 
         public static class DatabaseMigrations
         {
-            public static void Run(System.Func<string, string> connectionString, ILoggerFactory? loggerFactory, System.Threading.CancellationToken cancellationToken) =>
-                ReferencedModuleMigrations.MigrateReferencedModules(connectionString, loggerFactory, cancellationToken);
+            public static void Configure(MigratorBuilder migrator) => migrator.AddReferencedModules();
         }
         """;
 
@@ -104,12 +106,12 @@ internal static class GeneratorHarness
             .. trustedAssemblies
                 .Where(path => string.Equals(Path.GetDirectoryName(path), runtimeDirectory, StringComparison.OrdinalIgnoreCase))
                 .Select(path => MetadataReference.CreateFromFile(path)),
-            MetadataReference.CreateFromFile(typeof(IModule).Assembly.Location),
+            ModularityReference,
             MetadataReference.CreateFromFile(typeof(IHostApplicationBuilder).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(IServiceCollection).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(IConfiguration).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(ILoggerFactory).Assembly.Location),
-            MetadataReference.CreateFromFile(typeof(ModuleMigrations).Assembly.Location),
+            MigrationsReference,
         ];
     }
 }
@@ -139,11 +141,11 @@ internal sealed record GeneratorRun(GeneratorDriver Driver, Compilation Compilat
             .Where(line => line.StartsWith("builder.AddModule<", StringComparison.Ordinal)),
     ];
 
-    /// <summary>The statements of the generated <c>MigrateReferencedModules</c>, in order.</summary>
+    /// <summary>The <c>migrator.Add(...)</c> lines of the generated <c>AddReferencedModules</c>, in order.</summary>
     public IReadOnlyList<string> MigrateLines =>
     [
         .. Source(ReferencedModuleMigrationsGenerator.HintName).Split('\n')
             .Select(line => line.Trim())
-            .Where(line => line.StartsWith("cancellationToken.", StringComparison.Ordinal) || line.StartsWith("global::", StringComparison.Ordinal)),
+            .Where(line => line.StartsWith("migrator.Add(", StringComparison.Ordinal)),
     ];
 }

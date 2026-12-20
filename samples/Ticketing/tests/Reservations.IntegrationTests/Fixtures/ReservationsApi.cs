@@ -1,6 +1,7 @@
 using Catalog.Application.Contracts;
 using Microsoft.Extensions.Configuration;
 using Moderato.Messaging;
+using Moderato.Migrations;
 using Moderato.MultiTenancy.Primitives;
 using Reservations.Application.Contracts;
 using Reservations.Domain.Seatings;
@@ -47,7 +48,7 @@ public sealed class ReservationsApi(TestSqlServer sqlServer) : ApiFixture<Progra
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
+        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")

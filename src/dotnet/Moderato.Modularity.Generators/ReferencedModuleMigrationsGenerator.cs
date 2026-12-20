@@ -7,11 +7,12 @@ using Microsoft.CodeAnalysis.Text;
 namespace Moderato.Modularity.Generators;
 
 /// <summary>
-/// <c>ReferencedModuleMigrations.MigrateReferencedModules(...)</c> for the app's Migrator: emits <see cref="HintName"/> with one
-/// <c>&lt;M&gt;Migrations.MigrateUp(connectionString("&lt;name&gt;"), loggerFactory)</c> per referenced assembly marked
-/// <c>[assembly: ModuleMigrationsAssembly(typeof(&lt;M&gt;Migrations), &lt;M&gt;Names.ConnectionStringName)]</c>, in name order,
-/// cancellation checked before each module (ADR-0005; found at compile time like <see cref="ReferencedModulesGenerator"/>, ADR-0044).
-/// Emits nothing in a project that does not call it.
+/// <c>migrator.AddReferencedModules()</c> for the app's Migrator: emits <see cref="HintName"/> with one
+/// <c>migrator.Add("&lt;name&gt;", &lt;M&gt;Migrations.MigrateUp)</c> per referenced assembly marked
+/// <c>[assembly: ModuleMigrationsAssembly(typeof(&lt;M&gt;Migrations), &lt;M&gt;Names.ConnectionStringName)]</c>, in name order
+/// (ADR-0005; found at compile time like <see cref="ReferencedModulesGenerator"/>, ADR-0044). With Moderato.Jobs.Hangfire
+/// referenced it also emits <see cref="HangfireHintName"/>: <c>migrator.AddHangfire()</c>, which a package cannot offer without
+/// pulling FluentMigrator into the host. Emits nothing in a project without <c>Moderato.Migrations</c>.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
@@ -19,12 +20,17 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
     /// <summary>The generated file.</summary>
     public const string HintName = "ReferencedModuleMigrations.g.cs";
 
+    /// <summary>The generated <c>AddHangfire()</c>.</summary>
+    public const string HangfireHintName = "HangfireMigrations.g.cs";
+
     /// <summary>Tracking name of the step that scans the referenced assemblies.</summary>
     internal const string ScanStep = "ScanReferencedMigrationsAssemblies";
 
-    private const string MethodName = "MigrateReferencedModules";
+    private const string MethodName = "AddReferencedModules";
     private const string MigrationsAssembly = "Moderato.Migrations";
     private const string MarkerAttribute = "Moderato.Migrations.ModuleMigrationsAssemblyAttribute";
+    private const string MigratorBuilder = "Moderato.Migrations.MigratorBuilder";
+    private const string HangfireSchema = "Moderato.Jobs.Hangfire.HangfireJobsSchema";
 
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -40,9 +46,15 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
             .Select(static (references, cancellationToken) => references.Scan(FindMigrations, cancellationToken))
             .WithTrackingName(ScanStep);
 
+        // The host has its own AddReferencedModules(): only a project that references Moderato.Migrations is a Migrator.
+        var targets = context.CompilationProvider.Select(static (compilation, _) =>
+            (IsMigrator: compilation.GetTypeByMetadataName(MigratorBuilder) is not null,
+             HasHangfire: compilation.GetTypeByMetadataName(HangfireSchema) is not null));
+
         var migrations = isCalled
+            .Combine(targets)
             .Combine(scanned)
-            .Select(static (input, _) => input.Left ? input.Right : (EquatableArray<ModuleMigrations>?)null);
+            .Select(static (input, _) => input.Left.Left && input.Left.Right.IsMigrator ? input.Right : (EquatableArray<ModuleMigrations>?)null);
 
         context.RegisterSourceOutput(migrations, static (output, found) =>
         {
@@ -51,14 +63,22 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
                 output.AddSource(HintName, SourceText.From(Write(modules), Encoding.UTF8));
             }
         });
+
+        context.RegisterSourceOutput(targets, static (output, target) =>
+        {
+            if (target.IsMigrator && target.HasHangfire)
+            {
+                output.AddSource(HangfireHintName, SourceText.From(WriteHangfire(), Encoding.UTF8));
+            }
+        });
     }
 
-    // ReferencedModuleMigrations.MigrateReferencedModules(connectionString, loggerFactory, cancellationToken), or the static form.
+    // migrator.AddReferencedModules(), or the static form ReferencedModuleMigrations.AddReferencedModules(migrator).
     private static bool IsCall(SyntaxNode node) =>
         node is InvocationExpressionSyntax
         {
             Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName } or IdentifierNameSyntax { Identifier.ValueText: MethodName },
-            ArgumentList.Arguments.Count: 3,
+            ArgumentList.Arguments.Count: 0 or 1,
         };
 
     private static EquatableArray<ModuleMigrations> FindMigrations(Compilation compilation, CancellationToken cancellationToken)
@@ -103,33 +123,29 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
         var source = new StringBuilder();
         source.Append("""
             // <auto-generated/>
-            // Moderato.Modularity.Generators: MigrateReferencedModules(...) migrates every module whose migrations this project
+            // Moderato.Modularity.Generators: migrator.AddReferencedModules() migrates every module whose migrations this project
             // references, marked [assembly: ModuleMigrationsAssembly(...)] (ADR-0005).
-            // Eject: copy the body of MigrateReferencedModules into DatabaseMigrations.cs in place of the call, then edit the list by hand.
+            // Eject: copy the migrator.Add(...) lines into DatabaseMigrations.cs in place of the call, then edit the list by hand.
             #nullable enable
 
             namespace Moderato.Migrations
             {
-                /// <summary>The module migrations this Migrator references, found at compile time.</summary>
                 [global::System.CodeDom.Compiler.GeneratedCode("Moderato.Modularity.Generators", "{Version}")]
                 internal static class ReferencedModuleMigrations
                 {
-                    /// <summary>Migrates every referenced module, in name order; cancellation is checked before each module.</summary>
-                    /// <param name="connectionString">Resolves a module's connection string name to its connection string.</param>
-                    /// <param name="loggerFactory">Logs each module and every applied migration; none: silent.</param>
-                    /// <param name="cancellationToken">Cancels the run between modules.</param>
-                    public static void MigrateReferencedModules(global::System.Func<string, string> connectionString, global::Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory, global::System.Threading.CancellationToken cancellationToken)
+                    public static global::Moderato.Migrations.MigratorBuilder AddReferencedModules(this global::Moderato.Migrations.MigratorBuilder migrator)
                     {
 
             """);
         foreach (var module in modules)
         {
-            source.Append("            cancellationToken.ThrowIfCancellationRequested();\n");
-            source.Append("            ").Append(module.Type).Append(".MigrateUp(connectionString(")
-                .Append(SymbolDisplay.FormatLiteral(module.ConnectionStringName, quote: true)).Append("), loggerFactory);\n");
+            source.Append("            migrator.Add(")
+                .Append(SymbolDisplay.FormatLiteral(module.ConnectionStringName, quote: true)).Append(", ")
+                .Append(module.Type).Append(".MigrateUp);\n");
         }
 
         source.Append("""
+                        return migrator;
                     }
                 }
             }
@@ -137,6 +153,26 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
             """);
         return source.ToString().Replace("\r\n", "\n").Replace("{Version}", GeneratorVersion);
     }
+
+    private static string WriteHangfire() =>
+        """
+        // <auto-generated/>
+        // Moderato.Modularity.Generators: migrator.AddHangfire() installs Hangfire's schema; emitted because this Migrator
+        // references Moderato.Jobs.Hangfire.
+        #nullable enable
+
+        namespace Moderato.Migrations
+        {
+            [global::System.CodeDom.Compiler.GeneratedCode("Moderato.Modularity.Generators", "{Version}")]
+            internal static class HangfireMigrations
+            {
+                public static global::Moderato.Migrations.MigratorBuilder AddHangfire(this global::Moderato.Migrations.MigratorBuilder migrator, string connectionStringName = "Jobs") =>
+                    migrator.Add(connectionStringName, static (connectionString, _, cancellationToken) =>
+                        global::Moderato.Jobs.Hangfire.HangfireJobsSchema.InstallAsync(connectionString, cancellationToken: cancellationToken));
+            }
+        }
+
+        """.Replace("\r\n", "\n").Replace("{Version}", GeneratorVersion);
 
     /// <summary>One marked migrations assembly: its <c>&lt;M&gt;Migrations</c> class and the module's connection string name.</summary>
     /// <remarks>No record struct: netstandard2.0 has no <c>IsExternalInit</c>.</remarks>

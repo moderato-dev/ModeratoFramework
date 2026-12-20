@@ -6,3 +6,6 @@ const Moderato.Modules.Identity.Migrations.IdentityMigrations.Schema = "identity
 override Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.Down() -> void
 override Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.Up() -> void
 static Moderato.Modules.Identity.Migrations.IdentityMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
+const Moderato.Migrations.IdentityMigratorBuilderExtensions.ConnectionStringName = "Identity" -> string!
+Moderato.Migrations.IdentityMigratorBuilderExtensions
+static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddIdentity(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
