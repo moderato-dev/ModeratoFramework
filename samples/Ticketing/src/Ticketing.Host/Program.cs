@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Hosting;
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // One line per capability (Moderato.Hosting); UseModerato builds the pipeline for them.
 builder.AddModeratoDefaults(HostSettings.Cultures);
+builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy();
 builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
 builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
@@ -31,7 +33,7 @@ if (args is [DemoData.Command, ..])
     return;
 }
 
-var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);
+var frontend = FrontendHosting.Locate(app.Services.GetRequiredService<IOptions<WebHostOptions>>().Value, app.Environment);
 app.UseModerato(beforeAuthentication: frontend is null ? null : web => web.UseFrontend(frontend));   // the built web app; the API and the host's paths are untouched
 
 await app.RunAsync();

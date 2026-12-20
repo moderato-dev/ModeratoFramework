@@ -1,19 +1,13 @@
 namespace Ticketing.Host;
 
-/// <summary>The host's own settings (section <c>Host</c>): which adapters run. The adapters' settings live in their own sections.</summary>
+/// <summary>
+/// The names the host shares with the Migrator and the tests: the connection strings and the cultures. Its settings:
+/// <see cref="WebHostOptions"/>.
+/// </summary>
 public static class HostSettings
 {
-    /// <summary>
-    /// Folder with the built web app (<c>index.html</c>). Default: <c>wwwroot</c>, else <c>../js/apps/web/dist</c> (see <see cref="FrontendHosting"/>);
-    /// no build there: the host serves the API only.
-    /// </summary>
-    public const string FrontendPath = "Host:FrontendPath";
-
-    /// <summary>
-    /// In-memory jobs only: <c>false</c> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
-    /// <c>UseInMemory</c> options are code-only, unlike the relay's <c>Moderato:Messaging:Relay:IsEnabled</c>.
-    /// </summary>
-    public const string IsJobsWorkerEnabled = "Host:IsJobsWorkerEnabled";
+    /// <summary>The configuration section of the connection strings (<c>GetConnectionString</c> reads it).</summary>
+    public const string ConnectionStringsSection = "ConnectionStrings";
 
     /// <summary>The audit module's database.</summary>
     public const string AuditConnectionStringName = "Audit";

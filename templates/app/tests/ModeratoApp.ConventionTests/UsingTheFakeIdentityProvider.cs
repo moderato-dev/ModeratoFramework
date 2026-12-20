@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.MultiTenancy;
 using Moderato.Testing.Integration;
 
 namespace ModeratoApp.ConventionTests;
@@ -24,7 +25,7 @@ public sealed class UsingTheFakeIdentityProvider(AppHost host) : IClassFixture<A
     [Fact]
     public void The_personas_match_the_tenants_and_roles_of_the_host()
     {
-        var tenants = Configuration.GetSection("Moderato:MultiTenancy:Tenants").GetChildren().Select(tenant => tenant["Id"]!).Order().ToArray();
+        var tenants = Configuration.GetSection(MultiTenancyOptions.SectionName).Get<MultiTenancyOptions>()!.Tenants.Select(tenant => tenant.Id).Order().ToArray();
         var roles = DevelopmentBff["RolePermissions"]!.AsObject().Select(role => role.Key).ToArray();
 
         Assert.Equal(tenants, Personas.Select(persona => persona.Tenant!).Distinct().Order());

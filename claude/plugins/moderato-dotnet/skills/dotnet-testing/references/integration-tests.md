@@ -46,7 +46,7 @@ internal sealed class InterleavingAccountRepository(
 protected override void ConfigureHost(ModuleHostBuilder builder) => builder
     .WithTenants(Acme, Globex)
     .WithCultures("en", "nl")
-    .WithSetting("Moderato:Http:Clients:sanctions:BaseAddress", "https://sanctions.example.com/v1/")
+    .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, SanctionsScreeningClient.ClientName, nameof(ModeratoHttpClientOptions.BaseAddress)), "https://sanctions.example.com/v1/")
     .ConfigureServices(services =>
     {
         services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);

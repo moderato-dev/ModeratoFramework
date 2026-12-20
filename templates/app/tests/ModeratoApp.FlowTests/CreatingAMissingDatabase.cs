@@ -20,7 +20,7 @@ public sealed class CreatingAMissingDatabase(TestSqlServer sqlServer)
         var name = $"{TestDatabase.NamePrefix}missing_{Guid.NewGuid():N}";   // the prefix: stale-database cleanup removes a leftover
         var connectionString = new SqlConnectionStringBuilder(sqlServer.ConnectionString) { InitialCatalog = name }.ConnectionString;
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { [$"ConnectionStrings:{DatabaseMigrations.DefaultConnectionStringName}"] = connectionString })
+            .AddInMemoryCollection(new Dictionary<string, string?> { [ConfigurationPath.Combine(DatabaseMigrations.ConnectionStringsSection, DatabaseMigrations.DefaultConnectionStringName)] = connectionString })
             .Build();
         try
         {

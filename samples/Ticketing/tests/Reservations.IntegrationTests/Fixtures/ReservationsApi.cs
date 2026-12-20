@@ -1,4 +1,6 @@
 using Catalog.Application.Contracts;
+using Microsoft.Extensions.Configuration;
+using Moderato.Messaging;
 using Moderato.MultiTenancy.Primitives;
 using Reservations.Application.Contracts;
 using Reservations.Domain.Seatings;
@@ -49,8 +51,8 @@ public sealed class ReservationsApi(TestSqlServer sqlServer) : ApiFixture<Progra
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithSetting("Moderato:Messaging:Relay:IsEnabled", "false")
-        .WithSetting(HostSettings.IsJobsWorkerEnabled, "false")
+        .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
+        .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
         .ConfigureServices(services =>
         {
             services.AddSingleton<ConcurrentHolds>();

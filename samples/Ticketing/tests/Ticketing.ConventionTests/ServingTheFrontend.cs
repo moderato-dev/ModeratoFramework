@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.Extensions.Configuration;
+using Ticketing.Host;
 
 namespace Ticketing.ConventionTests;
 
@@ -10,6 +12,8 @@ namespace Ticketing.ConventionTests;
 public sealed class ServingTheFrontend : IDisposable
 {
     private const string Index = "<!doctype html><title>the app</title>";
+
+    private static readonly string FrontendPath = ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.FrontendPath));
 
     private readonly string _folder = Directory.CreateTempSubdirectory("moderato-frontend-").FullName;
 
@@ -24,7 +28,7 @@ public sealed class ServingTheFrontend : IDisposable
 
     private HttpClient Client(AppHost host, string accept)
     {
-        var client = host.WithSetting("Host:FrontendPath", _folder).CreateClient();
+        var client = host.WithSetting(FrontendPath, _folder).CreateClient();
         client.DefaultRequestHeaders.Accept.ParseAdd(accept);
         return client;
     }
@@ -115,7 +119,7 @@ public sealed class ServingTheFrontend : IDisposable
     public async Task Without_a_build_the_host_serves_the_API_only()
     {
         using var host = new AppHost();
-        using var client = host.WithSetting("Host:FrontendPath", Path.Combine(_folder, "not-built")).CreateClient();
+        using var client = host.WithSetting(FrontendPath, Path.Combine(_folder, "not-built")).CreateClient();
         client.DefaultRequestHeaders.Accept.ParseAdd("text/html");
 
         using var response = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);

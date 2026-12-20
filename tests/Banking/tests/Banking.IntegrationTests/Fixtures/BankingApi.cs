@@ -5,8 +5,10 @@ using Banking.Database.Migrations;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Sanctions;
 using Banking.Module;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moderato.Http;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
 
@@ -41,7 +43,7 @@ public sealed class BankingApi(TestSqlServer sqlServer) : ModuleFixture<BankingM
     protected override void ConfigureHost(ModuleHostBuilder builder) => builder
         .WithTenants(Acme, Globex)
         .WithCultures("en", "nl")
-        .WithSetting("Moderato:Http:Clients:sanctions:BaseAddress", "https://sanctions.example.com/v1/")
+        .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, SanctionsScreeningClient.ClientName, nameof(ModeratoHttpClientOptions.BaseAddress)), "https://sanctions.example.com/v1/")
         .ConfigureServices(services =>
         {
             services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);

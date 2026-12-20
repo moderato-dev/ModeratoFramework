@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using Moderato.MultiTenancy;
 using ModeratoApp.FlowTests.Fixtures;
 
 namespace ModeratoApp.FlowTests;
@@ -8,9 +9,9 @@ public sealed class NamingTheTenantsOnce
 {
     private static readonly IConfiguration Settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {
-        ["Moderato:MultiTenancy:Tenants:0:Id"] = "first",
-        ["Moderato:MultiTenancy:Tenants:1:Id"] = "second",
-        ["Moderato:MultiTenancy:Tenants:2:Id"] = "third",
+        [ConfiguredTenants.Key(0, nameof(TenantOptions.Id))] = "first",
+        [ConfiguredTenants.Key(1, nameof(TenantOptions.Id))] = "second",
+        [ConfiguredTenants.Key(2, nameof(TenantOptions.Id))] = "third",
     }).Build();
 
     [Fact]

@@ -23,6 +23,10 @@ builder.Services.AddOpenApi("v1");                     // in the host project: t
 // </snippet:host-one-line-per-capability>
 
 // <snippet:adapters-chosen-in-code>
+// The host's own settings: options with a Section constant, validated on start; read here, before the container exists.
+builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
+var host = WebHostOptions.Read(builder.Configuration);
+
 // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
 var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
 builder.AddModeratoMessaging(messaging =>
@@ -35,7 +39,7 @@ builder.AddModeratoMessaging(messaging =>
 builder.AddModeratoJobs(jobs =>
 {
     if (isLocal)
-        jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = builder.Configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+        jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
     else
         jobs.UseHangfire(HostSettings.JobsConnectionStringName);
 });

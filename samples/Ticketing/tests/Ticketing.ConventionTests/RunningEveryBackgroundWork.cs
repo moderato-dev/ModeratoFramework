@@ -23,8 +23,8 @@ public sealed class RunningEveryBackgroundWork
         var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = "Testing" });
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            [$"ConnectionStrings:{HostSettings.DefaultConnectionStringName}"] = Unused,
-            [$"ConnectionStrings:{HostSettings.AuditConnectionStringName}"] = Unused,
+            [ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, HostSettings.DefaultConnectionStringName)] = Unused,
+            [ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, HostSettings.AuditConnectionStringName)] = Unused,
         });
         builder.AddAppModules();
         using var host = builder.Build();

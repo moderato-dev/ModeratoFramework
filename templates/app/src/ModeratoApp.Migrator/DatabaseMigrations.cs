@@ -18,6 +18,9 @@ namespace ModeratoApp.Migrator;
 /// </summary>
 public static class DatabaseMigrations
 {
+    /// <summary>The configuration section of the connection strings (the host's <c>HostSettings.ConnectionStringsSection</c>).</summary>
+    public const string ConnectionStringsSection = "ConnectionStrings";
+
     /// <summary>The audit module's database (the host's <c>HostSettings.AuditConnectionStringName</c>).</summary>
     public const string AuditConnectionStringName = "Audit";
 
@@ -74,7 +77,7 @@ public static class DatabaseMigrations
 
     private static async Task CreateMissingDatabasesAsync(IConfiguration configuration, CancellationToken cancellationToken)
     {
-        foreach (var connectionString in configuration.GetSection("ConnectionStrings").GetChildren().Select(child => child.Value).Where(value => !string.IsNullOrWhiteSpace(value)).Distinct())
+        foreach (var connectionString in configuration.GetSection(ConnectionStringsSection).GetChildren().Select(child => child.Value).Where(value => !string.IsNullOrWhiteSpace(value)).Distinct())
         {
             SqlConnectionStringBuilder builder;
             try { builder = new SqlConnectionStringBuilder(connectionString); }
