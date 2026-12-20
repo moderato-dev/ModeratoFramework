@@ -38,6 +38,9 @@ public sealed class FollowingTheModuleConventions
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
+    public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
+
+    [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
@@ -76,6 +79,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
+|EF Core maps the aggregate itself (ADR-0049)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|

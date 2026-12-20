@@ -1,4 +1,5 @@
 using System.Reflection;
+using Moderato.Domain;
 
 namespace Moderato.Testing.Architecture;
 
@@ -7,6 +8,7 @@ public sealed partial class ModuleConventions
     private const string QueryableRule = "Repositories, domain ports and public contracts never expose IQueryable.";
     private const string MigrationsMarkerRule = "A module's Database.Migrations assembly carries [assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), ...)] and the type is in that assembly, or the Migrator skips the module.";
     private const string MigrationsMarkerName = "Moderato.Migrations.ModuleMigrationsAssemblyAttribute";
+    private const string DirectMappingRule = "EF Core maps the aggregate itself: no <Aggregate>Row class, no ToDomain copy (ADR-0049); a separate persistence model is named on purpose.";
     private const int MaxTypeDepth = 8;
     private const BindingFlags AllDeclared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
@@ -26,6 +28,31 @@ public sealed partial class ModuleConventions
         CheckQueryable(TypesOf(_assemblies.ApplicationContractsAssemblies).Where(type => type.IsVisible), isPublicApi: true, offenders);
 
         Convention.Require(QueryableRule, offenders);
+        return this;
+    }
+
+    /// <summary>
+    /// Rule: no Infrastructure type is a second shape of an aggregate (ADR-0049): a type named <c>&lt;Aggregate&gt;Row</c> for an aggregate
+    /// (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly), or a type other than a <c>*Repository</c> with a <c>ToDomain</c>
+    /// method returning one. A hand-serialized JSON column is analyzer MOD0403.
+    /// </summary>
+    /// <param name="separatePersistenceModels">Row types kept on purpose (legacy table, event-sourced snapshot); say why in the repository's summary.</param>
+    /// <returns>This object, to chain.</returns>
+    public ModuleConventions AggregatesAreMappedDirectly(params Type[] separatePersistenceModels)
+    {
+        ArgumentNullException.ThrowIfNull(separatePersistenceModels);
+        var allowed = separatePersistenceModels.ToHashSet();
+        var aggregates = TypesOf(Need(_assemblies.DomainAssemblies, "Domain", DirectMappingRule))
+            .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(AggregateRoot).IsAssignableFrom(type))
+            .ToHashSet();
+        var rowNames = aggregates.Select(type => type.Name + "Row").ToHashSet(StringComparer.Ordinal);
+
+        var offenders = TypesOf(Need(_assemblies.InfrastructureAssemblies, "Infrastructure", DirectMappingRule))
+            .Where(type => type.IsClass && !allowed.Contains(type))
+            .Where(type => rowNames.Contains(type.Name) || CopiesToDomain(type, aggregates))
+            .Select(type => $"{Describe(type)} is a second shape of an aggregate");
+
+        Convention.Require(DirectMappingRule, offenders);
         return this;
     }
 
@@ -50,6 +77,10 @@ public sealed partial class ModuleConventions
         Convention.Require(MigrationsMarkerRule, offenders);
         return this;
     }
+
+    private static bool CopiesToDomain(Type type, HashSet<Type> aggregates) =>
+        !type.Name.EndsWith("Repository", StringComparison.Ordinal)
+        && type.GetMethods(AllDeclared).Any(method => method.Name == "ToDomain" && aggregates.Contains(method.ReturnType));
 
     private static void CheckQueryable(IEnumerable<Type> types, bool isPublicApi, List<string> offenders)
     {

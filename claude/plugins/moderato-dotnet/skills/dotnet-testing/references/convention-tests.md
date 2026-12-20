@@ -16,6 +16,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
+|EF Core maps the aggregate itself, no row class (ADR-0049)|`AggregatesAreMappedDirectly()`|MOD0403 (no `JsonSerializer` in persistence)|
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
 |Permissions are `<module>.<area>.<action>`, kebab-case|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
