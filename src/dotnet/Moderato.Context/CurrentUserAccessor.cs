@@ -5,6 +5,7 @@ namespace Moderato.Context;
 /// <summary>The settable <see cref="ICurrentUser"/> of a DI scope (scoped). Set once, by the edge that knows the user.</summary>
 public sealed class CurrentUserAccessor : ICurrentUser
 {
+    private ClaimsPrincipal? _signedIn;
     private ClaimsPrincipal? _principal;
 
     /// <inheritdoc/>
@@ -29,8 +30,9 @@ public sealed class CurrentUserAccessor : ICurrentUser
     }
 
     /// <summary>
-    /// Sets the user of this scope with the principal the edge signed in (its permissions included), for authorization. Adds one
-    /// identity with <paramref name="userId"/> to <paramref name="principal"/>, so an owner rule reads the configured user ID on every edge.
+    /// Sets the user of this scope with the principal the edge signed in (its permissions included), for authorization. <see cref="Principal"/>
+    /// is a copy of <paramref name="principal"/> with one identity holding <paramref name="userId"/> added, so an owner rule reads the
+    /// configured user ID on every edge; <paramref name="principal"/> itself is left unchanged.
     /// </summary>
     /// <param name="userId">The user ID, read from <paramref name="principal"/>.</param>
     /// <param name="principal">The signed-in principal.</param>
@@ -39,13 +41,13 @@ public sealed class CurrentUserAccessor : ICurrentUser
     public void Set(string userId, ClaimsPrincipal principal)
     {
         ArgumentNullException.ThrowIfNull(principal);
-        if (_principal is not null && !ReferenceEquals(_principal, principal))
+        if (_signedIn is not null && !ReferenceEquals(_signedIn, principal))
         {
             throw new InvalidOperationException("This scope already has another principal; a scope belongs to one user.");
         }
 
         Set(userId);
-        CurrentUserPrincipal.Stamp(principal, userId);
-        _principal = principal;
+        _principal ??= CurrentUserPrincipal.Stamped(principal, userId);
+        _signedIn = principal;
     }
 }

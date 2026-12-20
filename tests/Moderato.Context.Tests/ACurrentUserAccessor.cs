@@ -61,7 +61,33 @@ public sealed class ACurrentUserAccessor
 
         accessor.Set("user-42", principal);
 
-        Assert.Same(principal, accessor.Principal);
+        Assert.Equal("orders.read", accessor.Principal.FindFirst("permission")?.Value);
+        Assert.Equal("Cookies", accessor.Principal.Identity?.AuthenticationType);
+        Assert.Equal("user-42", accessor.Principal.FindFirst("moderato:user-id")?.Value);
+    }
+
+    [Fact]
+    public void Leaves_the_principal_the_edge_signed_in_unchanged_so_a_session_stores_only_its_own_claims()
+    {
+        var accessor = new CurrentUserAccessor();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
+
+        accessor.Set("user-42", principal);
+
+        Assert.Single(principal.Identities);
+        Assert.Single(principal.Claims);
+    }
+
+    [Fact]
+    public void Accepts_the_same_principal_again()
+    {
+        var accessor = new CurrentUserAccessor();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
+        accessor.Set("user-42", principal);
+
+        accessor.Set("user-42", principal);
+
+        Assert.Equal("user-42", accessor.UserId);
     }
 
     [Fact]
@@ -94,7 +120,8 @@ public sealed class ACurrentUserAccessor
 
         accessor.Set("user-42", principal);
 
-        Assert.Same(principal, accessor.Principal);
+        Assert.Equal("Cookies", accessor.Principal.Identity?.AuthenticationType);
+        Assert.Equal("user-42", accessor.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
     }
 
     [Theory]

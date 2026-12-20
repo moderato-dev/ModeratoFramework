@@ -13,10 +13,17 @@ internal static class CurrentUserPrincipal
         ? new ClaimsPrincipal(new ClaimsIdentity())
         : new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, userId), new Claim(UserIdClaimType, userId)], AuthenticationType));
 
-    /// <summary>Adds an identity with the configured user ID to the edge's <paramref name="principal"/>, once.</summary>
-    public static void Stamp(ClaimsPrincipal principal, string userId)
+    /// <summary>
+    /// The edge's <paramref name="principal"/> with an identity holding the configured user ID added, on a copy: the edge's principal
+    /// (and the session it is stored in) keeps only its own claims.
+    /// </summary>
+    public static ClaimsPrincipal Stamped(ClaimsPrincipal principal, string userId)
     {
-        if (!principal.HasClaim(UserIdClaimType, userId))
-            principal.AddIdentity(new ClaimsIdentity([new Claim(UserIdClaimType, userId)], AuthenticationType));
+        if (principal.HasClaim(UserIdClaimType, userId))
+            return principal;
+
+        var stamped = principal.Clone();
+        stamped.AddIdentity(new ClaimsIdentity([new Claim(UserIdClaimType, userId)], AuthenticationType));
+        return stamped;
     }
 }
