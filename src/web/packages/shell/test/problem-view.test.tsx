@@ -44,13 +44,19 @@ async function renderProblem(error: unknown) {
 describe('ProblemView for a business error', () => {
   it('formats a business error from its message key and parameters', async () => {
     await renderProblem(
-      new ApiProblem(409, { detail: 'Backend text', messageKey: 'accounts.max-reached', parameters: { max: 1000 } }),
+      new ApiProblem(409, {
+        detail: 'Backend text',
+        messageKey: 'accounts.max-reached',
+        parameters: { max: 1000 },
+      }),
     );
     expect(screen.getByText('You can have at most 1,000 accounts.')).toBeInTheDocument();
   });
 
   it('falls back to the detail when the key is unknown', async () => {
-    await renderProblem(new ApiProblem(409, { detail: 'Backend text', messageKey: 'other.unknown' }));
+    await renderProblem(
+      new ApiProblem(409, { detail: 'Backend text', messageKey: 'other.unknown' }),
+    );
     expect(screen.getByText('Backend text')).toBeInTheDocument();
   });
 
@@ -76,7 +82,11 @@ describe('ProblemView for other problems', () => {
     render(
       <UiProvider components={components} navigate={vi.fn()}>
         <ShellContext.Provider value={shell}>
-          <ProblemView error={new ApiProblem(409, { detail: 'Backend text', messageKey: 'accounts.max-reached' })} />
+          <ProblemView
+            error={
+              new ApiProblem(409, { detail: 'Backend text', messageKey: 'accounts.max-reached' })
+            }
+          />
         </ShellContext.Provider>
       </UiProvider>,
     );

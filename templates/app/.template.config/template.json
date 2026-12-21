@@ -309,6 +309,7 @@
           "exclude": [
             "tools/FakeOidc/**",
             "personas.json",
+            "src/e2e/tests/shared/personas.ts",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
           ]

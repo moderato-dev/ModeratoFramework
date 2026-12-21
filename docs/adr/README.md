@@ -56,3 +56,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0049](0049-security-resource-based-authorization-in-the-handler.md)|Resource-based authorization in the handler, one rule per resource|security|Proposed|
 |[0050](0050-backend-ef-maps-the-aggregate-directly.md)|EF Core maps the aggregate directly; children are owned child tables, JSON only via EF Core|backend|Accepted|
 |[0051](0051-backend-host-program-one-line-per-capability.md)|Host Program.cs: one line per capability, UseModerato with a documented eject|backend|Proposed|
+|[0052](0052-frontend-browser-support-from-browserslist.md)|Browser support from the app's browserslist, blocked explicitly; noscript, `<html lang>`|frontend|Proposed|

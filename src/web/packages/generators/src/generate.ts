@@ -1,48 +1,29 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { generateClient, hasTaggedOperations, starterMarker } from '@moderato-dev/api/node';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { generateMessageTypes } from '@moderato-dev/i18n/node';
-import { featureTemplate, hostDocument, type FeatureOptions } from './feature.js';
+import { featureTemplate, type FeatureOptions } from './feature/index.js';
 
-/** Every file of the feature, including the generated API client and message types, so it builds at once. */
+/** Every file of the feature, including its message types. Its API calls come from the app's client (`<scope>/api/<module>`). */
 export async function renderFeature(
   options: FeatureOptions,
-  /** The host's OpenAPI document, when it is there: a module it already holds is generated from it, exactly as `moderato-api generate` would, so `check` sees no drift. */
-  host?: Record<string, unknown>,
 ): Promise<{ directory: string; packageName: string; files: Record<string, string> }> {
   const template = featureTemplate(options);
   const baseLocale = template.files[template.baseLocalePath];
-  if (baseLocale === undefined) throw new Error('The feature template lacks its base locale.');
-  // The starter client stands in for the module's operations until the host document has them (`pnpm generate`).
-  const fromHost = host !== undefined && hasTaggedOperations(host, [template.tag]);
-  const client = await generateClient(
-    fromHost ? host : (JSON.parse(template.starterOpenApi) as Record<string, unknown>),
-    {
-      tags: [template.tag],
-    },
-  );
+  if (baseLocale === undefined) {
+    throw new Error('The feature template lacks its base locale.');
+  }
   const messages = generateMessageTypes({
     namespace: template.namespace,
     source: template.baseLocalePath.slice(template.baseLocalePath.lastIndexOf('/') + 1),
     messages: JSON.parse(baseLocale) as Record<string, unknown>,
   });
-  return {
+  return Promise.resolve({
     directory: template.directory,
     packageName: template.packageName,
-    files: {
-      ...template.files,
-      ...Object.fromEntries(
-        Object.entries(client).map(([path, content]) => [
-          `src/api/generated/${path}`,
-          path === 'index.ts' && !fromHost
-            ? `${starterMarker}: stands in for the module's operations until \`pnpm generate\` finds them in the host document\n${content}`
-            : content,
-        ]),
-      ),
-      'src/locales/messages.gen.ts': messages,
-      '.gitattributes': 'src/api/generated/** linguist-generated\n',
-    },
-  };
+    files: { ...template.files, 'src/locales/messages.gen.ts': messages },
+  });
 }
 
 /** Writes the feature under `parentDirectory`; refuses to overwrite an existing feature. */
@@ -53,23 +34,51 @@ export async function writeFeature(
 ): Promise<string> {
   const { directory: name } = featureTemplate(options);
   const root = join(parentDirectory, name);
-  if (exists(root)) throw new Error(`${root} already exists.`);
-  const hostPath = resolve(root, hostDocument(options));
-  let feature;
-  if (exists(hostPath)) {
-    try {
-      feature = await renderFeature(options, JSON.parse(readFileSync(hostPath, 'utf8')) as Record<string, unknown>);
-    } catch (error) {
-      throw new Error(
-        `The host OpenAPI document ${hostPath} cannot be used (${String(error)}): rebuild the host (dotnet build) and retry.`,
-        { cause: error },
-      );
-    }
-  } else feature = await renderFeature(options);
+  if (exists(root)) {
+    throw new Error(`${root} already exists.`);
+  }
+  const feature = await renderFeature(options);
+  const format = await appFormatter(parentDirectory);
   for (const [path, content] of Object.entries(feature.files)) {
     const target = join(root, path);
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, content);
+    writeFileSync(target, await format(target, content));
   }
   return root;
+}
+
+type Formatter = (file: string, content: string) => Promise<string>;
+
+interface Prettier {
+  format(source: string, options: Record<string, unknown>): Promise<string>;
+  resolveConfig(file: string): Promise<Record<string, unknown> | null>;
+}
+
+const formattable = /\.(ts|tsx|js|mjs|json|css|md)$/;
+
+// The app's own Prettier and config, so the feature passes `pnpm format:check` whatever its name.
+// Resolved at run time: `turbo gen` bundles this file, and an app without Prettier keeps the raw output.
+async function appFormatter(directory: string): Promise<Formatter> {
+  let entry: string;
+  try {
+    entry = createRequire(join(directory, 'package.json')).resolve('prettier');
+  } catch {
+    return (_, content) => Promise.resolve(content);
+  }
+  // Bundled into CommonJS, the import yields the CommonJS module under `default`.
+  const loaded = (await import(pathToFileURL(entry).href)) as Partial<Prettier> & {
+    default?: Prettier;
+  };
+  const prettier =
+    typeof loaded.resolveConfig === 'function' ? (loaded as Prettier) : loaded.default;
+  if (!prettier) {
+    return (_, content) => Promise.resolve(content);
+  }
+  return async (file, content) => {
+    if (!formattable.test(file) || file.endsWith('.gen.ts')) {
+      return content;
+    }
+    const config = await prettier.resolveConfig(file);
+    return prettier.format(content, { ...config, filepath: file });
+  };
 }

@@ -9,7 +9,10 @@ import { testApp } from '../src/testing.js';
 import { testComponents } from './ui.js';
 
 function Greeting() {
-  const { data } = useQuery({ queryKey: ['greeting'], queryFn: () => appFetch<{ text: string }>('/api/greeting') });
+  const { data } = useQuery({
+    queryKey: ['greeting'],
+    queryFn: () => appFetch<{ text: string }>('/api/greeting'),
+  });
   const canEdit = usePermission('greeting.edit');
   return (
     <p>
@@ -31,7 +34,10 @@ describe('testApp', () => {
   it('renders a feature in the real shell with a fake API and user; API paths reach the fake as the OpenAPI document has them', async () => {
     const fetch = (request: Request) =>
       Promise.resolve(Response.json({ text: `Hello from ${new URL(request.url).pathname}` }));
-    render(testApp({ features: [feature], components, fetch, user: { permissions: ['greeting.edit'] } }).element);
+    render(
+      testApp({ features: [feature], components, fetch, user: { permissions: ['greeting.edit'] } })
+        .element,
+    );
     expect(await screen.findByText('Hello from /api/greeting (editable)')).toBeInTheDocument();
   });
 });

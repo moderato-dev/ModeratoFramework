@@ -2,7 +2,8 @@
   "all": [
     "src/Ticketing.Host/",
     "src/web/",
-    "src/e2e/tests/support/",
+    "src/web-api/",
+    "src/e2e/tests/shared/",
     "src/e2e/playwright.config.ts",
     "src/e2e/package.json",
     "scripts/e2e/",
@@ -15,8 +16,23 @@
     "pnpm-lock.yaml"
   ],
   "areas": {
-    "@catalog": ["src/Catalog/", "src/web-features/catalog/", "src/e2e/tests/catalog.spec.ts"],
-    "@booking": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/web-features/catalog/", "src/web-features/booking/", "src/e2e/tests/booking.spec.ts"],
-    "@backoffice": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/web-features/backoffice/", "src/e2e/tests/backoffice.spec.ts"]
+    "@catalog": ["src/Catalog/", "src/web-features/catalog/", "src/e2e/tests/catalog/"],
+    "@booking": [
+      "src/Catalog/",
+      "src/Reservations/",
+      "src/Payments/",
+      "src/web-features/catalog/",
+      "src/web-features/booking/",
+      "src/e2e/tests/catalog/",
+      "src/e2e/tests/booking/"
+    ],
+    "@backoffice": [
+      "src/Catalog/",
+      "src/Reservations/",
+      "src/Payments/",
+      "src/web-features/backoffice/",
+      "src/e2e/tests/backoffice/"
+    ],
+    "@browser": ["src/e2e/tests/browser-support/"]
   }
 }

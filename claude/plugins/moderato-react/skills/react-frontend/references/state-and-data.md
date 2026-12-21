@@ -8,7 +8,7 @@
 |Global store|Only if truly needed|
 
 ## API layer (`@moderato-dev/api`, source `src/web/packages/api/src`)
-- Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> [--tags <Module>] --output src/api/generated` writes one typed function per `operationId`, HTTP `QUERY` included; `moderato-api check` (same args) fails when the folder is out of date; `build` runs it. Import from `./generated`, never read or edit it; `orval` is a devDependency of every package that generates.
+- Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> --output src` (in `src/web-api`, `pnpm api:generate`) writes per module (tag) one typed function per `operationId` (HTTP `QUERY` included), query and mutation options, and the shared `model/`; `moderato-api check` (same args) fails when the folder is out of date; `build` runs it. Import from `@<app>/api/<module>`, never read or edit it; `orval` is a devDependency of `src/web-api`.
 - The generated client (ADR-0048) calls `apiFetch`, the mutator of `@moderato-dev/api`: `createApiFetch({ baseUrl })`; in apps use the shell's `appFetch` (created after startup). It returns the 2xx body (`undefined` for 204) or throws `ApiProblem`; an aborted request throws its `AbortError` and is not reported.
 - Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (`init.idempotencyKey` sets it on any method; `useApiMutation` keeps one per `mutate` variables object across retries and re-submits). Pass a new variables object per intended action and never change it in place: the key belongs to the object (reuse replays the first response, in-place change gets a 422).
 - Concurrency: `ifMatch(data)` (or a version number) returns `{ headers: { 'If-Match': '"<version>"' } }` from the `version` in the body, no ETag is kept on the data: `updatePriceList(id, body, ifMatch(performance))`.
@@ -16,12 +16,20 @@
 - Paging: `PagedResult<T>`, `PageRequest` (1-based, default 25, max 100), `normalizePageRequest`, `pageRange`, `paginationOf` (props for `Pagination`).
 
 ## Query keys and hooks
+Generated per module (`<module>/queries.ts`, one scope per module, so one cache entry per call):
 ```ts
-// src/web/features/demo/src/api/index.ts: `listDemoRequest`, `getDemoRequest` = generated functions (S3 of #44)
-export const demoQueries = queryScope('demo');   // keys: ['demo'], ['demo', name], ['demo', name, ...keyArgs]
+export const catalogQueries = queryScope('catalog');   // keys: ['catalog'], ['catalog', name], ['catalog', name, ...args]
+export const getPerformanceQuery = (performanceId: string) =>   // GET and QUERY: every argument is part of the key
+  catalogQueries.queryOptions('getPerformance', (init) => getPerformance(performanceId, init), [performanceId]);
+export const setPriceListMutation = (performanceId: string, request?: ApiRequestInit) =>   // path parameters bound at hook time
+  catalogQueries.mutationOptions('setPriceList', (setPriceListRequest: SetPriceListRequest, init) =>   // variables = the body
+    setPriceList(performanceId, setPriceListRequest, { ...request, ...init }),
+  );
+```
+A feature composes them only where it adds something (`src/web/features/demo/src/api/index.ts`):
+```ts
 export const listDemo = (search: DemoSearch) =>
-  demoQueries.queryOptions('list', (init) => listDemoRequest(search, init), [search]);   // init carries the abort signal; keyArgs (required) = every argument of the request
-export const getDemo = (id: string) => demoQueries.queryOptions('detail', (init) => getDemoRequest(id, init), [id]);
+  listDemoQuery({ page: search.page, pageSize: search.pageSize, ...(search.q ? { search: search.q } : {}) });
 ```
 ```ts
 const { data } = useQuery({ ...listDemo(search), placeholderData: keepPreviousData });   // DemoListPage
@@ -30,9 +38,11 @@ const { data } = useSuspenseQuery(getDemo(id));                                 
 - Spread to override (`{ ...listDemo(s), staleTime: 30_000 }`); route loaders prefetch with `queryClient.query({ ...opts, staleTime: 'static' })`.
 - Mutation (`src/web/packages/api/test/query.test.tsx`): invalidation of related keys, one Idempotency-Key per `mutate`:
 ```ts
-const create = useApiMutation((v: { name: string }, init) => openAccount(v, init), { invalidates: [accounts.all()] });
-await create.mutateAsync({ name: 'Holiday' });
+const save = useApiMutation(setPriceListMutation(performance.performanceId, ifMatch(performance)), { invalidates: [catalogQueries.all()] });
+await save.mutateAsync({ prices });   // no body: cancel.mutateAsync({}) (ApiNoBody)
 ```
+  The path parameter differs per row (a list action): pass a function, `useApiMutation((v: { id: string }, init) => deactivateDiscountCode(v.id, init))`.
   `setData: (data, variables) => queryKey` stores the returned data under a key.
-- Tables use offset paging with the page in the URL.
+- Tables use offset paging with the page in the URL; page size `defaultPageSize` (25) or `maxPageSize` (100) from `@moderato-dev/api`, never a literal.
+- Polling: `refetchInterval: pollWhile((order) => order?.state === 'AwaitingPayment', orderPollInterval)` (`@moderato-dev/api`) stops when the state moves on; every interval is a named constant in the feature's `lib/constants.ts`.
 - Performance: lazy routes per page, size budget failing CI (`size-budget.json`, `pnpm size`), Core Web Vitals to telemetry.

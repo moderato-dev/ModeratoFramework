@@ -9,11 +9,6 @@ import { Link, Stack } from '@moderato-dev/ui-contracts';
 import type { ReactNode } from 'react';
 import { features } from './features.js';
 
-//#if (signIn)
-/** The app frame: landmarks, navigation from the features the user may use, colour scheme and sign-out. */
-//#else
-/** The app frame: landmarks, navigation from the features, colour scheme (no sign-in: no user menu). */
-//#endif
 export function Layout({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation('app');
   //#if (signIn)

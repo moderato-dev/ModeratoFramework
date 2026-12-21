@@ -6,7 +6,15 @@ export {
   type ApiRequestInfo,
   type ApiRequestInit,
 } from './fetch.js';
-export { ApiProblem, isApiProblem, toFieldName, type ApiProblemKind, type ProblemDetailsBody } from './problem.js';
+export {
+  ApiProblem,
+  isApiProblem,
+  isBusinessProblem,
+  problemText,
+  toFieldName,
+  type ApiProblemKind,
+  type ProblemDetailsBody,
+} from './problem.js';
 export {
   defaultPageSize,
   emptyPage,
@@ -17,4 +25,11 @@ export {
   type PagedResult,
   type PageRequest,
 } from './paging.js';
-export { queryScope, useApiMutation, type ApiMutationOptions } from './query.js';
+export {
+  pollWhile,
+  queryScope,
+  useApiMutation,
+  type ApiMutationDefinition,
+  type ApiMutationOptions,
+  type ApiNoBody,
+} from './query.js';

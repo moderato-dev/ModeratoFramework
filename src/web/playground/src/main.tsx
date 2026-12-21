@@ -13,4 +13,10 @@ if (import.meta.env.DEV) {
   await network.enable();
 }
 
-await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n: await createAppI18n() });
+await startApp({
+  router,
+  queryClient,
+  components: tailwindComponents,
+  layout: Layout,
+  i18n: await createAppI18n(),
+});

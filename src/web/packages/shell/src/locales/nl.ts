@@ -1,0 +1,33 @@
+import type { ShellKey } from './en.js';
+
+export const nl: Record<ShellKey, string> = {
+  loading: 'Laden…',
+  'error.title': 'Er ging iets mis',
+  'error.retry': 'Opnieuw proberen',
+  'error.reference': 'Referentie: {traceId}',
+  'error.network': 'De server is niet bereikbaar. Controleer je verbinding.',
+  'error.server': 'De server kon de aanvraag niet verwerken. Probeer het later opnieuw.',
+  'error.forbidden': 'Je hebt hier geen toegang toe.',
+  'error.notFound': 'Dit item bestaat niet (meer).',
+  'error.unexpected': 'Er is een onverwachte fout opgetreden.',
+  'unsavedChanges.title': 'Weggaan zonder te bewaren?',
+  'unsavedChanges.body': 'Je wijzigingen gaan verloren.',
+  'unsavedChanges.stay': 'Blijven',
+  'unsavedChanges.leave': 'Weggaan',
+  'pageNotFound.title': 'Pagina niet gevonden',
+  'pageNotFound.body': 'Dit adres bestaat niet.',
+  'pageNotFound.home': 'Naar de startpagina',
+  'colorScheme.label': 'Kleurenschema',
+  'colorScheme.system': 'Systeem',
+  'colorScheme.light': 'Licht',
+  'colorScheme.dark': 'Donker',
+  'sessionExpired.title': 'Je bent afgemeld',
+  'sessionExpired.body':
+    'Meld je opnieuw aan om verder te gaan. Je pagina blijft open, dus je kunt daarna je wijzigingen bewaren.',
+  'sessionExpired.signIn': 'Aanmelden',
+  'newVersion.title': 'Er is een nieuwe versie beschikbaar',
+  'newVersion.body': 'Bewaar je werk en vernieuw dan de pagina.',
+  'newVersion.refresh': 'Vernieuwen',
+  'unsupported.title': 'Deze browser wordt niet ondersteund',
+  'unsupported.body': 'Gebruik een recente versie van een van deze browsers:',
+};

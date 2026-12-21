@@ -1,6 +1,7 @@
 import { isApiProblem } from '@moderato-dev/api';
+import { shellLocales, type ShellKey } from './locales/index.js';
 
-/** Texts the shell renders itself; apps pass translations (e.g. from their i18n namespace). */
+/** Texts the shell renders itself: its i18n namespace `shell` (en, nl), else English; `messages.shell` overrides one. */
 export interface ShellMessages {
   loading: string;
   error: {
@@ -23,39 +24,60 @@ export interface ShellMessages {
   newVersion: { title: string; body: string; refresh: string };
 }
 
-export const defaultShellMessages: ShellMessages = {
-  loading: 'Loading…',
-  error: {
-    title: 'Something went wrong',
-    retry: 'Try again',
-    reference: (traceId) => `Reference: ${traceId}`,
-    network: 'The server cannot be reached. Check your connection.',
-    server: 'The server could not handle the request. Try again later.',
-    forbidden: 'You do not have access to this.',
-    notFound: 'This item does not exist (anymore).',
-    unexpected: 'An unexpected error occurred.',
-  },
-  unsavedChanges: { title: 'Leave without saving?', body: 'Your changes will be lost.', stay: 'Stay', leave: 'Leave' },
-  pageNotFound: { title: 'Page not found', body: 'The address does not exist.', home: 'Go to the start page' },
-  colorScheme: { label: 'Colour scheme', system: 'System', light: 'Light', dark: 'Dark' },
-  sessionExpired: {
-    title: 'You have been signed out',
-    body: 'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
-    signIn: 'Sign in',
-  },
-  newVersion: {
-    title: 'A new version is available',
-    body: 'Save your work, then refresh to use it.',
-    refresh: 'Refresh',
-  },
-};
+/** A shell text by key with its ICU values (`{traceId}`). */
+export type ShellText = (key: ShellKey, values?: Record<string, string>) => string;
+
+/** The shell's texts from one source of them (the English defaults, or the app's i18n `shell` namespace). */
+export function toShellMessages(text: ShellText): ShellMessages {
+  const group = <K extends string>(prefix: string, keys: readonly K[]) =>
+    Object.fromEntries(keys.map((k) => [k, text(`${prefix}.${k}` as ShellKey)])) as Record<
+      K,
+      string
+    >;
+  return {
+    loading: text('loading'),
+    error: {
+      ...group('error', [
+        'title',
+        'retry',
+        'network',
+        'server',
+        'forbidden',
+        'notFound',
+        'unexpected',
+      ]),
+      reference: (traceId) => text('error.reference', { traceId }),
+    },
+    unsavedChanges: group('unsavedChanges', ['title', 'body', 'stay', 'leave']),
+    pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
+    colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
+    sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
+    newVersion: group('newVersion', ['title', 'body', 'refresh']),
+  };
+}
+
+/** `{name}` → its value; the English defaults have no other ICU syntax. */
+export const englishText: ShellText = (key, values = {}) =>
+  shellLocales.en[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
+
+/** The English texts: the shell without i18n. */
+export const defaultShellMessages: ShellMessages = toShellMessages(englishText);
 
 /** Formats a `messageKey` + `parameters` from the app's catalogue; `undefined` when the key is unknown. */
-export type FormatMessageKey = (key: string, parameters?: Record<string, unknown>) => string | undefined;
+export type FormatMessageKey = (
+  key: string,
+  parameters?: Record<string, unknown>,
+) => string | undefined;
 
 /** The user-facing text of an error. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
-export function describeError(error: unknown, messages: ShellMessages, formatKey?: FormatMessageKey): string {
-  if (!isApiProblem(error)) return messages.error.unexpected;
+export function describeError(
+  error: unknown,
+  messages: ShellMessages,
+  formatKey?: FormatMessageKey,
+): string {
+  if (!isApiProblem(error)) {
+    return messages.error.unexpected;
+  }
   switch (error.kind) {
     case 'network':
       return messages.error.network;
@@ -65,7 +87,9 @@ export function describeError(error: unknown, messages: ShellMessages, formatKey
       return messages.error.forbidden;
     case 'business':
     case 'validation':
-      if (error.isNotFound) return messages.error.notFound;
+      if (error.isNotFound) {
+        return messages.error.notFound;
+      }
       return (
         (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
         error.detail ??

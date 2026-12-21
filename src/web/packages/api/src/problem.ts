@@ -5,7 +5,8 @@
  * - `server`: 5xx or a body that is not Problem Details: generic message + `traceId` only.
  * - `network`: no response (offline, DNS, CORS).
  */
-export type ApiProblemKind = 'validation' | 'unauthorized' | 'forbidden' | 'business' | 'server' | 'network';
+export type ApiProblemKind =
+  'validation' | 'unauthorized' | 'forbidden' | 'business' | 'server' | 'network';
 
 /** The RFC 9457 body as Moderato.AspNetCore.ProblemDetails writes it. */
 export interface ProblemDetailsBody {
@@ -20,7 +21,8 @@ export interface ProblemDetailsBody {
   errors?: Record<string, string[]>;
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
 
 /** `Holders[1].Email` → `holders[1].email`; `$.name` → `name`; `$` → `` (whole body). */
 export function toFieldName(key: string): string {
@@ -53,7 +55,9 @@ export class ApiProblem extends Error {
     const fieldErrors: Record<string, string> = {};
     for (const [key, messages] of Object.entries(body?.errors ?? {})) {
       const first = messages[0];
-      if (first !== undefined) fieldErrors[toFieldName(key)] ??= first;
+      if (first !== undefined) {
+        fieldErrors[toFieldName(key)] ??= first;
+      }
     }
     const kind: ApiProblemKind =
       status === 0
@@ -83,7 +87,8 @@ export class ApiProblem extends Error {
 
   /** From a response status and its parsed body (anything that is not Problem Details counts as a server error). */
   static from(status: number, body: unknown): ApiProblem {
-    const problem = isObject(body) && ('status' in body || 'title' in body || 'errors' in body || 'code' in body);
+    const problem =
+      isObject(body) && ('status' in body || 'title' in body || 'errors' in body || 'code' in body);
     return new ApiProblem(status, problem ? body : status < 500 && isObject(body) ? {} : undefined);
   }
 
@@ -106,3 +111,11 @@ export class ApiProblem extends Error {
 }
 
 export const isApiProblem = (error: unknown): error is ApiProblem => error instanceof ApiProblem;
+
+/** The backend's translated `detail`, or `fallback` for a problem without one (server, network) or any other error. */
+export const problemText = (error: unknown, fallback: string): string =>
+  isApiProblem(error) && error.detail ? error.detail : fallback;
+
+/** Anything but field validation: show it as a message (`Alert`), not at a field. */
+export const isBusinessProblem = (error: unknown): boolean =>
+  !isApiProblem(error) || error.kind !== 'validation';

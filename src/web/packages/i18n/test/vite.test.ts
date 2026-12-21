@@ -18,7 +18,10 @@ describe('the Vite plugin', () => {
   function project(): string {
     work = mkdtempSync(join(tmpdir(), 'moderato-i18n-vite-'));
     cpSync(valid, work, { recursive: true });
-    writeFileSync(join(work, 'index.ts'), "import en from './src/locales/en.json';\nexport default en;\n");
+    writeFileSync(
+      join(work, 'index.ts'),
+      "import en from './src/locales/en.json';\nexport default en;\n",
+    );
     return work;
   }
 
@@ -42,5 +45,34 @@ describe('the Vite plugin', () => {
     const root = project();
     writeFileSync(join(root, 'src/locales/en.json'), JSON.stringify({ broken: 'Hi {name' }));
     await expect(run(root)).rejects.toThrow(/'broken' at 3/);
+  });
+});
+
+describe('the noscript message', () => {
+  let work = '';
+  afterEach(() => {
+    rmSync(work, { recursive: true, force: true });
+  });
+
+  it('asks to turn on JavaScript in every app language of languages.json', async () => {
+    work = mkdtempSync(join(tmpdir(), 'moderato-i18n-noscript-'));
+    cpSync(valid, join(work, 'web'), { recursive: true });
+    writeFileSync(join(work, 'languages.json'), JSON.stringify({ base: 'en', extra: ['nl'] }));
+    writeFileSync(
+      join(work, 'web/index.html'),
+      '<!doctype html><html><head></head><body><div id="root"></div></body></html>',
+    );
+
+    const output = (await build({
+      root: join(work, 'web'),
+      logLevel: 'silent',
+      plugins: [moderatoI18n()],
+      build: { write: false },
+    })) as { output: { fileName: string; source?: unknown }[] };
+    const html = String(output.output.find((o) => o.fileName === 'index.html')?.source);
+
+    expect(html).toMatch(
+      /<body>\s*<noscript>\s*<p lang="en">Turn on JavaScript to use this app.<\/p>\s*<p lang="nl">Zet JavaScript aan om deze app te gebruiken.<\/p>\s*<\/noscript>/,
+    );
   });
 });

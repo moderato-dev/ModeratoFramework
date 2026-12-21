@@ -62,8 +62,8 @@ stages:
           - script: corepack enable && pnpm install --frozen-lockfile
             displayName: Install
             env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
-          - script: pnpm api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm size
-            displayName: API client drift, typecheck, lint, test, size budget
+          - script: pnpm format:check && pnpm api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm size
+            displayName: Format, API client drift, typecheck, lint, test, size budget
 
   # Present but disabled: enable each when its service connection or variable exists.
   - stage: Scans

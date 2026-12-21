@@ -5,5 +5,5 @@
     "rootDir": ".",
     "types": ["node", "@testing-library/jest-dom/vitest", "vite/client"]
   },
-  "include": ["src", "test", "stories", ".storybook/*.ts", ".storybook/*.tsx", "*.ts"]
+  "include": ["src", ".storybook/*.ts", ".storybook/*.tsx", "*.ts"]
 }

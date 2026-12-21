@@ -19,39 +19,63 @@ Source of truth: `src/web/packages/*/src`.
 ```
 package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.ts
 src/web/       index.html vite.config.ts size-budget.json public/config.json
-  src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts api/index.ts locales/{en,nl}.json
+  src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts locales/{en,nl}.json
   test/ setup.ts (MSW, tests only) app.test.tsx
-src/e2e/        Playwright flows: areas.json, tests/ (frontend-testing)
+src/e2e/        Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
+src/web-api/    @<app>/api: the API client, generated (below)
 src/web-features/<name>/   one package per feature (generated)
 ```
-- Root scripts: `build lint typecheck test size` (turbo), `gen:feature`, `api:generate`, `api:check`.
-- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `src/web/src/api/generated`. A feature does the same with `--tags <Module>` into its own `src/api/generated`; the turbo `build` task lists the host document as an input, so a changed document re-runs the check. Run `dotnet build` before the first `pnpm build`.
+- Root scripts: `build lint typecheck test size` (turbo), `format` · `format:check` (Prettier), `gen:feature` (output formatted with the app's Prettier), `api:generate`, `api:check`.
+- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `src/web-api/src`, once per app; its `build` runs the check and the turbo `build` task lists the host document as an input, so a changed document re-runs it. Run `dotnet build` before the first `pnpm build`.
+- Flow: `dotnet build` → OpenAPI document → `pnpm api:generate` → `src/web-api` → `import … from '@<app>/api/<module>'`. After generating (module = the operation tag, kebab-case folder; `linguist-generated`):
+```
+src/web-api/src/
+  catalog/catalog.ts     one fetch function per operationId
+  catalog/queries.ts     catalogQueries scope; getPerformanceQuery(id) (GET, QUERY) · cancelPerformanceMutation(id, request?) (POST, PUT, PATCH, DELETE)
+  catalog/index.ts       @<app>/api/catalog
+  model/                 one file per model, shared: @<app>/api/model
+  fetch.ts               the shell's appFetch
+```
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Host:FrontendPath`).
 - Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment.
 
 ## New feature
 ```bash
 pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/web-features/customer-notes
+                                               # + src/e2e/tests/customer-notes/ (spec, actions, pages/) and its areas.json entry
 ```
-The client starts as a stand-in; if the host document already holds the module's operations (host built), the generator generates it from the document, so `moderato-api check` sees no drift. `check` is strict when `CI` is set (not empty, `false` or `0`): a still-starter client then fails.
+The feature imports its queries from `@<app>/api/<Module in kebab-case>`: it builds once the host document holds the module's operations (`dotnet build`, then `pnpm api:generate`).
 Then by hand (the generator prints them):
 1. `package.json` of `src/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `src/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
-3. The feature generates from the host's document (`../../<App>.Host/openapi/<App>.Host.json`, `--tags CustomerNotes`) and writes no OpenAPI file; the starter `src/api/generated` stands in until the backend module exists: then `dotnet build`, rewrite the pages against the real operations and run `pnpm --filter @<app>/features-customer-notes generate` (API types + message types); permission `customer-notes.read` guards the navigation entry.
-4. Make the generated tests pass for the real pages, translate `nl`.
+3. The starter page calls `list<Name>Query` (what `dotnet new moderato-feature --kind query` emits); rewrite the pages against the real operations, `pnpm --filter @<app>/features-customer-notes generate` after a locale change (message types); permission `customer-notes.read` guards the navigation entry.
+4. Make the generated tests pass for the real pages (unit and end-to-end: a page object per page, `testId` on actions and state), translate `nl`.
 
-## Feature layout (generated; `src/web/packages/generators/src/feature.ts`)
+## Feature layout (generated; `src/web/packages/generators/src/feature/`)
 ```
 customer-notes/      (src/web-features/)
   src/
-    api/index.ts                   queryScope('customer-notes'), list query options (the starter mirrors `moderato-feature --kind query`: list only, no detail page until a read-one operation exists)
-    api/generated/                 generated by orval: import by operation name, never read or edit
+    queries.ts                     the list query: URL state → listCustomerNotesQuery (from @<app>/api/notes); list only, no detail page until a read-one operation exists
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
     i18n.ts  search.ts  routes.ts  index.ts   (namespace · URL state · lazy routes · public surface)
-    pages/CustomerNotesListPage.tsx
-  test/setup.ts  CustomerNotes.test.tsx       (uses testApp)
+    pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
+    components/                    parts used by > 1 page: add when needed
+    lib/                           constants.ts (intervals, currency) · <enum>Tone.ts (badge tone per state): add when needed
+  test/setup.ts                    shared test setup; a fake backend used by > 1 page test goes in test/ too
 ```
-`package.json` scripts: `generate`, `build` (= `moderato-api check` + `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
+Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
+One component per file; the file name says what the user sees (≤ 60 lines a part; split a page that grows):
+
+|Suffix|What the user sees|Contracts used|
+|-|-|-|
+|`…Page`|A route: header + its parts (`OrderPage`)|`PageHeader`, `Stack`|
+|`…Form`|Fields + submit; owns its mutation and error alert (`BuyerForm`)|`Form`, fields, `ErrorSummary`, `Alert`|
+|`…Dialog`|A button + the modal it opens to confirm or enter something (`CancelOrderDialog`)|`Dialog`, `Button`|
+|`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
+|`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|
+|`…Section`|A titled block without a submit: read-only data or one action (`OrderPriceSection`)|`Card`, `DescriptionList`|
+Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `problemText`, `isBusinessProblem`, `pollWhile`, `defaultPageSize` (api).
+`package.json` scripts: `generate`, `build` (= `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
 
 ## Routing
 - `rootRoute` (shell) renders the app layout around an `<Outlet />`, with the not-found page. Features hang routes under it; the app mounts them.
@@ -63,7 +87,7 @@ export const demoListRoute = createRoute({
   validateSearch: validateDemoSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/DemoListPage.js'), 'DemoListPage'),
+  component: lazyRouteComponent(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
 });
 ```
 ```ts

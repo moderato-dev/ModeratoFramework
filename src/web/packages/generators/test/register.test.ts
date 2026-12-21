@@ -6,16 +6,23 @@ import { describe, expect, it } from 'vitest';
 import { registerModeratoGenerators } from '../src/index.js';
 
 /** The generator an app registers, as plop would receive it. */
-function generator(fixed?: Parameters<typeof registerModeratoGenerators>[1], destination = '/dest') {
+function generator(
+  fixed?: Parameters<typeof registerModeratoGenerators>[1],
+  destination = '/dest',
+) {
   let config: PlopTypes.PlopGeneratorConfig | undefined;
   const plop = {
     setGenerator: (name: string, c: PlopTypes.PlopGeneratorConfig) => {
-      if (name === 'moderato-feature') config = c;
+      if (name === 'moderato-feature') {
+        config = c;
+      }
     },
     getDestBasePath: () => destination,
   } as unknown as PlopTypes.NodePlopAPI;
   registerModeratoGenerators(plop, fixed);
-  if (!config) throw new Error('moderato-feature was not registered');
+  if (!config) {
+    throw new Error('moderato-feature was not registered');
+  }
   return config;
 }
 
@@ -44,17 +51,25 @@ describe('The moderato-feature generator', () => {
     try {
       writeFileSync(join(app, 'languages.json'), JSON.stringify({ base: 'fr', extra: ['en'] }));
       const { actions } = generator(
-        { directory: 'src/web-features', scope: '@acme', app: 'Acme', module: 'Notes', moderatoVersion: '1.2.0' },
+        {
+          directory: 'src/web-features',
+          scope: '@acme',
+          app: 'Acme',
+          module: 'Notes',
+          moderatoVersion: '1.2.0',
+        },
         app,
       );
       const action = (actions as PlopTypes.ActionType[])[0] as PlopTypes.CustomActionFunction;
-      await action({ name: 'notes' }, {} as PlopTypes.CustomActionConfig<string>, {} as PlopTypes.NodePlopAPI);
+      await action(
+        { name: 'notes' },
+        {} as PlopTypes.CustomActionConfig<string>,
+        {} as PlopTypes.NodePlopAPI,
+      );
       const locales = join(app, 'src/web-features/notes/src/locales');
-      expect(['fr.json', 'en.json', 'messages.gen.ts'].map((file) => existsSync(join(locales, file)))).toEqual([
-        true,
-        true,
-        true,
-      ]);
+      expect(
+        ['fr.json', 'en.json', 'messages.gen.ts'].map((file) => existsSync(join(locales, file))),
+      ).toEqual([true, true, true]);
       expect(existsSync(join(locales, 'nl.json'))).toBe(false);
     } finally {
       rmSync(app, { recursive: true, force: true });

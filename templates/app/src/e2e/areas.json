@@ -2,7 +2,8 @@
   "all": [
     "src/ModeratoApp.Host/",
     "src/web/",
-    "src/e2e/tests/support/",
+    "src/web-api/",
+    "src/e2e/tests/shared/",
     "src/e2e/playwright.config.ts",
     "src/e2e/package.json",
     "scripts/e2e/",
@@ -15,6 +16,7 @@
     "pnpm-lock.yaml"
   ],
   "areas": {
-    "@app": ["src/e2e/tests/home.spec.ts"]
+    "@app": ["src/e2e/tests/home/"],
+    "@browser": ["src/e2e/tests/browser-support/"]
   }
 }

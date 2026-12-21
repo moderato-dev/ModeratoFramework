@@ -80,7 +80,9 @@ describe('The colour scheme', () => {
       const { result } = renderHook(() => useColorScheme());
       act(() => {
         localStorage.setItem('moderato.colorScheme', 'light');
-        window.dispatchEvent(new StorageEvent('storage', { key: 'moderato.colorScheme', newValue: 'light' }));
+        window.dispatchEvent(
+          new StorageEvent('storage', { key: 'moderato.colorScheme', newValue: 'light' }),
+        );
       });
       expect(result.current.colorScheme).toBe('light');
       expect(root.dataset.colorScheme).toBe('light');
@@ -125,7 +127,11 @@ describe('The colour scheme', () => {
       </ShellContext>,
     );
     const select = screen.getByRole('combobox', { name: 'Colour scheme' });
-    expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['System', 'Light', 'Dark']);
+    expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+      'System',
+      'Light',
+      'Dark',
+    ]);
     await userEvent.selectOptions(select, 'Dark');
     expect(root.dataset.colorScheme).toBe('dark');
   });

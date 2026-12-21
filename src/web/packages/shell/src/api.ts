@@ -1,4 +1,9 @@
-import { createApiFetch, isApiProblem, type ApiFetch, type ApiFetchOptions } from '@moderato-dev/api';
+import {
+  createApiFetch,
+  isApiProblem,
+  type ApiFetch,
+  type ApiFetchOptions,
+} from '@moderato-dev/api';
 import { QueryClient } from '@tanstack/react-query';
 
 let options: ApiFetchOptions | undefined;
@@ -15,16 +20,22 @@ export function configureApi(next: ApiFetchOptions): void {
  * at module level: the instance is created on first call, after startup.
  */
 export const appFetch: ApiFetch = (url, init) => {
-  if (!options) throw new Error('The API is not configured yet: call configureApi (startApp does).');
+  if (!options) {
+    throw new Error('The API is not configured yet: call configureApi (startApp does).');
+  }
   client ??= createApiFetch(options);
   return client(url, init);
 };
 
 /** Retries only what a retry can fix (network, 5xx), twice; 4xx answers are final. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  return failureCount < 2 && isApiProblem(error) && (error.kind === 'network' || error.kind === 'server');
+  return (
+    failureCount < 2 && isApiProblem(error) && (error.kind === 'network' || error.kind === 'server')
+  );
 }
 
 export function createShellQueryClient(): QueryClient {
-  return new QueryClient({ defaultOptions: { queries: { retry: shouldRetry }, mutations: { retry: false } } });
+  return new QueryClient({
+    defaultOptions: { queries: { retry: shouldRetry }, mutations: { retry: false } },
+  });
 }

@@ -26,7 +26,8 @@ export const noUiPlumbing: Rule.RuleModule = {
     messages: {
       htmlElement:
         'Business components render ui-contracts components, not HTML (<{{name}}>). Add or extend a contract instead.',
-      styling: "Business components do not style ('{{name}}'). Use component props (tone, size, layout primitives).",
+      styling:
+        "Business components do not style ('{{name}}'). Use component props (tone, size, layout primitives).",
       stylesheet: 'Business components import no stylesheets; styling lives in the UI adapter.',
     },
   },
@@ -34,18 +35,21 @@ export const noUiPlumbing: Rule.RuleModule = {
     return {
       JSXOpeningElement: (node: Rule.Node) => {
         const { name } = node as unknown as JsxOpeningElement;
-        if (name.type === 'JSXIdentifier' && name.name && /^[a-z]/.test(name.name))
+        if (name.type === 'JSXIdentifier' && name.name && /^[a-z]/.test(name.name)) {
           context.report({ node, messageId: 'htmlElement', data: { name: name.name } });
+        }
       },
       JSXAttribute: (node: Rule.Node) => {
         const { name } = node as unknown as JsxAttribute;
-        if (name.type === 'JSXIdentifier' && (name.name === 'className' || name.name === 'style'))
+        if (name.type === 'JSXIdentifier' && (name.name === 'className' || name.name === 'style')) {
           context.report({ node, messageId: 'styling', data: { name: name.name } });
+        }
       },
       ImportDeclaration: (node) => {
         const source = node.source.value;
-        if (typeof source === 'string' && /\.(css|scss|sass|less)(\?.*)?$/.test(source))
+        if (typeof source === 'string' && /\.(css|scss|sass|less)(\?.*)?$/.test(source)) {
           context.report({ node, messageId: 'stylesheet' });
+        }
       },
     };
   },

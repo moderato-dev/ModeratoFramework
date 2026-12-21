@@ -4,9 +4,9 @@ Source: `src/web/packages/shell/src`. `startApp({ router, queryClient, component
 ```ts
 // templates/app/src/web/src/main.tsx
 const i18n = await createAppI18n();
-await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION, messages });
+await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION });
 ```
-It watches the colour scheme (other tabs' picks), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
+It watches the colour scheme (other tabs' picks), keeps `<html lang>` on the i18n language (WCAG 3.1.1), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
 ## Runtime config (`public/config.json`)
 |Key|Meaning|
@@ -41,7 +41,9 @@ The API host serves `src/web/dist` (`FrontendHosting`): the files, then `index.h
 |Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
 |New version (ADR-0046)|`startApp({ appVersion: import.meta.env.VITE_APP_VERSION })` (the template does): each API response's `Moderato-App-Version` header is compared with it; on any mismatch (a rollback to an older version too) `ShellProvider` shows a non-blocking banner (`messages.shell.newVersion`) with a refresh. A local build (no `VITE_APP_VERSION`) never compares. Refresh = `refreshApp` (default `reloadPage`); unsaved changes still meet the guard's browser prompt. A PWA passes `refreshApp`: post `SKIP_WAITING` to `registration.waiting`, reload on `controllerchange` (the template has no service worker)|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
-|Texts of the shell|`messages: { shell, ui }` of `ShellProvider`: translate them from the app's namespace|
+|Texts of the shell|Its own i18n namespace `shell` (en, nl; `src/locales`), added to the app's i18n by `ShellProvider`; follows `changeLanguage`; English in another language. The app lists no shell keys. `messages: { shell, ui }` overrides one text|
+|Browser support (ADR-0052)|`package.json` `browserslist` = the one list (template: `baseline widely available`). `vite.config.ts`: `moderatoBrowserSupport()` + `build.target: browserslistToEsbuild()` (`@moderato-dev/shell/vite`). Another browser → `/unsupported.html` (the supported browsers, every app language); `<script nomodule>` catches browsers without modern JavaScript. Generated files, not inline scripts (CSP)|
+|No JavaScript|`moderatoI18n` writes `<noscript>`: "turn on JavaScript", one line per `languages.json` language|
 
 ## Testing a feature: `testApp()`
 ```ts

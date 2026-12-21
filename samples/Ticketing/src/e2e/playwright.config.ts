@@ -1,11 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * End-to-end flows against the real running app: host (https://localhost:7180, serves src/web/dist), FakeOidc (:5290)
- * and FakePsp (:5280). One worker: the flows share one database and the seats in it.
- */
 export default defineConfig({
   testDir: './tests',
+  // The flows share one database and its seats.
   workers: 1,
   fullyParallel: false,
   timeout: 90_000,

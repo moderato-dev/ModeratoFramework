@@ -1,5 +1,6 @@
 import { createElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
-import type { ContractName, TableProps, UiComponents } from './contracts.js';
+import type { TableProps } from './data/Table/Table.contract.js';
+import type { ContractName, UiComponents } from './names.js';
 import { useContract, useContractComponent } from './provider.js';
 
 /*
@@ -9,7 +10,9 @@ import { useContract, useContractComponent } from './provider.js';
 type NonGeneric = Exclude<ContractName, 'Table'>;
 type AnyProps = Record<string, unknown>;
 
-function contract<K extends NonGeneric>(name: K): (props: ComponentProps<UiComponents[K]>) => ReactNode {
+function contract<K extends NonGeneric>(
+  name: K,
+): (props: ComponentProps<UiComponents[K]>) => ReactNode {
   const Contract = (props: ComponentProps<UiComponents[K]>) =>
     createElement(useContractComponent(name), props as AnyProps);
   Contract.displayName = name;

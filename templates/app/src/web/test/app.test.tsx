@@ -24,13 +24,18 @@ import { createAppI18n, supportedLanguages } from '../src/i18n.js';
 import { Layout } from '../src/Layout.js';
 
 //#if (signIn)
-/** The real composition (shell, adapter, features, BFF client) against the MSW mock of the BFF. */
 async function renderApp(path: string, language = 'en') {
-  const config = parseRuntimeConfig({ apiBaseUrl: 'http://localhost', bffBaseUrl: 'http://localhost' });
+  const config = parseRuntimeConfig({
+    apiBaseUrl: 'http://localhost',
+    bffBaseUrl: 'http://localhost',
+  });
   const assign = vi.fn();
-  const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl, assign, currentLocation: () => path });
+  const auth = createBffAuth({
+    bffBaseUrl: config.bffBaseUrl,
+    assign,
+    currentLocation: () => path,
+  });
 //#else
-/** The real composition (shell, adapter, features) without sign-in (--auth none): no BFF client, no user. */
 async function renderApp(path: string, language = 'en') {
   const config = parseRuntimeConfig({ apiBaseUrl: 'http://localhost' });
 //#endif
@@ -86,17 +91,30 @@ describe('The app', () => {
   //#endif
 
   const [, extra = ''] = supportedLanguages;
-  it.skipIf(extra === '')('speaks the user language (the first extra language of languages.json)', async () => {
-    const { default: messages } = (await import(`../src/locales/${extra}.json`)) as { default: { 'home.title': string } };
-    await renderApp('/', extra);
-    expect(await screen.findByRole('heading', { level: 1, name: messages['home.title'] })).toBeInTheDocument();
-  });
+  it.skipIf(extra === '')(
+    'speaks the user language (the first extra language of languages.json)',
+    async () => {
+      const { default: messages } = (await import(`../src/locales/${extra}.json`)) as {
+        default: { 'home.title': string };
+      };
+      await renderApp('/', extra);
+      expect(
+        await screen.findByRole('heading', { level: 1, name: messages['home.title'] }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it('switches between the system, light and dark colour scheme from the layout', async () => {
     await renderApp('/');
-    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Colour scheme' }), 'Dark');
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Colour scheme' }),
+      'Dark',
+    );
     expect(document.documentElement.dataset.colorScheme).toBe('dark');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Colour scheme' }), 'System');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Colour scheme' }),
+      'System',
+    );
     expect(document.documentElement.dataset.colorScheme).toBeUndefined();
   });
 
@@ -106,8 +124,8 @@ describe('The app', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
     expect(assign).toHaveBeenCalledWith('/bff/logout?sid=test&returnUrl=%2F');
   });
-  //#endif
 
+  //#endif
   it('shows an unknown address as not found, inside the layout', async () => {
     await renderApp('/nowhere');
     expect(await screen.findByText('Page not found')).toBeInTheDocument();

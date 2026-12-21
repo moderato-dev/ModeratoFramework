@@ -11,7 +11,10 @@ export type Namespace = Extract<keyof ResourceNamespaceMap, string>;
 type ArgsFor<P> = [P] extends [NoParameters] ? [values?: NoParameters] : [values: P];
 
 /** `t` with typed keys and ICU parameters of one namespace. */
-export type TypedTranslate<M> = <K extends keyof M & string>(key: K, ...values: ArgsFor<M[K]>) => string;
+export type TypedTranslate<M> = <K extends keyof M & string>(
+  key: K,
+  ...values: ArgsFor<M[K]>
+) => string;
 
 type Messages = Record<string, unknown>;
 type Loader = () => Messages | { default: Messages } | Promise<Messages | { default: Messages }>;
@@ -48,7 +51,8 @@ function messagesOf(loaded: Messages | { default: Messages }): Record<string, st
   const messages = typeof inner === 'object' && inner !== null ? (inner as Messages) : loaded;
   return Object.fromEntries(
     Object.entries(messages).filter(
-      (entry): entry is [string, string] => !entry[0].startsWith('@') && typeof entry[1] === 'string',
+      (entry): entry is [string, string] =>
+        !entry[0].startsWith('@') && typeof entry[1] === 'string',
     ),
   );
 }
@@ -81,7 +85,9 @@ function assertLocale(locale: string): void {
   try {
     Intl.getCanonicalLocales(locale);
   } catch {
-    throw new RangeError(`@moderato-dev/i18n: '${locale}' is not a BCP 47 locale (write 'en-US', not 'en_US').`);
+    throw new RangeError(
+      `@moderato-dev/i18n: '${locale}' is not a BCP 47 locale (write 'en-US', not 'en_US').`,
+    );
   }
 }
 
@@ -91,7 +97,9 @@ export function icuFormat(options: { timeZone?: string | undefined } = {}): I18n
   return {
     type: 'i18nFormat',
     parse(res: unknown, opts: { values?: MessageValues } | undefined, lng: string | undefined) {
-      if (typeof res !== 'string') return res;
+      if (typeof res !== 'string') {
+        return res;
+      }
       const locale = lng ?? 'en';
       if (!validLocales.has(locale)) {
         assertLocale(locale);
@@ -125,18 +133,22 @@ export async function createI18n(options: CreateI18nOptions): Promise<I18n> {
   if (options.overlay) {
     for (const language of instance.languages) {
       const overlay = await options.overlay(language);
-      for (const [ns, entries] of Object.entries(overlay ?? {})) instance.addResources(language, ns, entries);
+      for (const [ns, entries] of Object.entries(overlay ?? {})) {
+        instance.addResources(language, ns, entries);
+      }
     }
   }
   return instance;
 }
 
 /** Typed translator outside React (loaders, error mapping). */
-export function getTranslator<N extends Namespace>(i18n: I18n, namespace: N): TypedTranslate<ResourceNamespaceMap[N]> {
+export function getTranslator<N extends Namespace>(
+  i18n: I18n,
+  namespace: N,
+): TypedTranslate<ResourceNamespaceMap[N]> {
   const t = i18n.getFixedT(null, namespace);
-  return ((key: string, values?: MessageValues) => t(key, { values } as never) as unknown as string) as TypedTranslate<
-    ResourceNamespaceMap[N]
-  >;
+  return ((key: string, values?: MessageValues) =>
+    t(key, { values } as never) as unknown as string) as TypedTranslate<ResourceNamespaceMap[N]>;
 }
 
 /**
@@ -151,11 +163,15 @@ export function formatMessageKey(
 ): string | undefined {
   const namespaces = (i18n.options.ns as string[] | undefined) ?? [];
   const namespace = namespaces.find((ns) => i18n.exists(key, { ns }));
-  if (namespace === undefined) return undefined;
+  if (namespace === undefined) {
+    return undefined;
+  }
   const pattern = [i18n.language, ...i18n.languages]
     .map((language) => i18n.getResource(language, namespace, key) as unknown)
     .find((resource): resource is string => typeof resource === 'string');
-  if (pattern === undefined) return undefined;
+  if (pattern === undefined) {
+    return undefined;
+  }
   try {
     return formatIcuStrict(pattern, parameters, { locale: i18n.language });
   } catch {

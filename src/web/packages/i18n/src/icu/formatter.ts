@@ -13,7 +13,12 @@ export interface FormatOptions {
 
 const numeric = { year: 'numeric', month: 'numeric', day: 'numeric' } as const;
 const written = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' } as const;
-const withSeconds = { hour: 'numeric', minute: 'numeric', second: 'numeric', timeZoneName: undefined } as const;
+const withSeconds = {
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+  timeZoneName: undefined,
+} as const;
 
 /**
  * The date and time styles of Moderato.Localization (.NET `d`, `D`, `t`, `T`), so a message formats identically in
@@ -33,7 +38,9 @@ function memoized<T>(kind: string, create: () => T, ...key: unknown[]): T {
   const id = `${kind}\u0000${JSON.stringify(key)}`;
   let formatter = intlCache.get(id) as T | undefined;
   if (!formatter) {
-    if (intlCache.size >= maxCached) intlCache.clear();
+    if (intlCache.size >= maxCached) {
+      intlCache.clear();
+    }
     formatter = create();
     intlCache.set(id, formatter);
   }
@@ -44,7 +51,9 @@ function compile(pattern: string, { locale, timeZone }: FormatOptions): IntlMess
   const key = `${locale}\u0000${timeZone ?? ''}\u0000${pattern}`;
   let compiled = cache.get(key);
   if (!compiled) {
-    if (cache.size >= maxCached) cache.clear();
+    if (cache.size >= maxCached) {
+      cache.clear();
+    }
     compiled = new IntlMessageFormat(pattern, locale, formats, {
       ignoreTag: true,
       formatters: {
@@ -75,9 +84,14 @@ function compile(pattern: string, { locale, timeZone }: FormatOptions): IntlMess
 
 /** FormatJS prints a falsy value that is no number or string as '' (`false`); the backend prints `true`/`false`. */
 function withBooleansAsText(values: MessageValues): MessageValues {
-  if (!Object.values(values).some((value) => typeof value === 'boolean')) return values;
+  if (!Object.values(values).some((value) => typeof value === 'boolean')) {
+    return values;
+  }
   return Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [name, typeof value === 'boolean' ? String(value) : value]),
+    Object.entries(values).map(([name, value]) => [
+      name,
+      typeof value === 'boolean' ? String(value) : value,
+    ]),
   );
 }
 
@@ -87,15 +101,24 @@ const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** A date-only string is a calendar day: `new Date(value)` would be UTC midnight, the day before west of UTC. */
 function toDate(value: string): Date {
   const match = dateOnly.exec(value);
-  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(value);
+  return match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
 }
 
 /** The names of the `{x, date}` and `{x, time}` arguments, also inside plural and select options. */
-function dateArguments(elements: readonly MessageFormatElement[], names = new Set<string>()): Set<string> {
+function dateArguments(
+  elements: readonly MessageFormatElement[],
+  names = new Set<string>(),
+): Set<string> {
   for (const element of elements) {
-    if (element.type === TYPE.date || element.type === TYPE.time) names.add(element.value);
-    else if (element.type === TYPE.plural || element.type === TYPE.select)
-      for (const option of Object.values(element.options)) dateArguments(option.value, names);
+    if (element.type === TYPE.date || element.type === TYPE.time) {
+      names.add(element.value);
+    } else if (element.type === TYPE.plural || element.type === TYPE.select) {
+      for (const option of Object.values(element.options)) {
+        dateArguments(option.value, names);
+      }
+    }
   }
   return names;
 }

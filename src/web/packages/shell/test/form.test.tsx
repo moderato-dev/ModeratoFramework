@@ -1,5 +1,12 @@
 import { ApiProblem } from '@moderato-dev/api';
-import { Button, ErrorSummary, Form, TextField, UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import {
+  Button,
+  ErrorSummary,
+  Form,
+  TextField,
+  UiProvider,
+  type UiComponents,
+} from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
@@ -32,15 +39,26 @@ function RenameForm({ save }: { save: Save }) {
         <Form
           aria-label="Rename"
           onSubmit={() => void form.handleSubmit()}
-          summary={<ErrorSummary title="There is a problem" errors={errorSummaryOf(form)} focusOnChange={false} />}
+          summary={
+            <ErrorSummary
+              title="There is a problem"
+              errors={errorSummaryOf(form)}
+              focusOnChange={false}
+            />
+          }
         >
           <form.Field
             name="name"
-            validators={{ onBlur: rules.required('Enter a name.'), onSubmit: rules.required('Enter a name.') }}
+            validators={{
+              onBlur: rules.required('Enter a name.'),
+              onSubmit: rules.required('Enter a name.'),
+            }}
           >
             {(field) => <TextField label="Name" isRequired {...bindField<string>(field)} />}
           </form.Field>
-          <form.Field name="iban">{(field) => <TextField label="IBAN" {...bindField<string>(field)} />}</form.Field>
+          <form.Field name="iban">
+            {(field) => <TextField label="IBAN" {...bindField<string>(field)} />}
+          </form.Field>
           {general.map((message) => (
             <p key={message}>{message}</p>
           ))}
@@ -100,7 +118,13 @@ describe('Form helpers', () => {
 
   it('return the server messages that match no field on screen', async () => {
     const save = vi.fn(() =>
-      Promise.reject(ApiProblem.from(400, { status: 400, title: 'Invalid', errors: { General: ['Try later.'] } })),
+      Promise.reject(
+        ApiProblem.from(400, {
+          status: 400,
+          title: 'Invalid',
+          errors: { General: ['Try later.'] },
+        }),
+      ),
     );
     renderForm(save);
     await userEvent.type(screen.getByLabelText('IBAN'), '9');

@@ -24,7 +24,12 @@ describe('Telemetry', () => {
     );
     log(ApiProblem.from(500, { status: 500, title: 'Server error', traceId: 't-2' }));
     expect(events).toEqual([
-      expect.objectContaining({ kind: 'problem', status: 409, code: 'Account.Closed', traceId: 't-1' }),
+      expect.objectContaining({
+        kind: 'problem',
+        status: 409,
+        code: 'Account.Closed',
+        traceId: 't-1',
+      }),
       expect.objectContaining({ kind: 'problem', status: 500, traceId: 't-2' }),
     ]);
   });
@@ -59,8 +64,12 @@ describe('Telemetry', () => {
   });
 
   it('adds a trace parent to requests without one', async () => {
-    const fetch = vi.fn<(request: Request) => Promise<Response>>(() => Promise.resolve(new Response()));
-    await withTraceparent(fetch as unknown as typeof globalThis.fetch)('https://api.example/accounts');
+    const fetch = vi.fn<(request: Request) => Promise<Response>>(() =>
+      Promise.resolve(new Response()),
+    );
+    await withTraceparent(fetch as unknown as typeof globalThis.fetch)(
+      'https://api.example/accounts',
+    );
     expect(fetch.mock.calls[0]![0].headers.get('traceparent')).toMatch(/^00-/);
   });
 });

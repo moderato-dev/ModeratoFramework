@@ -38,7 +38,12 @@ export const plugin: ESLint.Plugin = {
 
 const tsFiles = ['**/*.{ts,tsx,mts,cts}'];
 const jsxFiles = ['**/*.{tsx,jsx}'];
-const testAndStoryFiles = ['**/*.{test,spec,stories}.{ts,tsx}', '**/test/**', '**/e2e/**', '**/.storybook/**'];
+const testAndStoryFiles = [
+  '**/*.{test,spec,stories}.{ts,tsx}',
+  '**/test/**',
+  '**/e2e/**',
+  '**/.storybook/**',
+];
 
 /** Restricted for UI adapters: business logic and data access belong to features and the shell. */
 const businessImports = [
@@ -50,13 +55,21 @@ const businessImports = [
     group: ['@moderato-dev/api', '@moderato-dev/api/*'],
     message: 'UI components do not call the API.',
   },
-  { group: ['@moderato-dev/shell', '@moderato-dev/shell/*'], message: 'UI components do not depend on the shell.' },
-  { group: ['**/web-features/**', '@*/features-*'], message: 'UI components never import features.' },
+  {
+    group: ['@moderato-dev/shell', '@moderato-dev/shell/*'],
+    message: 'UI components do not depend on the shell.',
+  },
+  {
+    group: ['**/web-features/**', '@*/features-*'],
+    message: 'UI components never import features.',
+  },
 ];
 
 function packageName(dir: string): string {
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { name?: string };
-  if (!pkg.name) throw new Error(`${join(dir, 'package.json')} has no name`);
+  if (!pkg.name) {
+    throw new Error(`${join(dir, 'package.json')} has no name`);
+  }
   return pkg.name;
 }
 
@@ -76,7 +89,9 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
       ],
     },
     js.configs.recommended,
-    ...((typeChecked ? tseslint.configs.strictTypeChecked : tseslint.configs.strict) as Linter.Config[]),
+    ...((typeChecked
+      ? tseslint.configs.strictTypeChecked
+      : tseslint.configs.strict) as Linter.Config[]),
     {
       languageOptions: {
         globals: react ? { ...globals.browser } : { ...globals.node },
@@ -89,13 +104,20 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
       files: ['*.{js,mjs}', '*.config.{ts,mts}', '**/.storybook/**'],
       languageOptions: { globals: { ...globals.node } },
     },
-    ...(typeChecked ? [{ files: ['**/*.{js,mjs,cjs}'], ...tseslint.configs.disableTypeChecked } as Linter.Config] : []),
+    ...(typeChecked
+      ? [{ files: ['**/*.{js,mjs,cjs}'], ...tseslint.configs.disableTypeChecked } as Linter.Config]
+      : []),
     {
       files: tsFiles,
       rules: {
         '@typescript-eslint/consistent-type-imports': 'error',
         ...(typeChecked
-          ? { '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }] as Linter.RuleEntry }
+          ? {
+              '@typescript-eslint/restrict-template-expressions': [
+                'error',
+                { allowNumber: true },
+              ] as Linter.RuleEntry,
+            }
           : {}),
       },
     },
@@ -125,7 +147,11 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
         rules: {
           'moderato/feature-boundaries': [
             'error',
-            { packageName: packageName(tsconfigRootDir), packageRoot: tsconfigRootDir, allowAdapters: true },
+            {
+              packageName: packageName(tsconfigRootDir),
+              packageRoot: tsconfigRootDir,
+              allowAdapters: true,
+            },
           ],
         },
       },
@@ -157,7 +183,13 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
     files: testAndStoryFiles,
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   });
-  configs.push(prettier);
+  configs.push(prettier, {
+    // After Prettier: eslint-config-prettier turns `curly` off; with 'all' it never conflicts.
+    rules: {
+      curly: ['error', 'all'],
+      'max-lines': ['warn', { max: 150, skipBlankLines: true, skipComments: true }],
+    },
+  });
   return configs;
 }
 

@@ -6,10 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "api:generate": "moderato-api generate --input ../Ticketing.Host/openapi/Ticketing.Host.json --output src/api/generated",
-    "api:check": "moderato-api check --input ../Ticketing.Host/openapi/Ticketing.Host.json --output src/api/generated",
     "generate": "moderato-i18n generate --namespace app",
-    "build": "pnpm run api:check && moderato-i18n check --namespace app && tsc -p tsconfig.json && vite build",
+    "build": "moderato-i18n check --namespace app && tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace app --sources src",
@@ -17,6 +15,7 @@
     "size": "moderato-size"
   },
   "dependencies": {
+    "@ticketing/api": "workspace:*",
     "@ticketing/features-backoffice": "workspace:*",
     "@ticketing/features-booking": "workspace:*",
     "@ticketing/features-catalog": "workspace:*",
@@ -45,9 +44,11 @@
     "eslint": "9.39.5",
     "jsdom": "31.1.0",
     "msw": "3.0.10",
-    "orval": "8.54.0",
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"
-  }
+  },
+  "browserslist": [
+    "baseline widely available"
+  ]
 }

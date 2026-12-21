@@ -15,7 +15,9 @@ function project(budget: unknown, files: Record<string, string>) {
 }
 
 const random = (size: number) =>
-  Array.from({ length: size }, () => String.fromCharCode(33 + Math.floor(Math.random() * 90))).join('');
+  Array.from({ length: size }, () => String.fromCharCode(33 + Math.floor(Math.random() * 90))).join(
+    '',
+  );
 
 describe('The size budget', () => {
   it('passes when every matched file stays under its gzipped limit', () => {
@@ -35,7 +37,9 @@ describe('The size budget', () => {
     );
     const result = checkBudget(root);
     expect(result.ok).toBe(false);
-    expect(formatReport(result)).toMatch(/✗ dist\/assets\/\*\.js: \d+\.\d kB gzip > 1 kB \(2 files\)/);
+    expect(formatReport(result)).toMatch(
+      /✗ dist\/assets\/\*\.js: \d+\.\d kB gzip > 1 kB \(2 files\)/,
+    );
   });
 
   it('applies a limit to each matched file when the budget says "each"', () => {
@@ -45,7 +49,10 @@ describe('The size budget', () => {
       'dist/assets/CPage-3.js': random(1500),
     };
     const total = project({ budgets: [{ files: 'dist/assets/*Page-*.js', maxGzipKb: 2 }] }, files);
-    const each = project({ budgets: [{ files: 'dist/assets/*Page-*.js', maxGzipKb: 2, each: true }] }, files);
+    const each = project(
+      { budgets: [{ files: 'dist/assets/*Page-*.js', maxGzipKb: 2, each: true }] },
+      files,
+    );
 
     expect(checkBudget(total).ok).toBe(false);
     const result = checkBudget(each);

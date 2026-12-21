@@ -1,8 +1,8 @@
 import { moderatoI18n } from '@moderato-dev/i18n/vite';
+import { browserslistToEsbuild, moderatoBrowserSupport } from '@moderato-dev/shell/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-/** The .NET host (launchSettings.json): sign-in (/bff) and the API (/api, every module is mounted under it) are proxied to it in development. */
 const proxy = {
   target: 'https://localhost:7180',
   secure: false, // the development certificate
@@ -10,8 +10,12 @@ const proxy = {
 };
 
 export default defineConfig({
-  plugins: [react(), moderatoI18n({ namespace: 'app' })], // typed message keys from src/locales/en.json
-  build: { sourcemap: true, target: 'es2023' },
+  plugins: [
+    react(),
+    moderatoI18n({ namespace: 'app' }), // typed message keys from src/locales/en.json; <noscript> per language
+    moderatoBrowserSupport(), // blocks a browser outside package.json "browserslist" (ADR-0052)
+  ],
+  build: { sourcemap: true, target: browserslistToEsbuild() }, // the same browserslist
   server: {
     proxy: { '/api': proxy, '/bff': proxy },
   },

@@ -69,7 +69,15 @@ const components = {
       </div>
     ) : null,
   Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  Alert: ({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) => (
+  Alert: ({
+    title,
+    children,
+    actions,
+  }: {
+    title?: string;
+    children: ReactNode;
+    actions?: ReactNode;
+  }) => (
     <div role="alert">
       <strong>{title}</strong>
       {children}
@@ -97,7 +105,11 @@ function SearchPage() {
 const accounts = defineFeature({
   id: 'accounts',
   routes: [
-    createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => <Link to="/accounts">Accounts</Link> }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/',
+      component: () => <Link to="/accounts">Accounts</Link>,
+    }),
     createRoute({ getParentRoute: () => rootRoute, path: 'accounts', component: AccountsPage }),
     createRoute({
       getParentRoute: () => rootRoute,
@@ -168,10 +180,14 @@ function RenamePage({ navigateAfterSave }: { navigateAfterSave: 'inSubmit' | 'on
   });
   return (
     <Form aria-label="Rename" onSubmit={() => void form.handleSubmit()}>
-      <form.Field name="name">{(field) => <TextField label="Name" {...bindField<string>(field)} />}</form.Field>
+      <form.Field name="name">
+        {(field) => <TextField label="Name" {...bindField<string>(field)} />}
+      </form.Field>
       <Button type="submit">Save</Button>
       <Link to="/">Home</Link>
-      <Button onPress={() => void navigate({ to: '.', search: { tab: 'history' } })}>History tab</Button>
+      <Button onPress={() => void navigate({ to: '.', search: { tab: 'history' } })}>
+        History tab
+      </Button>
       <UnsavedChangesGuard form={form} />
     </Form>
   );
@@ -199,7 +215,9 @@ function renderApp(
   history: RouterHistory = createMemoryHistory({ initialEntries: [path] }),
 ) {
   const queryClient = createShellQueryClient();
-  const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, { history });
+  const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+    history,
+  });
   const login = vi.fn();
   const auth: BffAuth = { loadUser: () => Promise.resolve(user), login, logout: vi.fn() };
   render(
@@ -401,9 +419,9 @@ describe('An app without sign-in (auth: false)', () => {
       </ShellProvider>,
     );
     await waitFor(() => {
-      expect(telemetry.mock.calls.map(([event]) => (event as { message?: string }).message)).toContainEqual(
-        expect.stringContaining('without sign-in'),
-      );
+      expect(
+        telemetry.mock.calls.map(([event]) => (event as { message?: string }).message),
+      ).toContainEqual(expect.stringContaining('without sign-in'));
     });
     vi.mocked(console.error).mockRestore();
   });
@@ -433,7 +451,13 @@ describe('startApp without sign-in', () => {
     const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
       history: createMemoryHistory({ initialEntries: ['/accounts'] }),
     });
-    await startApp({ router, queryClient, components, container: document.createElement('div'), signIn: false });
+    await startApp({
+      router,
+      queryClient,
+      components,
+      container: document.createElement('div'),
+      signIn: false,
+    });
 
     await expect(appFetch('/ping')).rejects.toBeInstanceOf(ApiProblem);
 
@@ -445,7 +469,9 @@ describe('startApp without sign-in', () => {
 
 describe('The app API client', () => {
   it('can be declared before startup and is created on first use', async () => {
-    const fetch = vi.fn<(request: Request) => Promise<Response>>(() => Promise.resolve(Response.json({ ok: true })));
+    const fetch = vi.fn<(request: Request) => Promise<Response>>(() =>
+      Promise.resolve(Response.json({ ok: true })),
+    );
     configureApi({ baseUrl: 'https://api.example', fetch });
     await expect(appFetch('/ping')).resolves.toEqual({ ok: true });
     expect(fetch.mock.calls[0]![0].headers.get('X-CSRF')).toBe('1');

@@ -19,7 +19,9 @@ export const ShellContext = createContext<ShellContextValue | null>(null);
 
 export function useShell(): ShellContextValue {
   const value = use(ShellContext);
-  if (!value) throw new Error('useShell needs the ShellProvider (startApp renders it).');
+  if (!value) {
+    throw new Error('useShell needs the ShellProvider (startApp renders it).');
+  }
   return value;
 }
 

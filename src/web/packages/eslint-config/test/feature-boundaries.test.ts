@@ -18,23 +18,48 @@ const tester = new RuleTester({
 
 tester.run('feature-boundaries', featureBoundaries, {
   valid: [
-    { name: 'ui-contracts', code: "import { Button } from '@moderato-dev/ui-contracts';", filename: file, options },
-    { name: 'the shell', code: "import { useAuth } from '@moderato-dev/shell';", filename: file, options },
+    {
+      name: 'ui-contracts',
+      code: "import { Button } from '@moderato-dev/ui-contracts';",
+      filename: file,
+      options,
+    },
+    {
+      name: 'the shell',
+      code: "import { useAuth } from '@moderato-dev/shell';",
+      filename: file,
+      options,
+    },
     {
       name: 'an adapter where allowed (tests render through a real adapter)',
       code: "import { tailwindComponents } from '@moderato-dev/ui-tailwind';",
       filename: file,
       options: [{ ...options[0], allowAdapters: true }],
     },
-    { name: 'a shared utility package', code: "import { money } from '@acme/utils';", filename: file, options },
+    {
+      name: 'a shared utility package',
+      code: "import { money } from '@acme/utils';",
+      filename: file,
+      options,
+    },
     {
       name: 'a third-party library',
       code: "import { useQuery } from '@tanstack/react-query';",
       filename: file,
       options,
     },
-    { name: 'a file inside the package', code: "import { x } from '../hooks/useX.js';", filename: file, options },
-    { name: 'its own public surface', code: "import { x } from '@acme/features-accounts';", filename: file, options },
+    {
+      name: 'a file inside the package',
+      code: "import { x } from '../hooks/useX.js';",
+      filename: file,
+      options,
+    },
+    {
+      name: 'its own public surface',
+      code: "import { x } from '@acme/features-accounts';",
+      filename: file,
+      options,
+    },
   ],
   invalid: [
     {

@@ -11,10 +11,19 @@ export const userQueryKey = ['moderato', 'user'] as const;
  * Loads the user from the BFF; without a session it navigates to login (the whole app needs a user).
  * Signs out after `idleTimeoutMinutes` without activity in any tab.
  */
-export function AuthProvider({ children, loading = null }: { children: ReactNode; loading?: ReactNode }) {
+export function AuthProvider({
+  children,
+  loading = null,
+}: {
+  children: ReactNode;
+  loading?: ReactNode;
+}) {
   const { auth, config } = useShell();
-  if (!auth)
-    throw new Error('AuthProvider needs the BFF client (ShellProvider auth); an app without sign-in renders none.');
+  if (!auth) {
+    throw new Error(
+      'AuthProvider needs the BFF client (ShellProvider auth); an app without sign-in renders none.',
+    );
+  }
   return (
     <LoadUser auth={auth} idleTimeoutMs={config.idleTimeoutMinutes * 60_000} loading={loading}>
       {children}
@@ -37,7 +46,9 @@ function LoadUser({
   const queryClient = useQueryClient();
   useEffect(() => {
     const stopWatching = session.start();
-    const stopListening = session.onSignedIn(() => void queryClient.invalidateQueries({ queryKey: userQueryKey }));
+    const stopListening = session.onSignedIn(
+      () => void queryClient.invalidateQueries({ queryKey: userQueryKey }),
+    );
     return () => {
       stopWatching();
       stopListening();
@@ -49,12 +60,16 @@ function LoadUser({
     staleTime: Infinity,
     retry: false,
   });
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (user === null) {
     auth.login();
     return loading;
   }
-  if (user === undefined) return loading;
+  if (user === undefined) {
+    return loading;
+  }
   return (
     <SignedIn auth={auth} user={user} idleTimeoutMs={idleTimeoutMs}>
       {children}
@@ -96,7 +111,9 @@ function SessionExpiredDialog() {
   const { session, messages } = useShell();
   const expired = useSyncExternalStore(session.subscribe, session.isExpired);
   const text = messages.sessionExpired;
-  if (!expired) return null;
+  if (!expired) {
+    return null;
+  }
   return (
     <Dialog
       isOpen
@@ -115,8 +132,12 @@ function SessionExpiredDialog() {
 export function useAuth(): AuthContextValue {
   const { auth } = useShell();
   const value = use(AuthContext);
-  if (value) return value;
-  if (!auth) throw new Error('useAuth: this app runs without sign-in (no user, no BFF; ADR-0036 none).');
+  if (value) {
+    return value;
+  }
+  if (!auth) {
+    throw new Error('useAuth: this app runs without sign-in (no user, no BFF; ADR-0036 none).');
+  }
   throw new Error('useAuth needs the AuthProvider (startApp renders it).');
 }
 
@@ -124,8 +145,12 @@ export function useAuth(): AuthContextValue {
 export function usePermissions(): ReadonlySet<string> | 'all' {
   const { auth } = useShell();
   const value = use(AuthContext);
-  if (value) return value.user.permissions;
-  if (!auth) return 'all';
+  if (value) {
+    return value.user.permissions;
+  }
+  if (!auth) {
+    return 'all';
+  }
   throw new Error('usePermissions needs the AuthProvider (startApp renders it).');
 }
 
