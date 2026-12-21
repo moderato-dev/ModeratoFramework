@@ -9,8 +9,6 @@ export {
 export {
   ApiProblem,
   isApiProblem,
-  isBusinessProblem,
-  problemText,
   toFieldName,
   type ApiProblemKind,
   type ProblemDetailsBody,

@@ -18,6 +18,13 @@ export type TelemetryEvent =
       traceId: string | undefined;
       page: string;
     }
+  | {
+      /** The server rejected fields the form's schema let through: client and server validation disagree. Names only, never values. */
+      kind: 'validation-mismatch';
+      fields: string[];
+      traceId: string | undefined;
+      page: string;
+    }
   | { kind: 'error'; message: string; page: string };
 
 /** Where telemetry goes; the default sink beacons to `telemetryEndpoint` or logs to the console. */
@@ -62,6 +69,24 @@ export function problemLogger(
       type: problem.type,
       code: problem.code,
       traceId: problem.traceId,
+      page: page(),
+    });
+  };
+}
+
+/**
+ * Reports a failed save whose validation problem the form's schema did not catch (a client/server mismatch), with the
+ * problem's field names and `traceId`, never the values. The shell calls it for every failed mutation.
+ */
+export function validationMismatchLogger(sink: TelemetrySink): (error: unknown) => void {
+  return (error) => {
+    if (!isApiProblem(error) || error.kind !== 'validation') {
+      return;
+    }
+    sink({
+      kind: 'validation-mismatch',
+      fields: Object.keys(error.fieldErrors),
+      traceId: error.traceId,
       page: page(),
     });
   };

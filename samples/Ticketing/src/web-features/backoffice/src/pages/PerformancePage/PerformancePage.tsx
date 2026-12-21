@@ -1,6 +1,6 @@
-import { problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { useRouteParams } from '@moderato-dev/shell';
+import { FormProblem, useRouteParams } from '@moderato-dev/shell';
 import {
   Alert,
   Badge,
@@ -10,7 +10,6 @@ import {
   Stack,
 } from '@moderato-dev/ui-contracts';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import {
   getHallQuery,
   getPerformanceQuery,
@@ -26,17 +25,8 @@ export function PerformancePage() {
   const { performanceId } = useRouteParams(route);
   const { data: performance } = useSuspenseQuery(getPerformanceQuery(performanceId));
   const { data: hall } = useSuspenseQuery(getHallQuery(performance.hallId));
-  const [failure, setFailure] = useState<string | undefined>();
   const invalidates = [getPerformanceQuery(performanceId).queryKey];
   const putOnSale = useApiMutation(putPerformanceOnSaleMutation(performanceId), { invalidates });
-  const act = async (run: () => Promise<unknown>) => {
-    setFailure(undefined);
-    try {
-      await run();
-    } catch (error) {
-      setFailure(problemText(error, t('performance.failed')));
-    }
-  };
   return (
     <Stack gap="lg">
       <PageHeader
@@ -50,23 +40,21 @@ export function PerformancePage() {
             {performance.state === 'Draft' ? (
               <Button
                 isPending={putOnSale.isPending}
-                onPress={() => void act(() => putOnSale.mutateAsync({}))}
+                onPress={() => {
+                  putOnSale.mutate({});
+                }}
                 testId="put-on-sale"
               >
                 {t('performance.putOnSale')}
               </Button>
             ) : null}
             {performance.state === 'Draft' || performance.state === 'OnSale' ? (
-              <CancelPerformanceDialog performanceId={performanceId} onFailure={setFailure} />
+              <CancelPerformanceDialog performanceId={performanceId} />
             ) : null}
           </Stack>
         }
       />
-      {failure ? (
-        <Alert tone="danger" live="assertive">
-          {failure}
-        </Alert>
-      ) : null}
+      <FormProblem error={putOnSale.error} />
       <DescriptionList
         items={[
           {
@@ -89,11 +77,7 @@ export function PerformancePage() {
         ]}
       />
       {performance.state === 'Draft' ? (
-        <PriceListForm
-          performance={performance}
-          zones={hall.zones.map((z) => z.name)}
-          onFailure={setFailure}
-        />
+        <PriceListForm performance={performance} zones={hall.zones.map((z) => z.name)} />
       ) : (
         <Alert tone="info">{t('prices.readOnly')}</Alert>
       )}

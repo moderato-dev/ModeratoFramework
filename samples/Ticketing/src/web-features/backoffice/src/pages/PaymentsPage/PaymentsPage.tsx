@@ -1,15 +1,14 @@
-import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
 import { useFormat, useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
-  applyServerErrors,
   bindField,
   fieldConstraints,
+  FormProblem,
   schemaValidation,
   usePermission,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
-  Alert,
   Badge,
   Button,
   Dialog,
@@ -131,22 +130,15 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
       refundPayment(v.paymentId, v.body, init),
     { invalidates: [paymentsQueries.all()] },
   );
-  const [failure, setFailure] = useState<string | undefined>();
   const schema = useMemo(() => refundSchema(t), [t]);
   const form = useForm({
     defaultValues: { reason: '' },
     ...schemaValidation(schema),
-    onSubmit: async ({ value, formApi }) => {
-      setFailure(undefined);
-      try {
-        await refund.mutateAsync({ paymentId: payment.paymentId, body: schema.parse(value) });
-        onClose();
-      } catch (error) {
-        const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) {
-          setFailure(problemText(error, t('refund.failed')));
-        }
-      }
+    onSubmit: ({ value }) => {
+      refund.mutate(
+        { paymentId: payment.paymentId, body: schema.parse(value) },
+        { onSuccess: onClose },
+      );
     },
   });
   return (
@@ -177,11 +169,7 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
     >
       <Form aria-label={t('refund.title')} onSubmit={() => void form.handleSubmit()}>
         <Stack gap="md">
-          {failure ? (
-            <Alert tone="danger" live="assertive">
-              {failure}
-            </Alert>
-          ) : null}
+          <FormProblem error={refund.error} />
           <form.Field name="reason">
             {(field) => (
               <TextField

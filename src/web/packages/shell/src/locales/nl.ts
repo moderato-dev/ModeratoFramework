@@ -10,6 +10,10 @@ export const nl: Record<ShellKey, string> = {
   'error.forbidden': 'Je hebt hier geen toegang toe.',
   'error.notFound': 'Dit item bestaat niet (meer).',
   'error.unexpected': 'Er is een onverwachte fout opgetreden.',
+  'error.invalid':
+    'Een deel van de gegevens werd niet aanvaard. Controleer het formulier en probeer opnieuw.',
+  'error.conflict':
+    'Dit is gewijzigd sinds je het opende. Laad de pagina opnieuw en probeer het nog eens.',
   'unsavedChanges.title': 'Weggaan zonder te bewaren?',
   'unsavedChanges.body': 'Je wijzigingen gaan verloren.',
   'unsavedChanges.stay': 'Blijven',

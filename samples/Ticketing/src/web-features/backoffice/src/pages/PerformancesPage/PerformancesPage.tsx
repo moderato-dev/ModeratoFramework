@@ -1,15 +1,14 @@
-import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
-  applyServerErrors,
   bindField,
   errorSummaryOf,
   fieldConstraints,
+  FormProblem,
   schemaValidation,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -28,7 +27,7 @@ import {
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import { catalogQueries, schedulePerformanceMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
@@ -126,7 +125,6 @@ function SchedulePerformance() {
   const schedule = useApiMutation(schedulePerformanceMutation(), {
     invalidates: [catalogQueries.all()],
   });
-  const [failure, setFailure] = useState<string | undefined>();
   const schema = useMemo(() => schedulePerformanceSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -137,28 +135,26 @@ function SchedulePerformance() {
       endTime: '',
     },
     ...schemaValidation(schema),
-    onSubmit: async ({ value, formApi }) => {
-      setFailure(undefined);
+    onSubmit: ({ value }) => {
       const performance = schema.parse(value);
       // Local date and time of the browser's zone, sent as an instant.
       const at = (time: string) => new Date(`${performance.date}T${time}`).toISOString();
-      try {
-        const created = await schedule.mutateAsync({
+      schedule.mutate(
+        {
           hallId: performance.hallId,
           title: performance.title,
           startsAt: at(performance.startTime),
           endsAt: at(performance.endTime),
-        });
-        await navigate({
-          to: performanceRoute.fullPath,
-          params: { performanceId: created.performanceId },
-        });
-      } catch (error) {
-        const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) {
-          setFailure(problemText(error, t('performance.failed')));
-        }
-      }
+        },
+        {
+          onSuccess: (created) => {
+            void navigate({
+              to: performanceRoute.fullPath,
+              params: { performanceId: created.performanceId },
+            });
+          },
+        },
+      );
     },
   });
   return (
@@ -173,11 +169,7 @@ function SchedulePerformance() {
         }
       >
         <Stack gap="md">
-          {failure ? (
-            <Alert tone="danger" live="assertive">
-              {failure}
-            </Alert>
-          ) : null}
+          <FormProblem error={schedule.error} />
           <form.Field name="hallId">
             {(field) => (
               <Select

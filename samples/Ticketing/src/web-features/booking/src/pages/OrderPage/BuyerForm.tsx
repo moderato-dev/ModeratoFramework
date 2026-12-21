@@ -1,24 +1,16 @@
-import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
-  applyServerErrors,
   bindField,
   errorSummaryOf,
   fieldConstraints,
+  FormProblem,
   schemaValidation,
   useAuth,
 } from '@moderato-dev/shell';
-import {
-  Alert,
-  Button,
-  Card,
-  ErrorSummary,
-  Form,
-  Stack,
-  TextField,
-} from '@moderato-dev/ui-contracts';
+import { Button, Card, ErrorSummary, Form, Stack, TextField } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import { getOrderQuery, requestCheckoutMutation } from '@ticketing/api/reservations';
 
@@ -51,21 +43,12 @@ export function BuyerForm({ orderId }: { orderId: string }) {
   const checkout = useApiMutation(requestCheckoutMutation(orderId), {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
-  const [failure, setFailure] = useState<string | undefined>();
   const schema = useMemo(() => buyerSchema(t), [t]);
   const form = useForm({
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
     ...schemaValidation(schema),
-    onSubmit: async ({ value, formApi }) => {
-      setFailure(undefined);
-      try {
-        await checkout.mutateAsync(schema.parse(value));
-      } catch (error) {
-        const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) {
-          setFailure(problemText(error, t('buyer.failed')));
-        }
-      }
+    onSubmit: ({ value }) => {
+      checkout.mutate(schema.parse(value));
     },
   });
   const summary = (
@@ -82,11 +65,7 @@ export function BuyerForm({ orderId }: { orderId: string }) {
         summary={summary}
       >
         <Stack gap="md">
-          {failure ? (
-            <Alert tone="danger" live="assertive">
-              {failure}
-            </Alert>
-          ) : null}
+          <FormProblem error={checkout.error} />
           <form.Field name="buyerName">
             {(field) => (
               <TextField

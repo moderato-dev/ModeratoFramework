@@ -74,7 +74,7 @@ One component per file; the file name says what the user sees (≤ 60 lines a pa
 |`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
 |`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|
 |`…Section`|A titled block without a submit: read-only data or one action (`OrderPriceSection`)|`Card`, `DescriptionList`|
-Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `problemText`, `isBusinessProblem`, `pollWhile`, `defaultPageSize` (api).
+Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `FormProblem` (shell), `pollWhile`, `defaultPageSize` (api).
 `package.json` scripts: `generate`, `build` (= `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
 
 ## Routing

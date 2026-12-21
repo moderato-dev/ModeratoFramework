@@ -34,7 +34,7 @@ describe('An order', () => {
     });
   });
 
-  it('shows a refused discount code inline at the field', async () => {
+  it('shows a refused discount code as one message above the form, not at the field', async () => {
     const state = newState();
     state.intercept = (request) =>
       request.method === 'POST' && request.url.endsWith('/discount-code')
@@ -46,11 +46,8 @@ describe('An order', () => {
     await renderAt(path, state);
     await userEvent.type(await screen.findByLabelText(/Discount code/), 'OLD10');
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    const field = await screen.findByLabelText(/Discount code/);
-    await waitFor(() => {
-      expect(field).toHaveAttribute('aria-invalid', 'true');
-    });
-    expect(field).toHaveAccessibleDescription(/This code has expired./);
+    expect(await screen.findByTestId('code-problem')).toHaveTextContent('This code has expired.');
+    expect(screen.getByLabelText(/Discount code/)).not.toHaveAttribute('aria-invalid');
   });
 
   it('validates the buyer details inline before checkout, without browser balloons', async () => {

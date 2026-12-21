@@ -1,16 +1,11 @@
-import { problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
+import { FormProblem } from '@moderato-dev/shell';
 import { useTranslation } from '@moderato-dev/i18n';
 import { Button, Dialog } from '@moderato-dev/ui-contracts';
 import { useState } from 'react';
 import { cancelPerformanceMutation, getPerformanceQuery } from '@ticketing/api/catalog';
 
-export function CancelPerformanceDialog({
-  performanceId,
-  onFailure,
-}: {
-  performanceId: string;
-  onFailure: (message: string) => void;
-}) {
+export function CancelPerformanceDialog({ performanceId }: { performanceId: string }) {
   const { t } = useTranslation('backoffice');
   const [isOpen, setOpen] = useState(false);
   const cancel = useApiMutation(cancelPerformanceMutation(performanceId), {
@@ -21,6 +16,7 @@ export function CancelPerformanceDialog({
       <Button
         variant="danger"
         onPress={() => {
+          cancel.reset();
           setOpen(true);
         }}
         testId="cancel-performance"
@@ -46,14 +42,14 @@ export function CancelPerformanceDialog({
               variant="danger"
               isPending={cancel.isPending}
               onPress={() => {
-                cancel
-                  .mutateAsync({})
-                  .catch((error: unknown) => {
-                    onFailure(problemText(error, t('performance.failed')));
-                  })
-                  .finally(() => {
-                    setOpen(false);
-                  });
+                cancel.mutate(
+                  {},
+                  {
+                    onSuccess: () => {
+                      setOpen(false);
+                    },
+                  },
+                );
               }}
             >
               {t('performance.cancel.confirm')}
@@ -61,6 +57,7 @@ export function CancelPerformanceDialog({
           </>
         }
       >
+        <FormProblem error={cancel.error} />
         {t('performance.cancel.body')}
       </Dialog>
     </>
