@@ -12,14 +12,33 @@ import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { applyServerErrors, bindField, canSave, errorSummaryOf, rules } from '../src/form.js';
+import { z } from 'zod/mini';
+import {
+  applyServerErrors,
+  bindField,
+  canSave,
+  errorSummaryOf,
+  fieldConstraints,
+  schemaValidation,
+} from '../src/form.js';
 import { testComponents } from './ui.js';
 
 type Save = (values: { name: string; iban: string }) => Promise<void>;
 
+const nameMaxLength = 64;
+const ibanPattern = /^BE\d{2}/;
+// Messages come from the feature's `t` in an app; plain text keeps the test short.
+const renameSchema = z.object({
+  name: z
+    .string()
+    .check(z.trim(), z.minLength(1, 'Enter a name.'), z.maxLength(nameMaxLength, 'Too long.')),
+  iban: z.string().check(z.regex(ibanPattern, 'Enter a Belgian IBAN.')),
+});
+
 function useRenameForm(save: Save, onUnmatched: (messages: string[]) => void) {
   return useForm({
     defaultValues: { name: 'Daily', iban: 'BE68' },
+    ...schemaValidation(renameSchema),
     onSubmit: async ({ value, formApi }) => {
       try {
         await save(value);
@@ -47,14 +66,14 @@ function RenameForm({ save }: { save: Save }) {
             />
           }
         >
-          <form.Field
-            name="name"
-            validators={{
-              onBlur: rules.required('Enter a name.'),
-              onSubmit: rules.required('Enter a name.'),
-            }}
-          >
-            {(field) => <TextField label="Name" isRequired {...bindField<string>(field)} />}
+          <form.Field name="name">
+            {(field) => (
+              <TextField
+                label="Name"
+                {...fieldConstraints(renameSchema.shape.name)}
+                {...bindField<string>(field)}
+              />
+            )}
           </form.Field>
           <form.Field name="iban">
             {(field) => <TextField label="IBAN" {...bindField<string>(field)} />}
@@ -89,7 +108,14 @@ describe('Form helpers', () => {
     expect(save).toBeDisabled();
   });
 
-  it('show a rule error once the field is left', async () => {
+  it('take isRequired and maxLength from the field schema', () => {
+    renderForm();
+    expect(screen.getByLabelText('Name')).toBeRequired();
+    expect(screen.getByLabelText('Name')).toHaveAttribute('maxlength', String(nameMaxLength));
+    expect(screen.getByLabelText('IBAN')).not.toBeRequired();
+  });
+
+  it('show a schema error once the field is left', async () => {
     renderForm();
     await userEvent.clear(screen.getByLabelText('Name'));
     expect(screen.queryByText('Enter a name.')).not.toBeInTheDocument();

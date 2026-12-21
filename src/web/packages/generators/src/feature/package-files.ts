@@ -20,6 +20,7 @@ export const toolVersions = {
   'react-dom': '19.3.1',
   typescript: '6.0.3',
   vitest: '5.1.2',
+  zod: '4.6.7',
 } as const;
 
 export function packageJson(n: FeatureNames, o: FeatureOptions) {
@@ -50,6 +51,7 @@ export function packageJson(n: FeatureNames, o: FeatureOptions) {
       '@tanstack/react-query': '^5.108.0',
       '@tanstack/react-router': '^1.171.0',
       react: '^19.0.0',
+      zod: '^4.6.0',
     },
     devDependencies: {
       '@moderato-dev/api': m,

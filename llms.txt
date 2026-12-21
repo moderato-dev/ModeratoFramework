@@ -186,6 +186,7 @@
 - [ADR-0050: EF Core maps the aggregate directly; children are owned child tables](docs/adr/0050-backend-ef-maps-the-aggregate-directly.md)
 - [ADR-0051: Host Program.cs: one line per capability, UseModerato with a documented eject](docs/adr/0051-backend-host-program-one-line-per-capability.md)
 - [ADR-0052: Browser support from the app's browserslist, blocked explicitly](docs/adr/0052-frontend-browser-support-from-browserslist.md)
+- [ADR-0053: Form validation with a hand-written Zod 4 mini schema per form](docs/adr/0053-frontend-form-validation-with-zod-mini.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

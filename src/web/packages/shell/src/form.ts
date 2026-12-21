@@ -1,40 +1,107 @@
 import { isApiProblem } from '@moderato-dev/api';
 import type { ErrorSummaryItem } from '@moderato-dev/ui-contracts';
-import type { AnyFieldApi, AnyFormApi } from '@tanstack/react-form';
+import {
+  revalidateLogic,
+  type AnyFieldApi,
+  type AnyFormApi,
+  type StandardSchemaV1,
+} from '@tanstack/react-form';
+
+import type { $ZodType } from 'zod/v4/core';
 
 /**
- * Glue between TanStack Form and the UI contracts. Forms use `noValidate`: native attributes
- * (`required`, `maxLength`) stay for assistive technology, the messages come from these rules and the
+ * Glue between TanStack Form, Zod and the UI contracts. One Zod 4 mini (`zod/mini`) schema per form, written by hand
+ * (a form model is not the API body); its messages come from the feature's `t`. Forms use `noValidate`: native
+ * attributes (`required`, `maxLength`) stay for assistive technology, the messages come from the schema and the
  * server, shown inline and in the error summary.
  */
-export const rules = {
-  required:
-    (message: string) =>
-    ({ value }: { value: unknown }) =>
-      value === undefined ||
-      value === null ||
-      (typeof value === 'string' && value.trim() === '') ||
-      value === false
-        ? message
-        : undefined,
-  maxLength:
-    (max: number, message: string) =>
-    ({ value }: { value: unknown }) =>
-      typeof value === 'string' && value.length > max ? message : undefined,
-  pattern:
-    (pattern: RegExp, message: string) =>
-    ({ value }: { value: unknown }) =>
-      typeof value === 'string' && value !== '' && !pattern.test(value) ? message : undefined,
-};
 
-const firstMessage = (errors: readonly unknown[]): string | undefined =>
-  errors.find((e): e is string => typeof e === 'string' && e !== '');
+/** When `schemaValidation` checks before the first submit: on leaving a field (default) or on submit only. */
+export interface SchemaValidationOptions {
+  mode?: 'blur' | 'submit';
+}
+
+/**
+ * `useForm` options that validate the whole form with `schema`: on leaving a field (`mode`), every field on submit,
+ * then on every change. Spread it: `useForm({ defaultValues, ...schemaValidation(schema), onSubmit })`.
+ */
+export function schemaValidation<TSchema extends StandardSchemaV1>(
+  schema: TSchema,
+  { mode = 'blur' }: SchemaValidationOptions = {},
+) {
+  return {
+    validationLogic: revalidateLogic({ mode, modeAfterSubmission: 'change' }),
+    validators: { onDynamic: schema },
+  };
+}
+
+/** What a field contract shows from its schema: `isRequired` and `maxLength` (no literals in JSX). */
+export interface FieldConstraints {
+  isRequired: boolean;
+  maxLength?: number;
+}
+
+const emptyValues: readonly unknown[] = [undefined, null, '', false];
+
+/** Required = the schema accepts no empty value (`undefined`, `null`, `''`, `false`); `maxLength` from its checks. */
+export function fieldConstraints(schema: $ZodType): FieldConstraints {
+  const standard = (schema as unknown as StandardSchemaV1)['~standard'];
+  const isRequired = emptyValues.every((value) => {
+    const result = standard.validate(value);
+    return !(result instanceof Promise) && result.issues !== undefined;
+  });
+  const maxLength = maxLengthOf(schema);
+  return maxLength === undefined ? { isRequired } : { isRequired, maxLength };
+}
+
+function maxLengthOf(schema: $ZodType): number | undefined {
+  const def = schema._zod.def as {
+    innerType?: $ZodType;
+    checks?: { _zod: { def: { check: string; maximum?: number; length?: number } } }[];
+  };
+  const limits = (def.checks ?? []).flatMap(({ _zod: { def: check } }) => {
+    if (check.check === 'max_length') {
+      return [check.maximum ?? Infinity];
+    }
+    return check.check === 'length_equals' ? [check.length ?? Infinity] : [];
+  });
+  if (limits.length > 0) {
+    return Math.min(...limits);
+  }
+  return def.innerType ? maxLengthOf(def.innerType) : undefined;
+}
+
+// A field's errors: strings (server, custom validators) or Standard Schema issues, possibly in arrays.
+function messageOf(error: unknown): string | undefined {
+  if (typeof error === 'string') {
+    return error === '' ? undefined : error;
+  }
+  if (Array.isArray(error)) {
+    return firstMessage(error);
+  }
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return messageOf(error.message);
+  }
+  return undefined;
+}
+
+function firstMessage(errors: readonly unknown[]): string | undefined {
+  for (const error of errors) {
+    const message = messageOf(error);
+    if (message !== undefined) {
+      return message;
+    }
+  }
+  return undefined;
+}
+
+const isShown = (form: AnyFormApi, meta: { isTouched: boolean }): boolean =>
+  meta.isTouched || (form.state as { submissionAttempts: number }).submissionAttempts > 0;
 
 /** The error to show: after the field was left, or after a submit attempt. */
 export function fieldError(field: AnyFieldApi): string | undefined {
   const { meta } = field.state;
-  const attempted = (field.form.state as { submissionAttempts: number }).submissionAttempts > 0;
-  return meta.isTouched || attempted ? firstMessage(meta.errors) : undefined;
+  return isShown(field.form, meta) ? firstMessage(meta.errors) : undefined;
 }
 
 function clearServerError(field: AnyFieldApi): void {
@@ -66,11 +133,14 @@ export function bindCheckbox(field: AnyFieldApi) {
   return { ...rest, isSelected: value, onChange };
 }
 
-/** Everything the error summary lists, in field order. */
+/** What the error summary lists, in field order: the errors shown on the fields. */
 export function errorSummaryOf(form: AnyFormApi): ErrorSummaryItem[] {
-  const meta = form.state.fieldMeta as Record<string, { errors: readonly unknown[] } | undefined>;
+  const meta = form.state.fieldMeta as Record<
+    string,
+    { errors: readonly unknown[]; isTouched: boolean } | undefined
+  >;
   return Object.entries(meta).flatMap(([name, m]) => {
-    const message = m ? firstMessage(m.errors) : undefined;
+    const message = m && isShown(form, m) ? firstMessage(m.errors) : undefined;
     return message ? [{ name, message }] : [];
   });
 }
