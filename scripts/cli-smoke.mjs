@@ -8,13 +8,15 @@
 //   --no-pack  reuse the current .nuget-local/ and .npm-local/
 //   --keep     keep the temp folder (its path is printed)
 // Isolation: DOTNET_CLI_HOME points the template hive (dotnet new install) into the temp folder; NUGET_PACKAGES is pinned to the
-// isolated packages folder of the local packs, never the shared global packages folder.
+// isolated packages folder of the local packs, never the shared global packages folder. MSBuild node reuse is off and the build servers are
+// shut down before cleanup, so no process keeps writing into the temp folder; a failed cleanup only warns (#313).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
 import { LOCAL_PACKAGES } from './lib/nuget.mjs';
+import { isolatedDotnetEnv, removeWorkFolder } from './lib/smoke.mjs';
 import { currentPackInputsHash, readPackStamp, packIsCurrent } from './lib/pack-inputs.mjs';
 
 const root = repoRoot(import.meta.url);
@@ -25,7 +27,7 @@ const work = mkdtempSync(join(tmpdir(), 'moderato-cli-smoke-'));
 const app = join(work, 'repo');
 // An app lives in a git repository: MinVer (ADR-0046) warns outside one, and CI (CI=true) keeps that warning, an error.
 for (const args of [['init', '-q'], ['-c', 'user.name=smoke', '-c', 'user.email=smoke@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'smoke']]) execFileSync('git', args, { cwd: work });
-const env = { ...process.env, NUGET_PACKAGES: join(root, LOCAL_PACKAGES), DOTNET_CLI_HOME: join(work, 'cli-home'), DOTNET_NOLOGO: '1' };
+const env = isolatedDotnetEnv(process.env, { NUGET_PACKAGES: join(root, LOCAL_PACKAGES), DOTNET_CLI_HOME: join(work, 'cli-home'), DOTNET_NOLOGO: '1' });
 
 const step = (text) => console.log(`\n== ${text}`);
 function check(condition, message) {
@@ -105,7 +107,12 @@ try {
 } catch (error) {
   console.error(`\nCLI smoke test failed: ${error.message}`);
   console.error(`Folder kept for inspection: ${work}`);
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  // The build servers (Roslyn, Razor) started with this env would outlive the run.
+  spawnSync('dotnet', ['build-server', 'shutdown'], { cwd: work, env, stdio: 'ignore' });
 }
-if (process.argv.includes('--keep')) console.log(`Folder: ${work}`);
-else rmSync(work, { recursive: true, force: true });
+if (process.exitCode !== 1) {
+  if (process.argv.includes('--keep')) console.log(`Folder: ${work}`);
+  else removeWorkFolder(work);
+}
