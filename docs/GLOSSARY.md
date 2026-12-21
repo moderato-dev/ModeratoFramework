@@ -55,6 +55,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|
 |Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
 |Handler|Use-case handler (one command/query) or integration-event handler (one message type)|-|`dotnet-backend`|
+|Guard clause|An `if` without `else` that leaves early (`return`, `throw`, `break`, `continue`); its statement on its own line, a blank line after it|Guard clause (IDE2001: embedded statement on its own line)|`dotnet-backend` (platform.md), MOD0902|
 |Job|Queued or recurring background work, name `<module>.<kebab-name>` as the job's `static Name`, args = ids only|-|ADR-0020 (`IJob<TArgs>`)|
 |Job outcome|What a job returns: `JobOutcome.Succeeded`, `Retry(error)`, `Reject(error)` or `From(error)` by error kind; the runtime turns it into the adapter's `JobAttemptOutcome` (`Succeeded`, `Retry(delay)`, `Dead`, `Interrupted`)|-|ADR-0020, #22|
 |Long-running process|Business flow over several steps and transactions, waiting minutes to months (order → payment → seats); never one transaction|-|ADR-0041|

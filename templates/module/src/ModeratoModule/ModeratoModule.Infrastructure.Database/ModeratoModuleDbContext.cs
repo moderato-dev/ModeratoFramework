@@ -34,8 +34,11 @@ namespace ModeratoModule.Infrastructure.Database;
 /// </code>
 /// </summary>
 public sealed class ModeratoModuleDbContext(
-    DbContextOptions<ModeratoModuleDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+    DbContextOptions<ModeratoModuleDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
