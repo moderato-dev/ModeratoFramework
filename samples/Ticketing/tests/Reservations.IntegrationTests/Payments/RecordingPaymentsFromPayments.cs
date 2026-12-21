@@ -16,7 +16,9 @@ namespace Reservations.IntegrationTests.Payments;
 /// called as their subscribers will: in the order's tenant, on the real database, with the relay run by hand.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class RecordingPaymentsFromPayments(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class RecordingPaymentsFromPayments(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

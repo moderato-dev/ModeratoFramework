@@ -21,8 +21,10 @@ public sealed record HallName
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
             return new HallErrors.InvalidName(HallNameProblem.Empty);
+
         if (trimmed.Length > StringLengths.Name)
             return new HallErrors.InvalidName(HallNameProblem.TooLong);
+
         return new HallName(trimmed);
     }
 

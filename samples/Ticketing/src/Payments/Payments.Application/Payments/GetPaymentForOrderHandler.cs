@@ -16,7 +16,8 @@ namespace Payments.Application.Payments;
 public sealed class GetPaymentForOrderHandler(
     IPaymentRepository payments,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     /// <summary>Reads the payment.</summary>
     /// <param name="orderId">The order.</param>

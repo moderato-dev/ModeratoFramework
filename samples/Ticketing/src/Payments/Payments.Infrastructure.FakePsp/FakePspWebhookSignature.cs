@@ -35,18 +35,28 @@ public static class FakePspWebhookSignature
     {
         ArgumentException.ThrowIfNullOrEmpty(secret);
         ArgumentNullException.ThrowIfNull(body);
-        if (string.IsNullOrEmpty(header)) return false;
+        if (string.IsNullOrEmpty(header))
+            return false;
+
         string? t = null;
         string? v1 = null;
         foreach (var part in header.Split(',', StringSplitOptions.TrimEntries))
         {
-            if (part.StartsWith("t=", StringComparison.Ordinal)) t = part[2..];
-            else if (part.StartsWith("v1=", StringComparison.Ordinal)) v1 = part[3..];
+            if (part.StartsWith("t=", StringComparison.Ordinal))
+                t = part[2..];
+            else if (part.StartsWith("v1=", StringComparison.Ordinal))
+                v1 = part[3..];
         }
 
-        if (t is null || v1 is null || !long.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)) return false;
-        if (seconds < DateTimeOffset.MinValue.ToUnixTimeSeconds() || seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds()) return false;
-        if ((now - DateTimeOffset.FromUnixTimeSeconds(seconds)).Duration() > tolerance) return false;
+        if (t is null || v1 is null || !long.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds))
+            return false;
+
+        if (seconds < DateTimeOffset.MinValue.ToUnixTimeSeconds() || seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
+            return false;
+
+        if ((now - DateTimeOffset.FromUnixTimeSeconds(seconds)).Duration() > tolerance)
+            return false;
+
         byte[] given;
         try
         {

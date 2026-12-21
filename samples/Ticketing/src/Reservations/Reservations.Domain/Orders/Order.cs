@@ -120,7 +120,9 @@ public sealed class Order : AggregateRoot
     public static Order Place(OrderId id, PerformanceId performanceId, string customerId, HeldSeats held, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerId);
-        if (held.Lines.Count == 0) throw new ArgumentException("An order has at least one line.", nameof(held));
+        if (held.Lines.Count == 0)
+            throw new ArgumentException("An order has at least one line.", nameof(held));
+
         var order = new Order(id, performanceId, customerId, held.Lines, held.PriceLevel, OrderState.Pending, time.GetUtcNow(), held.HeldUntil,
             discountCode: null, buyer: null, paymentId: null, paidAt: null, cancellationReason: null, closedAt: null, rejectedPayments: [], version: 0);
         order.Raise(new OrderPlaced(id, performanceId, held.HeldUntil));
@@ -159,10 +161,16 @@ public sealed class Order : AggregateRoot
     public Result<ApplyDiscountCodeRuleError> ApplyDiscountCode(DiscountCode discountCode, TimeProvider time)
     {
         var now = time.GetUtcNow();
-        if (State != OrderState.Pending) return (ApplyDiscountCodeRuleError)new OrderErrors.NotPending(State);
-        if (now >= ExpiresAt) return (ApplyDiscountCodeRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+        if (State != OrderState.Pending)
+            return (ApplyDiscountCodeRuleError)new OrderErrors.NotPending(State);
+
+        if (now >= ExpiresAt)
+            return (ApplyDiscountCodeRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+
         var applicable = discountCode.CheckApplicableTo(PerformanceId, now);
-        if (applicable.IsFailure) return (ApplyDiscountCodeRuleError)applicable.Error;
+        if (applicable.IsFailure)
+            return (ApplyDiscountCodeRuleError)applicable.Error;
+
         DiscountCode = new AppliedDiscountCode(discountCode.Id, discountCode.Code, discountCode.Percentage);
         TotalInCents = CalculateTotal();
         return Result.Ok();
@@ -172,7 +180,9 @@ public sealed class Order : AggregateRoot
     /// <returns>Success, or why it stays.</returns>
     public Result<OrderErrors.NotPending> RemoveDiscountCode()
     {
-        if (State != OrderState.Pending) return new OrderErrors.NotPending(State);
+        if (State != OrderState.Pending)
+            return new OrderErrors.NotPending(State);
+
         DiscountCode = null;
         TotalInCents = CalculateTotal();
         return Result.Ok();
@@ -187,9 +197,15 @@ public sealed class Order : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<CheckoutRuleError> RequestCheckout(Buyer buyer, TimeProvider time)
     {
-        if (State == OrderState.AwaitingPayment && buyer == Buyer) return Result.Ok();
-        if (State != OrderState.Pending) return (CheckoutRuleError)new OrderErrors.NotPending(State);
-        if (time.GetUtcNow() >= ExpiresAt) return (CheckoutRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+        if (State == OrderState.AwaitingPayment && buyer == Buyer)
+            return Result.Ok();
+
+        if (State != OrderState.Pending)
+            return (CheckoutRuleError)new OrderErrors.NotPending(State);
+
+        if (time.GetUtcNow() >= ExpiresAt)
+            return (CheckoutRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+
         State = OrderState.AwaitingPayment;
         Buyer = buyer;
         Raise(new OrderCheckoutRequested(Id, PerformanceId, TotalInCents, OrderConstants.Currency, buyer, ExpiresAt));
@@ -205,9 +221,14 @@ public sealed class Order : AggregateRoot
     /// <returns>Success, or why it cannot be cancelled.</returns>
     public Result<OrderErrors.NotCancellable> Cancel(CancellationReason reason, TimeProvider time)
     {
-        if (State == OrderState.Cancelled) return Result.Ok();
-        if (State is OrderState.Expired or OrderState.Refunded) return new OrderErrors.NotCancellable(State);
-        if (State == OrderState.Paid && reason != Shared.Orders.CancellationReason.PerformanceCancelled) return new OrderErrors.NotCancellable(State);
+        if (State == OrderState.Cancelled)
+            return Result.Ok();
+
+        if (State is OrderState.Expired or OrderState.Refunded)
+            return new OrderErrors.NotCancellable(State);
+
+        if (State == OrderState.Paid && reason != Shared.Orders.CancellationReason.PerformanceCancelled)
+            return new OrderErrors.NotCancellable(State);
 
         var isPaid = State == OrderState.Paid;
         var now = time.GetUtcNow();
@@ -224,7 +245,9 @@ public sealed class Order : AggregateRoot
     public bool Expire(TimeProvider time)
     {
         var now = time.GetUtcNow();
-        if (State is not (OrderState.Pending or OrderState.AwaitingPayment) || now < ExpiresAt) return false;
+        if (State is not (OrderState.Pending or OrderState.AwaitingPayment) || now < ExpiresAt)
+            return false;
+
         State = OrderState.Expired;
         ClosedAt = now;
         Raise(new OrderExpired(Id, PerformanceId, ExpiresAt));
@@ -242,8 +265,11 @@ public sealed class Order : AggregateRoot
     /// <returns>What happened.</returns>
     public PaymentOutcome RecordPayment(Guid paymentId, int amountInCents, TimeProvider time)
     {
-        if ((State == OrderState.Paid && PaymentId == paymentId) || _rejectedPayments.Contains(paymentId)) return PaymentOutcome.Duplicate;
-        if (State == OrderState.AwaitingPayment) Expire(time);   // a hold that lapsed before the payment arrived: no longer payable
+        if ((State == OrderState.Paid && PaymentId == paymentId) || _rejectedPayments.Contains(paymentId))
+            return PaymentOutcome.Duplicate;
+
+        if (State == OrderState.AwaitingPayment)
+            Expire(time);   // a hold that lapsed before the payment arrived: no longer payable
         var now = time.GetUtcNow();
         PaymentRejectionReason? rejection = State switch
         {
@@ -267,7 +293,8 @@ public sealed class Order : AggregateRoot
         PaymentId = paymentId;
         PaidAt = now;
         Raise(new OrderPaid(Id, PerformanceId, paymentId, TotalInCents, OrderConstants.Currency, [.. _lines.Select(line => line.Seat)], now));
-        if (Discount is { Kind: DiscountKind.Code, DiscountCodeId: { } discountCodeId }) Raise(new DiscountCodeUsed(discountCodeId, Id));
+        if (Discount is { Kind: DiscountKind.Code, DiscountCodeId: { } discountCodeId })
+            Raise(new DiscountCodeUsed(discountCodeId, Id));
         return PaymentOutcome.Paid;
     }
 
@@ -279,8 +306,12 @@ public sealed class Order : AggregateRoot
     /// <returns>Whether the order changed.</returns>
     public bool RecordPaymentFailure(TimeProvider time)
     {
-        if (State != OrderState.AwaitingPayment) return false;
-        if (Expire(time)) return true;
+        if (State != OrderState.AwaitingPayment)
+            return false;
+
+        if (Expire(time))
+            return true;
+
         return Cancel(Shared.Orders.CancellationReason.PaymentFailed, time).IsSuccess;
     }
 

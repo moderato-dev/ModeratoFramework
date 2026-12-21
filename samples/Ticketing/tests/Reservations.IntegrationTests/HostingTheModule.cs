@@ -5,7 +5,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests;
 
 [Trait("Category", "slow")]
-public sealed class HostingTheModule(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class HostingTheModule(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     [Fact]
     public async Task The_host_is_ready_with_the_module_installed_on_its_migrated_database()

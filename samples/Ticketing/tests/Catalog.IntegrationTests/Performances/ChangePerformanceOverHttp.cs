@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class ChangePerformanceOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private static async Task<HttpResponseMessage> PatchAsync(HttpClient client, object performanceId, string operations)
     {

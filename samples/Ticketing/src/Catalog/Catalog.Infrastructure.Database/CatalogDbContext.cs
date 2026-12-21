@@ -7,11 +7,11 @@ using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.StronglyTypedValues;
 
 namespace Catalog.Infrastructure.Database;
 
@@ -20,8 +20,11 @@ namespace Catalog.Infrastructure.Database;
 /// tables, and the halls and performances. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class CatalogDbContext(
-    DbContextOptions<CatalogDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> catalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+    DbContextOptions<CatalogDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> catalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);

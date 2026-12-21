@@ -18,7 +18,12 @@ namespace Payments.Infrastructure.FakePsp;
 /// <param name="tenant">The tenant the call runs in: the merchant account.</param>
 /// <param name="options">The webhook secret and tolerance.</param>
 /// <param name="time">The clock (signature age).</param>
-public sealed class FakePspClient(HttpClient http, ITenantContext tenant, IOptions<FakePspOptions> options, TimeProvider time) : IPaymentProvider
+public sealed class FakePspClient(
+    HttpClient http,
+    ITenantContext tenant,
+    IOptions<FakePspOptions> options,
+    TimeProvider time
+) : IPaymentProvider
 {
     /// <summary>The name of the client: its settings live under <c>Moderato:Http:Clients:fake-psp</c>.</summary>
     public const string ClientName = "fake-psp";
@@ -53,8 +58,12 @@ public sealed class FakePspClient(HttpClient http, ITenantContext tenant, IOptio
 ;
         request.WithIdempotencyKey($"cancel-{payment.Id}");
         using var response = await http.SendAsync(request, cancellationToken);
-        if (response.StatusCode == HttpStatusCode.Conflict) return SessionCancellation.AlreadyCompleted;
-        if (response.StatusCode == HttpStatusCode.NotFound) return SessionCancellation.Cancelled;   // nothing left to pay at the PSP
+        if (response.StatusCode == HttpStatusCode.Conflict)
+            return SessionCancellation.AlreadyCompleted;
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return SessionCancellation.Cancelled;   // nothing left to pay at the PSP
+
         response.EnsureSuccessStatusCode();
         return SessionCancellation.Cancelled;
     }
@@ -80,7 +89,9 @@ public sealed class FakePspClient(HttpClient http, ITenantContext tenant, IOptio
     {
         ArgumentNullException.ThrowIfNull(body);
         var settings = options.Value;
-        if (!FakePspWebhookSignature.IsValid(settings.WebhookSecret, body, signature, time.GetUtcNow(), settings.SignatureTolerance)) return null;
+        if (!FakePspWebhookSignature.IsValid(settings.WebhookSecret, body, signature, time.GetUtcNow(), settings.SignatureTolerance))
+            return null;
+
         FakePspNotification? notification;
         try
         {
@@ -92,7 +103,9 @@ public sealed class FakePspClient(HttpClient http, ITenantContext tenant, IOptio
         }
 
         if (notification is not { Id: { Length: > 0 } id, MerchantAccount: { Length: > 0 } account }
-            || !Guid.TryParse(notification.Reference, out var paymentId)) return null;
+            || !Guid.TryParse(notification.Reference, out var paymentId))
+            return null;
+
         ProviderNotificationKind? kind = notification.Type switch
         {
             "session.paid" => ProviderNotificationKind.Succeeded,

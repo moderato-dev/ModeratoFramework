@@ -31,9 +31,12 @@ public static class OutboxTables
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellation);
         await using var command = connection.CreateCommand();
-        if (schema == "payments") command.CommandText = "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM payments.OutboxMessages WHERE PartitionKey = @key ORDER BY Sequence";
-        else if (schema == "reservations") command.CommandText = "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM reservations.OutboxMessages WHERE PartitionKey = @key ORDER BY Sequence";
-        else throw new ArgumentOutOfRangeException(nameof(schema), schema, "No such module.");
+        if (schema == "payments")
+            command.CommandText = "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM payments.OutboxMessages WHERE PartitionKey = @key ORDER BY Sequence";
+        else if (schema == "reservations")
+            command.CommandText = "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM reservations.OutboxMessages WHERE PartitionKey = @key ORDER BY Sequence";
+        else
+            throw new ArgumentOutOfRangeException(nameof(schema), schema, "No such module.");
         command.Parameters.AddWithValue("@key", partitionKey);
         await using var reader = await command.ExecuteReaderAsync(cancellation);
         var rows = new List<OutboxRow>();

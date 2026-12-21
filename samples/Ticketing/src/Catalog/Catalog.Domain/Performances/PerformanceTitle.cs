@@ -21,8 +21,10 @@ public sealed record PerformanceTitle
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
             return new PerformanceErrors.InvalidTitle(PerformanceTitleProblem.Empty);
+
         if (trimmed.Length > StringLengths.Name)
             return new PerformanceErrors.InvalidTitle(PerformanceTitleProblem.TooLong);
+
         return new PerformanceTitle(trimmed);
     }
 

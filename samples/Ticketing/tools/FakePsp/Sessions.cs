@@ -3,7 +3,14 @@ using System.Collections.Concurrent;
 namespace FakePsp;
 
 /// <summary>A checkout session: open until the buyer pays or declines, or the merchant cancels it.</summary>
-public sealed class CheckoutSession(string id, string reference, string merchantAccount, int amountInCents, string currency, string description)
+public sealed class CheckoutSession(
+    string id,
+    string reference,
+    string merchantAccount,
+    int amountInCents,
+    string currency,
+    string description
+)
 {
     public string Id { get; } = id;
 

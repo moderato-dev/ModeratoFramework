@@ -1,5 +1,5 @@
-using Reservations.Domain.Shared.Seatings;
 using Moderato.Results;
+using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Domain.Seatings;
 

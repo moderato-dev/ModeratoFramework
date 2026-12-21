@@ -27,7 +27,9 @@ public sealed record PerformanceTimes
     /// <returns>The times, or why they are not valid.</returns>
     public static Result<PerformanceTimes, PerformanceErrors.InvalidTimes> Create(DateTimeOffset start, DateTimeOffset end)
     {
-        if (end <= start) return new PerformanceErrors.InvalidTimes();
+        if (end <= start)
+            return new PerformanceErrors.InvalidTimes();
+
         return new PerformanceTimes(start.ToUniversalTime(), end.ToUniversalTime());
     }
 

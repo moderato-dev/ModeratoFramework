@@ -20,7 +20,9 @@ namespace Payments.IntegrationTests.Fixtures;
 /// and the job worker off (tests run them), the real FakePsp adapter over an in-memory PSP (<see cref="FakePspServer"/>), and
 /// Reservations' <see cref="IPayableOrders"/> scripted per test.
 /// </summary>
-public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class PaymentsApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     /// <summary>The tenant the tests act in (the host's configuration lists it).</summary>
     public const string Acme = "acme-events";

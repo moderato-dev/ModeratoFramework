@@ -15,7 +15,10 @@ namespace Catalog.Infrastructure.Database.Performances;
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
 public sealed class PerformanceRepository(
-    CatalogDbContext db, [FromKeyedServices(CatalogNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IPerformanceRepository
+    CatalogDbContext db,
+    [FromKeyedServices(CatalogNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IPerformanceRepository
 {
     /// <inheritdoc />
     public Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>

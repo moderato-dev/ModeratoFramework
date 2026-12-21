@@ -83,15 +83,21 @@ public sealed class FakePspServer : HttpMessageHandler
     private HttpResponseMessage Cancel(string id)
     {
         var session = _sessionsByKey.Values.SingleOrDefault(s => s.Id == id);
-        if (session is null) return new HttpResponseMessage(HttpStatusCode.NotFound);
-        if (session.Status is "paid" or "declined") return Json(HttpStatusCode.Conflict, new { status = session.Status });
+        if (session is null)
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+
+        if (session.Status is "paid" or "declined")
+            return Json(HttpStatusCode.Conflict, new { status = session.Status });
+
         session.Status = "cancelled";
         return Json(HttpStatusCode.OK, new { status = session.Status });
     }
 
     private HttpResponseMessage Refund(string id, string key)
     {
-        if (_sessionsByKey.Values.All(s => s.Id != id)) return new HttpResponseMessage(HttpStatusCode.NotFound);
+        if (_sessionsByKey.Values.All(s => s.Id != id))
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+
         return Json(HttpStatusCode.OK, new { id = _refundsByKey.GetOrAdd(key, _ => $"re_{Guid.NewGuid():N}") });
     }
 

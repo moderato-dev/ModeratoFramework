@@ -9,7 +9,8 @@ namespace Reservations.Application.Orders;
 /// <param name="user">The current user.</param>
 public sealed class FindOrdersHandler(
     IOrderReadStore readStore,
-    ICurrentUser user)
+    ICurrentUser user
+)
 {
     /// <summary>Reads a page.</summary>
     /// <param name="query">Filters and paging; the customer filter is the caller's own unless they see every order.</param>

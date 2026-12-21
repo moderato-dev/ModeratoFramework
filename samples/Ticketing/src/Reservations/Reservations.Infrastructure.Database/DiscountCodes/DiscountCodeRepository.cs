@@ -1,11 +1,11 @@
-using Reservations.Domain.DiscountCodes;
-using Reservations.Domain.Shared;
-using Reservations.Domain.Shared.DiscountCodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.Messaging.Abstractions;
 using Moderato.Results;
+using Reservations.Domain.DiscountCodes;
+using Reservations.Domain.Shared;
+using Reservations.Domain.Shared.DiscountCodes;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;
 
@@ -14,7 +14,10 @@ namespace Reservations.Infrastructure.Database.DiscountCodes;
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
 public sealed class DiscountCodeRepository(
-    ReservationsDbContext db, [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IDiscountCodeRepository
+    ReservationsDbContext db,
+    [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IDiscountCodeRepository
 {
     /// <inheritdoc />
     public Task<DiscountCode?> GetAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken) =>

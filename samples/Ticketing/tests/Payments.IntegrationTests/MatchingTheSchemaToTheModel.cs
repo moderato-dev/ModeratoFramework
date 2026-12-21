@@ -9,7 +9,9 @@ namespace Payments.IntegrationTests;
 /// per DbContext of the module.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class MatchingTheSchemaToTheModel(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_PaymentsDbContext_model() =>

@@ -6,7 +6,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class ApplyDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class ApplyDiscountCodeOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     [Fact]
     public async Task A_valid_code_discounts_a_pending_order_whatever_its_case()

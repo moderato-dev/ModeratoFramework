@@ -7,7 +7,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Seatings;
 
 [Trait("Category", "slow")]
-public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class GetSeatMapOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static string Route(PerformanceId performanceId) => $"/api/reservations/performances/{performanceId}/seat-map";
 

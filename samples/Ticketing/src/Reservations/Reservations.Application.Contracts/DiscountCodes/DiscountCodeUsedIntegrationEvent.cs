@@ -1,6 +1,6 @@
+using Moderato.Contracts;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
-using Moderato.Contracts;
 
 namespace Reservations.Application.Contracts.DiscountCodes;
 

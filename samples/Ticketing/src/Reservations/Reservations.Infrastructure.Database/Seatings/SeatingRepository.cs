@@ -1,11 +1,11 @@
-using Reservations.Domain.Seatings;
-using Reservations.Domain.Shared;
-using Reservations.Domain.Shared.Seatings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.Messaging.Abstractions;
 using Moderato.Results;
+using Reservations.Domain.Seatings;
+using Reservations.Domain.Shared;
+using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Infrastructure.Database.Seatings;
 
@@ -14,7 +14,10 @@ namespace Reservations.Infrastructure.Database.Seatings;
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
 public sealed class SeatingRepository(
-    ReservationsDbContext db, [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : ISeatingRepository
+    ReservationsDbContext db,
+    [FromKeyedServices(ReservationsNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : ISeatingRepository
 {
     /// <inheritdoc />
     public Task<Seating?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>

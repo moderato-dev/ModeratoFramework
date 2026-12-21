@@ -1,5 +1,5 @@
-using Reservations.Domain.Shared.Orders;
 using Moderato.Contracts;
+using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Application.Contracts.Orders;
 

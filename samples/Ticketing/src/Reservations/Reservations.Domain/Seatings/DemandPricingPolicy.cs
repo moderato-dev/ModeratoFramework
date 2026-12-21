@@ -38,9 +38,15 @@ public static class DemandPricingPolicy
     public static PriceLevel LevelFor(decimal occupancy, TimeSpan untilStart)
     {
         var isSoon = untilStart <= Soon;
-        if (occupancy >= PeakOccupancy || (isSoon && occupancy >= PeakOccupancyWhenSoon)) return PriceLevel.Peak;
-        if (occupancy >= HighOccupancy || (isSoon && occupancy >= HighOccupancyWhenSoon)) return PriceLevel.High;
-        if (occupancy < LowOccupancyBelow && untilStart > FarOut) return PriceLevel.Low;
+        if (occupancy >= PeakOccupancy || (isSoon && occupancy >= PeakOccupancyWhenSoon))
+            return PriceLevel.Peak;
+
+        if (occupancy >= HighOccupancy || (isSoon && occupancy >= HighOccupancyWhenSoon))
+            return PriceLevel.High;
+
+        if (occupancy < LowOccupancyBelow && untilStart > FarOut)
+            return PriceLevel.Low;
+
         return PriceLevel.Normal;
     }
 

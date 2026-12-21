@@ -5,7 +5,9 @@ namespace Reservations.IntegrationTests.Flows;
 
 /// <summary>Catalog completes a performance that ended (its daily job) → Reservations takes no more holds for it.</summary>
 [Trait("Category", "slow")]
-public sealed class CompletingAPerformanceClosesItsSales(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class CompletingAPerformanceClosesItsSales(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

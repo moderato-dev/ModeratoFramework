@@ -9,8 +9,9 @@ namespace Reservations.Application.Seatings.EventHandlers;
 
 /// <summary>An order was cancelled or expired: free the seats it holds (sold seats stay sold). Idempotent; an unknown seating is rejected.</summary>
 /// <param name="seatings">The seatings.</param>
-public sealed class ReleaseOrderSeats(ISeatingRepository seatings) :
-    IIntegrationEventHandler<OrderCancelledIntegrationEvent>,
+public sealed class ReleaseOrderSeats(
+    ISeatingRepository seatings
+) : IIntegrationEventHandler<OrderCancelledIntegrationEvent>,
     IIntegrationEventHandler<OrderExpiredIntegrationEvent>
 {
     /// <inheritdoc />
@@ -24,9 +25,17 @@ public sealed class ReleaseOrderSeats(ISeatingRepository seatings) :
     private async Task<MessageOutcome> ReleaseAsync(PerformanceId performanceId, OrderId orderId, CancellationToken cancellationToken)
     {
         var seating = await seatings.GetAsync(performanceId, cancellationToken);
-        if (seating is null) return MessageOutcome.From(new SeatingErrors.NotFound(performanceId));
-        if (!seating.Release(orderId)) return MessageOutcome.Handled;
+        if (seating is null)
+            return MessageOutcome.From(new SeatingErrors.NotFound(performanceId));
+
+        if (!seating.Release(orderId))
+            return MessageOutcome.Handled;
+
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
     }
 }

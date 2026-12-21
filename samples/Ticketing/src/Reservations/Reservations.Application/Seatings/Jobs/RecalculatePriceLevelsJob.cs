@@ -9,7 +9,10 @@ namespace Reservations.Application.Seatings.Jobs;
 /// </summary>
 /// <param name="seatings">The seatings.</param>
 /// <param name="time">The clock.</param>
-public sealed class RecalculatePriceLevelsJob(ISeatingRepository seatings, TimeProvider time) : IJob<RecalculatePriceLevelsArgs>
+public sealed class RecalculatePriceLevelsJob(
+    ISeatingRepository seatings,
+    TimeProvider time
+) : IJob<RecalculatePriceLevelsArgs>
 {
     /// <summary>The job name (and recurring ID).</summary>
     public static string Name => "reservations.recalculate-price-levels";
@@ -20,9 +23,12 @@ public sealed class RecalculatePriceLevelsJob(ISeatingRepository seatings, TimeP
         foreach (var performanceId in await seatings.ListSellingAsync(time.GetUtcNow(), cancellationToken))
         {
             var seating = await seatings.GetAsync(performanceId, cancellationToken);
-            if (seating is null || !seating.RecalculatePriceLevel(time)) continue;
+            if (seating is null || !seating.RecalculatePriceLevel(time))
+                continue;
+
             var saved = await seatings.SaveAsync(seating, cancellationToken);
-            if (saved.IsFailure) continue;   // changed by a hold meanwhile: the next run recalculates it
+            if (saved.IsFailure)
+                continue;   // changed by a hold meanwhile: the next run recalculates it
         }
 
         return JobOutcome.Succeeded;

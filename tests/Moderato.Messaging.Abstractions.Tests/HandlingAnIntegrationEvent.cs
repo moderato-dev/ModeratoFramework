@@ -85,6 +85,7 @@ public sealed class HandlingAnIntegrationEvent
 
             order.MarkPaid();
             var saved = await repository.SaveAsync(order, cancellationToken);
+
             return saved.Match(
                 success: () => MessageOutcome.Handled,
                 failure: MessageOutcome.Retry   // conflict → reload and run again

@@ -5,7 +5,9 @@ using Payments.IntegrationTests.Fixtures;
 namespace Payments.IntegrationTests;
 
 [Trait("Category", "slow")]
-public sealed class HostingTheModule(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class HostingTheModule(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     [Fact]
     public async Task The_host_is_ready_with_the_module_installed_on_its_migrated_database()

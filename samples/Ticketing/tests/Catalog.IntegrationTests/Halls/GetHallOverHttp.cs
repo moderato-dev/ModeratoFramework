@@ -5,7 +5,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class GetHallOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     [Fact]
     public async Task A_hall_is_read_with_its_version_as_ETag_and_HEAD_answers_without_a_body()

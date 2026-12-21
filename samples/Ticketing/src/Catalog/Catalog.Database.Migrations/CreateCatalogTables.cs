@@ -1,6 +1,6 @@
+using Catalog.Domain.Shared;
 using FluentMigrator;
 using Moderato.Migrations;
-using Catalog.Domain.Shared;
 
 namespace Catalog.Database.Migrations;
 

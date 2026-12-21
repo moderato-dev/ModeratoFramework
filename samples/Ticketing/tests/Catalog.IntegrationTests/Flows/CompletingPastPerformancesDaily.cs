@@ -8,7 +8,9 @@ namespace Catalog.IntegrationTests.Flows;
 
 /// <summary>The daily job, per tenant, on fake time: what ended on sale is completed and subscribers hear of it.</summary>
 [Trait("Category", "slow")]
-public sealed class CompletingPastPerformancesDaily(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class CompletingPastPerformancesDaily(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -30,7 +32,8 @@ public sealed class CompletingPastPerformancesDaily(CatalogApi api) : IClassFixt
         var (_, globexShow) = await globex.ReadyToSellAsync(now, TimeSpan.FromHours(6));
         var (_, later) = await acme.ReadyToSellAsync(now, TimeSpan.FromDays(10));
         var draft = await acme.ScheduleAsync(await acme.CreateHallAsync(), now.AddHours(6));
-        foreach (var (client, id) in new[] { (acme, acmeShow), (globex, globexShow), (acme, later) }) await client.PutOnSaleAsync(id);
+        foreach (var (client, id) in new[] { (acme, acmeShow), (globex, globexShow), (acme, later) })
+            await client.PutOnSaleAsync(id);
 
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(2), api.Time.Advance, Cancellation);
         await api.RelayAsync(Cancellation);

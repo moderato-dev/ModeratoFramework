@@ -1,8 +1,8 @@
+using FluentMigrator;
 using Moderato.Contracts;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
-using FluentMigrator;
 
 namespace Reservations.Database.Migrations;
 

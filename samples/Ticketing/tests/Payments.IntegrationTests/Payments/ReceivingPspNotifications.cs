@@ -11,7 +11,9 @@ namespace Payments.IntegrationTests.Payments;
 /// the signed merchant account, applied once per event ID.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class ReceivingPspNotifications(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class ReceivingPspNotifications(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     [Fact]
     public async Task A_signed_paid_notification_succeeds_the_payment_and_publishes_payment_succeeded_with_order_payment_and_amount()

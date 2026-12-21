@@ -8,7 +8,10 @@ namespace Catalog.Application.Halls;
 /// <summary>CreateHall: checks the name and layout at the edge, creates the hall, saves it.</summary>
 /// <param name="halls">The halls.</param>
 /// <param name="time">The clock.</param>
-public sealed class CreateHallHandler(IHallRepository halls, TimeProvider time)
+public sealed class CreateHallHandler(
+    IHallRepository halls,
+    TimeProvider time
+)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="request">The request.</param>
@@ -17,9 +20,12 @@ public sealed class CreateHallHandler(IHallRepository halls, TimeProvider time)
     public async Task<Result<CreateHallResponse, CreateHallError>> HandleAsync(CreateHallRequest request, CancellationToken cancellationToken)
     {
         var name = HallName.Create(request.Name);
-        if (name.IsFailure) return (CreateHallError)name.Error;
+        if (name.IsFailure)
+            return (CreateHallError)name.Error;
+
         var layout = HallLayout.Create(request.Zones.ToZones());
-        if (layout.IsFailure) return (CreateHallError)layout.Error;
+        if (layout.IsFailure)
+            return (CreateHallError)layout.Error;
 
         var hall = Hall.Create(name.Value, layout.Value, time);
         var saved = await halls.SaveAsync(hall, cancellationToken);

@@ -24,7 +24,8 @@ public sealed class PriceList
         var list = prices.ToList();
         var seen = new HashSet<(string, TicketType)>();
         foreach (var price in list)
-            if (!seen.Add((price.ZoneName, price.TicketType))) return new PerformanceErrors.DuplicatePrice(price.ZoneName, price.TicketType);
+            if (!seen.Add((price.ZoneName, price.TicketType)))
+                return new PerformanceErrors.DuplicatePrice(price.ZoneName, price.TicketType);
         return new PriceList(list);
     }
 

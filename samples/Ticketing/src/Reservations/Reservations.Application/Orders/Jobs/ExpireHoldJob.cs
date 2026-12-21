@@ -10,7 +10,10 @@ namespace Reservations.Application.Orders.Jobs;
 /// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>
-public sealed class ExpireHoldJob(IOrderRepository orders, TimeProvider time) : IJob<ExpireHoldArgs>
+public sealed class ExpireHoldJob(
+    IOrderRepository orders,
+    TimeProvider time
+) : IJob<ExpireHoldArgs>
 {
     /// <summary>The job name.</summary>
     public static string Name => "reservations.expire-hold";
@@ -22,9 +25,15 @@ public sealed class ExpireHoldJob(IOrderRepository orders, TimeProvider time) : 
         var order = await orders.GetAsync(args.OrderId, cancellationToken);
         if (order is null)
             return JobOutcome.From(new OrderErrors.NotFound(args.OrderId));
+
         if (!order.Expire(time))
             return JobOutcome.Succeeded;
+
         var saved = await orders.SaveAsync(order, cancellationToken);
-        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);
+
+        return saved.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From
+        );
     }
 }

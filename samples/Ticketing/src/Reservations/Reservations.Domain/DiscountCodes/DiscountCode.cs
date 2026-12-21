@@ -86,12 +86,18 @@ public sealed partial class DiscountCode : AggregateRoot
         string? code, int percentage, DateTimeOffset validFrom, DateTimeOffset validUntil, int maxRedemptions, PerformanceId? performanceId, TimeProvider time)
     {
         var normalized = code?.Trim().ToUpperInvariant() ?? string.Empty;
-        if (!CodeRegex().IsMatch(normalized)) return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.CodeInvalid);
+        if (!CodeRegex().IsMatch(normalized))
+            return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.CodeInvalid);
+
         if (percentage is < DiscountCodeConstants.MinPercentage or > DiscountCodeConstants.MaxPercentage)
             return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.PercentageOutOfRange);
-        if (validUntil <= validFrom) return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.ValidityInvalid);
+
+        if (validUntil <= validFrom)
+            return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.ValidityInvalid);
+
         if (maxRedemptions is < 1 or > DiscountCodeConstants.MaxRedemptionsLimit)
             return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.MaxRedemptionsOutOfRange);
+
         return new DiscountCode(DiscountCodeId.New(time), normalized, percentage, validFrom, validUntil, maxRedemptions, performanceId,
             isActive: true, redemptions: [], version: 0);
     }
@@ -122,11 +128,21 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <returns>Success, or why not.</returns>
     public Result<DiscountCodeErrors.NotApplicable> CheckApplicableTo(PerformanceId performanceId, DateTimeOffset now)
     {
-        if (!IsActive) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Inactive);
-        if (now < ValidFrom) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.NotYetValid);
-        if (now >= ValidUntil) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Expired);
-        if (RedemptionCount >= MaxRedemptions) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Exhausted);
-        if (PerformanceId is { } only && only != performanceId) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.OtherPerformance);
+        if (!IsActive)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Inactive);
+
+        if (now < ValidFrom)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.NotYetValid);
+
+        if (now >= ValidUntil)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Expired);
+
+        if (RedemptionCount >= MaxRedemptions)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Exhausted);
+
+        if (PerformanceId is { } only && only != performanceId)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.OtherPerformance);
+
         return Result.Ok();
     }
 
@@ -137,10 +153,13 @@ public sealed partial class DiscountCode : AggregateRoot
     {
         if (!IsActive)
             return DiscountCodeStatus.Deactivated;
+
         if (now >= ValidUntil)
             return DiscountCodeStatus.Expired;
+
         if (now < ValidFrom)
             return DiscountCodeStatus.Scheduled;
+
         return RemainingRedemptions == 0 ? DiscountCodeStatus.Exhausted : DiscountCodeStatus.Active;
     }
 

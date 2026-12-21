@@ -15,7 +15,11 @@ namespace Catalog.Application.Performances;
 /// <param name="halls">The halls.</param>
 /// <param name="performances">The performances.</param>
 /// <param name="time">The clock.</param>
-public sealed class SchedulePerformanceHandler(IHallRepository halls, IPerformanceRepository performances, TimeProvider time)
+public sealed class SchedulePerformanceHandler(
+    IHallRepository halls,
+    IPerformanceRepository performances,
+    TimeProvider time
+)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="request">The request.</param>
@@ -25,15 +29,21 @@ public sealed class SchedulePerformanceHandler(IHallRepository halls, IPerforman
         SchedulePerformanceRequest request, CancellationToken cancellationToken)
     {
         var title = PerformanceTitle.Create(request.Title);
-        if (title.IsFailure) return (SchedulePerformanceError)title.Error;
+        if (title.IsFailure)
+            return (SchedulePerformanceError)title.Error;
+
         var times = PerformanceTimes.Create(request.StartsAt, request.EndsAt);
-        if (times.IsFailure) return (SchedulePerformanceError)times.Error;
+        if (times.IsFailure)
+            return (SchedulePerformanceError)times.Error;
 
         var hall = await halls.GetAsync(request.HallId, cancellationToken);
-        if (hall is null) return (SchedulePerformanceError)new HallErrors.Unknown(request.HallId);
+        if (hall is null)
+            return (SchedulePerformanceError)new HallErrors.Unknown(request.HallId);
+
         var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
         var scheduled = Performance.Schedule(hall, title.Value, times.Value, schedule, time);
-        if (scheduled.IsFailure) return (SchedulePerformanceError)scheduled.Error;
+        if (scheduled.IsFailure)
+            return (SchedulePerformanceError)scheduled.Error;
 
         var saved = await performances.SaveAsync(scheduled.Value, cancellationToken);
         return saved.IsFailure

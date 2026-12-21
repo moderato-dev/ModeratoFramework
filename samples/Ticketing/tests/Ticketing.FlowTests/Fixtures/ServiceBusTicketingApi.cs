@@ -15,7 +15,9 @@ namespace Ticketing.FlowTests.Fixtures;
 /// Hangfire workers run for real and are waited for. The clock stays fake: Hangfire polls on it, so every round moves it a second.
 /// Opt-in: <c>-p:ModeratoServiceBusTests=true</c> and <c>MODERATO_TEST_SERVICEBUS</c> = the emulator's connection string.
 /// </summary>
-public sealed class ServiceBusTicketingApi(TestSqlServer sqlServer) : TicketingApi(sqlServer)
+public sealed class ServiceBusTicketingApi(
+    TestSqlServer sqlServer
+) : TicketingApi(sqlServer)
 {
     public const string ConnectionStringVariable = "MODERATO_TEST_SERVICEBUS";
 
@@ -49,7 +51,9 @@ public sealed class ServiceBusTicketingApi(TestSqlServer sqlServer) : TicketingA
         {
             await RelayAsync(cancellationToken);
             Time.Advance(TimeSpan.FromSeconds(1));
-            if (await isDone()) return;
+            if (await isDone())
+                return;
+
             await Task.Delay(Round, cancellationToken);
         }
 

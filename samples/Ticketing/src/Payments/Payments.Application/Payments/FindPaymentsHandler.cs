@@ -5,7 +5,9 @@ namespace Payments.Application.Payments;
 
 /// <summary>FindPayments: a page of the tenant's payments for the back office.</summary>
 /// <param name="readStore">The read store.</param>
-public sealed class FindPaymentsHandler(IPaymentReadStore readStore)
+public sealed class FindPaymentsHandler(
+    IPaymentReadStore readStore
+)
 {
     /// <summary>Reads a page.</summary>
     /// <param name="query">Filters and paging.</param>

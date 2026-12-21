@@ -11,7 +11,10 @@ namespace Reservations.Application.Orders;
 /// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>
-public sealed class MarkOrderPaid(IOrderRepository orders, TimeProvider time)
+public sealed class MarkOrderPaid(
+    IOrderRepository orders,
+    TimeProvider time
+)
 {
     /// <summary>Records the payment.</summary>
     /// <param name="payment">The payment.</param>
@@ -20,9 +23,17 @@ public sealed class MarkOrderPaid(IOrderRepository orders, TimeProvider time)
     public async Task<MessageOutcome> HandleAsync(SucceededPayment payment, CancellationToken cancellationToken)
     {
         var order = await orders.GetAsync(payment.OrderId, cancellationToken);
-        if (order is null) return MessageOutcome.From(new OrderErrors.NotFound(payment.OrderId));
-        if (order.RecordPayment(payment.PaymentId, payment.AmountInCents, time) == PaymentOutcome.Duplicate) return MessageOutcome.Handled;
+        if (order is null)
+            return MessageOutcome.From(new OrderErrors.NotFound(payment.OrderId));
+
+        if (order.RecordPayment(payment.PaymentId, payment.AmountInCents, time) == PaymentOutcome.Duplicate)
+            return MessageOutcome.Handled;
+
         var saved = await orders.SaveAsync(order, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
     }
 }

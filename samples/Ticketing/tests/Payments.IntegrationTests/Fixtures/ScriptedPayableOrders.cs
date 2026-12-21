@@ -13,7 +13,8 @@ public sealed class ScriptedPayableOrders : IPayableOrders
 
     public void Add(PayableOrder order)
     {
-        lock (_lock) _orders[order.OrderId] = order;
+        lock (_lock)
+            _orders[order.OrderId] = order;
     }
 
     public Task<Result<PayableOrder, OrderErrors.NotFound>> GetAsync(OrderId orderId, CancellationToken cancellationToken)

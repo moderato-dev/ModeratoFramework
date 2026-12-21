@@ -1,15 +1,15 @@
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Halls;
+using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Moderato.Messaging;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Reservations.Application.Contracts.DiscountCodes;
-using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
-using Catalog.Application.Halls;
-using Catalog.Application.Performances;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
+using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 
 namespace Ticketing.Host.Seeding;
 
@@ -62,8 +62,11 @@ public static partial class DemoData
     {
         var createCode = services.GetRequiredService<CreateDiscountCodeHandler>();
         var welcome = await createCode.HandleAsync(Code(WelcomeCode, 10, 100, now, performanceId: null), cancellationToken);
-        if (welcome.IsFailure && welcome.Error is DiscountCodeErrors.NotAvailable) return false;
-        if (welcome.IsFailure) throw Failed(WelcomeCode, welcome.Error);
+        if (welcome.IsFailure && welcome.Error is DiscountCodeErrors.NotAvailable)
+            return false;
+
+        if (welcome.IsFailure)
+            throw Failed(WelcomeCode, welcome.Error);
 
         var hall = await services.GetRequiredService<CreateHallHandler>().HandleAsync(new CreateHallRequest
         {
@@ -74,12 +77,15 @@ public static partial class DemoData
                 Rows = [.. zone.Rows.Select(row => new RowLayout { Label = row, Seats = [.. Enumerable.Range(1, zone.SeatsPerRow).Select(seat => $"{row}{seat}")] })],
             })],
         }, cancellationToken);
-        if (hall.IsFailure) throw Failed("Main Hall", hall.Error);
+        if (hall.IsFailure)
+            throw Failed("Main Hall", hall.Error);
 
         var premiere = await OnSaleAsync(services, hall.Value.HallId, "Swan Lake", now.Date.AddDays(14).AddHours(20), cancellationToken);
         await OnSaleAsync(services, hall.Value.HallId, "The Nutcracker", now.Date.AddDays(21).AddHours(15), cancellationToken);
         var premiereCode = await createCode.HandleAsync(Code("PREMIERE25", 25, 20, now, new ReservationsPerformanceId(premiere.Value)), cancellationToken);
-        if (premiereCode.IsFailure) throw Failed("PREMIERE25", premiereCode.Error);
+        if (premiereCode.IsFailure)
+            throw Failed("PREMIERE25", premiereCode.Error);
+
         return true;
     }
 
@@ -89,10 +95,14 @@ public static partial class DemoData
         var starts = new DateTimeOffset(startsAt, TimeSpan.Zero);
         var scheduled = await services.GetRequiredService<SchedulePerformanceHandler>().HandleAsync(
             new SchedulePerformanceRequest { HallId = hallId, Title = title, StartsAt = starts, EndsAt = starts.AddHours(2) }, cancellationToken);
-        if (scheduled.IsFailure) throw Failed(title, scheduled.Error);
+        if (scheduled.IsFailure)
+            throw Failed(title, scheduled.Error);
+
         var performanceId = scheduled.Value.PerformanceId;
         var draft = await services.GetRequiredService<GetPerformanceHandler>().HandleAsync(performanceId, cancellationToken);
-        if (draft.IsFailure) throw Failed(title, draft.Error);
+        if (draft.IsFailure)
+            throw Failed(title, draft.Error);
+
         var priced = await services.GetRequiredService<SetPriceListHandler>().HandleAsync(performanceId, new SetPriceListRequest
         {
             Prices = [.. Zones.SelectMany(zone => Enum.GetValues<TicketType>().Select(type => new TicketPrice
@@ -100,9 +110,13 @@ public static partial class DemoData
                 Zone = zone.Zone, TicketType = type, PriceInCents = type == TicketType.Adult ? zone.AdultPriceInCents : zone.AdultPriceInCents * 7 / 10,
             }))],
         }, draft.Value.Version, cancellationToken);
-        if (priced.IsFailure) throw Failed(title, priced.Error);
+        if (priced.IsFailure)
+            throw Failed(title, priced.Error);
+
         var onSale = await services.GetRequiredService<PutPerformanceOnSaleHandler>().HandleAsync(performanceId, cancellationToken);
-        if (onSale.IsFailure) throw Failed(title, onSale.Error);
+        if (onSale.IsFailure)
+            throw Failed(title, onSale.Error);
+
         return performanceId;
     }
 

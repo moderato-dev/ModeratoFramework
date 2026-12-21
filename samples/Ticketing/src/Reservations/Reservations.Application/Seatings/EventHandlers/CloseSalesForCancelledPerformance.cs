@@ -18,8 +18,11 @@ namespace Reservations.Application.Seatings.EventHandlers;
 /// <param name="seatings">The seatings.</param>
 /// <param name="orders">The orders.</param>
 /// <param name="jobs">The job scheduler.</param>
-public sealed class CloseSalesForCancelledPerformance(ISeatingRepository seatings, IOrderRepository orders, IJobScheduler jobs)
-    : IIntegrationEventHandler<PerformanceCancelledIntegrationEvent>
+public sealed class CloseSalesForCancelledPerformance(
+    ISeatingRepository seatings,
+    IOrderRepository orders,
+    IJobScheduler jobs
+) : IIntegrationEventHandler<PerformanceCancelledIntegrationEvent>
 {
     /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(PerformanceCancelledIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
@@ -37,8 +40,14 @@ public sealed class CloseSalesForCancelledPerformance(ISeatingRepository seating
         foreach (var orderId in await orders.ListNotFinalAsync(performanceId, cancellationToken))
             await jobs.EnqueueAsync(new CancelOrderArgs(orderId, CancellationReason.PerformanceCancelled),
                 JobOptions.Deduplicate($"cancel-order:{orderId}"), cancellationToken);
-        if (!seating.Close(SalesClosedReason.Cancelled)) return MessageOutcome.Handled;
+        if (!seating.Close(SalesClosedReason.Cancelled))
+            return MessageOutcome.Handled;
+
         var saved = await seatings.SaveAsync(seating, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
     }
 }

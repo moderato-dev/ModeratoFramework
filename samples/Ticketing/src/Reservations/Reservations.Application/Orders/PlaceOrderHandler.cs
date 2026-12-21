@@ -21,7 +21,13 @@ namespace Reservations.Application.Orders;
 /// <param name="priceLists">Catalog's price lists.</param>
 /// <param name="user">The signed-in customer.</param>
 /// <param name="time">The clock.</param>
-public sealed class PlaceOrderHandler(ISeatingRepository seatings, IOrderRepository orders, CatalogPriceLists priceLists, ICurrentUser user, TimeProvider time)
+public sealed class PlaceOrderHandler(
+    ISeatingRepository seatings,
+    IOrderRepository orders,
+    CatalogPriceLists priceLists,
+    ICurrentUser user,
+    TimeProvider time
+)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="request">The request.</param>
@@ -31,17 +37,27 @@ public sealed class PlaceOrderHandler(ISeatingRepository seatings, IOrderReposit
     {
         var customerId = user.UserId ?? throw new InvalidOperationException("Placing an order needs a signed-in user.");
         var seating = await seatings.GetAsync(request.PerformanceId, cancellationToken);
-        if (seating is null) return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+        if (seating is null)
+            return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+
         var priceList = await priceLists.GetAsync(request.PerformanceId, cancellationToken);
-        if (priceList is null) return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
-        if (priceList.ClosedReason is { } reason) return (PlaceOrderError)new SeatingErrors.SalesClosed(reason);
-        if (!priceList.IsOnSale) return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+        if (priceList is null)
+            return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+
+        if (priceList.ClosedReason is { } reason)
+            return (PlaceOrderError)new SeatingErrors.SalesClosed(reason);
+
+        if (!priceList.IsOnSale)
+            return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
 
         var orderId = OrderId.New(time);
         var held = seating.Hold(orderId, [.. request.Seats.Select(seat => new SeatRequest(seat.Seat, seat.TicketType))], priceList.Prices, time);
-        if (held.IsFailure) return (PlaceOrderError)held.Error;
+        if (held.IsFailure)
+            return (PlaceOrderError)held.Error;
+
         var savedSeating = await seatings.SaveAsync(seating, cancellationToken);
-        if (savedSeating.IsFailure) return (PlaceOrderError)savedSeating.Error;
+        if (savedSeating.IsFailure)
+            return (PlaceOrderError)savedSeating.Error;
 
         var order = Order.Place(orderId, seating.Id, customerId, held.Value, time);
         var savedOrder = await orders.SaveAsync(order, cancellationToken);

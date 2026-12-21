@@ -22,7 +22,9 @@ namespace Ticketing.FlowTests.Fixtures;
 /// <see cref="SettleAsync"/> runs them by hand on the fake clock. <c>ServiceBusTicketingApi</c> runs the same flows on the
 /// Azure Service Bus emulator and Hangfire.
 /// </summary>
-public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public class TicketingApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     public const string Acme = "acme-events";
 
@@ -48,8 +50,11 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
         {
             var relayed = await RelayAsync(cancellationToken);
             await Factory.Services.GetRequiredService<InMemoryJobs>().RunDueAsync(cancellationToken);
-            if (await isDone()) return;
-            if (relayed == 0 && round > 0) break;
+            if (await isDone())
+                return;
+
+            if (relayed == 0 && round > 0)
+                break;
         }
 
         Assert.Fail("The flow settled without reaching the expected state.");

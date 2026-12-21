@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class ChangeHallLayoutOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class ChangeHallLayoutOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private static readonly ChangeHallLayoutRequest Bigger = new() { Zones = CatalogCalls.HallOf(120) };
 

@@ -11,7 +11,9 @@ namespace Reservations.IntegrationTests.Flows;
 
 /// <summary>Catalog puts a performance on sale in the same host → Reservations opens its seating → a hold → 15 minutes → expired, seats free.</summary>
 [Trait("Category", "slow")]
-public sealed class HoldingSeatsUntilTheHoldLapses(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class HoldingSeatsUntilTheHoldLapses(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

@@ -6,7 +6,9 @@ namespace Payments.Application.Payments.EventHandlers;
 
 /// <summary>The order's hold lapsed before payment → its pending payment is cancelled at the PSP (<see cref="PendingPaymentCancellation"/>).</summary>
 /// <param name="cancellation">The cancellation.</param>
-public sealed class CancelPaymentForExpiredOrder(PendingPaymentCancellation cancellation) : IIntegrationEventHandler<OrderExpiredIntegrationEvent>
+public sealed class CancelPaymentForExpiredOrder(
+    PendingPaymentCancellation cancellation
+) : IIntegrationEventHandler<OrderExpiredIntegrationEvent>
 {
     /// <inheritdoc />
     public Task<MessageOutcome> HandleAsync(OrderExpiredIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)

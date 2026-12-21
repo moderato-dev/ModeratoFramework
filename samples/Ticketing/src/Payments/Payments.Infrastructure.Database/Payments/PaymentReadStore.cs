@@ -8,7 +8,9 @@ namespace Payments.Infrastructure.Database.Payments;
 
 /// <summary>Payment lookups straight from <c>payments.Payments</c> (tenant-filtered by the DbContext).</summary>
 /// <param name="db">The module's DbContext.</param>
-public sealed class PaymentReadStore(PaymentsDbContext db) : IPaymentReadStore
+public sealed class PaymentReadStore(
+    PaymentsDbContext db
+) : IPaymentReadStore
 {
     /// <inheritdoc />
     public Task<PagedResult<PaymentListItem>> FindAsync(FindPaymentsQuery query, CancellationToken cancellationToken)

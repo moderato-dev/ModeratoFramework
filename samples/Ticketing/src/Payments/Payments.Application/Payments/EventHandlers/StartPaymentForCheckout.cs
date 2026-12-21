@@ -1,10 +1,10 @@
 using Moderato.Messaging.Abstractions;
 using Payments.Domain.Payments;
+using Payments.Domain.Payments.Events;
 using Payments.Domain.Shared.Payments;
+using Payments.Domain.Shared.Payments.Errors;
 using Reservations.Application.Contracts.Orders;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
-using Payments.Domain.Payments.Events;
-using Payments.Domain.Shared.Payments.Errors;
 
 namespace Payments.Application.Payments.EventHandlers;
 
@@ -16,22 +16,31 @@ namespace Payments.Application.Payments.EventHandlers;
 /// <param name="orders">Reservations' payable orders (read-only, same tenant).</param>
 /// <param name="payments">The payments.</param>
 /// <param name="time">The clock.</param>
-public sealed class StartPaymentForCheckout(IPayableOrders orders, IPaymentRepository payments, TimeProvider time)
-    : IIntegrationEventHandler<OrderCheckoutRequestedIntegrationEvent>
+public sealed class StartPaymentForCheckout(
+    IPayableOrders orders,
+    IPaymentRepository payments,
+    TimeProvider time
+) : IIntegrationEventHandler<OrderCheckoutRequestedIntegrationEvent>
 {
     /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(OrderCheckoutRequestedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var orderId = new OrderId(integrationEvent.OrderId.Value);
-        if (await payments.FindByOrderAsync(orderId, cancellationToken) is not null) return MessageOutcome.Handled;
+        if (await payments.FindByOrderAsync(orderId, cancellationToken) is not null)
+            return MessageOutcome.Handled;
 
         var payable = await orders.GetAsync(integrationEvent.OrderId, cancellationToken);
-        if (payable.IsFailure || !Matches(payable.Value, integrationEvent)) return MessageOutcome.From(new PaymentErrors.OrderNotPayable(orderId));
+        if (payable.IsFailure || !Matches(payable.Value, integrationEvent))
+            return MessageOutcome.From(new PaymentErrors.OrderNotPayable(orderId));
 
         var payment = Payment.Start(orderId, payable.Value.CustomerId, payable.Value.AmountInCents, payable.Value.Currency, time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
     }
 
     private static bool Matches(PayableOrder order, OrderCheckoutRequestedIntegrationEvent checkout) =>

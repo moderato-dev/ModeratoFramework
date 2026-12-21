@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class FindPerformancesOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class FindPerformancesOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private const string Route = "/api/catalog/performances";
 

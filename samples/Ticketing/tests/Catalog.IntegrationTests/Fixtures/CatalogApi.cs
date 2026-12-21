@@ -21,7 +21,9 @@ namespace Catalog.IntegrationTests.Fixtures;
 /// exception details, idempotency stores required), with the relay and the job worker off (tests run them), a probe that
 /// subscribes to Catalog's integration events like another module would, and deterministic concurrent writes.
 /// </summary>
-public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class CatalogApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     /// <summary>The tenant the tests act in (the host's configuration lists it).</summary>
     public const string Acme = "acme-events";

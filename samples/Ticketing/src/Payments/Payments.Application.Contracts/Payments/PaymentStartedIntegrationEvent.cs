@@ -1,5 +1,5 @@
-using Payments.Domain.Shared.Payments;
 using Moderato.Contracts;
+using Payments.Domain.Shared.Payments;
 
 namespace Payments.Application.Contracts.Payments;
 

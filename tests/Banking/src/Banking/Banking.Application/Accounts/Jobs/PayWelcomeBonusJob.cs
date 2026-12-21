@@ -29,6 +29,7 @@ public sealed class PayWelcomeBonusJob(
 
         account.PayWelcomeBonus();
         var saved = await accounts.SaveAsync(account, cancellationToken);
+
         return saved.Match(
             success: () => JobOutcome.Succeeded,
             failure: JobOutcome.From   // ConcurrencyError: retried after the backoff

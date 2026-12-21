@@ -3,15 +3,17 @@ using Moderato.Messaging;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts.Orders;
+using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
-using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 
 namespace Payments.IntegrationTests.Payments;
 
 /// <summary>Reservations' <c>order-checkout-requested</c> → a pending payment, verified against the order, with its session opened at the PSP.</summary>
 [Trait("Category", "slow")]
-public sealed class StartingAPaymentAtCheckout(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class StartingAPaymentAtCheckout(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

@@ -10,7 +10,10 @@ namespace Catalog.Application.Performances.Jobs;
 /// </summary>
 /// <param name="performances">The performances.</param>
 /// <param name="time">The clock.</param>
-public sealed class CompletePastPerformancesJob(IPerformanceRepository performances, TimeProvider time) : IJob<CompletePastPerformancesArgs>
+public sealed class CompletePastPerformancesJob(
+    IPerformanceRepository performances,
+    TimeProvider time
+) : IJob<CompletePastPerformancesArgs>
 {
     /// <summary>The job name (and recurring ID).</summary>
     public static string Name => "catalog.complete-past-performances";
@@ -30,9 +33,11 @@ public sealed class CompletePastPerformancesJob(IPerformanceRepository performan
                 var performance = await performances.GetAsync(performanceId, cancellationToken);
                 if (performance is null || performance.Complete(time).IsFailure)
                     continue;   // changed since it was listed (cancelled, already completed): nothing to do
+
                 var saved = await performances.SaveAsync(performance, cancellationToken);
                 if (saved.IsFailure)
                     return JobOutcome.From(saved.Error);   // changed while completing: the attempt retries
+
                 completed++;
             }
 

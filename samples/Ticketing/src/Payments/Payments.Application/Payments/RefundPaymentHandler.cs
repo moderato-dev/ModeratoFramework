@@ -9,7 +9,9 @@ namespace Payments.Application.Payments;
 
 /// <summary>RefundPayment (back office): asks for the refund of a succeeded payment; the PSP pays it back from the event (<see cref="RefundAtProvider"/>).</summary>
 /// <param name="payments">The payments.</param>
-public sealed class RefundPaymentHandler(IPaymentRepository payments)
+public sealed class RefundPaymentHandler(
+    IPaymentRepository payments
+)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="paymentId">The payment.</param>
@@ -19,11 +21,17 @@ public sealed class RefundPaymentHandler(IPaymentRepository payments)
     public async Task<Result<PaymentResponse, RefundPaymentError>> HandleAsync(PaymentId paymentId, RefundPaymentRequest request, CancellationToken cancellationToken)
     {
         var payment = await payments.GetAsync(paymentId, cancellationToken);
-        if (payment is null) return (RefundPaymentError)new PaymentErrors.NotFound();
+        if (payment is null)
+            return (RefundPaymentError)new PaymentErrors.NotFound();
+
         var requested = payment.RequestRefund(request.Reason);
-        if (requested.IsFailure) return (RefundPaymentError)requested.Error;
+        if (requested.IsFailure)
+            return (RefundPaymentError)requested.Error;
+
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        if (saved.IsFailure) return (RefundPaymentError)saved.Error;
+        if (saved.IsFailure)
+            return (RefundPaymentError)saved.Error;
+
         return payment.ToResponse();
     }
 }

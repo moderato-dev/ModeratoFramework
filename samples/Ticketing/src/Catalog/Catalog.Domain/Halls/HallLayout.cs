@@ -34,7 +34,8 @@ public sealed class HallLayout
     /// <returns>The layout, or the first rule it breaks.</returns>
     public static Result<HallLayout, HallLayoutError> Create(IReadOnlyList<Zone> zones)
     {
-        if (zones.Count == 0) return (HallLayoutError)Invalid(HallLayoutProblem.NoSeats, string.Empty);
+        if (zones.Count == 0)
+            return (HallLayoutError)Invalid(HallLayoutProblem.NoSeats, string.Empty);
 
         var trimmed = new List<Zone>(zones.Count);
         var zoneNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -42,23 +43,35 @@ public sealed class HallLayout
         foreach (var zone in zones)
         {
             var zoneName = zone.Name?.Trim() ?? string.Empty;
-            if (Check(zoneName, HallConstants.ZoneNameMaxLength) is { } zoneProblem) return (HallLayoutError)zoneProblem;
-            if (!zoneNames.Add(zoneName)) return (HallLayoutError)Invalid(HallLayoutProblem.DuplicateZoneName, zoneName);
-            if (zone.Rows is not { Count: > 0 }) return (HallLayoutError)Invalid(HallLayoutProblem.EmptyZone, zoneName);
+            if (Check(zoneName, HallConstants.ZoneNameMaxLength) is { } zoneProblem)
+                return (HallLayoutError)zoneProblem;
+
+            if (!zoneNames.Add(zoneName))
+                return (HallLayoutError)Invalid(HallLayoutProblem.DuplicateZoneName, zoneName);
+
+            if (zone.Rows is not { Count: > 0 })
+                return (HallLayoutError)Invalid(HallLayoutProblem.EmptyZone, zoneName);
 
             var rows = new List<SeatRow>(zone.Rows.Count);
             foreach (var row in zone.Rows)
             {
                 var rowLabel = row.Label?.Trim() ?? string.Empty;
-                if (Check(rowLabel, HallConstants.LabelMaxLength) is { } rowProblem) return (HallLayoutError)rowProblem;
-                if (row.Seats is not { Count: > 0 }) return (HallLayoutError)Invalid(HallLayoutProblem.EmptyRow, rowLabel);
+                if (Check(rowLabel, HallConstants.LabelMaxLength) is { } rowProblem)
+                    return (HallLayoutError)rowProblem;
+
+                if (row.Seats is not { Count: > 0 })
+                    return (HallLayoutError)Invalid(HallLayoutProblem.EmptyRow, rowLabel);
 
                 var seats = new List<string>(row.Seats.Count);
                 foreach (var seat in row.Seats)
                 {
                     var seatLabel = seat?.Trim() ?? string.Empty;
-                    if (Check(seatLabel, HallConstants.LabelMaxLength) is { } seatProblem) return (HallLayoutError)seatProblem;
-                    if (!seatLabels.Add(seatLabel)) return (HallLayoutError)Invalid(HallLayoutProblem.DuplicateSeatLabel, seatLabel);
+                    if (Check(seatLabel, HallConstants.LabelMaxLength) is { } seatProblem)
+                        return (HallLayoutError)seatProblem;
+
+                    if (!seatLabels.Add(seatLabel))
+                        return (HallLayoutError)Invalid(HallLayoutProblem.DuplicateSeatLabel, seatLabel);
+
                     seats.Add(seatLabel);
                 }
 
@@ -70,6 +83,7 @@ public sealed class HallLayout
 
         if (seatLabels.Count > HallConstants.MaxCapacity)
             return (HallLayoutError)new HallErrors.CapacityExceeded(seatLabels.Count, HallConstants.MaxCapacity);
+
         return new HallLayout(trimmed);
     }
 

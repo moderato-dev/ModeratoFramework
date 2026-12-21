@@ -9,7 +9,9 @@ namespace Reservations.IntegrationTests;
 /// per DbContext of the module.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class MatchingTheSchemaToTheModel(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_ReservationsDbContext_model() =>

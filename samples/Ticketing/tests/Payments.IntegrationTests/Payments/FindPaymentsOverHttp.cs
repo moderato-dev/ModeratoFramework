@@ -9,7 +9,9 @@ namespace Payments.IntegrationTests.Payments;
 
 /// <summary><c>QUERY /api/payments</c>: the back office's paged list, newest first, filtered by state, order and customer.</summary>
 [Trait("Category", "slow")]
-public sealed class FindPaymentsOverHttp(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class FindPaymentsOverHttp(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     [Fact]
     public async Task The_back_office_finds_payments_newest_first_filtered_by_state_and_customer_in_pages()

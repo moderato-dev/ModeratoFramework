@@ -5,7 +5,9 @@ using Moderato.Testing.Architecture;
 namespace Ticketing.ConventionTests;
 
 /// <summary>The HTTP API's rules, checked on the mapped endpoints and the OpenAPI document of the running host.</summary>
-public sealed class FollowingTheApiConventions(AppHost host) : IClassFixture<AppHost>
+public sealed class FollowingTheApiConventions(
+    AppHost host
+) : IClassFixture<AppHost>
 {
     [Fact]
     public void Every_list_endpoint_answers_a_page() =>

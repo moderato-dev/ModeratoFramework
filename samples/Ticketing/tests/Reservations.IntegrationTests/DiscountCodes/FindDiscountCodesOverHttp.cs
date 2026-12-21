@@ -1,12 +1,14 @@
 using System.Net;
+using Moderato.Contracts;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Contracts;
 
 namespace Reservations.IntegrationTests.DiscountCodes;
 
 [Trait("Category", "slow")]
-public sealed class FindDiscountCodesOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class FindDiscountCodesOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private const string Route = "/api/reservations/discount-codes";
 

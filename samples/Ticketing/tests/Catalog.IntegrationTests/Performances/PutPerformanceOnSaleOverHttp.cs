@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class PutPerformanceOnSaleOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private static string Route(PerformanceId performanceId) => $"/api/catalog/performances/{performanceId}/put-on-sale";
 

@@ -144,7 +144,9 @@ public sealed class Payment : AggregateRoot
     /// <returns>Whether it was recorded now.</returns>
     public bool AttachSession(PaymentSession session)
     {
-        if (State != PaymentState.Pending || ProviderReference is not null) return false;
+        if (State != PaymentState.Pending || ProviderReference is not null)
+            return false;
+
         ProviderReference = session.Reference;
         RedirectUrl = session.RedirectUrl;
         return true;
@@ -156,7 +158,9 @@ public sealed class Payment : AggregateRoot
     /// <returns>Whether anything changed (a repeated notification or a payment past success: no).</returns>
     public bool Succeed(string providerEventId, TimeProvider time)
     {
-        if (!Applies(providerEventId) || State is not (PaymentState.Pending or PaymentState.Cancelled)) return false;
+        if (!Applies(providerEventId) || State is not (PaymentState.Pending or PaymentState.Cancelled))
+            return false;
+
         State = PaymentState.Succeeded;
         CompletedAt = time.GetUtcNow();
         Raise(new PaymentSucceeded(Id, OrderId, AmountInCents, Currency, CompletedAt.Value));
@@ -171,7 +175,9 @@ public sealed class Payment : AggregateRoot
     public bool Fail(string providerEventId, string reason, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
-        if (!Applies(providerEventId) || State != PaymentState.Pending) return false;
+        if (!Applies(providerEventId) || State != PaymentState.Pending)
+            return false;
+
         State = PaymentState.Failed;
         FailureReason = reason.Length > PaymentConstants.ReasonMaxLength ? reason[..PaymentConstants.ReasonMaxLength] : reason;
         CompletedAt = time.GetUtcNow();
@@ -184,7 +190,9 @@ public sealed class Payment : AggregateRoot
     /// <returns>Whether anything changed.</returns>
     public bool Cancel(TimeProvider time)
     {
-        if (State != PaymentState.Pending) return false;
+        if (State != PaymentState.Pending)
+            return false;
+
         State = PaymentState.Cancelled;
         CompletedAt = time.GetUtcNow();
         return true;
@@ -196,8 +204,12 @@ public sealed class Payment : AggregateRoot
     public Result<PaymentErrors.NotRefundable> RequestRefund(string reason)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
-        if (State == PaymentState.Refunded || (State == PaymentState.Succeeded && IsRefundRequested)) return Result.Ok();
-        if (State != PaymentState.Succeeded) return new PaymentErrors.NotRefundable(State);
+        if (State == PaymentState.Refunded || (State == PaymentState.Succeeded && IsRefundRequested))
+            return Result.Ok();
+
+        if (State != PaymentState.Succeeded)
+            return new PaymentErrors.NotRefundable(State);
+
         IsRefundRequested = true;
         RefundReason = reason.Length > PaymentConstants.ReasonMaxLength ? reason[..PaymentConstants.ReasonMaxLength] : reason;
         Raise(new RefundRequested(Id, OrderId, RefundReason));
@@ -211,7 +223,9 @@ public sealed class Payment : AggregateRoot
     public bool CompleteRefund(string refundReference, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(refundReference);
-        if (State != PaymentState.Succeeded || !IsRefundRequested) return false;
+        if (State != PaymentState.Succeeded || !IsRefundRequested)
+            return false;
+
         State = PaymentState.Refunded;
         RefundReference = refundReference;
         RefundedAt = time.GetUtcNow();
@@ -222,7 +236,9 @@ public sealed class Payment : AggregateRoot
     private bool Applies(string providerEventId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(providerEventId);
-        if (_providerEvents.Contains(providerEventId)) return false;
+        if (_providerEvents.Contains(providerEventId))
+            return false;
+
         _providerEvents.Add(providerEventId);
         return true;
     }

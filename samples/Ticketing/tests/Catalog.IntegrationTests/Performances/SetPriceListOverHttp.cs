@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class SetPriceListOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private async Task<PerformanceId> DraftAsync(HttpClient manager) =>
         await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(5));

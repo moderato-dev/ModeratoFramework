@@ -1,15 +1,15 @@
 using Catalog.Application.Contracts;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
 using Moderato.Migrations;
+using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared;
 using Reservations.Infrastructure.Database.Seatings;
-using Microsoft.Extensions.DependencyInjection;
-using Moderato.MultiTenancy;
-using Moderato.Testing.Integration;
 using Ticketing.Host;
 using Ticketing.Migrator;
 
@@ -20,7 +20,9 @@ namespace Reservations.IntegrationTests.Fixtures;
 /// exception details, idempotency stores required), with the relay and the job worker off (tests run them), Catalog in the
 /// same host (it puts performances on sale and answers price lists), and deterministic concurrent holds.
 /// </summary>
-public sealed class ReservationsApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class ReservationsApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     /// <summary>The tenant the tests act in (the host's configuration lists it).</summary>
     public const string Acme = "acme-events";

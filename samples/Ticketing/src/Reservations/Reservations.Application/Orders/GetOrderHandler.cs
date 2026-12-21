@@ -16,7 +16,8 @@ namespace Reservations.Application.Orders;
 public sealed class GetOrderHandler(
     IOrderRepository orders,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     /// <summary>Reads the order.</summary>
     /// <param name="orderId">The order.</param>

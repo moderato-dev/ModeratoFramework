@@ -7,7 +7,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class RequestCheckoutOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class RequestCheckoutOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}/checkout";
 

@@ -15,7 +15,9 @@ namespace E2eHost;
 /// in-process ones it chooses there: Azure Service Bus and Hangfire on the real clock. Settings come from the environment, as for dotnet run.
 /// </summary>
 /// <param name="serviceBusConnectionString">The emulator's connection string.</param>
-internal sealed class ProductionAdapterHost(string serviceBusConnectionString) : WebApplicationFactory<Program>
+internal sealed class ProductionAdapterHost(
+    string serviceBusConnectionString
+) : WebApplicationFactory<Program>
 {
     private const string ServiceBusConnectionStringName = "servicebus";
 

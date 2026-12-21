@@ -8,7 +8,9 @@ namespace Catalog.Infrastructure.Database.Halls;
 
 /// <summary>Lists of halls straight from <c>catalog.Halls</c> (tenant-filtered by the DbContext).</summary>
 /// <param name="db">The module's DbContext.</param>
-public sealed class HallReadStore(CatalogDbContext db) : IHallReadStore
+public sealed class HallReadStore(
+    CatalogDbContext db
+) : IHallReadStore
 {
     /// <inheritdoc />
     public Task<PagedResult<HallListItem>> ListAsync(ListHallsQuery query, CancellationToken cancellationToken)

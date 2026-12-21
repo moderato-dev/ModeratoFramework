@@ -1,9 +1,9 @@
-using Reservations.Domain.DiscountCodes;
-using Reservations.Domain.Orders;
-using Reservations.Domain.Seatings;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
+using Reservations.Domain.DiscountCodes;
+using Reservations.Domain.Orders;
+using Reservations.Domain.Seatings;
 
 namespace Reservations.Infrastructure.Database;
 

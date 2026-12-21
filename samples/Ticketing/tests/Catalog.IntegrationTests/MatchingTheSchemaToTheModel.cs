@@ -9,7 +9,9 @@ namespace Catalog.IntegrationTests;
 /// per DbContext of the module.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class MatchingTheSchemaToTheModel(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_CatalogDbContext_model() =>

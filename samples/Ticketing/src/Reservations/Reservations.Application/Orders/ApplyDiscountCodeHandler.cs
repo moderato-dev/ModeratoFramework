@@ -22,7 +22,8 @@ public sealed class ApplyDiscountCodeHandler(
     IDiscountCodeRepository discountCodes,
     TimeProvider time,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="orderId">The order.</param>
@@ -36,11 +37,17 @@ public sealed class ApplyDiscountCodeHandler(
             return (ApplyDiscountCodeError)new OrderErrors.NotFound(orderId);
 
         var discountCode = await discountCodes.FindByCodeAsync(request.Code.Trim().ToUpperInvariant(), cancellationToken);
-        if (discountCode is null) return (ApplyDiscountCodeError)new DiscountCodeErrors.Unknown(request.Code);
+        if (discountCode is null)
+            return (ApplyDiscountCodeError)new DiscountCodeErrors.Unknown(request.Code);
+
         var applied = order.ApplyDiscountCode(discountCode, time);
-        if (applied.IsFailure) return (ApplyDiscountCodeError)applied.Error;
+        if (applied.IsFailure)
+            return (ApplyDiscountCodeError)applied.Error;
+
         var saved = await orders.SaveAsync(order, cancellationToken);
-        if (saved.IsFailure) return (ApplyDiscountCodeError)saved.Error;
+        if (saved.IsFailure)
+            return (ApplyDiscountCodeError)saved.Error;
+
         return Result.Ok();
     }
 }

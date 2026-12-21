@@ -8,9 +8,9 @@ using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
 using Payments.Infrastructure.FakePsp;
 using Reservations.Application.Contracts.Orders;
+using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
-using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 
 namespace Payments.IntegrationTests.Fixtures;
 

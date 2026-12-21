@@ -31,8 +31,10 @@ public sealed class CreatingAHall
     {
         var result = HallName.Create(name);
 
-        if (problem is null) result.AssertSuccess();
-        else Assert.Equal(problem, result.AssertFailure().Is<HallErrors.InvalidName>().Reason);
+        if (problem is null)
+            result.AssertSuccess();
+        else
+            Assert.Equal(problem, result.AssertFailure().Is<HallErrors.InvalidName>().Reason);
     }
 
     [Fact]

@@ -10,7 +10,10 @@ namespace Reservations.Application.Orders.Jobs;
 /// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>
-public sealed class CancelOrderJob(IOrderRepository orders, TimeProvider time) : IJob<CancelOrderArgs>
+public sealed class CancelOrderJob(
+    IOrderRepository orders,
+    TimeProvider time
+) : IJob<CancelOrderArgs>
 {
     /// <summary>The job name.</summary>
     public static string Name => "reservations.cancel-order";
@@ -22,12 +25,19 @@ public sealed class CancelOrderJob(IOrderRepository orders, TimeProvider time) :
         var order = await orders.GetAsync(args.OrderId, cancellationToken);
         if (order is null)
             return JobOutcome.From(new OrderErrors.NotFound(args.OrderId));
+
         if (order.IsFinal)
             return JobOutcome.Succeeded;
+
         var cancelled = order.Cancel(args.Reason, time);
         if (cancelled.IsFailure)
             return JobOutcome.Succeeded;   // cannot be cancelled for this reason (a paid order by the customer): nothing to do
+
         var saved = await orders.SaveAsync(order, cancellationToken);
-        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);
+
+        return saved.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From
+        );
     }
 }

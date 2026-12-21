@@ -11,7 +11,9 @@ namespace Ticketing.ConventionTests;
 /// <c>MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/Ticketing.ConventionTests</c>
 /// (relative to the app root).
 /// </summary>
-public sealed class ProvisioningTheServiceBusEmulator(AppHost host) : IClassFixture<AppHost>
+public sealed class ProvisioningTheServiceBusEmulator(
+    AppHost host
+) : IClassFixture<AppHost>
 {
     [Fact]
     public async Task The_emulator_config_in_compose_holds_every_topic_and_subscription_of_the_modules()
@@ -30,7 +32,8 @@ public sealed class ProvisioningTheServiceBusEmulator(AppHost host) : IClassFixt
     private static string AppRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Ticketing.slnx"))) directory = directory.Parent;
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Ticketing.slnx")))
+            directory = directory.Parent;
         return directory?.FullName ?? throw new InvalidOperationException("Ticketing.slnx not found above the test output.");
     }
 }

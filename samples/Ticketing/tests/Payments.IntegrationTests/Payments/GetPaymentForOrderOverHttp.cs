@@ -8,7 +8,9 @@ namespace Payments.IntegrationTests.Payments;
 
 /// <summary><c>GET|HEAD /api/payments/orders/{orderId}/payment</c>: the buyer finds where to pay; the back office every payment; others nothing.</summary>
 [Trait("Category", "slow")]
-public sealed class GetPaymentForOrderOverHttp(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class GetPaymentForOrderOverHttp(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     [Fact]
     public async Task The_buyer_reads_their_orders_payment_with_the_PSP_page_to_pay_on_and_its_ETag()

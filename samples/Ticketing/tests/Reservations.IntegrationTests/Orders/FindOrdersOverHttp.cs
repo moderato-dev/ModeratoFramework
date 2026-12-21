@@ -11,7 +11,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class FindOrdersOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private const string Route = "/api/reservations/orders";
 

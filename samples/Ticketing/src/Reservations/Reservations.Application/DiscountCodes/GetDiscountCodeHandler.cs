@@ -10,7 +10,11 @@ namespace Reservations.Application.DiscountCodes;
 /// <param name="discountCodes">The discount codes.</param>
 /// <param name="redemptions">The redeeming orders.</param>
 /// <param name="time">The clock (the status).</param>
-public sealed class GetDiscountCodeHandler(IDiscountCodeRepository discountCodes, IDiscountCodeRedemptionReadStore redemptions, TimeProvider time)
+public sealed class GetDiscountCodeHandler(
+    IDiscountCodeRepository discountCodes,
+    IDiscountCodeRedemptionReadStore redemptions,
+    TimeProvider time
+)
 {
     /// <summary>Reads the code.</summary>
     /// <param name="discountCodeId">The code.</param>
@@ -21,6 +25,7 @@ public sealed class GetDiscountCodeHandler(IDiscountCodeRepository discountCodes
         var code = await discountCodes.GetAsync(discountCodeId, cancellationToken);
         if (code is null)
             return new DiscountCodeErrors.NotFound(discountCodeId);
+
         var redeemedBy = await redemptions.FindAsync(code.Redemptions, cancellationToken);
 
         return code.ToResponse(time.GetUtcNow(), redeemedBy);

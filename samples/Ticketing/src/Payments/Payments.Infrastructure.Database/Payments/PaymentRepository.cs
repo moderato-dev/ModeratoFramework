@@ -1,11 +1,11 @@
-using Payments.Domain.Payments;
-using Payments.Domain.Shared;
-using Payments.Domain.Shared.Payments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.Messaging.Abstractions;
 using Moderato.Results;
+using Payments.Domain.Payments;
+using Payments.Domain.Shared;
+using Payments.Domain.Shared.Payments;
 
 namespace Payments.Infrastructure.Database.Payments;
 
@@ -14,7 +14,10 @@ namespace Payments.Infrastructure.Database.Payments;
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
 public sealed class PaymentRepository(
-    PaymentsDbContext db, [FromKeyedServices(PaymentsNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IPaymentRepository
+    PaymentsDbContext db,
+    [FromKeyedServices(PaymentsNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IPaymentRepository
 {
     /// <inheritdoc />
     public Task<Payment?> GetAsync(PaymentId paymentId, CancellationToken cancellationToken) =>

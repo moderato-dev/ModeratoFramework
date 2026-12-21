@@ -1,7 +1,7 @@
+using FluentMigrator;
 using Moderato.Contracts;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
-using FluentMigrator;
 
 namespace Payments.Database.Migrations;
 

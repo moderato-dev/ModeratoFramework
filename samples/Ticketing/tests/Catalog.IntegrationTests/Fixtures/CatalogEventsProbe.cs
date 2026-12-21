@@ -25,8 +25,10 @@ public sealed class CatalogEventsProbe
 /// <summary>A subscriber in another module would look like this: it records and is done.</summary>
 /// <param name="probe">The recorder.</param>
 /// <param name="tenant">The tenant the delivery runs in (from the message headers).</param>
-public sealed class CatalogEventsProbeHandler(CatalogEventsProbe probe, ITenantContext tenant) :
-    IIntegrationEventHandler<PerformancePutOnSaleIntegrationEvent>,
+public sealed class CatalogEventsProbeHandler(
+    CatalogEventsProbe probe,
+    ITenantContext tenant
+) : IIntegrationEventHandler<PerformancePutOnSaleIntegrationEvent>,
     IIntegrationEventHandler<PerformanceCancelledIntegrationEvent>,
     IIntegrationEventHandler<PerformanceCompletedIntegrationEvent>
 {

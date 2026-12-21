@@ -11,7 +11,9 @@ namespace Payments.IntegrationTests.Payments;
 
 /// <summary><c>POST /api/payments/{paymentId}/refund</c>: the back office refunds a succeeded payment; the PSP pays it back asynchronously.</summary>
 [Trait("Category", "slow")]
-public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class RefundPaymentOverHttp(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

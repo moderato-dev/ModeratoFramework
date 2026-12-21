@@ -60,7 +60,9 @@ public sealed class Hall : AggregateRoot
     /// <returns>Success, or why the layout stays.</returns>
     public Result<HallErrors.HasFuturePerformances> ChangeLayout(HallLayout layout, int futurePerformances)
     {
-        if (futurePerformances > 0) return new HallErrors.HasFuturePerformances(futurePerformances);
+        if (futurePerformances > 0)
+            return new HallErrors.HasFuturePerformances(futurePerformances);
+
         Use(layout);
         return Result.Ok();
     }

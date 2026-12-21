@@ -63,7 +63,9 @@ public sealed class Seating : AggregateRoot
     public static Seating Open(PerformanceId id, DateTimeOffset startsAt, DateTimeOffset endsAt, IEnumerable<Seat> seats, TimeProvider time)
     {
         var free = seats.ToList();
-        if (free.Count == 0 || free.Exists(seat => seat.State != SeatState.Free)) throw new ArgumentException("A seating opens with free seats.", nameof(seats));
+        if (free.Count == 0 || free.Exists(seat => seat.State != SeatState.Free))
+            throw new ArgumentException("A seating opens with free seats.", nameof(seats));
+
         return new Seating(id, startsAt, endsAt, free, DemandPricingPolicy.LevelFor(0m, startsAt - time.GetUtcNow()), closedReason: null, version: 0);
     }
 
@@ -93,18 +95,30 @@ public sealed class Seating : AggregateRoot
     /// <returns>The priced lines and the end of the hold, or the rule it breaks.</returns>
     public Result<HeldSeats, HoldSeatsRuleError> Hold(OrderId orderId, IReadOnlyCollection<SeatRequest> requests, BasePrices prices, TimeProvider time)
     {
-        if (requests.Count == 0) throw new ArgumentException("Hold at least one seat.", nameof(requests));
+        if (requests.Count == 0)
+            throw new ArgumentException("Hold at least one seat.", nameof(requests));
+
         var now = time.GetUtcNow();
-        if (ClosedReason is { } reason) return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(reason);
-        if (now >= StartsAt) return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(SalesClosedReason.Started);
+        if (ClosedReason is { } reason)
+            return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(reason);
+
+        if (now >= StartsAt)
+            return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(SalesClosedReason.Started);
+
         if (requests.Count > SeatingConstants.MaxSeatsPerOrder)
             return (HoldSeatsRuleError)new SeatingErrors.TooManySeats(requests.Count, SeatingConstants.MaxSeatsPerOrder);
+
         var duplicates = requests.GroupBy(request => request.Seat, StringComparer.Ordinal).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
-        if (duplicates.Count > 0) return (HoldSeatsRuleError)new SeatingErrors.DuplicateSeats(Labels(duplicates));
+        if (duplicates.Count > 0)
+            return (HoldSeatsRuleError)new SeatingErrors.DuplicateSeats(Labels(duplicates));
+
         var unknown = requests.Where(request => !BySeatLabel.ContainsKey(request.Seat)).Select(request => request.Seat).ToList();
-        if (unknown.Count > 0) return (HoldSeatsRuleError)new SeatingErrors.UnknownSeats(Labels(unknown));
+        if (unknown.Count > 0)
+            return (HoldSeatsRuleError)new SeatingErrors.UnknownSeats(Labels(unknown));
+
         var unavailable = requests.Where(request => SeatOf(request.Seat).IsTakenFrom(orderId, now)).Select(request => request.Seat).ToList();
-        if (unavailable.Count > 0) return (HoldSeatsRuleError)new SeatingErrors.SeatsUnavailable(Labels(unavailable));
+        if (unavailable.Count > 0)
+            return (HoldSeatsRuleError)new SeatingErrors.SeatsUnavailable(Labels(unavailable));
 
         var heldUntil = now.AddMinutes(SeatingConstants.HoldMinutes);
         var lines = requests.Select(request =>
@@ -113,7 +127,8 @@ public sealed class Seating : AggregateRoot
             return new OrderLine(seat.Label, seat.Row, seat.Zone, request.TicketType,
                 DemandPricingPolicy.UnitPrice(prices.PriceOf(seat.Zone, request.TicketType), PriceLevel));
         }).ToList();
-        foreach (var request in requests) SeatOf(request.Seat).Hold(orderId, heldUntil);
+        foreach (var request in requests)
+            SeatOf(request.Seat).Hold(orderId, heldUntil);
         return new HeldSeats(lines, PriceLevel, heldUntil);
     }
 
@@ -123,7 +138,8 @@ public sealed class Seating : AggregateRoot
     public bool Release(OrderId orderId)
     {
         var held = _seats.Where(seat => seat.State == SeatState.Held && seat.OrderId == orderId).ToList();
-        foreach (var seat in held) seat.Release();
+        foreach (var seat in held)
+            seat.Release();
         return held.Count > 0;
     }
 
@@ -136,8 +152,11 @@ public sealed class Seating : AggregateRoot
     {
         var now = time.GetUtcNow();
         var taken = seats.Where(label => SeatOf(label).IsTakenFrom(orderId, now)).ToList();
-        if (taken.Count > 0) return new SeatingErrors.SeatsUnavailable(Labels(taken));
-        foreach (var label in seats) SeatOf(label).Sell(orderId);
+        if (taken.Count > 0)
+            return new SeatingErrors.SeatsUnavailable(Labels(taken));
+
+        foreach (var label in seats)
+            SeatOf(label).Sell(orderId);
         return Result.Ok();
     }
 
@@ -146,8 +165,12 @@ public sealed class Seating : AggregateRoot
     /// <returns>Whether it closed now.</returns>
     public bool Close(SalesClosedReason reason)
     {
-        if (reason == SalesClosedReason.Started) throw new ArgumentOutOfRangeException(nameof(reason), reason, "Sales stop at the start by themselves.");
-        if (ClosedReason is not null) return false;
+        if (reason == SalesClosedReason.Started)
+            throw new ArgumentOutOfRangeException(nameof(reason), reason, "Sales stop at the start by themselves.");
+
+        if (ClosedReason is not null)
+            return false;
+
         ClosedReason = reason;
         return true;
     }
@@ -157,10 +180,14 @@ public sealed class Seating : AggregateRoot
     /// <returns>Whether the level changed.</returns>
     public bool RecalculatePriceLevel(TimeProvider time)
     {
-        if (ClosedReason is not null) return false;
+        if (ClosedReason is not null)
+            return false;
+
         var now = time.GetUtcNow();
         var level = DemandPricingPolicy.LevelFor(OccupancyAt(now), StartsAt - now);
-        if (level == PriceLevel) return false;
+        if (level == PriceLevel)
+            return false;
+
         PriceLevel = level;
         return true;
     }

@@ -3,11 +3,11 @@ using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.StronglyTypedValues;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
@@ -19,8 +19,11 @@ namespace Payments.Infrastructure.Database;
 /// tables, and the payments. The tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class PaymentsDbContext(
-    DbContextOptions<PaymentsDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> catalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+    DbContextOptions<PaymentsDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> catalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);

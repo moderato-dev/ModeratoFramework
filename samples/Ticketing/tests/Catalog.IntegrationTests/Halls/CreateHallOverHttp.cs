@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class CreateHallOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private const string Route = "/api/catalog/halls";
 

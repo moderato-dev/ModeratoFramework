@@ -14,14 +14,20 @@ namespace Reservations.IntegrationTests.Fixtures;
 /// in another scope and save it: two buyers, one seat, deterministic (no timing, no parallel requests).
 /// </summary>
 public sealed class InterleavingSeatingRepository(
-    SeatingRepository inner, ConcurrentHolds holds, IServiceScopeFactory scopes, ITenantContext tenant, TimeProvider time) : ISeatingRepository
+    SeatingRepository inner,
+    ConcurrentHolds holds,
+    IServiceScopeFactory scopes,
+    ITenantContext tenant,
+    TimeProvider time
+) : ISeatingRepository
 {
     public Task<Seating?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) => inner.GetAsync(performanceId, cancellationToken);
 
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Seating seating, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(seating);
-        if (holds.Take(seating.Id) is { } seat) await HoldForAnotherBuyerAsync(seating.Id, seat, cancellationToken);
+        if (holds.Take(seating.Id) is { } seat)
+            await HoldForAnotherBuyerAsync(seating.Id, seat, cancellationToken);
         return await inner.SaveAsync(seating, cancellationToken);
     }
 

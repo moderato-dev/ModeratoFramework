@@ -14,14 +14,19 @@ namespace Catalog.IntegrationTests.Fixtures;
 /// save the same performance in another scope: deterministic, no timing, no parallel requests.
 /// </summary>
 public sealed class InterleavingPerformanceRepository(
-    PerformanceRepository inner, ConcurrentWrites writes, IServiceScopeFactory scopes, ITenantContext tenant) : IPerformanceRepository
+    PerformanceRepository inner,
+    ConcurrentWrites writes,
+    IServiceScopeFactory scopes,
+    ITenantContext tenant
+) : IPerformanceRepository
 {
     public Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) => inner.GetAsync(performanceId, cancellationToken);
 
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Performance performance, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(performance);
-        if (writes.Take(performance.Id)) await SaveConcurrentChangeAsync(performance.Id, cancellationToken);
+        if (writes.Take(performance.Id))
+            await SaveConcurrentChangeAsync(performance.Id, cancellationToken);
         return await inner.SaveAsync(performance, cancellationToken);
     }
 

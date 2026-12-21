@@ -10,7 +10,12 @@ namespace FakePsp;
 /// Sends the signed notification: header <c>FakePsp-Signature: t=&lt;unix&gt;,v1=&lt;hex HMAC-SHA256(secret, "t.body")&gt;</c>,
 /// once more after <see cref="FakePspSettings.RetryDelay"/> when the app does not answer 2xx (same event ID: the app deduplicates).
 /// </summary>
-public sealed partial class Webhooks(HttpClient http, IOptions<FakePspSettings> settings, TimeProvider time, ILogger<Webhooks> logger)
+public sealed partial class Webhooks(
+    HttpClient http,
+    IOptions<FakePspSettings> settings,
+    TimeProvider time,
+    ILogger<Webhooks> logger
+)
 {
     public const string SignatureHeader = "FakePsp-Signature";
 
@@ -29,7 +34,8 @@ public sealed partial class Webhooks(HttpClient http, IOptions<FakePspSettings> 
                 return;
             }
 
-            if (attempt == 1) await Task.Delay(settings.Value.RetryDelay, time, cancellationToken);
+            if (attempt == 1)
+                await Task.Delay(settings.Value.RetryDelay, time, cancellationToken);
         }
 
         LogGaveUp(logger, type, session.Id);
@@ -45,7 +51,9 @@ public sealed partial class Webhooks(HttpClient http, IOptions<FakePspSettings> 
         try
         {
             using var response = await http.SendAsync(request, cancellationToken);
-            if (response.IsSuccessStatusCode) return true;
+            if (response.IsSuccessStatusCode)
+                return true;
+
             LogRefused(logger, (int)response.StatusCode);
             return false;
         }

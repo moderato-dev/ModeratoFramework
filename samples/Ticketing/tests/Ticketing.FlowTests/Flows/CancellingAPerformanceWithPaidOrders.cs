@@ -1,12 +1,14 @@
 using Payments.Domain.Shared.Payments;
 using Reservations.Domain.Shared.Orders;
-using OrderId = Reservations.Domain.Shared.Orders.OrderId;
 using Ticketing.FlowTests.Fixtures;
+using OrderId = Reservations.Domain.Shared.Orders.OrderId;
 
 namespace Ticketing.FlowTests.Flows;
 
 /// <summary>Catalog cancels a performance with paid orders → Reservations cancels each order → Payments refunds each payment in full.</summary>
-public abstract class CancellingAPerformanceWithPaidOrders<TApi>(TApi api) where TApi : TicketingApi
+public abstract class CancellingAPerformanceWithPaidOrders<TApi>(
+    TApi api
+) where TApi : TicketingApi
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -41,12 +43,16 @@ public abstract class CancellingAPerformanceWithPaidOrders<TApi>(TApi api) where
 }
 
 [Trait("Category", "slow")]
-public sealed class CancellingAPerformanceWithPaidOrdersInProcess(TicketingApi api)
-    : CancellingAPerformanceWithPaidOrders<TicketingApi>(api), IClassFixture<TicketingApi>;
+public sealed class CancellingAPerformanceWithPaidOrdersInProcess(
+    TicketingApi api
+) : CancellingAPerformanceWithPaidOrders<TicketingApi>(api),
+    IClassFixture<TicketingApi>;
 
 /// <summary>The same flow on Azure Service Bus (emulator) and Hangfire: opt-in, see <see cref="ServiceBusTicketingApi"/>.</summary>
 [Trait("Category", "slow")]
 [Trait("Category", "servicebus")]
 [Collection(OneServiceBusNamespace.Name)]
-public sealed class CancellingAPerformanceWithPaidOrdersOnServiceBus(ServiceBusTicketingApi api)
-    : CancellingAPerformanceWithPaidOrders<ServiceBusTicketingApi>(api), IClassFixture<ServiceBusTicketingApi>;
+public sealed class CancellingAPerformanceWithPaidOrdersOnServiceBus(
+    ServiceBusTicketingApi api
+) : CancellingAPerformanceWithPaidOrders<ServiceBusTicketingApi>(api),
+    IClassFixture<ServiceBusTicketingApi>;

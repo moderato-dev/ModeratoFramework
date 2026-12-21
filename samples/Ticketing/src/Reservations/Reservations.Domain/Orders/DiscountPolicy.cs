@@ -19,6 +19,7 @@ public static class DiscountPolicy
         var group = ticketCount >= OrderConstants.GroupDiscountMinimumTickets ? OrderConstants.GroupDiscountPercentage : 0;
         if (code is not null && code.Percentage > group)
             return new OrderDiscount(DiscountKind.Code, code.Percentage, AmountOf(subtotalInCents, code.Percentage), code.DiscountCodeId);
+
         return group > 0 ? new OrderDiscount(DiscountKind.Group, group, AmountOf(subtotalInCents, group), null) : null;
     }
 

@@ -12,7 +12,11 @@ namespace Payments.Application.Payments;
 /// <param name="payments">The payments.</param>
 /// <param name="provider">The PSP.</param>
 /// <param name="time">The clock.</param>
-public sealed class PendingPaymentCancellation(IPaymentRepository payments, IPaymentProvider provider, TimeProvider time)
+public sealed class PendingPaymentCancellation(
+    IPaymentRepository payments,
+    IPaymentProvider provider,
+    TimeProvider time
+)
 {
     /// <summary>Cancels the order's pending payment.</summary>
     /// <param name="orderId">The order.</param>
@@ -21,13 +25,19 @@ public sealed class PendingPaymentCancellation(IPaymentRepository payments, IPay
     public async Task<MessageOutcome> CancelAsync(OrderId orderId, CancellationToken cancellationToken)
     {
         var payment = await payments.FindByOrderAsync(orderId, cancellationToken);
-        if (payment is null || payment.State != PaymentState.Pending) return MessageOutcome.Handled;
+        if (payment is null || payment.State != PaymentState.Pending)
+            return MessageOutcome.Handled;
+
         if (payment.ProviderReference is not null
             && await provider.CancelSessionAsync(payment, cancellationToken) == SessionCancellation.AlreadyCompleted)
             return MessageOutcome.Handled;
 
         payment.Cancel(time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
     }
 }

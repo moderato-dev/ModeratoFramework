@@ -10,7 +10,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class ListHallsOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private const string Route = "/api/catalog/halls";
 
@@ -19,7 +21,8 @@ public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi
     {
         using var manager = api.Manager();
         var prefix = $"List {Guid.NewGuid():N}";
-        foreach (var name in new[] { "Charlie", "Alpha", "Bravo" }) await manager.CreateHallAsync($"{prefix} {name}");
+        foreach (var name in new[] { "Charlie", "Alpha", "Bravo" })
+            await manager.CreateHallAsync($"{prefix} {name}");
 
         using var first = await manager.SendAsync(HttpMethod.Get, $"{Route}?search={prefix}&page=1&pageSize=2");
         using var second = await manager.SendAsync(HttpMethod.Get, $"{Route}?search={prefix}&page=2&pageSize=2");

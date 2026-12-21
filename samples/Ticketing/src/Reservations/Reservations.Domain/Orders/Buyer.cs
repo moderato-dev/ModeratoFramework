@@ -30,11 +30,14 @@ public sealed record Buyer
         var at = trimmedEmail.IndexOf('@', StringComparison.Ordinal);
         if (at <= 0 || at != trimmedEmail.LastIndexOf('@', StringComparison.Ordinal) || at == trimmedEmail.Length - 1 || trimmedEmail.Length > StringLengths.Email)
             return new OrderErrors.InvalidBuyer(BuyerProblem.EmailInvalid);
+
         var trimmedName = name?.Trim() ?? string.Empty;
         if (trimmedName.Length == 0)
             return new OrderErrors.InvalidBuyer(BuyerProblem.NameEmpty);
+
         if (trimmedName.Length > StringLengths.Name)
             return new OrderErrors.InvalidBuyer(BuyerProblem.NameTooLong);
+
         return new Buyer(trimmedEmail, trimmedName);
     }
 

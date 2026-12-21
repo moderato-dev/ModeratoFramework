@@ -61,6 +61,7 @@ public sealed class RecordAccountOpened(
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
+
         return saved.Match(
             success: () => MessageOutcome.Handled,
             failure: MessageOutcome.From   // ConcurrencyError: retried (reload, run again)

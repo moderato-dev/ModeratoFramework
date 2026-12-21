@@ -13,8 +13,10 @@ namespace Payments.Application.Payments.EventHandlers;
 /// </summary>
 /// <param name="payments">The payments.</param>
 /// <param name="cancellation">The cancellation.</param>
-public sealed class SettlePaymentForCancelledOrder(IPaymentRepository payments, PendingPaymentCancellation cancellation)
-    : IIntegrationEventHandler<OrderCancelledIntegrationEvent>
+public sealed class SettlePaymentForCancelledOrder(
+    IPaymentRepository payments,
+    PendingPaymentCancellation cancellation
+) : IIntegrationEventHandler<OrderCancelledIntegrationEvent>
 {
     /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(OrderCancelledIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
@@ -24,10 +26,18 @@ public sealed class SettlePaymentForCancelledOrder(IPaymentRepository payments, 
             return await cancellation.CancelAsync(new OrderId(integrationEvent.OrderId.Value), cancellationToken);
 
         var payment = await payments.GetAsync(new PaymentId(paid), cancellationToken);
-        if (payment is null) return MessageOutcome.From(new PaymentErrors.NotFound());
+        if (payment is null)
+            return MessageOutcome.From(new PaymentErrors.NotFound());
+
         var requested = payment.RequestRefund($"Order cancelled: {integrationEvent.Reason}");
-        if (requested.IsFailure) return MessageOutcome.From(requested.Error);
+        if (requested.IsFailure)
+            return MessageOutcome.From(requested.Error);
+
         var saved = await payments.SaveAsync(payment, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
     }
 }

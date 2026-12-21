@@ -197,6 +197,7 @@ internal static class BankingSample
                 OpenAccountHandler handler, Moderato.AspNetCore.ProblemDetails.IProblemFactory problems, CancellationToken cancellationToken)
             {
                 var result = await handler.HandleAsync(new CustomerId(customerId), request, cancellationToken);
+
                 return result.Match(
                     success: ok => Results.Created($"/banking/accounts/{ok.AccountId}", ok),
                     failure: error => error switch

@@ -11,7 +11,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.DiscountCodes;
 
 [Trait("Category", "slow")]
-public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class GetDiscountCodeOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static string Route(DiscountCodeId discountCodeId) => $"/api/reservations/discount-codes/{discountCodeId}";
 

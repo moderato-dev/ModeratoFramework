@@ -6,14 +6,16 @@ using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
-using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
+using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 
 namespace Payments.IntegrationTests.Payments;
 
 /// <summary>Reservations' expired, cancelled and payment-rejected orders → the pending payment is cancelled at the PSP, a paid one refunded.</summary>
 [Trait("Category", "slow")]
-public sealed class SettlingPaymentsForOrders(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class SettlingPaymentsForOrders(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

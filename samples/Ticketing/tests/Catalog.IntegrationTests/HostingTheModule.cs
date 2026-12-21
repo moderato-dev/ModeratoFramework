@@ -1,11 +1,13 @@
 using System.Net;
-using Moderato.Testing.Integration;
 using Catalog.IntegrationTests.Fixtures;
+using Moderato.Testing.Integration;
 
 namespace Catalog.IntegrationTests;
 
 [Trait("Category", "slow")]
-public sealed class HostingTheModule(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class HostingTheModule(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     [Fact]
     public async Task The_host_is_ready_with_the_module_installed_on_its_migrated_database()

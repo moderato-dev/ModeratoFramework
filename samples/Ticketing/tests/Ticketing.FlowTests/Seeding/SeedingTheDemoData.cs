@@ -17,7 +17,9 @@ namespace Ticketing.FlowTests.Seeding;
 /// hall of three zones (60 seats), two performances on sale and discount codes; a second run changes nothing.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class SeedingTheDemoData(TicketingApi api) : IClassFixture<TicketingApi>
+public sealed class SeedingTheDemoData(
+    TicketingApi api
+) : IClassFixture<TicketingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

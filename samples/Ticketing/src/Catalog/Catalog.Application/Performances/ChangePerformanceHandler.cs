@@ -12,7 +12,10 @@ namespace Catalog.Application.Performances;
 /// </summary>
 /// <param name="performances">The performances.</param>
 /// <param name="time">The clock.</param>
-public sealed class ChangePerformanceHandler(IPerformanceRepository performances, TimeProvider time)
+public sealed class ChangePerformanceHandler(
+    IPerformanceRepository performances,
+    TimeProvider time
+)
 {
     /// <summary>The current patchable values.</summary>
     /// <param name="performanceId">The performance.</param>
@@ -22,7 +25,9 @@ public sealed class ChangePerformanceHandler(IPerformanceRepository performances
         PerformanceId performanceId, CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return new PerformanceErrors.NotFound(performanceId);
+        if (performance is null)
+            return new PerformanceErrors.NotFound(performanceId);
+
         return new PerformancePatchModel(
             new PerformancePatch { Title = performance.Title.Value, StartsAt = performance.Times.Start, EndsAt = performance.Times.End },
             performance.Version);
@@ -38,28 +43,39 @@ public sealed class ChangePerformanceHandler(IPerformanceRepository performances
         PerformanceId performanceId, PerformancePatch patched, long readVersion, CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return (ChangePerformanceError)new PerformanceErrors.NotFound(performanceId);
-        if (performance.Version != readVersion) return (ChangePerformanceError)new ConcurrencyConflictError();
+        if (performance is null)
+            return (ChangePerformanceError)new PerformanceErrors.NotFound(performanceId);
+
+        if (performance.Version != readVersion)
+            return (ChangePerformanceError)new ConcurrencyConflictError();
 
         var title = PerformanceTitle.Create(patched.Title);
-        if (title.IsFailure) return (ChangePerformanceError)title.Error;
+        if (title.IsFailure)
+            return (ChangePerformanceError)title.Error;
+
         if (title.Value != performance.Title)
         {
             var retitled = performance.Retitle(title.Value);
-            if (retitled.IsFailure) return (ChangePerformanceError)retitled.Error;
+            if (retitled.IsFailure)
+                return (ChangePerformanceError)retitled.Error;
         }
 
         var times = PerformanceTimes.Create(patched.StartsAt, patched.EndsAt);
-        if (times.IsFailure) return (ChangePerformanceError)times.Error;
+        if (times.IsFailure)
+            return (ChangePerformanceError)times.Error;
+
         if (times.Value != performance.Times)
         {
             var schedule = await performances.GetHallScheduleAsync(performance.HallId, times.Value, cancellationToken);
             var moved = performance.Reschedule(times.Value, schedule, time);
-            if (moved.IsFailure) return (ChangePerformanceError)moved.Error;
+            if (moved.IsFailure)
+                return (ChangePerformanceError)moved.Error;
         }
 
         var saved = await performances.SaveAsync(performance, cancellationToken);
-        if (saved.IsFailure) return (ChangePerformanceError)saved.Error;
+        if (saved.IsFailure)
+            return (ChangePerformanceError)saved.Error;
+
         return performance.ToResponse();
     }
 }

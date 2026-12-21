@@ -9,7 +9,10 @@ namespace Payments.Application.Payments;
 /// </summary>
 /// <param name="payments">The payments.</param>
 /// <param name="time">The clock.</param>
-public sealed class RecordProviderNotificationHandler(IPaymentRepository payments, TimeProvider time)
+public sealed class RecordProviderNotificationHandler(
+    IPaymentRepository payments,
+    TimeProvider time
+)
 {
     /// <summary>Applies the notification.</summary>
     /// <param name="notification">The authentic notification.</param>
@@ -18,14 +21,19 @@ public sealed class RecordProviderNotificationHandler(IPaymentRepository payment
     public async Task<Result<NotificationOutcome, ConcurrencyConflictError>> HandleAsync(ProviderNotification notification, CancellationToken cancellationToken)
     {
         var payment = await payments.GetAsync(notification.PaymentId, cancellationToken);
-        if (payment is null) return NotificationOutcome.UnknownPayment;
-        if (payment.ProviderEvents.Contains(notification.EventId)) return NotificationOutcome.Duplicate;
+        if (payment is null)
+            return NotificationOutcome.UnknownPayment;
+
+        if (payment.ProviderEvents.Contains(notification.EventId))
+            return NotificationOutcome.Duplicate;
 
         var isChanged = notification.Kind == ProviderNotificationKind.Succeeded
             ? payment.Succeed(notification.EventId, time)
             : payment.Fail(notification.EventId, string.IsNullOrWhiteSpace(notification.Reason) ? "failed" : notification.Reason, time);
         var saved = await payments.SaveAsync(payment, cancellationToken);   // also when ignored: the event ID is recorded
-        if (saved.IsFailure) return saved.Error;
+        if (saved.IsFailure)
+            return saved.Error;
+
         return isChanged ? NotificationOutcome.Applied : NotificationOutcome.Ignored;
     }
 }
