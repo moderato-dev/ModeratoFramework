@@ -96,6 +96,28 @@ describe('every React package', () => {
   });
 });
 
+describe('every package', () => {
+  it('warns when a file passes 150 lines of code', async () => {
+    const code = Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
+    expect(await lint('library', 'typed', 'src/long.ts', code)).toContain('max-lines');
+  });
+
+  it('counts no blank lines or comments toward the file size', async () => {
+    const lines = Array.from({ length: 150 }, (_, i) => `export const a${i} = ${i};\n\n// note`);
+    expect(await lint('library', 'typed', 'src/spaced.ts', lines.join('\n') + '\n')).not.toContain('max-lines');
+  });
+
+  it('skips generated files for the size guard', async () => {
+    const code = Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
+    expect(await lint('library', 'typed', 'src/api.gen.ts', code)).not.toContain('max-lines');
+  });
+
+  it('requires braces on a one-line if', async () => {
+    const code = 'export function f(x: boolean) {\n  if (x) return;\n  return 1;\n}\n';
+    expect(await lint('library', 'typed', 'src/guard.ts', code)).toContain('curly');
+  });
+});
+
 // Type-checked rules build a TypeScript program first: seconds on a loaded CI runner, beyond Vitest's 5 s default.
 const typeChecked = { timeout: 30_000 };
 

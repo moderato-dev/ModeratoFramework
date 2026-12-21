@@ -157,7 +157,13 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
     files: testAndStoryFiles,
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   });
-  configs.push(prettier);
+  configs.push(prettier, {
+    // After Prettier: eslint-config-prettier turns `curly` off; with 'all' it never conflicts.
+    rules: {
+      curly: ['error', 'all'],
+      'max-lines': ['warn', { max: 150, skipBlankLines: true, skipComments: true }],
+    },
+  });
   return configs;
 }
 
