@@ -39,8 +39,8 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
-                        InvalidPerformanceTitleError e => Problems.Validation(e, nameof(PerformancePatch.Title)),
-                        InvalidPerformanceTimesError e => Problems.Validation(e, nameof(PerformancePatch.EndsAt)),
+                        PerformanceErrors.InvalidTitle e => Problems.Validation(e, nameof(PerformancePatch.Title)),
+                        PerformanceErrors.InvalidTimes e => Problems.Validation(e, nameof(PerformancePatch.EndsAt)),
                         _ => Problems.From(error),
                     });
             })

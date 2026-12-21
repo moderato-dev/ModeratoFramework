@@ -24,17 +24,17 @@ public sealed record Buyer
     /// <param name="email">The email.</param>
     /// <param name="name">The name.</param>
     /// <returns>The buyer, or what is wrong.</returns>
-    public static Result<Buyer, InvalidBuyerError> Create(string? email, string? name)
+    public static Result<Buyer, OrderErrors.InvalidBuyer> Create(string? email, string? name)
     {
         var trimmedEmail = email?.Trim() ?? string.Empty;
         var at = trimmedEmail.IndexOf('@', StringComparison.Ordinal);
         if (at <= 0 || at != trimmedEmail.LastIndexOf('@', StringComparison.Ordinal) || at == trimmedEmail.Length - 1 || trimmedEmail.Length > StringLengths.Email)
-            return new InvalidBuyerError(BuyerProblem.EmailInvalid);
+            return new OrderErrors.InvalidBuyer(BuyerProblem.EmailInvalid);
         var trimmedName = name?.Trim() ?? string.Empty;
         if (trimmedName.Length == 0)
-            return new InvalidBuyerError(BuyerProblem.NameEmpty);
+            return new OrderErrors.InvalidBuyer(BuyerProblem.NameEmpty);
         if (trimmedName.Length > StringLengths.Name)
-            return new InvalidBuyerError(BuyerProblem.NameTooLong);
+            return new OrderErrors.InvalidBuyer(BuyerProblem.NameTooLong);
         return new Buyer(trimmedEmail, trimmedName);
     }
 

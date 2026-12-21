@@ -67,7 +67,6 @@ public sealed class Customer : AggregateRoot
     /// <param name="account">The opened account.</param>
     public void RecordAccountOpened(AccountReference account)
     {
-        ArgumentNullException.ThrowIfNull(account);
         if (PrimaryAccount is null || account.OpenedAt < PrimaryAccount.OpenedAt) PrimaryAccount = account;
     }
 }

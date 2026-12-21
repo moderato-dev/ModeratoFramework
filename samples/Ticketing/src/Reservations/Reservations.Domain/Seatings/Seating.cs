@@ -62,8 +62,6 @@ public sealed class Seating : AggregateRoot
     /// <returns>The seating.</returns>
     public static Seating Open(PerformanceId id, DateTimeOffset startsAt, DateTimeOffset endsAt, IEnumerable<Seat> seats, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(seats);
-        ArgumentNullException.ThrowIfNull(time);
         var free = seats.ToList();
         if (free.Count == 0 || free.Exists(seat => seat.State != SeatState.Free)) throw new ArgumentException("A seating opens with free seats.", nameof(seats));
         return new Seating(id, startsAt, endsAt, free, DemandPricingPolicy.LevelFor(0m, startsAt - time.GetUtcNow()), closedReason: null, version: 0);
@@ -95,21 +93,18 @@ public sealed class Seating : AggregateRoot
     /// <returns>The priced lines and the end of the hold, or the rule it breaks.</returns>
     public Result<HeldSeats, HoldSeatsRuleError> Hold(OrderId orderId, IReadOnlyCollection<SeatRequest> requests, BasePrices prices, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(requests);
-        ArgumentNullException.ThrowIfNull(prices);
-        ArgumentNullException.ThrowIfNull(time);
         if (requests.Count == 0) throw new ArgumentException("Hold at least one seat.", nameof(requests));
         var now = time.GetUtcNow();
-        if (ClosedReason is { } reason) return (HoldSeatsRuleError)new SalesClosedError(reason);
-        if (now >= StartsAt) return (HoldSeatsRuleError)new SalesClosedError(SalesClosedReason.Started);
+        if (ClosedReason is { } reason) return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(reason);
+        if (now >= StartsAt) return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(SalesClosedReason.Started);
         if (requests.Count > SeatingConstants.MaxSeatsPerOrder)
-            return (HoldSeatsRuleError)new TooManySeatsError(requests.Count, SeatingConstants.MaxSeatsPerOrder);
+            return (HoldSeatsRuleError)new SeatingErrors.TooManySeats(requests.Count, SeatingConstants.MaxSeatsPerOrder);
         var duplicates = requests.GroupBy(request => request.Seat, StringComparer.Ordinal).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
-        if (duplicates.Count > 0) return (HoldSeatsRuleError)new DuplicateSeatsError(Labels(duplicates));
+        if (duplicates.Count > 0) return (HoldSeatsRuleError)new SeatingErrors.DuplicateSeats(Labels(duplicates));
         var unknown = requests.Where(request => !BySeatLabel.ContainsKey(request.Seat)).Select(request => request.Seat).ToList();
-        if (unknown.Count > 0) return (HoldSeatsRuleError)new UnknownSeatsError(Labels(unknown));
+        if (unknown.Count > 0) return (HoldSeatsRuleError)new SeatingErrors.UnknownSeats(Labels(unknown));
         var unavailable = requests.Where(request => SeatOf(request.Seat).IsTakenFrom(orderId, now)).Select(request => request.Seat).ToList();
-        if (unavailable.Count > 0) return (HoldSeatsRuleError)new SeatsUnavailableError(Labels(unavailable));
+        if (unavailable.Count > 0) return (HoldSeatsRuleError)new SeatingErrors.SeatsUnavailable(Labels(unavailable));
 
         var heldUntil = now.AddMinutes(SeatingConstants.HoldMinutes);
         var lines = requests.Select(request =>
@@ -137,13 +132,11 @@ public sealed class Seating : AggregateRoot
     /// <param name="seats">Its seats.</param>
     /// <param name="time">The clock.</param>
     /// <returns>Success, or the seats someone else has meanwhile.</returns>
-    public Result<SeatsUnavailableError> Sell(OrderId orderId, IReadOnlyCollection<string> seats, TimeProvider time)
+    public Result<SeatingErrors.SeatsUnavailable> Sell(OrderId orderId, IReadOnlyCollection<string> seats, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(seats);
-        ArgumentNullException.ThrowIfNull(time);
         var now = time.GetUtcNow();
         var taken = seats.Where(label => SeatOf(label).IsTakenFrom(orderId, now)).ToList();
-        if (taken.Count > 0) return new SeatsUnavailableError(Labels(taken));
+        if (taken.Count > 0) return new SeatingErrors.SeatsUnavailable(Labels(taken));
         foreach (var label in seats) SeatOf(label).Sell(orderId);
         return Result.Ok();
     }
@@ -164,7 +157,6 @@ public sealed class Seating : AggregateRoot
     /// <returns>Whether the level changed.</returns>
     public bool RecalculatePriceLevel(TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(time);
         if (ClosedReason is not null) return false;
         var now = time.GetUtcNow();
         var level = DemandPricingPolicy.LevelFor(OccupancyAt(now), StartsAt - now);

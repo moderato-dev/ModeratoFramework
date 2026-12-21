@@ -35,8 +35,8 @@ public sealed class RenameAccountEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
-                        InvalidAccountNameError e => Problems.Validation(e, nameof(RenameAccountRequest.Name)),
-                        _ => Problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountClosedError 409
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(RenameAccountRequest.Name)),
+                        _ => Problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountErrors.Closed 409
                     }))
            .WithName("RenameAccount")
            .WithSummary("Renames an account (If-Match required).")
@@ -74,8 +74,8 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
                     error => error switch
                     {
                         // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
-                        InvalidAccountNameError e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                        InvalidWithdrawalLimitError e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidName e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidWithdrawalLimit e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
                         _ => Problems.From(error),
                     });
             })

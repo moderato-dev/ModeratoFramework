@@ -16,13 +16,13 @@ public sealed record HallName
     /// <summary>Checks raw input at the edge.</summary>
     /// <param name="value">The raw name.</param>
     /// <returns>The name, or why it is not valid.</returns>
-    public static Result<HallName, InvalidHallNameError> Create(string? value)
+    public static Result<HallName, HallErrors.InvalidName> Create(string? value)
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
-            return new InvalidHallNameError(HallNameProblem.Empty);
+            return new HallErrors.InvalidName(HallNameProblem.Empty);
         if (trimmed.Length > StringLengths.Name)
-            return new InvalidHallNameError(HallNameProblem.TooLong);
+            return new HallErrors.InvalidName(HallNameProblem.TooLong);
         return new HallName(trimmed);
     }
 

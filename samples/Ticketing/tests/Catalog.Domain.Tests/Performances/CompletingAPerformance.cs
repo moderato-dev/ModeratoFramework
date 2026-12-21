@@ -30,7 +30,7 @@ public sealed class CompletingAPerformance
         var performance = OnSale();
         _time.SetUtcNow(Tomorrow().End.AddTicks(-1));
 
-        performance.Complete(_time).AssertFailure().Is<PerformanceNotEndedError>();
+        performance.Complete(_time).AssertFailure().Is<PerformanceErrors.NotEnded>();
         performance.AssertNoEventsRaised();
     }
 
@@ -39,7 +39,7 @@ public sealed class CompletingAPerformance
     {
         _time.SetUtcNow(Tomorrow().End.AddDays(1));
 
-        Assert.Equal(PerformanceState.Draft, Draft().Complete(_time).AssertFailure().Is<PerformanceNotOnSaleError>().State);
-        Assert.Equal(PerformanceState.Cancelled, Cancelled().Complete(_time).AssertFailure().Is<PerformanceNotOnSaleError>().State);
+        Assert.Equal(PerformanceState.Draft, Draft().Complete(_time).AssertFailure().Is<PerformanceErrors.NotOnSale>().State);
+        Assert.Equal(PerformanceState.Cancelled, Cancelled().Complete(_time).AssertFailure().Is<PerformanceErrors.NotOnSale>().State);
     }
 }

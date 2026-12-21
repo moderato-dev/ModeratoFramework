@@ -28,8 +28,8 @@ public sealed class RenameAccountEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
-                        InvalidAccountNameError e => Problems.Validation(e, nameof(RenameAccountRequest.Name)),
-                        _ => Problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountClosedError 409
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(RenameAccountRequest.Name)),
+                        _ => Problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountErrors.Closed 409
                     }))
            .WithName("RenameAccount")
            .WithSummary("Renames an account (If-Match required).")

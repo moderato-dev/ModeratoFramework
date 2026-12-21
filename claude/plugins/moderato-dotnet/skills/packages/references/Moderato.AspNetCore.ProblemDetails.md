@@ -26,12 +26,12 @@ app.MapPost("/customers/{customerId}/accounts", ([FromRoute] CustomerId customer
             ok => new { accountId = ok.AccountId },
             error => error switch
             {
-                InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
+                AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
                 _ => Problems.From(error),
             }));
 ```
 
-`Problems.From(new MaxAccountsReachedError(Actual: 5, Maximum: 5))` (a `RuleViolationError`) with `Accept-Language: nl`:
+`Problems.From(new AccountErrors.MaxReached(Actual: 5, Maximum: 5))` (a `RuleViolationError`) with `Accept-Language: nl`:
 ```json
 {
   "type": "https://docs.example.com/errors/accounts.max-reached",

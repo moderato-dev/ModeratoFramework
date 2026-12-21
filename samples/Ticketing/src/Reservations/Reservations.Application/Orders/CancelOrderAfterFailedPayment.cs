@@ -19,9 +19,8 @@ public sealed class CancelOrderAfterFailedPayment(IOrderRepository orders, TimeP
     /// <returns>The message outcome: handled, retry on a conflict, rejected for an unknown order.</returns>
     public async Task<MessageOutcome> HandleAsync(FailedPayment payment, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(payment);
         var order = await orders.GetAsync(payment.OrderId, cancellationToken);
-        if (order is null) return MessageOutcome.From(new OrderNotFoundError(payment.OrderId));
+        if (order is null) return MessageOutcome.From(new OrderErrors.NotFound(payment.OrderId));
         if (!order.RecordPaymentFailure(time)) return MessageOutcome.Handled;
         var saved = await orders.SaveAsync(order, cancellationToken);
         return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);

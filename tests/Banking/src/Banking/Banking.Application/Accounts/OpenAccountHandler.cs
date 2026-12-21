@@ -25,12 +25,11 @@ public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRe
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
         CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var name = AccountName.Create(request.Name);
         if (name.IsFailure) return (OpenAccountError)name.Error;
 
         var customer = await customers.GetAsync(customerId, cancellationToken);
-        if (customer is null) return (OpenAccountError)new CustomerNotFoundError(customerId);
+        if (customer is null) return (OpenAccountError)new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
         var opened = Account.Open(customer, openAccounts, name.Value, time);

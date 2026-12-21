@@ -13,7 +13,6 @@ public sealed class DiscountCodeReadStore(ReservationsDbContext db) : IDiscountC
     /// <inheritdoc />
     public Task<PagedResult<DiscountCodeListItem>> FindAsync(FindDiscountCodesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         var prefix = query.CodeStartsWith?.Trim().ToUpperInvariant();
         return db.DiscountCodes.AsNoTracking()
             .WhereIf(!string.IsNullOrEmpty(prefix), d => d.Code.StartsWith(prefix!))

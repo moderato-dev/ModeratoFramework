@@ -16,13 +16,13 @@ public sealed record PerformanceTitle
     /// <summary>Checks raw input at the edge.</summary>
     /// <param name="value">The raw title.</param>
     /// <returns>The title, or why it is not valid.</returns>
-    public static Result<PerformanceTitle, InvalidPerformanceTitleError> Create(string? value)
+    public static Result<PerformanceTitle, PerformanceErrors.InvalidTitle> Create(string? value)
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
-            return new InvalidPerformanceTitleError(PerformanceTitleProblem.Empty);
+            return new PerformanceErrors.InvalidTitle(PerformanceTitleProblem.Empty);
         if (trimmed.Length > StringLengths.Name)
-            return new InvalidPerformanceTitleError(PerformanceTitleProblem.TooLong);
+            return new PerformanceErrors.InvalidTitle(PerformanceTitleProblem.TooLong);
         return new PerformanceTitle(trimmed);
     }
 

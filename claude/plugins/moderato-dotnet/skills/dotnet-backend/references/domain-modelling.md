@@ -10,10 +10,11 @@
 
 ## Guards
 - At the edge (raw → typed value object): `Create` returns `Result<T, InvalidXError>`; `From` (generated value objects) or `FromStorage` (hand-written records, aggregates) skips the check.
-- Inside the domain: values are valid; a violation is a bug → throw (`ArgumentNullException.ThrowIfNull`).
+- Null guards only at the edge: endpoints, message and job input, external clients (their responses). Application and domain trust nullable reference types (CA1062 off): no `ThrowIfNull`. Unsure whether a value can be null → declare it nullable (`T?`) → the compiler makes the caller check.
+- Inside the domain: values are valid; a broken invariant is a bug → throw.
 
 ## Errors
-- Sealed record per error in `Domain.Shared`, derived from its error kind: `RuleViolationError("<area>.<kebab-code>")` (MOD0107); parameters are typed properties, domain identity only, never request field names. A reason is an enum (`AccountNameProblem`), not a string: the translation `select`s on its kebab-case name. Details: [results-and-errors.md](results-and-errors.md).
+- One `static partial` class per aggregate in `Domain.Shared/<Aggregate>/Errors/` (`AccountErrors`), a nested sealed record per error (`AccountErrors.NotFound(id)`), derived from its error kind: `RuleViolationError("<area>.<kebab-code>")` (MOD0107); parameters are typed properties, domain identity only, never request field names. A reason is an enum (`AccountNameProblem`), not a string: the translation `select`s on its kebab-case name. Details: [results-and-errors.md](results-and-errors.md).
 
 ## Domain events
 - `sealed record X(...) : IDomainEvent` in `Domain`; raised by the aggregate with `Raise`, dequeued by the repository on save.

@@ -22,11 +22,11 @@ public sealed class GetPaymentForOrderHandler(
     /// <param name="orderId">The order.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The payment, or not found.</returns>
-    public async Task<Result<PaymentResponse, PaymentNotFoundError>> HandleAsync(OrderId orderId, CancellationToken cancellationToken)
+    public async Task<Result<PaymentResponse, PaymentErrors.NotFound>> HandleAsync(OrderId orderId, CancellationToken cancellationToken)
     {
         var payment = await payments.FindByOrderAsync(orderId, cancellationToken);
         if (payment is null || !await authorization.CanAsync(user.Principal, payment, PaymentOperations.Read))
-            return new PaymentNotFoundError();
+            return new PaymentErrors.NotFound();
 
         return payment.ToResponse();
     }

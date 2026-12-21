@@ -15,12 +15,12 @@ public sealed class ChangeAccountSettingsHandler(IAccountRepository accounts)
     /// <summary>The current settings and the version they were read at.</summary>
     /// <param name="accountId">The account.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The patch model and version, or <see cref="AccountNotFoundError"/>.</returns>
-    public async Task<Result<(AccountPatch Model, long Version), AccountNotFoundError>> GetPatchModelAsync(
+    /// <returns>The patch model and version, or <see cref="AccountErrors.NotFound"/>.</returns>
+    public async Task<Result<(AccountPatch Model, long Version), AccountErrors.NotFound>> GetPatchModelAsync(
         AccountId accountId, CancellationToken cancellationToken) =>
         await accounts.GetAsync(accountId, cancellationToken) is { } account
             ? (new AccountPatch { Name = account.Name.Value, WithdrawalLimit = account.WithdrawalLimit.Value }, account.Version)
-            : new AccountNotFoundError(accountId);
+            : new AccountErrors.NotFound(accountId);
 
     /// <summary>Applies the patched settings.</summary>
     /// <param name="accountId">The account.</param>
@@ -31,14 +31,13 @@ public sealed class ChangeAccountSettingsHandler(IAccountRepository accounts)
     public async Task<Result<AccountResponse, ChangeAccountSettingsError>> HandleAsync(
         AccountId accountId, AccountPatch patched, long readVersion, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(patched);
         var name = AccountName.Create(patched.Name);
         if (name.IsFailure) return (ChangeAccountSettingsError)name.Error;
         var limit = WithdrawalLimit.Create(patched.WithdrawalLimit);
         if (limit.IsFailure) return (ChangeAccountSettingsError)limit.Error;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
-        if (account is null) return (ChangeAccountSettingsError)new AccountNotFoundError(accountId);
+        if (account is null) return (ChangeAccountSettingsError)new AccountErrors.NotFound(accountId);
         if (account.Version != readVersion) return (ChangeAccountSettingsError)new ConcurrencyConflictError();
 
         var renamed = account.Rename(name.Value);

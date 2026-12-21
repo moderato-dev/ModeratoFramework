@@ -21,7 +21,7 @@ public sealed class CancelOrderJob(IOrderRepository orders, TimeProvider time) :
         ArgumentNullException.ThrowIfNull(args);
         var order = await orders.GetAsync(args.OrderId, cancellationToken);
         if (order is null)
-            return JobOutcome.From(new OrderNotFoundError(args.OrderId));
+            return JobOutcome.From(new OrderErrors.NotFound(args.OrderId));
         if (order.IsFinal)
             return JobOutcome.Succeeded;
         var cancelled = order.Cancel(args.Reason, time);

@@ -42,8 +42,8 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
                     error => error switch
                     {
                         // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
-                        InvalidAccountNameError e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                        InvalidWithdrawalLimitError e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidName e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidWithdrawalLimit e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
                         _ => Problems.From(error),
                     });
             })

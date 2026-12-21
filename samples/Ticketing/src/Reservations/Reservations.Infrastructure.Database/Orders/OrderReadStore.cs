@@ -13,7 +13,6 @@ public sealed class OrderReadStore(ReservationsDbContext db) : IOrderReadStore
     /// <inheritdoc />
     public Task<PagedResult<OrderListItem>> FindAsync(FindOrdersQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return db.Orders.AsNoTracking()
             .WhereIf(query.PerformanceId is not null, o => o.PerformanceId == query.PerformanceId)
             .WhereIf(query.State is not null, o => o.State == query.State)

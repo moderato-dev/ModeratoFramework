@@ -24,7 +24,6 @@ public sealed class OrderRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Order order, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(order);
         await dispatcher.DispatchAsync(order.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(order, cancellationToken);
     }

@@ -28,7 +28,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
                     ok => new { accountId = ok.AccountId },
                     error => error switch
                     {
-                        InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
                         _ => Problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
                     }))
            .WithName("OpenAccount")

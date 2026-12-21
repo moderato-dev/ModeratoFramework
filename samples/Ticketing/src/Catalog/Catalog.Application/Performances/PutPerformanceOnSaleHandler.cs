@@ -19,7 +19,7 @@ public sealed class PutPerformanceOnSaleHandler(IPerformanceRepository performan
     public async Task<Result<PutPerformanceOnSaleError>> HandleAsync(PerformanceId performanceId, CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return (PutPerformanceOnSaleError)new PerformanceNotFoundError(performanceId);
+        if (performance is null) return (PutPerformanceOnSaleError)new PerformanceErrors.NotFound(performanceId);
         var hall = await halls.GetAsync(performance.HallId, cancellationToken)
             ?? throw new InvalidOperationException($"Hall {performance.HallId} of performance {performanceId} does not exist.");
 

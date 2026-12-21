@@ -41,7 +41,7 @@ public sealed class PuttingAPerformanceOnSale
     {
         var performance = Draft(PricesFor(("Stalls", TicketType.Adult, 2500), ("Balcony", TicketType.Adult, 2000)));
 
-        var error = performance.PutOnSale(Hall(), _time).AssertFailure().Is<PriceListIncompleteError>();
+        var error = performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.PriceListIncomplete>();
 
         Assert.Equal((6, 8), (error.Missing, error.Required));
         Assert.Equal(PerformanceState.Draft, performance.State);
@@ -54,7 +54,7 @@ public sealed class PuttingAPerformanceOnSale
         var performance = Draft(CompletePrices());
         _time.SetUtcNow(Tomorrow().Start);
 
-        performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceStartNotInFutureError>();
+        performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.StartNotInFuture>();
     }
 
     [Theory]
@@ -70,6 +70,6 @@ public sealed class PuttingAPerformanceOnSale
             _ => Completed(),
         };
 
-        Assert.Equal(state, performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceNotDraftError>().State);
+        Assert.Equal(state, performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.NotDraft>().State);
     }
 }

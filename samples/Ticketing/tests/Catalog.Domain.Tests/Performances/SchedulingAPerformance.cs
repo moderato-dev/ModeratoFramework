@@ -26,8 +26,8 @@ public sealed class SchedulingAPerformance
     [Fact]
     public void A_performance_ends_after_it_starts()
     {
-        PerformanceTimes.Create(Now.AddHours(2), Now.AddHours(2)).AssertFailure().Is<InvalidPerformanceTimesError>();
-        PerformanceTimes.Create(Now.AddHours(2), Now.AddHours(1)).AssertFailure().Is<InvalidPerformanceTimesError>();
+        PerformanceTimes.Create(Now.AddHours(2), Now.AddHours(2)).AssertFailure().Is<PerformanceErrors.InvalidTimes>();
+        PerformanceTimes.Create(Now.AddHours(2), Now.AddHours(1)).AssertFailure().Is<PerformanceErrors.InvalidTimes>();
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SchedulingAPerformance
     {
         var value = title == "201" ? new string('x', StringLengths.Name + 1) : title;
 
-        Assert.Equal(problem, PerformanceTitle.Create(value).AssertFailure().Is<InvalidPerformanceTitleError>().Reason);
+        Assert.Equal(problem, PerformanceTitle.Create(value).AssertFailure().Is<PerformanceErrors.InvalidTitle>().Reason);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class SchedulingAPerformance
     {
         var past = PerformanceTimes.FromStorage(Now.AddMinutes(-1), Now.AddHours(2));
 
-        Performance.Schedule(Hall(), SwanLake, past, [], Time).AssertFailure().Is<PerformanceStartNotInFutureError>();
+        Performance.Schedule(Hall(), SwanLake, past, [], Time).AssertFailure().Is<PerformanceErrors.StartNotInFuture>();
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class SchedulingAPerformance
     {
         var other = Slot(Tomorrow().Start.AddHours(1), Tomorrow().End.AddHours(1));
 
-        var error = Performance.Schedule(Hall(), SwanLake, Tomorrow(), [other], Time).AssertFailure().Is<PerformanceOverlapsError>();
+        var error = Performance.Schedule(Hall(), SwanLake, Tomorrow(), [other], Time).AssertFailure().Is<PerformanceErrors.Overlaps>();
 
         Assert.Equal((other.PerformanceId, 60), (error.OtherPerformanceId, error.TurnaroundMinutes));
     }
@@ -74,7 +74,7 @@ public sealed class SchedulingAPerformance
     {
         var previous = Slot(Tomorrow().Start.AddHours(-3), Tomorrow().Start.AddMinutes(-59));
 
-        Performance.Schedule(Hall(), SwanLake, Tomorrow(), [previous], Time).AssertFailure().Is<PerformanceOverlapsError>();
+        Performance.Schedule(Hall(), SwanLake, Tomorrow(), [previous], Time).AssertFailure().Is<PerformanceErrors.Overlaps>();
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class SchedulingAPerformance
     {
         var next = Slot(Tomorrow().End.AddMinutes(59), Tomorrow().End.AddHours(3));
 
-        Performance.Schedule(Hall(), SwanLake, Tomorrow(), [next], Time).AssertFailure().Is<PerformanceOverlapsError>();
+        Performance.Schedule(Hall(), SwanLake, Tomorrow(), [next], Time).AssertFailure().Is<PerformanceErrors.Overlaps>();
     }
 
     [Fact]

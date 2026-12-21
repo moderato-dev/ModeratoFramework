@@ -5,8 +5,8 @@ namespace Moderato.Results;
 /// <summary>
 /// An expected business failure. Derive a sealed record per error from one error kind (<see cref="NotFoundError"/>,
 /// <see cref="InvalidReferenceError"/>, <see cref="StateConflictError"/>, <see cref="RuleViolationError"/>, <see cref="InvalidError"/>,
-/// <see cref="ConcurrencyError"/>), with typed parameters:
-/// <c>public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");</c>
+/// <see cref="ConcurrencyError"/>), with typed parameters, nested in its aggregate's static <c>AccountErrors</c> class:
+/// <c>public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");</c>
 /// </summary>
 /// <param name="Code">Stable code <c>area.code</c>; also the translation key.</param>
 public abstract record DomainError(string Code)

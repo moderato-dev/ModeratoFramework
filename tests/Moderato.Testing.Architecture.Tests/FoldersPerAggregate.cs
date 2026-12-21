@@ -37,7 +37,7 @@ public sealed class FoldersPerAggregate : IDisposable
 
         var message = Violations.Of(() => Conventions(shared, domain, application, api).FoldersFollowTheAggregate());
 
-        Assert.Contains("Banking.Domain.Shared.Accounts.AccountNotFoundError", message, StringComparison.Ordinal);
+        Assert.Contains("Banking.Domain.Shared.Accounts.AccountErrors", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Domain.Shared.Accounts.OpenAccountError", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Domain.Accounts.AccountOpened", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Application.Accounts.OpenAccount.OpenAccountHandler", message, StringComparison.Ordinal);
@@ -46,6 +46,24 @@ public sealed class FoldersPerAggregate : IDisposable
         Assert.Contains("Banking.Application.Accounts.PayWelcomeBonus.PayWelcomeBonusArgs", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Api.Accounts.OpenAccount.OpenAccountEndpoint", message, StringComparison.Ordinal);
         Assert.DoesNotContain("AccountId", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_domain_error_not_nested_in_its_aggregates_errors_class_is_listed()
+    {
+        var (shared, domain, application, api) = Module(
+            errorsNamespace: "Banking.Domain.Shared.Accounts.Errors",
+            eventsNamespace: "Banking.Domain.Accounts.Events",
+            handlersNamespace: "Banking.Application.Accounts",
+            eventHandlersNamespace: "Banking.Application.Accounts.EventHandlers",
+            jobsNamespace: "Banking.Application.Accounts.Jobs",
+            endpointsNamespace: "Banking.Api.Accounts",
+            isBundled: false);
+
+        var message = Violations.Of(() => Conventions(shared, domain, application, api).FoldersFollowTheAggregate());
+
+        Assert.Contains("Banking.Domain.Shared.Accounts.Errors.AccountNotFoundError", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("OpenAccountError", message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -61,8 +79,12 @@ public sealed class FoldersPerAggregate : IDisposable
         string handlersNamespace,
         string eventHandlersNamespace,
         string jobsNamespace,
-        string endpointsNamespace)
+        string endpointsNamespace,
+        bool isBundled = true)
     {
+        var error = isBundled
+            ? """public static class AccountErrors { public sealed record NotFound() : DomainError("banking.account-not-found"); }"""
+            : """public sealed record AccountNotFoundError() : DomainError("banking.account-not-found");""";
         var shared = _sample.Add("Banking.Domain.Shared", $$"""
             using Moderato.Results;
             namespace Banking.Domain.Shared.Accounts
@@ -71,7 +93,7 @@ public sealed class FoldersPerAggregate : IDisposable
             }
             namespace {{errorsNamespace}}
             {
-                public sealed record AccountNotFoundError() : DomainError("banking.account-not-found");
+                {{error}}
                 public abstract record OpenAccountError;
             }
             """);

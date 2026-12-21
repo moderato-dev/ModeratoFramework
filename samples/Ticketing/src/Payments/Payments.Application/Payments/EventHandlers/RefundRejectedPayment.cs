@@ -18,7 +18,7 @@ public sealed class RefundRejectedPayment(IPaymentRepository payments) : IIntegr
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var payment = await payments.GetAsync(new PaymentId(integrationEvent.PaymentId), cancellationToken);
-        if (payment is null) return MessageOutcome.From(new PaymentNotFoundError());
+        if (payment is null) return MessageOutcome.From(new PaymentErrors.NotFound());
         var requested = payment.RequestRefund($"Payment rejected by the order: {integrationEvent.Reason}");
         if (requested.IsFailure) return MessageOutcome.From(requested.Error);
         var saved = await payments.SaveAsync(payment, cancellationToken);

@@ -16,12 +16,11 @@ public sealed class RegisterCustomerHandler(ICustomerRepository customers, ISanc
     public async Task<Result<RegisterCustomerResponse, RegisterCustomerError>> HandleAsync(
         RegisterCustomerRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var name = CustomerName.Create(request.Name);
         if (name.IsFailure) return (RegisterCustomerError)name.Error;
 
         if (await screening.IsListedAsync(name.Value, cancellationToken))
-            return (RegisterCustomerError)new CustomerSanctionedError();
+            return (RegisterCustomerError)new CustomerErrors.Sanctioned();
 
         var customer = Customer.Register(name.Value, request.OnlineBankingUserId);
         var customerId = await customers.AddAsync(customer, cancellationToken);

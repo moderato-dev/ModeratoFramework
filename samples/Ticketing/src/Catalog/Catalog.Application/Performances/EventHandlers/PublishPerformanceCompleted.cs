@@ -10,8 +10,6 @@ public sealed class PublishPerformanceCompleted : IDomainEventHandler<Performanc
     /// <inheritdoc />
     public ValueTask HandleAsync(PerformanceCompleted domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(new PerformanceCompletedIntegrationEvent(domainEvent.PerformanceId, domainEvent.HallId, domainEvent.CompletedAt),
             domainEvent.PerformanceId.ToString());
         return ValueTask.CompletedTask;

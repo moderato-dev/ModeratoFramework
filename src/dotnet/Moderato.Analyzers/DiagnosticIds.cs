@@ -68,4 +68,7 @@ public static class DiagnosticIds
 
     /// <summary>Suppresses CA2225 (named alternate) on a conversion operator inside a <c>union</c>.</summary>
     public const string UnionOperatorSuppression = "MODS0002";
+
+    /// <summary>Suppresses CA1034 (nested visible type) on a domain error nested in a static <c>*Errors</c> class.</summary>
+    public const string NestedErrorSuppression = "MODS0003";
 }

@@ -26,7 +26,7 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
                     ok => new { customerId = ok.CustomerId },
                     error => error switch
                     {
-                        InvalidCustomerNameError e => Problems.Validation(e, nameof(RegisterCustomerRequest.Name)),
+                        CustomerErrors.InvalidName e => Problems.Validation(e, nameof(RegisterCustomerRequest.Name)),
                         _ => Problems.From(error),
                     }))
            .WithName("RegisterCustomer")

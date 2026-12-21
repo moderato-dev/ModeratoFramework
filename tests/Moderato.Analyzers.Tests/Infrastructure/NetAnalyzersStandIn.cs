@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Moderato.Analyzers.Tests.Infrastructure;
 
 /// <summary>
-/// Raises CA1815 on every struct and CA2225 on every conversion operator, where the .NET analyzers report them, so the
-/// union suppressor can be tested without loading the SDK's analyzer assembly.
+/// Raises CA1815 on every struct, CA2225 on every conversion operator and CA1034 on every public nested type, where the .NET
+/// analyzers report them, so the suppressors can be tested without loading the SDK's analyzer assembly.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 internal sealed class NetAnalyzersStandIn : DiagnosticAnalyzer
@@ -20,8 +20,11 @@ internal sealed class NetAnalyzersStandIn : DiagnosticAnalyzer
     public static readonly DiagnosticDescriptor NamedAlternate = new(
         "CA2225", "Operator overloads have named alternates", "Provide a named alternate for {0}", "Usage", DiagnosticSeverity.Warning, true);
 
+    public static readonly DiagnosticDescriptor NestedVisibleType = new(
+        "CA1034", "Nested types should not be visible", "Do not nest type {0}", "Design", DiagnosticSeverity.Warning, true);
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(ValueTypeEquality, NamedAlternate);
+        ImmutableArray.Create(ValueTypeEquality, NamedAlternate, NestedVisibleType);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -32,6 +35,8 @@ internal sealed class NetAnalyzersStandIn : DiagnosticAnalyzer
             {
                 if (c.Symbol is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsRecord: false } type)
                     c.ReportDiagnostic(Diagnostic.Create(ValueTypeEquality, type.Locations[0], type.Name));
+                if (c.Symbol is INamedTypeSymbol { ContainingType: not null, DeclaredAccessibility: Accessibility.Public } nested)
+                    c.ReportDiagnostic(Diagnostic.Create(NestedVisibleType, nested.Locations[0], nested.Name));
             },
             SymbolKind.NamedType);
         context.RegisterSymbolAction(

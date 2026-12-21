@@ -24,10 +24,6 @@ public sealed class OrderAuthorizationHandler : AuthorizationHandler<OperationAu
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Order resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(requirement);
-        ArgumentNullException.ThrowIfNull(resource);
-
         var isOwner = string.Equals(context.User.FindUserId(), resource.CustomerId, StringComparison.Ordinal);
         var isAllowed = requirement == OrderOperations.Read ? isOwner || CanReadEveryOrder(context.User)
             : requirement == OrderOperations.Change && (isOwner || context.User.HasPermission(ReservationsPermissions.OrdersManage));

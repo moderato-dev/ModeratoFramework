@@ -13,7 +13,6 @@ public sealed class HallReadStore(CatalogDbContext db) : IHallReadStore
     /// <inheritdoc />
     public Task<PagedResult<HallListItem>> ListAsync(ListHallsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return db.Halls.AsNoTracking()
             .WhereIf(!string.IsNullOrWhiteSpace(query.Search), h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
             .OrderBy(h => h.Name).ThenBy(h => h.Id)

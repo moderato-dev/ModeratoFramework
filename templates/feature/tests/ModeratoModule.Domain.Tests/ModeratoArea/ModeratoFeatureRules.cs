@@ -9,7 +9,7 @@ public sealed class ModeratoFeatureRules
         Assert.Fail(
             "ModeratoFeature has no rules yet. Replace this test with the first rule of the ModeratoAggregate as a sentence " +
             "(\"A closed account cannot be reopened\"), watch it fail for the right reason, then make it pass. Repeat per rule, " +
-            "then replace the placeholder error ModeratoFeatureNotAllowedError.");
+            "then replace the placeholder error ModeratoAggregateErrors.ModeratoFeatureNotAllowed.");
 //#else
         Assert.Fail(
             "ModeratoFeature has no specification yet. Replace this test with what the list contains and in which order, " +

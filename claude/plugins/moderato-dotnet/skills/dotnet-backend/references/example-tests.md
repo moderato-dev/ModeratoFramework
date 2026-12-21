@@ -39,7 +39,7 @@ public sealed class OpeningAnAccount
         var customer = StoredCustomers.Active();
         customer.Block();
 
-        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerBlockedError>();
+        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerErrors.Blocked>();
 
         Assert.Equal(StoredCustomers.Id, error.CustomerId);
     }

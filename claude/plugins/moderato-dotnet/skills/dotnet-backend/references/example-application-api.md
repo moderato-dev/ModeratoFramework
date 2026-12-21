@@ -32,12 +32,11 @@ public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRe
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
         CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var name = AccountName.Create(request.Name);
         if (name.IsFailure) return (OpenAccountError)name.Error;
 
         var customer = await customers.GetAsync(customerId, cancellationToken);
-        if (customer is null) return (OpenAccountError)new CustomerNotFoundError(customerId);
+        if (customer is null) return (OpenAccountError)new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
         var opened = Account.Open(customer, openAccounts, name.Value, time);
@@ -65,7 +64,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
                     ok => new { accountId = ok.AccountId },
                     error => error switch
                     {
-                        InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
                         _ => Problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
                     }))
            .WithName("OpenAccount")

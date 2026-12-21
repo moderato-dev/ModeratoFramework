@@ -18,24 +18,24 @@ public sealed class ApplyingTheRulesOfADiscountCode
         code.Deactivate();
         code.Deactivate();   // idempotent
 
-        Assert.Equal(DiscountCodeProblem.Inactive, code.CheckApplicableTo(Stored.PerformanceId, Stored.Now).AssertFailure().Is<DiscountCodeNotApplicableError>().Reason);
+        Assert.Equal(DiscountCodeProblem.Inactive, code.CheckApplicableTo(Stored.PerformanceId, Stored.Now).AssertFailure().Is<DiscountCodeErrors.NotApplicable>().Reason);
     }
 
     [Theory]
     [InlineData(-2, DiscountCodeProblem.NotYetValid)]
     [InlineData(30, DiscountCodeProblem.Expired)]
     public void A_code_applies_only_in_its_validity(int days, DiscountCodeProblem expected) =>
-        Assert.Equal(expected, Stored.Code().CheckApplicableTo(Stored.PerformanceId, Stored.Now.AddDays(days)).AssertFailure().Is<DiscountCodeNotApplicableError>().Reason);
+        Assert.Equal(expected, Stored.Code().CheckApplicableTo(Stored.PerformanceId, Stored.Now.AddDays(days)).AssertFailure().Is<DiscountCodeErrors.NotApplicable>().Reason);
 
     [Fact]
     public void A_code_redeemed_as_often_as_allowed_is_exhausted() =>
         Assert.Equal(DiscountCodeProblem.Exhausted, Stored.Code(maxRedemptions: 2, redemptions: [new OrderId(Guid.NewGuid()), new OrderId(Guid.NewGuid())])
-            .CheckApplicableTo(Stored.PerformanceId, Stored.Now).AssertFailure().Is<DiscountCodeNotApplicableError>().Reason);
+            .CheckApplicableTo(Stored.PerformanceId, Stored.Now).AssertFailure().Is<DiscountCodeErrors.NotApplicable>().Reason);
 
     [Fact]
     public void A_code_for_one_performance_does_not_apply_to_another() =>
         Assert.Equal(DiscountCodeProblem.OtherPerformance,
-            Stored.Code(performanceId: Stored.PerformanceId).CheckApplicableTo(Stored.OtherPerformanceId, Stored.Now).AssertFailure().Is<DiscountCodeNotApplicableError>().Reason);
+            Stored.Code(performanceId: Stored.PerformanceId).CheckApplicableTo(Stored.OtherPerformanceId, Stored.Now).AssertFailure().Is<DiscountCodeErrors.NotApplicable>().Reason);
 
     [Fact]
     public void A_paid_order_redeems_the_code_once_however_often_it_is_told()

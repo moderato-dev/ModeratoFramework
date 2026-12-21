@@ -36,6 +36,6 @@ public sealed class ReadingAPriceListFromAnotherModule(CatalogApi api) : IClassF
 
         var result = await scope.ServiceProvider.GetRequiredService<ICatalogPerformances>().GetPriceListAsync(performanceId, Cancellation);
 
-        Assert.Equal(performanceId, result.AssertFailure().Is<PerformanceNotFoundError>().PerformanceId);
+        Assert.Equal(performanceId, result.AssertFailure().Is<PerformanceErrors.NotFound>().PerformanceId);
     }
 }

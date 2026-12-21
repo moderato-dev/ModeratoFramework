@@ -24,7 +24,7 @@ public sealed class SettlePaymentForCancelledOrder(IPaymentRepository payments, 
             return await cancellation.CancelAsync(new OrderId(integrationEvent.OrderId.Value), cancellationToken);
 
         var payment = await payments.GetAsync(new PaymentId(paid), cancellationToken);
-        if (payment is null) return MessageOutcome.From(new PaymentNotFoundError());
+        if (payment is null) return MessageOutcome.From(new PaymentErrors.NotFound());
         var requested = payment.RequestRefund($"Order cancelled: {integrationEvent.Reason}");
         if (requested.IsFailure) return MessageOutcome.From(requested.Error);
         var saved = await payments.SaveAsync(payment, cancellationToken);

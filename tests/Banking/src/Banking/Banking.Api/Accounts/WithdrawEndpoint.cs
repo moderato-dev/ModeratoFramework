@@ -24,7 +24,7 @@ public sealed class WithdrawEndpoint : IEndpoint
              CancellationToken cancellationToken) =>
                 handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
                 {
-                    InvalidAmountError e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
+                    AccountErrors.InvalidAmount e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
                     _ => Problems.From(error),
                 }))
            .WithName("Withdraw")

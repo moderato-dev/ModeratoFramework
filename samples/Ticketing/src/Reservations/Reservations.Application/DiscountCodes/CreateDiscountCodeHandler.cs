@@ -19,11 +19,10 @@ public sealed class CreateDiscountCodeHandler(IDiscountCodeRepository discountCo
     /// <returns>The new code, or why it was refused.</returns>
     public async Task<Result<CreateDiscountCodeResponse, CreateDiscountCodeError>> HandleAsync(CreateDiscountCodeRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var created = DiscountCode.Create(request.Code, request.Percentage, request.ValidFrom, request.ValidUntil, request.MaxRedemptions, request.PerformanceId, time);
         if (created.IsFailure) return (CreateDiscountCodeError)created.Error;
         if (await discountCodes.FindByCodeAsync(created.Value.Code, cancellationToken) is not null)
-            return (CreateDiscountCodeError)new DiscountCodeNotAvailableError(created.Value.Code);
+            return (CreateDiscountCodeError)new DiscountCodeErrors.NotAvailable(created.Value.Code);
         var saved = await discountCodes.SaveAsync(created.Value, cancellationToken);
         return saved.IsFailure
             ? throw new InvalidOperationException("A new discount code cannot conflict: its ID is new.")

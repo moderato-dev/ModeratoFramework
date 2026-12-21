@@ -32,7 +32,7 @@ public sealed class CreatingAHall
         var result = HallName.Create(name);
 
         if (problem is null) result.AssertSuccess();
-        else Assert.Equal(problem, result.AssertFailure().Is<InvalidHallNameError>().Reason);
+        else Assert.Equal(problem, result.AssertFailure().Is<HallErrors.InvalidName>().Reason);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class CreatingAHall
     {
         HallName.Create(new string('x', StringLengths.Name)).AssertSuccess();
 
-        var error = HallName.Create(new string('x', StringLengths.Name + 1)).AssertFailure().Is<InvalidHallNameError>();
+        var error = HallName.Create(new string('x', StringLengths.Name + 1)).AssertFailure().Is<HallErrors.InvalidName>();
 
         Assert.Equal(HallNameProblem.TooLong, error.Reason);
     }
@@ -50,7 +50,7 @@ public sealed class CreatingAHall
     {
         HallLayout.Create(StoredHalls.ZonesWithSeats(500)).AssertSuccess();
 
-        var error = HallLayout.Create(StoredHalls.ZonesWithSeats(501)).AssertFailure().Is<HallCapacityExceededError>();
+        var error = HallLayout.Create(StoredHalls.ZonesWithSeats(501)).AssertFailure().Is<HallErrors.CapacityExceeded>();
 
         Assert.Equal((501, 500), (error.Actual, error.Maximum));
     }
@@ -62,7 +62,7 @@ public sealed class CreatingAHall
         [
             new Zone("Stalls", [new SeatRow("A", ["A1", "A2"])]),
             new Zone("Balcony", [new SeatRow("A", ["A2"])]),
-        ]).AssertFailure().Is<InvalidHallLayoutError>();
+        ]).AssertFailure().Is<HallErrors.InvalidLayout>();
 
         Assert.Equal((HallLayoutProblem.DuplicateSeatLabel, "A2"), (error.Problem, error.Subject));
     }
@@ -74,7 +74,7 @@ public sealed class CreatingAHall
         [
             new Zone("Stalls", [new SeatRow("A", ["A1"])]),
             new Zone("stalls", [new SeatRow("B", ["B1"])]),
-        ]).AssertFailure().Is<InvalidHallLayoutError>();
+        ]).AssertFailure().Is<HallErrors.InvalidLayout>();
 
         Assert.Equal((HallLayoutProblem.DuplicateZoneName, "stalls"), (error.Problem, error.Subject));
     }
@@ -82,9 +82,9 @@ public sealed class CreatingAHall
     [Fact]
     public void A_hall_has_seats_and_every_zone_and_every_row_has_at_least_one()
     {
-        var noZones = HallLayout.Create([]).AssertFailure().Is<InvalidHallLayoutError>();
-        var emptyZone = HallLayout.Create([new Zone("Stalls", [])]).AssertFailure().Is<InvalidHallLayoutError>();
-        var emptyRow = HallLayout.Create([new Zone("Stalls", [new SeatRow("A", [])])]).AssertFailure().Is<InvalidHallLayoutError>();
+        var noZones = HallLayout.Create([]).AssertFailure().Is<HallErrors.InvalidLayout>();
+        var emptyZone = HallLayout.Create([new Zone("Stalls", [])]).AssertFailure().Is<HallErrors.InvalidLayout>();
+        var emptyRow = HallLayout.Create([new Zone("Stalls", [new SeatRow("A", [])])]).AssertFailure().Is<HallErrors.InvalidLayout>();
 
         Assert.Equal(HallLayoutProblem.NoSeats, noZones.Problem);
         Assert.Equal((HallLayoutProblem.EmptyZone, "Stalls"), (emptyZone.Problem, emptyZone.Subject));
@@ -94,7 +94,7 @@ public sealed class CreatingAHall
     [Fact]
     public void Zone_row_and_seat_labels_are_not_blank()
     {
-        var error = HallLayout.Create([new Zone("Stalls", [new SeatRow("A", ["A1", " "])])]).AssertFailure().Is<InvalidHallLayoutError>();
+        var error = HallLayout.Create([new Zone("Stalls", [new SeatRow("A", ["A1", " "])])]).AssertFailure().Is<HallErrors.InvalidLayout>();
 
         Assert.Equal(HallLayoutProblem.BlankLabel, error.Problem);
     }

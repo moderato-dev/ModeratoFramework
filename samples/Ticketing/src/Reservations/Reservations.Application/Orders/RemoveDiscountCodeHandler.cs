@@ -25,7 +25,7 @@ public sealed class RemoveDiscountCodeHandler(
     {
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
-            return (RemoveDiscountCodeError)new OrderNotFoundError(orderId);
+            return (RemoveDiscountCodeError)new OrderErrors.NotFound(orderId);
 
         if (order.DiscountCode is null && order.State == OrderState.Pending) return Result.Ok();   // nothing to remove: no save
         var removed = order.RemoveDiscountCode();

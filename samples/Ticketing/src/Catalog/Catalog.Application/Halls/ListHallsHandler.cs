@@ -13,7 +13,6 @@ public sealed class ListHallsHandler(IHallReadStore readStore)
     /// <returns>The page.</returns>
     public Task<PagedResult<HallListItem>> HandleAsync(ListHallsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return readStore.ListAsync(query, cancellationToken);
     }
 }

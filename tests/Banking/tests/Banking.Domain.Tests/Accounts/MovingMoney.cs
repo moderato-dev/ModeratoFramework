@@ -36,7 +36,7 @@ public sealed class MovingMoney
     {
         var account = OpenAccount(balance: 30m);
 
-        var error = account.Withdraw(Euro(30.01m)).AssertFailure().Is<InsufficientFundsError>();
+        var error = account.Withdraw(Euro(30.01m)).AssertFailure().Is<AccountErrors.InsufficientFunds>();
 
         Assert.Equal((30m, 30.01m, 30m), (error.Balance, error.Requested, account.Balance));
     }
@@ -46,7 +46,7 @@ public sealed class MovingMoney
     {
         var account = OpenAccount(balance: 5_000m);
 
-        var error = account.Withdraw(Euro(AccountConstants.DefaultWithdrawalLimit + 1)).AssertFailure().Is<WithdrawalLimitExceededError>();
+        var error = account.Withdraw(Euro(AccountConstants.DefaultWithdrawalLimit + 1)).AssertFailure().Is<AccountErrors.WithdrawalLimitExceeded>();
 
         Assert.Equal(AccountConstants.DefaultWithdrawalLimit, error.Limit);
     }
@@ -57,8 +57,8 @@ public sealed class MovingMoney
         var account = OpenAccount();
         account.Close().AssertSuccess();
 
-        account.Deposit(Euro(10m)).AssertFailure().Is<AccountClosedError>();
-        account.Withdraw(Euro(10m)).AssertFailure().Is<AccountClosedError>();
+        account.Deposit(Euro(10m)).AssertFailure().Is<AccountErrors.Closed>();
+        account.Withdraw(Euro(10m)).AssertFailure().Is<AccountErrors.Closed>();
     }
 
     [Theory]
@@ -67,7 +67,7 @@ public sealed class MovingMoney
     [InlineData(1_000_000.01, AmountProblem.TooLarge)]
     [InlineData(1.005, AmountProblem.TooManyDecimals)]
     public void An_amount_is_positive_whole_cents_and_at_most_a_million(decimal value, AmountProblem problem) =>
-        Assert.Equal(problem, Amount.Create(value).AssertFailure().Is<InvalidAmountError>().Reason);
+        Assert.Equal(problem, Amount.Create(value).AssertFailure().Is<AccountErrors.InvalidAmount>().Reason);
 
     [Fact]
     public void The_welcome_bonus_is_paid_once()

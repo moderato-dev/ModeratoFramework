@@ -25,7 +25,7 @@ public sealed class CreateHallEndpoint : IEndpoint
                     ok => new { hallId = ok.HallId },
                     error => error switch
                     {
-                        InvalidHallNameError e => Problems.Validation(e, nameof(CreateHallRequest.Name)),
+                        HallErrors.InvalidName e => Problems.Validation(e, nameof(CreateHallRequest.Name)),
                         _ => Problems.From(error),
                     }))
            .WithName("CreateHall")

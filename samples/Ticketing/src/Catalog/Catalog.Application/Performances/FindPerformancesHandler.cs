@@ -13,7 +13,6 @@ public sealed class FindPerformancesHandler(IPerformanceReadStore readStore)
     /// <returns>The page.</returns>
     public Task<PagedResult<PerformanceListItem>> HandleAsync(FindPerformancesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return readStore.FindAsync(query, cancellationToken);
     }
 }

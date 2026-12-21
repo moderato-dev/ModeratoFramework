@@ -23,7 +23,6 @@ public sealed class SeatingRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Seating seating, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(seating);
         await dispatcher.DispatchAsync(seating.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(seating, cancellationToken);
     }

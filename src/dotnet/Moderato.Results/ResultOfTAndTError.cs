@@ -9,7 +9,7 @@ namespace Moderato.Results;
 /// </summary>
 /// <remarks>
 /// <para>Create it implicitly from a value, an error, <see cref="Result.Ok{T}(T)"/> or <see cref="Result.Fail{TError}(TError)"/>.
-/// A union case needs one cast to its union: <c>return (OpenAccountError)new CustomerNotFoundError(id);</c>.</para>
+/// A union case needs one cast to its union: <c>return (OpenAccountError)new CustomerErrors.NotFound(id);</c>.</para>
 /// <para><c>default</c> is invalid: every member except equality and <see cref="ToString"/> throws on it.</para>
 /// </remarks>
 /// <typeparam name="T">The value on success.</typeparam>

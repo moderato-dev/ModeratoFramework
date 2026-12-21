@@ -6,7 +6,7 @@ namespace Moderato.AspNetCore.ProblemDetails;
 /// Turns a business error into Problem Details (RFC 9457), the only wire shape of an error: the translated <c>detail</c>
 /// plus the extensions <c>code</c>, <c>messageKey</c>, <c>parameters</c> and, when written, <c>traceId</c>.
 /// Map by kind with <c>error =&gt; problems.From(error)</c>; override single errors in a switch, e.g. to name the field:
-/// <c>InvalidAccountNameError e =&gt; problems.Validation(e, nameof(OpenAccountRequest.Name)), _ =&gt; problems.From(error)</c>.
+/// <c>AccountErrors.InvalidName e =&gt; problems.Validation(e, nameof(OpenAccountRequest.Name)), _ =&gt; problems.From(error)</c>.
 /// </summary>
 public interface IProblemFactory
 {

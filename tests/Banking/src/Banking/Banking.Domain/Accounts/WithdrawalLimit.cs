@@ -18,10 +18,10 @@ public readonly record struct WithdrawalLimit
     /// <summary>Checks <paramref name="value"/>.</summary>
     /// <param name="value">The input, in euro.</param>
     /// <returns>The limit, or why it is not valid.</returns>
-    public static Result<WithdrawalLimit, InvalidWithdrawalLimitError> Create(decimal value) =>
+    public static Result<WithdrawalLimit, AccountErrors.InvalidWithdrawalLimit> Create(decimal value) =>
         value is >= 0.01m and <= AccountConstants.MaxWithdrawalLimit && decimal.Round(value, 2) == value
             ? new WithdrawalLimit(value)
-            : new InvalidWithdrawalLimitError(AccountConstants.MaxWithdrawalLimit);
+            : new AccountErrors.InvalidWithdrawalLimit(AccountConstants.MaxWithdrawalLimit);
 
     /// <summary>Rebuilds a stored limit; storage only, no checks.</summary>
     /// <param name="value">The stored value.</param>

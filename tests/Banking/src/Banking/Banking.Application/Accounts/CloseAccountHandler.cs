@@ -16,7 +16,7 @@ public sealed class CloseAccountHandler(IAccountRepository accounts)
     public async Task<Result<AccountResponse, CloseAccountError>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
-        if (account is null) return (CloseAccountError)new AccountNotFoundError(accountId);
+        if (account is null) return (CloseAccountError)new AccountErrors.NotFound(accountId);
 
         var closed = account.Close();
         if (closed.IsFailure) return (CloseAccountError)closed.Error;

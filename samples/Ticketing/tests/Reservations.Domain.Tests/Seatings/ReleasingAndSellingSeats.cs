@@ -42,7 +42,7 @@ public sealed class ReleasingAndSellingSeats
         clock.Advance(TimeSpan.FromMinutes(16));
         seating.Hold(Stored.OtherOrderId, Stored.Adults("A2"), Stored.Prices(), clock).AssertSuccess();
 
-        var error = seating.Sell(Stored.OrderId, ["A1", "A2"], clock).AssertFailure().Is<SeatsUnavailableError>();
+        var error = seating.Sell(Stored.OrderId, ["A1", "A2"], clock).AssertFailure().Is<SeatingErrors.SeatsUnavailable>();
 
         Assert.Equal("A2", error.Seats);
         Assert.Equal(SeatState.Held, seating.Seats.Single(seat => seat.Label == "A1").State);   // all or nothing

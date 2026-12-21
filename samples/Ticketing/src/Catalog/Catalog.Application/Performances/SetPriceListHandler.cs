@@ -21,9 +21,8 @@ public sealed class SetPriceListHandler(IPerformanceRepository performances, IHa
     public async Task<Result<PerformanceResponse, SetPriceListError>> HandleAsync(
         PerformanceId performanceId, SetPriceListRequest request, long expectedVersion, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return (SetPriceListError)new PerformanceNotFoundError(performanceId);
+        if (performance is null) return (SetPriceListError)new PerformanceErrors.NotFound(performanceId);
         if (performance.Version != expectedVersion) return (SetPriceListError)new StaleVersionError(expectedVersion, performance.Version);
 
         var priceList = PriceList.Create(request.Prices.Select(price => new Price(price.Zone, price.TicketType, price.PriceInCents)));

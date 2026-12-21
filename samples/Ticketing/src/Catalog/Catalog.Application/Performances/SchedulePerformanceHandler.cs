@@ -24,14 +24,13 @@ public sealed class SchedulePerformanceHandler(IHallRepository halls, IPerforman
     public async Task<Result<SchedulePerformanceResponse, SchedulePerformanceError>> HandleAsync(
         SchedulePerformanceRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var title = PerformanceTitle.Create(request.Title);
         if (title.IsFailure) return (SchedulePerformanceError)title.Error;
         var times = PerformanceTimes.Create(request.StartsAt, request.EndsAt);
         if (times.IsFailure) return (SchedulePerformanceError)times.Error;
 
         var hall = await halls.GetAsync(request.HallId, cancellationToken);
-        if (hall is null) return (SchedulePerformanceError)new UnknownHallError(request.HallId);
+        if (hall is null) return (SchedulePerformanceError)new HallErrors.Unknown(request.HallId);
         var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
         var scheduled = Performance.Schedule(hall, title.Value, times.Value, schedule, time);
         if (scheduled.IsFailure) return (SchedulePerformanceError)scheduled.Error;

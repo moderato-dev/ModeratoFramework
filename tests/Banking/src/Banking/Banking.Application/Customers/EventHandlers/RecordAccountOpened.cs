@@ -20,7 +20,7 @@ public sealed class RecordAccountOpened(ICustomerRepository customers)
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
         if (customer is null)
-            return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
+            return MessageOutcome.From(new CustomerErrors.NotFound(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);

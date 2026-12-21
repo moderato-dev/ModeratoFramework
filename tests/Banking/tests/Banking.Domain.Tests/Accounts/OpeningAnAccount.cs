@@ -43,7 +43,7 @@ public sealed class OpeningAnAccount
         var customer = StoredCustomers.Active();
         customer.Block();
 
-        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerBlockedError>();
+        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerErrors.Blocked>();
 
         Assert.Equal(StoredCustomers.Id, error.CustomerId);
     }
@@ -53,7 +53,7 @@ public sealed class OpeningAnAccount
     public void A_customer_with_the_maximum_of_open_accounts_cannot_open_another()
     {
         var error = Account.Open(StoredCustomers.Active(), AccountConstants.MaxAccountsPerCustomer, Savings, Time)
-            .AssertFailure().Is<MaxAccountsReachedError>();
+            .AssertFailure().Is<AccountErrors.MaxReached>();
 
         Assert.Equal((AccountConstants.MaxAccountsPerCustomer + 1, AccountConstants.MaxAccountsPerCustomer), (error.Actual, error.Maximum));
     }

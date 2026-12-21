@@ -27,7 +27,6 @@ public sealed class PaymentRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Payment payment, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(payment);
         await dispatcher.DispatchAsync(payment.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(payment, cancellationToken);
     }

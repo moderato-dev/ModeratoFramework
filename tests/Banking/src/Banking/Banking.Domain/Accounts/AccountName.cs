@@ -17,15 +17,15 @@ public sealed partial record AccountName
     /// <summary>Checks <paramref name="value"/> at the edge.</summary>
     /// <param name="value">The input.</param>
     /// <returns>The name, or why it is not valid.</returns>
-    public static Result<AccountName, InvalidAccountNameError> Create(string? value)
+    public static Result<AccountName, AccountErrors.InvalidName> Create(string? value)
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
-            return new InvalidAccountNameError(AccountNameProblem.Empty);
+            return new AccountErrors.InvalidName(AccountNameProblem.Empty);
         if (trimmed.Length > StringLengths.Name)
-            return new InvalidAccountNameError(AccountNameProblem.TooLong);
+            return new AccountErrors.InvalidName(AccountNameProblem.TooLong);
         if (!NameRegex().IsMatch(trimmed))
-            return new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
+            return new AccountErrors.InvalidName(AccountNameProblem.InvalidCharacters);
         return new AccountName(trimmed);
     }
 

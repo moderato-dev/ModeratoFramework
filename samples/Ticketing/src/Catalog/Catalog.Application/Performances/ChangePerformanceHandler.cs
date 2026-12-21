@@ -18,11 +18,11 @@ public sealed class ChangePerformanceHandler(IPerformanceRepository performances
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The values and their version, or not found.</returns>
-    public async Task<Result<PerformancePatchModel, PerformanceNotFoundError>> GetPatchModelAsync(
+    public async Task<Result<PerformancePatchModel, PerformanceErrors.NotFound>> GetPatchModelAsync(
         PerformanceId performanceId, CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return new PerformanceNotFoundError(performanceId);
+        if (performance is null) return new PerformanceErrors.NotFound(performanceId);
         return new PerformancePatchModel(
             new PerformancePatch { Title = performance.Title.Value, StartsAt = performance.Times.Start, EndsAt = performance.Times.End },
             performance.Version);
@@ -37,9 +37,8 @@ public sealed class ChangePerformanceHandler(IPerformanceRepository performances
     public async Task<Result<PerformanceResponse, ChangePerformanceError>> HandleAsync(
         PerformanceId performanceId, PerformancePatch patched, long readVersion, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(patched);
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return (ChangePerformanceError)new PerformanceNotFoundError(performanceId);
+        if (performance is null) return (ChangePerformanceError)new PerformanceErrors.NotFound(performanceId);
         if (performance.Version != readVersion) return (ChangePerformanceError)new ConcurrencyConflictError();
 
         var title = PerformanceTitle.Create(patched.Title);

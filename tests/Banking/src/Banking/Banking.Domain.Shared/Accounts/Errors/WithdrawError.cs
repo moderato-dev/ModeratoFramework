@@ -4,14 +4,14 @@ namespace Banking.Domain.Shared.Accounts.Errors;
 
 /// <summary>Why a withdrawal fails.</summary>
 public union WithdrawError(
-    InvalidAmountError, AccountNotFoundError, AccountClosedError, InsufficientFundsError, WithdrawalLimitExceededError, ConcurrencyConflictError)
+    AccountErrors.InvalidAmount, AccountErrors.NotFound, AccountErrors.Closed, AccountErrors.InsufficientFunds, AccountErrors.WithdrawalLimitExceeded, ConcurrencyConflictError)
 {
     /// <summary>Widening: a new rule error fails the build here until it is added above.</summary>
     /// <param name="error">The rule error.</param>
     public static implicit operator WithdrawError(WithdrawRuleError error) => error switch
     {
-        AccountClosedError e => e,
-        InsufficientFundsError e => e,
-        WithdrawalLimitExceededError e => e,
+        AccountErrors.Closed e => e,
+        AccountErrors.InsufficientFunds e => e,
+        AccountErrors.WithdrawalLimitExceeded e => e,
     };
 }

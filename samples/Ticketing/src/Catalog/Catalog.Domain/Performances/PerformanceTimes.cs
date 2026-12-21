@@ -25,9 +25,9 @@ public sealed record PerformanceTimes
     /// <param name="start">The start.</param>
     /// <param name="end">The end.</param>
     /// <returns>The times, or why they are not valid.</returns>
-    public static Result<PerformanceTimes, InvalidPerformanceTimesError> Create(DateTimeOffset start, DateTimeOffset end)
+    public static Result<PerformanceTimes, PerformanceErrors.InvalidTimes> Create(DateTimeOffset start, DateTimeOffset end)
     {
-        if (end <= start) return new InvalidPerformanceTimesError();
+        if (end <= start) return new PerformanceErrors.InvalidTimes();
         return new PerformanceTimes(start.ToUniversalTime(), end.ToUniversalTime());
     }
 
@@ -45,7 +45,6 @@ public sealed record PerformanceTimes
     /// <returns><see langword="true"/> when they clash.</returns>
     public bool ClashesWith(PerformanceTimes other)
     {
-        ArgumentNullException.ThrowIfNull(other);
         return Start < other.End + Turnaround && other.Start < End + Turnaround;
     }
 

@@ -17,7 +17,6 @@ public sealed class RecordProviderNotificationHandler(IPaymentRepository payment
     /// <returns>What it did, or a conflict (the PSP retries).</returns>
     public async Task<Result<NotificationOutcome, ConcurrencyConflictError>> HandleAsync(ProviderNotification notification, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(notification);
         var payment = await payments.GetAsync(notification.PaymentId, cancellationToken);
         if (payment is null) return NotificationOutcome.UnknownPayment;
         if (payment.ProviderEvents.Contains(notification.EventId)) return NotificationOutcome.Duplicate;

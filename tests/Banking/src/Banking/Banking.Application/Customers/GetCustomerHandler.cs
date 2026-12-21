@@ -12,9 +12,9 @@ public sealed class GetCustomerHandler(ICustomerRepository customers)
     /// <summary>Reads the customer.</summary>
     /// <param name="customerId">The ID.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The customer, or <see cref="CustomerNotFoundError"/> (also for another tenant's).</returns>
-    public async Task<Result<CustomerResponse, CustomerNotFoundError>> HandleAsync(CustomerId customerId, CancellationToken cancellationToken) =>
+    /// <returns>The customer, or <see cref="CustomerErrors.NotFound"/> (also for another tenant's).</returns>
+    public async Task<Result<CustomerResponse, CustomerErrors.NotFound>> HandleAsync(CustomerId customerId, CancellationToken cancellationToken) =>
         await customers.GetAsync(customerId, cancellationToken) is { } customer
             ? customer.ToResponse()
-            : new CustomerNotFoundError(customerId);
+            : new CustomerErrors.NotFound(customerId);
 }

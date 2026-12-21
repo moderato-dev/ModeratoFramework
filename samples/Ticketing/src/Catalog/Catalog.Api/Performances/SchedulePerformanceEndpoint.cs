@@ -25,8 +25,8 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
                     ok => new { performanceId = ok.PerformanceId },
                     error => error switch
                     {
-                        InvalidPerformanceTitleError e => Problems.Validation(e, nameof(SchedulePerformanceRequest.Title)),
-                        InvalidPerformanceTimesError e => Problems.Validation(e, nameof(SchedulePerformanceRequest.EndsAt)),
+                        PerformanceErrors.InvalidTitle e => Problems.Validation(e, nameof(SchedulePerformanceRequest.Title)),
+                        PerformanceErrors.InvalidTimes e => Problems.Validation(e, nameof(SchedulePerformanceRequest.EndsAt)),
                         _ => Problems.From(error),
                     }))
            .WithName("SchedulePerformance")

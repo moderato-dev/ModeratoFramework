@@ -18,7 +18,7 @@ public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWe
         ArgumentNullException.ThrowIfNull(args);
         var account = await accounts.GetAsync(args.AccountId, cancellationToken);
         if (account is null)
-            return JobOutcome.From(new AccountNotFoundError(args.AccountId));   // NotFoundError: dead at once
+            return JobOutcome.From(new AccountErrors.NotFound(args.AccountId));   // NotFoundError: dead at once
 
         if (account.IsWelcomeBonusPaid || account.IsClosed)
             return JobOutcome.Succeeded;   // idempotent: runs at least once

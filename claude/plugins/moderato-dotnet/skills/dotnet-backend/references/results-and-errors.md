@@ -2,7 +2,7 @@
 
 ## Result (ADR-0002, ADR-0018)
 - `Result<T, TError>` (with value) and `Result<TError>` (without); `TError` = C# 15 `union` of the operation's errors → compiler-checked exhaustive `switch`. No untyped `Result`.
-- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerNotFoundError(id);`.
+- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerErrors.NotFound(id);`.
 - Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms, except `_ => Problems.From(error)` / `MessageOutcome.From(error)`). Check `IsFailure`, return early; `Match` for the final mapping.
 - Expected failure (rule, external 404) → result. Unexpected (bug, unreachable after retries) → exception → generic 500.
 
@@ -10,16 +10,16 @@
 <!-- snippet: open-account-rule-error open-account-error -->
 ```csharp
 // Banking.Domain.Shared/Accounts/Errors/OpenAccountRuleError.cs — the aggregate's rules.
-public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
+public union OpenAccountRuleError(CustomerErrors.Blocked, AccountErrors.MaxReached);
 
 // Banking.Domain.Shared/Accounts/Errors/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
-public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, CustomerBlockedError, MaxAccountsReachedError)
+public union OpenAccountError(AccountErrors.InvalidName, CustomerErrors.NotFound, CustomerErrors.Blocked, AccountErrors.MaxReached)
 {
     // Widening: a new rule error fails the build here until it is added above.
     public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
     {
-        CustomerBlockedError e => e,
-        MaxAccountsReachedError e => e,
+        CustomerErrors.Blocked e => e,
+        AccountErrors.MaxReached e => e,
     };
 }
 ```
@@ -28,6 +28,7 @@ public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, Cu
 - Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none).
 
 ## Domain errors
+- Bundled per aggregate: `public static partial class OrderErrors { public sealed record NotFound(OrderId OrderId) : NotFoundError("orders.not-found"); }`, used as `new OrderErrors.NotFound(id)`; names are short (no aggregate prefix, no `Error` suffix) and cannot clash across aggregates. MODS0003 suppresses CA1034 on them; `FoldersFollowTheAggregate` lists an error outside an `*Errors` class. Use-case unions stay top-level (`PlaceOrderError`). `partial`: the feature template adds its placeholder error as a part (`OrderErrors.CancelOrder.cs`); move real errors into `OrderErrors.cs`.
 - `sealed record X(...) : <Kind>("<area>.<kebab-code>")`; code = translation key (`customers.blocked`); extra typed parameters (`Actual`, `Maximum`). A reason parameter is an enum.
 - Every error derives from one error kind (MOD0107). The kind says what went wrong in domain terms; the boundary decides the answer. Parameters carry domain identity (`AccountId`), never request field names.
 
@@ -69,7 +70,7 @@ Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`
 ```csharp
 .ToCreated("GetAccount", ok => new { accountId = ok.AccountId }, error => error switch
 {
-    InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // 400 on the field
+    AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // 400 on the field
     _ => Problems.From(error),
 })
 ```

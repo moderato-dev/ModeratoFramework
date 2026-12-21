@@ -24,7 +24,6 @@ public sealed class PerformanceRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Performance performance, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(performance);
         await dispatcher.DispatchAsync(performance.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(performance, cancellationToken);
     }
@@ -32,7 +31,6 @@ public sealed class PerformanceRepository(
     /// <inheritdoc />
     public async Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(HallId hallId, PerformanceTimes times, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(times);
         var (from, to) = times.ClashWindow();
         var rows = await db.Performances.AsNoTracking()
             .Where(p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale))

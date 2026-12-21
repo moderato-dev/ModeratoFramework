@@ -16,10 +16,10 @@ public sealed class GetSeatMapHandler(ISeatingRepository seatings, CatalogPriceL
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The seat map, or not found (also another tenant's).</returns>
-    public async Task<Result<SeatMapResponse, SeatingNotFoundError>> HandleAsync(PerformanceId performanceId, CancellationToken cancellationToken)
+    public async Task<Result<SeatMapResponse, SeatingErrors.NotFound>> HandleAsync(PerformanceId performanceId, CancellationToken cancellationToken)
     {
         var seating = await seatings.GetAsync(performanceId, cancellationToken);
-        if (seating is null) return new SeatingNotFoundError(performanceId);
+        if (seating is null) return new SeatingErrors.NotFound(performanceId);
         var priceList = await priceLists.GetAsync(performanceId, cancellationToken);
         var now = time.GetUtcNow();
         return seating.ToSeatMap(priceList, now);

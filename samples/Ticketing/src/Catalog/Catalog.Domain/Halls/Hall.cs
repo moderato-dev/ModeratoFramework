@@ -58,10 +58,9 @@ public sealed class Hall : AggregateRoot
     /// <param name="layout">The new seating.</param>
     /// <param name="futurePerformances">Performances in this hall that are not over and not cancelled.</param>
     /// <returns>Success, or why the layout stays.</returns>
-    public Result<HallHasFuturePerformancesError> ChangeLayout(HallLayout layout, int futurePerformances)
+    public Result<HallErrors.HasFuturePerformances> ChangeLayout(HallLayout layout, int futurePerformances)
     {
-        ArgumentNullException.ThrowIfNull(layout);
-        if (futurePerformances > 0) return new HallHasFuturePerformancesError(futurePerformances);
+        if (futurePerformances > 0) return new HallErrors.HasFuturePerformances(futurePerformances);
         Use(layout);
         return Result.Ok();
     }
