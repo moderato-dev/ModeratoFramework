@@ -7,7 +7,9 @@ namespace ModeratoModule.Application.Contracts;
 /// </summary>
 public static class ModeratoModulePermissions
 {
-    /// <summary>Every permission of the module, for <c>AddPermissions</c>: add each new constant here, one per line.</summary>
+    /// <summary>
+    /// Every permission of the module, for <c>AddPermissions</c>: add each new constant here, one per line.
+    /// </summary>
     public static IReadOnlyList<string> All { get; } =
         [
         ];
