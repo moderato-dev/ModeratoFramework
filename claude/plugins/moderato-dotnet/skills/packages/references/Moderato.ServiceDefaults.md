@@ -44,7 +44,7 @@ app.Run();
 |CSP|API responses: `ContentSecurityPolicy` (nothing loads). HTML pages (`text/html`, e.g. the SPA index the host serves): `HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls; inline styles, no inline scripts or `eval`; never framed). An API-only host never sends the HTML policy|
 |CORS|Only the configured origins (wildcards refused at start); none configured = no CORS|
 |Limits|Request timeout 504; body over the limit 413 (`Content-Length`, else the server's body-size feature); shutdown timeout. 413, 429 and 504 carry a Problem Details body when the host registered `AddProblemDetails` (they run before the status code pages)|
-|Rate limit|Default per user (else IP): 429 + `Retry-After`; `StrictRateLimit` policy for login and uniqueness checks|
+|Rate limit|Default per user (else IP): 429 + `Retry-After`; only requests that match an endpoint count (the built frontend's files and client-side routes do not); `StrictRateLimit` policy for login and uniqueness checks|
 
 ## Configure
 `Moderato:ServiceDefaults` (`ModeratoServiceDefaultsOptions`); code defaults first, configuration overrides; validated on start.

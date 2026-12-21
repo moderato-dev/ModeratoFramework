@@ -243,6 +243,22 @@ public sealed class ProtectingResponsesAndRequests
     }
 
     [Fact]
+    public async Task Requests_that_match_no_endpoint_such_as_the_frontend_files_do_not_count_against_the_rate_limit()
+    {
+        await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.PermitLimit = 1);
+        var client = host.CreateClient();
+
+        // One page load fetches many built files; they are cheap and come before sign-in, so they share the IP's budget (#304).
+        var files = new List<HttpResponseMessage>();
+        for (var i = 0; i < 5; i++) files.Add(await GetAsync(client, $"/assets/chunk-{i}.js"));
+        using var api = await GetAsync(client, "/ping");
+
+        Assert.All(files, file => Assert.NotEqual(HttpStatusCode.TooManyRequests, file.StatusCode));
+        Assert.Equal(HttpStatusCode.OK, api.StatusCode);
+        files.ForEach(file => file.Dispose());
+    }
+
+    [Fact]
     public async Task The_strict_policy_limits_an_endpoint_harder_than_the_default()
     {
         await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.StrictPermitLimit = 1);
