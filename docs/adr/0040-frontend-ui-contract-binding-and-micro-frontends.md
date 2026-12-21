@@ -48,6 +48,7 @@ Accepted · frontend · 2026-12-17
 - **Micro frontends:** when an app needs them, these are shared singletons: `react`, `react-dom`, `@moderato-dev/ui-contracts` (incl. the binding subpath and the app's adapter it resolves to), `@moderato-dev/shell`, `@moderato-dev/i18n` (with `i18next`, `react-i18next`), `@tanstack/react-query`, `@tanstack/react-router`; through an import map (F) by default, Module Federation (E) only when version negotiation between independently deployed remotes is needed. A spike issue decides it then; until then the `react-frontend` skill keeps "feature packages, keep switching easy".
 - **Routes (#41):** code-based routes with `lazyRouteComponent` per page (no file-based routes, so no TanStack `autoCodeSplitting`); a module package exports its routes (`routes.ts`) and the app composes them.
 - **Theming:** tokens (G) stay the only runtime theming layer; no runtime adapter swap.
+- Amendment (#292, owner 2026-12-21): component folders by **family**, no atomic levels: `ui-contracts` and every adapter group components in `actions/`, `fields/`, `form/`, `overlays/`, `navigation/`, `data/`, `feedback/`, `layout/`, one folder per component (#283). Why: a family follows what a component does, so its place is obvious; atoms/molecules/organisms invite debates about a component's level. Tests in both packages fail on a component outside a family folder.
 
 ## Rejected
 |Alternative|Why|

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { contractNames } from '../src/index.js';
@@ -8,6 +8,35 @@ import { contractStories } from '../src/storybook.js';
 const src = fileURLToPath(new URL('../src', import.meta.url));
 const barrel = readFileSync(`${src}/index.ts`, 'utf8');
 const folderOf = (name: string) => globSync(`*/${name}/${name}.contract.ts`, { cwd: src });
+const families = [
+  'actions',
+  'fields',
+  'form',
+  'overlays',
+  'navigation',
+  'data',
+  'feedback',
+  'layout',
+];
+
+describe('Component folders', () => {
+  it.each(contractNames)('%s sits in a family folder: src/<family>/<Name>/', (name) => {
+    const [file] = folderOf(name);
+    expect(families).toContain(file?.split('/')[0]);
+  });
+
+  it('use only the families, no atomic levels or other groupings', () => {
+    const folders = readdirSync(src, { withFileTypes: true }).filter((entry) =>
+      entry.isDirectory(),
+    );
+    expect(folders.map((folder) => folder.name).sort()).toEqual([...families].sort());
+  });
+
+  it.each(families)('%s/ holds component folders and shared contract types only', (family) => {
+    const loose = globSync(`${family}/*.*`, { cwd: src });
+    expect(loose.filter((file) => !file.endsWith('.contract.ts'))).toEqual([]);
+  });
+});
 
 describe('Every contract', () => {
   it.each(contractNames)(

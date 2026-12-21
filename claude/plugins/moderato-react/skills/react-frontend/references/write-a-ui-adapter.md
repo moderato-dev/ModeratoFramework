@@ -3,7 +3,7 @@
 An adapter = one package that implements every `@moderato-dev/ui-contracts` contract (e.g. a client design system). Features do not change. Reference: `src/web/packages/ui-tailwind`.
 
 ## 1. Implement the contracts
-- One folder per component: `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; styles per family (`src/<family>/<family>.module.css`) or per component.
+- One folder per component, in the contract's family folder (no atomic levels: [ui-and-styling.md](ui-and-styling.md), Folder rule): `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; styles per family (`src/<family>/<family>.module.css`) or per component.
 - Export one object typed `UiComponents`: a missing or wrong contract is a type error:
 ```ts
 // src/index.ts
