@@ -3,9 +3,8 @@ import { kebabOf, type FeatureNames } from '../names.js';
 export function listPage(n: FeatureNames) {
   return `import { useTranslation } from '@moderato-dev/i18n';
 import { PageHeader, Pagination, Stack, Table, Text, EmptyState, type TableColumn } from '@moderato-dev/ui-contracts';
-import { useRouteSearch } from '@moderato-dev/shell';
+import { useListSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
 import { list${n.pascal} } from '../../queries.js';
 import { ${n.camel}ListRoute as route } from '../../routes.js';
 
@@ -16,9 +15,9 @@ interface Item {
 
 export function ${n.pascal}ListPage() {
   const { t } = useTranslation('${n.kebab}');
-  const search = useRouteSearch(route);
-  const navigate = useNavigate();
-  const { data, isPending } = useQuery({ ...list${n.pascal}(search), placeholderData: keepPreviousData });
+  const list = useListSearch(route);
+  const { data, isPending } = useQuery({ ...list${n.pascal}(list.query), placeholderData: keepPreviousData });
+  const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => item.name },
   ];
@@ -27,6 +26,7 @@ export function ${n.pascal}ListPage() {
       <PageHeader title={t('title')} description={t('description')} />
       {data ? <Text tone="muted" testId="item-count">{t('count', { count: data.totalItems })}</Text> : null}
       <Table
+        {...list.table}
         caption={t('title')}
         columns={columns}
         rows={data?.items ?? []}
@@ -34,15 +34,7 @@ export function ${n.pascal}ListPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('empty.title')} />}
       />
-      {data && (data.totalPages ?? 0) > 1 ? (
-        <Pagination
-          page={data.page}
-          pageSize={data.pageSize}
-          totalItems={data.totalItems}
-          totalPages={data.totalPages ?? 0}
-          onPageChange={(page) => void navigate({ to: route.fullPath, search: { ...search, page } })}
-        />
-      ) : null}
+      {pages ? <Pagination {...pages} /> : null}
     </Stack>
   );
 }

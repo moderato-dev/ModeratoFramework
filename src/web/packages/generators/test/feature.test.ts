@@ -166,12 +166,21 @@ describe('The feature template', () => {
     expect(test).toContain("import { defaultPageSize } from '@moderato-dev/api';");
   });
 
+  it('keeps the list state in the URL with useListSearch (ADR-0056)', () => {
+    const page = template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx'];
+    expect(page).toContain('const list = useListSearch(route);');
+    expect(page).toContain('{...list.table}');
+    expect(page).toContain('list.pagination(data)');
+    expect(page).not.toContain('useNavigate');
+    expect(template.files['src/search.ts']).toBeUndefined();
+    expect(template.files['src/routes.ts']).toContain(
+      'search: { middlewares: [stripSearchParams(listDefaults(customerNotesSearch))] }',
+    );
+  });
+
   it('calls the list operation with the Page and PageSize the backend takes, and has no detail page', () => {
     expect(template.files['src/queries.ts']).toContain('{ Page: page, PageSize: pageSize }');
     expect(template.files['src/queries.ts']).not.toContain('search:');
-    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain(
-      'totalPages ?? 0',
-    );
     expect(Object.keys(template.files).filter((f) => f.includes('DetailPage'))).toEqual([]);
     expect(template.files['src/routes.ts']).not.toContain('Detail');
   });

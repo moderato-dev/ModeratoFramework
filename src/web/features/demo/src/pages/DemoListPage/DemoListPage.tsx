@@ -10,9 +10,8 @@ import {
   EmptyState,
   type TableColumn,
 } from '@moderato-dev/ui-contracts';
-import { useRouteSearch } from '@moderato-dev/shell';
+import { useListSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
 import { listDemo } from '../../api/index.js';
 import { demoListRoute as route } from '../../routes.js';
 
@@ -23,9 +22,12 @@ interface Item {
 
 export function DemoListPage() {
   const { t } = useTranslation('demo');
-  const search = useRouteSearch(route);
-  const navigate = useNavigate();
-  const { data, isPending } = useQuery({ ...listDemo(search), placeholderData: keepPreviousData });
+  const list = useListSearch(route);
+  const { data, isPending } = useQuery({
+    ...listDemo(list.query),
+    placeholderData: keepPreviousData,
+  });
+  const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     {
       id: 'name',
@@ -41,11 +43,14 @@ export function DemoListPage() {
         name="q"
         type="search"
         label={t('search')}
-        value={search.q}
-        onChange={(q) => void navigate({ to: route.fullPath, search: { ...search, q, page: 1 } })}
+        value={list.filters.q}
+        onChange={(q) => {
+          list.setFilters({ q });
+        }}
       />
       {data ? <Text tone="muted">{t('count', { count: data.totalItems })}</Text> : null}
       <Table
+        {...list.table}
         caption={t('title')}
         columns={columns}
         rows={data?.items ?? []}
@@ -53,17 +58,7 @@ export function DemoListPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('empty.title')} />}
       />
-      {data && data.totalPages > 1 ? (
-        <Pagination
-          page={data.page}
-          pageSize={data.pageSize}
-          totalItems={data.totalItems}
-          totalPages={data.totalPages}
-          onPageChange={(page) =>
-            void navigate({ to: route.fullPath, search: { ...search, page } })
-          }
-        />
-      ) : null}
+      {pages ? <Pagination {...pages} /> : null}
     </Stack>
   );
 }

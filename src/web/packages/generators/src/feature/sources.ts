@@ -1,21 +1,11 @@
 import type { FeatureNames } from '../names.js';
 
 export function queriesModule(n: FeatureNames, apiModule: string) {
-  return `import { list${n.pascal}Query } from '${apiModule}';
-import type { ${n.pascal}Search } from './search.js';
+  return `import type { ListQuery } from '@moderato-dev/shell';
+import { list${n.pascal}Query } from '${apiModule}';
 
 /** The list page's query: the URL state as the operation's parameters. Query and mutation options come from the app's API client. */
-export const list${n.pascal} = ({ page, pageSize }: ${n.pascal}Search) => list${n.pascal}Query({ Page: page, PageSize: pageSize });
-`;
-}
-
-export function searchModule(n: FeatureNames) {
-  return `import { defineSearch, listSearch, type SearchOf } from '@moderato-dev/shell';
-
-/** The list page's URL state: \`?page=2&q=ada&sort=name\`. */
-export const ${n.camel}SearchSchema = listSearch(['name'], { sort: 'name' });
-export const validate${n.pascal}Search = defineSearch(${n.camel}SearchSchema);
-export type ${n.pascal}Search = SearchOf<typeof ${n.camel}SearchSchema>;
+export const list${n.pascal} = ({ page, pageSize }: ListQuery) => list${n.pascal}Query({ Page: page, PageSize: pageSize });
 `;
 }
 
@@ -37,16 +27,19 @@ ${loaders}
 }
 
 export function routesModule(n: FeatureNames) {
-  return `import { rootRoute } from '@moderato-dev/shell';
-import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
+  return `import { listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
+import { createRoute, lazyRouteComponent, stripSearchParams } from '@tanstack/react-router';
 import { list${n.pascal} } from './queries.js';
-import { validate${n.pascal}Search } from './search.js';
+
+/** The list page's URL state: \`?page=2&pageSize=50\`. Sortable once the API sorts: \`listSearch(['name'], { sort: 'name' })\`. */
+const ${n.camel}Search = listSearch();
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */
 export const ${n.camel}ListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '${n.kebab}',
-  validateSearch: validate${n.pascal}Search,
+  validateSearch: ${n.camel}Search,
+  search: { middlewares: [stripSearchParams(listDefaults(${n.camel}Search))] },
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.query({ ...list${n.pascal}(deps), staleTime: 'static' }),
   component: lazyRouteComponent(() => import('./pages/${n.pascal}ListPage/${n.pascal}ListPage.js'), '${n.pascal}ListPage'),

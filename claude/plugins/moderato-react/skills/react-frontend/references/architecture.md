@@ -57,7 +57,7 @@ customer-notes/      (src/web-features/)
   src/
     queries.ts                     the list query: URL state → listCustomerNotesQuery (from @<app>/api/notes); list only, no detail page until a read-one operation exists
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
-    i18n.ts  search.ts  routes.ts  index.ts   (namespace · URL state · lazy routes · public surface)
+    i18n.ts  routes.ts  index.ts   (namespace · lazy routes with their URL state · public surface)
     pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
     components/                    parts used by > 1 page: add when needed
     lib/                           constants.ts (intervals, currency) · <enum>Tone.ts (badge tone per state): add when needed
@@ -81,10 +81,12 @@ Shared helpers live in the packages, never copied per feature: `useFormat().mone
 - `rootRoute` (shell) renders the app layout around an `<Outlet />`, with the not-found page. Features hang routes under it; the app mounts them.
 ```ts
 // src/web/features/demo/src/routes.ts
+const demoSearch = listSearch();   // sortable once the API sorts: listSearch(['name'], { sort: 'name' })
 export const demoListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo',
-  validateSearch: validateDemoSearch,
+  validateSearch: demoSearch,
+  search: { middlewares: [stripSearchParams(listDefaults(demoSearch))] },
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
   component: lazyRouteComponent(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
@@ -104,7 +106,7 @@ export const routeTree = rootRoute.addChildren(routesOf(features));
 export const router = createAppRouter(routeTree, queryClient);
 ```
 - Pages are lazy (`lazyRouteComponent` in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `src/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
-- Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router).
+- Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router); a list page with `useListSearch(route)` (shell).
 
 ## Micro-frontends
 - Real micro-frontends → shared singletons through an import map by default, Module Federation only for version negotiation (ADR-0040; skill text follows with #40); until then feature packages, keep switching easy. Keep typing; mind versioning; React only.

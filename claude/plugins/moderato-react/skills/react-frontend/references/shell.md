@@ -36,7 +36,8 @@ The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:F
 |Need|Use|
 |-|-|
 |Routes, navigation|`rootRoute`, `defineFeature`, `routesOf`, `useNavigation`, `createAppRouter`|
-|Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`, `defineSearch`, `listSearch`, `searchParam`|
+|Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`|
+|List page state in the URL (ADR-0056)|Route: `const s = listSearch(['name', 'capacity'], { sort: 'name', filters: { status: z.enum([...]) } })` (Zod mini, `z.catch` defaults, other params kept; `listSearch()` without sort), `validateSearch: s`, `search: { middlewares: [stripSearchParams(listDefaults(s))] }`. Page: `const list = useListSearch(route)` → `list.query` (query function), `<Table {...list.table} …/>` (sort → page 1), `const pages = list.pagination(data)` (`null` for one page) → `{pages ? <Pagination {...pages} /> : null}`, `list.setFilters({ q })` + `value={list.filters.q}` (page 1, debounced 300 ms, replaces history; page and sort push). `ListQuery` types a query function|
 |API client|`appFetch` (the generated client's mutator), `configureApi`, `createShellQueryClient` (retries only network/5xx, twice)|
 |Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`: a business error shows the catalogue text for `messageKey` + `parameters` (any namespace of the app's i18n that has the key), else `detail`, else `title` (ADR-0045)|
 |Colour scheme (light, dark, system)|`<ColorSchemeSelect />` (label "Colour scheme") in the layout; `useColorScheme()`; remembered per browser. Before the first paint `public/color-scheme.js` (loaded in `index.html` `<head>`; a file, not inline, because of the CSP) sets `data-color-scheme`; `startApp` re-applies it and follows other tabs (`watchColorScheme`)|
