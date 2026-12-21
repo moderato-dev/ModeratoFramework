@@ -107,5 +107,6 @@
   "refund.reasonRequired": "Geef een reden in.",
   "refund.submit": "Betaling terugbetalen",
   "refund.keep": "Betaling behouden",
-  "refund.failed": "De terugbetaling kon niet worden aangevraagd."
+  "refund.failed": "De terugbetaling kon niet worden aangevraagd.",
+  "form.tooLong": "Gebruik maximaal {max} tekens."
 }

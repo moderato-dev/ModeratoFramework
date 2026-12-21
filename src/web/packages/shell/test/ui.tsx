@@ -36,12 +36,23 @@ export const testComponents = {
         ))}
       </div>
     ),
-  TextField: ({ name, label, value, onChange, onBlur, error }: TextFieldProps) => (
+  TextField: ({
+    name,
+    label,
+    value,
+    onChange,
+    onBlur,
+    error,
+    isRequired,
+    maxLength,
+  }: TextFieldProps) => (
     <div>
       <label htmlFor={name}>{label}</label>
       <input
         id={name}
         value={value}
+        required={isRequired}
+        maxLength={maxLength}
         aria-invalid={error ? true : undefined}
         onChange={(e) => {
           onChange(e.target.value);

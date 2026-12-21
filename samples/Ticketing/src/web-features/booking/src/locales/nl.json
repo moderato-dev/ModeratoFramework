@@ -85,5 +85,6 @@
   "orders.link": "{amount} · {tickets, plural, one {# ticket} other {# tickets}}",
   "orders.empty.title": "Je hebt nog geen bestellingen",
   "orders.empty.description": "Kies een voorstelling en je plaatsen.",
-  "orders.placed": "{when, date, short} {when, time, short}"
+  "orders.placed": "{when, date, short} {when, time, short}",
+  "form.tooLong": "Gebruik maximaal {max} tekens."
 }

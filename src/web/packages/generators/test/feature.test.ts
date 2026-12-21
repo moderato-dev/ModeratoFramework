@@ -126,6 +126,11 @@ describe('The feature template', () => {
     expect(pkg.devDependencies['@tanstack/react-form']).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('can write a form schema: zod (v4, zod/mini) is a peer and dev dependency', () => {
+    expect(pkg.peerDependencies.zod).toMatch(/^\^4\./);
+    expect(pkg.devDependencies.zod).toMatch(/^4\.\d+\.\d+$/);
+  });
+
   it('has a translatable navigation label', () => {
     expect(template.files['src/index.ts']).toContain(
       "labelKey: 'title', namespace: 'customer-notes'",

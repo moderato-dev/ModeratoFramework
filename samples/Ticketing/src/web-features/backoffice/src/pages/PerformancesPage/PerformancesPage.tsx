@@ -1,10 +1,11 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
-import { useTranslation } from '@moderato-dev/i18n';
+import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
   applyServerErrors,
   bindField,
   errorSummaryOf,
-  rules,
+  fieldConstraints,
+  schemaValidation,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
@@ -27,7 +28,8 @@ import {
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { z } from 'zod/mini';
 import { catalogQueries, schedulePerformanceMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
 import { allHalls, findPerformances } from '../../queries.js';
@@ -36,7 +38,44 @@ import { Pager } from '../../components/Pager.js';
 import { performanceRoute, performancesRoute as route } from '../../routes.js';
 
 type Item = Model.PerformanceListItem;
+const titleMaxLength = 128;
+const timeLength = 5; // hh:mm
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const schedulePerformanceSchema = (t: Translation<'backoffice'>['t']) => {
+  const time = z
+    .string()
+    .check(
+      z.trim(),
+      z.minLength(1, t('performance.timeRequired')),
+      z.maxLength(timeLength, t('performance.timeInvalid')),
+      z.regex(timePattern, t('performance.timeInvalid')),
+    );
+  return z
+    .object({
+      hallId: z
+        .string(t('performance.hallRequired'))
+        .check(z.minLength(1, t('performance.hallRequired'))),
+      title: z
+        .string()
+        .check(
+          z.trim(),
+          z.minLength(1, t('performance.titleRequired')),
+          z.maxLength(titleMaxLength, t('form.tooLong', { max: titleMaxLength })),
+        ),
+      date: z
+        .string(t('performance.dateRequired'))
+        .check(z.minLength(1, t('performance.dateRequired'))),
+      startTime: time,
+      endTime: time,
+    })
+    .check(
+      z.refine((p) => p.endTime > p.startTime, {
+        error: t('performance.endBeforeStart'),
+        path: ['endTime'],
+      }),
+    );
+};
 
 export function PerformancesPage() {
   const { t } = useTranslation('backoffice');
@@ -88,6 +127,7 @@ function SchedulePerformance() {
     invalidates: [catalogQueries.all()],
   });
   const [failure, setFailure] = useState<string | undefined>();
+  const schema = useMemo(() => schedulePerformanceSchema(t), [t]);
   const form = useForm({
     defaultValues: {
       hallId: null as string | null,
@@ -96,16 +136,18 @@ function SchedulePerformance() {
       startTime: '',
       endTime: '',
     },
+    ...schemaValidation(schema),
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
+      const performance = schema.parse(value);
       // Local date and time of the browser's zone, sent as an instant.
-      const at = (time: string) => new Date(`${value.date ?? ''}T${time}`).toISOString();
+      const at = (time: string) => new Date(`${performance.date}T${time}`).toISOString();
       try {
         const created = await schedule.mutateAsync({
-          hallId: value.hallId ?? '',
-          title: value.title.trim(),
-          startsAt: at(value.startTime),
-          endsAt: at(value.endTime),
+          hallId: performance.hallId,
+          title: performance.title,
+          startsAt: at(performance.startTime),
+          endsAt: at(performance.endTime),
         });
         await navigate({
           to: performanceRoute.fullPath,
@@ -119,9 +161,6 @@ function SchedulePerformance() {
       }
     },
   });
-  const timeRule = ({ value }: { value: string }) =>
-    rules.required(t('performance.timeRequired'))({ value }) ??
-    rules.pattern(timePattern, t('performance.timeInvalid'))({ value });
   return (
     <Card title={t('performance.form')} headingLevel={2}>
       <Form
@@ -139,85 +178,57 @@ function SchedulePerformance() {
               {failure}
             </Alert>
           ) : null}
-          <form.Field
-            name="hallId"
-            validators={{ onSubmit: rules.required(t('performance.hallRequired')) }}
-          >
+          <form.Field name="hallId">
             {(field) => (
               <Select
                 {...bindField<string | null>(field)}
+                {...fieldConstraints(schema.shape.hallId)}
                 label={t('performance.hall')}
-                isRequired
                 options={(halls?.items ?? []).map((h) => ({ value: h.hallId, label: h.name }))}
                 testId="performance-hall"
               />
             )}
           </form.Field>
-          <form.Field
-            name="title"
-            validators={{
-              onSubmit: rules.required(t('performance.titleRequired')),
-              onBlur: rules.required(t('performance.titleRequired')),
-            }}
-          >
+          <form.Field name="title">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.title)}
                 label={t('performance.title')}
-                isRequired
-                maxLength={128}
                 testId="performance-title"
               />
             )}
           </form.Field>
-          <form.Field
-            name="date"
-            validators={{ onSubmit: rules.required(t('performance.dateRequired')) }}
-          >
+          <form.Field name="date">
             {(field) => (
               <DateField
                 {...bindField<string | null>(field)}
+                {...fieldConstraints(schema.shape.date)}
                 label={t('performance.date')}
-                isRequired
                 testId="performance-date"
               />
             )}
           </form.Field>
-          <form.Field name="startTime" validators={{ onSubmit: timeRule }}>
+          <form.Field name="startTime">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.startTime)}
                 label={t('performance.startTime')}
                 description={t('performance.timeHint')}
-                isRequired
-                maxLength={5}
                 pattern="([01]\d|2[0-3]):[0-5]\d"
                 inputMode="numeric"
                 testId="performance-start"
               />
             )}
           </form.Field>
-          <form.Field
-            name="endTime"
-            validators={{
-              onSubmit: ({ value, fieldApi }) => {
-                const invalid = timeRule({ value });
-                if (invalid) {
-                  return invalid;
-                }
-                return value <= fieldApi.form.getFieldValue('startTime')
-                  ? t('performance.endBeforeStart')
-                  : undefined;
-              },
-            }}
-          >
+          <form.Field name="endTime">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.endTime)}
                 label={t('performance.endTime')}
                 description={t('performance.timeHint')}
-                isRequired
-                maxLength={5}
                 pattern="([01]\d|2[0-3]):[0-5]\d"
                 inputMode="numeric"
                 testId="performance-end"

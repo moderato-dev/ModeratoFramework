@@ -108,5 +108,6 @@
   "refund.reasonRequired": "Enter a reason.",
   "refund.submit": "Refund payment",
   "refund.keep": "Keep payment",
-  "refund.failed": "The refund could not be requested."
+  "refund.failed": "The refund could not be requested.",
+  "form.tooLong": "Use at most {max} characters."
 }

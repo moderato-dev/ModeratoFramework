@@ -1,9 +1,10 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
-import { useFormat, useTranslation } from '@moderato-dev/i18n';
+import { useFormat, useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
   applyServerErrors,
   bindField,
-  rules,
+  fieldConstraints,
+  schemaValidation,
   usePermission,
   useRouteSearch,
 } from '@moderato-dev/shell';
@@ -23,7 +24,8 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { z } from 'zod/mini';
 import type * as Model from '@ticketing/api/model';
 import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
 import { findPayments } from '../../queries.js';
@@ -109,6 +111,19 @@ export function PaymentsPage() {
   );
 }
 
+const refundReasonMaxLength = 200;
+
+const refundSchema = (t: Translation<'backoffice'>['t']) =>
+  z.object({
+    reason: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, t('refund.reasonRequired')),
+        z.maxLength(refundReasonMaxLength, t('form.tooLong', { max: refundReasonMaxLength })),
+      ),
+  });
+
 function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
   const { t } = useTranslation('backoffice');
   const refund = useApiMutation(
@@ -117,15 +132,14 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
     { invalidates: [paymentsQueries.all()] },
   );
   const [failure, setFailure] = useState<string | undefined>();
+  const schema = useMemo(() => refundSchema(t), [t]);
   const form = useForm({
     defaultValues: { reason: '' },
+    ...schemaValidation(schema),
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await refund.mutateAsync({
-          paymentId: payment.paymentId,
-          body: { reason: value.reason.trim() },
-        });
+        await refund.mutateAsync({ paymentId: payment.paymentId, body: schema.parse(value) });
         onClose();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
@@ -168,19 +182,12 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
               {failure}
             </Alert>
           ) : null}
-          <form.Field
-            name="reason"
-            validators={{
-              onSubmit: rules.required(t('refund.reasonRequired')),
-              onBlur: rules.required(t('refund.reasonRequired')),
-            }}
-          >
+          <form.Field name="reason">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.reason)}
                 label={t('refund.reason')}
-                isRequired
-                maxLength={200}
                 testId="refund-reason"
               />
             )}

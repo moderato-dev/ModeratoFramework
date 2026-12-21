@@ -1,10 +1,11 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
-import { useTranslation } from '@moderato-dev/i18n';
+import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
   applyServerErrors,
   bindField,
   errorSummaryOf,
-  rules,
+  fieldConstraints,
+  schemaValidation,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
@@ -25,7 +26,8 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { z } from 'zod/mini';
 import type * as Model from '@ticketing/api/model';
 import {
   createDiscountCodeMutation,
@@ -37,7 +39,32 @@ import { Pager } from '../../components/Pager.js';
 import { discountCodesRoute as route } from '../../routes.js';
 
 type Item = Model.DiscountCodeListItem;
+const codeMaxLength = 32;
 const codePattern = /^[A-Za-z0-9-]+$/;
+const percentageMax = 100;
+
+const createCodeSchema = (t: Translation<'backoffice'>['t']) => {
+  const date = z.string(t('code.dateRequired')).check(z.minLength(1, t('code.dateRequired')));
+  const percentage = t('code.percentageRequired');
+  return z.object({
+    code: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, t('code.codeRequired')),
+        z.maxLength(codeMaxLength, t('form.tooLong', { max: codeMaxLength })),
+        z.regex(codePattern, t('code.codeInvalid')),
+      ),
+    percentage: z
+      .number(percentage)
+      .check(z.int(percentage), z.minimum(1, percentage), z.maximum(percentageMax, percentage)),
+    validFrom: date,
+    validUntil: date,
+    maxRedemptions: z
+      .number(t('code.maxRequired'))
+      .check(z.int(t('code.maxRequired')), z.minimum(1, t('code.maxRequired'))),
+  });
+};
 
 export function DiscountCodesPage() {
   const { t } = useTranslation('backoffice');
@@ -115,6 +142,7 @@ function CreateCode() {
     invalidates: [reservationsQueries.all()],
   });
   const [failure, setFailure] = useState<string | undefined>();
+  const schema = useMemo(() => createCodeSchema(t), [t]);
   const form = useForm({
     defaultValues: {
       code: '',
@@ -123,15 +151,15 @@ function CreateCode() {
       validUntil: null as string | null,
       maxRedemptions: null as number | null,
     },
+    ...schemaValidation(schema),
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
+      const valid = schema.parse(value);
       try {
         await create.mutateAsync({
-          code: value.code.trim(),
-          percentage: value.percentage ?? 0,
-          validFrom: new Date(`${value.validFrom ?? ''}T00:00`).toISOString(),
-          validUntil: new Date(`${value.validUntil ?? ''}T23:59`).toISOString(),
-          maxRedemptions: value.maxRedemptions ?? 0,
+          ...valid,
+          validFrom: new Date(`${valid.validFrom}T00:00`).toISOString(),
+          validUntil: new Date(`${valid.validUntil}T23:59`).toISOString(),
         });
         formApi.reset();
       } catch (error) {
@@ -159,85 +187,57 @@ function CreateCode() {
               {failure}
             </Alert>
           ) : null}
-          <form.Field
-            name="code"
-            validators={{
-              onSubmit: ({ value }) =>
-                rules.required(t('code.codeRequired'))({ value }) ??
-                rules.pattern(codePattern, t('code.codeInvalid'))({ value }),
-            }}
-          >
+          <form.Field name="code">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.code)}
                 label={t('code.code')}
-                isRequired
-                maxLength={32}
                 pattern="[A-Za-z0-9\-]+"
                 autoComplete="off"
                 testId="code-code"
               />
             )}
           </form.Field>
-          <form.Field
-            name="percentage"
-            validators={{
-              onSubmit: ({ value }) =>
-                value === null || value < 1 || value > 100
-                  ? t('code.percentageRequired')
-                  : undefined,
-            }}
-          >
+          <form.Field name="percentage">
             {(field) => (
               <NumberField
                 {...bindField<number | null>(field)}
+                {...fieldConstraints(schema.shape.percentage)}
                 label={t('code.percentage')}
-                isRequired
                 minValue={1}
-                maxValue={100}
+                maxValue={percentageMax}
                 step={1}
                 testId="code-percentage"
               />
             )}
           </form.Field>
-          <form.Field
-            name="validFrom"
-            validators={{ onSubmit: rules.required(t('code.dateRequired')) }}
-          >
+          <form.Field name="validFrom">
             {(field) => (
               <DateField
                 {...bindField<string | null>(field)}
+                {...fieldConstraints(schema.shape.validFrom)}
                 label={t('code.validFrom')}
-                isRequired
                 testId="code-from"
               />
             )}
           </form.Field>
-          <form.Field
-            name="validUntil"
-            validators={{ onSubmit: rules.required(t('code.dateRequired')) }}
-          >
+          <form.Field name="validUntil">
             {(field) => (
               <DateField
                 {...bindField<string | null>(field)}
+                {...fieldConstraints(schema.shape.validUntil)}
                 label={t('code.validUntil')}
-                isRequired
                 testId="code-until"
               />
             )}
           </form.Field>
-          <form.Field
-            name="maxRedemptions"
-            validators={{
-              onSubmit: ({ value }) =>
-                value === null || value < 1 ? t('code.maxRequired') : undefined,
-            }}
-          >
+          <form.Field name="maxRedemptions">
             {(field) => (
               <NumberField
                 {...bindField<number | null>(field)}
+                {...fieldConstraints(schema.shape.maxRedemptions)}
                 label={t('code.maxRedemptions')}
-                isRequired
                 minValue={1}
                 step={1}
                 testId="code-max"
