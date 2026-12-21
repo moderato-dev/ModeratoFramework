@@ -22,7 +22,7 @@ public sealed record AccountOpenedIntegrationEvent(AccountId AccountId, Customer
 ## Publish: domain event → integration event
 <!-- snippet: publish-account-opened -->
 ```csharp
-// Banking.Application/Accounts/OpenAccount/PublishAccountOpened.cs — next to the use case; it only translates.
+// Banking.Application/Accounts/EventHandlers/PublishAccountOpened.cs — in the aggregate's EventHandlers/; it only translates.
 public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
 {
     public ValueTask HandleAsync(AccountOpened domainEvent, IOutbox outbox, CancellationToken cancellationToken)
@@ -48,7 +48,7 @@ A domain event handler only translates; it never changes another aggregate. A do
 ## Subscribe
 <!-- snippet: record-account-opened -->
 ```csharp
-// Banking.Application/Customers/PrimaryAccount/RecordAccountOpened.cs
+// Banking.Application/Customers/EventHandlers/RecordAccountOpened.cs
 public sealed class RecordAccountOpened(ICustomerRepository customers)
     : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
 {

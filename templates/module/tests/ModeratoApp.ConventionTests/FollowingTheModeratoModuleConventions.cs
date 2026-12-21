@@ -44,6 +44,9 @@ public sealed class FollowingTheModeratoModuleConventions
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();
 
     [Fact]
+    public void Folders_follow_the_aggregate_with_events_errors_event_handlers_and_jobs_subfolders() => Conventions.FoldersFollowTheAggregate();
+
+    [Fact]
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
 
     [Fact]

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Banking.Domain.Shared.Customers.Errors;
 using Moderato.Contracts;
 using Moderato.StronglyTypedValues;
 

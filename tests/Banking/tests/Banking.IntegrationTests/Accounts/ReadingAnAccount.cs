@@ -1,5 +1,5 @@
 using System.Net;
-using Banking.Application.Accounts.GetAccount;
+using Banking.Application.Accounts;
 using Banking.Application.Contracts;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;

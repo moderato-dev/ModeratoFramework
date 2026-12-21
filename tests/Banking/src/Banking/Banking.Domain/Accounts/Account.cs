@@ -1,6 +1,9 @@
+using Banking.Domain.Accounts.Events;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared.Accounts;
+using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
+using Banking.Domain.Shared.Customers.Errors;
 using Moderato.Domain;
 using Moderato.Results;
 
