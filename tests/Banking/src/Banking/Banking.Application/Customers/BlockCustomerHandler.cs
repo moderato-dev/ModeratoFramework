@@ -16,7 +16,7 @@ public sealed class BlockCustomerHandler(ICustomerRepository customers)
     public async Task<Result<CustomerResponse, BlockCustomerError>> HandleAsync(CustomerId customerId, CancellationToken cancellationToken)
     {
         var customer = await customers.GetAsync(customerId, cancellationToken);
-        if (customer is null) return (BlockCustomerError)new CustomerNotFoundError(customerId);
+        if (customer is null) return (BlockCustomerError)new CustomerErrors.NotFound(customerId);
 
         customer.Block();
         var saved = await customers.SaveAsync(customer, cancellationToken);

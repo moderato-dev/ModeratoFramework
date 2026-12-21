@@ -18,10 +18,6 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Account resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(requirement);
-        ArgumentNullException.ThrowIfNull(resource);
-
         if (requirement != AccountOperations.Read)
             return;
 

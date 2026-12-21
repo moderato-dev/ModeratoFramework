@@ -6,10 +6,10 @@ namespace Moderato.Testing;
 
 /// <summary>
 /// Assertions on <see cref="Result{T, TError}"/> and <see cref="Result{TError}"/>. They return what they unwrapped, so a test reads as one line:
-/// <c>var error = result.AssertFailure().Is&lt;MaxAccountsReachedError&gt;();</c>.
+/// <c>var error = result.AssertFailure().Is&lt;AccountErrors.MaxReached&gt;();</c>.
 /// </summary>
 /// <remarks>
-/// <c>result.AssertFailure&lt;MaxAccountsReachedError&gt;()</c> is not possible: C# cannot infer <c>T</c>/<c>TError</c> while the caller names only the case,
+/// <c>result.AssertFailure&lt;AccountErrors.MaxReached&gt;()</c> is not possible: C# cannot infer <c>T</c>/<c>TError</c> while the caller names only the case,
 /// and a C# 14 extension block hides a generic method that is called with explicit type arguments (compiler limitation, .NET 11 preview SDK).
 /// </remarks>
 public static class ResultAssertions

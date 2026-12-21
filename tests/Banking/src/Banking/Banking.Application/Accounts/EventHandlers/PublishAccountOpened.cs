@@ -13,8 +13,6 @@ public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
     /// <inheritdoc />
     public ValueTask HandleAsync(AccountOpened domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(
             new AccountOpenedIntegrationEvent(domainEvent.AccountId, domainEvent.CustomerId, domainEvent.OpenedAt, domainEvent.IsFirstAccount),
             domainEvent.CustomerId.ToString());   // partition: one customer's events in order

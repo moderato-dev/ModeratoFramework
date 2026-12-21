@@ -66,12 +66,10 @@ public sealed class Account : AggregateRoot
     /// <returns>The new account, not stored yet, or the rule it breaks.</returns>
     public static Result<Account, OpenAccountRuleError> Open(Customer customer, int openAccounts, AccountName name, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(customer);
-        ArgumentNullException.ThrowIfNull(time);
         if (customer.IsBlocked)
-            return (OpenAccountRuleError)new CustomerBlockedError(customer.Id); // one cast: case → union
+            return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new MaxAccountsReachedError(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
@@ -82,10 +80,10 @@ public sealed class Account : AggregateRoot
 
     /// <summary>Deposits money.</summary>
     /// <param name="amount">The checked amount.</param>
-    /// <returns>Success, or <see cref="AccountClosedError"/>.</returns>
-    public Result<AccountClosedError> Deposit(Amount amount) // no value: Result<TError>
+    /// <returns>Success, or <see cref="AccountErrors.Closed"/>.</returns>
+    public Result<AccountErrors.Closed> Deposit(Amount amount) // no value: Result<TError>
     {
-        if (IsClosed) return new AccountClosedError(Id); // single error type: no cast
+        if (IsClosed) return new AccountErrors.Closed(Id); // single error type: no cast
         Balance += amount.Value;
         return Result.Ok();
     }
@@ -96,40 +94,39 @@ public sealed class Account : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<WithdrawRuleError> Withdraw(Amount amount)
     {
-        if (IsClosed) return (WithdrawRuleError)new AccountClosedError(Id);
+        if (IsClosed) return (WithdrawRuleError)new AccountErrors.Closed(Id);
         if (amount.Value > WithdrawalLimit.Value)
-            return (WithdrawRuleError)new WithdrawalLimitExceededError(WithdrawalLimit.Value, amount.Value);
-        if (amount.Value > Balance) return (WithdrawRuleError)new InsufficientFundsError(Balance, amount.Value);
+            return (WithdrawRuleError)new AccountErrors.WithdrawalLimitExceeded(WithdrawalLimit.Value, amount.Value);
+        if (amount.Value > Balance) return (WithdrawRuleError)new AccountErrors.InsufficientFunds(Balance, amount.Value);
         Balance -= amount.Value;
         return Result.Ok();
     }
 
     /// <summary>Renames the account.</summary>
     /// <param name="name">The checked name.</param>
-    /// <returns>Success, or <see cref="AccountClosedError"/>.</returns>
-    public Result<AccountClosedError> Rename(AccountName name)
+    /// <returns>Success, or <see cref="AccountErrors.Closed"/>.</returns>
+    public Result<AccountErrors.Closed> Rename(AccountName name)
     {
-        ArgumentNullException.ThrowIfNull(name);
-        if (IsClosed) return new AccountClosedError(Id);
+        if (IsClosed) return new AccountErrors.Closed(Id);
         Name = name;
         return Result.Ok();
     }
 
     /// <summary>Changes the withdrawal limit.</summary>
     /// <param name="limit">The checked limit.</param>
-    /// <returns>Success, or <see cref="AccountClosedError"/>.</returns>
-    public Result<AccountClosedError> ChangeWithdrawalLimit(WithdrawalLimit limit)
+    /// <returns>Success, or <see cref="AccountErrors.Closed"/>.</returns>
+    public Result<AccountErrors.Closed> ChangeWithdrawalLimit(WithdrawalLimit limit)
     {
-        if (IsClosed) return new AccountClosedError(Id);
+        if (IsClosed) return new AccountErrors.Closed(Id);
         WithdrawalLimit = limit;
         return Result.Ok();
     }
 
     /// <summary>Closes an empty account; closing a closed account changes nothing.</summary>
-    /// <returns>Success, or <see cref="AccountNotEmptyError"/>.</returns>
-    public Result<AccountNotEmptyError> Close()
+    /// <returns>Success, or <see cref="AccountErrors.NotEmpty"/>.</returns>
+    public Result<AccountErrors.NotEmpty> Close()
     {
-        if (Balance != 0m) return new AccountNotEmptyError(Balance);
+        if (Balance != 0m) return new AccountErrors.NotEmpty(Balance);
         IsClosed = true;
         return Result.Ok();
     }

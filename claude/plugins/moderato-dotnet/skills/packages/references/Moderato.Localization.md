@@ -17,7 +17,7 @@ LocalizedString text = localizer[BankingMessages.Keys.AccountsMaxReached,
     new Dictionary<string, object?> { ["maximum"] = 5, ["actual"] = 6 }];
 
 // A domain error (ProblemDetails, logging): DomainErrorLocalizer
-LocalizedDomainError localized = errors.Localize(new MaxAccountsReachedError(Actual: 6, Maximum: 5), CultureInfo.GetCultureInfo("nl"));
+LocalizedDomainError localized = errors.Localize(new AccountErrors.MaxReached(Actual: 6, Maximum: 5), CultureInfo.GetCultureInfo("nl"));
 // Detail "Maximaal 5 rekeningen; u hebt er 6."   Code = MessageKey = "accounts.max-reached"
 // Parameters { ["actual"] = 6, ["maximum"] = 5 }  IsResourceNotFound false
 ```

@@ -22,7 +22,7 @@ public readonly partial record struct CustomerId(long Value);
 public readonly partial record struct AccountId(Guid Value);
 ```
 
-<!-- snippet: account-name-problem invalid-account-name-error max-accounts-reached-error customer-blocked-error open-account-rule-error block-customer-error -->
+<!-- snippet: account-name-problem account-errors open-account-rule-error block-customer-error -->
 ```csharp
 // Banking.Domain.Shared/Accounts/AccountNameProblem.cs — the reason of an error is an enum; its camelCase name is a `select` key in the translation.
 public enum AccountNameProblem
@@ -32,29 +32,34 @@ public enum AccountNameProblem
     InvalidCharacters,
 }
 
-// Banking.Domain.Shared/Accounts/Errors/InvalidAccountNameError.cs — one sealed record per error, derived from its kind; code = translation key (`<area>.<kebab>`), parameters typed.
-public sealed record InvalidAccountNameError(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
-
-// Banking.Domain.Shared/Accounts/Errors/MaxAccountsReachedError.cs
-public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
-
-// Banking.Domain.Shared/Customers/Errors/CustomerBlockedError.cs
-public sealed record CustomerBlockedError(CustomerId CustomerId) : RuleViolationError("customers.blocked");
+// Banking.Domain.Shared/Accounts/Errors/AccountErrors.cs — one static partial class per aggregate (the feature template adds a part), a sealed record per error derived from its kind; code = translation key (`<area>.<kebab>`), parameters typed.
+public static partial class AccountErrors
+{
+    public sealed record NotFound(AccountId AccountId) : NotFoundError("accounts.not-found");
+    public sealed record Closed(AccountId AccountId) : StateConflictError("accounts.closed");
+    public sealed record NotEmpty(decimal Balance) : RuleViolationError("accounts.not-empty");
+    public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
+    public sealed record InsufficientFunds(decimal Balance, decimal Requested) : RuleViolationError("accounts.insufficient-funds");
+    public sealed record WithdrawalLimitExceeded(decimal Limit, decimal Requested) : RuleViolationError("accounts.withdrawal-limit-exceeded");
+    public sealed record InvalidName(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
+    public sealed record InvalidAmount(AmountProblem Reason) : InvalidError("accounts.amount-invalid");
+    public sealed record InvalidWithdrawalLimit(decimal Maximum) : InvalidError("accounts.withdrawal-limit-invalid");
+}
 
 // Banking.Domain.Shared/Accounts/Errors/OpenAccountRuleError.cs — the aggregate's rules.
-public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
+public union OpenAccountRuleError(CustomerErrors.Blocked, AccountErrors.MaxReached);
 
 // Banking.Domain.Shared/Customers/Errors/BlockCustomerError.cs — a use case without a rule error.
-public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError);
+public union BlockCustomerError(CustomerErrors.NotFound, ConcurrencyConflictError);
 ```
 
 ```json
 // Banking.Domain.Shared/locales/en.json (base language; nl.json next to it) — a key per error code and audit key
 {
   "accounts.name-invalid": "{reason, select, empty {The account name is required.} tooLong {The account name is too long.} other {The account name contains characters that are not allowed.}}",
-  "@accounts.name-invalid": { "description": "InvalidAccountNameError: 400 on Name." },
+  "@accounts.name-invalid": { "description": "AccountErrors.InvalidName: 400 on Name." },
   "accounts.max-reached": "A customer can have at most {maximum, plural, one {# open account} other {# open accounts}}.",
-  "@accounts.max-reached": { "description": "MaxAccountsReachedError: 422.", "placeholders": { "actual": { "type": "int" }, "maximum": { "type": "int" } } },
+  "@accounts.max-reached": { "description": "AccountErrors.MaxReached: 422.", "placeholders": { "actual": { "type": "int" }, "maximum": { "type": "int" } } },
   "customers.blocked": "This customer is blocked and cannot open accounts.",
   "audit.accounts.opened": "Opened account {accountName}"
 }
@@ -66,14 +71,14 @@ public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError)
 [ValueObject<string>]
 public readonly partial record struct CustomerName
 {
-    private static InvalidCustomerNameError? Validate(string value)
+    private static CustomerErrors.InvalidName? Validate(string value)
     {
         if (value.Length == 0)
-            return new InvalidCustomerNameError(CustomerNameProblem.Empty);
+            return new CustomerErrors.InvalidName(CustomerNameProblem.Empty);
         if (value.Length > StringLengths.Name)
-            return new InvalidCustomerNameError(CustomerNameProblem.TooLong);
+            return new CustomerErrors.InvalidName(CustomerNameProblem.TooLong);
         if (!NameRegex().IsMatch(value))
-            return new InvalidCustomerNameError(CustomerNameProblem.InvalidCharacters);
+            return new CustomerErrors.InvalidName(CustomerNameProblem.InvalidCharacters);
 
         return null;
     }
@@ -94,12 +99,10 @@ public sealed class Account : AggregateRoot
 
     public static Result<Account, OpenAccountRuleError> Open(Customer customer, int openAccounts, AccountName name, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(customer);
-        ArgumentNullException.ThrowIfNull(time);
         if (customer.IsBlocked)
-            return (OpenAccountRuleError)new CustomerBlockedError(customer.Id); // one cast: case → union
+            return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new MaxAccountsReachedError(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
@@ -108,9 +111,9 @@ public sealed class Account : AggregateRoot
         return account;
     }
 
-    public Result<AccountClosedError> Deposit(Amount amount) // no value: Result<TError>
+    public Result<AccountErrors.Closed> Deposit(Amount amount) // no value: Result<TError>
     {
-        if (IsClosed) return new AccountClosedError(Id); // single error type: no cast
+        if (IsClosed) return new AccountErrors.Closed(Id); // single error type: no cast
         Balance += amount.Value;
         return Result.Ok();
     }

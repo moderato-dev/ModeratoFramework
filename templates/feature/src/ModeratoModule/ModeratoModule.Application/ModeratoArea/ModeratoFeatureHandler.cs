@@ -20,7 +20,6 @@ public sealed class ModeratoFeatureHandler
     [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Skeleton: the handler gets its repository and TimeProvider when it is implemented.")]
     public Task<Result<ModeratoFeatureResponse, ModeratoFeatureError>> HandleAsync(ModeratoFeatureRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         throw new NotImplementedException("ModeratoFeature is specified by ModeratoFeatureRules and ModeratoFeatureOverHttp: make them pass.");
     }
@@ -32,7 +31,6 @@ public sealed class ModeratoFeatureHandler
     [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Skeleton: the handler gets its read store when it is implemented.")]
     public Task<PagedResult<ModeratoFeatureItem>> HandleAsync(ModeratoFeatureQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         cancellationToken.ThrowIfCancellationRequested();
         throw new NotImplementedException("ModeratoFeature is specified by ModeratoFeatureRules and ModeratoFeatureOverHttp: make them pass.");
     }

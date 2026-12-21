@@ -23,24 +23,28 @@ Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match`, `Map`, `MapError`.
 
 ## Use
 ```csharp
-// Errors: records of one kind each; TError is a union of them (ADR-0002, ADR-0018)
-public sealed record InvalidAccountNameError(string Reason) : InvalidError("accounts.name-invalid");
-public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
-public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
-    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
+// Errors: records of one kind each, bundled per aggregate; TError is a union of them (ADR-0002, ADR-0018)
+public static partial class AccountErrors
+{
+    public sealed record InvalidName(string Reason) : InvalidError("accounts.name-invalid");
+    public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
+}
+public union OpenAccountRuleError(AccountErrors.MaxReached, CustomerErrors.Blocked);
+public union OpenAccountError(AccountErrors.InvalidName, CustomerErrors.NotFound,
+    AccountErrors.MaxReached, CustomerErrors.Blocked, ConcurrencyConflictError)
 {
     // Widening: exhaustive, so a new rule error fails the build here until it is added above.
     public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
     {
-        MaxAccountsReachedError e => e,
-        CustomerBlockedError e => e,
+        AccountErrors.MaxReached e => e,
+        CustomerErrors.Blocked e => e,
     };
 }
 
 // A value or a single error converts implicitly
-public static Result<AccountName, InvalidAccountNameError> Create(string? value)
+public static Result<AccountName, AccountErrors.InvalidName> Create(string? value)
 {
-    if (string.IsNullOrWhiteSpace(value)) return new InvalidAccountNameError("empty");
+    if (string.IsNullOrWhiteSpace(value)) return new AccountErrors.InvalidName("empty");
     return new AccountName(value.Trim());
 }
 
@@ -48,7 +52,7 @@ public static Result<AccountName, InvalidAccountNameError> Create(string? value)
 public Result<Account, OpenAccountRuleError> OpenAccount(AccountName name)
 {
     if (isBlocked)
-        return (OpenAccountRuleError)new CustomerBlockedError(CustomerId);
+        return (OpenAccountRuleError)new CustomerErrors.Blocked(CustomerId);
     return new Account(Guid.CreateVersion7(), name);
 }
 
@@ -87,7 +91,7 @@ var kind = DomainError.From(error) switch
 |Value typed as an interface|C# skips user conversions from interfaces: `Result.Ok<IReadOnlyList<X>>(list)`|
 |`Result.Fail(caseOfUnion)`|Does not infer the union: `Result.Fail((MyUnion)error)`|
 |JSON serialisation|Throws (getters throw); ProblemDetails is the only wire shape|
-|`ToString()`|`Ok(5)`, `Ok`, `Fail(CustomerNotFoundError { … })` (union unwrapped), `default`|
+|`ToString()`|`Ok(5)`, `Ok`, `Fail(NotFound { … })` (union unwrapped), `default`|
 |Equality|By branch, value and error; `default == default`|
 
 ## Upgrade

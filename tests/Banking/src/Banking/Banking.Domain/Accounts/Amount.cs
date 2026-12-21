@@ -15,11 +15,11 @@ public readonly record struct Amount
     /// <summary>Checks <paramref name="value"/> at the edge.</summary>
     /// <param name="value">The input, in euro.</param>
     /// <returns>The amount, or why it is not valid.</returns>
-    public static Result<Amount, InvalidAmountError> Create(decimal value)
+    public static Result<Amount, AccountErrors.InvalidAmount> Create(decimal value)
     {
-        if (value <= 0) return new InvalidAmountError(AmountProblem.NotPositive);
-        if (value > (decimal)AccountConstants.MaxAmount) return new InvalidAmountError(AmountProblem.TooLarge);
-        if (decimal.Round(value, 2) != value) return new InvalidAmountError(AmountProblem.TooManyDecimals);
+        if (value <= 0) return new AccountErrors.InvalidAmount(AmountProblem.NotPositive);
+        if (value > (decimal)AccountConstants.MaxAmount) return new AccountErrors.InvalidAmount(AmountProblem.TooLarge);
+        if (decimal.Round(value, 2) != value) return new AccountErrors.InvalidAmount(AmountProblem.TooManyDecimals);
         return new Amount(value);
     }
 

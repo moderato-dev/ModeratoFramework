@@ -23,12 +23,12 @@ public sealed class GetAccountHandler(
     /// <summary>Reads the account.</summary>
     /// <param name="accountId">The ID.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The account, or <see cref="AccountNotFoundError"/> (none, another tenant's, or not the user's).</returns>
-    public async Task<Result<AccountResponse, AccountNotFoundError>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
+    /// <returns>The account, or <see cref="AccountErrors.NotFound"/> (none, another tenant's, or not the user's).</returns>
+    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null || !await authorization.CanAsync(user.Principal, account, AccountOperations.Read))
-            return new AccountNotFoundError(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         return account.ToResponse();
     }

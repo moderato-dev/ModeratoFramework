@@ -22,10 +22,6 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Account resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(requirement);
-        ArgumentNullException.ThrowIfNull(resource);
-
         if (requirement != AccountOperations.Read)
             return;
 
@@ -44,11 +40,11 @@ public sealed class GetAccountHandler(
     ICurrentUser user,
     IAuthorizationService authorization)
 {
-    public async Task<Result<AccountResponse, AccountNotFoundError>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
+    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null || !await authorization.CanAsync(user.Principal, account, AccountOperations.Read))
-            return new AccountNotFoundError(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         return account.ToResponse();
     }

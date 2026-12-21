@@ -17,12 +17,11 @@ public sealed class DepositHandler(IAccountRepository accounts)
     public async Task<Result<BalanceResponse, DepositError>> HandleAsync(
         AccountId accountId, MoneyRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var amount = Amount.Create(request.Amount);
         if (amount.IsFailure) return (DepositError)amount.Error;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
-        if (account is null) return (DepositError)new AccountNotFoundError(accountId);
+        if (account is null) return (DepositError)new AccountErrors.NotFound(accountId);
 
         var deposited = account.Deposit(amount.Value);
         if (deposited.IsFailure) return (DepositError)deposited.Error;

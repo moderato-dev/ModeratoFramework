@@ -17,12 +17,11 @@ public sealed class WithdrawHandler(IAccountRepository accounts)
     public async Task<Result<BalanceResponse, WithdrawError>> HandleAsync(
         AccountId accountId, MoneyRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var amount = Amount.Create(request.Amount);
         if (amount.IsFailure) return (WithdrawError)amount.Error;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
-        if (account is null) return (WithdrawError)new AccountNotFoundError(accountId);
+        if (account is null) return (WithdrawError)new AccountErrors.NotFound(accountId);
 
         var withdrawn = account.Withdraw(amount.Value);
         if (withdrawn.IsFailure) return (WithdrawError)withdrawn.Error;   // widening operator on the union

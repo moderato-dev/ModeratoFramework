@@ -9,7 +9,7 @@ namespace Moderato.Testing.Architecture;
 public sealed partial class ModuleConventions
 {
     private const string FoldersRule =
-        "Folders per aggregate: <Aggregate>/ holds the use cases; domain events in Events/, errors in Errors/, event handlers in EventHandlers/, jobs in Jobs/; no folder per use case.";
+        "Folders per aggregate: <Aggregate>/ holds the use cases; domain events in Events/, errors in Errors/ (each DomainError nested in a static <Aggregate>Errors class), event handlers in EventHandlers/, jobs in Jobs/; no folder per use case.";
 
     private const string Events = "Events";
     private const string Errors = "Errors";
@@ -18,7 +18,8 @@ public sealed partial class ModuleConventions
 
     /// <summary>
     /// Rule: the namespace (= folder) of a type follows its aggregate (architecture.md, "Folders"). Domain events in <c>&lt;Domain&gt;.&lt;Aggregate&gt;.Events</c>;
-    /// errors (a <see cref="DomainError"/> or an <c>*Error</c> union) in <c>&lt;Domain.Shared&gt;.&lt;Aggregate&gt;.Errors</c>; domain and integration event handlers in
+    /// errors (a static <c>&lt;Aggregate&gt;Errors</c> class or an <c>*Error</c> union) in <c>&lt;Domain.Shared&gt;.&lt;Aggregate&gt;.Errors</c>, every
+    /// <see cref="DomainError"/> nested in such a class (<c>AccountErrors.NotFound</c>); domain and integration event handlers in
     /// <c>&lt;Application&gt;.&lt;Aggregate&gt;.EventHandlers</c>; jobs and their arguments in <c>&lt;Application&gt;.&lt;Aggregate&gt;.Jobs</c>; every other Application and Api type
     /// in <c>&lt;Aggregate&gt;</c> itself, so no folder per use case. Checks the configured layers.
     /// </summary>
@@ -39,6 +40,10 @@ public sealed partial class ModuleConventions
             if (IsError(type) && !IsIn(folders, Errors))
                 offenders.Add(Describe(type));
         }
+
+        offenders.AddRange(TypesOf(_assemblies.DomainSharedAssemblies)
+            .Where(type => typeof(DomainError).IsAssignableFrom(type) && !type.IsAbstract && !IsGenerated(type) && !IsErrorsClass(type.DeclaringType))
+            .Select(Describe));
 
         var jobArguments = TypesOf(_assemblies.ApplicationAssemblies).SelectMany(JobArguments).ToHashSet();
         foreach (var (type, folders) in Placed(_assemblies.ApplicationAssemblies))
@@ -81,7 +86,10 @@ public sealed partial class ModuleConventions
     private static bool IsIn(string[] folders, string folder) => folders.Length == 2 && string.Equals(folders[1], folder, StringComparison.Ordinal);
 
     private static bool IsError(Type type) =>
-        typeof(DomainError).IsAssignableFrom(type) || (!type.IsInterface && type.Name.EndsWith("Error", StringComparison.Ordinal));
+        typeof(DomainError).IsAssignableFrom(type) || IsErrorsClass(type) || (!type.IsInterface && type.Name.EndsWith("Error", StringComparison.Ordinal));
+
+    private static bool IsErrorsClass(Type? type) =>
+        type is { IsAbstract: true, IsSealed: true } && type.Name.EndsWith("Errors", StringComparison.Ordinal);
 
     private static bool IsEventHandler(Type type) =>
         type is { IsClass: true, IsAbstract: false }
