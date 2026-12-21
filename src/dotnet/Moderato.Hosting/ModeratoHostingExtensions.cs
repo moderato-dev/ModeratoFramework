@@ -16,7 +16,7 @@ namespace Moderato.Hosting;
 
 /// <summary>
 /// The web host in three parts (ADR-0051): <see cref="AddModeratoDefaults"/>, one line per capability (<c>AddModeratoMultiTenancy()</c>,
-/// <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>), then <see cref="UseModerato"/>. The eject (the calls
+/// <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>, <see cref="ModeratoFrontendExtensions.AddModeratoFrontend"/>), then <see cref="UseModerato"/>. The eject (the calls
 /// <see cref="UseModerato"/> makes, in order) is on the package page, section "What UseModerato does".
 /// </summary>
 public static class ModeratoHostingExtensions
@@ -71,21 +71,25 @@ public static class ModeratoHostingExtensions
 
     /// <summary>
     /// Builds the pipeline in its order for what the host registered: tenant resolution after <c>AddModeratoMultiTenancy()</c>,
-    /// the sign-in package's middleware and endpoints (<see cref="ISignInPipeline"/>), then the modules, OpenAPI and health endpoints.
+    /// the built web app after <see cref="ModeratoFrontendExtensions.AddModeratoFrontend"/>, the sign-in package's middleware and endpoints
+    /// (<see cref="ISignInPipeline"/>), then the modules, OpenAPI and health endpoints.
     /// </summary>
     /// <param name="app">The app.</param>
-    /// <param name="beforeAuthentication">Middleware between Problem Details and authentication, e.g. the built frontend.</param>
+    /// <param name="beforeAuthentication">Middleware between Problem Details (and the built web app) and authentication.</param>
     /// <returns>The same app.</returns>
     public static WebApplication UseModerato(this WebApplication app, Action<WebApplication>? beforeAuthentication = null)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         var signIn = app.Services.GetService<ISignInPipeline>();
+        var hasFrontend = ModeratoFrontendExtensions.IsRegistered(app.Services);
         var isMultiTenant = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ITenantResolver));
 
         app.UseModeratoServiceDefaults();
         app.UseRequestLocalization();
         app.UseModeratoProblemDetails();
+        if (hasFrontend)
+            app.UseModeratoFrontend();
         beforeAuthentication?.Invoke(app);
         app.UseAuthentication();
         signIn?.UseAfterAuthentication(app);

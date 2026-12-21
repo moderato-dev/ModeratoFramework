@@ -22,6 +22,8 @@ export interface ShellMessages {
   sessionExpired: { title: string; body: string; signIn: string };
   /** The new version banner (ADR-0046). */
   newVersion: { title: string; body: string; refresh: string };
+  /** The environment banner (ADR-0053). */
+  environment: { body: (name: string) => string };
 }
 
 /** A shell text by key with its ICU values (`{traceId}`). */
@@ -53,6 +55,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
     newVersion: group('newVersion', ['title', 'body', 'refresh']),
+    environment: { body: (name) => text('environment.body', { name }) },
   };
 }
 

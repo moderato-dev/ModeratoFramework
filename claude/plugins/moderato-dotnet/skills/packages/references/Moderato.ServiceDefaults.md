@@ -56,7 +56,7 @@ app.Run();
 |`Limits.MaxRequestBodySize` · `ShutdownTimeout`|1 MiB · 30 s|
 |`SecurityHeaders.ContentSecurityPolicy` · `HtmlContentSecurityPolicy`|`default-src 'none'; frame-ancestors 'none'` · same-origin SPA policy (see CSP)|
 |`SecurityHeaders.PermissionsPolicy` · `ReferrerPolicy` · `HstsMaxAge`|all features off · `no-referrer` · 365 days|
-|`Cors.AllowedOrigins` · `AllowedHeaders` · `ExposedHeaders` · `AllowedMethods`|none · incl. `Idempotency-Key`, `If-Match` · `ETag`, `Location`, `Retry-After`, `Moderato-App-Version` · incl. `QUERY`|
+|`Cors.AllowedOrigins` · `AllowedHeaders` · `ExposedHeaders` · `AllowedMethods`|none · incl. `Idempotency-Key`, `If-Match` · `ETag`, `Location`, `Retry-After`, `Moderato-App-Version`, `Moderato-Environment` · incl. `QUERY`|
 |`RateLimiting.IsEnabled` · `PermitLimit` · `Window`|true · 300 · 1 min|
 |`RateLimiting.StrictPermitLimit` · `StrictWindow`|10 · 1 min|
 |`LogBuffering.IsEnabled` · `BufferedLevel` · `FlushFromStatusCode` · `MaxBufferSizeInBytes`|true · Debug · 400 · 1 MiB|

@@ -29,6 +29,17 @@ export {
   RuntimeConfigError,
   type RuntimeConfig,
 } from './config.js';
+export {
+  appEnvironmentHeader,
+  createEnvironmentWatch,
+  environmentBannerOf,
+  withEnvironment,
+  type AppEnvironment,
+  type EnvironmentBanner,
+  type EnvironmentBannerOptions,
+  type EnvironmentTone,
+  type EnvironmentWatch,
+} from './environment.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary, ProblemView } from './errors.js';
 export {

@@ -53,7 +53,7 @@ const env = {
   ConnectionStrings__Default: connectionString,
   ConnectionStrings__Audit: connectionString,
   ConnectionStrings__Jobs: connectionString,
-  Host__FrontendPath: resolve(root, 'src/web/dist'),
+  Moderato__Frontend__Path: resolve(root, 'src/web/dist'),
 };
 
 const processes = [];

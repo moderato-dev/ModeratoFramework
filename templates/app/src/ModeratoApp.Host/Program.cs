@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Identity;
 using Moderato.Modules.Identity;
 #endif
 using Moderato.AspNetCore.MultiTenancy;
-using Microsoft.Extensions.Options;
 using Moderato.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +46,7 @@ builder.AddModeratoBearer();   // Authentication:Schemes:Bearer; the cookie BFF 
 // No user sign-in (--auth none): a scheme that never signs in, so an endpoint requiring authorization answers 401 (ADR-0036).
 builder.Services.AddModeratoNoSignIn();
 #endif
+builder.AddModeratoFrontend();   // Moderato:Frontend: the built web app, its /config.json with the environment (banner), Moderato-Environment header
 builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
 
 // The modules this host runs and their messaging and job adapters: AppModules.cs.
@@ -61,8 +61,7 @@ if (args is [DemoData.Command, ..])
 }
 
 // The pipeline in its order; to change it, eject: Moderato.Hosting's package page, What UseModerato does.
-var frontend = FrontendHosting.Locate(app.Services.GetRequiredService<IOptions<WebHostOptions>>().Value, app.Environment);
-app.UseModerato(beforeAuthentication: frontend is null ? null : web => web.UseFrontend(frontend));   // the built web app; the API and the host's paths are untouched
+app.UseModerato();
 
 await app.RunAsync();
 

@@ -28,6 +28,7 @@ export const nl: Record<ShellKey, string> = {
   'newVersion.title': 'Er is een nieuwe versie beschikbaar',
   'newVersion.body': 'Bewaar je werk en vernieuw dan de pagina.',
   'newVersion.refresh': 'Vernieuwen',
+  'environment.body': 'Omgeving: {name}',
   'unsupported.title': 'Deze browser wordt niet ondersteund',
   'unsupported.body': 'Gebruik een recente versie van een van deze browsers:',
 };

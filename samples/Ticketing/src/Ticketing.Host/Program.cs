@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Hosting;
@@ -13,6 +12,7 @@ builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy();
 builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
+builder.AddModeratoFrontend();   // Moderato:Frontend: the built web app, its /config.json with the environment (banner), Moderato-Environment header
 builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
 // Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).
 builder.Services.Configure<OpenApiOptions>("v1", options =>
@@ -33,8 +33,8 @@ if (args is [DemoData.Command, ..])
     return;
 }
 
-var frontend = FrontendHosting.Locate(app.Services.GetRequiredService<IOptions<WebHostOptions>>().Value, app.Environment);
-app.UseModerato(beforeAuthentication: frontend is null ? null : web => web.UseFrontend(frontend));   // the built web app; the API and the host's paths are untouched
+// The pipeline in its order; to change it, eject: Moderato.Hosting's package page, What UseModerato does.
+app.UseModerato();
 
 await app.RunAsync();
 

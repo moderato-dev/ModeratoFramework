@@ -36,8 +36,8 @@ src/web-api/src/
   model/                 one file per model, shared: @<app>/api/model
   fetch.ts               the shell's appFetch
 ```
-- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Host:FrontendPath`).
-- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment.
+- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Moderato:Frontend:Path`).
+- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0053).
 
 ## New feature
 ```bash

@@ -8,13 +8,16 @@ await startApp({ router, queryClient, components: tailwindComponents, layout: La
 ```
 It watches the colour scheme (other tabs' picks), keeps `<html lang>` on the i18n language (WCAG 3.1.1), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
-## Runtime config (`public/config.json`)
+## Runtime config (`/config.json`)
+The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/config.json` = that file + `environment` from its configuration (`Moderato:Frontend`, `Moderato.Hosting` page).
+
 |Key|Meaning|
 |-|-|
 |`apiBaseUrl`|Base URL of the API (non-empty); `/` when the host serves API and app on one origin|
 |`bffBaseUrl`|Base URL of the BFF; `''` = same origin|
 |`idleTimeoutMinutes`|Idle sign-out after this many minutes without activity in any tab; default `0` = off (the session lasts, ADR-0047); set it for apps on shared devices|
 |`telemetryEndpoint`|Optional beacon target for web vitals and client errors|
+|`environment`|`{ name, label?, tone?, isBannerShown? }` (ADR-0053): the host's environment (`IHostEnvironment.EnvironmentName`, or `Moderato:Frontend:Environment`). Absent (app hosted apart, static file): the shell takes the name from the API's `Moderato-Environment` header|
 
 ## BFF contract (no tokens in JavaScript)
 Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
@@ -27,7 +30,7 @@ Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/
 - No sign-in (`--auth none`, ADR-0036): the template passes `startApp({ ..., signIn: false })` (`ShellProvider auth={false}`; `auth` is required, so a sign-in app that forgets the client does not compile): no `/bff` calls, no idle sign-out, a 401 is a logged problem, not a login; the layout has no user menu. `useAuth()` throws (no user); `usePermission`, `<Authorized>` and `useNavigation` let everything through (`usePermissions()` = `'all'`): the anonymous API decides.
 
 ## Hosting the built app
-The API host serves `src/web/dist` (`FrontendHosting`): the files, then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
+The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:Frontend:Path`): the files, `/config.json` (above), then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
 
 ## Building blocks
 |Need|Use|
@@ -40,6 +43,7 @@ The API host serves `src/web/dist` (`FrontendHosting`): the files, then `index.h
 |Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
 |Forms|`bindField`, `applyServerErrors`, `canSave`, `errorSummaryOf`, `rules` (see forms-and-errors)|
 |New version (ADR-0046)|`startApp({ appVersion: import.meta.env.VITE_APP_VERSION })` (the template does): each API response's `Moderato-App-Version` header is compared with it; on any mismatch (a rollback to an older version too) `ShellProvider` shows a non-blocking banner (`messages.shell.newVersion`) with a refresh. A local build (no `VITE_APP_VERSION`) never compares. Refresh = `refreshApp` (default `reloadPage`); unsaved changes still meet the guard's browser prompt. A PWA passes `refreshApp`: post `SKIP_WAITING` to `registration.waiting`, reload on `controllerchange` (the template has no service worker)|
+|Environment banner (ADR-0053)|`ShellProvider` shows a polite status `Alert` above every page (title = label, `messages.shell.environment`) and prefixes the document title (`[ACC] Ticketing`). Rule: every environment but `Production`; labels `Development` DEV, `Test`/`Testing` TEST, `Acceptance` ACC, `Staging` STG, else the name; tone `info` for Development, else `warning`. The app: `startApp({ environmentBanner: { hiddenIn, labels, tones } })`, `false` = off. The host's `label`, `tone`, `isBannerShown` win (one deployment). `environmentBannerOf` is the rule|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
 |Texts of the shell|Its own i18n namespace `shell` (en, nl; `src/locales`), added to the app's i18n by `ShellProvider`; follows `changeLanguage`; English in another language. The app lists no shell keys. `messages: { shell, ui }` overrides one text|
 |Browser support (ADR-0052)|`package.json` `browserslist` = the one list (template: `baseline widely available`). `vite.config.ts`: `moderatoBrowserSupport()` + `build.target: browserslistToEsbuild()` (`@moderato-dev/shell/vite`). Another browser → `/unsupported.html` (the supported browsers, every app language); `<script nomodule>` catches browsers without modern JavaScript. Generated files, not inline scripts (CSP)|

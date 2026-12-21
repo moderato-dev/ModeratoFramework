@@ -1,3 +1,5 @@
+import { environmentTones, type AppEnvironment, type EnvironmentTone } from './environment.js';
+
 /** The settings an app reads at startup from `/config.json`: one build, any environment. */
 export interface RuntimeConfig {
   /** Base URL of the API behind the BFF, e.g. `/api` (same origin: the cookie and CSRF header go along). */
@@ -8,6 +10,8 @@ export interface RuntimeConfig {
   idleTimeoutMinutes: number;
   /** Where Core Web Vitals and client errors are beaconed. Absent: console only. */
   telemetryEndpoint?: string;
+  /** The host's environment and its banner settings (ADR-0053). Absent: the shell reads the `Moderato-Environment` header of API responses. */
+  environment?: AppEnvironment;
   /** App-specific settings, validated by the app. */
   [key: string]: unknown;
 }
@@ -25,7 +29,13 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
     throw new RuntimeConfigError('config.json must contain a JSON object.');
   }
   const problems: string[] = [];
-  const { apiBaseUrl, bffBaseUrl = '', idleTimeoutMinutes = 0, telemetryEndpoint } = raw;
+  const {
+    apiBaseUrl,
+    bffBaseUrl = '',
+    idleTimeoutMinutes = 0,
+    telemetryEndpoint,
+    environment,
+  } = raw;
   if (typeof apiBaseUrl !== 'string' || apiBaseUrl === '') {
     problems.push('apiBaseUrl must be a non-empty string');
   }
@@ -42,6 +52,9 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
   if (telemetryEndpoint !== undefined && typeof telemetryEndpoint !== 'string') {
     problems.push('telemetryEndpoint must be a string');
   }
+  if (environment !== undefined) {
+    problems.push(...environmentProblems(environment));
+  }
   if (problems.length > 0) {
     throw new RuntimeConfigError(`Invalid config.json: ${problems.join('; ')}.`);
   }
@@ -50,7 +63,29 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
     apiBaseUrl: apiBaseUrl as string,
     bffBaseUrl: (bffBaseUrl as string).replace(/\/$/, ''),
     idleTimeoutMinutes: idleTimeoutMinutes as number,
+    ...(environment === undefined ? {} : { environment: environment as AppEnvironment }),
   };
+}
+
+function environmentProblems(environment: unknown): string[] {
+  if (!isRecord(environment)) {
+    return ['environment must be an object'];
+  }
+  const { name, label, tone, isBannerShown } = environment;
+  const problems: string[] = [];
+  if (typeof name !== 'string' || name === '') {
+    problems.push('environment.name must be a non-empty string');
+  }
+  if (label !== undefined && typeof label !== 'string') {
+    problems.push('environment.label must be a string');
+  }
+  if (tone !== undefined && !environmentTones.includes(tone as EnvironmentTone)) {
+    problems.push(`environment.tone must be one of ${environmentTones.join(', ')}`);
+  }
+  if (isBannerShown !== undefined && typeof isBannerShown !== 'boolean') {
+    problems.push('environment.isBannerShown must be a boolean');
+  }
+  return problems;
 }
 
 /** Fetches `/config.json` without caching, so a redeployed config applies on the next load. */
