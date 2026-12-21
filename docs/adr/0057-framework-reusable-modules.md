@@ -31,7 +31,8 @@ Proposed · framework · 2026-12-21
 - ADR-0005 amendment: app extension migrations in the module's bundle and version table (ordering of ids, fresh-database run, FluentMigrator class or embedded SQL).
 - Database per tenant (Azure SQL elastic pools and tenant catalog): not decided; own decision issue. Per module: `ConnectionStrings:<Module>`, else `Default` (as the Migrator today), as module options.
 - UI slot overrides: slot contract, how an app replaces one.
-- Wizard-step layout and background checks (e.g. VAT verification via events and a job) as worked cases.
+- Wizard step for an app's extra fields: decided with the first wizard use case (owner).
+- Worked case, VAT number on a tenant, by use case: format check synchronous in the validator; verification asynchronous (`TenantCreated`/`TenantUpdated` event → app handler enqueues a job → job calls the VAT service and writes `VatVerified` through a module service).
 
 ## Consequences
 - No new packaging work now: modules stay in `src/` and follow ADR-0007.
