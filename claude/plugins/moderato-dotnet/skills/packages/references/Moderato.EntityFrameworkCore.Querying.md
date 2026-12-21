@@ -10,7 +10,8 @@ Read store helpers: optional filters (`WhereIf`) and one page with a projection 
 <!-- snippet: read-store -->
 ```csharp
 // Banking.Infrastructure.Database/Accounts/CustomerAccountsReadStore.cs — optional filters with WhereIf; ordered, counted, paged and projected in SQL by the aggregate's ToListItem.
-public async Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
+public async Task<PagedResult<AccountListItem>?> GetAsync(
+    CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
 {
     if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken))
         return null;

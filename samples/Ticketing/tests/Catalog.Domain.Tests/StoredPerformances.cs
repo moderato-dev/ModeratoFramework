@@ -19,13 +19,17 @@ internal static class StoredPerformances
     public static Performance Draft(PriceList? prices = null, PerformanceTimes? times = null) =>
         Stored(PerformanceState.Draft, prices ?? PriceList.Empty, times);
 
-    public static Performance OnSale(PerformanceTimes? times = null) => Stored(PerformanceState.OnSale, CompletePrices(), times);
+    public static Performance OnSale(PerformanceTimes? times = null) =>
+        Stored(PerformanceState.OnSale, CompletePrices(), times);
 
     public static Performance Cancelled() => Stored(PerformanceState.Cancelled, CompletePrices(), null);
 
     public static Performance Completed() => Stored(PerformanceState.Completed, CompletePrices(), null);
 
-    /// <summary>A price for every zone of the small hall and every ticket type: Adult 2500, Child 1200, Senior 1800, Student 1500 (Balcony 500 less).</summary>
+    /// <summary>
+    /// A price for every zone of the small hall and every ticket type: Adult 2500, Child 1200, Senior 1800, Student
+    /// 1500 (Balcony 500 less).
+    /// </summary>
     public static PriceList CompletePrices() => PriceList.FromStorage(
         [.. from zone in StoredHalls.SmallLayout().ZoneNames
             from type in Enum.GetValues<TicketType>()
@@ -44,7 +48,14 @@ internal static class StoredPerformances
     };
 
     private static Performance Stored(PerformanceState state, PriceList prices, PerformanceTimes? times) =>
-        Performance.FromStorage(Id, StoredHalls.Id, PerformanceTitle.FromStorage("Swan Lake"), times ?? Tomorrow(), prices, state, version: 2);
+        Performance.FromStorage(
+            Id,
+            StoredHalls.Id,
+            PerformanceTitle.FromStorage("Swan Lake"),
+            times ?? Tomorrow(),
+            prices,
+            state,
+            version: 2);
 
     /// <summary>Another performance of the hall.</summary>
     public static ScheduledSlot Slot(DateTimeOffset start, DateTimeOffset end) =>

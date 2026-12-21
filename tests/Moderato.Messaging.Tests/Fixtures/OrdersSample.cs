@@ -16,13 +16,16 @@ public sealed record OrderPaid(OrderId OrderId, decimal Amount) : IDomainEvent;
 public sealed record OrderViewed(OrderId OrderId) : IDomainEvent;
 
 /// <summary>Integration event published by orders.</summary>
-public sealed record OrderPaidIntegrationEvent(OrderId OrderId, decimal Amount) : IIntegrationEvent<OrderPaidIntegrationEvent>
+public sealed record OrderPaidIntegrationEvent(
+    OrderId OrderId,
+    decimal Amount) : IIntegrationEvent<OrderPaidIntegrationEvent>
 {
     public static string MessageType => "orders.order-paid.v1";
 }
 
 /// <summary>Integration event published by payments, consumed by orders.</summary>
-public sealed record PaymentSucceededIntegrationEvent(OrderId OrderId) : IIntegrationEvent<PaymentSucceededIntegrationEvent>
+public sealed record PaymentSucceededIntegrationEvent(
+    OrderId OrderId) : IIntegrationEvent<PaymentSucceededIntegrationEvent>
 {
     public static string MessageType => "payments.payment-succeeded.v1";
 }
@@ -48,7 +51,9 @@ public sealed record BadlyNamedIntegrationEvent(int Value) : IIntegrationEvent<B
 }
 
 /// <summary>Published by a module of its own (process-wide meters and listeners).</summary>
-public sealed record ObservedOrderPaidIntegrationEvent(OrderId OrderId, decimal Amount) : IIntegrationEvent<ObservedOrderPaidIntegrationEvent>
+public sealed record ObservedOrderPaidIntegrationEvent(
+    OrderId OrderId,
+    decimal Amount) : IIntegrationEvent<ObservedOrderPaidIntegrationEvent>
 {
     public static string MessageType => "observedOrders.order-paid.v1";
 }
@@ -61,7 +66,9 @@ public sealed class PublishOrderPaid(
     public ValueTask HandleAsync(OrderPaid domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
         script.Record(nameof(PublishOrderPaid), domainEvent);
-        outbox.Publish(new OrderPaidIntegrationEvent(domainEvent.OrderId, domainEvent.Amount), domainEvent.OrderId.ToString());
+        outbox.Publish(
+            new OrderPaidIntegrationEvent(domainEvent.OrderId, domainEvent.Amount),
+            domainEvent.OrderId.ToString());
         return ValueTask.CompletedTask;
     }
 }
@@ -84,7 +91,10 @@ public sealed class MarkOrderPaid(
     IServiceProvider scope
 ) : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        PaymentSucceededIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         script.RunAsync(nameof(MarkOrderPaid), integrationEvent, context, scope);
 }
 
@@ -94,21 +104,30 @@ public sealed class ShipOrder(
     IServiceProvider scope
 ) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(OrderPaidIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        OrderPaidIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         script.RunAsync(nameof(ShipOrder), integrationEvent, context, scope);
 }
 
 /// <summary>Handles <see cref="BadlyNamedIntegrationEvent"/>.</summary>
 public sealed class IgnoreBadlyNamed : IIntegrationEventHandler<BadlyNamedIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(BadlyNamedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        BadlyNamedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(MessageOutcome.Handled);
 }
 
 /// <summary>Handles <see cref="UnregisteredIntegrationEvent"/>.</summary>
 public sealed class IgnoreUnregistered : IIntegrationEventHandler<UnregisteredIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(UnregisteredIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        UnregisteredIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(MessageOutcome.Handled);
 }
 

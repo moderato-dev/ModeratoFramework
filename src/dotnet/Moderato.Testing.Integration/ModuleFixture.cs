@@ -5,10 +5,11 @@ using Xunit;
 namespace Moderato.Testing.Integration;
 
 /// <summary>
-/// A class fixture that hosts one module without an app (<see cref="ModuleHostBuilder"/>) on its own test database: creates and
-/// migrates the database (<see cref="DatabaseFixture"/>; override <c>MigrateAsync</c> with the module's own migrations, e.g.
-/// <c>BankingMigrations.MigrateUp(connectionString)</c>), points the module's connection string at it, applies
-/// <see cref="ConfigureHost"/> (fakes for ports, settings, tenants) and starts the host, so startup errors fail the fixture.
+/// A class fixture that hosts one module without an app (<see cref="ModuleHostBuilder"/>) on its own test database:
+/// creates and migrates the database (<see cref="DatabaseFixture"/>; override <c>MigrateAsync</c> with the module's own
+/// migrations, e.g. <c>BankingMigrations.MigrateUp(connectionString)</c>), points the module's connection string at it,
+/// applies <see cref="ConfigureHost"/> (fakes for ports, settings, tenants) and starts the host, so startup errors fail
+/// the fixture.
 /// </summary>
 /// <typeparam name="TModule">The module under test.</typeparam>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
@@ -32,10 +33,15 @@ public abstract class ModuleFixture<TModule>(
     /// <summary>The host's in-memory job adapter.</summary>
     public InMemoryJobs Jobs => Host.Jobs;
 
-    /// <summary>The name of the connection string the module reads (<c>ConnectionStrings:{name}</c>); it gets the test database.</summary>
+    /// <summary>
+    /// The name of the connection string the module reads (<c>ConnectionStrings:{name}</c>); it gets the test database.
+    /// </summary>
     protected abstract string ConnectionStringName { get; }
 
-    /// <summary>Other connection string names the module reads that get the test database too (one database, one schema per module). Default: none.</summary>
+    /// <summary>
+    /// Other connection string names the module reads that get the test database too (one database, one schema per
+    /// module). Default: none.
+    /// </summary>
     protected virtual IReadOnlyCollection<string> OtherConnectionStringNames => [];
 
     /// <summary>One relay pass (<see cref="ModuleHost.RelayAsync"/>).</summary>

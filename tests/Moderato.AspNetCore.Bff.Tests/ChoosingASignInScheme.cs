@@ -9,7 +9,10 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>Several sign-in schemes end in the one BFF cookie (ADR-0036): <c>/bff/login?scheme=</c>, <c>/bff/schemes</c>, logout of that scheme only.</summary>
+/// <summary>
+/// Several sign-in schemes end in the one BFF cookie (ADR-0036): <c>/bff/login?scheme=</c>, <c>/bff/schemes</c>, logout
+/// of that scheme only.
+/// </summary>
 public sealed class ChoosingASignInScheme
 {
     private const string Quick = "quick";
@@ -23,10 +26,12 @@ public sealed class ChoosingASignInScheme
         using var response = await browser.FetchAsync(BffDefaults.SchemesPath);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(
             [(BffDefaults.OpenIdConnectScheme, "OpenIdConnect"), (Quick, "Quick sign-in")],
-            json.RootElement.GetProperty("schemes").EnumerateArray().Select(scheme => (scheme.GetProperty("name").GetString(), scheme.GetProperty("displayName").GetString())));
+            json.RootElement.GetProperty("schemes").EnumerateArray().Select(
+                scheme => (scheme.GetProperty("name").GetString(), scheme.GetProperty("displayName").GetString())));
     }
 
     [Fact]
@@ -49,7 +54,8 @@ public sealed class ChoosingASignInScheme
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
 
-        using var response = await browser.NavigateAsync($"/bff/login?scheme={Uri.EscapeDataString(BffDefaults.CookieScheme)}");
+        using var response = await browser.NavigateAsync(
+            $"/bff/login?scheme={Uri.EscapeDataString(BffDefaults.CookieScheme)}");
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.UnknownSignInScheme);
     }
@@ -70,21 +76,39 @@ public sealed class ChoosingASignInScheme
 
     private static Task<BffApp> StartAsync() =>
         BffApp.StartAsync(configure: bff => bff.AdditionalSignInSchemes.Add(Quick), arrange: builder =>
-            builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, QuickSignInHandler>(Quick, "Quick sign-in", _ => { }));
+            builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, QuickSignInHandler>(
+                Quick,
+                "Quick sign-in",
+                _ => { }));
 
-    /// <summary>A sign-in scheme that is not remote: its challenge signs straight into the BFF cookie (as the persona scheme does).</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
+    /// <summary>
+    /// A sign-in scheme that is not remote: its challenge signs straight into the BFF cookie (as the persona scheme
+    /// does).
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the authentication system.")]
     private sealed class QuickSignInHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder
     ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
+            Task.FromResult(AuthenticateResult.NoResult());
 
         protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
         {
-            var identity = new ClaimsIdentity([new Claim("sub", "q-1"), new Claim(BffDefaults.SessionIdClaimType, "quick-session"), new Claim(BffDefaults.SignInSchemeClaimType, Quick)], Quick, "sub", ClaimTypes.Role);
+            var identity = new ClaimsIdentity(
+                [
+                    new Claim("sub", "q-1"),
+                    new Claim(BffDefaults.SessionIdClaimType, "quick-session"),
+                    new Claim(BffDefaults.SignInSchemeClaimType, Quick)
+                ],
+                Quick,
+                "sub",
+                ClaimTypes.Role);
             await Context.SignInAsync(BffDefaults.CookieScheme, new ClaimsPrincipal(identity), properties);
             Context.Response.Redirect(properties.RedirectUri ?? "/");
         }

@@ -1,9 +1,9 @@
 namespace Moderato.Auditing.Primitives;
 
 /// <summary>
-/// One audited fact about one entity, a child of an audit scope. Written to the module's outbox in the same transaction as the
-/// change (<c>IAuditRecordSink</c> in <c>Moderato.Auditing</c>), relayed to the audit module, idempotent on <see cref="Id"/>.
-/// Who = user ID only; everything is keys and typed values, never translated text.
+/// One audited fact about one entity, a child of an audit scope. Written to the module's outbox in the same transaction
+/// as the change (<c>IAuditRecordSink</c> in <c>Moderato.Auditing</c>), relayed to the audit module, idempotent on
+/// <see cref="Id"/>. Who = user ID only; everything is keys and typed values, never translated text.
 /// </summary>
 public sealed record AuditRecord
 {
@@ -20,7 +20,8 @@ public sealed record AuditRecord
     public required string ScopeKey { get; init; }
 
     /// <summary>The typed parameters of the scope key.</summary>
-    public IReadOnlyDictionary<string, AuditValue> ScopeParameters { get; init; } = new Dictionary<string, AuditValue>();
+    public IReadOnlyDictionary<string, AuditValue> ScopeParameters { get; init; } =
+        new Dictionary<string, AuditValue>();
 
     /// <summary>The OpenTelemetry trace ID.</summary>
     public string? TraceId { get; init; }

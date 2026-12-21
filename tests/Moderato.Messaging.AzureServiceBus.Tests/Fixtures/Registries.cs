@@ -29,25 +29,41 @@ public sealed record LowerCaseOrderLinePaid(int OrderId) : IIntegrationEvent<Low
     public static string MessageType => "orderlines.payment-succeeded.v1";
 }
 
-public sealed class IgnoreHandler : IIntegrationEventHandler<PaymentSucceeded>, IIntegrationEventHandler<OrderPaid>, IIntegrationEventHandler<StrongPaymentSucceeded>
+public sealed class IgnoreHandler
+    : IIntegrationEventHandler<PaymentSucceeded>,
+        IIntegrationEventHandler<OrderPaid>,
+        IIntegrationEventHandler<StrongPaymentSucceeded>
 {
-    public Task<MessageOutcome> HandleAsync(StrongPaymentSucceeded integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        StrongPaymentSucceeded integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(MessageOutcome.Handled);
 
-    public Task<MessageOutcome> HandleAsync(PaymentSucceeded integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        PaymentSucceeded integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(MessageOutcome.Handled);
 
-    public Task<MessageOutcome> HandleAsync(OrderPaid integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        OrderPaid integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(MessageOutcome.Handled);
 }
 
-/// <summary>Real registries (the one <c>AddMessaging</c> builds), so names are validated exactly as in an app.</summary>
+/// <summary>
+/// Real registries (the one <c>AddMessaging</c> builds), so names are validated exactly as in an app.
+/// </summary>
 public static class Registries
 {
     public const string PaymentSucceededType = "payments.payment-succeeded.v1";
     public const string OrderPaidType = "orders.order-paid.v1";
 
-    /// <summary>payments publishes PaymentSucceeded; orders consumes it and publishes OrderPaid; shipping consumes OrderPaid.</summary>
+    /// <summary>
+    /// payments publishes PaymentSucceeded; orders consumes it and publishes OrderPaid; shipping consumes OrderPaid.
+    /// </summary>
     public static IMessagingRegistry Shop() => Of(services => services
         .AddMessaging("payments", m => m.Publishes<PaymentSucceeded>())
         .AddMessaging("orders", m => m

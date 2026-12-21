@@ -4,9 +4,10 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Moderato.Localization.Generators;
 
 /// <summary>
-/// Names of the generated code. The class is named like the ID catalog of Moderato.StronglyTypedValues.Generators: namespace = assembly
-/// name; class = module + <c>Messages</c>, where module is the segment before the first layer segment, otherwise the last
-/// segment. <c>Banking.Domain.Shared</c> becomes <c>Banking.Domain.Shared.BankingMessages</c>.
+/// Names of the generated code. The class is named like the ID catalog of Moderato.StronglyTypedValues.Generators:
+/// namespace = assembly name; class = module + <c>Messages</c>, where module is the segment before the first layer
+/// segment, otherwise the last segment. <c>Banking.Domain.Shared</c> becomes
+/// <c>Banking.Domain.Shared.BankingMessages</c>.
 /// </summary>
 internal static class Names
 {

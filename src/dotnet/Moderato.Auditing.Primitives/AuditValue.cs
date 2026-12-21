@@ -1,8 +1,8 @@
 namespace Moderato.Auditing.Primitives;
 
 /// <summary>
-/// A typed audit value: a scope parameter or a field value. Stored with its <see cref="Kind"/>, never as translated text;
-/// formatted in the reader's culture. Strongly typed IDs convert via their <c>Value</c>, enums via their name.
+/// A typed audit value: a scope parameter or a field value. Stored with its <see cref="Kind"/>, never as translated
+/// text; formatted in the reader's culture. Strongly typed IDs convert via their <c>Value</c>, enums via their name.
 /// </summary>
 public readonly record struct AuditValue
 {
@@ -18,8 +18,9 @@ public readonly record struct AuditValue
     public AuditValueKind Kind { get; }
 
     /// <summary>
-    /// The value: <see cref="string"/>, <see cref="long"/>, <see cref="decimal"/>, <see cref="bool"/>, <see cref="Guid"/>,
-    /// <see cref="DateTimeOffset"/> or <see cref="DateOnly"/>, per <see cref="Kind"/>. Empty text for <see langword="default"/>.
+    /// The value: <see cref="string"/>, <see cref="long"/>, <see cref="decimal"/>, <see cref="bool"/>,
+    /// <see cref="Guid"/>, <see cref="DateTimeOffset"/> or <see cref="DateOnly"/>, per <see cref="Kind"/>. Empty text
+    /// for <see langword="default"/>.
     /// </summary>
     public object Value => _value ?? string.Empty;
 

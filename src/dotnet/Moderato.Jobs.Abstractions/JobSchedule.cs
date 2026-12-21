@@ -1,13 +1,14 @@
 namespace Moderato.Jobs.Abstractions;
 
 /// <summary>
-/// When a recurring job runs: a 5-field cron expression, evaluated in an IANA time zone. Adapter-neutral: every adapter gets
-/// the same <see cref="Expression"/>, and adapters without native time-zone cron use <see cref="GetNextOccurrence"/>.
+/// When a recurring job runs: a 5-field cron expression, evaluated in an IANA time zone. Adapter-neutral: every adapter
+/// gets the same <see cref="Expression"/>, and adapters without native time-zone cron use
+/// <see cref="GetNextOccurrence"/>.
 /// </summary>
 /// <remarks>
-/// Daylight saving time: a local time skipped by the spring gap runs once, at the end of the gap; a local time repeated by
-/// the autumn overlap runs once, in the first pass, except for schedules that run every hour (hour field <c>*</c>), which
-/// run in both passes because they are about elapsed time.
+/// Daylight saving time: a local time skipped by the spring gap runs once, at the end of the gap; a local time repeated
+/// by the autumn overlap runs once, in the first pass, except for schedules that run every hour (hour field <c>*</c>),
+/// which run in both passes because they are about elapsed time.
 /// </remarks>
 public readonly record struct JobSchedule
 {
@@ -24,9 +25,9 @@ public readonly record struct JobSchedule
 
     /// <summary>A cron schedule.</summary>
     /// <param name="fiveFieldCron">
-    /// <c>minute hour day-of-month month day-of-week</c>: <c>*</c>, values, ranges <c>a-b</c>, steps <c>*/n</c>, <c>a-b/n</c>,
-    /// <c>a/n</c>, lists; month and day names (<c>JAN</c>, <c>MON-FRI</c>); Sunday is 0 or 7. Restrict the day of month or
-    /// the day of week, not both. No seconds, <c>?</c>, <c>L</c>, <c>W</c> or <c>#</c>.
+    /// <c>minute hour day-of-month month day-of-week</c>: <c>*</c>, values, ranges <c>a-b</c>, steps <c>*/n</c>,
+    /// <c>a-b/n</c>, <c>a/n</c>, lists; month and day names (<c>JAN</c>, <c>MON-FRI</c>); Sunday is 0 or 7. Restrict
+    /// the day of month or the day of week, not both. No seconds, <c>?</c>, <c>L</c>, <c>W</c> or <c>#</c>.
     /// </param>
     /// <returns>The schedule.</returns>
     /// <exception cref="ArgumentException">The expression is not supported or never occurs.</exception>
@@ -40,13 +41,16 @@ public readonly record struct JobSchedule
         }
         catch (ArgumentException exception)
         {
-            throw new ArgumentException($"Unsupported cron expression '{fiveFieldCron}': {exception.Message}", nameof(fiveFieldCron), exception);
+            throw new ArgumentException(
+                $"Unsupported cron expression '{fiveFieldCron}': {exception.Message}",
+                nameof(fiveFieldCron),
+                exception);
         }
     }
 
     /// <summary>
-    /// A fixed interval, aligned to the clock of the time zone (every 15 minutes = :00, :15, :30, :45): a whole number of
-    /// minutes that divides an hour, or of hours that divides a day. Use <see cref="Cron"/> for anything else.
+    /// A fixed interval, aligned to the clock of the time zone (every 15 minutes = :00, :15, :30, :45): a whole number
+    /// of minutes that divides an hour, or of hours that divides a day. Use <see cref="Cron"/> for anything else.
     /// </summary>
     /// <param name="interval">1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 minutes or 1, 2, 3, 4, 6, 8, 12, 24 hours.</param>
     /// <returns>The schedule, as its cron expression (<c>*/15 * * * *</c>).</returns>
@@ -61,7 +65,9 @@ public readonly record struct JobSchedule
         var minutes = (long)interval.TotalMinutes;
         if (minutes < 60)
         {
-            return 60 % minutes != 0 ? throw NotAligned(interval) : Cron(minutes == 1 ? "* * * * *" : $"*/{minutes} * * * *");
+            return 60 % minutes != 0
+                ? throw NotAligned(interval)
+                : Cron(minutes == 1 ? "* * * * *" : $"*/{minutes} * * * *");
         }
 
         var hours = minutes / 60;
@@ -81,12 +87,21 @@ public readonly record struct JobSchedule
     public DateTimeOffset GetNextOccurrence(DateTimeOffset after, TimeZoneInfo timeZone)
     {
         ArgumentNullException.ThrowIfNull(timeZone);
-        var cron = _cron ?? throw new InvalidOperationException("A default JobSchedule has no expression; use JobSchedule.Cron or Every.");
+        var cron = _cron ?? throw new InvalidOperationException(
+            "A default JobSchedule has no expression; use JobSchedule.Cron or Every.");
 
-        // Start a few hours back: in an autumn overlap a local time before the local time of 'after' can still come later
-        // (second pass). Occurrences are visited in local order; their first instants never decrease, so stop once past the best.
+        // Start a few hours back: in an autumn overlap a local time before the local time of 'after' can still come
+        // later (second pass). Occurrences are visited in local order; their first instants never decrease, so stop
+        // once past the best.
         var local = TimeZoneInfo.ConvertTime(after, timeZone).DateTime;
-        var cursor = new DateTime(local.Year, local.Month, local.Day, local.Hour, local.Minute, 0, DateTimeKind.Unspecified).AddHours(-3);
+        var cursor = new DateTime(
+            local.Year,
+            local.Month,
+            local.Day,
+            local.Hour,
+            local.Minute,
+            0,
+            DateTimeKind.Unspecified).AddHours(-3);
         DateTimeOffset? best = null;
         while (true)
         {
@@ -123,8 +138,8 @@ public readonly record struct JobSchedule
     /// <inheritdoc/>
     public override int GetHashCode() => Expression is null ? 0 : StringComparer.Ordinal.GetHashCode(Expression);
 
-    // First: the earliest instant of the local time (a gap moves it to the end of the gap). Second: the later instant of a
-    // local time that occurs twice.
+    // First: the earliest instant of the local time (a gap moves it to the end of the gap). Second: the later instant
+    // of a local time that occurs twice.
     private static (DateTimeOffset First, DateTimeOffset? Second) ToInstants(DateTime local, TimeZoneInfo timeZone)
     {
         if (timeZone.IsInvalidTime(local))
@@ -148,5 +163,9 @@ public readonly record struct JobSchedule
     }
 
     private static ArgumentOutOfRangeException NotAligned(TimeSpan interval) =>
-        new(nameof(interval), interval, "Every needs whole minutes dividing an hour or whole hours dividing a day; use JobSchedule.Cron otherwise.");
+        new(
+            nameof(interval),
+            interval,
+            "Every needs whole minutes dividing an hour or whole hours dividing a day; use JobSchedule.Cron "
+            + "otherwise.");
 }

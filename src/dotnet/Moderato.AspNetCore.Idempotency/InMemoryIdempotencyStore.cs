@@ -31,7 +31,10 @@ public sealed class InMemoryIdempotencyStore(
                 return Task.FromResult(entry switch
                 {
                     { Response: null } => IdempotencyClaim.InFlight,
-                    _ when !string.Equals(entry.RequestHash, request.RequestHash, StringComparison.Ordinal) => IdempotencyClaim.KeyReused,
+                    _ when !string.Equals(
+                        entry.RequestHash,
+                        request.RequestHash,
+                        StringComparison.Ordinal) => IdempotencyClaim.KeyReused,
                     _ => IdempotencyClaim.Completed(entry.Response),
                 });
             }
@@ -50,7 +53,8 @@ public sealed class InMemoryIdempotencyStore(
         lock (_lock)
         {
             if (!_entries.TryGetValue(key.Id, out var entry) || entry.Response is not null)
-                throw new InvalidOperationException("Only a key this store claimed and did not complete can be completed.");
+                throw new InvalidOperationException(
+                    "Only a key this store claimed and did not complete can be completed.");
 
             var copy = new IdempotentResponse(
                 response.StatusCode,

@@ -9,8 +9,9 @@ using Moderato.Messaging;
 namespace Banking.IntegrationTests.Flows;
 
 /// <summary>
-/// Account opened → outbox → <c>RecordAccountOpened</c> (inbox) → primary account recorded and, for the first account, the
-/// welcome bonus job scheduled a week later by the timeout on <c>banking.welcome-bonus-due.v1</c> (ADR-0041; ADR-0021: scheduled by a subscriber, not by the use case).
+/// Account opened → outbox → <c>RecordAccountOpened</c> (inbox) → primary account recorded and, for the first account,
+/// the welcome bonus job scheduled a week later by the timeout on <c>banking.welcome-bonus-due.v1</c> (ADR-0041;
+/// ADR-0021: scheduled by a subscriber, not by the use case).
 /// </summary>
 [Trait("Category", "slow")]
 public sealed class WelcomingANewCustomer(
@@ -30,7 +31,10 @@ public sealed class WelcomingANewCustomer(
 
         // <snippet:relay-and-jobs>
         await api.RelayAsync(Cancellation); // every module's outbox to its subscribers
-        await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
+        await api.Jobs.AdvanceAsync(
+            TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1),
+            api.Time.Advance,
+            Cancellation);
         var beforeTheWeek = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
         await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
         // </snippet:relay-and-jobs>
@@ -38,7 +42,9 @@ public sealed class WelcomingANewCustomer(
         var customer = await teller.GetJsonAsync($"/api/banking/customers/{customerId}");
         var account = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
         Assert.Equal(accountId.Value, customer.GetProperty("primaryAccountId").GetGuid());
-        Assert.Equal((0m, AccountConstants.WelcomeBonus), (beforeTheWeek.GetProperty("balance").GetDecimal(), account.GetProperty("balance").GetDecimal()));
+        Assert.Equal(
+            (0m, AccountConstants.WelcomeBonus),
+            (beforeTheWeek.GetProperty("balance").GetDecimal(), account.GetProperty("balance").GetDecimal()));
     }
 
     [Fact]
@@ -50,10 +56,18 @@ public sealed class WelcomingANewCustomer(
         var second = await teller.OpenAccountAsync(customerId, "Second");
 
         await api.RelayAsync(Cancellation);
-        await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays + 1), api.Time.Advance, Cancellation);
+        await api.Jobs.AdvanceAsync(
+            TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays + 1),
+            api.Time.Advance,
+            Cancellation);
 
-        Assert.Equal(first.Value, (await teller.GetJsonAsync($"/api/banking/customers/{customerId}")).GetProperty("primaryAccountId").GetGuid());
-        Assert.Equal(0m, (await teller.GetJsonAsync($"/api/banking/accounts/{second}")).GetProperty("balance").GetDecimal());
+        Assert.Equal(
+            first.Value,
+            (await teller.GetJsonAsync(
+                $"/api/banking/customers/{customerId}")).GetProperty("primaryAccountId").GetGuid());
+        Assert.Equal(
+            0m,
+            (await teller.GetJsonAsync($"/api/banking/accounts/{second}")).GetProperty("balance").GetDecimal());
     }
 
     [Fact]
@@ -73,7 +87,11 @@ public sealed class WelcomingANewCustomer(
     {
         var pump = api.Services.GetRequiredService<IMessagePump>();
 
-        var result = await pump.DeliverAsync(Subscription, Envelope(customerId: 999_999), deliveryCount: 1, Cancellation);
+        var result = await pump.DeliverAsync(
+            Subscription,
+            Envelope(customerId: 999_999),
+            deliveryCount: 1,
+            Cancellation);
 
         Assert.Equal(DeliveryStatus.Rejected, result.Status);
         Assert.StartsWith("customers.not-found", result.Reason, StringComparison.Ordinal);
@@ -92,7 +110,14 @@ public sealed class WelcomingANewCustomer(
         Source = "banking",
         OccurredAt = api.Time.GetUtcNow(),
         Body = JsonSerializer.SerializeToUtf8Bytes(
-            new { accountId = Guid.CreateVersion7(api.Time.GetUtcNow()), customerId, openedAt = api.Time.GetUtcNow(), isFirstAccount = false },
+            new
+            {
+                accountId = Guid.CreateVersion7(
+                api.Time.GetUtcNow()),
+                customerId,
+                openedAt = api.Time.GetUtcNow(),
+                isFirstAccount = false
+            },
             JsonSerializerOptions.Web),
         Headers = new Dictionary<string, string> { [ContextHeaders.TenantId] = BankingApi.Acme },
         PartitionKey = customerId.ToString(System.Globalization.CultureInfo.InvariantCulture),

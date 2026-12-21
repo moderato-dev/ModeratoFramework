@@ -16,7 +16,10 @@ namespace Banking.Api.Accounts;
 
 // <snippet:rename-account-endpoint>
 // PUT with If-Match: stale version 412, missing If-Match 428, conflict on save 409.
-/// <summary><c>PUT /api/banking/accounts/{accountId}</c> with <c>If-Match</c>: renames an account the client read at that version.</summary>
+/// <summary>
+/// <c>PUT /api/banking/accounts/{accountId}</c> with <c>If-Match</c>: renames an account the client read at that
+/// version.
+/// </summary>
 public sealed class RenameAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -29,13 +32,16 @@ public sealed class RenameAccountEndpoint : IEndpoint
                     error => error switch
                     {
                         AccountErrors.InvalidName e => Problems.Validation(e, nameof(RenameAccountRequest.Name)),
-                        _ => Problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountErrors.Closed 409
+                        // StaleVersionError 412, ConcurrencyConflictError and AccountErrors.Closed 409
+                        _ => Problems.From(error),
                     }))
            .WithName("RenameAccount")
            .WithSummary("Renames an account (If-Match required).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
            .RequireIfMatch()
-           .Audited("audit.accounts.renamed", (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
+           .Audited(
+               "audit.accounts.renamed",
+               (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

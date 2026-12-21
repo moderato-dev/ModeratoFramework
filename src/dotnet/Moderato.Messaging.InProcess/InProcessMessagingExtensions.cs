@@ -8,15 +8,16 @@ namespace Moderato.Messaging.InProcess;
 public static class InProcessMessagingExtensions
 {
     /// <summary>
-    /// Delivers messages inside this process (modular monolith, tests): the relay hands each message to the subscribing modules'
-    /// handlers. Durability comes from the outbox store, not the transport.
+    /// Delivers messages inside this process (modular monolith, tests): the relay hands each message to the subscribing
+    /// modules' handlers. Durability comes from the outbox store, not the transport.
     /// </summary>
     /// <param name="builder">The host's messaging builder.</param>
     /// <returns>The same builder.</returns>
     public static ModeratoMessagingBuilder UseInProcess(this ModeratoMessagingBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        builder.Services.AddSingleton(new MessageReceiving(IsEnabled: true, IsCrossProcess: false));   // delivers inside the sending host
+        // delivers inside the sending host
+        builder.Services.AddSingleton(new MessageReceiving(IsEnabled: true, IsCrossProcess: false));
         return builder.UseTransport(provider => new InProcessTransport(
             provider.GetRequiredService<IMessagePump>(),
             provider.GetRequiredService<IMessagingRegistry>(),
@@ -24,8 +25,8 @@ public static class InProcessMessagingExtensions
     }
 
     /// <summary>
-    /// Gives the module an <see cref="InMemoryOutboxStore"/> and an <see cref="InMemoryInboxStore"/> (keyed singletons).
-    /// Not durable, not transactional: tests and "no infrastructure" flow tests only.
+    /// Gives the module an <see cref="InMemoryOutboxStore"/> and an <see cref="InMemoryInboxStore"/> (keyed
+    /// singletons). Not durable, not transactional: tests and "no infrastructure" flow tests only.
     /// </summary>
     /// <param name="builder">The module's messaging builder.</param>
     /// <returns>The same builder.</returns>
@@ -33,7 +34,9 @@ public static class InProcessMessagingExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.Services.AddKeyedSingleton<IOutboxStore>(builder.Module, (provider, _) =>
-            new InMemoryOutboxStore(provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetService<IOutboxSignal>()));
+            new InMemoryOutboxStore(
+                provider.GetService<TimeProvider>() ?? TimeProvider.System,
+                provider.GetService<IOutboxSignal>()));
         builder.Services.AddKeyedSingleton<IInboxStore>(builder.Module, (_, _) => new InMemoryInboxStore());
         return builder;
     }

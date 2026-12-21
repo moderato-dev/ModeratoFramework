@@ -6,7 +6,9 @@ public enum SqlServerSource
     /// <summary>Not resolved yet.</summary>
     None,
 
-    /// <summary>The server-level connection string in <c>MODERATO_TEST_SQL</c> (in-image SQL Server, sidecar, host).</summary>
+    /// <summary>
+    /// The server-level connection string in <c>MODERATO_TEST_SQL</c> (in-image SQL Server, sidecar, host).
+    /// </summary>
     EnvironmentVariable,
 
     /// <summary>A container started through Testcontainers, because a Docker daemon answered.</summary>

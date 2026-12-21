@@ -5,7 +5,9 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>The <see cref="IOutbox"/> of one module (keyed scoped): builds the envelope and appends it to the module's store.</summary>
+/// <summary>
+/// The <see cref="IOutbox"/> of one module (keyed scoped): builds the envelope and appends it to the module's store.
+/// </summary>
 internal sealed class Outbox(
     string module,
     MessagingRegistry registry,
@@ -23,7 +25,8 @@ internal sealed class Outbox(
         {
             var publisher = publication is null ? "no module" : $"module '{publication.Module}'";
             throw new InvalidOperationException(
-                $"Module '{module}' does not publish {typeof(TEvent).Name} ({publisher} does): register it with m.Publishes<{typeof(TEvent).Name}>() in services.AddMessaging(\"{module}\", ...).");
+                $"Module '{module}' does not publish {typeof(TEvent).Name} ({publisher} does): register it with "
+                + $"m.Publishes<{typeof(TEvent).Name}>() in services.AddMessaging(\"{module}\", ...).");
         }
 
         var now = time.GetUtcNow();

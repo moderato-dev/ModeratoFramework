@@ -13,11 +13,16 @@ public sealed class PayWelcomeBonusJob(
     IAccountRepository accounts
 ) : IJob<PayWelcomeBonusArgs>
 {
-    /// <summary>The job name: <c>&lt;module&gt;.&lt;kebab-name&gt;</c>, stored with every pending job: never rename.</summary>
+    /// <summary>
+    /// The job name: <c>&lt;module&gt;.&lt;kebab-name&gt;</c>, stored with every pending job: never rename.
+    /// </summary>
     public static string Name => "banking.pay-welcome-bonus";
 
     /// <inheritdoc />
-    public async Task<JobOutcome> ExecuteAsync(PayWelcomeBonusArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        PayWelcomeBonusArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
         var account = await accounts.GetAsync(args.AccountId, cancellationToken);

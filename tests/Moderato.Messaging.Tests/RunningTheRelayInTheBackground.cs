@@ -29,10 +29,13 @@ public sealed class RunningTheRelayInTheBackground : IAsyncDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private HostApplicationBuilder Builder(Action<ModuleMessagingBuilder>? stores = null, Dictionary<string, string?>? settings = null)
+    private HostApplicationBuilder Builder(
+        Action<ModuleMessagingBuilder>? stores = null,
+        Dictionary<string, string?>? settings = null)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
-        builder.Configuration.AddInMemoryCollection(settings ?? new() { ["Moderato:Messaging:Relay:PollingInterval"] = "00:01:00" });
+        builder.Configuration.AddInMemoryCollection(
+            settings ?? new() { ["Moderato:Messaging:Relay:PollingInterval"] = "00:01:00" });
         builder.Services.AddSingleton<TimeProvider>(_time);
         builder.Services.AddMessaging("orders", m =>
         {
@@ -123,7 +126,9 @@ public sealed class RunningTheRelayInTheBackground : IAsyncDisposable
         var host = await StartAsync(Builder());
         var hosted = host.Services.GetServices<IHostedService>().ToList();
 
-        await Task.WhenAll(hosted.Select(service => service.StopAsync(Token)).Concat(hosted.Select(service => service.StopAsync(Token))));
+        await Task.WhenAll(
+            hosted.Select(service => service.StopAsync(Token)).Concat(
+                hosted.Select(service => service.StopAsync(Token))));
         host.Dispose();
         _host = null;
 
@@ -162,8 +167,26 @@ public sealed class RunningTheRelayInTheBackground : IAsyncDisposable
 
         var relay = _host.Services.GetRequiredService<IOptions<OutboxRelayOptions>>().Value;
         Assert.Equal(
-            (7, TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2), TimeSpan.FromSeconds(3), 1.5, TimeSpan.FromMinutes(30), 0.1, 5, true),
-            (relay.BatchSize, relay.PollingInterval, relay.LeaseDuration, relay.RetryBaseDelay, relay.RetryBackoffFactor, relay.RetryMaxDelay, relay.RetryJitterRatio, relay.MaxAttempts, relay.IsEnabled));
+            (
+                7,
+                TimeSpan.FromSeconds(2),
+                TimeSpan.FromMinutes(2),
+                TimeSpan.FromSeconds(3),
+                1.5,
+                TimeSpan.FromMinutes(30),
+                0.1,
+                5,
+                true),
+            (
+                relay.BatchSize,
+                relay.PollingInterval,
+                relay.LeaseDuration,
+                relay.RetryBaseDelay,
+                relay.RetryBackoffFactor,
+                relay.RetryMaxDelay,
+                relay.RetryJitterRatio,
+                relay.MaxAttempts,
+                relay.IsEnabled));
         Assert.Equal(4, _host.Services.GetRequiredService<IOptions<MessagePumpOptions>>().Value.MaxHandlerAttempts);
     }
 

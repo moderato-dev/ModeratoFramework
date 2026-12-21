@@ -13,7 +13,9 @@ namespace Moderato.Localization.MessageFormat;
 /// </summary>
 internal static class IcuParser
 {
-    /// <summary>Nesting limit: overlay files are external input; a deeper message is rejected, not a stack overflow.</summary>
+    /// <summary>
+    /// Nesting limit: overlay files are external input; a deeper message is rejected, not a stack overflow.
+    /// </summary>
     public const int MaxDepth = 32;
 
     public static IcuParseResult Parse(string pattern)
@@ -40,7 +42,9 @@ internal static class IcuParser
 
         private char Current => _text[_position];
 
-        /// <summary>Parses up to the end (top level) or up to, not including, the closing <c>}</c> (sub-message).</summary>
+        /// <summary>
+        /// Parses up to the end (top level) or up to, not including, the closing <c>}</c> (sub-message).
+        /// </summary>
         public IcuMessage? ParseMessage(bool isInPlural, bool isSubMessage, int depth)
         {
             if (depth > MaxDepth)
@@ -186,7 +190,9 @@ internal static class IcuParser
                 "selectordinal" => ParsePlural(name, isOrdinal: true, start, depth),
                 "select" => ParseSelect(name, isInPlural, start, depth),
                 "" => Fail<IcuNode>(typeStart, "Expected an argument type"),
-                _ => Fail<IcuNode>(typeStart, $"Unsupported argument type '{type}'; use number, date, time, plural, selectordinal or select"),
+                _ => Fail<IcuNode>(
+                    typeStart,
+                    $"Unsupported argument type '{type}'; use number, date, time, plural, selectordinal or select"),
             };
         }
 
@@ -304,7 +310,9 @@ internal static class IcuParser
                     key = Read(IsNameCharacter);
                     if (CategoryOf(key) is not { } known)
                     {
-                        return Fail<IcuPlural>(keyStart, $"Unknown plural category '{key}'; use zero, one, two, few, many, other or =N");
+                        return Fail<IcuPlural>(
+                            keyStart,
+                            $"Unknown plural category '{key}'; use zero, one, two, few, many, other or =N");
                     }
 
                     category = known;
@@ -364,7 +372,9 @@ internal static class IcuParser
                 var key = Read(IsNameCharacter);
                 if (!IsAtEnd && Current == '-')
                 {
-                    return Fail<IcuSelect>(_position, $"Select key '{key}-…' contains '-': write it in camelCase, as FormatJS requires");
+                    return Fail<IcuSelect>(
+                        _position,
+                        $"Select key '{key}-…' contains '-': write it in camelCase, as FormatJS requires");
                 }
 
                 if (!keys.Add(key))

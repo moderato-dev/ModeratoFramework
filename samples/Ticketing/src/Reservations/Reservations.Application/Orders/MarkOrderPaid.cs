@@ -5,9 +5,10 @@ using Reservations.Domain.Shared.Orders.Errors;
 namespace Reservations.Application.Orders;
 
 /// <summary>
-/// Payment succeeded → the order is paid (its seats are sold and its discount code redeemed from the events), or the payment is
-/// rejected (expired, cancelled, wrong amount, …: <c>reservations.order-payment-rejected.v1</c>, Payments refunds). Idempotent per
-/// payment. The subscriber of <c>payments.payment-succeeded.v1</c> (in Payments' turn) maps the event and calls this.
+/// Payment succeeded → the order is paid (its seats are sold and its discount code redeemed from the events), or the
+/// payment is rejected (expired, cancelled, wrong amount, …: <c>reservations.order-payment-rejected.v1</c>, Payments
+/// refunds). Idempotent per payment. The subscriber of <c>payments.payment-succeeded.v1</c> (in Payments' turn) maps
+/// the event and calls this.
 /// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>

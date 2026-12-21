@@ -1,6 +1,9 @@
 namespace Banking.Host;
 
-/// <summary>The names the host shares with the tests: the connection strings and the cultures. Its settings: <see cref="WebHostOptions"/>.</summary>
+/// <summary>
+/// The names the host shares with the tests: the connection strings and the cultures. Its settings:
+/// <see cref="WebHostOptions"/>.
+/// </summary>
 public static class HostSettings
 {
     /// <summary>The audit module's database.</summary>

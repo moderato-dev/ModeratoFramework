@@ -15,21 +15,29 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Banking.Api.Accounts;
 
 // <snippet:open-account-endpoint>
-/// <summary><c>POST /api/banking/customers/{customerId}/accounts</c>: opens an account. Idempotent with an <c>Idempotency-Key</c>.</summary>
+/// <summary>
+/// <c>POST /api/banking/customers/{customerId}/accounts</c>: opens an account. Idempotent with an
+/// <c>Idempotency-Key</c>.
+/// </summary>
 public sealed class OpenAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/customers/{customerId}/accounts",
-            ([FromRoute] CustomerId customerId, [FromBody] OpenAccountRequest request, [FromServices] OpenAccountHandler handler,
-             CancellationToken cancellationToken) =>
+            (
+                [FromRoute] CustomerId customerId,
+                [FromBody] OpenAccountRequest request,
+                [FromServices] OpenAccountHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
                     "GetAccount",
                     ok => new { accountId = ok.AccountId },
                     error => error switch
                     {
-                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
-                        _ => Problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
+                        // the boundary names the field
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
+                        // every other error by its kind: NotFoundError 404, RuleViolationError 422
+                        _ => Problems.From(error),
                     }))
            .WithName("OpenAccount")
            .WithSummary("Opens a new bank account for a customer.")

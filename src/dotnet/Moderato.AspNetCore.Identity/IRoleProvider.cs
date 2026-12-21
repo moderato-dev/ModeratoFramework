@@ -4,8 +4,8 @@ namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
 /// Turns a role into permissions (ADR-0039): Configuration (<c>Moderato:Identity:RolePermissions</c>, always on), Code
-/// (<c>AddRole(role, permissions)</c>) or own (<c>AddRoleProvider&lt;T&gt;()</c>, e.g. the identity module's database roles).
-/// The permissions of all providers add up; an unmapped role grants nothing.
+/// (<c>AddRole(role, permissions)</c>) or own (<c>AddRoleProvider&lt;T&gt;()</c>, e.g. the identity module's database
+/// roles). The permissions of all providers add up; an unmapped role grants nothing.
 /// </summary>
 public interface IRoleProvider
 {
@@ -16,14 +16,21 @@ public interface IRoleProvider
     ValueTask<IReadOnlyCollection<string>> GetPermissionsAsync(string role, CancellationToken ct);
 }
 
-/// <summary>Role → permissions from <c>Moderato:Identity:RolePermissions</c> (ADR-0026's <c>RolePermissions</c>, now a role provider).</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
+/// <summary>
+/// Role → permissions from <c>Moderato:Identity:RolePermissions</c> (ADR-0026's <c>RolePermissions</c>, now a role
+/// provider).
+/// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection, authentication or System.Text.Json.")]
 internal sealed class ConfigurationRoleProvider(
     IOptionsMonitor<ModeratoIdentityOptions> options
 ) : IRoleProvider
 {
     public ValueTask<IReadOnlyCollection<string>> GetPermissionsAsync(string role, CancellationToken ct) =>
-        ValueTask.FromResult<IReadOnlyCollection<string>>(options.CurrentValue.RolePermissions.TryGetValue(role, out var permissions) ? [.. permissions] : []);
+        ValueTask.FromResult<IReadOnlyCollection<string>>(
+            options.CurrentValue.RolePermissions.TryGetValue(role, out var permissions) ? [.. permissions] : []);
 }
 
 /// <summary>Role → permissions given in code (<c>AddRole</c>): fixed system roles.</summary>
@@ -40,5 +47,7 @@ internal sealed class CodeRoleProvider : IRoleProvider
     }
 
     public ValueTask<IReadOnlyCollection<string>> GetPermissionsAsync(string role, CancellationToken ct) =>
-        ValueTask.FromResult<IReadOnlyCollection<string>>(_roles.TryGetValue(role, out var permissions) ? permissions : []);
+        ValueTask.FromResult<IReadOnlyCollection<string>>(_roles.TryGetValue(role, out var permissions)
+            ? permissions
+            : []);
 }

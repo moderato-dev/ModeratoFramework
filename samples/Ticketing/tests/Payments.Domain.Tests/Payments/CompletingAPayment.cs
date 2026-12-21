@@ -14,7 +14,9 @@ public sealed class CompletingAPayment
         Assert.True(payment.Succeed("evt_1", StoredPayments.Clock()));
 
         Assert.Equal((PaymentState.Succeeded, StoredPayments.Now), (payment.State, payment.CompletedAt));
-        Assert.Equal(new PaymentSucceeded(StoredPayments.Id, StoredPayments.OrderId, 5000, "EUR", StoredPayments.Now), payment.AssertRaised<PaymentSucceeded>());
+        Assert.Equal(
+            new PaymentSucceeded(StoredPayments.Id, StoredPayments.OrderId, 5000, "EUR", StoredPayments.Now),
+            payment.AssertRaised<PaymentSucceeded>());
     }
 
     [Fact]
@@ -50,7 +52,9 @@ public sealed class CompletingAPayment
         Assert.True(payment.Fail("evt_1", "card-declined", StoredPayments.Clock()));
 
         Assert.Equal((PaymentState.Failed, "card-declined"), (payment.State, payment.FailureReason));
-        Assert.Equal(new PaymentFailed(StoredPayments.Id, StoredPayments.OrderId, "card-declined", StoredPayments.Now), payment.AssertRaised<PaymentFailed>());
+        Assert.Equal(
+            new PaymentFailed(StoredPayments.Id, StoredPayments.OrderId, "card-declined", StoredPayments.Now),
+            payment.AssertRaised<PaymentFailed>());
     }
 
     [Fact]
@@ -89,6 +93,8 @@ public sealed class CompletingAPayment
         Assert.False(pending.Cancel(StoredPayments.Clock()));
         Assert.False(succeeded.Cancel(StoredPayments.Clock()));
 
-        Assert.Equal((PaymentState.Cancelled, StoredPayments.Now, PaymentState.Succeeded), (pending.State, pending.CompletedAt, succeeded.State));
+        Assert.Equal(
+            (PaymentState.Cancelled, StoredPayments.Now, PaymentState.Succeeded),
+            (pending.State, pending.CompletedAt, succeeded.State));
     }
 }

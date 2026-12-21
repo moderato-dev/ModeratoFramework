@@ -77,7 +77,11 @@ internal static class IcuFormatter
             (_, null) => builder,
             (IcuArgumentType.Simple, DateTime date) => builder.Append(date.ToString("g", culture)),
             (IcuArgumentType.Simple, DateTimeOffset date) => builder.Append(date.ToString("g", culture)),
-            (IcuArgumentType.Simple or IcuArgumentType.Number, _) when IsNumber(value) => AppendNumber(builder, value, argument.Style, culture),
+            (IcuArgumentType.Simple or IcuArgumentType.Number, _) when IsNumber(value) => AppendNumber(
+                builder,
+                value,
+                argument.Style,
+                culture),
             (IcuArgumentType.Date or IcuArgumentType.Time, _) when CanFormat(argument.Type, value) =>
                 builder.Append(((IFormattable)value).ToString(DateFormat(argument), culture)),
             (_, string text) => builder.Append(text),
@@ -141,7 +145,11 @@ internal static class IcuFormatter
 
         var shown = number - plural.Offset;
         var displayed = Normalize(Math.Round(Math.Abs(shown), 3, MidpointRounding.AwayFromZero));
-        var category = PluralRules.Select(context.Culture.TwoLetterISOLanguageName, displayed, displayed.Scale, plural.IsOrdinal);
+        var category = PluralRules.Select(
+            context.Culture.TwoLetterISOLanguageName,
+            displayed,
+            displayed.Scale,
+            plural.IsOrdinal);
         var message = plural.Other;
         foreach (var @case in plural.Cases)
         {
@@ -184,7 +192,8 @@ internal static class IcuFormatter
     /// <summary>Removes trailing zeros, so <see cref="decimal.Scale"/> is the number of visible decimals.</summary>
     private static decimal Normalize(decimal value) => value / 1.000000000000000000000000000000000m;
 
-    private static bool IsNumber(object value) => value is byte or sbyte or short or ushort or int or uint or long or ulong
+    private static bool IsNumber(object value) =>
+        value is byte or sbyte or short or ushort or int or uint or long or ulong
         or float or double or decimal or Int128 or UInt128 or Half;
 
     private static bool CanFormat(IcuArgumentType type, object value) =>

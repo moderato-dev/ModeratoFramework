@@ -15,9 +15,10 @@ using Moderato.Testing.Integration;
 namespace Banking.IntegrationTests.Fixtures;
 
 /// <summary>
-/// The Banking module alone (no app host) on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules:
-/// no exception details, idempotency stores required), with a fake sanctions service behind the real HTTP adapter, the relay
-/// and the job worker off (tests run them), and a hook that saves a concurrent change between a use case's load and save.
+/// The Banking module alone (no app host) on its own migrated database (one per test class), in environment
+/// <c>Testing</c> (the production rules: no exception details, idempotency stores required), with a fake sanctions
+/// service behind the real HTTP adapter, the relay and the job worker off (tests run them), and a hook that saves a
+/// concurrent change between a use case's load and save.
 /// </summary>
 public sealed class BankingApi(
     TestSqlServer sqlServer
@@ -45,10 +46,16 @@ public sealed class BankingApi(
     protected override void ConfigureHost(ModuleHostBuilder builder) => builder
         .WithTenants(Acme, Globex)
         .WithCultures("en", "nl")
-        .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, SanctionsScreeningClient.ClientName, nameof(ModeratoHttpClientOptions.BaseAddress)), "https://sanctions.example.com/v1/")
+        .WithSetting(
+            ConfigurationPath.Combine(
+                ModeratoHttpClientOptions.SectionName,
+                SanctionsScreeningClient.ClientName,
+                nameof(ModeratoHttpClientOptions.BaseAddress)),
+            "https://sanctions.example.com/v1/")
         .ConfigureServices(services =>
         {
-            services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);
+            services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(
+                () => Sanctions);
             services.AddSingleton(ConcurrentWrites);
             services.RemoveAll<IAccountRepository>();
             services.AddScoped<AccountRepository>();
@@ -58,14 +65,22 @@ public sealed class BankingApi(
         });
     // </snippet:banking-api-configure-factory>
 
-    /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
+    /// <summary>
+    /// A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.
+    /// </summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 
-    /// <summary>A bank employee of <paramref name="tenant"/> with every Banking permission except reading only their own accounts.</summary>
+    /// <summary>
+    /// A bank employee of <paramref name="tenant"/> with every Banking permission except reading only their own
+    /// accounts.
+    /// </summary>
     public HttpClient Teller(string tenant = Acme) =>
         Client(tenant, "teller-1", [.. BankingPermissions.All.Where(p => p != BankingPermissions.AccountsReadOwn)]);
 
-    /// <summary>Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant would.</summary>
-    public Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work) => Host.InTenantAsync(tenant, work);
+    /// <summary>
+    /// Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant would.
+    /// </summary>
+    public Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work) =>
+        Host.InTenantAsync(tenant, work);
 }

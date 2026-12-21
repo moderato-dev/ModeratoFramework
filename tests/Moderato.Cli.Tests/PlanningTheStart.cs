@@ -9,7 +9,10 @@ public sealed class PlanningTheStart
     private static string[] Plan(string answers, string version = "1.4.0", bool isBuildIncluded = true)
     {
         var resolved = Answers.Resolve(AppSchema.Load(), JsonNode.Parse(answers)!.AsObject(), prompter: null);
-        return [.. StartPlan.Create(resolved, new StartSettings(Output, version, isBuildIncluded)).Select(step => step.Describe(Output))];
+        return [
+            .. StartPlan.Create(resolved, new StartSettings(Output, version, isBuildIncluded)).Select(
+                step => step.Describe(Output))
+        ];
     }
 
     [Fact]
@@ -32,16 +35,23 @@ public sealed class PlanningTheStart
     [Fact]
     public void Template_parameters_become_dotnet_new_options_and_a_local_feed_is_also_the_templates_source()
     {
-        var plan = Plan("""{ "name": "Ticketing", "auth": "none", "worker": true, "localFeed": "/packs/nuget", "localJs": "/packs/npm" }""");
+        var plan = Plan(
+            """
+            { "name": "Ticketing", "auth": "none", "worker": true, "localFeed": "/packs/nuget", "localJs": "/packs/npm" }
+            """);
 
         Assert.Equal("dotnet new install Moderato.Templates::1.4.0 --force --add-source /packs/nuget", plan[0]);
-        Assert.Equal("dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --auth none --local-feed /packs/nuget --local-js /packs/npm", plan[1]);
+        Assert.Equal(
+            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --auth none "
+            + "--local-feed /packs/nuget --local-js /packs/npm",
+            plan[1]);
     }
 
     [Fact]
     public void The_chosen_adapters_become_the_jobs_and_messaging_options_of_the_template()
     {
-        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "jobs": "hangfire", "messaging": "azureservicebus" }""");
+        var plan =
+            Plan("""{ "name": "Ticketing", "auth": "fake", "jobs": "hangfire", "messaging": "azureservicebus" }""");
 
         Assert.Contains("--jobs hangfire --messaging azureservicebus", plan[1], StringComparison.Ordinal);
     }
@@ -77,21 +87,26 @@ public sealed class PlanningTheStart
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog", "languages": "fr" }""");
 
         var build = Array.IndexOf(plan, "dotnet build Ticketing.slnx");
-        Assert.Equal("MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json MODERATO_WRITE_LOCALES=1 dotnet test --project tests/Ticketing.ConventionTests", plan[build + 1]);
+        Assert.Equal(
+            "MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json MODERATO_WRITE_LOCALES=1 dotnet test "
+            + "--project tests/Ticketing.ConventionTests",
+            plan[build + 1]);
         Assert.Equal("pnpm install --no-frozen-lockfile", plan[build + 2]);
     }
 
     [Fact]
     public void With_the_default_languages_the_locale_files_are_not_written()
     {
-        Assert.DoesNotContain(Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog", "languages": "en,nl" }"""),
+        Assert.DoesNotContain(
+            Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog", "languages": "en,nl" }"""),
             step => step.Contains("MODERATO_WRITE_LOCALES", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Each_module_is_generated_in_order_after_the_files_are_moved()
     {
-        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Orders" }""", isBuildIncluded: false);
+        var plan =
+            Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Orders" }""", isBuildIncluded: false);
 
         Assert.Equal(
         [
@@ -109,15 +124,21 @@ public sealed class PlanningTheStart
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog" }""");
 
         var build = Array.IndexOf(plan, "dotnet build Ticketing.slnx");
-        Assert.Equal("MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/Ticketing.ConventionTests", plan[build + 1]);
+        Assert.Equal(
+            "MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project "
+            + "tests/Ticketing.ConventionTests",
+            plan[build + 1]);
         Assert.Equal("pnpm install --no-frozen-lockfile", plan[build + 2]);
     }
 
     [Fact]
     public void Without_modules_or_without_the_build_the_topology_is_not_regenerated()
     {
-        Assert.DoesNotContain(Plan("""{ "name": "Ticketing", "auth": "fake" }"""), step => step.Contains("MODERATO_WRITE_EMULATOR_CONFIG", StringComparison.Ordinal));
-        Assert.DoesNotContain(Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog" }""", isBuildIncluded: false),
+        Assert.DoesNotContain(
+            Plan("""{ "name": "Ticketing", "auth": "fake" }"""),
+            step => step.Contains("MODERATO_WRITE_EMULATOR_CONFIG", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            Plan("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog" }""", isBuildIncluded: false),
             step => step.Contains("MODERATO_WRITE_EMULATOR_CONFIG", StringComparison.Ordinal));
     }
 
@@ -126,25 +147,34 @@ public sealed class PlanningTheStart
     [InlineData("windows")]
     public void The_generate_step_passes_auth_to_the_template(string auth)
     {
-        Assert.EndsWith($" --auth {auth}", Plan($$"""{ "name": "Ticketing", "auth": "{{auth}}" }""")[1], StringComparison.Ordinal);
+        Assert.EndsWith(
+            $" --auth {auth}",
+            Plan($$"""{ "name": "Ticketing", "auth": "{{auth}}" }""")[1],
+            StringComparison.Ordinal);
     }
 
     [Fact]
     public void Without_the_build_the_plan_ends_after_the_files()
     {
-        Assert.Equal("fill the choices in CLAUDE.md", Plan("""{ "name": "Ticketing", "auth": "fake" }""", isBuildIncluded: false)[^1]);
+        Assert.Equal(
+            "fill the choices in CLAUDE.md",
+            Plan("""{ "name": "Ticketing", "auth": "fake" }""", isBuildIncluded: false)[^1]);
     }
 
     [Fact]
     public void The_development_version_writes_the_marketplace_without_a_ref()
     {
-        Assert.Contains("write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework (no ref: development version), plugin moderato",
+        Assert.Contains(
+            "write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework (no ref: development "
+            + "version), plugin moderato",
             Plan("""{ "name": "Ticketing" }""", version: "0.0.0-dev"));
     }
 
     [Fact]
     public void The_same_answers_give_the_same_plan()
     {
-        Assert.Equal(Plan("""{ "name": "Ticketing", "worker": true }"""), Plan("""{ "worker": true, "name": "Ticketing" }"""));
+        Assert.Equal(
+            Plan("""{ "name": "Ticketing", "worker": true }"""),
+            Plan("""{ "worker": true, "name": "Ticketing" }"""));
     }
 }

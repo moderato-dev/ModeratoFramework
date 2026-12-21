@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Builder;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Marks endpoints as API of the BFF: the anti-forgery header rule of <c>UseModeratoBff()</c> applies to them.</summary>
+/// <summary>
+/// Marks endpoints as API of the BFF: the anti-forgery header rule of <c>UseModeratoBff()</c> applies to them.
+/// </summary>
 public static class BffEndpointConventionBuilderExtensions
 {
     /// <summary>
@@ -21,7 +23,9 @@ public static class BffEndpointConventionBuilderExtensions
     }
 }
 
-/// <summary>Endpoint metadata of <see cref="BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader{TBuilder}"/>.</summary>
+/// <summary>
+/// Endpoint metadata of <see cref="BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader{TBuilder}"/>.
+/// </summary>
 public sealed class BffCsrfHeaderMetadata
 {
     private BffCsrfHeaderMetadata()

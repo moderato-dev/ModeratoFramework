@@ -3,9 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Moderato.Jobs.InMemory;
 
 /// <summary>
-/// The in-memory job adapter: a complete, NON-DURABLE adapter driven by the registered <see cref="TimeProvider"/>. Pending
-/// jobs, dead jobs and recurring state live in this process only and are lost on restart. For tests ("flow tests" without
-/// infrastructure, with <c>FakeTimeProvider</c>) and local runs; never for production.
+/// The in-memory job adapter: a complete, NON-DURABLE adapter driven by the registered <see cref="TimeProvider"/>.
+/// Pending jobs, dead jobs and recurring state live in this process only and are lost on restart. For tests ("flow
+/// tests" without infrastructure, with <c>FakeTimeProvider</c>) and local runs; never for production.
 /// </summary>
 public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
 {
@@ -24,14 +24,18 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
         _services = services;
     }
 
-    /// <summary>Pending jobs (scheduled, enqueued, running, waiting for a retry), in the order they become due.</summary>
+    /// <summary>
+    /// Pending jobs (scheduled, enqueued, running, waiting for a retry), in the order they become due.
+    /// </summary>
     public IReadOnlyList<ScheduledJob> Scheduled
     {
         get
         {
             lock (_gate)
             {
-                return [.. _pending.Values.OrderBy(j => j.DueAt).ThenBy(j => j.Sequence).Select(j => j.ToScheduledJob())];
+                return [
+                    .. _pending.Values.OrderBy(j => j.DueAt).ThenBy(j => j.Sequence).Select(j => j.ToScheduledJob())
+                ];
             }
         }
     }
@@ -60,7 +64,10 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
         }
     }
 
-    /// <summary>When the next job that is not running, or the next recurring occurrence, is due; <see langword="null"/> when nothing is.</summary>
+    /// <summary>
+    /// When the next job that is not running, or the next recurring occurrence, is due; <see langword="null"/> when
+    /// nothing is.
+    /// </summary>
     public DateTimeOffset? NextDueAt
     {
         get
@@ -78,11 +85,12 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
     private IJobExecutor Executor => field ??= _services.GetRequiredService<IJobExecutor>();
 
     /// <summary>
-    /// Runs everything that is due now: recurring occurrences (once each, however many were missed), then the due jobs, side
-    /// by side; repeats until nothing is due, so jobs made due by those run too. Returns when the jobs it started finished;
-    /// jobs another call started are not waited for and never run twice at once.
+    /// Runs everything that is due now: recurring occurrences (once each, however many were missed), then the due jobs,
+    /// side by side; repeats until nothing is due, so jobs made due by those run too. Returns when the jobs it started
+    /// finished; jobs another call started are not waited for and never run twice at once.
     /// </summary>
-    /// <param name="cancellationToken">The shutdown token: running attempts end as interrupted and run again on the next call.</param>
+    /// <param name="cancellationToken">The shutdown token: running attempts end as interrupted and run again on the
+    /// next call.</param>
     /// <returns>The number of attempts run.</returns>
     public async Task<int> RunDueAsync(CancellationToken cancellationToken = default)
     {
@@ -108,14 +116,17 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
 
     /// <summary>
     /// Lets <paramref name="duration"/> pass on a fake clock: moves the clock to each due time in turn (with
-    /// <paramref name="advanceClock"/>, e.g. <c>FakeTimeProvider.Advance</c>) and runs what is due there, then to the end.
-    /// Retries and recurring occurrences inside the period run at their time.
+    /// <paramref name="advanceClock"/>, e.g. <c>FakeTimeProvider.Advance</c>) and runs what is due there, then to the
+    /// end. Retries and recurring occurrences inside the period run at their time.
     /// </summary>
     /// <param name="duration">How long; not negative.</param>
     /// <param name="advanceClock">Moves the registered <see cref="TimeProvider"/> forward.</param>
     /// <param name="cancellationToken">Cancels running.</param>
     /// <returns>A task that completes when the period has passed and its jobs finished.</returns>
-    public async Task AdvanceAsync(TimeSpan duration, Action<TimeSpan> advanceClock, CancellationToken cancellationToken = default)
+    public async Task AdvanceAsync(
+        TimeSpan duration,
+        Action<TimeSpan> advanceClock,
+        CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
         ArgumentNullException.ThrowIfNull(advanceClock);
@@ -133,7 +144,11 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
     }
 
     /// <inheritdoc/>
-    public Task<string> EnqueueAsync(JobEnvelope envelope, DateTimeOffset? runAt, string? deduplicationKey, CancellationToken cancellationToken)
+    public Task<string> EnqueueAsync(
+        JobEnvelope envelope,
+        DateTimeOffset? runAt,
+        string? deduplicationKey,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         lock (_gate)
@@ -184,7 +199,9 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
             }
             else
             {
-                _recurring[definition.Id] = new RecurringState(definition, definition.GetNextOccurrence(_time.GetUtcNow()));
+                _recurring[definition.Id] = new RecurringState(
+                    definition,
+                    definition.GetNextOccurrence(_time.GetUtcNow()));
             }
         }
 
@@ -233,7 +250,8 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
         lock (_gate)
         {
             var now = _time.GetUtcNow();
-            var due = _pending.Values.Where(j => !j.IsRunning && j.DueAt <= now).OrderBy(j => j.DueAt).ThenBy(j => j.Sequence).ToList();
+            var due = _pending.Values.Where(j => !j.IsRunning && j.DueAt <= now).OrderBy(j => j.DueAt).ThenBy(
+                j => j.Sequence).ToList();
             due.ForEach(j => j.IsRunning = true);
             return due;
         }
@@ -271,7 +289,13 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
                     break;
                 case JobAttemptOutcomeKind.Dead:
                     Forget(job);
-                    _dead.Add(new DeadJob(job.Id, job.Envelope, job.Attempt, outcome.Error ?? "Unknown error.", _time.GetUtcNow()));
+                    _dead.Add(
+                        new DeadJob(
+                            job.Id,
+                            job.Envelope,
+                            job.Attempt,
+                            outcome.Error ?? "Unknown error.",
+                            _time.GetUtcNow()));
                     break;
                 case JobAttemptOutcomeKind.Interrupted:
                     break;
@@ -324,7 +348,8 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
 
         public string? LastError { get; set; }
 
-        public ScheduledJob ToScheduledJob() => new(Id, Envelope, DueAt, Attempt, DeduplicationKey, IsRunning, LastError);
+        public ScheduledJob ToScheduledJob() =>
+            new(Id, Envelope, DueAt, Attempt, DeduplicationKey, IsRunning, LastError);
     }
 
     private sealed class RecurringState(

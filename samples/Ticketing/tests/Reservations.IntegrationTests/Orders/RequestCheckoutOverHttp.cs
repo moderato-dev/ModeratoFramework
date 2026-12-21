@@ -26,10 +26,14 @@ public sealed class RequestCheckoutOverHttp(
         await first.AssertStatusAsync(HttpStatusCode.NoContent);
         await again.AssertStatusAsync(HttpStatusCode.NoContent);
         Assert.Equal(OrderState.AwaitingPayment, (await customer.GetOrderAsync(placed.OrderId)).State);
-        var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
+        var row = Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
             message => message.Type == OrderCheckoutRequestedIntegrationEvent.MessageType);
-        Assert.Equal((5000, "EUR", "ada@example.com", "Ada Lovelace"), (row.BodyJson.GetProperty("amountInCents").GetInt32(),
-            row.BodyJson.GetProperty("currency").GetString(), row.BodyJson.GetProperty("buyerEmail").GetString(), row.BodyJson.GetProperty("buyerName").GetString()));
+        Assert.Equal((5000, "EUR", "ada@example.com", "Ada Lovelace"), (
+            row.BodyJson.GetProperty("amountInCents").GetInt32(),
+            row.BodyJson.GetProperty("currency").GetString(),
+            row.BodyJson.GetProperty("buyerEmail").GetString(),
+            row.BodyJson.GetProperty("buyerName").GetString()));
         Assert.Equal(placed.ExpiresAt, row.BodyJson.GetProperty("expiresAt").GetDateTimeOffset());
     }
 
@@ -42,7 +46,9 @@ public sealed class RequestCheckoutOverHttp(
 
         await customer.CheckedOutAsync(placed.OrderId);
 
-        var record = (await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, $"order:{placed.OrderId.Value}"))
+        var record = (await ReservationsTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            $"order:{placed.OrderId.Value}"))
             .Where(row => row.Type == "reservations.audit-recorded.v1")
             .Single(row => row.BodyJson.GetProperty("scopeKey").GetString() == "audit.orders.checkout-requested");
         Assert.Contains(record.BodyJson.GetProperty("changes").EnumerateArray(),
@@ -71,14 +77,19 @@ public sealed class RequestCheckoutOverHttp(
         using var customer = api.Customer();
         var lapsing = await customer.PlaceAsync(performanceId, "S5");
         var cancelling = await customer.PlaceAsync(performanceId, "S6");
-        using var cancelled = await customer.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{cancelling.OrderId}/cancel");
+        using var cancelled = await customer.SendAsync(
+            HttpMethod.Post,
+            $"/api/reservations/orders/{cancelling.OrderId}/cancel");
         api.Time.Advance(TimeSpan.FromMinutes(16));
 
         using var late = await customer.CheckoutAsync(lapsing.OrderId);
         using var ofCancelled = await customer.CheckoutAsync(cancelling.OrderId);
 
         await late.AssertProblemAsync(HttpStatusCode.Conflict, "orders.hold-expired");
-        Assert.Equal("cancelled", (await ofCancelled.AssertProblemAsync(HttpStatusCode.Conflict, "orders.not-pending")).GetParameter<string>("state"));
+        Assert.Equal(
+            "cancelled",
+            (await ofCancelled.AssertProblemAsync(HttpStatusCode.Conflict, "orders.not-pending")).GetParameter<string>(
+                "state"));
     }
 
     [Fact]

@@ -15,8 +15,8 @@ public static class PaymentsDatabaseServiceCollectionExtensions
 {
     /// <summary>
     /// Adds <see cref="PaymentsDbContext"/> on connection string <see cref="PaymentsNames.ConnectionStringName"/>
-    /// (else <c>Default</c>) with tenant isolation and the module's idempotency store (committed with the use case), the repository
-    /// and the read store. The outbox and auditing are added through the module's messaging builder.
+    /// (else <c>Default</c>) with tenant isolation and the module's idempotency store (committed with the use case),
+    /// the repository and the read store. The outbox and auditing are added through the module's messaging builder.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The configuration with the connection string.</param>
@@ -25,11 +25,13 @@ public static class PaymentsDatabaseServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without connection strings.
+        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without
+        // connection strings.
         services.AddDbContext<PaymentsDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(PaymentsNames.ConnectionStringName)
                 ?? configuration.GetConnectionString("Default")
-                ?? throw new InvalidOperationException($"Connection string '{PaymentsNames.ConnectionStringName}' (or 'Default') is missing."))
+                ?? throw new InvalidOperationException(
+                    $"Connection string '{PaymentsNames.ConnectionStringName}' (or 'Default') is missing."))
             .UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<PaymentsDbContext>(PaymentsNames.Module);
         services.AddScoped<IPaymentRepository, PaymentRepository>();

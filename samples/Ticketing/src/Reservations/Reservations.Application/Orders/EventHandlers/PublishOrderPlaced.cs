@@ -10,7 +10,9 @@ public sealed class PublishOrderPlaced : IDomainEventHandler<OrderPlaced>
     /// <inheritdoc />
     public ValueTask HandleAsync(OrderPlaced domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        outbox.Publish(new OrderPlacedIntegrationEvent(domainEvent.OrderId, domainEvent.PerformanceId, domainEvent.ExpiresAt), domainEvent.OrderId.ToString());
+        outbox.Publish(
+            new OrderPlacedIntegrationEvent(domainEvent.OrderId, domainEvent.PerformanceId, domainEvent.ExpiresAt),
+            domainEvent.OrderId.ToString());
         return ValueTask.CompletedTask;
     }
 }

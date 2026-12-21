@@ -12,7 +12,9 @@ namespace Moderato.AspNetCore.Endpoints.Tests.Fixtures;
 public static class BankingApi
 {
     public static async Task<WebApplication> StartAsync(
-        Action<IServiceCollection>? services = null, Action<WebApplication>? map = null, Dictionary<string, string?>? settings = null)
+        Action<IServiceCollection>? services = null,
+        Action<WebApplication>? map = null,
+        Dictionary<string, string?>? settings = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.Configuration.AddInMemoryCollection(settings ?? []);
@@ -21,7 +23,8 @@ public static class BankingApi
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddModeratoTestAuthentication();
         services?.Invoke(builder.Services);
-        builder.AddModule<BankingModule>().AddModule<CustomerCareModule>().AddModule<ReportingModule>().AddModule<PlatformModule>();
+        builder.AddModule<BankingModule>().AddModule<CustomerCareModule>().AddModule<ReportingModule>()
+            .AddModule<PlatformModule>();
 
         var app = builder.Build();
         app.UseAuthentication();

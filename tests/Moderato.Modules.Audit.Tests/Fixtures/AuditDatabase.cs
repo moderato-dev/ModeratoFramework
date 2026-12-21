@@ -7,8 +7,8 @@ using Moderato.Testing.Integration;
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 
 /// <summary>
-/// The tests that need SQL Server share one <see cref="TestSqlServer"/>. A collection fixture, not an assembly fixture: the fast
-/// tests of this project run without SQL Server or Docker.
+/// The tests that need SQL Server share one <see cref="TestSqlServer"/>. A collection fixture, not an assembly fixture:
+/// the fast tests of this project run without SQL Server or Docker.
 /// </summary>
 [CollectionDefinition(Name)]
 public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
@@ -16,7 +16,10 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
     public const string Name = "SqlServer";
 }
 
-/// <summary>One database for the audit module (its own migrations, as the app's Migrator runs them) and the audited notes module.</summary>
+/// <summary>
+/// One database for the audit module (its own migrations, as the app's Migrator runs them) and the audited notes
+/// module.
+/// </summary>
 public sealed class AuditDatabase(
     TestSqlServer sqlServer
 ) : DatabaseFixture(sqlServer)
@@ -32,7 +35,10 @@ public sealed class AuditDatabase(
     }
 
     /// <summary>A scalar over plain ADO.NET: assertions do not go through the code under test.</summary>
-    [SuppressMessage("Security", "CA2100", Justification = "Test helper: every caller passes a constant query; values go in parameters.")]
+    [SuppressMessage(
+        "Security",
+        "CA2100",
+        Justification = "Test helper: every caller passes a constant query; values go in parameters.")]
     public async Task<T> ScalarAsync<T>(string query, params (string Name, object Value)[] parameters)
     {
         await using var connection = new SqlConnection(ConnectionString);
@@ -44,7 +50,10 @@ public sealed class AuditDatabase(
     }
 
     [SuppressMessage("Security", "CA2100", Justification = "Test helper: constant DDL or the packages' DDL scripts.")]
-    private static async Task ExecuteAsync(string connectionString, string statements, CancellationToken cancellationToken)
+    private static async Task ExecuteAsync(
+        string connectionString,
+        string statements,
+        CancellationToken cancellationToken)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);

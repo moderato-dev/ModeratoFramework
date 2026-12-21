@@ -13,13 +13,19 @@ using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Api.Orders;
 
-/// <summary><c>POST /api/reservations/orders</c> with <c>Idempotency-Key</c>: holds seats for 15 minutes in a new order at today's prices.</summary>
+/// <summary>
+/// <c>POST /api/reservations/orders</c> with <c>Idempotency-Key</c>: holds seats for 15 minutes in a new order at
+/// today's prices.
+/// </summary>
 public sealed class PlaceOrderEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/orders",
-            ([FromBody] PlaceOrderRequest request, [FromServices] PlaceOrderHandler handler, CancellationToken cancellationToken) =>
+            (
+                [FromBody] PlaceOrderRequest request,
+                [FromServices] PlaceOrderHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(request, cancellationToken).ToCreated(
                     "GetOrder",
                     ok => new { orderId = ok.OrderId },
@@ -29,7 +35,9 @@ public sealed class PlaceOrderEndpoint : IEndpoint
                         _ => Problems.From(error),
                     }))
            .WithName("PlaceOrder")
-           .WithSummary("Holds up to 8 seats of a performance on sale for 15 minutes, all or nothing, in a new order priced now.")
+           .WithSummary(
+               "Holds up to 8 seats of a performance on sale for 15 minutes, all or nothing, in a new order priced "
+               + "now.")
            .RequireAuthorization(ReservationsPermissions.OrdersPlace)
            .RequireIdempotencyKey()
            .Audited("audit.orders.placed", (PlaceOrderRequest request) => new() { ["seats"] = request.Seats.Count })

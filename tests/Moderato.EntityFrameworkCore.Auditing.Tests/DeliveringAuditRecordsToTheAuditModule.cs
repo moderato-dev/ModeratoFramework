@@ -60,7 +60,15 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(
         await services.GetRequiredService<OutboxRelay>().RelayOnceAsync(Token);
 
         var received = Assert.Single(services.GetRequiredService<AuditModuleProbe>().Received);
-        Assert.Equal(("banking", "note", AuditAction.Created, "user-42", "acme", scopeId), (received.Record.ModuleName, received.Record.EntityType, received.Record.Action, received.Record.UserId, received.Record.TenantId, received.Record.ScopeId));
+        Assert.Equal(
+            ("banking", "note", AuditAction.Created, "user-42", "acme", scopeId),
+            (
+                received.Record.ModuleName,
+                received.Record.EntityType,
+                received.Record.Action,
+                received.Record.UserId,
+                received.Record.TenantId,
+                received.Record.ScopeId));
         Assert.Equal("user-42", received.ConsumerUserId);
     }
 
@@ -76,7 +84,8 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(
             .UseEntityFrameworkOutbox<BankingDbContext>()
             .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit.Entity<NoteRow>("note", note => note.Id)));
         builder.Services.AddMessaging("audit", m => m
-            .SubscribesAs<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf("banking"))
+            .SubscribesAs<AuditRecordedIntegrationEvent, StoreAuditRecord>(
+                AuditRecordedIntegrationEvent.MessageTypeOf("banking"))
             .UseInMemoryStores());
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
         _host = builder.Build();
@@ -101,7 +110,10 @@ public sealed class StoreAuditRecord(
     ICurrentUser user
 ) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(AuditRecordedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public Task<MessageOutcome> HandleAsync(
+        AuditRecordedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         probe.Add(integrationEvent.ToAuditRecord(), user.UserId);
         return Task.FromResult(MessageOutcome.Handled);

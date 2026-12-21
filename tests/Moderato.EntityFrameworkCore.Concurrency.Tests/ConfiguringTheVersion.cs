@@ -11,7 +11,8 @@ public sealed class ConfiguringTheVersion : IDisposable
 
     public void Dispose() => _db.Dispose();
 
-    private IProperty Version => _db.Model.FindEntityType(typeof(CustomerRow))!.FindProperty(nameof(CustomerRow.Version))!;
+    private IProperty Version =>
+        _db.Model.FindEntityType(typeof(CustomerRow))!.FindProperty(nameof(CustomerRow.Version))!;
 
     [Fact]
     public void Makes_the_version_a_concurrency_token() => Assert.True(Version.IsConcurrencyToken);
@@ -20,7 +21,8 @@ public sealed class ConfiguringTheVersion : IDisposable
     public void Stores_the_version_as_a_bigint() => Assert.Equal("bigint", Version.GetColumnType());
 
     [Fact]
-    public void Leaves_the_version_to_the_save_not_the_database() => Assert.Equal(ValueGenerated.Never, Version.ValueGenerated);
+    public void Leaves_the_version_to_the_save_not_the_database() =>
+        Assert.Equal(ValueGenerated.Never, Version.ValueGenerated);
 
     [Fact]
     public async Task Refuses_to_save_a_row_the_context_does_not_track()

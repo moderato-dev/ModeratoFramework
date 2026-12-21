@@ -17,7 +17,13 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="Currency">ISO 4217, <c>EUR</c>.</param>
 /// <param name="CancelledAt">When, UTC.</param>
 public sealed record OrderCancelledIntegrationEvent(
-    OrderId OrderId, PerformanceId PerformanceId, CancellationReason Reason, Guid? PaymentId, int RefundInCents, string Currency, DateTimeOffset CancelledAt)
+    OrderId OrderId,
+    PerformanceId PerformanceId,
+    CancellationReason Reason,
+    Guid? PaymentId,
+    int RefundInCents,
+    string Currency,
+    DateTimeOffset CancelledAt)
     : IIntegrationEvent<OrderCancelledIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>

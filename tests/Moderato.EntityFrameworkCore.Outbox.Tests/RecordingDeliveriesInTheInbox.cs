@@ -80,7 +80,9 @@ public sealed class RecordingDeliveriesInTheInbox(
         await inbox.CompleteAsync(Subscription, messageId, Token);
 
         Assert.Equal(1, await CountInboxRowsAsync(messageId));
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 204"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 204"));
     }
 
     [Fact]
@@ -98,7 +100,9 @@ public sealed class RecordingDeliveriesInTheInbox(
         await Assert.ThrowsAsync<DbUpdateException>(() => second.SaveChangesAsync(Token));
 
         Assert.False(await Stores.OpenInbox().TryBeginAsync(Subscription, messageId, Token));
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 206"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 206"));
     }
 
     [Fact]
@@ -127,5 +131,8 @@ public sealed class RecordingDeliveriesInTheInbox(
     }
 
     private Task<int> CountInboxRowsAsync(Guid messageId) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.InboxMessages WHERE MessageId = @id", ("@id", messageId));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM orders.InboxMessages WHERE MessageId = @id",
+            ("@id", messageId));
 }

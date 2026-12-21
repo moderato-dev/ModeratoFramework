@@ -16,11 +16,14 @@ using Moderato.AspNetCore.MultiTenancy;
 namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
-/// The <c>persona</c> sign-in scheme (ADR-0036): <c>/bff/login?scheme=persona&amp;persona=&lt;id&gt;</c> signs straight into the BFF
-/// cookie as the app user of login (<c>persona</c>, id), with the persona's roles from <c>personas.json</c> (bypassing the role
-/// source). For integration tests without a browser; test environments only.
+/// The <c>persona</c> sign-in scheme (ADR-0036): <c>/bff/login?scheme=persona&amp;persona=&lt;id&gt;</c> signs straight
+/// into the BFF cookie as the app user of login (<c>persona</c>, id), with the persona's roles from
+/// <c>personas.json</c> (bypassing the role source). For integration tests without a browser; test environments only.
 /// </summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection, authentication or System.Text.Json.")]
 internal sealed class PersonaAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,
@@ -29,13 +32,18 @@ internal sealed class PersonaAuthenticationHandler(
     IOptions<TenantResolutionOptions> tenancy
 ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
-    protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
+        Task.FromResult(AuthenticateResult.NoResult());
 
     protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
     {
         if (personas.Find(Request.Query[IdentityDefaults.PersonaQueryParameter]) is not { } persona)
         {
-            await IdentityProblems.WriteAsync(Context, StatusCodes.Status400BadRequest, IdentityProblemCodes.UnknownPersona, "The persona is not in personas.json.");
+            await IdentityProblems.WriteAsync(
+                Context,
+                StatusCodes.Status400BadRequest,
+                IdentityProblemCodes.UnknownPersona,
+                "The persona is not in personas.json.");
             return;
         }
 
@@ -48,15 +56,25 @@ internal sealed class PersonaAuthenticationHandler(
 
         var appUsers = Context.RequestServices.GetRequiredService<AppUserSignIn>();
         var login = new UserLoginInfo(Scheme.Name, persona.Id, Scheme.DisplayName);
-        if (await appUsers.SignInAsync(Scheme.Name, login, persona.Name, signIn, persona.Roles ?? [], Context.RequestAborted) is not { } signedIn)
+        if (await appUsers.SignInAsync(
+            Scheme.Name,
+            login,
+            persona.Name,
+            signIn,
+            persona.Roles ?? [],
+            Context.RequestAborted) is not { } signedIn)
         {
             await IdentityProblems.RefuseAsync(Context);
             return;
         }
 
-        var session = claims.Where(claim => claim.Type != "sub").Append(new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
+        var session = claims.Where(claim => claim.Type != "sub").Append(
+            new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
             .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
-        var principal = appUsers.SessionFor(new ClaimsPrincipal(new ClaimsIdentity(session, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)), signedIn);
+        var principal = appUsers.SessionFor(
+            new ClaimsPrincipal(
+                new ClaimsIdentity(session, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)),
+            signedIn);
         AppUserSignIn.Mark(properties);
         await Context.SignInAsync(BffDefaults.CookieScheme, principal, properties);
         Response.Redirect(properties.RedirectUri ?? "/");
@@ -64,34 +82,48 @@ internal sealed class PersonaAuthenticationHandler(
 }
 
 /// <summary>The personas of <see cref="PersonaOptions.File"/>, read once.</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection, authentication or System.Text.Json.")]
 internal sealed class PersonaCatalog(
     IHostEnvironment environment,
     IOptions<ModeratoIdentityOptions> options
 )
 {
-    private readonly Lazy<Dictionary<string, Persona>> _personas = new(() => Read(Path.Combine(environment.ContentRootPath, options.Value.Personas.File)));
+    private readonly Lazy<Dictionary<string, Persona>> _personas = new(
+        () => Read(Path.Combine(environment.ContentRootPath, options.Value.Personas.File)));
 
-    public Persona? Find(string? id) => id is not null && _personas.Value.TryGetValue(id, out var persona) ? persona : null;
+    public Persona? Find(string? id) =>
+        id is not null && _personas.Value.TryGetValue(id, out var persona) ? persona : null;
 
     private static Dictionary<string, Persona> Read(string path)
     {
         try
         {
-            var personas = JsonSerializer.Deserialize<List<Persona>>(File.ReadAllText(path), JsonSerializerOptions.Web) ?? [];
+            var personas = JsonSerializer.Deserialize<List<Persona>>(
+                File.ReadAllText(path),
+                JsonSerializerOptions.Web) ?? [];
             return personas.ToDictionary(
-                persona => persona is { Id.Length: > 0, Name.Length: > 0 } ? persona.Id : throw new InvalidOperationException($"Every persona in {path} needs an id and a name."),
+                persona => persona is { Id.Length: > 0, Name.Length: > 0 }
+                    ? persona.Id
+                    : throw new InvalidOperationException($"Every persona in {path} needs an id and a name."),
                 StringComparer.Ordinal);
         }
         catch (Exception exception) when (exception is IOException or JsonException)
         {
-            throw new InvalidOperationException($"The personas file {path} cannot be read: {exception.Message}", exception);
+            throw new InvalidOperationException(
+                $"The personas file {path} cannot be read: {exception.Message}",
+                exception);
         }
     }
 }
 
 /// <summary>A persona of <c>personas.json</c> (the fake OIDC provider reads the same file).</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection, authentication or System.Text.Json.")]
 internal sealed record Persona(string Id, string Name, string? Tenant, IReadOnlyList<string>? Roles, string? Email);
 
 /// <summary>The session's name and e-mail claim types (as the BFF's OpenID Connect sign-in writes them).</summary>
@@ -105,8 +137,15 @@ internal static class BffClaimNames
 internal static class IdentityProblems
 {
     public static Task RefuseAsync(HttpContext context) =>
-        WriteAsync(context, StatusCodes.Status403Forbidden, IdentityProblemCodes.SignInRefused, "The sign-in policy refused the login, or the app user is disabled.");
+        WriteAsync(
+            context,
+            StatusCodes.Status403Forbidden,
+            IdentityProblemCodes.SignInRefused,
+            "The sign-in policy refused the login, or the app user is disabled.");
 
     public static Task WriteAsync(HttpContext context, int status, string code, string detail) =>
-        TypedResults.Problem(detail: detail, statusCode: status, extensions: new Dictionary<string, object?> { ["code"] = code }).ExecuteAsync(context);
+        TypedResults.Problem(
+            detail: detail,
+            statusCode: status,
+            extensions: new Dictionary<string, object?> { ["code"] = code }).ExecuteAsync(context);
 }

@@ -8,7 +8,9 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>The session lives server side (ADR-0047): the cookie holds a key, the keyed cache holds the encrypted ticket.</summary>
+/// <summary>
+/// The session lives server side (ADR-0047): the cookie holds a key, the keyed cache holds the encrypted ticket.
+/// </summary>
 public sealed class StoringTheSession
 {
     private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
@@ -17,7 +19,10 @@ public sealed class StoringTheSession
     public async Task The_cookie_carries_only_the_session_key()
     {
         var sessions = new FakeTimeCache(new FakeTimeProvider());
-        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions));
 
         using var browser = await app.SignedInBrowserAsync(Jan);
 
@@ -32,7 +37,10 @@ public sealed class StoringTheSession
     public async Task The_stored_ticket_is_encrypted()
     {
         var sessions = new FakeTimeCache(new FakeTimeProvider());
-        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions));
 
         using var browser = await app.SignedInBrowserAsync(Jan);
 
@@ -63,7 +71,10 @@ public sealed class StoringTheSession
     public async Task Every_sign_in_gets_a_new_session_key()
     {
         var sessions = new FakeTimeCache(new FakeTimeProvider());
-        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions));
 
         using var first = await app.SignedInBrowserAsync(Jan);
         using var second = await app.SignedInBrowserAsync(Jan);
@@ -76,10 +87,15 @@ public sealed class StoringTheSession
     public async Task Logout_removes_the_stored_session()
     {
         var sessions = new FakeTimeCache(new FakeTimeProvider());
-        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions));
         using var browser = await app.SignedInBrowserAsync(Jan);
         using var user = await browser.FetchAsync("/bff/user");
-        var logoutUrl = System.Text.Json.JsonElement.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).GetProperty("logoutUrl").GetString()!;
+        var logoutUrl = System.Text.Json.JsonElement.Parse(
+            await user.Content.ReadAsStringAsync(
+                TestContext.Current.CancellationToken)).GetProperty("logoutUrl").GetString()!;
 
         using var logout = await browser.NavigateAsync(logoutUrl + "&returnUrl=%2F");
 
@@ -90,10 +106,17 @@ public sealed class StoringTheSession
     public async Task An_entry_that_does_not_decrypt_is_no_session_not_an_error()
     {
         var sessions = new FakeTimeCache(new FakeTimeProvider());
-        await using var app = await BffApp.StartAsync(arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, sessions));
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions));
         using var browser = await app.SignedInBrowserAsync(Jan);
         var key = Assert.Single(sessions.Keys);
-        await sessions.SetAsync(key, [1, 2, 3, 4], new DistributedCacheEntryOptions(), TestContext.Current.CancellationToken);
+        await sessions.SetAsync(
+            key,
+            [1, 2, 3, 4],
+            new DistributedCacheEntryOptions(),
+            TestContext.Current.CancellationToken);
 
         using var response = await browser.FetchAsync("/bff/user");
 
@@ -106,8 +129,13 @@ public sealed class StoringTheSession
         var time = new FakeTimeProvider();
         var sessions = new FakeTimeCache(time);
         var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new BffOptions(), time);
-        var ticket = new AuthenticationTicket(new ClaimsPrincipal(new ClaimsIdentity("test")), new AuthenticationProperties(), "cookie");
-        ticket.Properties.Items[BffTicketStore.AbsoluteExpiryItem] = time.GetUtcNow().AddHours(1).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        var ticket = new AuthenticationTicket(
+            new ClaimsPrincipal(new ClaimsIdentity("test")),
+            new AuthenticationProperties(),
+            "cookie");
+        ticket.Properties.Items[BffTicketStore.AbsoluteExpiryItem] = time.GetUtcNow().AddHours(1).ToString(
+            "O",
+            System.Globalization.CultureInfo.InvariantCulture);
         var key = await store.StoreAsync(ticket);
         Assert.Single(sessions.Keys);
 

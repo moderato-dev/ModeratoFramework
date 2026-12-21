@@ -9,7 +9,10 @@ using Reservations.Domain.Shared.DiscountCodes;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;
 
-/// <summary>Discount codes in <c>reservations.DiscountCodes</c>, whole aggregates, version-guarded; the code is unique per tenant.</summary>
+/// <summary>
+/// Discount codes in <c>reservations.DiscountCodes</c>, whole aggregates, version-guarded; the code is unique per
+/// tenant.
+/// </summary>
 /// <param name="db">The module's DbContext.</param>
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
@@ -21,14 +24,17 @@ public sealed class DiscountCodeRepository(
 {
     /// <inheritdoc />
     public Task<DiscountCode?> GetAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken) =>
-        db.DiscountCodes.SingleOrDefaultAsync(d => d.Id == discountCodeId, cancellationToken);   // tracked: SaveAsync saves what changed
+        // tracked: SaveAsync saves what changed
+        db.DiscountCodes.SingleOrDefaultAsync(d => d.Id == discountCodeId, cancellationToken);
 
     /// <inheritdoc />
     public Task<DiscountCode?> FindByCodeAsync(string code, CancellationToken cancellationToken) =>
         db.DiscountCodes.SingleOrDefaultAsync(d => d.Code == code, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<Result<ConcurrencyConflictError>> SaveAsync(DiscountCode discountCode, CancellationToken cancellationToken)
+    public async Task<Result<ConcurrencyConflictError>> SaveAsync(
+        DiscountCode discountCode,
+        CancellationToken cancellationToken)
     {
         await dispatcher.DispatchAsync(discountCode.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(discountCode, cancellationToken);

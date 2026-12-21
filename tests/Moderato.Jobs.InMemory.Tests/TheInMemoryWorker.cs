@@ -52,7 +52,9 @@ public sealed class TheInMemoryWorker : JobsContract
     [Theory]
     [InlineData(true, 2)]
     [InlineData(false, 1)]
-    public void Is_a_hosted_service_next_to_the_recurring_declarations_only_when_enabled(bool isEnabled, int hostedServices)
+    public void Is_a_hosted_service_next_to_the_recurring_declarations_only_when_enabled(
+        bool isEnabled,
+        int hostedServices)
     {
         var services = new ServiceCollection();
 

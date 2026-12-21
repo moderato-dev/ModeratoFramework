@@ -2,7 +2,10 @@ using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs.Contract;
 
-/// <summary>What every adapter guarantees for <see cref="IJobScheduler"/>: running, retries, dead jobs, cancellation, deduplication.</summary>
+/// <summary>
+/// What every adapter guarantees for <see cref="IJobScheduler"/>: running, retries, dead jobs, cancellation,
+/// deduplication.
+/// </summary>
 public abstract class JobSchedulerContract : JobsContract
 {
     [Fact]
@@ -45,7 +48,9 @@ public abstract class JobSchedulerContract : JobsContract
     public async Task Retries_a_failed_attempt_with_the_same_job_id_after_the_backoff_delay()
     {
         await StartAsync();
-        Probe.Script = (run, _) => run.Context.Attempt == 1 ? throw new InvalidOperationException("Flaky.") : Task.CompletedTask;
+        Probe.Script = (run, _) => run.Context.Attempt == 1
+            ? throw new InvalidOperationException("Flaky.")
+            : Task.CompletedTask;
 
         var jobId = await EnqueueAsync("order-42");
         await Host.RunDueJobsAsync();
@@ -151,7 +156,9 @@ public abstract class JobSchedulerContract : JobsContract
     public async Task Adds_no_second_job_while_the_one_with_the_same_deduplication_key_waits_for_a_retry()
     {
         await StartAsync();
-        Probe.Script = (run, _) => run.Context.Attempt == 1 ? throw new InvalidOperationException("Flaky.") : Task.CompletedTask;
+        Probe.Script = (run, _) => run.Context.Attempt == 1
+            ? throw new InvalidOperationException("Flaky.")
+            : Task.CompletedTask;
 
         var first = await EnqueueAsync("order-42", JobOptions.Deduplicate("order-42"));
         await Host.RunDueJobsAsync();

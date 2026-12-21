@@ -8,9 +8,9 @@ namespace Moderato.Jobs.Hangfire;
 
 /// <summary>
 /// The Hangfire objects of one host, created explicitly instead of through Hangfire's static configuration
-/// (<c>JobStorage.Current</c>, <c>GlobalJobFilters</c>): the SQL Server storage in its own schema and the adapter's filters
-/// (outcome, deduplication, statistics). Hangfire's global <c>AutomaticRetry</c> and <c>CaptureCulture</c> filters are not
-/// among them: the runtime owns retries and the context carries the culture.
+/// (<c>JobStorage.Current</c>, <c>GlobalJobFilters</c>): the SQL Server storage in its own schema and the adapter's
+/// filters (outcome, deduplication, statistics). Hangfire's global <c>AutomaticRetry</c> and <c>CaptureCulture</c>
+/// filters are not among them: the runtime owns retries and the context carries the culture.
 /// </summary>
 internal sealed class HangfireJobsStorage
 {
@@ -24,8 +24,8 @@ internal sealed class HangfireJobsStorage
             SchemaName = options.SchemaName,
             QueuePollInterval = options.QueuePollInterval,
 
-            // No I/O when the storage is created: the schema is installed or checked by HangfireSchemaInitializer at start,
-            // which requires the latest schema version; these are the values Hangfire would detect for it.
+            // No I/O when the storage is created: the schema is installed or checked by HangfireSchemaInitializer at
+            // start, which requires the latest schema version; these are the values Hangfire would detect for it.
             PrepareSchemaIfNecessary = false,
             TryAutoDetectSchemaDependentOptions = false,
             UseRecommendedIsolationLevel = true,

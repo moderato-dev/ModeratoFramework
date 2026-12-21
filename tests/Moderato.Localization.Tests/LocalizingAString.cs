@@ -4,7 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Localization.Tests;
 
-/// <summary>Resources: this assembly's <c>locales/en.json</c> (base), <c>nl.json</c>, <c>nl-BE.json</c>, <c>fr.json</c>.</summary>
+/// <summary>
+/// Resources: this assembly's <c>locales/en.json</c> (base), <c>nl.json</c>, <c>nl-BE.json</c>, <c>fr.json</c>.
+/// </summary>
 public sealed class LocalizingAString
 {
     private readonly RecordingLogger<JsonStringLocalizerFactory> _logger = new();
@@ -128,7 +130,8 @@ public sealed class LocalizingAString
     [Fact]
     public void Missing_overlay_directory_is_ignored()
     {
-        var localizer = CreateLocalizer(options => options.OverlayDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        var localizer = CreateLocalizer(
+            options => options.OverlayDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
 
         Assert.Equal("Tekst uit de build.", InCulture("nl", () => localizer["overlay.replaced"]).Value);
     }
@@ -144,7 +147,11 @@ public sealed class LocalizingAString
 
         Assert.Equal("Kapot {bericht", text.Value);
         Assert.False(text.ResourceNotFound);
-        Assert.Contains(_logger.Entries, entry => entry.Level == LogLevel.Warning && entry.Message.Contains("overlay.replaced", StringComparison.Ordinal));
+        Assert.Contains(
+            _logger.Entries,
+            entry => entry.Level == LogLevel.Warning && entry.Message.Contains(
+                "overlay.replaced",
+                StringComparison.Ordinal));
     }
 
     [Fact]
@@ -152,8 +159,12 @@ public sealed class LocalizingAString
     {
         var localizer = CreateLocalizer();
 
-        var own = InCulture("nl-BE", () => localizer.GetAllStrings(includeParentCultures: false).Select(text => text.Name).ToList());
-        var all = InCulture("nl-BE", () => localizer.GetAllStrings(includeParentCultures: true).Select(text => text.Name).ToList());
+        var own = InCulture(
+            "nl-BE",
+            () => localizer.GetAllStrings(includeParentCultures: false).Select(text => text.Name).ToList());
+        var all = InCulture(
+            "nl-BE",
+            () => localizer.GetAllStrings(includeParentCultures: true).Select(text => text.Name).ToList());
 
         Assert.Equal(["inbox.summary"], own);
         Assert.Contains("fallback.base-only", all);
@@ -165,7 +176,9 @@ public sealed class LocalizingAString
     {
         var localizer = CreateLocalizer();
 
-        var names = InCulture("en", () => localizer.GetAllStrings(includeParentCultures: false).Select(text => text.Name).ToList());
+        var names = InCulture(
+            "en",
+            () => localizer.GetAllStrings(includeParentCultures: false).Select(text => text.Name).ToList());
 
         Assert.DoesNotContain(names, name => name.StartsWith('@', StringComparison.Ordinal));
         Assert.True(InCulture("en", () => localizer["@accounts.max-reached"]).ResourceNotFound);
@@ -179,7 +192,9 @@ public sealed class LocalizingAString
         var byType = factory.Create(typeof(LocalizingAString));
         var byName = factory.Create("Anything", "Anywhere");
 
-        Assert.Equal(InCulture("nl", () => byType["overlay.replaced"].Value), InCulture("nl", () => byName["overlay.replaced"].Value));
+        Assert.Equal(
+            InCulture("nl", () => byType["overlay.replaced"].Value),
+            InCulture("nl", () => byName["overlay.replaced"].Value));
     }
 
     [Fact]

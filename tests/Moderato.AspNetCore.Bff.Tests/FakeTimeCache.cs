@@ -3,7 +3,9 @@ using Microsoft.Extensions.Caching.Distributed;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>An <see cref="IDistributedCache"/> that expires entries on the test's clock, and shows what it holds.</summary>
+/// <summary>
+/// An <see cref="IDistributedCache"/> that expires entries on the test's clock, and shows what it holds.
+/// </summary>
 internal sealed class FakeTimeCache(
     TimeProvider time
 ) : IDistributedCache
@@ -47,9 +49,17 @@ internal sealed class FakeTimeCache(
     }
 
     public void Set(string key, byte[] value, DistributedCacheEntryOptions options) =>
-        _entries[key] = new Entry(value, options.AbsoluteExpiration ?? DateTimeOffset.MaxValue, options.SlidingExpiration ?? TimeSpan.MaxValue) { LastAccess = time.GetUtcNow() };
+        _entries[key] = new Entry(
+            value,
+            options.AbsoluteExpiration ?? DateTimeOffset.MaxValue,
+            options.SlidingExpiration ?? TimeSpan.MaxValue)
+        { LastAccess = time.GetUtcNow() };
 
-    public Task SetAsync(string key, byte[] value, DistributedCacheEntryOptions options, CancellationToken token = default)
+    public Task SetAsync(
+        string key,
+        byte[] value,
+        DistributedCacheEntryOptions options,
+        CancellationToken token = default)
     {
         Set(key, value, options);
         return Task.CompletedTask;

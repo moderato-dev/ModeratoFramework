@@ -6,7 +6,10 @@ namespace Moderato.Domain;
 /// Base class of every aggregate: carries the stored <see cref="Version"/> (optimistic concurrency, ETag)
 /// and collects the <see cref="IDomainEvent"/>s the aggregate raises until the repository dequeues them.
 /// </summary>
-[SuppressMessage("Design", "CA1033:Interface methods should be callable by child types", Justification = "Deliberate: only infrastructure may set the stored version; derived domain code must not.")]
+[SuppressMessage(
+    "Design",
+    "CA1033:Interface methods should be callable by child types",
+    Justification = "Deliberate: only infrastructure may set the stored version; derived domain code must not.")]
 public abstract class AggregateRoot : IVersionedAggregate
 {
     private readonly List<IDomainEvent> _events = [];
@@ -37,7 +40,10 @@ public abstract class AggregateRoot : IVersionedAggregate
 
     /// <summary>Records a domain event.</summary>
     /// <param name="domainEvent">The event that happened.</param>
-    [SuppressMessage("Design", "CA1030:Use events where appropriate", Justification = "Raise records a domain event; it is not a .NET event.")]
+    [SuppressMessage(
+        "Design",
+        "CA1030:Use events where appropriate",
+        Justification = "Raise records a domain event; it is not a .NET event.")]
     protected void Raise(IDomainEvent domainEvent)
     {
         ArgumentNullException.ThrowIfNull(domainEvent);

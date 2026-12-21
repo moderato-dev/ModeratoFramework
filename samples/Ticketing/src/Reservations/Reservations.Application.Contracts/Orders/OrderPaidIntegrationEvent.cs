@@ -4,7 +4,9 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.Contracts.Orders;
 
-/// <summary><c>reservations.order-paid.v1</c>: the order was paid; its seats are sold. Partition key = order ID.</summary>
+/// <summary>
+/// <c>reservations.order-paid.v1</c>: the order was paid; its seats are sold. Partition key = order ID.
+/// </summary>
 /// <param name="OrderId">The order.</param>
 /// <param name="PerformanceId">The performance.</param>
 /// <param name="PaymentId">The payment.</param>
@@ -13,7 +15,13 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="Seats">The seat labels sold.</param>
 /// <param name="PaidAt">When, UTC.</param>
 public sealed record OrderPaidIntegrationEvent(
-    OrderId OrderId, PerformanceId PerformanceId, Guid PaymentId, int AmountInCents, string Currency, IReadOnlyList<string> Seats, DateTimeOffset PaidAt)
+    OrderId OrderId,
+    PerformanceId PerformanceId,
+    Guid PaymentId,
+    int AmountInCents,
+    string Currency,
+    IReadOnlyList<string> Seats,
+    DateTimeOffset PaidAt)
     : IIntegrationEvent<OrderPaidIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>

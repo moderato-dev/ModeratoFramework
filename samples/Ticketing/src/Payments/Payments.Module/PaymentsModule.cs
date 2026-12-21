@@ -23,8 +23,8 @@ using Reservations.Application.Contracts.Orders;
 namespace Payments.Module;
 
 /// <summary>
-/// The Payments module: one payment per order, paid at the PSP (FakePsp adapter), with its webhook, refunds and the back office.
-/// Host: <c>builder.AddModule&lt;PaymentsModule&gt;()</c>.
+/// The Payments module: one payment per order, paid at the PSP (FakePsp adapter), with its webhook, refunds and the
+/// back office. Host: <c>builder.AddModule&lt;PaymentsModule&gt;()</c>.
 /// </summary>
 public sealed class PaymentsModule : IModule, IModuleWithEndpoints
 {
@@ -37,7 +37,8 @@ public sealed class PaymentsModule : IModule, IModuleWithEndpoints
         services.AddStronglyTypedValues(PaymentsStronglyTypedValues.Catalog);
         services.AddPermissions(PaymentsPermissions.All);
         services.AddScoped<IAuthorizationHandler, PaymentAuthorizationHandler>();
-        services.AddModeratoLocalization(localization => localization.AddResources(PaymentsMessages.Assembly, PaymentsMessages.GetParameters));
+        services.AddModeratoLocalization(
+            localization => localization.AddResources(PaymentsMessages.Assembly, PaymentsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit.Entity("payment", AuditLevel.Full));
 
         services.AddPaymentsDatabase(configuration);

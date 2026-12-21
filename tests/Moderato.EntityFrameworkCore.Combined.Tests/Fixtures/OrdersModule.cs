@@ -48,7 +48,8 @@ public sealed class Basket : AggregateRoot
 
     public void Add(string product, int quantity) => _lines.Add(new BasketLine(product, quantity));
 
-    public void ChangeQuantity(string product, int quantity) => _lines.Single(l => l.Product == product).ChangeQuantity(quantity);
+    public void ChangeQuantity(string product, int quantity) =>
+        _lines.Single(l => l.Product == product).ChangeQuantity(quantity);
 
     public void Remove(string product) => _lines.RemoveAll(l => l.Product == product);
 }
@@ -104,7 +105,9 @@ public sealed class OrderLineRow
     public int Quantity { get; set; }
 }
 
-/// <summary>The orders module's DbContext with every EF Core package of the framework, as an application writes it.</summary>
+/// <summary>
+/// The orders module's DbContext with every EF Core package of the framework, as an application writes it.
+/// </summary>
 public sealed class OrdersDbContext(
     DbContextOptions<OrdersDbContext> options,
     ITenantContext tenantContext,
@@ -122,7 +125,8 @@ public sealed class OrdersDbContext(
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -163,16 +167,26 @@ public sealed class OrdersDbContext(
     }
 }
 
-/// <summary>Where the module's registrations go relative to each other: the pitfalls an application can run into.</summary>
+/// <summary>
+/// Where the module's registrations go relative to each other: the pitfalls an application can run into.
+/// </summary>
 public enum Registration
 {
-    /// <summary>As documented: <c>AddDbContext(...UseTenantIsolation())</c>, then <c>AddMessaging(m => m.UseEntityFrameworkOutbox().UseEntityFrameworkAuditing())</c>.</summary>
+    /// <summary>
+    /// As documented: <c>AddDbContext(...UseTenantIsolation())</c>, then <c>AddMessaging(m =>
+    /// m.UseEntityFrameworkOutbox().UseEntityFrameworkAuditing())</c>.
+    /// </summary>
     DbContextFirst,
 
-    /// <summary><c>AddMessaging(...)</c> before <c>AddDbContext(...)</c>: the audit interceptor is added before the tenant guard.</summary>
+    /// <summary>
+    /// <c>AddMessaging(...)</c> before <c>AddDbContext(...)</c>: the audit interceptor is added before the tenant
+    /// guard.
+    /// </summary>
     MessagingFirst,
 
-    /// <summary><c>AddEntityFrameworkOutbox</c> on its own (not through the messaging builder), after <c>AddMessaging</c>.</summary>
+    /// <summary>
+    /// <c>AddEntityFrameworkOutbox</c> on its own (not through the messaging builder), after <c>AddMessaging</c>.
+    /// </summary>
     OutboxOutsideMessaging,
 }
 
@@ -183,7 +197,10 @@ public static class OrdersModule
 
     public const string OrderPlaced = "orders.order-placed.v1";
 
-    public static IServiceCollection AddOrdersModule(this IServiceCollection services, string connectionString, Registration registration = Registration.DbContextFirst)
+    public static IServiceCollection AddOrdersModule(
+        this IServiceCollection services,
+        string connectionString,
+        Registration registration = Registration.DbContextFirst)
     {
         services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
         services.AddAuditPolicy(Name, AuditLevel.Full);

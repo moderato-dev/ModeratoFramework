@@ -7,7 +7,9 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary><c>QUERY /api/payments</c>: the back office's paged list, newest first, filtered by state, order and customer.</summary>
+/// <summary>
+/// <c>QUERY /api/payments</c>: the back office's paged list, newest first, filtered by state, order and customer.
+/// </summary>
 [Trait("Category", "slow")]
 public sealed class FindPaymentsOverHttp(
     PaymentsApi api
@@ -24,13 +26,19 @@ public sealed class FindPaymentsOverHttp(
         using var notified = await api.NotifyAsync(api.NotificationFor(paid));
         using var office = api.BackOffice();
 
-        using var pending = await office.QueryAsync("/api/payments", new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Pending, PageSize = 1 });
-        using var succeeded = await office.QueryAsync("/api/payments", new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Succeeded });
+        using var pending = await office.QueryAsync(
+            "/api/payments",
+            new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Pending, PageSize = 1 });
+        using var succeeded = await office.QueryAsync(
+            "/api/payments",
+            new FindPaymentsQuery { CustomerId = "buyer-find-1", State = PaymentState.Succeeded });
 
         await pending.AssertStatusAsync(HttpStatusCode.OK);
         var page = await pending.ReadAsync<PagedResult<PaymentListItem>>();
         Assert.Equal((2L, 2, second.Id), (page.TotalItems, page.TotalPages, Assert.Single(page.Items).PaymentId));
-        Assert.Equal(paid.Id, Assert.Single((await succeeded.ReadAsync<PagedResult<PaymentListItem>>()).Items).PaymentId);
+        Assert.Equal(
+            paid.Id,
+            Assert.Single((await succeeded.ReadAsync<PagedResult<PaymentListItem>>()).Items).PaymentId);
         Assert.NotEqual(first.Id, second.Id);
     }
 

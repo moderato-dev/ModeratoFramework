@@ -8,7 +8,10 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>CancelOrder: by its owner (<see cref="CancellationReason.ByCustomer"/>) or the back office; the seats are released from the event.</summary>
+/// <summary>
+/// CancelOrder: by its owner (<see cref="CancellationReason.ByCustomer"/>) or the back office; the seats are released
+/// from the event.
+/// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>
 /// <param name="user">The current user.</param>

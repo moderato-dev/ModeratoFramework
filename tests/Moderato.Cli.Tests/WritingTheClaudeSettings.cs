@@ -32,7 +32,8 @@ public sealed class WritingTheClaudeSettings
     [Fact]
     public void Other_settings_are_kept()
     {
-        var settings = JsonNode.Parse(ClaudeSettings.Apply("""{ "permissions": { "allow": ["Bash(dotnet build)"] } }""", "1.4.0"))!;
+        var settings = JsonNode.Parse(
+            ClaudeSettings.Apply("""{ "permissions": { "allow": ["Bash(dotnet build)"] } }""", "1.4.0"))!;
 
         Assert.Equal("Bash(dotnet build)", (string?)settings["permissions"]!["allow"]![0]);
     }

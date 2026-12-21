@@ -1,12 +1,15 @@
 namespace Moderato.Testing.Integration.Tests.Fixtures;
 
-/// <summary>Stands in for the Docker daemon and Testcontainers: no Docker needed to test the resolution order.</summary>
+/// <summary>
+/// Stands in for the Docker daemon and Testcontainers: no Docker needed to test the resolution order.
+/// </summary>
 internal sealed class FakeContainers(
     bool isDockerAvailable,
     int failedStarts = 0
 ) : ISqlServerContainers
 {
-    public const string ContainerConnectionString = "Server=127.0.0.1,49153;User ID=sa;Password=Container1!;TrustServerCertificate=True";
+    public const string ContainerConnectionString = "Server=127.0.0.1,49153;User "
+        + "ID=sa;Password=Container1!;TrustServerCertificate=True";
 
     public int ProbeCount { get; private set; }
 

@@ -6,8 +6,8 @@ using Moderato.Testing.Integration.Tests.Fixtures;
 namespace Moderato.Testing.Integration.Tests;
 
 /// <summary>
-/// What a use case published is in its module's outbox until the relay sends (and deletes) it: <c>ReadOutboxAsync</c> reads
-/// it with plain SQL, so a test checks the envelope before it calls <c>RelayAsync</c>.
+/// What a use case published is in its module's outbox until the relay sends (and deletes) it: <c>ReadOutboxAsync</c>
+/// reads it with plain SQL, so a test checks the envelope before it calls <c>RelayAsync</c>.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -28,7 +28,11 @@ public sealed class ReadingTheOutbox(
         var messages = await database.Database.ReadOutboxAsync("orders", "orders.order-paid.v1", Cancellation);
 
         Assert.Equal([1, 2], messages.Select(message => message.Body.GetProperty("orderId").GetInt32()));
-        Assert.All(messages, message => Assert.Equal(("orders.order-paid.v1", "orders", "acme"), (message.Type, message.Source, message.Headers["tenant-id"])));
+        Assert.All(
+            messages,
+            message => Assert.Equal(
+                ("orders.order-paid.v1", "orders", "acme"),
+                (message.Type, message.Source, message.Headers["tenant-id"])));
     }
 
     [Fact]

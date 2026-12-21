@@ -42,7 +42,13 @@ public sealed record TestUser
     /// <param name="permissions">Permission (= policy) names.</param>
     /// <returns>A copy with these permissions added.</returns>
     public TestUser WithPermissions(params IEnumerable<string> permissions) =>
-        this with { Permissions = [.. Permissions, .. permissions.Select(permission => HeaderValue(permission, nameof(permissions)))] };
+        this with
+        {
+            Permissions = [
+                .. Permissions,
+                .. permissions.Select(permission => HeaderValue(permission, nameof(permissions)))
+            ]
+        };
 
     /// <summary>Adds roles.</summary>
     /// <param name="roles">Role names.</param>
@@ -65,10 +71,12 @@ public sealed record TestUser
     private static string HeaderValue(string value, string parameterName)
     {
         ArgumentNullException.ThrowIfNull(value, parameterName);
-        if (value.Length == 0 || value != value.Trim() || value.Contains(',', StringComparison.Ordinal) || value.Any(char.IsControl))
+        if (value.Length == 0 || value != value.Trim() || value.Contains(',', StringComparison.Ordinal) || value.Any(
+            char.IsControl))
         {
             throw new ArgumentException(
-                $"'{value}' cannot travel in a test authentication header: it must be non-empty, without surrounding spaces, commas or control characters.",
+                $"'{value}' cannot travel in a test authentication header: it must be non-empty, without surrounding "
+                + "spaces, commas or control characters.",
                 parameterName);
         }
 

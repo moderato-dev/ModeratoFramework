@@ -4,9 +4,10 @@ namespace Moderato.Results;
 
 /// <summary>
 /// An expected business failure. Derive a sealed record per error from one error kind (<see cref="NotFoundError"/>,
-/// <see cref="InvalidReferenceError"/>, <see cref="StateConflictError"/>, <see cref="RuleViolationError"/>, <see cref="InvalidError"/>,
-/// <see cref="ConcurrencyError"/>), with typed parameters, nested in its aggregate's static <c>AccountErrors</c> class:
-/// <c>public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");</c>
+/// <see cref="InvalidReferenceError"/>, <see cref="StateConflictError"/>, <see cref="RuleViolationError"/>,
+/// <see cref="InvalidError"/>, <see cref="ConcurrencyError"/>), with typed parameters, nested in its aggregate's static
+/// <c>AccountErrors</c> class: <c>public sealed record MaxReached(int Actual, int Maximum) :
+/// RuleViolationError("accounts.max-reached");</c>
 /// </summary>
 /// <param name="Code">Stable code <c>area.code</c>; also the translation key.</param>
 public abstract record DomainError(string Code)
@@ -17,8 +18,9 @@ public abstract record DomainError(string Code)
         : throw new ArgumentException("A domain error needs a code (area.code).", nameof(Code));
 
     /// <summary>
-    /// Reads any error as a <see cref="DomainError"/>: the error itself, or the case a union holds (also a union in a union).
-    /// For generic handling such as ProblemDetails and logging; map specific errors with an exhaustive switch instead.
+    /// Reads any error as a <see cref="DomainError"/>: the error itself, or the case a union holds (also a union in a
+    /// union). For generic handling such as ProblemDetails and logging; map specific errors with an exhaustive switch
+    /// instead.
     /// </summary>
     /// <typeparam name="TError">A <see cref="DomainError"/> or a <c>union</c> of them.</typeparam>
     /// <param name="error">The error.</param>

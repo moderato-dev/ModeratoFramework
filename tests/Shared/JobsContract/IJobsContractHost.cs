@@ -17,8 +17,8 @@ public interface IJobsContractHost : IAsyncDisposable
     Task RunDueJobsAsync();
 
     /// <summary>
-    /// Lets <paramref name="duration"/> pass while the host runs: every job and occurrence that falls due meanwhile runs, at
-    /// its time. Returns when those have finished; does not wait for jobs another call started.
+    /// Lets <paramref name="duration"/> pass while the host runs: every job and occurrence that falls due meanwhile
+    /// runs, at its time. Returns when those have finished; does not wait for jobs another call started.
     /// </summary>
     /// <param name="duration">How long.</param>
     /// <returns>A task.</returns>

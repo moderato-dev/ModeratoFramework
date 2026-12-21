@@ -4,8 +4,8 @@ namespace Moderato.Localization.Generators;
 
 /// <summary>
 /// Per assembly with domain errors or locale files: one <c>&lt;Module&gt;Messages</c> class with the key constants, the
-/// resource assembly and a reflection-free parameter reader for its <c>DomainError</c> records; plus build-time checks of
-/// the errors against the base-language file and of every locale file (MODL001–MODL012). Emits nothing otherwise.
+/// resource assembly and a reflection-free parameter reader for its <c>DomainError</c> records; plus build-time checks
+/// of the errors against the base-language file and of every locale file (MODL001–MODL012). Emits nothing otherwise.
 /// Locale files arrive as <c>AdditionalFiles</c> named <c>…/locales/&lt;language&gt;.json</c>; the base language is the
 /// <c>ModeratoBaseLanguage</c> build property (default <c>en</c>).
 /// </summary>
@@ -26,11 +26,17 @@ public sealed class MessagesGenerator : IIncrementalGenerator
         var files = context.AdditionalTextsProvider
             .Select(static (file, _) => (File: file, Language: LocaleFileParser.LanguageOf(file.Path)))
             .Where(static file => file.Language is not null)
-            .Select(static (file, cancellationToken) => LocaleFileParser.Parse(file.File, file.Language!, cancellationToken))
+            .Select(
+                static (file, cancellationToken) => LocaleFileParser.Parse(
+                    file.File,
+                    file.Language!,
+                    cancellationToken))
             .WithTrackingName(TrackingNames.LocaleFiles);
 
         var baseLanguage = context.AnalyzerConfigOptionsProvider.Select(static (options, _) =>
-            options.GlobalOptions.TryGetValue("build_property.ModeratoBaseLanguage", out var language) && !string.IsNullOrWhiteSpace(language)
+            options.GlobalOptions.TryGetValue(
+                "build_property.ModeratoBaseLanguage",
+                out var language) && !string.IsNullOrWhiteSpace(language)
                 ? language.Trim()
                 : DefaultBaseLanguage);
 

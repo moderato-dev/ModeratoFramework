@@ -7,7 +7,9 @@ using Moderato.Results;
 
 namespace Catalog.Application.Halls;
 
-/// <summary>ChangeHallLayout: the version the caller saw, the new layout, the hall's upcoming performances; then save.</summary>
+/// <summary>
+/// ChangeHallLayout: the version the caller saw, the new layout, the hall's upcoming performances; then save.
+/// </summary>
 /// <param name="halls">The halls.</param>
 /// <param name="performances">The performances (to count the hall's upcoming ones).</param>
 /// <param name="time">The clock.</param>

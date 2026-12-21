@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Moderato.ServiceDefaults.Tests;
 
-/// <summary>A logger provider that records what reaches a sink. Its loggers accept buffered records, like a real sink.</summary>
+/// <summary>
+/// A logger provider that records what reaches a sink. Its loggers accept buffered records, like a real sink.
+/// </summary>
 internal sealed class RecordingLogs : ILoggerProvider
 {
     private readonly List<(LogLevel Level, string Message)> _records = [];
@@ -38,7 +40,12 @@ internal sealed class RecordingLogs : ILoggerProvider
 
         public bool IsEnabled(LogLevel logLevel) => true;
 
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter) =>
             owner.Add(logLevel, formatter(state, exception));
 
         public void LogRecords(IEnumerable<BufferedLogRecord> records)

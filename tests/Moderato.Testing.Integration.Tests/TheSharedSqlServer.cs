@@ -13,7 +13,8 @@ public sealed class TheSharedSqlServer(
     [Fact]
     public void Comes_from_MODERATO_TEST_SQL_when_set_and_from_Testcontainers_otherwise()
     {
-        var expected = string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(TestSqlServer.ConnectionStringVariable))
+        var expected = string.IsNullOrWhiteSpace(
+            Environment.GetEnvironmentVariable(TestSqlServer.ConnectionStringVariable))
             ? SqlServerSource.Testcontainers
             : SqlServerSource.EnvironmentVariable;
         TestContext.Current.TestOutputHelper?.WriteLine($"SQL Server source: {server.Source}");
@@ -71,9 +72,17 @@ public sealed class TheSharedSqlServer(
     public async Task Young_test_databases_survive_the_stale_cleanup()
     {
         var prefix = $"{TestDatabase.NamePrefix}young_{Guid.NewGuid():N}_";
-        await using var running = await TestDatabase.CreateAsync(server.ConnectionString, prefix + "running", migrate: null, Cancellation);
+        await using var running = await TestDatabase.CreateAsync(
+            server.ConnectionString,
+            prefix + "running",
+            migrate: null,
+            Cancellation);
 
-        await TestDatabase.DropStaleAsync(server.ConnectionString, prefix, olderThan: TimeSpan.FromHours(1), Cancellation);
+        await TestDatabase.DropStaleAsync(
+            server.ConnectionString,
+            prefix,
+            olderThan: TimeSpan.FromHours(1),
+            Cancellation);
 
         Assert.True(await Sql.DatabaseExistsAsync(server, running.Name));
     }

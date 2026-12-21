@@ -6,7 +6,9 @@ namespace Reservations.Domain.Seatings;
 /// <summary>Seatings in and out, whole; plus the list the price-level job walks.</summary>
 public interface ISeatingRepository
 {
-    /// <summary>The seating of the performance, or <see langword="null"/> when the caller's tenant sells none.</summary>
+    /// <summary>
+    /// The seating of the performance, or <see langword="null"/> when the caller's tenant sells none.
+    /// </summary>
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The seating or <see langword="null"/>.</returns>

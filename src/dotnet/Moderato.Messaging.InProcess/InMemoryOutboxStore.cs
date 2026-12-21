@@ -2,9 +2,10 @@
 namespace Moderato.Messaging.InProcess;
 
 /// <summary>
-/// A thread-safe <see cref="IOutboxStore"/> in memory, driven by <see cref="TimeProvider"/>. NOT durable and NOT transactional:
-/// <see cref="Append"/> is visible at once and everything is lost on restart. For tests and "no infrastructure" flow tests only;
-/// production uses <c>Moderato.EntityFrameworkCore.Outbox</c>. Passes <c>OutboxStoreContract</c>.
+/// A thread-safe <see cref="IOutboxStore"/> in memory, driven by <see cref="TimeProvider"/>. NOT durable and NOT
+/// transactional: <see cref="Append"/> is visible at once and everything is lost on restart. For tests and "no
+/// infrastructure" flow tests only; production uses <c>Moderato.EntityFrameworkCore.Outbox</c>. Passes
+/// <c>OutboxStoreContract</c>.
 /// </summary>
 public sealed class InMemoryOutboxStore : IOutboxStore
 {
@@ -15,7 +16,8 @@ public sealed class InMemoryOutboxStore : IOutboxStore
 
     /// <summary>Creates an empty store.</summary>
     /// <param name="time">The clock for leases and retry times.</param>
-    /// <param name="signal">Nudged on every append, as the relay would be after a commit; <see langword="null"/> = rely on polling.</param>
+    /// <param name="signal">Nudged on every append, as the relay would be after a commit; <see langword="null"/> = rely
+    /// on polling.</param>
     public InMemoryOutboxStore(TimeProvider time, IOutboxSignal? signal = null)
     {
         ArgumentNullException.ThrowIfNull(time);
@@ -30,7 +32,15 @@ public sealed class InMemoryOutboxStore : IOutboxStore
         {
             lock (_lock)
             {
-                return [.. _rows.Select(row => new InMemoryOutboxEntry(row.Envelope, row.State, row.FailedAttempts, row.LastError, row.RetryAt))];
+                return [
+                    .. _rows.Select(
+                        row => new InMemoryOutboxEntry(
+                            row.Envelope,
+                            row.State,
+                            row.FailedAttempts,
+                            row.LastError,
+                            row.RetryAt))
+                ];
             }
         }
     }
@@ -49,14 +59,19 @@ public sealed class InMemoryOutboxStore : IOutboxStore
     }
 
     /// <inheritdoc/>
-    public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(int maxCount, TimeSpan leaseDuration, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(
+        int maxCount,
+        TimeSpan leaseDuration,
+        CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
         var now = _time.GetUtcNow();
         lock (_lock)
         {
             var leased = _rows
-                .Where(row => row.State == OutboxEntryState.Pending && (row.RetryAt is null || row.RetryAt <= now) && (row.LeasedUntil is null || row.LeasedUntil <= now))
+                .Where(
+                    row => row.State == OutboxEntryState.Pending && (row.RetryAt is null || row.RetryAt <= now)
+                        && (row.LeasedUntil is null || row.LeasedUntil <= now))
                 .OrderBy(row => row.Envelope.OccurredAt)
                 .ThenBy(row => row.Sequence)
                 .Take(maxCount)
@@ -66,7 +81,8 @@ public sealed class InMemoryOutboxStore : IOutboxStore
                 row.LeasedUntil = now + leaseDuration;
             }
 
-            return Task.FromResult<IReadOnlyList<OutboxMessage>>([.. leased.Select(row => new OutboxMessage(row.Envelope, row.FailedAttempts))]);
+            return Task.FromResult<IReadOnlyList<OutboxMessage>>(
+                [.. leased.Select(row => new OutboxMessage(row.Envelope, row.FailedAttempts))]);
         }
     }
 
@@ -88,7 +104,11 @@ public sealed class InMemoryOutboxStore : IOutboxStore
     }
 
     /// <inheritdoc/>
-    public Task MarkFailedAsync(Guid messageId, string lastError, DateTimeOffset? retryAt, CancellationToken cancellationToken)
+    public Task MarkFailedAsync(
+        Guid messageId,
+        string lastError,
+        DateTimeOffset? retryAt,
+        CancellationToken cancellationToken)
     {
         lock (_lock)
         {

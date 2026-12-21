@@ -3,13 +3,23 @@ using Moderato.Results;
 
 namespace Moderato.AspNetCore.ETags;
 
-/// <summary>The translation parameters of the errors this package's endpoints answer with (what a generated reader does for a module).</summary>
+/// <summary>
+/// The translation parameters of the errors this package's endpoints answer with (what a generated reader does for a
+/// module).
+/// </summary>
 internal static class ETagMessages
 {
     public static IReadOnlyDictionary<string, object?>? GetParameters(DomainError error) => error switch
     {
-        PatchConflictError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["fields"] = new FieldList(e.Fields) },
-        InvalidPatchError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["path"] = e.Path, ["reason"] = e.Reason },
+        PatchConflictError e => new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["fields"] = new FieldList(e.Fields)
+        },
+        InvalidPatchError e => new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["path"] = e.Path,
+            ["reason"] = e.Reason
+        },
         _ => null,
     };
 

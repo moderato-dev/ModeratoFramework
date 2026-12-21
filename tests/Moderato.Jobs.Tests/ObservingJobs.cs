@@ -81,7 +81,9 @@ public sealed class ObservingJobs : IAsyncDisposable
     [Fact]
     public async Task Continues_the_trace_captured_at_schedule_time()
     {
-        Assert.Equal(JobAttemptOutcome.Succeeded, await ExecuteAsync(envelope: Envelope(new() { [ContextHeaders.TraceParent] = TraceParent })));
+        Assert.Equal(
+            JobAttemptOutcome.Succeeded,
+            await ExecuteAsync(envelope: Envelope(new() { [ContextHeaders.TraceParent] = TraceParent })));
 
         var activity = Assert.Single(_activities);
         Assert.Equal(JobsTelemetry.ExecuteActivityName, activity.OperationName);

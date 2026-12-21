@@ -7,10 +7,10 @@ using Payments.Domain.Shared.Payments.Errors;
 namespace Payments.Domain.Payments;
 
 /// <summary>
-/// The payment of one order: the amount fixed at checkout, paid at the PSP in a session. Pending → Succeeded | Failed | Cancelled;
-/// Succeeded → Refunded. The PSP's word on money wins: a success reported after a cancellation (the buyer paid while it was being
-/// cancelled) still succeeds, and the order then rejects it for a refund. Every transition is idempotent: a repeated one changes
-/// nothing and raises nothing; a notification is applied once per PSP event ID.
+/// The payment of one order: the amount fixed at checkout, paid at the PSP in a session. Pending → Succeeded | Failed |
+/// Cancelled; Succeeded → Refunded. The PSP's word on money wins: a success reported after a cancellation (the buyer
+/// paid while it was being cancelled) still succeeds, and the order then rejects it for a refund. Every transition is
+/// idempotent: a repeated one changes nothing and raises nothing; a notification is applied once per PSP event ID.
 /// </summary>
 public sealed class Payment : AggregateRoot
 {
@@ -23,9 +23,23 @@ public sealed class Payment : AggregateRoot
 #pragma warning restore CS8618
 
     private Payment(
-        PaymentId id, OrderId orderId, string customerId, int amountInCents, string currency, PaymentState state, DateTimeOffset startedAt,
-        string? providerReference, Uri? redirectUrl, string? failureReason, DateTimeOffset? completedAt, bool isRefundRequested,
-        string? refundReason, string? refundReference, DateTimeOffset? refundedAt, IEnumerable<string> providerEvents, long version)
+        PaymentId id,
+        OrderId orderId,
+        string customerId,
+        int amountInCents,
+        string currency,
+        PaymentState state,
+        DateTimeOffset startedAt,
+        string? providerReference,
+        Uri? redirectUrl,
+        string? failureReason,
+        DateTimeOffset? completedAt,
+        bool isRefundRequested,
+        string? refundReason,
+        string? refundReference,
+        DateTimeOffset? refundedAt,
+        IEnumerable<string> providerEvents,
+        long version)
         : base(version)
     {
         Id = id;
@@ -94,21 +108,44 @@ public sealed class Payment : AggregateRoot
     /// <summary>The PSP notifications applied (their event IDs).</summary>
     public IReadOnlyList<string> ProviderEvents => _providerEvents;
 
-    /// <summary>A pending payment for an order awaiting payment; raises <see cref="PaymentStarted"/> (the session is opened from it).</summary>
+    /// <summary>
+    /// A pending payment for an order awaiting payment; raises <see cref="PaymentStarted"/> (the session is opened from
+    /// it).
+    /// </summary>
     /// <param name="orderId">The order.</param>
     /// <param name="customerId">The order's customer.</param>
     /// <param name="amountInCents">The amount, positive.</param>
     /// <param name="currency">ISO 4217.</param>
     /// <param name="time">The clock.</param>
     /// <returns>The payment.</returns>
-    public static Payment Start(OrderId orderId, string customerId, int amountInCents, string currency, TimeProvider time)
+    public static Payment Start(
+        OrderId orderId,
+        string customerId,
+        int amountInCents,
+        string currency,
+        TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amountInCents);
         ArgumentException.ThrowIfNullOrWhiteSpace(currency);
-        var payment = new Payment(PaymentId.New(time), orderId, customerId, amountInCents, currency, PaymentState.Pending, time.GetUtcNow(),
-            providerReference: null, redirectUrl: null, failureReason: null, completedAt: null, isRefundRequested: false, refundReason: null,
-            refundReference: null, refundedAt: null, providerEvents: [], version: 0);
+        var payment = new Payment(
+            PaymentId.New(time),
+            orderId,
+            customerId,
+            amountInCents,
+            currency,
+            PaymentState.Pending,
+            time.GetUtcNow(),
+            providerReference: null,
+            redirectUrl: null,
+            failureReason: null,
+            completedAt: null,
+            isRefundRequested: false,
+            refundReason: null,
+            refundReference: null,
+            refundedAt: null,
+            providerEvents: [],
+            version: 0);
         payment.Raise(new PaymentStarted(payment.Id, orderId));
         return payment;
     }
@@ -133,11 +170,41 @@ public sealed class Payment : AggregateRoot
     /// <param name="version">Stored version.</param>
     /// <returns>The payment.</returns>
     public static Payment FromStorage(
-        PaymentId id, OrderId orderId, string customerId, int amountInCents, string currency, PaymentState state, DateTimeOffset startedAt,
-        string? providerReference, Uri? redirectUrl, string? failureReason, DateTimeOffset? completedAt, bool isRefundRequested,
-        string? refundReason, string? refundReference, DateTimeOffset? refundedAt, IEnumerable<string> providerEvents, long version) =>
-        new(id, orderId, customerId, amountInCents, currency, state, startedAt, providerReference, redirectUrl, failureReason, completedAt,
-            isRefundRequested, refundReason, refundReference, refundedAt, providerEvents, version);
+        PaymentId id,
+        OrderId orderId,
+        string customerId,
+        int amountInCents,
+        string currency,
+        PaymentState state,
+        DateTimeOffset startedAt,
+        string? providerReference,
+        Uri? redirectUrl,
+        string? failureReason,
+        DateTimeOffset? completedAt,
+        bool isRefundRequested,
+        string? refundReason,
+        string? refundReference,
+        DateTimeOffset? refundedAt,
+        IEnumerable<string> providerEvents,
+        long version) =>
+        new(
+            id,
+            orderId,
+            customerId,
+            amountInCents,
+            currency,
+            state,
+            startedAt,
+            providerReference,
+            redirectUrl,
+            failureReason,
+            completedAt,
+            isRefundRequested,
+            refundReason,
+            refundReference,
+            refundedAt,
+            providerEvents,
+            version);
 
     /// <summary>Records the PSP's session; only while pending and once.</summary>
     /// <param name="session">The session.</param>
@@ -152,7 +219,10 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>The PSP reports the money received: Succeeded (from Pending, or Cancelled: the PSP's word wins); raises <see cref="PaymentSucceeded"/>.</summary>
+    /// <summary>
+    /// The PSP reports the money received: Succeeded (from Pending, or Cancelled: the PSP's word wins); raises
+    /// <see cref="PaymentSucceeded"/>.
+    /// </summary>
     /// <param name="providerEventId">The notification's event ID.</param>
     /// <param name="time">The clock.</param>
     /// <returns>Whether anything changed (a repeated notification or a payment past success: no).</returns>
@@ -167,7 +237,9 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>The PSP reports the payment failed: Failed (from Pending only); raises <see cref="PaymentFailed"/>.</summary>
+    /// <summary>
+    /// The PSP reports the payment failed: Failed (from Pending only); raises <see cref="PaymentFailed"/>.
+    /// </summary>
     /// <param name="providerEventId">The notification's event ID.</param>
     /// <param name="reason">The PSP's reason.</param>
     /// <param name="time">The clock.</param>
@@ -179,7 +251,9 @@ public sealed class Payment : AggregateRoot
             return false;
 
         State = PaymentState.Failed;
-        FailureReason = reason.Length > PaymentConstants.ReasonMaxLength ? reason[..PaymentConstants.ReasonMaxLength] : reason;
+        FailureReason = reason.Length > PaymentConstants.ReasonMaxLength
+            ? reason[..PaymentConstants.ReasonMaxLength]
+            : reason;
         CompletedAt = time.GetUtcNow();
         Raise(new PaymentFailed(Id, OrderId, FailureReason, CompletedAt.Value));
         return true;
@@ -198,7 +272,10 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>Asks for the whole amount back; raises <see cref="RefundRequested"/> once. Asking again, or after the refund, is accepted.</summary>
+    /// <summary>
+    /// Asks for the whole amount back; raises <see cref="RefundRequested"/> once. Asking again, or after the refund, is
+    /// accepted.
+    /// </summary>
     /// <param name="reason">Why.</param>
     /// <returns>Success, or <see cref="PaymentErrors.NotRefundable"/> when it never succeeded.</returns>
     public Result<PaymentErrors.NotRefundable> RequestRefund(string reason)
@@ -211,7 +288,9 @@ public sealed class Payment : AggregateRoot
             return new PaymentErrors.NotRefundable(State);
 
         IsRefundRequested = true;
-        RefundReason = reason.Length > PaymentConstants.ReasonMaxLength ? reason[..PaymentConstants.ReasonMaxLength] : reason;
+        RefundReason = reason.Length > PaymentConstants.ReasonMaxLength
+            ? reason[..PaymentConstants.ReasonMaxLength]
+            : reason;
         Raise(new RefundRequested(Id, OrderId, RefundReason));
         return Result.Ok();
     }

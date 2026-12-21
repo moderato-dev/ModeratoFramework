@@ -4,7 +4,9 @@ namespace Moderato.StronglyTypedValues.Tests.Fixtures;
 [StronglyTypedId]
 public readonly partial record struct CustomerId(long Value);
 
-/// <summary>Guid v7: the ID is needed before saving and travels to other systems; the generator adds <c>New(TimeProvider)</c>.</summary>
+/// <summary>
+/// Guid v7: the ID is needed before saving and travels to other systems; the generator adds <c>New(TimeProvider)</c>.
+/// </summary>
 [StronglyTypedId(GuidKind.V7)]
 public readonly partial record struct AccountId(Guid Value)
 {
@@ -29,4 +31,9 @@ public readonly partial record struct BranchId(int Value);
 public readonly partial record struct TenantId(string Value);
 
 /// <summary>Uses all IDs, as a JSON payload would.</summary>
-public sealed record Transfer(AccountId From, CustomerId Customer, BranchId Branch, TenantId Tenant, CustomerId? Approver);
+public sealed record Transfer(
+    AccountId From,
+    CustomerId Customer,
+    BranchId Branch,
+    TenantId Tenant,
+    CustomerId? Approver);

@@ -5,8 +5,9 @@ using Reservations.Domain.Shared.Seatings;
 namespace Reservations.Application.Contracts.Orders;
 
 /// <summary>
-/// <c>reservations.order-checkout-requested.v1</c>: the buyer asked to pay; the amount is fixed. A payment that succeeds after
-/// <paramref name="ExpiresAt"/> is rejected (<see cref="OrderPaymentRejectedIntegrationEvent"/>). Partition key = order ID.
+/// <c>reservations.order-checkout-requested.v1</c>: the buyer asked to pay; the amount is fixed. A payment that
+/// succeeds after <paramref name="ExpiresAt"/> is rejected (<see cref="OrderPaymentRejectedIntegrationEvent"/>).
+/// Partition key = order ID.
 /// </summary>
 /// <param name="OrderId">The order.</param>
 /// <param name="PerformanceId">The performance.</param>
@@ -16,7 +17,13 @@ namespace Reservations.Application.Contracts.Orders;
 /// <param name="BuyerName">The buyer's name (personal data).</param>
 /// <param name="ExpiresAt">Pay before this time, UTC.</param>
 public sealed record OrderCheckoutRequestedIntegrationEvent(
-    OrderId OrderId, PerformanceId PerformanceId, int AmountInCents, string Currency, string BuyerEmail, string BuyerName, DateTimeOffset ExpiresAt)
+    OrderId OrderId,
+    PerformanceId PerformanceId,
+    int AmountInCents,
+    string Currency,
+    string BuyerEmail,
+    string BuyerName,
+    DateTimeOffset ExpiresAt)
     : IIntegrationEvent<OrderCheckoutRequestedIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>

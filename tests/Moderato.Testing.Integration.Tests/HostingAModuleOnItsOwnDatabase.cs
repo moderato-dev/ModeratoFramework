@@ -20,8 +20,11 @@ public sealed class HostingAModuleOnItsOwnDatabase(
         var response = await client.GetAsync(new Uri("/api/test-module/time", UriKind.Relative), Cancellation);
 
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(1, await Sql.ScalarAsync<int>(module.Database.ConnectionString, "SELECT COUNT(*) FROM dbo.Greetings"));
-        var seen = module.Services.GetRequiredService<IConfiguration>()[$"ConnectionStrings:{TestModuleHost.ConnectionName}"];
+        Assert.Equal(
+            1,
+            await Sql.ScalarAsync<int>(module.Database.ConnectionString, "SELECT COUNT(*) FROM dbo.Greetings"));
+        var seen = module.Services.GetRequiredService<IConfiguration>()[
+            $"ConnectionStrings:{TestModuleHost.ConnectionName}"];
         Assert.Equal(module.Database.ConnectionString, seen);
     }
 }

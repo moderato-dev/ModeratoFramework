@@ -22,14 +22,28 @@ public sealed class RegisteringModuleMessaging
         var registry = Registry(services => services.AddSample());
 
         Assert.Equal(["orders", "shipping"], registry.Modules);
-        Assert.Equal(new MessagePublication("orders", MessagingTestHost.OrderPaidType, typeof(OrderPaidIntegrationEvent)), Assert.Single(registry.Publications));
+        Assert.Equal(
+            new MessagePublication("orders", MessagingTestHost.OrderPaidType, typeof(OrderPaidIntegrationEvent)),
+            Assert.Single(registry.Publications));
         Assert.Equal(
             [
-                new MessageSubscription("orders.payments.payment-succeeded.v1", "orders", MessagingTestHost.PaymentSucceededType, typeof(PaymentSucceededIntegrationEvent), typeof(MarkOrderPaid)),
-                new MessageSubscription("shipping.orders.order-paid.v1", "shipping", MessagingTestHost.OrderPaidType, typeof(OrderPaidIntegrationEvent), typeof(ShipOrder)),
+                new MessageSubscription(
+                    "orders.payments.payment-succeeded.v1",
+                    "orders",
+                    MessagingTestHost.PaymentSucceededType,
+                    typeof(PaymentSucceededIntegrationEvent),
+                    typeof(MarkOrderPaid)),
+                new MessageSubscription(
+                    "shipping.orders.order-paid.v1",
+                    "shipping",
+                    MessagingTestHost.OrderPaidType,
+                    typeof(OrderPaidIntegrationEvent),
+                    typeof(ShipOrder)),
             ],
             registry.Subscriptions);
-        Assert.Equal(new DomainEventHandlerRegistration("orders", typeof(OrderPaid), typeof(PublishOrderPaid)), Assert.Single(registry.DomainEventHandlers));
+        Assert.Equal(
+            new DomainEventHandlerRegistration("orders", typeof(OrderPaid), typeof(PublishOrderPaid)),
+            Assert.Single(registry.DomainEventHandlers));
     }
 
     [Fact]
@@ -71,7 +85,8 @@ public sealed class RegisteringModuleMessaging
     [Fact]
     public void Reads_the_wire_name_from_the_published_event()
     {
-        var registry = Registry(services => services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>()));
+        var registry = Registry(
+            services => services.AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>()));
 
         Assert.Equal(OrderPaidIntegrationEvent.MessageType, Assert.Single(registry.Publications).MessageType);
     }
@@ -79,7 +94,10 @@ public sealed class RegisteringModuleMessaging
     [Fact]
     public void Reads_the_wire_name_from_the_subscribed_event()
     {
-        var registry = Registry(services => services.AddMessaging("orders", m => m.On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()));
+        var registry = Registry(
+            services => services.AddMessaging(
+                "orders",
+                m => m.On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()));
 
         Assert.Equal(PaymentSucceededIntegrationEvent.MessageType, Assert.Single(registry.Subscriptions).MessageType);
     }
@@ -115,7 +133,8 @@ public sealed class RegisteringModuleMessaging
 
     [Fact]
     public void Rejects_a_module_name_that_is_not_camel_case() =>
-        Assert.Throws<ArgumentException>(() => MessagingTestHost.Services(_time, _script).AddMessaging("Orders", _ => { }));
+        Assert.Throws<ArgumentException>(
+            () => MessagingTestHost.Services(_time, _script).AddMessaging("Orders", _ => { }));
 
     [Fact]
     public void Rejects_the_same_module_twice() =>
@@ -125,13 +144,17 @@ public sealed class RegisteringModuleMessaging
 
     [Fact]
     public void Rejects_the_same_subscription_twice_in_a_module() =>
-        Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script).AddMessaging("orders", m => m
+        Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(
+            _time,
+            _script).AddMessaging("orders", m => m
             .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()
             .On<PaymentSucceededIntegrationEvent>().HandleWith<MarkOrderPaid>()));
 
     [Fact]
     public void Rejects_the_same_domain_event_handler_twice() =>
-        Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script).AddMessaging("orders", m => m
+        Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(
+            _time,
+            _script).AddMessaging("orders", m => m
             .Handles<OrderPaid, PublishOrderPaid>()
             .Handles<OrderPaid, PublishOrderPaid>()));
 
@@ -139,7 +162,9 @@ public sealed class RegisteringModuleMessaging
     public void Rejects_two_event_types_with_the_same_wire_name()
     {
         var error = Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script)
-            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidCopyIntegrationEvent>()));
+            .AddMessaging(
+                "orders",
+                m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidCopyIntegrationEvent>()));
 
         Assert.Contains(OrderPaidIntegrationEvent.MessageType, error.Message, StringComparison.Ordinal);
     }
@@ -147,7 +172,9 @@ public sealed class RegisteringModuleMessaging
     [Fact]
     public void Rejects_the_same_event_type_published_twice() =>
         Assert.Throws<InvalidOperationException>(() => MessagingTestHost.Services(_time, _script)
-            .AddMessaging("orders", m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidIntegrationEvent>()));
+            .AddMessaging(
+                "orders",
+                m => m.Publishes<OrderPaidIntegrationEvent>().Publishes<OrderPaidIntegrationEvent>()));
 
     [Fact]
     public void Refuses_a_handler_added_after_the_module_registration_is_sealed()
@@ -169,7 +196,9 @@ public sealed class RegisteringModuleMessaging
     {
         var registry = Registry(services => services
             .AddMessaging("orders", m => m.PublishesAs<UnregisteredIntegrationEvent>("orders.family-member.v1"))
-            .AddMessaging("archive", m => m.SubscribesAs<UnregisteredIntegrationEvent, IgnoreUnregistered>("orders.family-member.v1")));
+            .AddMessaging(
+                "archive",
+                m => m.SubscribesAs<UnregisteredIntegrationEvent, IgnoreUnregistered>("orders.family-member.v1")));
 
         Assert.Equal("orders.family-member.v1", Assert.Single(registry.Publications).MessageType);
         Assert.Equal("archive.orders.family-member.v1", Assert.Single(registry.Subscriptions).Name);

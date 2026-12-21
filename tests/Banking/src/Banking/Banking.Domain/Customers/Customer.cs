@@ -13,7 +13,13 @@ public sealed class Customer : AggregateRoot
     {
     }
 
-    private Customer(CustomerId id, CustomerName name, string? onlineBankingUserId, bool isBlocked, AccountReference? primaryAccount, long version)
+    private Customer(
+        CustomerId id,
+        CustomerName name,
+        string? onlineBankingUserId,
+        bool isBlocked,
+        AccountReference? primaryAccount,
+        long version)
         : base(version)
     {
         Id = id;
@@ -29,7 +35,9 @@ public sealed class Customer : AggregateRoot
     /// <summary>The name.</summary>
     public CustomerName Name { get; private set; }
 
-    /// <summary>The identity provider's user ID of the customer's own online banking login, if any: the holder of its accounts.</summary>
+    /// <summary>
+    /// The identity provider's user ID of the customer's own online banking login, if any: the holder of its accounts.
+    /// </summary>
     public string? OnlineBankingUserId { get; private set; }
 
     /// <summary>Whether the bank blocked the customer: no new accounts.</summary>
@@ -45,7 +53,9 @@ public sealed class Customer : AggregateRoot
     public static Customer Register(CustomerName name, string? onlineBankingUserId) =>
         new(default, name, onlineBankingUserId, isBlocked: false, primaryAccount: null, version: 0);
 
-    /// <summary>Rebuilds a stored customer: tests build on it (EF Core loads through the private constructor).</summary>
+    /// <summary>
+    /// Rebuilds a stored customer: tests build on it (EF Core loads through the private constructor).
+    /// </summary>
     /// <param name="id">The ID.</param>
     /// <param name="name">The name.</param>
     /// <param name="onlineBankingUserId">The customer's own login, if any.</param>
@@ -54,15 +64,20 @@ public sealed class Customer : AggregateRoot
     /// <param name="version">The stored version.</param>
     /// <returns>The customer.</returns>
     public static Customer FromStorage(
-        CustomerId id, CustomerName name, string? onlineBankingUserId, bool isBlocked, AccountReference? primaryAccount, long version) =>
+        CustomerId id,
+        CustomerName name,
+        string? onlineBankingUserId,
+        bool isBlocked,
+        AccountReference? primaryAccount,
+        long version) =>
         new(id, name, onlineBankingUserId, isBlocked, primaryAccount, version);
 
     /// <summary>Blocks the customer; blocking a blocked customer changes nothing.</summary>
     public void Block() => IsBlocked = true;
 
     /// <summary>
-    /// Records the first account the customer opened. Events can arrive late or twice: an account opened earlier than the
-    /// recorded one replaces it, the same or a later one changes nothing.
+    /// Records the first account the customer opened. Events can arrive late or twice: an account opened earlier than
+    /// the recorded one replaces it, the same or a later one changes nothing.
     /// </summary>
     /// <param name="account">The opened account.</param>
     public void RecordAccountOpened(AccountReference account)

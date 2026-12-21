@@ -65,5 +65,6 @@ public sealed record TicketResponse
     // Lists and maps of a component: the component's own properties carry the examples.
     public IReadOnlyList<CustomerLookupItem> Watchers { get; init; } = [];
 
-    public IReadOnlyDictionary<string, CustomerLookupItem> WatchersByRole { get; init; } = new Dictionary<string, CustomerLookupItem>();
+    public IReadOnlyDictionary<string, CustomerLookupItem> WatchersByRole { get; init; } =
+        new Dictionary<string, CustomerLookupItem>();
 }

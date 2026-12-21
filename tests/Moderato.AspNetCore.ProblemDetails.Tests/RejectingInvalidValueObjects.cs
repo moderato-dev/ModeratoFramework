@@ -10,7 +10,8 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.ProblemDetails.Tests;
 
 /// <summary>
-/// A value object in a JSON body validates at the edge: an invalid value is a 400 validation problem whose <c>errors</c>
+/// A value object in a JSON body validates at the edge: an invalid value is a 400 validation problem whose
+/// <c>errors</c>
 /// key is the JSON path of the field and whose message is the error's translation (ADR-0042).
 /// </summary>
 public sealed class RejectingInvalidValueObjects : IAsyncLifetime
@@ -20,7 +21,10 @@ public sealed class RejectingInvalidValueObjects : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _app = await BankingApi.StartAsync(app => app.MapPost("/banking/accounts/renames", (RenameAccountRequest request) => TypedResults.Ok(request)));
+        _app = await BankingApi.StartAsync(
+            app => app.MapPost(
+                "/banking/accounts/renames",
+                (RenameAccountRequest request) => TypedResults.Ok(request)));
         _client = _app.GetTestClient();
     }
 
@@ -55,7 +59,10 @@ public sealed class RejectingInvalidValueObjects : IAsyncLifetime
         using var response = await PostAsync("""{"name":" Holiday ","holder":{"name":"Ada"}}""");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("\"name\":\"Holiday\"", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains(
+            "\"name\":\"Holiday\"",
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -69,7 +76,10 @@ public sealed class RejectingInvalidValueObjects : IAsyncLifetime
     private async Task<HttpResponseMessage> PostAsync(string json)
     {
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
-        return await _client.PostAsync(new Uri("/banking/accounts/renames", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        return await _client.PostAsync(
+            new Uri("/banking/accounts/renames", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
     }
 }
 

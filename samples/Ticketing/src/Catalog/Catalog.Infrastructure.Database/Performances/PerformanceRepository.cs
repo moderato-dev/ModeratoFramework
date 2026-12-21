@@ -10,7 +10,10 @@ using Moderato.Results;
 
 namespace Catalog.Infrastructure.Database.Performances;
 
-/// <summary>Performances in <c>catalog.Performances</c>, whole aggregates, version-guarded; their events go to the outbox in the same save.</summary>
+/// <summary>
+/// Performances in <c>catalog.Performances</c>, whole aggregates, version-guarded; their events go to the outbox in the
+/// same save.
+/// </summary>
 /// <param name="db">The module's DbContext.</param>
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
@@ -22,17 +25,23 @@ public sealed class PerformanceRepository(
 {
     /// <inheritdoc />
     public Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>
-        db.Performances.SingleOrDefaultAsync(p => p.Id == performanceId, cancellationToken);   // tracked: SaveAsync saves what changed
+        // tracked: SaveAsync saves what changed
+        db.Performances.SingleOrDefaultAsync(p => p.Id == performanceId, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<Result<ConcurrencyConflictError>> SaveAsync(Performance performance, CancellationToken cancellationToken)
+    public async Task<Result<ConcurrencyConflictError>> SaveAsync(
+        Performance performance,
+        CancellationToken cancellationToken)
     {
         await dispatcher.DispatchAsync(performance.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(performance, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(HallId hallId, PerformanceTimes times, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(
+        HallId hallId,
+        PerformanceTimes times,
+        CancellationToken cancellationToken)
     {
         var (from, to) = times.ClashWindow();
         var rows = await db.Performances.AsNoTracking()
@@ -46,11 +55,15 @@ public sealed class PerformanceRepository(
     /// <inheritdoc />
     public Task<int> CountUpcomingInHallAsync(HallId hallId, DateTimeOffset now, CancellationToken cancellationToken) =>
         db.Performances.CountAsync(
-            p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale) && p.Times.End > now,
+            p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale)
+                && p.Times.End > now,
             cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<PerformanceId>> ListEndedOnSaleAsync(DateTimeOffset now, int maximum, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<PerformanceId>> ListEndedOnSaleAsync(
+        DateTimeOffset now,
+        int maximum,
+        CancellationToken cancellationToken) =>
         await db.Performances.AsNoTracking()
             .Where(p => p.State == PerformanceState.OnSale && p.Times.End <= now)
             .OrderBy(p => p.Times.End).ThenBy(p => p.Id)

@@ -19,7 +19,9 @@ public readonly record struct DeliveryResult
     public static DeliveryResult Duplicate { get; } = new(DeliveryStatus.Duplicate, null);
 
     /// <summary>No handler for this subscription and message type.</summary>
-    public static DeliveryResult NoHandler { get; } = new(DeliveryStatus.NoHandler, "No handler for this subscription and message type.");
+    public static DeliveryResult NoHandler { get; } = new(
+        DeliveryStatus.NoHandler,
+        "No handler for this subscription and message type.");
 
     /// <summary>What happened.</summary>
     public DeliveryStatus Status { get; }

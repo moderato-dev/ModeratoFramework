@@ -5,8 +5,8 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 
 /// <summary>
-/// Outbox and inbox rows are not tenant-owned: the relay leases and marks them in host scope; the pump restores the tenant of
-/// the message, so the consumer's tenant-owned writes and its inbox row commit in that tenant's scope.
+/// Outbox and inbox rows are not tenant-owned: the relay leases and marks them in host scope; the pump restores the
+/// tenant of the message, so the consumer's tenant-owned writes and its inbox row commit in that tenant's scope.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -24,12 +24,17 @@ public sealed class RelayingFromATenantDatabase(
 
         await app.RelayAsync();
 
-        Assert.Equal("acme", await database.ScalarAsync<string>("SELECT TenantId FROM invoicing.Invoices WHERE Customer = @customer", ("@customer", "Ada (relayed)")));
+        Assert.Equal(
+            "acme",
+            await database.ScalarAsync<string>(
+                "SELECT TenantId FROM invoicing.Invoices WHERE Customer = @customer",
+                ("@customer", "Ada (relayed)")));
         Assert.Equal(0, await database.ScalarAsync<int>("SELECT COUNT(*) FROM orders.OutboxMessages"));
         Assert.Equal(
             await database.ScalarAsync<int>("SELECT COUNT(*) FROM invoicing.Invoices"),
             await database.ScalarAsync<int>(
-                "SELECT COUNT(*) FROM invoicing.InboxMessages WHERE Subscription = @subscription", ("@subscription", $"invoicing.{OrdersModule.OrderPlaced}")));
+                "SELECT COUNT(*) FROM invoicing.InboxMessages WHERE Subscription = @subscription",
+                ("@subscription", $"invoicing.{OrdersModule.OrderPlaced}")));
     }
 
     [Fact]
@@ -41,7 +46,9 @@ public sealed class RelayingFromATenantDatabase(
         await app.RelayAsync();
 
         var received = app.Services.GetRequiredService<AuditProbe>().Received;
-        var (record, scopeTenant) = Assert.Single(received, r => r.Record.EntityType == "order" && r.Record.Changes.Any(c => c.NewValue?.Value == "Grace (relayed)"));
+        var (record, scopeTenant) = Assert.Single(
+            received,
+            r => r.Record.EntityType == "order" && r.Record.Changes.Any(c => c.NewValue?.Value == "Grace (relayed)"));
         Assert.Equal(("globex", "globex", "user-42"), (record.TenantId, scopeTenant, record.UserId));
     }
 
@@ -50,7 +57,9 @@ public sealed class RelayingFromATenantDatabase(
         {
             var row = new OrderRow { Customer = customer };
             db.Orders.Add(row);
-            services.GetRequiredKeyedService<IOutbox>(OrdersModule.Name).Publish(new OrderPlacedIntegrationEvent(customer), customer);
+            services.GetRequiredKeyedService<IOutbox>(OrdersModule.Name).Publish(
+                new OrderPlacedIntegrationEvent(customer),
+                customer);
             await db.SaveChangesAsync(Token);
             return row.Id;
         });

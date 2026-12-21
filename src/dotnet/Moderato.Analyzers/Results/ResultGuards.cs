@@ -8,8 +8,8 @@ namespace Moderato.Analyzers.Results;
 /// Syntactic flow check for MOD0102: is <c>x.Value</c> dominated by a success check of the same <c>x</c>?
 /// Recognised: guard clauses (<c>if (x.IsFailure) return/throw/break/continue;</c>) before the read in any enclosing
 /// block, <c>if (x.IsSuccess)</c> / <c>else</c> of <c>if (x.IsFailure)</c>, ternaries, <c>&amp;&amp;</c> and <c>||</c>,
-/// <c>while (x.IsSuccess)</c>, <c>x is { IsSuccess: true }</c>, comparisons with <c>true</c>/<c>false</c>, and the success
-/// lambda of <c>x.Match</c>. Not tracked (so reported): checks stored in a bool local, assertions, switches on
+/// <c>while (x.IsSuccess)</c>, <c>x is { IsSuccess: true }</c>, comparisons with <c>true</c>/<c>false</c>, and the
+/// success lambda of <c>x.Match</c>. Not tracked (so reported): checks stored in a bool local, assertions, switches on
 /// <c>IsSuccess</c>. Not tracked (so silently accepted): reassignment of <c>x</c> between check and read.
 /// </summary>
 internal sealed class ResultGuards
@@ -19,7 +19,11 @@ internal sealed class ResultGuards
     private readonly ResultSymbols _symbols;
     private readonly CancellationToken _cancellationToken;
 
-    private ResultGuards(ExpressionSyntax receiver, SemanticModel model, ResultSymbols symbols, CancellationToken cancellationToken)
+    private ResultGuards(
+        ExpressionSyntax receiver,
+        SemanticModel model,
+        ResultSymbols symbols,
+        CancellationToken cancellationToken)
     {
         _receiver = receiver;
         _model = model;
@@ -28,7 +32,10 @@ internal sealed class ResultGuards
     }
 
     public static bool IsGuarded(
-        MemberAccessExpressionSyntax access, SemanticModel model, ResultSymbols symbols, CancellationToken cancellationToken)
+        MemberAccessExpressionSyntax access,
+        SemanticModel model,
+        ResultSymbols symbols,
+        CancellationToken cancellationToken)
     {
         var guards = new ResultGuards(Strip(access.Expression), model, symbols, cancellationToken);
         return guards.IsStable(guards._receiver) && guards.IsDominated(access);
@@ -61,8 +68,12 @@ internal sealed class ResultGuards
             || (binary.IsKind(SyntaxKind.LogicalOrExpression) && WhenSucceeds(binary.Left, isTrue: false)),
         WhileStatementSyntax loop => child == loop.Statement && WhenSucceeds(loop.Condition, isTrue: true),
         BlockSyntax block when child is StatementSyntax statement => IsGuardedByPreceding(block.Statements, statement),
-        SwitchSectionSyntax section when child is StatementSyntax statement => IsGuardedByPreceding(section.Statements, statement),
-        ArgumentListSyntax arguments when child is ArgumentSyntax argument => IsSuccessBranchOfMatch(arguments, argument),
+        SwitchSectionSyntax section when child is StatementSyntax statement => IsGuardedByPreceding(
+            section.Statements,
+            statement),
+        ArgumentListSyntax arguments when child is ArgumentSyntax argument => IsSuccessBranchOfMatch(
+            arguments,
+            argument),
         _ => false,
     };
 
@@ -92,7 +103,8 @@ internal sealed class ResultGuards
 
     private static bool Exits(StatementSyntax statement) => statement switch
     {
-        ReturnStatementSyntax or ThrowStatementSyntax or BreakStatementSyntax or ContinueStatementSyntax or GotoStatementSyntax => true,
+        ReturnStatementSyntax or ThrowStatementSyntax or BreakStatementSyntax or ContinueStatementSyntax
+            or GotoStatementSyntax => true,
         YieldStatementSyntax yield => yield.IsKind(SyntaxKind.YieldBreakStatement),
         BlockSyntax block => block.Statements.Count > 0 && Exits(block.Statements[block.Statements.Count - 1]),
         IfStatementSyntax { Else: not null } branch => Exits(branch.Statement) && Exits(branch.Else.Statement),
@@ -106,7 +118,9 @@ internal sealed class ResultGuards
         && member.Name.Identifier.ValueText == ResultTypeNames.Match
         && IsSameTarget(member.Expression, _receiver);
 
-    /// <summary>When <paramref name="condition"/> evaluates to <paramref name="isTrue"/>, the receiver is a success.</summary>
+    /// <summary>
+    /// When <paramref name="condition"/> evaluates to <paramref name="isTrue"/>, the receiver is a success.
+    /// </summary>
     private bool WhenSucceeds(ExpressionSyntax condition, bool isTrue)
     {
         switch (condition)
@@ -123,7 +137,8 @@ internal sealed class ResultGuards
                 return isTrue
                     ? WhenSucceeds(binary.Left, isTrue: true) && WhenSucceeds(binary.Right, isTrue: true)
                     : WhenSucceeds(binary.Left, isTrue: false) || WhenSucceeds(binary.Right, isTrue: false);
-            case BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression):
+            case BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(
+                SyntaxKind.NotEqualsExpression):
                 return WhenComparisonSucceeds(binary, isTrue);
             case IsPatternExpressionSyntax pattern:
                 return WhenPatternSucceeds(pattern, isTrue);
@@ -153,16 +168,23 @@ internal sealed class ResultGuards
         {
             case ConstantPatternSyntax constant when BoolLiteral(constant.Expression) is { } literal:
                 return WhenSucceeds(expression.Expression, isTrue == literal);
-            case RecursivePatternSyntax { PropertyPatternClause: { } clause } when isTrue && IsSameTarget(expression.Expression, _receiver):
+            case RecursivePatternSyntax { PropertyPatternClause: { } clause } when isTrue && IsSameTarget(
+                expression.Expression,
+                _receiver):
                 foreach (var subpattern in clause.Subpatterns)
                 {
-                    if (subpattern is not { NameColon.Name.Identifier.ValueText: { } name, Pattern: ConstantPatternSyntax value }
+                    if (subpattern is not
+                        {
+                            NameColon.Name.Identifier.ValueText: { } name,
+                            Pattern: ConstantPatternSyntax value
+                        }
                         || BoolLiteral(value.Expression) is not { } expected)
                     {
                         continue;
                     }
 
-                    if ((name == ResultTypeNames.IsSuccess && expected) || (name == ResultTypeNames.IsFailure && !expected))
+                    if ((name == ResultTypeNames.IsSuccess && expected)
+                        || (name == ResultTypeNames.IsFailure && !expected))
                         return true;
                 }
 
@@ -203,7 +225,9 @@ internal sealed class ResultGuards
                 if (IsThis(leftInstance) && IsThis(rightInstance))
                     return true;
 
-                return leftInstance is not null && rightInstance is not null && IsSameTarget(leftInstance, rightInstance);
+                return leftInstance is not null && rightInstance is not null && IsSameTarget(
+                    leftInstance,
+                    rightInstance);
             default:
                 return false;
         }

@@ -15,7 +15,9 @@ public sealed class CloseAccountHandler(
     /// <param name="accountId">The account.</param>
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>The closed account, or why it failed.</returns>
-    public async Task<Result<AccountResponse, CloseAccountError>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
+    public async Task<Result<AccountResponse, CloseAccountError>> HandleAsync(
+        AccountId accountId,
+        CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null)

@@ -7,9 +7,9 @@ public enum BackgroundWork
     InProcess,
 
     /// <summary>
-    /// In the worker host (<c>dotnet new moderato-app --worker</c>), which registers its own modules; the web host only sends and
-    /// enqueues. Needs Azure Service Bus and Hangfire (outside Development and Testing, <c>AppModules.cs</c>): the in-process adapters
-    /// cannot cross processes.
+    /// In the worker host (<c>dotnet new moderato-app --worker</c>), which registers its own modules; the web host only
+    /// sends and enqueues. Needs Azure Service Bus and Hangfire (outside Development and Testing,
+    /// <c>AppModules.cs</c>): the in-process adapters cannot cross processes.
     /// </summary>
     Worker,
 }

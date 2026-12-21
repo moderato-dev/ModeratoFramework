@@ -1,9 +1,14 @@
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato-dev/shell</c> (<c>auth.ts</c>).</summary>
+/// <summary>
+/// Scheme names, paths, header and claim of the BFF: the contract of <c>@moderato-dev/shell</c> (<c>auth.ts</c>).
+/// </summary>
 public static class BffDefaults
 {
-    /// <summary>The service key of the <see cref="Microsoft.Extensions.Caching.Distributed.IDistributedCache"/> that holds the server-side sessions (ADR-0047).</summary>
+    /// <summary>
+    /// The service key of the <see cref="Microsoft.Extensions.Caching.Distributed.IDistributedCache"/> that holds the
+    /// server-side sessions (ADR-0047).
+    /// </summary>
     public const string SessionStoreKey = "Moderato.Bff.Session";
 
     /// <summary>The configuration section of <see cref="BffOptions"/>.</summary>
@@ -12,7 +17,9 @@ public static class BffDefaults
     /// <summary>The session cookie scheme: default for authenticate, challenge (401) and forbid (403).</summary>
     public const string CookieScheme = "Moderato.Bff.Cookie";
 
-    /// <summary>The OpenID Connect scheme: only <c>/bff/login</c> challenges it, only <c>/bff/logout</c> signs out of it.</summary>
+    /// <summary>
+    /// The OpenID Connect scheme: only <c>/bff/login</c> challenges it, only <c>/bff/logout</c> signs out of it.
+    /// </summary>
     public const string OpenIdConnectScheme = "Moderato.Bff.OpenIdConnect";
 
     /// <summary>
@@ -23,14 +30,15 @@ public static class BffDefaults
 
     /// <summary>
     /// The local sign-in scheme (ASP.NET Core Identity accounts, ADR-0036), added by
-    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>: <c>/bff/login?scheme=local</c> redirects
-    /// to the sign-in form at <see cref="LocalSignInPath"/>.
+    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>:
+    /// <c>/bff/login?scheme=local</c> redirects to the sign-in form at <see cref="LocalSignInPath"/>.
     /// </summary>
     public const string LocalScheme = "local";
 
     /// <summary>
-    /// The local sign-in form: <c>GET</c> serves it (with an antiforgery token), <c>POST</c> (form fields <c>userName</c>,
-    /// <c>password</c>, <c>returnUrl</c>, the token) checks the password and signs into the session cookie.
+    /// The local sign-in form: <c>GET</c> serves it (with an antiforgery token), <c>POST</c> (form fields
+    /// <c>userName</c>, <c>password</c>, <c>returnUrl</c>, the token) checks the password and signs into the session
+    /// cookie.
     /// </summary>
     public const string LocalSignInPath = "/bff/login/local";
 
@@ -41,19 +49,28 @@ public static class BffDefaults
     /// </summary>
     public const string LocalSignInRateLimiterPolicy = "moderato-bff-local-sign-in";
 
-    /// <summary>The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.</summary>
+    /// <summary>
+    /// The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.
+    /// </summary>
     public const string CsrfHeaderName = "X-CSRF";
 
     /// <summary>The required value of <see cref="CsrfHeaderName"/>.</summary>
     public const string CsrfHeaderValue = "1";
 
-    /// <summary>The claim with the BFF's own random session id: <c>logoutUrl</c> carries it, <c>/bff/logout</c> checks it.</summary>
+    /// <summary>
+    /// The claim with the BFF's own random session id: <c>logoutUrl</c> carries it, <c>/bff/logout</c> checks it.
+    /// </summary>
     public const string SessionIdClaimType = "bff_sid";
 
-    /// <summary>The session claim with the sign-in scheme of the current login; absent: <see cref="OpenIdConnectScheme"/>. Logout signs out that scheme only.</summary>
+    /// <summary>
+    /// The session claim with the sign-in scheme of the current login; absent: <see cref="OpenIdConnectScheme"/>.
+    /// Logout signs out that scheme only.
+    /// </summary>
     public const string SignInSchemeClaimType = "bff_scheme";
 
-    /// <summary><c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.</summary>
+    /// <summary>
+    /// <c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.
+    /// </summary>
     public const string LoginPath = "/bff/login";
 
     /// <summary><c>GET /bff/logout?sid=&lt;session id&gt;&amp;returnUrl=&lt;local path&gt;</c>.</summary>
@@ -63,17 +80,22 @@ public static class BffDefaults
     public const string UserPath = "/bff/user";
 
     /// <summary>
-    /// <c>GET /bff/signed-in</c>: the page the shell's session-expired dialog signs in to (<c>/bff/login?returnUrl=/bff/signed-in</c>, a new tab):
-    /// it posts <c>signed-in</c> on the <c>moderato-session</c> BroadcastChannel and closes itself (ADR-0047).
+    /// <c>GET /bff/signed-in</c>: the page the shell's session-expired dialog signs in to
+    /// (<c>/bff/login?returnUrl=/bff/signed-in</c>, a new tab): it posts <c>signed-in</c> on the
+    /// <c>moderato-session</c> BroadcastChannel and closes itself (ADR-0047).
     /// </summary>
     public const string SignedInPath = "/bff/signed-in";
 
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";
 
-    /// <summary>Where the identity provider returns the code (<c>redirect_uri</c>; register it at the identity provider).</summary>
+    /// <summary>
+    /// Where the identity provider returns the code (<c>redirect_uri</c>; register it at the identity provider).
+    /// </summary>
     public const string CallbackPath = "/bff/signin-oidc";
 
-    /// <summary>Where the identity provider returns after logout (<c>post_logout_redirect_uri</c>; register it too).</summary>
+    /// <summary>
+    /// Where the identity provider returns after logout (<c>post_logout_redirect_uri</c>; register it too).
+    /// </summary>
     public const string SignedOutCallbackPath = "/bff/signout-callback-oidc";
 }

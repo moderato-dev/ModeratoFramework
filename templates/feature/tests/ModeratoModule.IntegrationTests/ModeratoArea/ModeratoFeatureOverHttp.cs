@@ -23,7 +23,10 @@ public sealed class ModeratoFeatureOverHttp(
         using var client = api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
 
 //#if (isCommand)
-        using var response = await client.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
+        using var response = await client.PostAsJsonAsync(
+            Route,
+            new ModeratoFeatureRequest { Name = "Example" },
+            Cancellation);
 //#else
         using var response = await client.GetAsync(Route, Cancellation);
 //#endif
@@ -38,14 +41,22 @@ public sealed class ModeratoFeatureOverHttp(
         using var anonymous = api.CreateAnonymousClient();
 
 //#if (isCommand)
-        using var forbidden = await other.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
-        using var unauthorized = await anonymous.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
+        using var forbidden = await other.PostAsJsonAsync(
+            Route,
+            new ModeratoFeatureRequest { Name = "Example" },
+            Cancellation);
+        using var unauthorized = await anonymous.PostAsJsonAsync(
+            Route,
+            new ModeratoFeatureRequest { Name = "Example" },
+            Cancellation);
 //#else
         using var forbidden = await other.GetAsync(Route, Cancellation);
         using var unauthorized = await anonymous.GetAsync(Route, Cancellation);
 //#endif
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 //#else
     [Fact]
@@ -54,7 +65,10 @@ public sealed class ModeratoFeatureOverHttp(
         using var anonymous = api.CreateAnonymousClient();
 
 //#if (isCommand)
-        using var response = await anonymous.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
+        using var response = await anonymous.PostAsJsonAsync(
+            Route,
+            new ModeratoFeatureRequest { Name = "Example" },
+            Cancellation);
 //#else
         using var response = await anonymous.GetAsync(Route, Cancellation);
 //#endif

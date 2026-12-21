@@ -6,8 +6,9 @@ using Microsoft.IdentityModel.Tokens;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
-/// The session's principal from the ID token's: only the Moderato claims (<c>sub</c>, <c>name</c>, <c>email</c>, tenant,
-/// permissions), the BFF session id and the sign-in scheme. Keeps the cookie small and the identity provider's vocabulary out of the app.
+/// The session's principal from the ID token's: only the Moderato claims (<c>sub</c>, <c>name</c>, <c>email</c>,
+/// tenant, permissions), the BFF session id and the sign-in scheme. Keeps the cookie small and the identity provider's
+/// vocabulary out of the app.
 /// </summary>
 internal static class BffClaims
 {
@@ -15,7 +16,12 @@ internal static class BffClaims
     public const string Name = "name";
     public const string Email = "email";
 
-    public static ClaimsPrincipal? ToSessionPrincipal(ClaimsPrincipal idToken, string scheme, BffOptions options, string tenantClaimType, string permissionClaimType)
+    public static ClaimsPrincipal? ToSessionPrincipal(
+        ClaimsPrincipal idToken,
+        string scheme,
+        BffOptions options,
+        string tenantClaimType,
+        string permissionClaimType)
     {
         var subject = idToken.FindFirst(Subject)?.Value;
         if (string.IsNullOrEmpty(subject))
@@ -39,12 +45,17 @@ internal static class BffClaims
     }
 
     /// <summary>
-    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (ADR-0036: the SID is the login's
-    /// provider key; no SID, e.g. Negotiate on Linux: <see langword="null"/>, no session), <c>name</c> = the account name, permissions
-    /// from its groups (the identity's role claims) through <see cref="BffOptions.RolePermissions"/>. Nothing else of the Windows
-    /// user (all its group SIDs) reaches the cookie.
+    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (ADR-0036: the SID is
+    /// the login's provider key; no SID, e.g. Negotiate on Linux: <see langword="null"/>, no session), <c>name</c> =
+    /// the account name, permissions from its groups (the identity's role claims) through
+    /// <see cref="BffOptions.RolePermissions"/>. Nothing else of the Windows user (all its group SIDs) reaches the
+    /// cookie.
     /// </summary>
-    public static ClaimsPrincipal? ToWindowsSessionPrincipal(ClaimsPrincipal windows, string scheme, BffOptions options, string permissionClaimType)
+    public static ClaimsPrincipal? ToWindowsSessionPrincipal(
+        ClaimsPrincipal windows,
+        string scheme,
+        BffOptions options,
+        string permissionClaimType)
     {
         var subject = windows.FindFirst(ClaimTypes.PrimarySid)?.Value;
         if (string.IsNullOrEmpty(subject))
@@ -59,17 +70,23 @@ internal static class BffClaims
             new(BffDefaults.SignInSchemeClaimType, scheme),
         };
         var groups = identity is null ? [] : windows.FindAll(identity.RoleClaimType).Select(claim => claim.Value);
-        claims.AddRange(Permissions(groups, options.RolePermissions).Select(permission => new Claim(permissionClaimType, permission)));
+        claims.AddRange(
+            Permissions(groups, options.RolePermissions).Select(
+                permission => new Claim(permissionClaimType, permission)));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
     /// <summary>
-    /// The session's principal from a local account (ASP.NET Core Identity): <c>sub</c> = the Identity user id (ADR-0036: the
-    /// login's provider key), <c>name</c> = the user name, <c>email</c>, permissions from the account's role claims through
-    /// <see cref="BffOptions.RolePermissions"/>.
+    /// The session's principal from a local account (ASP.NET Core Identity): <c>sub</c> = the Identity user id
+    /// (ADR-0036: the login's provider key), <c>name</c> = the user name, <c>email</c>, permissions from the account's
+    /// role claims through <see cref="BffOptions.RolePermissions"/>.
     /// </summary>
-    public static ClaimsPrincipal ToLocalSessionPrincipal(LocalAccount account, string scheme, BffOptions options, string permissionClaimType)
+    public static ClaimsPrincipal ToLocalSessionPrincipal(
+        LocalAccount account,
+        string scheme,
+        BffOptions options,
+        string permissionClaimType)
     {
         var claims = new List<Claim>
         {
@@ -80,23 +97,32 @@ internal static class BffClaims
         };
         if (account.Email is { Length: > 0 } email)
             claims.Add(new Claim(Email, email));
-        claims.AddRange(Permissions(account.Roles, options.RolePermissions).Select(permission => new Claim(permissionClaimType, permission)));
+        claims.AddRange(
+            Permissions(account.Roles, options.RolePermissions).Select(
+                permission => new Claim(permissionClaimType, permission)));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
-    private static IEnumerable<string> Permissions(IEnumerable<string> roles, IDictionary<string, IList<string>> rolePermissions) =>
+    private static IEnumerable<string> Permissions(
+        IEnumerable<string> roles,
+        IDictionary<string, IList<string>> rolePermissions) =>
         roles.SelectMany(role => rolePermissions.TryGetValue(role, out var permissions) ? permissions : [])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal);
 
-    /// <summary><c>roles</c>: every value of that claim; <c>realm_access.roles</c>: the path into the JSON claim <c>realm_access</c>.</summary>
+    /// <summary>
+    /// <c>roles</c>: every value of that claim; <c>realm_access.roles</c>: the path into the JSON claim
+    /// <c>realm_access</c>.
+    /// </summary>
     private static IEnumerable<string> Roles(ClaimsPrincipal idToken, string roleClaimType)
     {
         var path = roleClaimType.Split('.');
         foreach (var claim in idToken.FindAll(path[0]))
         {
-            if (path.Length == 1 && !claim.Value.StartsWith('[', StringComparison.Ordinal) && !claim.Value.StartsWith('{', StringComparison.Ordinal))
+            if (path.Length == 1 && !claim.Value.StartsWith('[', StringComparison.Ordinal) && !claim.Value.StartsWith(
+                '{',
+                StringComparison.Ordinal))
             {
                 yield return claim.Value;
                 continue;
@@ -119,7 +145,10 @@ internal static class BffClaims
 
             return element.ValueKind switch
             {
-                JsonValueKind.Array => [.. element.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String).Select(item => item.GetString()!)],
+                JsonValueKind.Array => [
+                    .. element.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String).Select(
+                        item => item.GetString()!)
+                ],
                 JsonValueKind.String => [element.GetString()!],
                 _ => [],
             };

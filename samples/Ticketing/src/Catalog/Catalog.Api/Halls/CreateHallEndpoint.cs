@@ -19,7 +19,10 @@ public sealed class CreateHallEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/halls",
-            ([FromBody] CreateHallRequest request, [FromServices] CreateHallHandler handler, CancellationToken cancellationToken) =>
+            (
+                [FromBody] CreateHallRequest request,
+                [FromServices] CreateHallHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(request, cancellationToken).ToCreated(
                     "GetHall",
                     ok => new { hallId = ok.HallId },

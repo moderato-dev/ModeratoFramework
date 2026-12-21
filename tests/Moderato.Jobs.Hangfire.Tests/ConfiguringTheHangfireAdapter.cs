@@ -10,8 +10,12 @@ public sealed class ConfiguringTheHangfireAdapter
     {
         var options = new HangfireJobsOptions();
 
-        Assert.Equal(("hangfire", false, "default", true), (options.SchemaName, options.IsSchemaInstalledAtStart, options.Queue, options.IsServerEnabled));
-        Assert.Equal((TimeSpan.FromSeconds(15), TimeSpan.Zero, TimeSpan.Zero), (options.SchedulePollingInterval, options.QueuePollInterval, options.StopTimeout));
+        Assert.Equal(
+            ("hangfire", false, "default", true),
+            (options.SchemaName, options.IsSchemaInstalledAtStart, options.Queue, options.IsServerEnabled));
+        Assert.Equal(
+            (TimeSpan.FromSeconds(15), TimeSpan.Zero, TimeSpan.Zero),
+            (options.SchedulePollingInterval, options.QueuePollInterval, options.StopTimeout));
         Assert.Null(options.WorkerCount);
     }
 
@@ -22,7 +26,8 @@ public sealed class ConfiguringTheHangfireAdapter
     {
         var services = new ServiceCollection();
 
-        services.AddModeratoJobs(jobs => jobs.UseHangfire("jobs", options => options.IsServerEnabled = isServerEnabled));
+        services.AddModeratoJobs(
+            jobs => jobs.UseHangfire("jobs", options => options.IsServerEnabled = isServerEnabled));
 
         Assert.Equal(isServerEnabled, services.BuildServiceProvider().GetRequiredService<JobProcessing>().IsEnabled);
     }
@@ -62,7 +67,8 @@ public sealed class ConfiguringTheHangfireAdapter
     [Fact]
     public void Refuses_a_schedule_polling_interval_of_zero()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new HangfireJobsOptions().SchedulePollingInterval = TimeSpan.Zero);
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new HangfireJobsOptions().SchedulePollingInterval = TimeSpan.Zero);
     }
 
     [Fact]

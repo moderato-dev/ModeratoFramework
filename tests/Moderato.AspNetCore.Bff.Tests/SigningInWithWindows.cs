@@ -15,8 +15,8 @@ using Microsoft.Extensions.Options;
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>
-/// The <c>windows</c> sign-in scheme (ADR-0036): Negotiate is challenged once at <c>/bff/login?scheme=windows</c>, its user ends
-/// in the BFF cookie (sub = SID). A stub handler stands in for Kerberos/NTLM under the Negotiate scheme.
+/// The <c>windows</c> sign-in scheme (ADR-0036): Negotiate is challenged once at <c>/bff/login?scheme=windows</c>, its
+/// user ends in the BFF cookie (sub = SID). A stub handler stands in for Kerberos/NTLM under the Negotiate scheme.
 /// </summary>
 public sealed class SigningInWithWindows
 {
@@ -50,7 +50,7 @@ public sealed class SigningInWithWindows
     }
 
     [Fact]
-    public async Task The_session_has_the_SID_as_subject_and_the_Windows_account_name_without_Negotiate_on_later_requests()
+    public async Task The_session_has_the_SID_as_subject_and_the_account_name_without_Negotiate_on_later_requests()
     {
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
@@ -59,7 +59,8 @@ public sealed class SigningInWithWindows
         using var user = await browser.FetchAsync(BffDefaults.UserPath);
 
         Assert.Equal(HttpStatusCode.OK, user.StatusCode);
-        using var json = JsonDocument.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(AliceSid, json.RootElement.GetProperty("sub").GetString());
         Assert.Equal(@"CONTOSO\alice", json.RootElement.GetProperty("name").GetString());
     }
@@ -67,20 +68,31 @@ public sealed class SigningInWithWindows
     [Fact]
     public async Task Windows_groups_grant_the_permissions_of_the_role_mapping()
     {
-        await using var app = await StartAsync(new Dictionary<string, string?> { [$"Moderato:Bff:RolePermissions:{TellersGroupSid}:0"] = BffApp.ReadAccounts });
+        await using var app = await StartAsync(
+            new Dictionary<string, string?>
+            {
+                [$"Moderato:Bff:RolePermissions:{TellersGroupSid}:0"] = BffApp.ReadAccounts
+            });
         using var browser = app.CreateBrowser();
         using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
 
         using var user = await browser.FetchAsync(BffDefaults.UserPath);
 
-        using var json = JsonDocument.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Equal([BffApp.ReadAccounts], json.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        using var json = JsonDocument.Parse(
+            await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            [BffApp.ReadAccounts],
+            json.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
     [Fact]
-    public async Task The_session_cookie_holds_only_the_mapped_claims_of_the_Windows_user_even_when_no_Negotiate_event_runs()
+    public async Task The_session_cookie_holds_only_the_mapped_Windows_claims_even_when_no_Negotiate_event_runs()
     {
-        await using var app = await StartAsync(new Dictionary<string, string?> { [$"Moderato:Bff:RolePermissions:{TellersGroupSid}:0"] = BffApp.ReadAccounts });
+        await using var app = await StartAsync(
+            new Dictionary<string, string?>
+            {
+                [$"Moderato:Bff:RolePermissions:{TellersGroupSid}:0"] = BffApp.ReadAccounts
+            });
         using var browser = app.CreateBrowser();
         using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
 
@@ -89,8 +101,11 @@ public sealed class SigningInWithWindows
         Assert.NotNull(Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Expires);
 
         Assert.Equal(HttpStatusCode.OK, claims.StatusCode);
-        using var json = JsonDocument.Parse(await claims.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(["bff_scheme", "bff_sid", "name", "permission", "sub"], json.RootElement.EnumerateArray().Select(claim => claim.GetString()).Order(StringComparer.Ordinal));
+        using var json = JsonDocument.Parse(
+            await claims.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            ["bff_scheme", "bff_sid", "name", "permission", "sub"],
+            json.RootElement.EnumerateArray().Select(claim => claim.GetString()).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -101,16 +116,23 @@ public sealed class SigningInWithWindows
         {
             builder.AddModeratoBffWindowsSignIn();
             builder.Services.Configure<AuthenticationOptions>(options =>
-                options.Schemes.Single(scheme => scheme.Name == BffDefaults.WindowsScheme).HandlerType = typeof(StubNegotiateHandler));
+                options.Schemes.Single(
+                    scheme => scheme.Name == BffDefaults.WindowsScheme).HandlerType = typeof(StubNegotiateHandler));
             builder.Logging.AddProvider(logs);
         });
         using var browser = app.CreateBrowser();
 
-        using var login = await browser.NavigateAsync("/bff/login?scheme=windows", new AuthenticationHeaderValue("Negotiate", "bob"));
+        using var login = await browser.NavigateAsync(
+            "/bff/login?scheme=windows",
+            new AuthenticationHeaderValue("Negotiate", "bob"));
 
         await login.AssertProblemAsync(HttpStatusCode.Forbidden, BffProblemCodes.SignInFailed);
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
-        var warning = Assert.Single(logs.Messages, message => message.EventId == 1 && message.Text.StartsWith("Windows sign-in refused", StringComparison.Ordinal));
+        var warning = Assert.Single(
+            logs.Messages,
+            message => message.EventId == 1 && message.Text.StartsWith(
+                "Windows sign-in refused",
+                StringComparison.Ordinal));
         Assert.DoesNotContain("bob", warning.Text, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -121,7 +143,8 @@ public sealed class SigningInWithWindows
 
         Assert.False(app.Services.GetRequiredService<IOptions<IISServerOptions>>().Value.AutomaticAuthentication);
         Assert.False(app.Services.GetRequiredService<IOptions<IISOptions>>().Value.AutomaticAuthentication);
-        Assert.False(app.Services.GetRequiredService<IOptions<HttpSysOptions>>().Value.Authentication.AutomaticAuthentication);
+        Assert.False(
+            app.Services.GetRequiredService<IOptions<HttpSysOptions>>().Value.Authentication.AutomaticAuthentication);
     }
 
     [Fact]
@@ -138,12 +161,15 @@ public sealed class SigningInWithWindows
     [Fact]
     public async Task Without_an_authority_OpenID_Connect_is_off_and_windows_is_the_only_and_default_sign_in_scheme()
     {
-        await using var app = await StartAsync(new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "", ["Moderato:Bff:ClientId"] = "" }, "Production");
+        await using var app = await StartAsync(
+            new Dictionary<string, string?> { ["Moderato:Bff:Authority"] = "", ["Moderato:Bff:ClientId"] = "" },
+            "Production");
         using var browser = app.CreateBrowser();
 
         using var schemes = await browser.FetchAsync(BffDefaults.SchemesPath);
         using var login = await browser.NavigateAsync("/bff/login");
-        using var oidc = await browser.NavigateAsync($"/bff/login?scheme={Uri.EscapeDataString(BffDefaults.OpenIdConnectScheme)}");
+        using var oidc = await browser.NavigateAsync(
+            $"/bff/login?scheme={Uri.EscapeDataString(BffDefaults.OpenIdConnectScheme)}");
 
         Assert.Equal([BffDefaults.WindowsScheme], await SchemeNamesAsync(schemes));
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
@@ -157,7 +183,9 @@ public sealed class SigningInWithWindows
         using var browser = app.CreateBrowser();
         using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
         using var user = await browser.FetchAsync(BffDefaults.UserPath);
-        var logoutUrl = JsonElement.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).GetProperty("logoutUrl").GetString()!;
+        var logoutUrl = JsonElement.Parse(
+            await user.Content.ReadAsStringAsync(
+                TestContext.Current.CancellationToken)).GetProperty("logoutUrl").GetString()!;
 
         using var logout = await browser.NavigateAsync(logoutUrl + "&returnUrl=%2Fbye");
 
@@ -166,12 +194,15 @@ public sealed class SigningInWithWindows
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
     }
 
-    private static Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, string environmentName = "Testing") =>
+    private static Task<BffApp> StartAsync(
+        IReadOnlyDictionary<string, string?>? settings = null,
+        string environmentName = "Testing") =>
         BffApp.StartAsync(settings, environmentName: environmentName, arrange: builder =>
         {
             builder.AddModeratoBffWindowsSignIn();
             builder.Services.Configure<AuthenticationOptions>(options =>
-                options.Schemes.Single(scheme => scheme.Name == BffDefaults.WindowsScheme).HandlerType = typeof(StubNegotiateHandler));
+                options.Schemes.Single(
+                    scheme => scheme.Name == BffDefaults.WindowsScheme).HandlerType = typeof(StubNegotiateHandler));
         });
 
     /// <summary>The browser's answer to the Negotiate challenge: the same request with the stub's token.</summary>
@@ -181,8 +212,12 @@ public sealed class SigningInWithWindows
     private static async Task<string?[]> SchemeNamesAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        return [.. json.RootElement.GetProperty("schemes").EnumerateArray().Select(scheme => scheme.GetProperty("name").GetString())];
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        return [
+            .. json.RootElement.GetProperty("schemes").EnumerateArray().Select(
+                scheme => scheme.GetProperty("name").GetString())
+        ];
     }
 
     private sealed class WarningRecorder : ILoggerProvider
@@ -212,7 +247,12 @@ public sealed class SigningInWithWindows
 
             public bool IsEnabled(LogLevel logLevel) => true;
 
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            public void Log<TState>(
+                LogLevel logLevel,
+                EventId eventId,
+                TState state,
+                Exception? exception,
+                Func<TState, Exception?, string> formatter)
             {
                 lock (messages)
                     messages.Add((eventId.Id, formatter(state, exception)));
@@ -221,11 +261,15 @@ public sealed class SigningInWithWindows
     }
 
     /// <summary>
-    /// Negotiate without Kerberos: <c>Authorization: Negotiate alice</c> authenticates CONTOSO\alice (SID, one group, more claims),
-    /// <c>Negotiate bob</c> a user without a SID; no header: the challenge. Raises no <see cref="NegotiateEvents"/>, as on IIS or
-    /// HTTP.sys, where Negotiate hands the server's Windows user over as is.
+    /// Negotiate without Kerberos: <c>Authorization: Negotiate alice</c> authenticates CONTOSO\alice (SID, one group,
+    /// more claims), <c>Negotiate bob</c> a user without a SID; no header: the challenge. Raises no
+    /// <see cref="NegotiateEvents"/>, as on IIS or HTTP.sys, where Negotiate hands the server's Windows user over as
+    /// is.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the authentication system.")]
     private sealed class StubNegotiateHandler(
         IOptionsMonitor<NegotiateOptions> options,
         ILoggerFactory logger,
@@ -234,15 +278,26 @@ public sealed class SigningInWithWindows
     {
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            if (!AuthenticationHeaderValue.TryParse(Request.Headers.Authorization, out var header) || header is not { Scheme: "Negotiate", Parameter: "alice" or "bob" })
+            if (!AuthenticationHeaderValue.TryParse(
+                Request.Headers.Authorization,
+                out var header) || header is not { Scheme: "Negotiate", Parameter: "alice" or "bob" })
                 return Task.FromResult(AuthenticateResult.NoResult());
 
             Claim[] claims = header.Parameter == "alice"
-                ? [new(ClaimTypes.Name, @"CONTOSO\alice"), new(ClaimTypes.PrimarySid, AliceSid), new(ClaimTypes.GroupSid, TellersGroupSid),
-                    new(ClaimTypes.GroupSid, OtherGroupSid), new(ClaimTypes.Upn, "alice@contoso.example")]
+                ? [
+                    new(ClaimTypes.Name, @"CONTOSO\alice"),
+                    new(ClaimTypes.PrimarySid, AliceSid),
+                    new(ClaimTypes.GroupSid, TellersGroupSid),
+                    new(ClaimTypes.GroupSid, OtherGroupSid),
+                    new(ClaimTypes.Upn, "alice@contoso.example")]
                 : [new(ClaimTypes.Name, @"CONTOSO\bob")];
             var identity = new ClaimsIdentity(claims, "Kerberos", ClaimTypes.Name, ClaimTypes.GroupSid);
-            return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true }, Scheme.Name)));
+            return Task.FromResult(
+                AuthenticateResult.Success(
+                    new AuthenticationTicket(
+                        new ClaimsPrincipal(identity),
+                        new AuthenticationProperties { IsPersistent = true },
+                        Scheme.Name)));
         }
 
         protected override Task HandleChallengeAsync(AuthenticationProperties properties)

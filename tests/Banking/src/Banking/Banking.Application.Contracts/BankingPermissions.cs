@@ -1,7 +1,8 @@
 namespace Banking.Application.Contracts;
 
 /// <summary>
-/// The module's permissions: each is an authorization policy of the same name (<c>AddPermissions</c>) and a <c>permission</c>
+/// The module's permissions: each is an authorization policy of the same name (<c>AddPermissions</c>) and a
+/// <c>permission</c>
 /// claim value. Flat constants: nested public types trip CA1034.
 /// </summary>
 public static class BankingPermissions
@@ -32,5 +33,14 @@ public static class BankingPermissions
 
     /// <summary>Every permission of the module, for <c>AddPermissions</c>.</summary>
     public static IReadOnlyList<string> All { get; } =
-        [CustomersRegister, CustomersRead, CustomersBlock, AccountsOpen, AccountsRead, AccountsReadOwn, AccountsManage, AccountsTransact];
+        [
+            CustomersRegister,
+            CustomersRead,
+            CustomersBlock,
+            AccountsOpen,
+            AccountsRead,
+            AccountsReadOwn,
+            AccountsManage,
+            AccountsTransact
+        ];
 }

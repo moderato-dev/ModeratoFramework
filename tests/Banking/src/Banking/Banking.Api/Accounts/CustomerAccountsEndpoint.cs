@@ -12,14 +12,19 @@ using Moderato.Contracts;
 
 namespace Banking.Api.Accounts;
 
-/// <summary><c>GET /api/banking/customers/{customerId}/accounts?page=1&amp;pageSize=25</c>: a page of the customer's accounts.</summary>
+/// <summary>
+/// <c>GET /api/banking/customers/{customerId}/accounts?page=1&amp;pageSize=25</c>: a page of the customer's accounts.
+/// </summary>
 public sealed class CustomerAccountsEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/customers/{customerId}/accounts",
-            ([FromRoute] CustomerId customerId, [AsParameters] CustomerAccountsQuery query, [FromServices] CustomerAccountsHandler handler,
-             CancellationToken cancellationToken) =>
+            (
+                [FromRoute] CustomerId customerId,
+                [AsParameters] CustomerAccountsQuery query,
+                [FromServices] CustomerAccountsHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(customerId, query, cancellationToken).ToOk())
            .WithName("CustomerAccounts")
            .WithSummary("Lists a customer's accounts, oldest first.")

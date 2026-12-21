@@ -33,7 +33,8 @@ public sealed class AnAuditScopeId
     [InlineData("")]
     [InlineData("not-a-guid")]
     [InlineData("00000000-0000-0000-0000-000000000000")]
-    public void Does_not_try_parse_an_invalid_value(string? value) => Assert.False(AuditScopeId.TryParse(value, null, out _));
+    public void Does_not_try_parse_an_invalid_value(string? value) =>
+        Assert.False(AuditScopeId.TryParse(value, null, out _));
 
     [Fact]
     public void Rejects_the_empty_guid() => Assert.Throws<ArgumentException>(() => new AuditScopeId(Guid.Empty));

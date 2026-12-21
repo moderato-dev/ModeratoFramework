@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Moderato.Analyzers.CodeFixes.Layout;
 
-/// <summary>Builds the replacement text of a layout fix: one item per line, indented one level below the opening line.</summary>
+/// <summary>
+/// Builds the replacement text of a layout fix: one item per line, indented one level below the opening line.
+/// </summary>
 internal sealed class LayoutText
 {
     private const string Level = "    ";
@@ -37,7 +39,9 @@ internal sealed class LayoutText
 
     public LayoutText Line() => Append(NewLine);
 
-    /// <summary>Appends <paramref name="node"/> at <paramref name="indent"/>; its further lines move by the same amount.</summary>
+    /// <summary>
+    /// Appends <paramref name="node"/> at <paramref name="indent"/>; its further lines move by the same amount.
+    /// </summary>
     public LayoutText Item(string indent, string prefix, SyntaxNode node)
     {
         var shift = indent.Length - IndentOf(_text, node.SpanStart).Length;

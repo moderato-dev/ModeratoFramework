@@ -3,7 +3,10 @@ using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.Identity.Tests;
 
-/// <summary>The app user id is a strongly typed ID (<c>[StronglyTypedId]</c>): its catalog reaches the layers that read the catalogs (EF Core, OpenAPI).</summary>
+/// <summary>
+/// The app user id is a strongly typed ID (<c>[StronglyTypedId]</c>): its catalog reaches the layers that read the
+/// catalogs (EF Core, OpenAPI).
+/// </summary>
 public sealed class RegisteringTheAppUserId
 {
     [Fact]

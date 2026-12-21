@@ -9,10 +9,11 @@ namespace Moderato.Modularity.Generators;
 /// <summary>
 /// <c>migrator.AddReferencedModules()</c> for the app's Migrator: emits <see cref="HintName"/> with one
 /// <c>migrator.Add("&lt;name&gt;", &lt;M&gt;Migrations.MigrateUp)</c> per referenced assembly marked
-/// <c>[assembly: ModuleMigrationsAssembly(typeof(&lt;M&gt;Migrations), &lt;M&gt;Names.ConnectionStringName)]</c>, in name order
-/// (ADR-0005; found at compile time like <see cref="ReferencedModulesGenerator"/>, ADR-0044). With Moderato.Jobs.Hangfire
-/// referenced it also emits <see cref="HangfireHintName"/>: <c>migrator.AddHangfire()</c>, which a package cannot offer without
-/// pulling FluentMigrator into the host. Emits nothing in a project without <c>Moderato.Migrations</c>.
+/// <c>[assembly: ModuleMigrationsAssembly(typeof(&lt;M&gt;Migrations), &lt;M&gt;Names.ConnectionStringName)]</c>, in
+/// name order (ADR-0005; found at compile time like <see cref="ReferencedModulesGenerator"/>, ADR-0044). With
+/// Moderato.Jobs.Hangfire referenced it also emits <see cref="HangfireHintName"/>: <c>migrator.AddHangfire()</c>, which
+/// a package cannot offer without pulling FluentMigrator into the host. Emits nothing in a project without
+/// <c>Moderato.Migrations</c>.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
@@ -46,7 +47,8 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
             .Select(static (references, cancellationToken) => references.Scan(FindMigrations, cancellationToken))
             .WithTrackingName(ScanStep);
 
-        // The host has its own AddReferencedModules(): only a project that references Moderato.Migrations is a Migrator.
+        // The host has its own AddReferencedModules(): only a project that references Moderato.Migrations is a
+        // Migrator.
         var targets = context.CompilationProvider.Select(static (compilation, _) =>
             (IsMigrator: compilation.GetTypeByMetadataName(MigratorBuilder) is not null,
              HasHangfire: compilation.GetTypeByMetadataName(HangfireSchema) is not null));
@@ -54,7 +56,9 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
         var migrations = isCalled
             .Combine(targets)
             .Combine(scanned)
-            .Select(static (input, _) => input.Left.Left && input.Left.Right.IsMigrator ? input.Right : (EquatableArray<ModuleMigrations>?)null);
+            .Select(static (input, _) => input.Left.Left && input.Left.Right.IsMigrator
+                ? input.Right
+                : (EquatableArray<ModuleMigrations>?)null);
 
         context.RegisterSourceOutput(migrations, static (output, found) =>
         {
@@ -77,11 +81,14 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
     private static bool IsCall(SyntaxNode node) =>
         node is InvocationExpressionSyntax
         {
-            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName } or IdentifierNameSyntax { Identifier.ValueText: MethodName },
+            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName }
+                or IdentifierNameSyntax { Identifier.ValueText: MethodName },
             ArgumentList.Arguments.Count: 0 or 1,
         };
 
-    private static EquatableArray<ModuleMigrations> FindMigrations(Compilation compilation, CancellationToken cancellationToken)
+    private static EquatableArray<ModuleMigrations> FindMigrations(
+        Compilation compilation,
+        CancellationToken cancellationToken)
     {
         var marker = compilation.GetTypeByMetadataName(MarkerAttribute);
         if (marker is null)
@@ -106,7 +113,10 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
                     && SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, assembly)
                     && attribute.ConstructorArguments[1].Value is string connectionStringName)
                 {
-                    found.Add(new ModuleMigrations(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), connectionStringName));
+                    found.Add(
+                        new ModuleMigrations(
+                            type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                            connectionStringName));
                 }
             }
         }
@@ -174,7 +184,9 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
 
         """.Replace("\r\n", "\n").Replace("{Version}", GeneratorVersion);
 
-    /// <summary>One marked migrations assembly: its <c>&lt;M&gt;Migrations</c> class and the module's connection string name.</summary>
+    /// <summary>
+    /// One marked migrations assembly: its <c>&lt;M&gt;Migrations</c> class and the module's connection string name.
+    /// </summary>
     /// <remarks>No record struct: netstandard2.0 has no <c>IsExternalInit</c>.</remarks>
     private readonly struct ModuleMigrations(
         string type,
@@ -186,10 +198,15 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
         public string ConnectionStringName { get; } = connectionStringName;
 
         public bool Equals(ModuleMigrations other) =>
-            string.Equals(Type, other.Type, StringComparison.Ordinal) && string.Equals(ConnectionStringName, other.ConnectionStringName, StringComparison.Ordinal);
+            string.Equals(Type, other.Type, StringComparison.Ordinal) && string.Equals(
+                ConnectionStringName,
+                other.ConnectionStringName,
+                StringComparison.Ordinal);
 
         public override bool Equals(object? obj) => obj is ModuleMigrations other && Equals(other);
 
-        public override int GetHashCode() => unchecked((StringComparer.Ordinal.GetHashCode(Type) * 31) + StringComparer.Ordinal.GetHashCode(ConnectionStringName));
+        public override int GetHashCode() =>
+            unchecked((StringComparer.Ordinal.GetHashCode(Type) * 31) + StringComparer.Ordinal.GetHashCode(
+                ConnectionStringName));
     }
 }

@@ -4,7 +4,10 @@ using Moderato.Results;
 
 namespace Banking.Domain.Accounts;
 
-/// <summary>An amount of money in euro to deposit or withdraw: positive, whole cents, at most <see cref="AccountConstants.MaxAmount"/>.</summary>
+/// <summary>
+/// An amount of money in euro to deposit or withdraw: positive, whole cents, at most
+/// <see cref="AccountConstants.MaxAmount"/>.
+/// </summary>
 public readonly record struct Amount
 {
     private Amount(decimal value) => Value = value;

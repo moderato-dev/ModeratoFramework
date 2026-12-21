@@ -12,7 +12,11 @@ public sealed class ScriptedPump(
 {
     public ConcurrentQueue<PumpCall> Calls { get; } = new();
 
-    public Task<DeliveryResult> DeliverAsync(string subscription, MessageEnvelope envelope, int deliveryCount, CancellationToken cancellationToken)
+    public Task<DeliveryResult> DeliverAsync(
+        string subscription,
+        MessageEnvelope envelope,
+        int deliveryCount,
+        CancellationToken cancellationToken)
     {
         Calls.Enqueue(new PumpCall(subscription, envelope, deliveryCount, Activity.Current));
         return Task.FromResult(step());

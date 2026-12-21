@@ -4,8 +4,8 @@ using Moderato.StronglyTypedValues.Tests.Fixtures;
 namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
-/// An ID accepts every value of its type: <c>From</c>, parsing and JSON never reject one (ADR-0023). A value with rules is a
-/// value object, not an ID.
+/// An ID accepts every value of its type: <c>From</c>, parsing and JSON never reject one (ADR-0023). A value with rules
+/// is a value object, not an ID.
 /// </summary>
 public sealed class AnIdHasNoValidation
 {

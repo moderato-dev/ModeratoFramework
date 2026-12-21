@@ -4,7 +4,8 @@ using Moderato.StronglyTypedValues;
 namespace Moderato.AspNetCore.OpenApi;
 
 /// <summary>
-/// The primitive schema of every strongly typed value, from the catalogs: <c>long</c> int64, <c>int</c> int32, <c>decimal</c>
+/// The primitive schema of every strongly typed value, from the catalogs: <c>long</c> int64, <c>int</c> int32,
+/// <c>decimal</c>
 /// number, <c>Guid</c> uuid, <c>DateOnly</c> date, <c>string</c>.
 /// </summary>
 internal sealed class IdSchemas : IStronglyTypedValueVisitor

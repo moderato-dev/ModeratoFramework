@@ -81,7 +81,8 @@ public sealed class FilteringByTenant
     {
         using var db = NotesDbContext.Create(Tenants.Acme);
 
-        var error = Assert.Throws<InvalidOperationException>(() => db.Folders.IgnoreQueryFilters().Include(f => f.Notes).ToQueryString());
+        var error = Assert.Throws<InvalidOperationException>(
+            () => db.Folders.IgnoreQueryFilters().Include(f => f.Notes).ToQueryString());
 
         Assert.Contains("BypassForHostMaintenance", error.Message, StringComparison.Ordinal);
     }
@@ -91,7 +92,8 @@ public sealed class FilteringByTenant
     {
         using var db = NotesDbContext.Create(Tenants.Acme);
 
-        Assert.Throws<InvalidOperationException>(() => db.Notes.IgnoreQueryFilters([TenantOwnership.QueryFilterName]).ToQueryString());
+        Assert.Throws<InvalidOperationException>(
+            () => db.Notes.IgnoreQueryFilters([TenantOwnership.QueryFilterName]).ToQueryString());
     }
 
     [Fact]

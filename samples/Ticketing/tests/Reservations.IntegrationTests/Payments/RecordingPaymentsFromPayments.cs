@@ -12,8 +12,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Payments;
 
 /// <summary>
-/// The handlers Payments' events will be subscribed to (<see cref="MarkOrderPaid"/>, <see cref="CancelOrderAfterFailedPayment"/>),
-/// called as their subscribers will: in the order's tenant, on the real database, with the relay run by hand.
+/// The handlers Payments' events will be subscribed to (<see cref="MarkOrderPaid"/>,
+/// <see cref="CancelOrderAfterFailedPayment"/>), called as their subscribers will: in the order's tenant, on the real
+/// database, with the relay run by hand.
 /// </summary>
 [Trait("Category", "slow")]
 public sealed class RecordingPaymentsFromPayments(
@@ -55,7 +56,9 @@ public sealed class RecordingPaymentsFromPayments(
         var seatMap = await customer.GetSeatMapAsync(performanceId);
         Assert.Equal((SeatState.Sold, SeatState.Sold), (seatMap.StateOf("S1"), seatMap.StateOf("S2")));
         using var marketing = api.Marketing();
-        using var codes = await marketing.QueryAsync("/api/reservations/discount-codes", new FindDiscountCodesQuery { CodeStartsWith = code.Code });
+        using var codes = await marketing.QueryAsync(
+            "/api/reservations/discount-codes",
+            new FindDiscountCodesQuery { CodeStartsWith = code.Code });
         Assert.Equal(1, Assert.Single((await codes.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items).Redemptions);
     }
 
@@ -72,7 +75,8 @@ public sealed class RecordingPaymentsFromPayments(
         var second = await PaidAsync(placed.OrderId, paymentId, 2500);
 
         Assert.Equal((MessageOutcomeKind.Handled, MessageOutcomeKind.Handled), (first.Kind, second.Kind));
-        Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
+        Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
             row => row.Type == OrderPaidIntegrationEvent.MessageType);
     }
 
@@ -90,10 +94,13 @@ public sealed class RecordingPaymentsFromPayments(
 
         Assert.Equal(MessageOutcomeKind.Handled, outcome.Kind);
         Assert.Equal(OrderState.Expired, (await customer.GetOrderAsync(placed.OrderId)).State);
-        var rejected = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
+        var rejected = Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
             row => row.Type == OrderPaymentRejectedIntegrationEvent.MessageType);
-        Assert.Equal((paymentId, 2500, "OrderExpired"), (rejected.BodyJson.GetProperty("paymentId").GetGuid(),
-            rejected.BodyJson.GetProperty("amountInCents").GetInt32(), rejected.BodyJson.GetProperty("reason").GetString()));
+        Assert.Equal((paymentId, 2500, "OrderExpired"), (
+            rejected.BodyJson.GetProperty("paymentId").GetGuid(),
+            rejected.BodyJson.GetProperty("amountInCents").GetInt32(),
+            rejected.BodyJson.GetProperty("reason").GetString()));
     }
 
     [Fact]
@@ -103,14 +110,19 @@ public sealed class RecordingPaymentsFromPayments(
         using var customer = api.Customer();
         var placed = await customer.PlaceAsync(performanceId, "S5");
         await customer.CheckedOutAsync(placed.OrderId);
-        using var cancelled = await customer.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{placed.OrderId}/cancel");
+        using var cancelled = await customer.SendAsync(
+            HttpMethod.Post,
+            $"/api/reservations/orders/{placed.OrderId}/cancel");
 
         var outcome = await PaidAsync(placed.OrderId, Guid.CreateVersion7(), 2500);
 
         Assert.Equal(OrderState.Cancelled, (await customer.GetOrderAsync(placed.OrderId)).State);
-        var rejected = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
+        var rejected = Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
             row => row.Type == OrderPaymentRejectedIntegrationEvent.MessageType);
-        Assert.Equal((MessageOutcomeKind.Handled, "OrderCancelled"), (outcome.Kind, rejected.BodyJson.GetProperty("reason").GetString()));
+        Assert.Equal(
+            (MessageOutcomeKind.Handled, "OrderCancelled"),
+            (outcome.Kind, rejected.BodyJson.GetProperty("reason").GetString()));
     }
 
     [Fact]
@@ -148,11 +160,17 @@ public sealed class RecordingPaymentsFromPayments(
         await customer.CheckedOutAsync(placed.OrderId);
 
         await using var acme = api.TenantScope();
-        var payable = await acme.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(placed.OrderId, Cancellation);
+        var payable = await acme.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(
+            placed.OrderId,
+            Cancellation);
         await using var globex = api.TenantScope(ReservationsApi.Globex);
-        var elsewhere = await globex.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(placed.OrderId, Cancellation);
+        var elsewhere = await globex.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(
+            placed.OrderId,
+            Cancellation);
 
-        Assert.Equal(new PayableOrder(placed.OrderId, 2500, "EUR", OrderState.AwaitingPayment, placed.ExpiresAt, "customer-1"), payable.AssertSuccess());
+        Assert.Equal(
+            new PayableOrder(placed.OrderId, 2500, "EUR", OrderState.AwaitingPayment, placed.ExpiresAt, "customer-1"),
+            payable.AssertSuccess());
         elsewhere.AssertFailure();
     }
 }

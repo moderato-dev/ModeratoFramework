@@ -7,7 +7,10 @@ public sealed class ContractPropertyExamples
     [Fact]
     public void Properties_with_an_example_conform() =>
         ApiConventions.EveryContractPropertyHasAnExample(
-            [new SchemaProperty("OpenAccountRequest", "name", true), new SchemaProperty("OpenAccountResponse", "accountId", true)]);
+            [
+                new SchemaProperty("OpenAccountRequest", "name", true),
+                new SchemaProperty("OpenAccountResponse", "accountId", true)
+            ]);
 
     [Fact]
     public void Every_property_without_an_example_is_listed_with_its_schema()

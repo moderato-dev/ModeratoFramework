@@ -18,7 +18,11 @@ internal abstract class SubscriptionEntry(
 
     public abstract object? Deserialize(ReadOnlyMemory<byte> body, JsonSerializerOptions options);
 
-    public abstract Task<MessageOutcome> InvokeAsync(IServiceProvider scope, object message, MessageContext context, CancellationToken cancellationToken);
+    public abstract Task<MessageOutcome> InvokeAsync(
+        IServiceProvider scope,
+        object message,
+        MessageContext context,
+        CancellationToken cancellationToken);
 }
 
 internal sealed class SubscriptionEntry<TEvent, THandler>(
@@ -30,7 +34,11 @@ internal sealed class SubscriptionEntry<TEvent, THandler>(
     public override object? Deserialize(ReadOnlyMemory<byte> body, JsonSerializerOptions options) =>
         JsonSerializer.Deserialize<TEvent>(body.Span, options);
 
-    public override Task<MessageOutcome> InvokeAsync(IServiceProvider scope, object message, MessageContext context, CancellationToken cancellationToken) =>
+    public override Task<MessageOutcome> InvokeAsync(
+        IServiceProvider scope,
+        object message,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         scope.GetRequiredService<THandler>().HandleAsync((TEvent)message, context, cancellationToken);
 }
 
@@ -41,7 +49,11 @@ internal abstract class DomainEventHandlerEntry(
 {
     public DomainEventHandlerRegistration Descriptor { get; } = descriptor;
 
-    public abstract ValueTask InvokeAsync(IServiceProvider scope, IDomainEvent domainEvent, IOutbox outbox, CancellationToken cancellationToken);
+    public abstract ValueTask InvokeAsync(
+        IServiceProvider scope,
+        IDomainEvent domainEvent,
+        IOutbox outbox,
+        CancellationToken cancellationToken);
 }
 
 internal sealed class DomainEventHandlerEntry<TEvent, THandler>(
@@ -50,7 +62,11 @@ internal sealed class DomainEventHandlerEntry<TEvent, THandler>(
     where TEvent : IDomainEvent
     where THandler : class, IDomainEventHandler<TEvent>
 {
-    public override ValueTask InvokeAsync(IServiceProvider scope, IDomainEvent domainEvent, IOutbox outbox, CancellationToken cancellationToken) =>
+    public override ValueTask InvokeAsync(
+        IServiceProvider scope,
+        IDomainEvent domainEvent,
+        IOutbox outbox,
+        CancellationToken cancellationToken) =>
         scope.GetRequiredService<THandler>().HandleAsync((TEvent)domainEvent, outbox, cancellationToken);
 }
 
@@ -77,16 +93,22 @@ internal sealed class ModuleMessagingRegistration(
         _unfinishedSubscriptions.Add(eventType);
     }
 
-    /// <summary>After <c>AddMessaging</c> returns: a builder kept and used later would register nothing the registry ever reads.</summary>
+    /// <summary>
+    /// After <c>AddMessaging</c> returns: a builder kept and used later would register nothing the registry ever reads.
+    /// </summary>
     public void Seal() => _isSealed = true;
 
-    /// <summary>Throws when <c>On&lt;T&gt;()</c> was called without <c>HandleWith</c>: nothing would react to the event.</summary>
+    /// <summary>
+    /// Throws when <c>On&lt;T&gt;()</c> was called without <c>HandleWith</c>: nothing would react to the event.
+    /// </summary>
     public void ThrowIfSubscriptionUnfinished()
     {
         if (_unfinishedSubscriptions.Count > 0)
         {
             throw new InvalidOperationException(
-                $"Module '{Module}' starts a subscription to {string.Join(", ", _unfinishedSubscriptions.Select(type => type.Name))} without a handler: finish it with m.On<TEvent>().HandleWith<THandler>().");
+                $"Module '{Module}' starts a subscription to "
+                + $"{string.Join(", ", _unfinishedSubscriptions.Select(type => type.Name))} without a handler: finish "
+                    + "it with m.On<TEvent>().HandleWith<THandler>().");
         }
     }
 
@@ -98,7 +120,9 @@ internal sealed class ModuleMessagingRegistration(
             if (existing.EventType == publication.EventType || existing.MessageType == publication.MessageType)
             {
                 throw new InvalidOperationException(
-                    $"Module '{Module}' publishes {publication.EventType.Name} as '{publication.MessageType}', but already registered {existing.EventType.Name} as '{existing.MessageType}': one wire name per event type.");
+                    $"Module '{Module}' publishes {publication.EventType.Name} as '{publication.MessageType}', but "
+                    + $"already registered {existing.EventType.Name} as '{existing.MessageType}': one wire name per "
+                        + "event type.");
             }
         }
 
@@ -112,7 +136,8 @@ internal sealed class ModuleMessagingRegistration(
         if (Subscriptions.Exists(existing => existing.Descriptor.Name == subscription.Descriptor.Name))
         {
             throw new InvalidOperationException(
-                $"Module '{Module}' subscribes to '{subscription.Descriptor.MessageType}' twice: one handler per module and message type.");
+                $"Module '{Module}' subscribes to '{subscription.Descriptor.MessageType}' twice: one handler per "
+                + "module and message type.");
         }
 
         Subscriptions.Add(subscription);
@@ -124,7 +149,8 @@ internal sealed class ModuleMessagingRegistration(
         if (DomainEventHandlers.Exists(existing => existing.Descriptor == handler.Descriptor))
         {
             throw new InvalidOperationException(
-                $"Module '{Module}' registers {handler.Descriptor.HandlerType.Name} for {handler.Descriptor.EventType.Name} twice.");
+                $"Module '{Module}' registers {handler.Descriptor.HandlerType.Name} for "
+                + $"{handler.Descriptor.EventType.Name} twice.");
         }
 
         DomainEventHandlers.Add(handler);
@@ -135,7 +161,8 @@ internal sealed class ModuleMessagingRegistration(
         if (_isSealed)
         {
             throw new InvalidOperationException(
-                $"Messaging of module '{Module}' is complete: register publications, subscriptions and handlers inside services.AddMessaging(\"{Module}\", m => ...), not after services.AddMessaging returned.");
+                $"Messaging of module '{Module}' is complete: register publications, subscriptions and handlers inside "
+                + $"services.AddMessaging(\"{Module}\", m => ...), not after services.AddMessaging returned.");
         }
     }
 }

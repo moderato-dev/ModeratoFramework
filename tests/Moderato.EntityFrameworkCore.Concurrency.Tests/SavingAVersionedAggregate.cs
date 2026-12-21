@@ -29,7 +29,8 @@ public sealed class SavingAVersionedAggregate(
         return await new CustomerRepository(db).GetAsync(customerId, Cancellation);
     }
 
-    private async Task<Customer> GetAsync(long customerId) => await FindAsync(customerId) ?? throw new InvalidOperationException("Not found.");
+    private async Task<Customer> GetAsync(long customerId) =>
+        await FindAsync(customerId) ?? throw new InvalidOperationException("Not found.");
 
     private async Task<Result<ConcurrencyConflictError>> SaveAsync(Customer customer)
     {
@@ -141,7 +142,9 @@ public sealed class SavingAVersionedAggregate(
         var customer = row.ToDomain();
         await using (var deleter = database.CreateContext())
         {
-            (await new CustomerRepository(deleter).DeleteAsync(await GetAsync(customerId), Cancellation)).AssertSuccess();
+            (await new CustomerRepository(deleter).DeleteAsync(
+                await GetAsync(customerId),
+                Cancellation)).AssertSuccess();
         }
 
         row.Name = "Edsger Dijkstra";

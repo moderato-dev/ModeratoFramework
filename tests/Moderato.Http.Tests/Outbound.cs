@@ -73,7 +73,10 @@ internal sealed class Outbound : IAsyncDisposable
         }
         catch (Exception exception) when (Flatten(exception).Any(inner => inner is OptionsValidationException))
         {
-            return string.Join(" | ", Flatten(exception).OfType<OptionsValidationException>().Select(inner => inner.Message).Distinct(StringComparer.Ordinal));
+            return string.Join(
+                " | ",
+                Flatten(exception).OfType<OptionsValidationException>().Select(inner => inner.Message).Distinct(
+                    StringComparer.Ordinal));
         }
 
         throw new InvalidOperationException("The host started although its settings are invalid.");
@@ -82,7 +85,9 @@ internal sealed class Outbound : IAsyncDisposable
     private static IEnumerable<Exception> Flatten(Exception exception) =>
         exception is AggregateException aggregate ? aggregate.InnerExceptions.SelectMany(Flatten) : [exception];
 
-    /// <summary>Completes a call that waits on fake time (backoff, timeouts) by moving the clock in small steps.</summary>
+    /// <summary>
+    /// Completes a call that waits on fake time (backoff, timeouts) by moving the clock in small steps.
+    /// </summary>
     public async Task<T> RunAsync<T>(Task<T> call)
     {
         for (var step = 0; step < 5_000_000 && !call.IsCompleted; step++)

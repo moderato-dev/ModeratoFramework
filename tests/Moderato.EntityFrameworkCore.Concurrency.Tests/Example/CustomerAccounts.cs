@@ -28,7 +28,8 @@ public sealed class CustomerAccounts : AggregateRoot
 
     public AccountId OpenAccount(string name, TimeProvider time)
     {
-        var accountId = new AccountId(Guid.CreateVersion7(time.GetUtcNow()));   // Guid v7: the ID is needed before saving
+        // Guid v7: the ID is needed before saving
+        var accountId = new AccountId(Guid.CreateVersion7(time.GetUtcNow()));
         _accounts.Add(accountId, name);
         return accountId;
     }

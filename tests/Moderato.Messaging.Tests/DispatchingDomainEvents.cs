@@ -48,7 +48,12 @@ public sealed class DispatchingDomainEvents : IDisposable
         await DispatchAsync(new OrderPaid(new OrderId(1), 1m), new OrderPaid(new OrderId(2), 2m));
 
         Assert.Equal(
-            [(nameof(PublishOrderPaid), 1L), (nameof(CountOrderPaid), 1L), (nameof(PublishOrderPaid), 2L), (nameof(CountOrderPaid), 2L)],
+            [
+                (nameof(PublishOrderPaid), 1L),
+                (nameof(CountOrderPaid), 1L),
+                (nameof(PublishOrderPaid), 2L),
+                (nameof(CountOrderPaid), 2L)
+            ],
             _script.Calls.Select(call => (call.Handler, ((OrderPaid)call.Message).OrderId.Value)));
     }
 
@@ -83,7 +88,9 @@ public sealed class DispatchingDomainEvents : IDisposable
         var dispatcher = scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await dispatcher.DispatchAsync(
-            [new OrderPaid(new OrderId(1), 1m)], scope.ServiceProvider.GetRequiredKeyedService<IOutbox>("orders"), TestContext.Current.CancellationToken));
+            [new OrderPaid(new OrderId(1), 1m)],
+            scope.ServiceProvider.GetRequiredKeyedService<IOutbox>("orders"),
+            TestContext.Current.CancellationToken));
         Assert.Empty(_script.CallsOf(nameof(CountOrderPaid)));
     }
 }

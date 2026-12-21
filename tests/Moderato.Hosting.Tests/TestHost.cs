@@ -9,12 +9,17 @@ using Moderato.Modularity;
 
 namespace Moderato.Hosting.Tests;
 
-/// <summary>A host on a <see cref="TestServer"/> as the template writes it: <c>AddModeratoDefaults</c>, the capabilities, <c>UseModerato</c>.</summary>
+/// <summary>
+/// A host on a <see cref="TestServer"/> as the template writes it: <c>AddModeratoDefaults</c>, the capabilities,
+/// <c>UseModerato</c>.
+/// </summary>
 internal static class TestHost
 {
     public static readonly string[] Cultures = ["en", "nl"];
 
-    public static async Task<WebApplication> StartAsync(Action<WebApplicationBuilder> capabilities, Action<WebApplication>? beforeAuthentication = null)
+    public static async Task<WebApplication> StartAsync(
+        Action<WebApplicationBuilder> capabilities,
+        Action<WebApplication>? beforeAuthentication = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
@@ -45,7 +50,8 @@ internal static class TestHost
     }
 
     public static Endpoint Endpoint(this WebApplication app, string name) =>
-        app.Services.GetRequiredService<EndpointDataSource>().Endpoints.Single(endpoint => endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName == name);
+        app.Services.GetRequiredService<EndpointDataSource>().Endpoints.Single(
+            endpoint => endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName == name);
 }
 
 #pragma warning disable CA1812 // Instantiated by AddModule.
@@ -59,8 +65,13 @@ internal sealed class ShopModule : IModule, IModuleWithEndpoints
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
-        app.MapGet("/culture", () => TypedResults.Ok(Thread.CurrentThread.CurrentUICulture.Name)).WithName("Culture").AllowAnonymous();
-        app.MapGet("/me", (HttpContext context) => TypedResults.Ok(context.User.Identity?.Name)).WithName("Me").RequireAuthorization();
+        app.MapGet(
+            "/culture",
+            () => TypedResults.Ok(Thread.CurrentThread.CurrentUICulture.Name)).WithName("Culture").AllowAnonymous();
+        app.MapGet(
+            "/me",
+            (HttpContext context) => TypedResults.Ok(
+                context.User.Identity?.Name)).WithName("Me").RequireAuthorization();
     }
 }
 #pragma warning restore CA1812

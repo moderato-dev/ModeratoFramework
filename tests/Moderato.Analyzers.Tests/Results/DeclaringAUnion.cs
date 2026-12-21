@@ -52,7 +52,8 @@ public sealed class DeclaringAUnion
     private static DiagnosticResult Reported(string id, int location) =>
         new DiagnosticResult(id, Microsoft.CodeAnalysis.DiagnosticSeverity.Warning).WithLocation(location);
 
-    private static DiagnosticResult Suppressed(string id, int location) => Reported(id, location).WithIsSuppressed(true);
+    private static DiagnosticResult Suppressed(string id, int location) =>
+        Reported(id, location).WithIsSuppressed(true);
 
     private static async Task VerifyAsync(string source, params DiagnosticResult[] expected)
     {

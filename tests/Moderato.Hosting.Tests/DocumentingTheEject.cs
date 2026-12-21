@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace Moderato.Hosting.Tests;
 
 /// <summary>
-/// The eject: the package page's section "What UseModerato does" lists exactly the public calls <c>UseModerato()</c> makes, in
-/// order, with the calls of the BFF's sign-in pipeline in its place. Copying the list into <c>Program.cs</c> replaces <c>UseModerato()</c>.
+/// The eject: the package page's section "What UseModerato does" lists exactly the public calls <c>UseModerato()</c>
+/// makes, in order, with the calls of the BFF's sign-in pipeline in its place. Copying the list into <c>Program.cs</c>
+/// replaces <c>UseModerato()</c>.
 /// </summary>
 public sealed partial class DocumentingTheEject
 {
@@ -14,9 +15,21 @@ public sealed partial class DocumentingTheEject
     [Fact]
     public void The_page_lists_exactly_the_calls_UseModerato_makes_in_order()
     {
-        var page = Read("claude", "plugins", "moderato-dotnet", "skills", "packages", "references", "Moderato.Hosting.md");
-        var section = Regex.Match(page, @"## What UseModerato does\r?\n(?<body>.*?)(\r?\n## |\z)", RegexOptions.Singleline).Groups["body"].Value;
-        var useModerato = Method(Read("src", "dotnet", "Moderato.Hosting", "ModeratoHostingExtensions.cs"), "UseModerato");
+        var page = Read(
+            "claude",
+            "plugins",
+            "moderato-dotnet",
+            "skills",
+            "packages",
+            "references",
+            "Moderato.Hosting.md");
+        var section = Regex.Match(
+            page,
+            @"## What UseModerato does\r?\n(?<body>.*?)(\r?\n## |\z)",
+            RegexOptions.Singleline).Groups["body"].Value;
+        var useModerato = Method(
+            Read("src", "dotnet", "Moderato.Hosting", "ModeratoHostingExtensions.cs"),
+            "UseModerato");
         var bff = Read("src", "dotnet", "Moderato.AspNetCore.Bff", "BffSignInPipeline.cs");
 
         var code = Calls(useModerato)
@@ -32,10 +45,14 @@ public sealed partial class DocumentingTheEject
         Assert.Equal(code, Calls(section));
     }
 
-    private static List<string> Calls(string text) => [.. CallPattern().Matches(text).Select(match => match.Groups["name"].Value)];
+    private static List<string> Calls(string text) =>
+        [.. CallPattern().Matches(text).Select(match => match.Groups["name"].Value)];
 
     private static string Method(string source, string name) =>
-        Regex.Match(source, $@"public [^\n]*\b{name}\((?<body>.*?)\n    }}", RegexOptions.Singleline) is { Success: true } match
+        Regex.Match(
+            source,
+            $@"public [^\n]*\b{name}\((?<body>.*?)\n    }}",
+            RegexOptions.Singleline) is { Success: true } match
             ? match.Groups["body"].Value
             : throw new InvalidOperationException($"No method {name}.");
 

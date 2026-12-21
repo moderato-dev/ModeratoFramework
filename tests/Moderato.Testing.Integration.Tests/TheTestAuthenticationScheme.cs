@@ -41,7 +41,8 @@ public sealed class TheTestAuthenticationScheme
     [Fact]
     public async Task Refuses_to_run_in_Production()
     {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => AuthenticateAsync(Environments.Production, "u1"));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => AuthenticateAsync(Environments.Production, "u1"));
 
         Assert.Contains("Production", error.Message, StringComparison.Ordinal);
     }

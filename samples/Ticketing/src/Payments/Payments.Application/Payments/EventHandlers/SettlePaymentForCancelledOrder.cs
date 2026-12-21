@@ -7,9 +7,10 @@ using Reservations.Application.Contracts.Orders;
 namespace Payments.Application.Payments.EventHandlers;
 
 /// <summary>
-/// The order was cancelled → a paid order (<see cref="OrderCancelledIntegrationEvent.PaymentId"/> set: the performance was cancelled) is
-/// refunded; an unpaid one has its pending payment cancelled at the PSP (<see cref="PendingPaymentCancellation"/>). A payment that
-/// failed (the order was cancelled because of it) is left alone.
+/// The order was cancelled → a paid order (<see cref="OrderCancelledIntegrationEvent.PaymentId"/> set: the performance
+/// was cancelled) is refunded; an unpaid one has its pending payment cancelled at the PSP
+/// (<see cref="PendingPaymentCancellation"/>). A payment that failed (the order was cancelled because of it) is left
+/// alone.
 /// </summary>
 /// <param name="payments">The payments.</param>
 /// <param name="cancellation">The cancellation.</param>
@@ -19,7 +20,10 @@ public sealed class SettlePaymentForCancelledOrder(
 ) : IIntegrationEventHandler<OrderCancelledIntegrationEvent>
 {
     /// <inheritdoc />
-    public async Task<MessageOutcome> HandleAsync(OrderCancelledIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public async Task<MessageOutcome> HandleAsync(
+        OrderCancelledIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         if (integrationEvent.PaymentId is not { } paid)

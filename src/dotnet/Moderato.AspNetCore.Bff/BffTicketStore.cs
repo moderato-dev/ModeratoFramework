@@ -9,8 +9,8 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
-/// The server-side session (ADR-0047): the cookie carries only a random session key; the ticket is serialized, encrypted with
-/// Data Protection (purpose <see cref="Purpose"/>) and kept in the keyed <see cref="IDistributedCache"/>
+/// The server-side session (ADR-0047): the cookie carries only a random session key; the ticket is serialized,
+/// encrypted with Data Protection (purpose <see cref="Purpose"/>) and kept in the keyed <see cref="IDistributedCache"/>
 /// (<see cref="BffDefaults.SessionStoreKey"/>) under <c>bff:&lt;key&gt;</c>. The entry expires with the ticket: sliding
 /// <see cref="BffOptions.IdleTimeout"/>, never later than the absolute expiry.
 /// </summary>

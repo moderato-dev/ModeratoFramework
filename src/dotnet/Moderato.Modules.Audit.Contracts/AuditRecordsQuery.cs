@@ -4,8 +4,9 @@ using Moderato.Contracts;
 namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>
-/// The body of <c>QUERY /audit/records</c>: every filter is optional and they combine (AND). Only the caller's tenant's records
-/// are searched (host scope: records without a tenant). Sorted newest first, stable (<c>occurredAt</c>, then store order).
+/// The body of <c>QUERY /audit/records</c>: every filter is optional and they combine (AND). Only the caller's tenant's
+/// records are searched (host scope: records without a tenant). Sorted newest first, stable (<c>occurredAt</c>, then
+/// store order).
 /// </summary>
 public sealed record AuditRecordsQuery : PageRequest
 {
@@ -19,7 +20,9 @@ public sealed record AuditRecordsQuery : PageRequest
     [StringLength(100)]
     public string? EntityType { get; init; }
 
-    /// <summary>The object's ID as invariant text (<c>17</c>); with <see cref="EntityType"/>: one object's history.</summary>
+    /// <summary>
+    /// The object's ID as invariant text (<c>17</c>); with <see cref="EntityType"/>: one object's history.
+    /// </summary>
     /// <example>17</example>
     [StringLength(200)]
     public string? EntityId { get; init; }

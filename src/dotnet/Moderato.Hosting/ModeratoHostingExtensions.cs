@@ -15,22 +15,27 @@ using Moderato.ServiceDefaults;
 namespace Moderato.Hosting;
 
 /// <summary>
-/// The web host in three parts (ADR-0051): <see cref="AddModeratoDefaults"/>, one line per capability (<c>AddModeratoMultiTenancy()</c>,
-/// <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>), then <see cref="UseModerato"/>. The eject (the calls
-/// <see cref="UseModerato"/> makes, in order) is on the package page, section "What UseModerato does".
+/// The web host in three parts (ADR-0051): <see cref="AddModeratoDefaults"/>, one line per capability
+/// (<c>AddModeratoMultiTenancy()</c>, <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>), then
+/// <see cref="UseModerato"/>. The eject (the calls <see cref="UseModerato"/> makes, in order) is on the package page,
+/// section "What UseModerato does".
 /// </summary>
 public static class ModeratoHostingExtensions
 {
     /// <summary>
-    /// Registers what every web host has: the service defaults (telemetry, health, limits, container validation), auditing,
-    /// localization and the request cultures, Problem Details, endpoints (incl. <c>AddAuthorization</c>), ETags, idempotency, the
-    /// OpenAPI conventions and the current user. The host still calls <c>builder.Services.AddOpenApi("v1")</c> itself: ASP.NET Core's
-    /// XML comment generator only intercepts that call in the host project.
+    /// Registers what every web host has: the service defaults (telemetry, health, limits, container validation),
+    /// auditing, localization and the request cultures, Problem Details, endpoints (incl. <c>AddAuthorization</c>),
+    /// ETags, idempotency, the OpenAPI conventions and the current user. The host still calls
+    /// <c>builder.Services.AddOpenApi("v1")</c> itself: ASP.NET Core's XML comment generator only intercepts that call
+    /// in the host project.
     /// </summary>
     /// <param name="builder">The host builder.</param>
-    /// <param name="cultures">The app's cultures; the first is the base language (default culture and last fallback).</param>
+    /// <param name="cultures">The app's cultures; the first is the base language (default culture and last
+    /// fallback).</param>
     /// <returns>The same builder.</returns>
-    public static IHostApplicationBuilder AddModeratoDefaults(this IHostApplicationBuilder builder, IReadOnlyList<string> cultures)
+    public static IHostApplicationBuilder AddModeratoDefaults(
+        this IHostApplicationBuilder builder,
+        IReadOnlyList<string> cultures)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(cultures);
@@ -56,8 +61,9 @@ public static class ModeratoHostingExtensions
     }
 
     /// <summary>
-    /// Bearer tokens only (<c>Authentication:Schemes:Bearer</c>), e.g. for a frontend hosted elsewhere: ASP.NET Core's JWT bearer
-    /// handler as the default scheme. The other choice is the cookie BFF (<c>AddModeratoBff()</c>, <c>Moderato.AspNetCore.Bff</c>).
+    /// Bearer tokens only (<c>Authentication:Schemes:Bearer</c>), e.g. for a frontend hosted elsewhere: ASP.NET Core's
+    /// JWT bearer handler as the default scheme. The other choice is the cookie BFF (<c>AddModeratoBff()</c>,
+    /// <c>Moderato.AspNetCore.Bff</c>).
     /// </summary>
     /// <param name="builder">The host builder.</param>
     /// <returns>The same builder.</returns>
@@ -70,18 +76,23 @@ public static class ModeratoHostingExtensions
     }
 
     /// <summary>
-    /// Builds the pipeline in its order for what the host registered: tenant resolution after <c>AddModeratoMultiTenancy()</c>,
-    /// the sign-in package's middleware and endpoints (<see cref="ISignInPipeline"/>), then the modules, OpenAPI and health endpoints.
+    /// Builds the pipeline in its order for what the host registered: tenant resolution after
+    /// <c>AddModeratoMultiTenancy()</c>, the sign-in package's middleware and endpoints
+    /// (<see cref="ISignInPipeline"/>), then the modules, OpenAPI and health endpoints.
     /// </summary>
     /// <param name="app">The app.</param>
-    /// <param name="beforeAuthentication">Middleware between Problem Details and authentication, e.g. the built frontend.</param>
+    /// <param name="beforeAuthentication">Middleware between Problem Details and authentication, e.g. the built
+    /// frontend.</param>
     /// <returns>The same app.</returns>
-    public static WebApplication UseModerato(this WebApplication app, Action<WebApplication>? beforeAuthentication = null)
+    public static WebApplication UseModerato(
+        this WebApplication app,
+        Action<WebApplication>? beforeAuthentication = null)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         var signIn = app.Services.GetService<ISignInPipeline>();
-        var isMultiTenant = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ITenantResolver));
+        var isMultiTenant = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(
+            typeof(ITenantResolver));
 
         app.UseModeratoServiceDefaults();
         app.UseRequestLocalization();

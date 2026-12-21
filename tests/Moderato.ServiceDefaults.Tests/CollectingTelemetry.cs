@@ -13,10 +13,14 @@ namespace Moderato.ServiceDefaults.Tests;
 public sealed class CollectingTelemetry
 {
     private static async Task<(TestHost Host, InMemoryTelemetry Telemetry)> StartAsync(
-        Dictionary<string, string?>? configuration = null, Action<Microsoft.AspNetCore.Routing.IEndpointRouteBuilder>? map = null)
+        Dictionary<string, string?>? configuration = null,
+        Action<Microsoft.AspNetCore.Routing.IEndpointRouteBuilder>? map = null)
     {
         var telemetry = new InMemoryTelemetry();
-        var host = await TestHost.StartAsync(map: map, build: builder => telemetry.AddTo(builder.Services), configuration: configuration);
+        var host = await TestHost.StartAsync(
+            map: map,
+            build: builder => telemetry.AddTo(builder.Services),
+            configuration: configuration);
         return (host, telemetry);
     }
 
@@ -72,13 +76,19 @@ public sealed class CollectingTelemetry
         await using var _ = host;
         var client = host.CreateClient();
 
-        using var ping = await client.GetAsync(new Uri("/ping", UriKind.Relative), TestContext.Current.CancellationToken);
-        using var live = await client.GetAsync(new Uri("/health/live", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var ping = await client.GetAsync(
+            new Uri("/ping", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        using var live = await client.GetAsync(
+            new Uri("/health/live", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await telemetry.WaitForSpanAsync("GET /ping");
         // Activity sources are process-wide: spans of requests of other hosts running in parallel may show up too.
         Assert.Contains(("Microsoft.AspNetCore", "GET /ping"), telemetry.Spans);
-        Assert.DoesNotContain(telemetry.Spans, span => span.Name.Contains("health", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(
+            telemetry.Spans,
+            span => span.Name.Contains("health", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -86,7 +96,9 @@ public sealed class CollectingTelemetry
     {
         var (host, telemetry) = await StartAsync(map: routes => routes.MapGet("/ping", () => TypedResults.Ok()));
         await using var _ = host;
-        using var ping = await host.CreateClient().GetAsync(new Uri("/ping", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var ping = await host.CreateClient().GetAsync(
+            new Uri("/ping", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.True(host.Services.GetRequiredService<MeterProvider>().ForceFlush(10_000));
 
@@ -100,7 +112,9 @@ public sealed class CollectingTelemetry
         var (host, _) = await StartAsync(new() { ["OTEL_EXPORTER_OTLP_ENDPOINT"] = "http://127.0.0.1:1" });
         await using var _ = host;
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/health/live", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/health/live", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.True(response.IsSuccessStatusCode);
     }
@@ -110,11 +124,15 @@ public sealed class CollectingTelemetry
     {
         var (host, _) = await StartAsync(new()
         {
-            ["APPLICATIONINSIGHTS_CONNECTION_STRING"] = "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=http://127.0.0.1:1/",
+            [
+                "APPLICATIONINSIGHTS_CONNECTION_STRING"] = "InstrumentationKey=00000000-0000-0000-0000-000000000000;"
+                    + "IngestionEndpoint=http://127.0.0.1:1/",
         });
         await using var _ = host;
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/health/live", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/health/live", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.True(response.IsSuccessStatusCode);
     }
@@ -125,7 +143,9 @@ public sealed class CollectingTelemetry
         var (host, _) = await StartAsync();
         await using var _ = host;
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/health/live", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/health/live", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.True(response.IsSuccessStatusCode);
     }

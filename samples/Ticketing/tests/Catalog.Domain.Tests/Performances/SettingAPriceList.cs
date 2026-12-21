@@ -23,7 +23,8 @@ public sealed class SettingAPriceList
     [Fact]
     public void A_price_list_names_every_zone_and_ticket_type_once()
     {
-        var error = PriceList.Create([new Price("Stalls", TicketType.Child, 1000), new Price("Stalls", TicketType.Child, 1200)])
+        var error = PriceList.Create(
+            [new Price("Stalls", TicketType.Child, 1000), new Price("Stalls", TicketType.Child, 1200)])
             .AssertFailure().Is<PerformanceErrors.DuplicatePrice>();
 
         Assert.Equal(("Stalls", TicketType.Child), (error.ZoneName, error.TicketType));
@@ -39,7 +40,9 @@ public sealed class SettingAPriceList
     [Fact]
     public void A_price_for_a_zone_the_hall_does_not_have_is_refused()
     {
-        var error = Draft().SetPriceList(PricesFor(("Gallery", TicketType.Adult, 900)), Hall()).AssertFailure().Is<PerformanceErrors.UnknownZone>();
+        var error = Draft().SetPriceList(
+            PricesFor(("Gallery", TicketType.Adult, 900)),
+            Hall()).AssertFailure().Is<PerformanceErrors.UnknownZone>();
 
         Assert.Equal("Gallery", error.ZoneName);
     }
@@ -49,7 +52,9 @@ public sealed class SettingAPriceList
     {
         var performance = OnSale();
 
-        var error = performance.SetPriceList(PricesFor(("Stalls", TicketType.Adult, 1)), Hall()).AssertFailure().Is<PerformanceErrors.NotDraft>();
+        var error = performance.SetPriceList(
+            PricesFor(("Stalls", TicketType.Adult, 1)),
+            Hall()).AssertFailure().Is<PerformanceErrors.NotDraft>();
 
         Assert.Equal(PerformanceState.OnSale, error.State);
         Assert.Equal(CompletePrices().Prices, performance.PriceList.Prices);

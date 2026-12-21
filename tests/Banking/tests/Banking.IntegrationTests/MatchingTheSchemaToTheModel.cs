@@ -6,7 +6,9 @@ namespace Banking.IntegrationTests;
 
 // <snippet:schema-matches-model>
 // one test per DbContext, on the database the module's own migrations (MigrateUp) migrated.
-/// <summary>The migrations own the schema, the DbContext only maps it (ADR-0005): drift fails here, not in the first query.</summary>
+/// <summary>
+/// The migrations own the schema, the DbContext only maps it (ADR-0005): drift fails here, not in the first query.
+/// </summary>
 [Trait("Category", "slow")]
 public sealed class MatchingTheSchemaToTheModel(
     BankingApi api

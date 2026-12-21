@@ -3,8 +3,8 @@ using Hangfire.States;
 namespace Moderato.Jobs.Hangfire;
 
 /// <summary>
-/// Carries out the outcome <see cref="HangfireJobRunner"/> left in the perform context: replaces the worker's succeeded state
-/// by the retry (scheduled, attempt + 1) or dead (failed) state. Hangfire's own retry never runs.
+/// Carries out the outcome <see cref="HangfireJobRunner"/> left in the perform context: replaces the worker's succeeded
+/// state by the retry (scheduled, attempt + 1) or dead (failed) state. Hangfire's own retry never runs.
 /// </summary>
 internal sealed class OutcomeStateFilter(
     TimeProvider time

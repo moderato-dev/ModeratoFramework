@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace Moderato.Messaging.AzureServiceBus;
 
 /// <summary>
-/// Runs one session processor per subscription of the host's registry (opt-in: provisions the topology first). Stopping lets the
-/// handlers in flight finish; the host's shutdown timeout cancels them (their messages are then redelivered).
+/// Runs one session processor per subscription of the host's registry (opt-in: provisions the topology first). Stopping
+/// lets the handlers in flight finish; the host's shutdown timeout cancels them (their messages are then redelivered).
 /// </summary>
 internal sealed partial class ServiceBusProcessorHost(
     ServiceBusConnection connection,
@@ -27,7 +27,9 @@ internal sealed partial class ServiceBusProcessorHost(
     private bool _isAbortReleased;
     private readonly ILogger _logger = loggers.CreateLogger<ServiceBusProcessorHost>();
 
-    /// <summary>The processors started; zero when <see cref="AzureServiceBusOptions.IsReceivingEnabled"/> is off.</summary>
+    /// <summary>
+    /// The processors started; zero when <see cref="AzureServiceBusOptions.IsReceivingEnabled"/> is off.
+    /// </summary>
     internal int ProcessorCount
     {
         get
@@ -55,23 +57,33 @@ internal sealed partial class ServiceBusProcessorHost(
             return;
         }
 
-        var retry = new ConsumerRetry(settings.RetryBaseDelay, settings.RetryMaxDelay, topology.Settings.MaxDeliveryCount);
+        var retry = new ConsumerRetry(
+            settings.RetryBaseDelay,
+            settings.RetryMaxDelay,
+            topology.Settings.MaxDeliveryCount);
         var consumerLogger = loggers.CreateLogger<SubscriptionConsumer>();
         foreach (var subscription in topology.Subscriptions)
         {
             var consumer = new SubscriptionConsumer(subscription, pump, retry, time, metrics, consumerLogger);
-            var processor = client.CreateSessionProcessor(subscription.Topic, subscription.Name, new ServiceBusSessionProcessorOptions
-            {
-                AutoCompleteMessages = false,
-                ReceiveMode = ServiceBusReceiveMode.PeekLock,
-                MaxConcurrentSessions = settings.MaxConcurrentSessions,
-                MaxConcurrentCallsPerSession = 1,
-                PrefetchCount = settings.PrefetchCount,
-                SessionIdleTimeout = settings.SessionIdleTimeout,
-                MaxAutoLockRenewalDuration = settings.MaxAutoLockRenewalDuration,
-                Identifier = subscription.Subscription,
-            });
-            processor.ProcessMessageAsync += args => consumer.ConsumeAsync(args.Message, new SessionSettlement(args), args.CancellationToken, _abort.Token);
+            var processor = client.CreateSessionProcessor(
+                subscription.Topic,
+                subscription.Name,
+                new ServiceBusSessionProcessorOptions
+                {
+                    AutoCompleteMessages = false,
+                    ReceiveMode = ServiceBusReceiveMode.PeekLock,
+                    MaxConcurrentSessions = settings.MaxConcurrentSessions,
+                    MaxConcurrentCallsPerSession = 1,
+                    PrefetchCount = settings.PrefetchCount,
+                    SessionIdleTimeout = settings.SessionIdleTimeout,
+                    MaxAutoLockRenewalDuration = settings.MaxAutoLockRenewalDuration,
+                    Identifier = subscription.Subscription,
+                });
+            processor.ProcessMessageAsync += args => consumer.ConsumeAsync(
+                args.Message,
+                new SessionSettlement(args),
+                args.CancellationToken,
+                _abort.Token);
             processor.ProcessErrorAsync += args =>
             {
                 LogProcessorError(args.Exception, subscription.Subscription, args.ErrorSource);
@@ -103,8 +115,12 @@ internal sealed partial class ServiceBusProcessorHost(
             processors = [.. _processors];
         }
 
-        using var abortOnTimeout = cancellationToken.Register(static state => ((ServiceBusProcessorHost)state!).Abort(), this);
-        await Task.WhenAll(processors.Select(processor => processor.StopProcessingAsync(CancellationToken.None))).ConfigureAwait(false);
+        using var abortOnTimeout = cancellationToken.Register(
+            static state => ((ServiceBusProcessorHost)state!).Abort(),
+            this);
+        await Task.WhenAll(
+            processors.Select(
+                processor => processor.StopProcessingAsync(CancellationToken.None))).ConfigureAwait(false);
     }
 
     public async ValueTask DisposeAsync()
@@ -127,7 +143,8 @@ internal sealed partial class ServiceBusProcessorHost(
             await processor.DisposeAsync().ConfigureAwait(false);
         }
 
-        // After the processors: their handlers read (and a late stop timeout cancels) the abort token until they are gone.
+        // After the processors: their handlers read (and a late stop timeout cancels) the abort token until they are
+        // gone.
         lock (_gate)
         {
             _isAbortReleased = true;
@@ -149,22 +166,30 @@ internal sealed partial class ServiceBusProcessorHost(
     [LoggerMessage(1, LogLevel.Information, "Started {Count} Service Bus session processors")]
     private partial void LogStarted(int count);
 
-    [LoggerMessage(3, LogLevel.Information, "Service Bus receiving is off: this host only sends; another host handles the {Count} subscriptions")]
+    [LoggerMessage(
+        3,
+        LogLevel.Information,
+        "Service Bus receiving is off: this host only sends; another host handles the {Count} subscriptions")]
     private partial void LogReceivingDisabled(int count);
 
-    [LoggerMessage(2, LogLevel.Error, "Service Bus processor of subscription {Subscription} failed ({ErrorSource}); it keeps running")]
+    [LoggerMessage(
+        2,
+        LogLevel.Error,
+        "Service Bus processor of subscription {Subscription} failed ({ErrorSource}); it keeps running")]
     private partial void LogProcessorError(Exception exception, string subscription, ServiceBusErrorSource errorSource);
 
     private sealed class SessionSettlement(
         ProcessSessionMessageEventArgs args
     ) : IMessageSettlement
     {
-        public Task CompleteAsync(CancellationToken cancellationToken) => args.CompleteMessageAsync(args.Message, cancellationToken);
+        public Task CompleteAsync(CancellationToken cancellationToken) =>
+            args.CompleteMessageAsync(args.Message, cancellationToken);
 
         public Task DeadLetterAsync(string reason, string description, CancellationToken cancellationToken) =>
             args.DeadLetterMessageAsync(args.Message, reason, description, cancellationToken);
 
-        public Task AbandonAsync(CancellationToken cancellationToken) => args.AbandonMessageAsync(args.Message, propertiesToModify: null, cancellationToken);
+        public Task AbandonAsync(CancellationToken cancellationToken) =>
+            args.AbandonMessageAsync(args.Message, propertiesToModify: null, cancellationToken);
 
         public void ReleaseSession() => args.ReleaseSession();
     }

@@ -24,10 +24,14 @@ using Moderato.StronglyTypedValues;
 
 namespace Catalog.Module;
 
-/// <summary>The Catalog module: halls and performances. Host: <c>builder.AddModule&lt;CatalogModule&gt;()</c>.</summary>
+/// <summary>
+/// The Catalog module: halls and performances. Host: <c>builder.AddModule&lt;CatalogModule&gt;()</c>.
+/// </summary>
 public sealed class CatalogModule : IModule, IModuleWithEndpoints
 {
-    /// <summary>The daily run of <see cref="CompletePastPerformancesJob"/>: 04:00 in the organisers' time zone.</summary>
+    /// <summary>
+    /// The daily run of <see cref="CompletePastPerformancesJob"/>: 04:00 in the organisers' time zone.
+    /// </summary>
     private const string CompletePastPerformancesCron = "0 4 * * *";
 
     /// <summary>The organisers' time zone (IANA).</summary>
@@ -41,7 +45,8 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
     {
         services.AddStronglyTypedValues(CatalogStronglyTypedValues.Catalog);
         services.AddPermissions(CatalogPermissions.All);
-        services.AddModeratoLocalization(localization => localization.AddResources(CatalogMessages.Assembly, CatalogMessages.GetParameters));
+        services.AddModeratoLocalization(
+            localization => localization.AddResources(CatalogMessages.Assembly, CatalogMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("hall", AuditLevel.Full)
             .Entity("performance", AuditLevel.Full));

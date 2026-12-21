@@ -4,7 +4,9 @@ using Moderato.Contracts;
 
 namespace Catalog.Application.Contracts.Performances;
 
-/// <summary>A new performance in a hall: in the future, at least 60 minutes from the hall's other performances.</summary>
+/// <summary>
+/// A new performance in a hall: in the future, at least 60 minutes from the hall's other performances.
+/// </summary>
 public sealed record SchedulePerformanceRequest
 {
     /// <summary>The hall.</summary>

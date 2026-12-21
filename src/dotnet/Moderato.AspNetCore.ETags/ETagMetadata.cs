@@ -3,9 +3,10 @@ using Moderato.AspNetCore.Endpoints;
 namespace Moderato.AspNetCore.ETags;
 
 /// <summary>
-/// Endpoint metadata of <see cref="ETagEndpointConventionBuilderExtensions.ProducesETag"/>: the success response carries
-/// <see cref="ResponseHeaderName"/>; <see cref="ConditionalHeaderName"/> may turn it into 304. The OpenAPI document reads it as
-/// <see cref="IResponseHeaderMetadata"/> (<c>ETag</c>) and <see cref="IRequestHeaderMetadata"/> (optional <c>If-None-Match</c>).
+/// Endpoint metadata of <see cref="ETagEndpointConventionBuilderExtensions.ProducesETag"/>: the success response
+/// carries <see cref="ResponseHeaderName"/>; <see cref="ConditionalHeaderName"/> may turn it into 304. The OpenAPI
+/// document reads it as <see cref="IResponseHeaderMetadata"/> (<c>ETag</c>) and <see cref="IRequestHeaderMetadata"/>
+/// (optional <c>If-None-Match</c>).
 /// </summary>
 public sealed class ETagMetadata : IResponseHeaderMetadata, IRequestHeaderMetadata
 {
@@ -24,7 +25,8 @@ public sealed class ETagMetadata : IResponseHeaderMetadata, IRequestHeaderMetada
 
     /// <summary>What the client does with it.</summary>
     public string Description { get; } =
-        "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.";
+        "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as "
+        + "If-Match to update.";
 
     /// <summary>What the client sends as <see cref="ConditionalHeaderName"/>.</summary>
     public string ConditionalDescription { get; } =

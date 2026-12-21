@@ -38,9 +38,13 @@ public sealed class RegisteringProblemDetails
     [Fact]
     public void Options_are_set_by_the_callback()
     {
-        using var provider = Build(services => services.AddModeratoProblemDetails(options => options.ErrorTypeBaseUri = new Uri("https://errors.example.com/")));
+        using var provider = Build(
+            services => services.AddModeratoProblemDetails(
+                options => options.ErrorTypeBaseUri = new Uri("https://errors.example.com/")));
 
-        Assert.Equal(new Uri("https://errors.example.com/"), provider.GetRequiredService<IOptions<ModeratoProblemDetailsOptions>>().Value.ErrorTypeBaseUri);
+        Assert.Equal(
+            new Uri("https://errors.example.com/"),
+            provider.GetRequiredService<IOptions<ModeratoProblemDetailsOptions>>().Value.ErrorTypeBaseUri);
     }
 
     private static IList<IValidatableInfoResolver> Resolvers(ServiceProvider provider) =>
@@ -51,6 +55,7 @@ public sealed class RegisteringProblemDetails
         var services = new ServiceCollection();
         services.AddLogging();
         configure(services);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }

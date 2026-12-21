@@ -28,7 +28,9 @@ public sealed class MarkingRowsAsTenantOwned
     {
         using var db = NotesDbContext.Create(Tenants.Acme);
 
-        Assert.Contains(NoteType(db).GetIndexes(), index => index.Properties is [{ Name: TenantOwnership.TenantIdProperty }]);
+        Assert.Contains(
+            NoteType(db).GetIndexes(),
+            index => index.Properties is [{ Name: TenantOwnership.TenantIdProperty }]);
     }
 
     [Fact]
@@ -77,7 +79,9 @@ public sealed class MarkingRowsAsTenantOwned
     }
 
     private sealed class AnonymousFilterDbContext()
-        : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").UseTenantIsolation().Options), ITenantIsolatedDbContext
+        : DbContext(
+            new DbContextOptionsBuilder().UseSqlServer(
+                "Server=unused").UseTenantIsolation().Options), ITenantIsolatedDbContext
     {
         public TenantIsolation TenantIsolation { get; } = new(new FixedTenantContext(Tenants.Acme));
 
@@ -88,13 +92,16 @@ public sealed class MarkingRowsAsTenantOwned
     private sealed class NotIsolatedDbContext()
         : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").UseTenantIsolation().Options)
     {
-        protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<NoteRow>().IsTenantOwned();
+        protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+            modelBuilder.Entity<NoteRow>().IsTenantOwned();
     }
 
-    private sealed class NotConfiguredDbContext() : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options), ITenantIsolatedDbContext
+    private sealed class NotConfiguredDbContext() : DbContext(
+        new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options), ITenantIsolatedDbContext
     {
         public TenantIsolation TenantIsolation { get; } = new(new FixedTenantContext(Tenants.Acme));
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<NoteRow>().IsTenantOwned();
+        protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+            modelBuilder.Entity<NoteRow>().IsTenantOwned();
     }
 }

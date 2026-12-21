@@ -2,8 +2,9 @@ namespace Moderato.Messaging;
 
 /// <summary>
 /// The consumer's idempotency record of one module, registered keyed by module name (scoped). Implemented by
-/// <c>Moderato.EntityFrameworkCore.Outbox</c> (row in the module's DbContext, committed by the handler's own <c>SaveChanges</c>)
-/// and <c>Moderato.Messaging.InProcess</c> (in memory). Every implementation passes <c>InboxStoreContract</c>.
+/// <c>Moderato.EntityFrameworkCore.Outbox</c> (row in the module's DbContext, committed by the handler's own
+/// <c>SaveChanges</c>) and <c>Moderato.Messaging.InProcess</c> (in memory). Every implementation passes
+/// <c>InboxStoreContract</c>.
 /// </summary>
 public interface IInboxStore
 {

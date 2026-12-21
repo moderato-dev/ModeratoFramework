@@ -7,9 +7,10 @@ using Xunit.Sdk;
 namespace Moderato.Testing.Integration.EntityFrameworkCore.Tests;
 
 /// <summary>
-/// The migrations own the schema and the DbContext only maps it (ADR-0005), so a test compares the two: every mapped table,
-/// column (store type, nullability, identity), key, unique index and sequence must exist as mapped, and a NOT NULL column the
-/// model does not know needs a default. Names compare case-insensitively, as SQL Server does. Every difference is listed at once.
+/// The migrations own the schema and the DbContext only maps it (ADR-0005), so a test compares the two: every mapped
+/// table, column (store type, nullability, identity), key, unique index and sequence must exist as mapped, and a NOT
+/// NULL column the model does not know needs a default. Names compare case-insensitively, as SQL Server does. Every
+/// difference is listed at once.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -53,7 +54,9 @@ public sealed class MatchingTheSchemaToTheModel(
 
     [Fact]
     public async Task Another_store_type_fails() =>
-        await AssertFailsWith(ShopModel.OtherLength, "column shop.Products.Name: model nvarchar(200), database nvarchar(100)");
+        await AssertFailsWith(
+            ShopModel.OtherLength,
+            "column shop.Products.Name: model nvarchar(200), database nvarchar(100)");
 
     [Fact]
     public async Task Another_nullability_fails() =>
@@ -61,11 +64,15 @@ public sealed class MatchingTheSchemaToTheModel(
 
     [Fact]
     public async Task A_column_the_model_generates_as_identity_that_is_none_fails() =>
-        await AssertFailsWith(ShopModel.ProductIdAsIdentity, "column shop.Products.Id: model identity, database not identity");
+        await AssertFailsWith(
+            ShopModel.ProductIdAsIdentity,
+            "column shop.Products.Id: model identity, database not identity");
 
     [Fact]
     public async Task An_identity_column_the_model_sets_itself_fails() =>
-        await AssertFailsWith(ShopModel.OrderIdSetByTheModel, "column shop.Orders.Id: model not identity, database identity");
+        await AssertFailsWith(
+            ShopModel.OrderIdSetByTheModel,
+            "column shop.Orders.Id: model not identity, database identity");
 
     [Fact]
     public async Task Another_primary_key_fails() =>
@@ -81,15 +88,21 @@ public sealed class MatchingTheSchemaToTheModel(
 
     [Fact]
     public async Task Another_sequence_increment_fails() =>
-        await AssertFailsWith(ShopModel.OtherSequenceIncrement, "sequence shop.OrderNumbers: model bigint increment 10, database bigint increment 1");
+        await AssertFailsWith(
+            ShopModel.OtherSequenceIncrement,
+            "sequence shop.OrderNumbers: model bigint increment 10, database bigint increment 1");
 
     [Fact]
     public async Task Another_sequence_type_fails() =>
-        await AssertFailsWith(ShopModel.OtherSequenceType, "sequence shop.OrderNumbers: model int increment 1, database bigint increment 1");
+        await AssertFailsWith(
+            ShopModel.OtherSequenceType,
+            "sequence shop.OrderNumbers: model int increment 1, database bigint increment 1");
 
     [Fact]
     public async Task A_required_column_without_a_default_that_the_model_does_not_map_fails() =>
-        await AssertFailsWith(ShopModel.OrdersWithoutMandatory, "column shop.Orders.Mandatory is NOT NULL without a default and not in the model");
+        await AssertFailsWith(
+            ShopModel.OrdersWithoutMandatory,
+            "column shop.Orders.Mandatory is NOT NULL without a default and not in the model");
 
     [Fact]
     public async Task Every_difference_is_listed_in_one_failure()
@@ -113,13 +126,19 @@ public sealed class MatchingTheSchemaToTheModel(
     }
 }
 
-/// <summary>A schema made by a migration: products with a unique name, orders with an identity and a required column, a sequence.</summary>
+/// <summary>
+/// A schema made by a migration: products with a unique name, orders with an identity and a required column, a
+/// sequence.
+/// </summary>
 public sealed class ShopDatabase(
     TestSqlServer sqlServer
 ) : DatabaseFixture(sqlServer)
 {
     public ShopContext Context(ShopModel model) =>
-        new(new DbContextOptionsBuilder<ShopContext>().UseSqlServer(Database.ConnectionString).Options) { Scenario = model };
+        new(new DbContextOptionsBuilder<ShopContext>().UseSqlServer(Database.ConnectionString).Options)
+        {
+            Scenario = model
+        };
 
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
@@ -208,7 +227,9 @@ public sealed class ShopContext(
         if (model == ShopModel.OtherSequenceType)
             modelBuilder.HasSequence<int>("OrderNumbers");
         else
-            modelBuilder.HasSequence<long>(model == ShopModel.MissingSequence ? "InvoiceNumbers" : "OrderNumbers").IncrementsBy(model == ShopModel.OtherSequenceIncrement ? 10 : 1);
+            modelBuilder.HasSequence<long>(model == ShopModel.MissingSequence
+                ? "InvoiceNumbers"
+                : "OrderNumbers").IncrementsBy(model == ShopModel.OtherSequenceIncrement ? 10 : 1);
         modelBuilder.Entity<Product>(product =>
         {
             product.ToTable(isOtherCase ? "products" : "Products");
@@ -218,7 +239,9 @@ public sealed class ShopContext(
                 product.Property(p => p.Id).UseIdentityColumn();
             else
                 product.Property(p => p.Id).ValueGeneratedNever();
-            product.Property(p => p.Name).HasMaxLength(model == ShopModel.OtherLength ? 200 : 100).HasColumnName(isOtherCase ? "NAME" : "Name");
+            product.Property(p => p.Name).HasMaxLength(model == ShopModel.OtherLength
+                ? 200
+                : 100).HasColumnName(isOtherCase ? "NAME" : "Name");
             product.HasIndex(p => p.Name).IsUnique();
             product.Property(p => p.Price).HasPrecision(19, 2);
             product.Property(p => p.Code).HasMaxLength(20).IsUnicode(false);
@@ -244,5 +267,6 @@ public sealed class ShopContext(
 /// <summary>The model cache key of <see cref="ShopContext"/>: its type and its scenario.</summary>
 public sealed class PerShopModel : IModelCacheKeyFactory
 {
-    public object Create(DbContext context, bool designTime) => (context.GetType(), ((ShopContext)context).Scenario, designTime);
+    public object Create(DbContext context, bool designTime) =>
+        (context.GetType(), ((ShopContext)context).Scenario, designTime);
 }

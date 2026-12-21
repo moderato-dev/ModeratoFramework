@@ -1,14 +1,20 @@
 // Wire-up, then delete this comment:
-//   Id: Domain.Shared needs [StronglyTypedId(GuidKind.SqlServerSequential)] public readonly partial record struct ModeratoAggregateId(Guid Value); (once per aggregate; the contracts use it), and the module's Install registers the catalog: uncomment services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog) (using Moderato.StronglyTypedValues).
-//   Route: the generated route is the resource route of the area; a second command or query on the same area needs its own (api.md).
+//   Id: Domain.Shared needs [StronglyTypedId(GuidKind.SqlServerSequential)] public readonly partial record struct
+// ModeratoAggregateId(Guid Value); (once per aggregate; the contracts use it), and the module's Install registers the
+// catalog: uncomment services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog) (using
+// Moderato.StronglyTypedValues).
+//   Route: the generated route is the resource route of the area; a second command or query on the same area needs its
+// own (api.md).
 //   Module (src/ModeratoModule/ModeratoModule.Module/ModeratoModuleModule.cs):
 //     Install:       services.AddScoped<ModeratoFeatureHandler>();
 //     MapEndpoints:  app.Map<ModeratoFeatureEndpoint>();            (plus the two usings)
 //#if (requiresPermission)
-//   Permissions (ModeratoModule.Application.Contracts): add ModeratoFeaturePermissions.Required to ModeratoModulePermissions.All.
+//   Permissions (ModeratoModule.Application.Contracts): add ModeratoFeaturePermissions.Required to
+// ModeratoModulePermissions.All.
 //#endif
 //#if (isCommand)
-//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json): "moderato-area.moderato-feature-not-allowed": "<text>".
+//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json):
+// "moderato-area.moderato-feature-not-allowed": "<text>".
 //#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -27,14 +33,21 @@ using Moderato.Contracts;
 namespace ModeratoModule.Api.ModeratoArea;
 
 //#if (isCommand)
-/// <summary><c>POST /api/moderato-module/moderato-area</c>: ModeratoFeature (the resource route; an action on one resource is <c>POST /moderato-area/{id}/moderato-feature</c>).</summary>
+/// <summary>
+/// <c>POST /api/moderato-module/moderato-area</c>: ModeratoFeature (the resource route; an action on one resource is
+/// <c>POST /moderato-area/{id}/moderato-feature</c>).
+/// </summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/moderato-area",
-            ([FromBody] ModeratoFeatureRequest request, [FromServices] ModeratoFeatureHandler handler, CancellationToken cancellationToken) =>
-                handler.HandleAsync(request, cancellationToken).ToOk())   // errors by kind; overrides: results-and-errors.md
+            (
+                [FromBody] ModeratoFeatureRequest request,
+                [FromServices] ModeratoFeatureHandler handler,
+                CancellationToken cancellationToken) =>
+                // errors by kind; overrides: results-and-errors.md
+                handler.HandleAsync(request, cancellationToken).ToOk())
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")
 //#if (requiresPermission)
@@ -53,7 +66,10 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/moderato-area",
-            async ([AsParameters] ModeratoFeatureQuery query, [FromServices] ModeratoFeatureHandler handler, CancellationToken cancellationToken) =>
+            async (
+                [AsParameters] ModeratoFeatureQuery query,
+                [FromServices] ModeratoFeatureHandler handler,
+                CancellationToken cancellationToken) =>
                 TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")

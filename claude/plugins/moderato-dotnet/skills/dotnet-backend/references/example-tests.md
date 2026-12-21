@@ -11,7 +11,13 @@ internal static class StoredCustomers
     public static readonly CustomerId Id = new(7);
 
     public static Customer Active(string? onlineBankingUserId = null) =>
-        Customer.FromStorage(Id, CustomerName.From("Ada Lovelace"), onlineBankingUserId, isBlocked: false, primaryAccount: null, version: 1);
+        Customer.FromStorage(
+            Id,
+            CustomerName.From("Ada Lovelace"),
+            onlineBankingUserId,
+            isBlocked: false,
+            primaryAccount: null,
+            version: 1);
 }
 
 // Banking.Domain.Tests/Accounts/OpeningAnAccount.cs
@@ -29,7 +35,9 @@ public sealed class OpeningAnAccount
         var second = Account.Open(StoredCustomers.Active(), openAccounts: 1, Savings, Time).AssertSuccess();
 
         var opened = first.AssertRaised<AccountOpened>();
-        Assert.Equal((first.Id, StoredCustomers.Id, Savings, Time.GetUtcNow(), true), (opened.AccountId, opened.CustomerId, opened.Name, opened.OpenedAt, opened.IsFirstAccount));
+        Assert.Equal(
+            (first.Id, StoredCustomers.Id, Savings, Time.GetUtcNow(), true),
+            (opened.AccountId, opened.CustomerId, opened.Name, opened.OpenedAt, opened.IsFirstAccount));
         Assert.False(second.AssertRaised<AccountOpened>().IsFirstAccount);
     }
 
@@ -71,7 +79,9 @@ public sealed class OpeningAnAccount(
             await teller.OpenAccountAsync(customerId, $"Account {i}");
         teller.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
 
-        using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Sixth" });
+        using var response = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Sixth" });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
         Assert.Equal((5, 6), (problem.GetParameter<int>("maximum"), problem.GetParameter<int>("actual")));
@@ -102,7 +112,10 @@ public sealed class OpeningAnAccount(
 ```csharp
 // Banking.IntegrationTests/Flows/WelcomingANewCustomer.cs
 await api.RelayAsync(Cancellation); // every module's outbox to its subscribers
-await api.Jobs.AdvanceAsync(TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
+await api.Jobs.AdvanceAsync(
+    TimeSpan.FromDays(AccountConstants.WelcomeBonusDelayInDays) - TimeSpan.FromMinutes(1),
+    api.Time.Advance,
+    Cancellation);
 var beforeTheWeek = await teller.GetJsonAsync($"/api/banking/accounts/{accountId}");
 await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(1), api.Time.Advance, Cancellation);
 ```

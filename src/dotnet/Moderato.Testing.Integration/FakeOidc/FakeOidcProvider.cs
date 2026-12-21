@@ -9,11 +9,11 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace Moderato.Testing.Integration;
 
 /// <summary>
-/// A fake OpenID Connect provider for tests and local runs (ADR-0036, instead of Keycloak): discovery, JWKS, the authorization
-/// code flow with PKCE (S256 only) and sign-out, RS256 ID tokens with a key made at start. The token endpoint checks the client,
-/// the redirect URI and the PKCE verifier, so an app that skips PKCE fails as it would at a real provider. In-process
-/// (<see cref="Authorize(Uri, FakeOidcUser)"/> + <see cref="CreateBackchannelHandler"/>) or as a process
-/// (<see cref="FakeOidcHostingExtensions"/>). Never in production: no passwords, anyone may pick any user.
+/// A fake OpenID Connect provider for tests and local runs (ADR-0036, instead of Keycloak): discovery, JWKS, the
+/// authorization code flow with PKCE (S256 only) and sign-out, RS256 ID tokens with a key made at start. The token
+/// endpoint checks the client, the redirect URI and the PKCE verifier, so an app that skips PKCE fails as it would at a
+/// real provider. In-process (<see cref="Authorize(Uri, FakeOidcUser)"/> + <see cref="CreateBackchannelHandler"/>) or
+/// as a process (<see cref="FakeOidcHostingExtensions"/>). Never in production: no passwords, anyone may pick any user.
 /// </summary>
 public sealed class FakeOidcProvider : IDisposable
 {
@@ -39,7 +39,8 @@ public sealed class FakeOidcProvider : IDisposable
             throw new InvalidOperationException($"{FakeOidcProviderOptions.SectionName}:ClientId is required.");
 
         _options = options;
-#pragma warning disable MOD0302 // Run as a process, the provider issues tokens on the real clock; tests pass their fake one.
+        // Run as a process, the provider issues tokens on the real clock; tests pass their fake one.
+#pragma warning disable MOD0302
         _time = time ?? TimeProvider.System;
 #pragma warning restore MOD0302
         _issuer = options.Issuer.ToString().TrimEnd('/');
@@ -65,29 +66,43 @@ public sealed class FakeOidcProvider : IDisposable
     /// <summary>The end-session endpoint.</summary>
     public Uri EndSessionEndpoint { get; }
 
-    /// <summary>The users the sign-in page offers: <see cref="FakeOidcProviderOptions.Users"/> and the personas file.</summary>
+    /// <summary>
+    /// The users the sign-in page offers: <see cref="FakeOidcProviderOptions.Users"/> and the personas file.
+    /// </summary>
     public IReadOnlyList<FakeOidcUser> Users { get; }
 
     /// <summary>The form fields of the last token request.</summary>
-    public IReadOnlyDictionary<string, string> LastTokenRequest { get; private set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, string> LastTokenRequest { get; private set; } =
+        new Dictionary<string, string>();
 
-    /// <summary>Reads a <c>personas.json</c>: a JSON array of <c>{ "id", "name", "tenant", "roles": [], "email" }</c>.</summary>
+    /// <summary>
+    /// Reads a <c>personas.json</c>: a JSON array of <c>{ "id", "name", "tenant", "roles": [], "email" }</c>.
+    /// </summary>
     /// <param name="path">The file.</param>
     /// <returns>The users.</returns>
-    /// <exception cref="InvalidOperationException">The file is missing, not such an array, or a persona has no id or name.</exception>
+    /// <exception cref="InvalidOperationException">The file is missing, not such an array, or a persona has no id or
+    /// name.</exception>
     public static IReadOnlyList<FakeOidcUser> ReadPersonas(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         try
         {
-            var personas = JsonSerializer.Deserialize<List<Persona>>(File.ReadAllText(path), JsonSerializerOptions.Web) ?? [];
+            var personas =
+                JsonSerializer.Deserialize<List<Persona>>(File.ReadAllText(path), JsonSerializerOptions.Web) ?? [];
             return [.. personas.Select(persona => persona is { Id: { Length: > 0 } id, Name: { Length: > 0 } name }
-                ? new FakeOidcUser(id, name) { Tenant = persona.Tenant, Roles = persona.Roles ?? [], Email = persona.Email, Claims = persona.Claims }
+                ? new FakeOidcUser(id, name) {
+                    Tenant = persona.Tenant,
+                    Roles = persona.Roles ?? [],
+                    Email = persona.Email,
+                    Claims = persona.Claims
+                }
                 : throw new InvalidOperationException($"Every persona in {path} needs an id and a name."))];
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
-            throw new InvalidOperationException($"The personas file {path} cannot be read: {exception.Message}", exception);
+            throw new InvalidOperationException(
+                $"The personas file {path} cannot be read: {exception.Message}",
+                exception);
         }
     }
 
@@ -138,7 +153,8 @@ public sealed class FakeOidcProvider : IDisposable
     {
         ArgumentNullException.ThrowIfNull(authorizationRequest);
         return Authorize(authorizationRequest, Users.FirstOrDefault(user => user.Id == userId)
-            ?? throw new FakeOidcException($"Unknown user '{userId}'. Known: {string.Join(", ", Users.Select(user => user.Id))}."));
+            ?? throw new FakeOidcException(
+                $"Unknown user '{userId}'. Known: {string.Join(", ", Users.Select(user => user.Id))}."));
     }
 
     /// <summary>Any user signs in at the authorize endpoint (tests make their own users).</summary>
@@ -150,8 +166,13 @@ public sealed class FakeOidcProvider : IDisposable
     {
         ArgumentNullException.ThrowIfNull(authorizationRequest);
         ArgumentNullException.ThrowIfNull(user);
-        if (!string.Equals(authorizationRequest.GetLeftPart(UriPartial.Path), AuthorizationEndpoint.ToString(), StringComparison.Ordinal))
-            throw new FakeOidcException($"Not the authorize endpoint: {authorizationRequest.GetLeftPart(UriPartial.Path)}; expected {AuthorizationEndpoint}.");
+        if (!string.Equals(
+            authorizationRequest.GetLeftPart(UriPartial.Path),
+            AuthorizationEndpoint.ToString(),
+            StringComparison.Ordinal))
+            throw new FakeOidcException(
+                $"Not the authorize endpoint: {authorizationRequest.GetLeftPart(UriPartial.Path)}; expected "
+                + $"{AuthorizationEndpoint}.");
 
         return Authorize(Parameters(authorizationRequest), user);
     }
@@ -161,14 +182,23 @@ public sealed class FakeOidcProvider : IDisposable
     {
         var redirectUri = ValidateAuthorizationRequest(request);
         var code = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
-        _codes[code] = new PendingCode(user, redirectUri, request["code_challenge"], request.GetValueOrDefault("nonce"));
+        _codes[code] = new PendingCode(
+            user,
+            redirectUri,
+            request["code_challenge"],
+            request.GetValueOrDefault("nonce"));
         var fields = new Dictionary<string, string>(StringComparer.Ordinal) { ["code"] = code, ["iss"] = _issuer };
         if (request.GetValueOrDefault("state") is { Length: > 0 } state)
             fields["state"] = state;
-        return new FakeOidcAuthorization(new Uri(redirectUri), fields, request.GetValueOrDefault("response_mode") == "query" ? "query" : "form_post");
+        return new FakeOidcAuthorization(
+            new Uri(redirectUri),
+            fields,
+            request.GetValueOrDefault("response_mode") == "query" ? "query" : "form_post");
     }
 
-    /// <summary>Checks client, response type, redirect URI and PKCE of an authorize request; returns the redirect URI.</summary>
+    /// <summary>
+    /// Checks client, response type, redirect URI and PKCE of an authorize request; returns the redirect URI.
+    /// </summary>
     internal string ValidateAuthorizationRequest(IReadOnlyDictionary<string, string> request)
     {
         if (request.GetValueOrDefault("client_id") != _options.ClientId)
@@ -176,18 +206,24 @@ public sealed class FakeOidcProvider : IDisposable
 
         var redirectUri = request.GetValueOrDefault("redirect_uri") ?? "";
         if (!_options.RedirectUris.Contains(redirectUri, StringComparer.Ordinal))
-            throw new FakeOidcException($"redirect_uri '{redirectUri}' is not registered ({FakeOidcProviderOptions.SectionName}:RedirectUris).");
+            throw new FakeOidcException(
+                $"redirect_uri '{redirectUri}' is not registered "
+                + $"({FakeOidcProviderOptions.SectionName}:RedirectUris).");
 
         if (request.GetValueOrDefault("response_type") != "code")
             throw new FakeOidcException("Only response_type=code is supported.");
 
-        if (request.GetValueOrDefault("code_challenge_method") != "S256" || string.IsNullOrEmpty(request.GetValueOrDefault("code_challenge")))
+        if (request.GetValueOrDefault("code_challenge_method") != "S256" || string.IsNullOrEmpty(
+            request.GetValueOrDefault("code_challenge")))
             throw new FakeOidcException("PKCE is required: code_challenge with code_challenge_method=S256.");
 
         return redirectUri;
     }
 
-    /// <summary>The token endpoint: redeems a code once, for the client and redirect URI it was issued to, with the PKCE verifier.</summary>
+    /// <summary>
+    /// The token endpoint: redeems a code once, for the client and redirect URI it was issued to, with the PKCE
+    /// verifier.
+    /// </summary>
     /// <param name="form">The form fields of the token request.</param>
     /// <returns>The tokens, or an OAuth error.</returns>
     public FakeOidcTokenResponse Token(IReadOnlyDictionary<string, string> form)
@@ -195,7 +231,8 @@ public sealed class FakeOidcProvider : IDisposable
         ArgumentNullException.ThrowIfNull(form);
         LastTokenRequest = form;
         if (form.GetValueOrDefault("client_id") != _options.ClientId
-            || (!string.IsNullOrEmpty(_options.ClientSecret) && form.GetValueOrDefault("client_secret") != _options.ClientSecret))
+            || (!string.IsNullOrEmpty(
+                _options.ClientSecret) && form.GetValueOrDefault("client_secret") != _options.ClientSecret))
             return Error(HttpStatusCode.Unauthorized, "invalid_client");
 
         if (form.GetValueOrDefault("grant_type") != "authorization_code")
@@ -217,7 +254,8 @@ public sealed class FakeOidcProvider : IDisposable
 
     /// <summary>The end-session endpoint: where the browser goes after signing out.</summary>
     /// <param name="endSessionRequest">The end-session URL the app redirected the browser to.</param>
-    /// <returns>The registered <c>post_logout_redirect_uri</c> with the <c>state</c>, or the issuer without one.</returns>
+    /// <returns>The registered <c>post_logout_redirect_uri</c> with the <c>state</c>, or the issuer without
+    /// one.</returns>
     /// <exception cref="FakeOidcException">An unregistered <c>post_logout_redirect_uri</c>.</exception>
     public Uri EndSession(Uri endSessionRequest)
     {
@@ -227,12 +265,18 @@ public sealed class FakeOidcProvider : IDisposable
             return new Uri(_issuer + "/");
 
         if (!_options.PostLogoutRedirectUris.Contains(back, StringComparer.Ordinal))
-            throw new FakeOidcException($"post_logout_redirect_uri '{back}' is not registered ({FakeOidcProviderOptions.SectionName}:PostLogoutRedirectUris).");
+            throw new FakeOidcException(
+                $"post_logout_redirect_uri '{back}' is not registered "
+                + $"({FakeOidcProviderOptions.SectionName}:PostLogoutRedirectUris).");
 
-        return new Uri(request.GetValueOrDefault("state") is { Length: > 0 } state ? QueryHelpers.AddQueryString(back, "state", state) : back);
+        return new Uri(request.GetValueOrDefault("state") is { Length: > 0 } state
+            ? QueryHelpers.AddQueryString(back, "state", state)
+            : back);
     }
 
-    /// <summary>The app's back channel in-process (<c>OpenIdConnectOptions.BackchannelHttpHandler</c>): discovery, JWKS, token.</summary>
+    /// <summary>
+    /// The app's back channel in-process (<c>OpenIdConnectOptions.BackchannelHttpHandler</c>): discovery, JWKS, token.
+    /// </summary>
     /// <returns>A handler; the caller disposes it.</returns>
     public HttpMessageHandler CreateBackchannelHandler() => new Backchannel(this);
 
@@ -240,13 +284,18 @@ public sealed class FakeOidcProvider : IDisposable
     public void Dispose() => _key.Dispose();
 
     internal static IReadOnlyDictionary<string, string> Parameters(Uri request) =>
-        QueryHelpers.ParseQuery(request.Query).ToDictionary(pair => pair.Key, pair => pair.Value.ToString(), StringComparer.Ordinal);
+        QueryHelpers.ParseQuery(request.Query).ToDictionary(
+            pair => pair.Key,
+            pair => pair.Value.ToString(),
+            StringComparer.Ordinal);
 
     internal static string Json(JsonNode body) => body.ToJsonString(JsonSerializerOptions.Web);
 
-    private static FakeOidcTokenResponse Error(HttpStatusCode status, string error) => new(status, new JsonObject { ["error"] = error });
+    private static FakeOidcTokenResponse Error(HttpStatusCode status, string error) =>
+        new(status, new JsonObject { ["error"] = error });
 
-    private static string Challenge(string verifier) => WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+    private static string Challenge(string verifier) =>
+        WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
     private string IdToken(PendingCode pending)
     {
@@ -279,11 +328,13 @@ public sealed class FakeOidcProvider : IDisposable
 
         var header = new JsonObject { ["alg"] = "RS256", ["typ"] = "JWT", ["kid"] = _keyId };
         var signed = $"{Base64Url(header)}.{Base64Url(payload)}";
-        var signature = _key.SignData(Encoding.ASCII.GetBytes(signed), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var signature =
+            _key.SignData(Encoding.ASCII.GetBytes(signed), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         return $"{signed}.{WebEncoders.Base64UrlEncode(signature)}";
     }
 
-    private static string Base64Url(JsonObject json) => WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(json.ToJsonString()));
+    private static string Base64Url(JsonObject json) =>
+        WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(json.ToJsonString()));
 
     private static void SetPath(JsonObject payload, string path, JsonNode value)
     {
@@ -305,13 +356,21 @@ public sealed class FakeOidcProvider : IDisposable
 
     private sealed record PendingCode(FakeOidcUser User, string RedirectUri, string CodeChallenge, string? Nonce);
 
-    private sealed record Persona(string? Id, string? Name, string? Tenant, IReadOnlyList<string>? Roles, string? Email, JsonObject? Claims);
+    private sealed record Persona(
+        string? Id,
+        string? Name,
+        string? Tenant,
+        IReadOnlyList<string>? Roles,
+        string? Email,
+        JsonObject? Claims);
 
     private sealed class Backchannel(
         FakeOidcProvider provider
     ) : HttpMessageHandler
     {
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
         {
             var url = request.RequestUri!.GetLeftPart(UriPartial.Path);
             if (url == provider._issuer + "/.well-known/openid-configuration")
@@ -331,7 +390,8 @@ public sealed class FakeOidcProvider : IDisposable
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         }
 
-        private static HttpResponseMessage Ok(JsonObject body) => new(HttpStatusCode.OK) { Content = JsonContent(body) };
+        private static HttpResponseMessage Ok(JsonObject body) =>
+            new(HttpStatusCode.OK) { Content = JsonContent(body) };
 
         private static StringContent JsonContent(JsonObject body) => new(Json(body), Encoding.UTF8, "application/json");
     }

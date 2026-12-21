@@ -12,7 +12,8 @@ public sealed class ATenantContext
     }
 
     [Fact]
-    public void Is_in_tenant_scope_when_it_has_a_tenant() => Assert.False(new FixedTenantContext(TenantId.From("acme")).IsHostScope);
+    public void Is_in_tenant_scope_when_it_has_a_tenant() =>
+        Assert.False(new FixedTenantContext(TenantId.From("acme")).IsHostScope);
 
     [Fact]
     public void Is_in_host_scope_without_a_tenant() => Assert.True(new FixedTenantContext(null).IsHostScope);

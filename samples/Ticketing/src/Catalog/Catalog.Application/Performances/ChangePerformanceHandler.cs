@@ -7,8 +7,8 @@ using Moderato.Results;
 namespace Catalog.Application.Performances;
 
 /// <summary>
-/// ChangePerformance (JSON Patch): the endpoint applies the patch to <see cref="GetPatchModelAsync"/>; this applies the patched
-/// title and times through the domain. The version read with the patch model guards the save (409).
+/// ChangePerformance (JSON Patch): the endpoint applies the patch to <see cref="GetPatchModelAsync"/>; this applies the
+/// patched title and times through the domain. The version read with the patch model guards the save (409).
 /// </summary>
 /// <param name="performances">The performances.</param>
 /// <param name="time">The clock.</param>
@@ -29,7 +29,11 @@ public sealed class ChangePerformanceHandler(
             return new PerformanceErrors.NotFound(performanceId);
 
         return new PerformancePatchModel(
-            new PerformancePatch { Title = performance.Title.Value, StartsAt = performance.Times.Start, EndsAt = performance.Times.End },
+            new PerformancePatch {
+                Title = performance.Title.Value,
+                StartsAt = performance.Times.Start,
+                EndsAt = performance.Times.End
+            },
             performance.Version);
     }
 

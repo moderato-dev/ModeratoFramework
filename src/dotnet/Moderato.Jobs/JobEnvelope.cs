@@ -6,6 +6,11 @@ namespace Moderato.Jobs;
 /// </summary>
 /// <param name="Name">The registered job name (<c>reservations.expire-hold</c>).</param>
 /// <param name="ArgsJson">The arguments as JSON.</param>
-/// <param name="Context">The captured context headers (<c>Moderato.Context.ContextHeaders</c>): tenant, trace, user, culture, audit scope.</param>
+/// <param name="Context">The captured context headers (<c>Moderato.Context.ContextHeaders</c>): tenant, trace, user,
+/// culture, audit scope.</param>
 /// <param name="ScheduledFor">When the job is due: enqueue time, requested run time or recurring occurrence.</param>
-public sealed record JobEnvelope(string Name, string ArgsJson, IReadOnlyDictionary<string, string> Context, DateTimeOffset ScheduledFor);
+public sealed record JobEnvelope(
+    string Name,
+    string ArgsJson,
+    IReadOnlyDictionary<string, string> Context,
+    DateTimeOffset ScheduledFor);

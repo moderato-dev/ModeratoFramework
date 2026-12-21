@@ -40,10 +40,19 @@ public sealed class FoldersPerAggregate : IDisposable
         Assert.Contains("Banking.Domain.Shared.Accounts.AccountErrors", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Domain.Shared.Accounts.OpenAccountError", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Domain.Accounts.AccountOpened", message, StringComparison.Ordinal);
-        Assert.Contains("Banking.Application.Accounts.OpenAccount.OpenAccountHandler", message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Banking.Application.Accounts.OpenAccount.OpenAccountHandler",
+            message,
+            StringComparison.Ordinal);
         Assert.Contains("Banking.Application.Accounts.PublishAccountOpened", message, StringComparison.Ordinal);
-        Assert.Contains("Banking.Application.Accounts.PayWelcomeBonus.PayWelcomeBonusJob", message, StringComparison.Ordinal);
-        Assert.Contains("Banking.Application.Accounts.PayWelcomeBonus.PayWelcomeBonusArgs", message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Banking.Application.Accounts.PayWelcomeBonus.PayWelcomeBonusJob",
+            message,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "Banking.Application.Accounts.PayWelcomeBonus.PayWelcomeBonusArgs",
+            message,
+            StringComparison.Ordinal);
         Assert.Contains("Banking.Api.Accounts.OpenAccount.OpenAccountEndpoint", message, StringComparison.Ordinal);
         Assert.DoesNotContain("AccountId", message, StringComparison.Ordinal);
     }
@@ -62,7 +71,10 @@ public sealed class FoldersPerAggregate : IDisposable
 
         var message = Violations.Of(() => Conventions(shared, domain, application, api).FoldersFollowTheAggregate());
 
-        Assert.Contains("Banking.Domain.Shared.Accounts.Errors.AccountNotFoundError", message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Banking.Domain.Shared.Accounts.Errors.AccountNotFoundError",
+            message,
+            StringComparison.Ordinal);
         Assert.DoesNotContain("OpenAccountError", message, StringComparison.Ordinal);
     }
 
@@ -70,7 +82,11 @@ public sealed class FoldersPerAggregate : IDisposable
     public void A_rule_without_any_module_assembly_is_a_configuration_error() =>
         Assert.Throws<InvalidOperationException>(() => ModuleConventions.For(_ => { }).FoldersFollowTheAggregate());
 
-    private static ModuleConventions Conventions(Assembly shared, Assembly domain, Assembly application, Assembly api) =>
+    private static ModuleConventions Conventions(
+        Assembly shared,
+        Assembly domain,
+        Assembly application,
+        Assembly api) =>
         ModuleConventions.For(module => module.DomainShared(shared).Domain(domain).Application(application).Api(api));
 
     private (Assembly Shared, Assembly Domain, Assembly Application, Assembly Api) Module(
@@ -83,7 +99,9 @@ public sealed class FoldersPerAggregate : IDisposable
         bool isBundled = true)
     {
         var error = isBundled
-            ? """public static class AccountErrors { public sealed record NotFound() : DomainError("banking.account-not-found"); }"""
+            ? """
+                public static class AccountErrors { public sealed record NotFound() : DomainError("banking.account-not-found"); }
+                """
             : """public sealed record AccountNotFoundError() : DomainError("banking.account-not-found");""";
         var shared = _sample.Add("Banking.Domain.Shared", $$"""
             using Moderato.Results;

@@ -6,7 +6,9 @@ public enum IdempotencyClaimStatus
     /// <summary>New (or expired, or abandoned): this request owns the key now; the handler runs.</summary>
     Claimed,
 
-    /// <summary>Completed with the same request hash: <see cref="IdempotencyClaim.Response"/> is replayed (no handler).</summary>
+    /// <summary>
+    /// Completed with the same request hash: <see cref="IdempotencyClaim.Response"/> is replayed (no handler).
+    /// </summary>
     Completed,
 
     /// <summary>Another unit of work holds the claim and has not completed: 409 with <c>Retry-After</c>.</summary>
@@ -37,7 +39,9 @@ public sealed record IdempotencyClaim
     /// <summary>What was found.</summary>
     public IdempotencyClaimStatus Status { get; }
 
-    /// <summary>The stored response; only when <see cref="Status"/> is <see cref="IdempotencyClaimStatus.Completed"/>.</summary>
+    /// <summary>
+    /// The stored response; only when <see cref="Status"/> is <see cref="IdempotencyClaimStatus.Completed"/>.
+    /// </summary>
     public IdempotentResponse? Response { get; }
 
     /// <summary>The key was completed for the same request: replay <paramref name="response"/>.</summary>

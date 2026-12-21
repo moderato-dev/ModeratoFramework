@@ -7,8 +7,9 @@ using Microsoft.Extensions.Options;
 namespace FakePsp;
 
 /// <summary>
-/// Sends the signed notification: header <c>FakePsp-Signature: t=&lt;unix&gt;,v1=&lt;hex HMAC-SHA256(secret, "t.body")&gt;</c>,
-/// once more after <see cref="FakePspSettings.RetryDelay"/> when the app does not answer 2xx (same event ID: the app deduplicates).
+/// Sends the signed notification: header <c>FakePsp-Signature: t=&lt;unix&gt;,v1=&lt;hex HMAC-SHA256(secret,
+/// "t.body")&gt;</c>, once more after <see cref="FakePspSettings.RetryDelay"/> when the app does not answer 2xx (same
+/// event ID: the app deduplicates).
 /// </summary>
 public sealed partial class Webhooks(
     HttpClient http,
@@ -21,11 +22,22 @@ public sealed partial class Webhooks(
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public async Task SendAsync(CheckoutSession session, string type, string? reason, CancellationToken cancellationToken)
+    public async Task SendAsync(
+        CheckoutSession session,
+        string type,
+        string? reason,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(session);
         var body = JsonSerializer.Serialize(
-            new Notification($"evt_{Guid.NewGuid():N}", type, session.MerchantAccount, session.Id, session.Reference, reason), Json);
+            new Notification(
+                $"evt_{Guid.NewGuid():N}",
+                type,
+                session.MerchantAccount,
+                session.Id,
+                session.Reference,
+                reason),
+            Json);
         for (var attempt = 1; attempt <= 2; attempt++)
         {
             if (await TrySendAsync(body, cancellationToken))
@@ -67,14 +79,20 @@ public sealed partial class Webhooks(
     private string Sign(string body)
     {
         var t = time.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
-        var mac = HMACSHA256.HashData(Encoding.UTF8.GetBytes(settings.Value.WebhookSecret), Encoding.UTF8.GetBytes($"{t}.{body}"));
+        var mac = HMACSHA256.HashData(
+            Encoding.UTF8.GetBytes(settings.Value.WebhookSecret),
+            Encoding.UTF8.GetBytes($"{t}.{body}"));
         return $"t={t},v1={Convert.ToHexStringLower(mac)}";
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Webhook {Type} for session {SessionId} delivered (attempt {Attempt})")]
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Webhook {Type} for session {SessionId} delivered (attempt {Attempt})")]
     private static partial void LogSent(ILogger logger, string type, string sessionId, int attempt);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Webhook {Type} for session {SessionId} not delivered after the retry")]
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Webhook {Type} for session {SessionId} not delivered after the retry")]
     private static partial void LogGaveUp(ILogger logger, string type, string sessionId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The app answered the webhook with {Status}")]

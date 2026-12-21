@@ -8,7 +8,8 @@ public static class ModuleHostApplicationBuilderExtensions
 {
     /// <summary>
     /// Installs <typeparamref name="TModule"/> and records it in the <see cref="IModuleRegistry"/>.
-    /// A module type or module name added twice, or a name that is not camelCase, is an <see cref="InvalidOperationException"/>.
+    /// A module type or module name added twice, or a name that is not camelCase, is an
+    /// <see cref="InvalidOperationException"/>.
     /// </summary>
     /// <typeparam name="TModule">The module.</typeparam>
     /// <param name="builder">The host builder.</param>

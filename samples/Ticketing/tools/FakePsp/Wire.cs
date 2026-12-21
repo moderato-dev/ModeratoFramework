@@ -1,7 +1,12 @@
 namespace FakePsp;
 
 /// <summary>Body of <c>POST /sessions</c>.</summary>
-public sealed record SessionRequest(string Reference, string MerchantAccount, int AmountInCents, string Currency, string? Description);
+public sealed record SessionRequest(
+    string Reference,
+    string MerchantAccount,
+    int AmountInCents,
+    string Currency,
+    string? Description);
 
 /// <summary>Answer to <c>POST /sessions</c>.</summary>
 public sealed record SessionResponse(string Id, Uri Url);
@@ -13,4 +18,10 @@ public sealed record RefundRequest(int AmountInCents);
 public sealed record RefundResponse(string Id);
 
 /// <summary>The webhook body.</summary>
-public sealed record Notification(string Id, string Type, string MerchantAccount, string SessionId, string Reference, string? Reason);
+public sealed record Notification(
+    string Id,
+    string Type,
+    string MerchantAccount,
+    string SessionId,
+    string Reference,
+    string? Reason);

@@ -12,7 +12,9 @@ public static class DiscountCodeConstants
     /// <summary>Smallest percentage.</summary>
     public const int MinPercentage = 1;
 
-    /// <summary>Largest percentage (the order total never drops below half: <c>OrderConstants.MinimumTotalPercentage</c>).</summary>
+    /// <summary>
+    /// Largest percentage (the order total never drops below half: <c>OrderConstants.MinimumTotalPercentage</c>).
+    /// </summary>
     public const int MaxPercentage = 100;
 
     /// <summary>Most redemptions a code can allow.</summary>

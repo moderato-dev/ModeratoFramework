@@ -5,7 +5,10 @@ using System.Text.RegularExpressions;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>The session-expired dialog signs in in a new tab that lands on <c>/bff/signed-in</c>: it tells the other tabs and closes itself (ADR-0047).</summary>
+/// <summary>
+/// The session-expired dialog signs in in a new tab that lands on <c>/bff/signed-in</c>: it tells the other tabs and
+/// closes itself (ADR-0047).
+/// </summary>
 public sealed class ClosingTheSignInTab
 {
     [Fact]

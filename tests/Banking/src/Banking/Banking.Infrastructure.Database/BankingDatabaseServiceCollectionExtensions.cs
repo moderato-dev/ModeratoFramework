@@ -18,9 +18,9 @@ public static class BankingDatabaseServiceCollectionExtensions
 {
     // <snippet:add-banking-database>
     /// <summary>
-    /// Adds <see cref="BankingDbContext"/> on connection string <see cref="BankingNames.ConnectionStringName"/> with tenant
-    /// isolation, the repositories, the read stores and the module's idempotency store (committed with the use case).
-    /// The outbox and auditing are added through the module's messaging builder.
+    /// Adds <see cref="BankingDbContext"/> on connection string <see cref="BankingNames.ConnectionStringName"/> with
+    /// tenant isolation, the repositories, the read stores and the module's idempotency store (committed with the use
+    /// case). The outbox and auditing are added through the module's messaging builder.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The configuration with the connection string.</param>
@@ -29,10 +29,10 @@ public static class BankingDatabaseServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without connection strings.
+        // Read at the first DbContext, not now: build-time OpenAPI generation runs Program without connection strings.
         services.AddDbContext<BankingDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
-                ?? throw new InvalidOperationException($"Connection string '{BankingNames.ConnectionStringName}' is missing."))
+                ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
             .UseTenantIsolation());
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();

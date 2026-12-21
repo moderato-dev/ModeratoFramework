@@ -31,7 +31,10 @@ public sealed class GetHallOverHttp(
         var hallId = await manager.CreateHallAsync();
         using var first = await manager.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}");
 
-        using var second = await manager.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}", configure: request => request.WithIfNoneMatch(first.AssertETag()));
+        using var second = await manager.SendAsync(
+            HttpMethod.Get,
+            $"/api/catalog/halls/{hallId}",
+            configure: request => request.WithIfNoneMatch(first.AssertETag()));
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
     }

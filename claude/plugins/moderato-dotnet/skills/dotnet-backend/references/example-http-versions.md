@@ -36,13 +36,16 @@ public sealed class RenameAccountEndpoint : IEndpoint
                     error => error switch
                     {
                         AccountErrors.InvalidName e => Problems.Validation(e, nameof(RenameAccountRequest.Name)),
-                        _ => Problems.From(error),   // StaleVersionError 412, ConcurrencyConflictError and AccountErrors.Closed 409
+                        // StaleVersionError 412, ConcurrencyConflictError and AccountErrors.Closed 409
+                        _ => Problems.From(error),
                     }))
            .WithName("RenameAccount")
            .WithSummary("Renames an account (If-Match required).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
            .RequireIfMatch()
-           .Audited("audit.accounts.renamed", (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
+           .Audited(
+               "audit.accounts.renamed",
+               (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -58,8 +61,12 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPatch("/accounts/{accountId}",
-            async ([FromRoute] AccountId accountId, [FromBody] JsonPatchDocument<AccountPatch> patch,
-                   [FromServices] ChangeAccountSettingsHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+            async (
+                [FromRoute] AccountId accountId,
+                [FromBody] JsonPatchDocument<AccountPatch> patch,
+                [FromServices] ChangeAccountSettingsHandler handler,
+                HttpContext context,
+                CancellationToken cancellationToken) =>
             {
                 var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
                 if (current.IsFailure)
@@ -69,13 +76,19 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
                 if (patched.IsFailure)
                     return Problems.From(patched.Error);
 
-                return await handler.HandleAsync(accountId, patched.Value, current.Value.Version, cancellationToken).ToResult(
+                return await handler.HandleAsync(
+                    accountId,
+                    patched.Value,
+                    current.Value.Version,
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
                         // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
                         AccountErrors.InvalidName e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                        AccountErrors.InvalidWithdrawalLimit e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidWithdrawalLimit e => Problems.Create(
+                            e,
+                            StatusCodes.Status422UnprocessableEntity),
                         _ => Problems.From(error),
                     });
             })

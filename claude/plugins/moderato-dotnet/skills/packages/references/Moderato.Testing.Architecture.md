@@ -44,13 +44,13 @@ public sealed class FollowingTheModuleConventions
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
-    public void Folders_follow_the_aggregate_with_events_errors_event_handlers_and_jobs_subfolders() => Banking.FoldersFollowTheAggregate();
+    public void Folders_follow_the_aggregate_with_its_subfolders() => Banking.FoldersFollowTheAggregate();
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
 
     [Fact]
-    public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
+    public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
 
     [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
@@ -113,12 +113,14 @@ public sealed class FollowingTheApiConventions(
     [Fact]
     public void Every_list_endpoint_answers_a_page() =>
         ApiConventions.ListEndpointsReturnPagedResult(EndpointCatalog.Describe(host.Services)
-            .Select(endpoint => new EndpointDescriptor(endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.ResponseType, endpoint.IsList)));
+            .Select(endpoint => new EndpointDescriptor(
+                endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.ResponseType, endpoint.IsList)));
 
     [Fact]
     public async Task Every_contract_property_has_an_example()
     {
-        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+        var document =
+            await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
 
         ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
             .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
@@ -127,7 +129,8 @@ public sealed class FollowingTheApiConventions(
     [Fact]
     public async Task Every_response_with_an_ETag_has_a_version()
     {
-        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+        var document =
+            await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
 
         ApiConventions.ETagResponsesCarryAVersion(OpenApiDocuments.ETagResponses(document)
             .Select(response => new ETagResponse(response.Operation, response.HasVersion)));

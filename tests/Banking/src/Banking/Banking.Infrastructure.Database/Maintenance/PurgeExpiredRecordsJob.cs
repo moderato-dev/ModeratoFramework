@@ -23,7 +23,10 @@ public sealed class PurgeExpiredRecordsJob(
     public static readonly TimeSpan InboxRetention = TimeSpan.FromDays(30);
 
     /// <inheritdoc />
-    public async Task<JobOutcome> ExecuteAsync(PurgeExpiredRecordsArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        PurgeExpiredRecordsArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         await db.DeleteExpiredIdempotencyRecordsAsync(now, batchSize: 1000, cancellationToken);

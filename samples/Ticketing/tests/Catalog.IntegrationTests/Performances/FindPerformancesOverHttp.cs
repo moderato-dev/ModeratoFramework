@@ -33,10 +33,16 @@ public sealed class FindPerformancesOverHttp(
             StartsBefore = now.AddDays(3),
             State = PerformanceState.Draft,
         });
-        using var onSale = await manager.QueryAsync(Route, new FindPerformancesQuery { HallId = hallId, State = PerformanceState.OnSale });
+        using var onSale = await manager.QueryAsync(
+            Route,
+            new FindPerformancesQuery { HallId = hallId, State = PerformanceState.OnSale });
 
-        Assert.Equal([first, second, third], (await all.ReadAsync<PagedResult<PerformanceListItem>>()).Items.Select(p => p.PerformanceId));
-        Assert.Equal([second], (await range.ReadAsync<PagedResult<PerformanceListItem>>()).Items.Select(p => p.PerformanceId));
+        Assert.Equal(
+            [first, second, third],
+            (await all.ReadAsync<PagedResult<PerformanceListItem>>()).Items.Select(p => p.PerformanceId));
+        Assert.Equal(
+            [second],
+            (await range.ReadAsync<PagedResult<PerformanceListItem>>()).Items.Select(p => p.PerformanceId));
         Assert.Empty((await onSale.ReadAsync<PagedResult<PerformanceListItem>>()).Items);
     }
 

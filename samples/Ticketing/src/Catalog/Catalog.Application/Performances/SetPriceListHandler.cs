@@ -7,7 +7,9 @@ using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
-/// <summary>SetPriceList: the version the caller saw, the price list at the edge, the hall's zones; then save.</summary>
+/// <summary>
+/// SetPriceList: the version the caller saw, the price list at the edge, the hall's zones; then save.
+/// </summary>
 /// <param name="performances">The performances.</param>
 /// <param name="halls">The halls (zones of the performance's hall).</param>
 public sealed class SetPriceListHandler(
@@ -22,7 +24,10 @@ public sealed class SetPriceListHandler(
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>The changed performance, or why it was refused.</returns>
     public async Task<Result<PerformanceResponse, SetPriceListError>> HandleAsync(
-        PerformanceId performanceId, SetPriceListRequest request, long expectedVersion, CancellationToken cancellationToken)
+        PerformanceId performanceId,
+        SetPriceListRequest request,
+        long expectedVersion,
+        CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
         if (performance is null)
@@ -31,12 +36,14 @@ public sealed class SetPriceListHandler(
         if (performance.Version != expectedVersion)
             return (SetPriceListError)new StaleVersionError(expectedVersion, performance.Version);
 
-        var priceList = PriceList.Create(request.Prices.Select(price => new Price(price.Zone, price.TicketType, price.PriceInCents)));
+        var priceList = PriceList.Create(
+            request.Prices.Select(price => new Price(price.Zone, price.TicketType, price.PriceInCents)));
         if (priceList.IsFailure)
             return (SetPriceListError)priceList.Error;
 
         var hall = await halls.GetAsync(performance.HallId, cancellationToken)
-            ?? throw new InvalidOperationException($"Hall {performance.HallId} of performance {performanceId} does not exist.");
+            ?? throw new InvalidOperationException(
+                $"Hall {performance.HallId} of performance {performanceId} does not exist.");
         var set = performance.SetPriceList(priceList.Value, hall);
         if (set.IsFailure)
             return (SetPriceListError)set.Error;

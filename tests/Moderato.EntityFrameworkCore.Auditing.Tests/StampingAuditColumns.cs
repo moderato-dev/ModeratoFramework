@@ -89,17 +89,26 @@ public sealed class StampingAuditColumns(
         await db.SaveChangesAsync(Token);
     }
 
-    private async Task<(DateTimeOffset CreatedAt, string? CreatedBy, DateTimeOffset ChangedAt, string? ChangedBy)> ReadColumnsAsync(string table, Guid id)
+    private async Task<(DateTimeOffset CreatedAt, string? CreatedBy, DateTimeOffset ChangedAt, string? ChangedBy)>
+        ReadColumnsAsync(
+        string table,
+        Guid id)
     {
         await using var scope = _services!.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
         var query = table == "Notes"
-            ? db.Database.SqlQuery<AuditColumnValues>($"SELECT CreatedAt, CreatedBy, ChangedAt, ChangedBy FROM banking.Notes WHERE Id = {id}")
-            : db.Database.SqlQuery<AuditColumnValues>($"SELECT CreatedAt, CreatedBy, ChangedAt, ChangedBy FROM banking.Drafts WHERE Id = {id}");
+            ? db.Database.SqlQuery<AuditColumnValues>(
+                $"SELECT CreatedAt, CreatedBy, ChangedAt, ChangedBy FROM banking.Notes WHERE Id = {id}")
+            : db.Database.SqlQuery<AuditColumnValues>(
+                $"SELECT CreatedAt, CreatedBy, ChangedAt, ChangedBy FROM banking.Drafts WHERE Id = {id}");
         var row = await query.SingleAsync(Token);
         return (row.CreatedAt, row.CreatedBy, row.ChangedAt, row.ChangedBy);
     }
 }
 
 /// <summary>The audit columns of one row, read with plain SQL.</summary>
-public sealed record AuditColumnValues(DateTimeOffset CreatedAt, string? CreatedBy, DateTimeOffset ChangedAt, string? ChangedBy);
+public sealed record AuditColumnValues(
+    DateTimeOffset CreatedAt,
+    string? CreatedBy,
+    DateTimeOffset ChangedAt,
+    string? ChangedBy);

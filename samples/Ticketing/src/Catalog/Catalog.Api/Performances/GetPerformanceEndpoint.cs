@@ -12,14 +12,21 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary><c>GET|HEAD /api/catalog/performances/{performanceId}</c>: the performance with its prices; ETag = version.</summary>
+/// <summary>
+/// <c>GET|HEAD /api/catalog/performances/{performanceId}</c>: the performance with its prices; ETag = version.
+/// </summary>
 public sealed class GetPerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/performances/{performanceId}",
-            ([FromRoute] PerformanceId performanceId, [FromServices] GetPerformanceHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+            (
+                [FromRoute] PerformanceId performanceId,
+                [FromServices] GetPerformanceHandler handler,
+                HttpContext context,
+                CancellationToken cancellationToken) =>
+                handler.HandleAsync(performanceId, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetPerformance")
            .WithSummary("Reads a performance with its price list; ETag = version.")
            .RequireAuthorization(CatalogPermissions.Read)

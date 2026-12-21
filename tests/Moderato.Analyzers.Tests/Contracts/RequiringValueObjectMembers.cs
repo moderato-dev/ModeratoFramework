@@ -1,4 +1,5 @@
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.Contracts.RequiredValueObjectMemberAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.Contracts.RequiredValueObjectMemberAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.Contracts;
 

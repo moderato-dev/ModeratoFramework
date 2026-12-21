@@ -4,7 +4,9 @@ using Xunit;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>Reads the Moderato extensions of a Problem Details response: <c>code</c>, <c>parameters</c>, <c>traceId</c>.</summary>
+/// <summary>
+/// Reads the Moderato extensions of a Problem Details response: <c>code</c>, <c>parameters</c>, <c>traceId</c>.
+/// </summary>
 public static class ProblemDetailsExtensions
 {
     /// <summary>The error code of a business rule (translation key), e.g. <c>accounts.max-reached</c>.</summary>

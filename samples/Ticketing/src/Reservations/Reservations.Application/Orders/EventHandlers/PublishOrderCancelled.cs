@@ -11,8 +11,14 @@ public sealed class PublishOrderCancelled : IDomainEventHandler<OrderCancelled>
     /// <inheritdoc />
     public ValueTask HandleAsync(OrderCancelled domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        outbox.Publish(new OrderCancelledIntegrationEvent(domainEvent.OrderId, domainEvent.PerformanceId, domainEvent.Reason, domainEvent.PaymentId,
-            domainEvent.RefundInCents, OrderConstants.Currency, domainEvent.CancelledAt), domainEvent.OrderId.ToString());
+        outbox.Publish(new OrderCancelledIntegrationEvent(
+            domainEvent.OrderId,
+            domainEvent.PerformanceId,
+            domainEvent.Reason,
+            domainEvent.PaymentId,
+            domainEvent.RefundInCents,
+            OrderConstants.Currency,
+            domainEvent.CancelledAt), domainEvent.OrderId.ToString());
         return ValueTask.CompletedTask;
     }
 }

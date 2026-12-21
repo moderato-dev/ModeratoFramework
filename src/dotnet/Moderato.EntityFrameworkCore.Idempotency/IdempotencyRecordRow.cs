@@ -3,10 +3,13 @@ using System.Diagnostics.CodeAnalysis;
 namespace Moderato.EntityFrameworkCore.Idempotency;
 
 /// <summary>
-/// One idempotency record (table <c>IdempotencyRecords</c>). Inserted pending (no response) in the request's transaction and
-/// completed before the commit, so a committed row always has a response.
+/// One idempotency record (table <c>IdempotencyRecords</c>). Inserted pending (no response) in the request's
+/// transaction and completed before the commit, so a committed row always has a response.
 /// </summary>
-[SuppressMessage("Performance", "CA1812", Justification = "Materialized by EF Core; rows are inserted with SQL (the claim needs its own error handling).")]
+[SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Materialized by EF Core; rows are inserted with SQL (the claim needs its own error handling).")]
 internal sealed class IdempotencyRecordRow
 {
     /// <summary>The scoped key's storage key (<c>IdempotencyKey.Id</c>, 64 hex).</summary>

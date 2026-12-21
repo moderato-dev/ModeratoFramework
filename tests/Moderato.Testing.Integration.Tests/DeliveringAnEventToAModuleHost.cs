@@ -44,7 +44,8 @@ public sealed class DeliveringAnEventToAModuleHost
     {
         await using var host = await Acmes().StartAsync(Cancellation);
 
-        await Assert.ThrowsAsync<System.Text.Json.JsonException>(() => host.DeliverAsync(new PartnerNotified(null!), Acme, Cancellation));
+        await Assert.ThrowsAsync<System.Text.Json.JsonException>(
+            () => host.DeliverAsync(new PartnerNotified(null!), Acme, Cancellation));
     }
 
     [Fact]
@@ -52,7 +53,8 @@ public sealed class DeliveringAnEventToAModuleHost
     {
         await using var host = await Acmes().StartAsync(Cancellation);
 
-        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => host.DeliverAsync(new TestModuleThingHappened("x"), Acme, Cancellation));
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => host.DeliverAsync(new TestModuleThingHappened("x"), Acme, Cancellation));
 
         Assert.Contains(TestModuleThingHappened.MessageType, refusal.Message, StringComparison.Ordinal);
     }

@@ -15,7 +15,9 @@ public sealed class FormattingAMessage
     [InlineData("en", "1,234,567")]
     [InlineData("nl", "1.234.567")]
     [InlineData("fr", "1" + FrenchGroup + "234" + FrenchGroup + "567")]
-    public void Simple_placeholder_with_a_number_uses_the_number_format_of_the_culture(string culture, string expected) =>
+    public void Simple_placeholder_with_a_number_uses_the_number_format_of_the_culture(
+        string culture,
+        string expected) =>
         Assert.Equal(expected, Format(culture, "{n}", ("n", 1234567)));
 
     [Fact]
@@ -39,13 +41,17 @@ public sealed class FormattingAMessage
     [Fact]
     public void Pound_sign_in_a_select_nested_in_a_plural_is_the_plural_number()
     {
-        Assert.Equal("3 accounts", Format("en", "{n, plural, other {{kind, select, other {# accounts}}}}", ("n", 3), ("kind", "x")));
+        Assert.Equal(
+            "3 accounts",
+            Format("en", "{n, plural, other {{kind, select, other {# accounts}}}}", ("n", 3), ("kind", "x")));
     }
 
     [Fact]
     public void Missing_argument_is_shown_as_its_placeholder()
     {
-        Assert.Equal("Hello {name}, you have {n} items", Format("en", "Hello {name}, you have {n, number} {n, plural, one {item} other {items}}"));
+        Assert.Equal(
+            "Hello {name}, you have {n} items",
+            Format("en", "Hello {name}, you have {n, number} {n, plural, one {item} other {items}}"));
     }
 
     [Fact]
@@ -68,7 +74,10 @@ public sealed class FormattingAMessage
     {
         var parsed = IcuParser.Parse(pattern);
         Assert.Null(parsed.Error);
-        var values = arguments.ToDictionary(argument => argument.Name, argument => argument.Value, StringComparer.Ordinal);
+        var values = arguments.ToDictionary(
+            argument => argument.Name,
+            argument => argument.Value,
+            StringComparer.Ordinal);
         return IcuFormatter.Format(parsed.Message!, values, CultureInfo.GetCultureInfo(culture));
     }
 }

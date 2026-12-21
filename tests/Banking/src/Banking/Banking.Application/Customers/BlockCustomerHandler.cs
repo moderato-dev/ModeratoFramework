@@ -15,7 +15,9 @@ public sealed class BlockCustomerHandler(
     /// <param name="customerId">The ID.</param>
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>The blocked customer, or why it failed.</returns>
-    public async Task<Result<CustomerResponse, BlockCustomerError>> HandleAsync(CustomerId customerId, CancellationToken cancellationToken)
+    public async Task<Result<CustomerResponse, BlockCustomerError>> HandleAsync(
+        CustomerId customerId,
+        CancellationToken cancellationToken)
     {
         var customer = await customers.GetAsync(customerId, cancellationToken);
         if (customer is null)

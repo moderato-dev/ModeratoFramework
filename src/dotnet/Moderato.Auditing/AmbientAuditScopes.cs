@@ -5,8 +5,8 @@ using Moderato.Auditing.Primitives;
 namespace Moderato.Auditing;
 
 /// <summary>
-/// The ambient audit scope (singleton): an <see cref="AsyncLocal{T}"/>, so it flows into awaited calls and tasks started
-/// inside it, and not into flows that started before it.
+/// The ambient audit scope (singleton): an <see cref="AsyncLocal{T}"/>, so it flows into awaited calls and tasks
+/// started inside it, and not into flows that started before it.
 /// </summary>
 internal sealed class AmbientAuditScopes(
     TimeProvider time
@@ -32,7 +32,9 @@ internal sealed class AmbientAuditScopes(
     {
         if (!IsKey(key))
         {
-            throw new ArgumentException($"'{key}' is not an audit key: it starts with '{KeyPrefix}' (audit.accounts.opened).", nameof(key));
+            throw new ArgumentException(
+                $"'{key}' is not an audit key: it starts with '{KeyPrefix}' (audit.accounts.opened).",
+                nameof(key));
         }
 
         var copy = new Dictionary<string, AuditValue>(StringComparer.Ordinal);

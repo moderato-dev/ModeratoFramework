@@ -13,18 +13,26 @@ public interface IPerformanceRepository
     /// <returns>The performance or <see langword="null"/>.</returns>
     Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken);
 
-    /// <summary>Stores a new or changed performance, guarded by its version, with the integration events of its domain events.</summary>
+    /// <summary>
+    /// Stores a new or changed performance, guarded by its version, with the integration events of its domain events.
+    /// </summary>
     /// <param name="performance">The performance.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
     /// <returns>Success, or a conflict when it changed since it was loaded.</returns>
     Task<Result<ConcurrencyConflictError>> SaveAsync(Performance performance, CancellationToken cancellationToken);
 
-    /// <summary>The hall's drafts and performances on sale that could clash with <paramref name="times"/> (within the turnaround).</summary>
+    /// <summary>
+    /// The hall's drafts and performances on sale that could clash with <paramref name="times"/> (within the
+    /// turnaround).
+    /// </summary>
     /// <param name="hallId">The hall.</param>
     /// <param name="times">The times to check.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The slots.</returns>
-    Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(HallId hallId, PerformanceTimes times, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(
+        HallId hallId,
+        PerformanceTimes times,
+        CancellationToken cancellationToken);
 
     /// <summary>The hall's drafts and performances on sale that have not ended at <paramref name="now"/>.</summary>
     /// <param name="hallId">The hall.</param>
@@ -38,5 +46,8 @@ public interface IPerformanceRepository
     /// <param name="maximum">At most this many.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>Their IDs.</returns>
-    Task<IReadOnlyList<PerformanceId>> ListEndedOnSaleAsync(DateTimeOffset now, int maximum, CancellationToken cancellationToken);
+    Task<IReadOnlyList<PerformanceId>> ListEndedOnSaleAsync(
+        DateTimeOffset now,
+        int maximum,
+        CancellationToken cancellationToken);
 }

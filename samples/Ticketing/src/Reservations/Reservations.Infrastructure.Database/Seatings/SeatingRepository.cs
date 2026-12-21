@@ -9,7 +9,10 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Infrastructure.Database.Seatings;
 
-/// <summary>Seatings in <c>reservations.Seatings</c>, whole aggregates, version-guarded (two holds of one seat: one wins, the other conflicts).</summary>
+/// <summary>
+/// Seatings in <c>reservations.Seatings</c>, whole aggregates, version-guarded (two holds of one seat: one wins, the
+/// other conflicts).
+/// </summary>
 /// <param name="db">The module's DbContext.</param>
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>
@@ -21,7 +24,8 @@ public sealed class SeatingRepository(
 {
     /// <inheritdoc />
     public Task<Seating?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>
-        db.Seatings.SingleOrDefaultAsync(s => s.Id == performanceId, cancellationToken);   // tracked: SaveAsync saves what changed
+        // tracked: SaveAsync saves what changed
+        db.Seatings.SingleOrDefaultAsync(s => s.Id == performanceId, cancellationToken);
 
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Seating seating, CancellationToken cancellationToken)
@@ -31,7 +35,9 @@ public sealed class SeatingRepository(
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<PerformanceId>> ListSellingAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<PerformanceId>> ListSellingAsync(
+        DateTimeOffset now,
+        CancellationToken cancellationToken) =>
         await db.Seatings.AsNoTracking()
             .Where(s => s.ClosedReason == null && s.StartsAt > now)
             .OrderBy(s => s.StartsAt).ThenBy(s => s.Id)

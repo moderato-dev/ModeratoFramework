@@ -6,8 +6,9 @@ using Reservations.Domain.Shared.Orders.Errors;
 namespace Reservations.Application.Orders;
 
 /// <summary>
-/// Payment failed → the order awaiting it is cancelled (<see cref="CancellationReason.PaymentFailed"/>) and its seats released from
-/// the event. Idempotent: any other order is left alone. The subscriber of <c>payments.payment-failed.v1</c> maps the event and calls this.
+/// Payment failed → the order awaiting it is cancelled (<see cref="CancellationReason.PaymentFailed"/>) and its seats
+/// released from the event. Idempotent: any other order is left alone. The subscriber of
+/// <c>payments.payment-failed.v1</c> maps the event and calls this.
 /// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>

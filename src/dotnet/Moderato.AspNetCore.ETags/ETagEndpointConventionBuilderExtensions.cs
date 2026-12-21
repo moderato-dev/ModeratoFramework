@@ -5,13 +5,16 @@ using Microsoft.AspNetCore.Routing;
 
 namespace Moderato.AspNetCore.ETags;
 
-/// <summary>Endpoint mapping for versioned resources: GET + HEAD, the documented 304, <c>If-Match</c> on writes.</summary>
+/// <summary>
+/// Endpoint mapping for versioned resources: GET + HEAD, the documented 304, <c>If-Match</c> on writes.
+/// </summary>
 public static class ETagEndpointConventionBuilderExtensions
 {
     private static readonly string[] GetAndHead = [HttpMethods.Get, HttpMethods.Head];
 
     /// <summary>
-    /// Maps <paramref name="handler"/> for <c>GET</c> and <c>HEAD</c> as one endpoint: ASP.NET Core does not answer <c>HEAD</c>
+    /// Maps <paramref name="handler"/> for <c>GET</c> and <c>HEAD</c> as one endpoint: ASP.NET Core does not answer
+    /// <c>HEAD</c>
     /// on a <c>MapGet</c> route (405). <see cref="ETagResultExtensions.WithETag"/> drops the body for <c>HEAD</c>.
     /// </summary>
     /// <param name="endpoints">The route builder.</param>
@@ -22,16 +25,19 @@ public static class ETagEndpointConventionBuilderExtensions
         this IEndpointRouteBuilder endpoints, [StringSyntax("Route")] string pattern, Delegate handler) =>
         endpoints.MapMethods(pattern, GetAndHead, handler);
 
-    /// <summary>Documents the version <c>ETag</c> and the 304 of <c>If-None-Match</c> (<see cref="ETagMetadata"/>).</summary>
+    /// <summary>
+    /// Documents the version <c>ETag</c> and the 304 of <c>If-None-Match</c> (<see cref="ETagMetadata"/>).
+    /// </summary>
     /// <param name="builder">The endpoint builder.</param>
     /// <returns>The same builder.</returns>
     public static RouteHandlerBuilder ProducesETag(this RouteHandlerBuilder builder) =>
         builder.WithMetadata(ETagMetadata.Instance).Produces(StatusCodes.Status304NotModified);
 
     /// <summary>
-    /// Requires <c>If-Match</c> with one version <c>ETag</c> before the handler runs: missing 428, anything else 400 (Problem
-    /// Details with <see cref="ETagProblemCodes"/>). The handler takes an <see cref="IfMatchVersion"/> parameter and maps a stale
-    /// version to 412. Adds <see cref="IfMatchMetadata"/> and the 412/428 problem responses for the OpenAPI document.
+    /// Requires <c>If-Match</c> with one version <c>ETag</c> before the handler runs: missing 428, anything else 400
+    /// (Problem Details with <see cref="ETagProblemCodes"/>). The handler takes an <see cref="IfMatchVersion"/>
+    /// parameter and maps a stale version to 412. Adds <see cref="IfMatchMetadata"/> and the 412/428 problem responses
+    /// for the OpenAPI document.
     /// </summary>
     /// <param name="builder">The endpoint builder.</param>
     /// <returns>The same builder.</returns>

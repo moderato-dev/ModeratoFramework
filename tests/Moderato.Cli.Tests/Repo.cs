@@ -1,6 +1,8 @@
 namespace Moderato.Cli.Tests;
 
-/// <summary>Files of the framework repository the CLI must stay in step with (the test output lives under artifacts/).</summary>
+/// <summary>
+/// Files of the framework repository the CLI must stay in step with (the test output lives under artifacts/).
+/// </summary>
 internal static class Repo
 {
     public static string Root { get; } = FindRoot();

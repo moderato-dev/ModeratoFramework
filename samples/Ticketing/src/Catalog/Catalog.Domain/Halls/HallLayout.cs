@@ -5,15 +5,20 @@ using Moderato.Results;
 namespace Catalog.Domain.Halls;
 
 /// <summary>
-/// The seating of a hall: zones → rows → seats. Always valid: at least one seat, no empty zone or row, no blank or too long
-/// label, zone names and seat labels unique within the hall (case-insensitive), at most <see cref="HallConstants.MaxCapacity"/> seats.
+/// The seating of a hall: zones → rows → seats. Always valid: at least one seat, no empty zone or row, no blank or too
+/// long label, zone names and seat labels unique within the hall (case-insensitive), at most
+/// <see cref="HallConstants.MaxCapacity"/> seats.
 /// </summary>
 public sealed class HallLayout
 {
     private HallLayout(IReadOnlyList<Zone> zones)
     {
         Zones = zones;
-        Seats = [.. zones.SelectMany(zone => zone.Rows.SelectMany(row => row.Seats.Select(seat => new SeatInZone(zone.Name, row.Label, seat))))];
+        Seats = [
+            .. zones.SelectMany(
+                zone => zone.Rows.SelectMany(
+                    row => row.Seats.Select(seat => new SeatInZone(zone.Name, row.Label, seat))))
+        ];
         ZoneNames = [.. zones.Select(zone => zone.Name)];
     }
 
@@ -92,7 +97,10 @@ public sealed class HallLayout
     /// <returns>The layout.</returns>
     public static HallLayout FromStorage(IReadOnlyList<Zone> zones) => new(zones);
 
-    /// <summary>Rebuilds a stored layout from its seats in layout order (a new zone or row starts where the name changes), without checks.</summary>
+    /// <summary>
+    /// Rebuilds a stored layout from its seats in layout order (a new zone or row starts where the name changes),
+    /// without checks.
+    /// </summary>
     /// <param name="seats">The stored seats, in layout order.</param>
     /// <returns>The layout.</returns>
     public static HallLayout FromSeats(IEnumerable<SeatInZone> seats)
@@ -108,7 +116,11 @@ public sealed class HallLayout
             rows[^1].Seats.Add(seat.SeatLabel);
         }
 
-        return new([.. zones.Select(zone => new Zone(zone.Name, [.. zone.Rows.Select(row => new SeatRow(row.Label, row.Seats))]))]);
+        return new(
+            [
+                .. zones.Select(
+                    zone => new Zone(zone.Name, [.. zone.Rows.Select(row => new SeatRow(row.Label, row.Seats))]))
+            ]);
     }
 
     /// <summary>Whether the hall has a zone of exactly this name.</summary>

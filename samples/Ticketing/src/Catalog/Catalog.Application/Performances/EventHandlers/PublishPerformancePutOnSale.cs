@@ -4,7 +4,9 @@ using Moderato.Messaging.Abstractions;
 
 namespace Catalog.Application.Performances.EventHandlers;
 
-/// <summary>Domain event → <see cref="PerformancePutOnSaleIntegrationEvent"/> in the outbox (partition: the performance).</summary>
+/// <summary>
+/// Domain event → <see cref="PerformancePutOnSaleIntegrationEvent"/> in the outbox (partition: the performance).
+/// </summary>
 public sealed class PublishPerformancePutOnSale : IDomainEventHandler<PerformancePutOnSale>
 {
     /// <inheritdoc />

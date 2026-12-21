@@ -21,7 +21,9 @@ public sealed class BoundingEveryStringColumn(
 
         var unbounded = model.GetEntityTypes()
             .SelectMany(entity => entity.GetProperties())
-            .Where(property => property.ClrType == typeof(string) && property.GetMaxLength() is null && property.GetColumnType() is null)
+            .Where(
+                property => property.ClrType == typeof(string) && property.GetMaxLength() is null
+                    && property.GetColumnType() is null)
             .Select(property => $"{property.DeclaringType.DisplayName()}.{property.Name}");
 
         Assert.Empty(unbounded);

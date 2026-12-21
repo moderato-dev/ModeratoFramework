@@ -38,14 +38,22 @@ public sealed class UnionDiagnosticSuppressor : DiagnosticSuppressor
                 continue;
 
             var model = context.GetSemanticModel(tree);
-            var node = tree.GetRoot(context.CancellationToken).FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
+            var node = tree.GetRoot(context.CancellationToken).FindNode(
+                diagnostic.Location.SourceSpan,
+                getInnermostNodeForTie: true);
             if (IsInUnion(node, model, isOperatorRequired: descriptor == UnionOperator, context.CancellationToken))
                 context.ReportSuppression(Suppression.Create(descriptor, diagnostic));
         }
     }
 
-    /// <summary>The nearest declared type is a union; for CA2225 the diagnostic must sit on a conversion operator in it.</summary>
-    private static bool IsInUnion(SyntaxNode node, SemanticModel model, bool isOperatorRequired, CancellationToken cancellationToken)
+    /// <summary>
+    /// The nearest declared type is a union; for CA2225 the diagnostic must sit on a conversion operator in it.
+    /// </summary>
+    private static bool IsInUnion(
+        SyntaxNode node,
+        SemanticModel model,
+        bool isOperatorRequired,
+        CancellationToken cancellationToken)
     {
         var isOperatorSeen = false;
         for (var current = node; current is not null; current = current.Parent)

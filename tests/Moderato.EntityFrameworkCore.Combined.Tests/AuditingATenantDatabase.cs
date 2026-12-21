@@ -7,8 +7,8 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 
 /// <summary>
-/// The tenant write guard and the audit interceptor on one DbContext, in either order: records carry the tenant stamped on the
-/// row, never the tenant column as a field change, and a write the guard refuses leaves nothing behind.
+/// The tenant write guard and the audit interceptor on one DbContext, in either order: records carry the tenant stamped
+/// on the row, never the tenant column as a field change, and a write the guard refuses leaves nothing behind.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -30,7 +30,11 @@ public sealed class AuditingATenantDatabase(
 
         var created = Assert.Single(await RecordsOfAsync(orderId));
         Assert.Equal(("created", "acme"), (created.Action, created.TenantId));
-        Assert.Equal("acme", await database.ScalarAsync<string>("SELECT TenantId FROM orders.Orders WHERE Id = @id", ("@id", orderId.Value)));
+        Assert.Equal(
+            "acme",
+            await database.ScalarAsync<string>(
+                "SELECT TenantId FROM orders.Orders WHERE Id = @id",
+                ("@id", orderId.Value)));
     }
 
     [Theory]
@@ -55,8 +59,12 @@ public sealed class AuditingATenantDatabase(
         var records = await RecordsOfAsync(orderId);
         Assert.Equal(["created", "changed"], records.Select(r => r.Action));
         Assert.All(records, record => Assert.Equal(["customer"], record.Changes.Select(c => c.Field)));
-        var line = Assert.Single(await database.ReadAuditTrailAsync(), r => r.EntityType == "orderLine" && r.EntityId == lineId.ToString());
-        Assert.Equal(["orderId", "product", "quantity"], line.Changes.Select(c => c.Field).Order(StringComparer.Ordinal));
+        var line = Assert.Single(
+            await database.ReadAuditTrailAsync(),
+            r => r.EntityType == "orderLine" && r.EntityId == lineId.ToString());
+        Assert.Equal(
+            ["orderId", "product", "quantity"],
+            line.Changes.Select(c => c.Field).Order(StringComparer.Ordinal));
         Assert.Equal("acme", line.TenantId);
     }
 
@@ -92,11 +100,13 @@ public sealed class AuditingATenantDatabase(
 
         await app.InHostScopeAsync(async (db, _) =>
         {
-            var refused = new OrderRow { Customer = $"Written in host scope {registration}" };   // identity key: the audit needs a second save
+            // identity key: the audit needs a second save
+            var refused = new OrderRow { Customer = $"Written in host scope {registration}" };
             db.Orders.Add(refused);
             await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Token));
 
-            // The caller recovers on the same DbContext: drops the bad row, repairs an existing row as host maintenance.
+            // The caller recovers on the same DbContext: drops the bad row, repairs an existing row as host
+            // maintenance.
             db.Entry(refused).State = EntityState.Detached;
             using (db.TenantIsolation.BypassForHostMaintenance("Repair after a refused write"))
             {
@@ -106,15 +116,22 @@ public sealed class AuditingATenantDatabase(
             }
         });
 
-        Assert.Equal(repaired, await database.ScalarAsync<string>("SELECT Customer FROM orders.Orders WHERE Id = @id", ("@id", orderId.Value)));
+        Assert.Equal(
+            repaired,
+            await database.ScalarAsync<string>(
+                "SELECT Customer FROM orders.Orders WHERE Id = @id",
+                ("@id", orderId.Value)));
         Assert.Single(await RecordsOfAsync(orderId), r => r.Action == "changed" && r.TenantId == "acme");
-        Assert.DoesNotContain(await database.ReadAuditTrailAsync(), r => r.Changes.Any(c => c.NewValue?.Value == $"Written in host scope {registration}"));
+        Assert.DoesNotContain(
+            await database.ReadAuditTrailAsync(),
+            r => r.Changes.Any(c => c.NewValue?.Value == $"Written in host scope {registration}"));
     }
 
     [Theory]
     [InlineData(Registration.DbContextFirst)]
     [InlineData(Registration.MessagingFirst)]
-    public async Task A_write_the_tenant_guard_refuses_leaves_no_transaction_and_no_record_behind(Registration registration)
+    public async Task A_write_the_tenant_guard_refuses_leaves_no_transaction_and_no_record_behind(
+        Registration registration)
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
         var orderId = await PlaceAsync(app, "acme", $"Untouched {registration}");
@@ -135,7 +152,9 @@ public sealed class AuditingATenantDatabase(
         });
 
         Assert.False(isInTransaction);
-        Assert.DoesNotContain(await database.ReadAuditTrailAsync(), r => r.Changes.Any(c => c.NewValue?.Value == $"Refused {registration}"));
+        Assert.DoesNotContain(
+            await database.ReadAuditTrailAsync(),
+            r => r.Changes.Any(c => c.NewValue?.Value == $"Refused {registration}"));
     }
 
     private static Task<OrderId> PlaceAsync(OrdersApp app, string tenantId, string customer) =>
@@ -148,5 +167,8 @@ public sealed class AuditingATenantDatabase(
         });
 
     private async Task<IReadOnlyList<AuditRecordedIntegrationEvent>> RecordsOfAsync(OrderId orderId) =>
-        [.. (await database.ReadAuditTrailAsync()).Where(r => r.EntityType == "order" && r.EntityId == orderId.ToString())];
+        [
+            .. (await database.ReadAuditTrailAsync()).Where(
+                r => r.EntityType == "order" && r.EntityId == orderId.ToString())
+        ];
 }

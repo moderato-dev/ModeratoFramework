@@ -7,8 +7,9 @@ using Payments.Domain.Shared.Payments.Errors;
 namespace Payments.Application.Payments.EventHandlers;
 
 /// <summary>
-/// A refund was asked for → the PSP pays it back (idempotency key per payment: a retry is the same refund), then the payment is
-/// refunded (<c>payments.payment-refunded.v1</c>). Idempotent: a refunded payment is left alone. A PSP failure throws (redelivered).
+/// A refund was asked for → the PSP pays it back (idempotency key per payment: a retry is the same refund), then the
+/// payment is refunded (<c>payments.payment-refunded.v1</c>). Idempotent: a refunded payment is left alone. A PSP
+/// failure throws (redelivered).
 /// </summary>
 /// <param name="payments">The payments.</param>
 /// <param name="provider">The PSP.</param>
@@ -20,7 +21,10 @@ public sealed class RefundAtProvider(
 ) : IIntegrationEventHandler<RefundRequestedIntegrationEvent>
 {
     /// <inheritdoc />
-    public async Task<MessageOutcome> HandleAsync(RefundRequestedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public async Task<MessageOutcome> HandleAsync(
+        RefundRequestedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var payment = await payments.GetAsync(integrationEvent.PaymentId, cancellationToken);

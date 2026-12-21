@@ -23,7 +23,9 @@ public sealed class ChangingAHallLayout
     {
         var hall = StoredHalls.Small();
 
-        var error = hall.ChangeLayout(Bigger, futurePerformances: 2).AssertFailure().Is<HallErrors.HasFuturePerformances>();
+        var error = hall.ChangeLayout(
+            Bigger,
+            futurePerformances: 2).AssertFailure().Is<HallErrors.HasFuturePerformances>();
 
         Assert.Equal(2, error.Count);
         Assert.Equal(8, hall.Layout.Capacity);

@@ -17,7 +17,8 @@ public sealed class BankingDatabase(
 
     public AsyncServiceScope CreateScope(TenantId? tenantId)
     {
-        _services ??= AddBankingDatabase(new ServiceCollection(), Database.ConnectionString).BuildServiceProvider(validateScopes: true);
+        _services ??= AddBankingDatabase(new ServiceCollection(), Database.ConnectionString).BuildServiceProvider(
+            validateScopes: true);
         var scope = _services.CreateAsyncScope();
         if (tenantId is { } tenant)
             scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant);
@@ -27,7 +28,8 @@ public sealed class BankingDatabase(
     private static IServiceCollection AddBankingDatabase(IServiceCollection services, string connectionString)
     {
         services.AddModeratoMultiTenancy();                   // host
-        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);                    // module Install: services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)
+        // module Install: services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)
+        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
         services.AddDbContext<BankingDbContext>(options => options
             .UseSqlServer(connectionString)
             .UseTenantIsolation());
@@ -39,7 +41,8 @@ public sealed class BankingDatabase(
     {
         await using var services = AddBankingDatabase(new ServiceCollection(), connectionString).BuildServiceProvider();
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<BankingDbContext>().Database.EnsureCreatedAsync(cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<BankingDbContext>().Database.EnsureCreatedAsync(
+            cancellationToken);
     }
 
     protected override async ValueTask DisposeAsyncCore()

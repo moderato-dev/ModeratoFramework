@@ -7,7 +7,10 @@ using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Application.Seatings.EventHandlers;
 
-/// <summary>An order was cancelled or expired: free the seats it holds (sold seats stay sold). Idempotent; an unknown seating is rejected.</summary>
+/// <summary>
+/// An order was cancelled or expired: free the seats it holds (sold seats stay sold). Idempotent; an unknown seating is
+/// rejected.
+/// </summary>
 /// <param name="seatings">The seatings.</param>
 public sealed class ReleaseOrderSeats(
     ISeatingRepository seatings
@@ -15,14 +18,29 @@ public sealed class ReleaseOrderSeats(
     IIntegrationEventHandler<OrderExpiredIntegrationEvent>
 {
     /// <inheritdoc />
-    public Task<MessageOutcome> HandleAsync(OrderCancelledIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
-        ReleaseAsync((integrationEvent ?? throw new ArgumentNullException(nameof(integrationEvent))).PerformanceId, integrationEvent.OrderId, cancellationToken);
+    public Task<MessageOutcome> HandleAsync(
+        OrderCancelledIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
+        ReleaseAsync(
+            (integrationEvent ?? throw new ArgumentNullException(nameof(integrationEvent))).PerformanceId,
+            integrationEvent.OrderId,
+            cancellationToken);
 
     /// <inheritdoc />
-    public Task<MessageOutcome> HandleAsync(OrderExpiredIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
-        ReleaseAsync((integrationEvent ?? throw new ArgumentNullException(nameof(integrationEvent))).PerformanceId, integrationEvent.OrderId, cancellationToken);
+    public Task<MessageOutcome> HandleAsync(
+        OrderExpiredIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
+        ReleaseAsync(
+            (integrationEvent ?? throw new ArgumentNullException(nameof(integrationEvent))).PerformanceId,
+            integrationEvent.OrderId,
+            cancellationToken);
 
-    private async Task<MessageOutcome> ReleaseAsync(PerformanceId performanceId, OrderId orderId, CancellationToken cancellationToken)
+    private async Task<MessageOutcome> ReleaseAsync(
+        PerformanceId performanceId,
+        OrderId orderId,
+        CancellationToken cancellationToken)
     {
         var seating = await seatings.GetAsync(performanceId, cancellationToken);
         if (seating is null)

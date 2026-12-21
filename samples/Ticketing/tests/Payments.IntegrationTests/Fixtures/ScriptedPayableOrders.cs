@@ -5,7 +5,10 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Payments.IntegrationTests.Fixtures;
 
-/// <summary>Reservations' synchronous contract, scripted per test (Payments' tests fake the other module's port; the flow tests use the real one).</summary>
+/// <summary>
+/// Reservations' synchronous contract, scripted per test (Payments' tests fake the other module's port; the flow tests
+/// use the real one).
+/// </summary>
 public sealed class ScriptedPayableOrders : IPayableOrders
 {
     private readonly Dictionary<OrderId, PayableOrder> _orders = [];
@@ -17,7 +20,9 @@ public sealed class ScriptedPayableOrders : IPayableOrders
             _orders[order.OrderId] = order;
     }
 
-    public Task<Result<PayableOrder, OrderErrors.NotFound>> GetAsync(OrderId orderId, CancellationToken cancellationToken)
+    public Task<Result<PayableOrder, OrderErrors.NotFound>> GetAsync(
+        OrderId orderId,
+        CancellationToken cancellationToken)
     {
         lock (_lock)
         {

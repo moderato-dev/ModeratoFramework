@@ -18,7 +18,9 @@ internal sealed class TestApp : IAsyncDisposable
     private TestApp(WebApplication app) => _app = app;
 
     public static async Task<TestApp> StartAsync(
-        Action<WebApplication> map, Action<IServiceCollection>? services = null, Action<TestAuthenticationOptions>? authentication = null)
+        Action<WebApplication> map,
+        Action<IServiceCollection>? services = null,
+        Action<TestAuthenticationOptions>? authentication = null)
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
@@ -54,7 +56,10 @@ internal sealed class TestApp : IAsyncDisposable
 
     private sealed class TestTenants : ITenantCatalog
     {
-        private static readonly TenantInfo[] Tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
+        private static readonly TenantInfo[] Tenants = [
+            new(TenantId.From("acme"), "Acme"),
+            new(TenantId.From("globex"), "Globex")
+        ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<TenantInfo>>(Tenants);

@@ -35,13 +35,15 @@ public sealed class GuardClauseLayoutAnalyzer : DiagnosticAnalyzer
         for (var i = 0; i + 1 < statements.Count; i++)
         {
             if (IsGuard(statements[i]) && !StartsAfterBlankLine(statements[i + 1]))
-                context.ReportDiagnostic(Diagnostic.Create(Descriptors.GuardClauseLayout, statements[i + 1].GetLocation()));
+                context.ReportDiagnostic(
+                    Diagnostic.Create(Descriptors.GuardClauseLayout, statements[i + 1].GetLocation()));
         }
     }
 
     private static bool IsGuard(StatementSyntax statement) =>
         statement is IfStatementSyntax { Else: null } guard
-        && guard.Statement.Kind() is SyntaxKind.ReturnStatement or SyntaxKind.ThrowStatement or SyntaxKind.BreakStatement
+        && guard.Statement.Kind() is SyntaxKind.ReturnStatement or SyntaxKind.ThrowStatement
+        or SyntaxKind.BreakStatement
             or SyntaxKind.ContinueStatement or SyntaxKind.YieldBreakStatement;
 
     private static bool StartsAfterBlankLine(StatementSyntax statement)

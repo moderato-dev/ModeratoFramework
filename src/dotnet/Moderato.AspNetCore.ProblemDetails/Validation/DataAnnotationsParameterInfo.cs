@@ -19,11 +19,16 @@ internal sealed class DataAnnotationsParameterInfo(
     {
         ArgumentNullException.ThrowIfNull(context);
         var path = ValueValidator.Combine(context.CurrentValidationPath, name);
-        var validationContext = new ValidationContext(NoContainer, context.ServiceProvider, items: null) { MemberName = name, DisplayName = displayName };
+        var validationContext = new ValidationContext(NoContainer, context.ServiceProvider, items: null)
+        {
+            MemberName = name,
+            DisplayName = displayName
+        };
         if (ValueValidator.CheckAttributes(value, validationContext, attributes, path, context))
             return;
 
-        // A body or [AsParameters] object keeps the parent path (errors read "Name", not "request.Name"); list items are "name[0]".
+        // A body or [AsParameters] object keeps the parent path (errors read "Name", not "request.Name"); list items
+        // are "name[0]".
         if (value is not null && context.ValidationOptions.TryGetValidatableTypeInfo(value.GetType(), out var typeInfo))
             await typeInfo.ValidateAsync(value, context, cancellationToken).ConfigureAwait(false);
         else

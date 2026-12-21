@@ -18,8 +18,10 @@ var builder = WebApplication.CreateBuilder(args);
 // <snippet:host-one-line-per-capability>
 builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, current user (Moderato.Hosting)
 builder.AddModeratoMultiTenancy();                     // tenants from configuration, tenant from the token
-builder.AddModeratoBearer();                           // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
-builder.Services.AddOpenApi("v1");                     // in the host project: the XML comment generator intercepts this call
+// Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
+builder.AddModeratoBearer();
+// in the host project: the XML comment generator intercepts this call
+builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
 
 // <snippet:adapters-chosen-in-code>
@@ -28,7 +30,8 @@ builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.S
 var host = WebHostOptions.Read(builder.Configuration);
 
 // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
-var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
+var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
+    "Testing") || BuildTimeDocument.IsGenerating;
 builder.AddModeratoMessaging(messaging =>
 {
     if (isLocal)

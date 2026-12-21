@@ -8,7 +8,9 @@ using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity.Tests;
 
-/// <summary>The <c>persona</c> sign-in scheme of integration tests (ADR-0036): <c>personas.json</c>, test environments only.</summary>
+/// <summary>
+/// The <c>persona</c> sign-in scheme of integration tests (ADR-0036): <c>personas.json</c>, test environments only.
+/// </summary>
 public sealed class SigningInAsAPersona
 {
     [Fact]
@@ -19,12 +21,17 @@ public sealed class SigningInAsAPersona
 
         var user = await UserAsync(browser);
 
-        var appUser = await app.Users.FindByLoginAsync(IdentityDefaults.PersonaScheme, "teller", TestContext.Current.CancellationToken);
+        var appUser = await app.Users.FindByLoginAsync(
+            IdentityDefaults.PersonaScheme,
+            "teller",
+            TestContext.Current.CancellationToken);
         Assert.NotNull(appUser);
         Assert.Equal(appUser.Id.ToString(), user.GetProperty("sub").GetString());
         Assert.Equal("Tess Teller", user.GetProperty("name").GetString());
         Assert.Equal("acme", user.GetProperty("tenantId").GetString());
-        Assert.Equal([IdentityApp.OpenAccounts, IdentityApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.Equal(
+            [IdentityApp.OpenAccounts, IdentityApp.ReadAccounts],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
         Assert.Equal(["teller"], appUser.Roles);
     }
 
@@ -35,7 +42,9 @@ public sealed class SigningInAsAPersona
         using var first = await app.PersonaBrowserAsync("auditor");
         using var second = await app.PersonaBrowserAsync("auditor");
 
-        Assert.Equal((await UserAsync(first)).GetProperty("sub").GetString(), (await UserAsync(second)).GetProperty("sub").GetString());
+        Assert.Equal(
+            (await UserAsync(first)).GetProperty("sub").GetString(),
+            (await UserAsync(second)).GetProperty("sub").GetString());
     }
 
     [Fact]
@@ -57,8 +66,12 @@ public sealed class SigningInAsAPersona
 
         using var response = await browser.FetchAsync(BffDefaults.SchemesPath);
 
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Contains(IdentityDefaults.PersonaScheme, json.RootElement.GetProperty("schemes").EnumerateArray().Select(scheme => scheme.GetProperty("name").GetString()));
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Contains(
+            IdentityDefaults.PersonaScheme,
+            json.RootElement.GetProperty("schemes").EnumerateArray().Select(
+                scheme => scheme.GetProperty("name").GetString()));
     }
 
     [Fact]
@@ -90,7 +103,8 @@ public sealed class SigningInAsAPersona
     [InlineData("Staging")]
     public async Task The_host_refuses_to_start_with_personas_outside_the_allowed_environments(string environment)
     {
-        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => IdentityApp.StartAsync(i => i.AddPersonaSignIn(), environment: environment));
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => IdentityApp.StartAsync(i => i.AddPersonaSignIn(), environment: environment));
 
         Assert.Contains("Persona sign-in", exception.Message, StringComparison.Ordinal);
     }
@@ -119,7 +133,8 @@ public sealed class SigningInAsAPersona
         });
 
         var browsers = await Task.WhenAll(app.PersonaBrowserAsync("auditor"), app.PersonaBrowserAsync("auditor"));
-        var subs = await Task.WhenAll(browsers.Select(async browser => (await UserAsync(browser)).GetProperty("sub").GetString()));
+        var subs = await Task.WhenAll(
+            browsers.Select(async browser => (await UserAsync(browser)).GetProperty("sub").GetString()));
         foreach (var browser in browsers)
             browser.Dispose();
 
@@ -137,18 +152,23 @@ public sealed class SigningInAsAPersona
             new Dictionary<string, string?> { ["Moderato:Identity:Personas:Environments:0"] = "Demo" },
             environment: "Demo");
 
-        Assert.Equal("Demo", app.Services.GetService(typeof(IHostEnvironment)) is IHostEnvironment host ? host.EnvironmentName : null);
+        Assert.Equal("Demo", app.Services.GetService(typeof(IHostEnvironment)) is IHostEnvironment host
+            ? host.EnvironmentName
+            : null);
     }
 
     internal static async Task<JsonElement> UserAsync(Browser browser)
     {
         using var response = await browser.FetchAsync(BffDefaults.UserPath);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return json.RootElement.Clone();
     }
 
-    /// <summary>The first <c>count</c> login lookups wait for each other, so concurrent first sign-ins all see an unknown login.</summary>
+    /// <summary>
+    /// The first <c>count</c> login lookups wait for each other, so concurrent first sign-ins all see an unknown login.
+    /// </summary>
     internal sealed class RacingLookups(
         int count
     ) : IDisposable
@@ -167,7 +187,10 @@ public sealed class SigningInAsAPersona
         public void Dispose() => _barrier.Dispose();
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the DI container.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the DI container.")]
     private sealed class RacingAppUserStore(
         InMemoryAppUserStore inner,
         RacingLookups lookups
@@ -175,19 +198,25 @@ public sealed class SigningInAsAPersona
     {
         public ValueTask<AppUser?> FindByIdAsync(AppUserId id, CancellationToken ct) => inner.FindByIdAsync(id, ct);
 
-        public async ValueTask<AppUser?> FindByLoginAsync(string loginProvider, string providerKey, CancellationToken ct)
+        public async ValueTask<AppUser?> FindByLoginAsync(
+            string loginProvider,
+            string providerKey,
+            CancellationToken ct)
         {
             var user = await inner.FindByLoginAsync(loginProvider, providerKey, ct);
             await Task.Run(lookups.Wait, ct);
             return user;
         }
 
-        public ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct) => inner.CreateAsync(user, login, ct);
+        public ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct) =>
+            inner.CreateAsync(user, login, ct);
 
         public ValueTask UpdateAsync(AppUser user, CancellationToken ct) => inner.UpdateAsync(user, ct);
 
-        public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct) => inner.AddLoginAsync(user, login, ct);
+        public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct) =>
+            inner.AddLoginAsync(user, login, ct);
 
-        public ValueTask<IReadOnlyList<UserLoginInfo>> GetLoginsAsync(AppUserId user, CancellationToken ct) => inner.GetLoginsAsync(user, ct);
+        public ValueTask<IReadOnlyList<UserLoginInfo>> GetLoginsAsync(AppUserId user, CancellationToken ct) =>
+            inner.GetLoginsAsync(user, ct);
     }
 }

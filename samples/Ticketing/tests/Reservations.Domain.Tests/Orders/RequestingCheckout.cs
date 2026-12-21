@@ -17,7 +17,9 @@ public sealed class RequestingCheckout
 
         Assert.Equal(OrderState.AwaitingPayment, order.State);
         var requested = order.AssertRaised<OrderCheckoutRequested>();
-        Assert.Equal((9000, "EUR", "ada@example.com", Stored.Now.AddMinutes(15)), (requested.AmountInCents, requested.Currency, requested.Buyer.Email, requested.ExpiresAt));
+        Assert.Equal(
+            (9000, "EUR", "ada@example.com", Stored.Now.AddMinutes(15)),
+            (requested.AmountInCents, requested.Currency, requested.Buyer.Email, requested.ExpiresAt));
     }
 
     [Fact]
@@ -37,7 +39,11 @@ public sealed class RequestingCheckout
     {
         var other = Buyer.Create("grace@example.com", "Grace Hopper").AssertSuccess();
 
-        Assert.Equal(OrderState.AwaitingPayment, Stored.AwaitingPayment().RequestCheckout(other, Stored.Clock()).AssertFailure().Is<OrderErrors.NotPending>().State);
+        Assert.Equal(
+            OrderState.AwaitingPayment,
+            Stored.AwaitingPayment().RequestCheckout(
+                other,
+                Stored.Clock()).AssertFailure().Is<OrderErrors.NotPending>().State);
     }
 
     [Fact]

@@ -13,6 +13,8 @@ public sealed class FindDiscountCodesHandler(
     /// <param name="query">Filters and paging.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The page.</returns>
-    public Task<PagedResult<DiscountCodeListItem>> HandleAsync(FindDiscountCodesQuery query, CancellationToken cancellationToken) =>
+    public Task<PagedResult<DiscountCodeListItem>> HandleAsync(
+        FindDiscountCodesQuery query,
+        CancellationToken cancellationToken) =>
         readStore.FindAsync(query, cancellationToken);
 }

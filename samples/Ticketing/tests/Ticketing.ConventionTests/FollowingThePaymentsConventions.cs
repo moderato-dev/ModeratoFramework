@@ -12,7 +12,9 @@ public sealed class FollowingThePaymentsConventions
         .Domain(Assembly.Load("Payments.Domain"))
         .ApplicationContracts(Assembly.Load("Payments.Application.Contracts"))
         .Application(Assembly.Load("Payments.Application"))
-        .Infrastructure(Assembly.Load("Payments.Infrastructure.Database"), Assembly.Load("Payments.Infrastructure.FakePsp"))
+        .Infrastructure(
+            Assembly.Load("Payments.Infrastructure.Database"),
+            Assembly.Load("Payments.Infrastructure.FakePsp"))
         .Api(Assembly.Load("Payments.Api"))
         .Module(Assembly.Load("Payments.Module"))
         .Migrations(Assembly.Load("Payments.Database.Migrations")));
@@ -27,7 +29,8 @@ public sealed class FollowingThePaymentsConventions
     public void Every_handler_takes_a_CancellationToken() => Conventions.HandlersTakeCancellationToken();
 
     [Fact]
-    public void Endpoints_leave_resource_checks_to_the_handlers() => Conventions.EndpointsLeaveResourceChecksToHandlers();
+    public void Endpoints_leave_resource_checks_to_the_handlers() =>
+        Conventions.EndpointsLeaveResourceChecksToHandlers();
 
     [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
@@ -39,13 +42,14 @@ public sealed class FollowingThePaymentsConventions
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();
 
     [Fact]
-    public void Folders_follow_the_aggregate_with_events_errors_event_handlers_and_jobs_subfolders() => Conventions.FoldersFollowTheAggregate();
+    public void Folders_follow_the_aggregate_with_its_subfolders() => Conventions.FoldersFollowTheAggregate();
 
     [Fact]
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
 
     [Fact]
-    public void Permissions_are_module_area_action_in_kebab_case() => Conventions.PermissionNamesFollowTheFormat(Payments.Domain.Shared.PaymentsNames.Module);
+    public void Permissions_are_module_area_action() =>
+        Conventions.PermissionNamesFollowTheFormat(Payments.Domain.Shared.PaymentsNames.Module);
 
     [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
@@ -57,8 +61,15 @@ public sealed class FollowingThePaymentsConventions
 
     private static IEnumerable<string> KeysOf(string locale)
     {
-        // The test project copies every module's locales/*.json (see its csproj): locales/<Module>/<project>/locales/<locale>.json.
-        var path = Path.Combine(AppContext.BaseDirectory, "locales", "Payments", "Payments.Domain.Shared", "locales", $"{locale}.json");
+        // The test project copies every module's locales/*.json (see its csproj):
+        // locales/<Module>/<project>/locales/<locale>.json.
+        var path = Path.Combine(
+            AppContext.BaseDirectory,
+            "locales",
+            "Payments",
+            "Payments.Domain.Shared",
+            "locales",
+            $"{locale}.json");
         using var stream = File.OpenRead(path);
         using var document = JsonDocument.Parse(stream);
         return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];

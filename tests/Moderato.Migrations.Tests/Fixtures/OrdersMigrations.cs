@@ -21,5 +21,6 @@ public sealed class CreateOrders : Migration
             .WithColumn("Id").AsInt64().NotNullable().PrimaryKey("PK_Orders");
     }
 
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

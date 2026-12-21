@@ -42,7 +42,8 @@ public sealed class CreatingAHall
     {
         HallName.Create(new string('x', StringLengths.Name)).AssertSuccess();
 
-        var error = HallName.Create(new string('x', StringLengths.Name + 1)).AssertFailure().Is<HallErrors.InvalidName>();
+        var error = HallName.Create(
+            new string('x', StringLengths.Name + 1)).AssertFailure().Is<HallErrors.InvalidName>();
 
         Assert.Equal(HallNameProblem.TooLong, error.Reason);
     }
@@ -52,7 +53,8 @@ public sealed class CreatingAHall
     {
         HallLayout.Create(StoredHalls.ZonesWithSeats(500)).AssertSuccess();
 
-        var error = HallLayout.Create(StoredHalls.ZonesWithSeats(501)).AssertFailure().Is<HallErrors.CapacityExceeded>();
+        var error = HallLayout.Create(
+            StoredHalls.ZonesWithSeats(501)).AssertFailure().Is<HallErrors.CapacityExceeded>();
 
         Assert.Equal((501, 500), (error.Actual, error.Maximum));
     }
@@ -86,7 +88,8 @@ public sealed class CreatingAHall
     {
         var noZones = HallLayout.Create([]).AssertFailure().Is<HallErrors.InvalidLayout>();
         var emptyZone = HallLayout.Create([new Zone("Stalls", [])]).AssertFailure().Is<HallErrors.InvalidLayout>();
-        var emptyRow = HallLayout.Create([new Zone("Stalls", [new SeatRow("A", [])])]).AssertFailure().Is<HallErrors.InvalidLayout>();
+        var emptyRow = HallLayout.Create(
+            [new Zone("Stalls", [new SeatRow("A", [])])]).AssertFailure().Is<HallErrors.InvalidLayout>();
 
         Assert.Equal(HallLayoutProblem.NoSeats, noZones.Problem);
         Assert.Equal((HallLayoutProblem.EmptyZone, "Stalls"), (emptyZone.Problem, emptyZone.Subject));
@@ -96,7 +99,8 @@ public sealed class CreatingAHall
     [Fact]
     public void Zone_row_and_seat_labels_are_not_blank()
     {
-        var error = HallLayout.Create([new Zone("Stalls", [new SeatRow("A", ["A1", " "])])]).AssertFailure().Is<HallErrors.InvalidLayout>();
+        var error = HallLayout.Create(
+            [new Zone("Stalls", [new SeatRow("A", ["A1", " "])])]).AssertFailure().Is<HallErrors.InvalidLayout>();
 
         Assert.Equal(HallLayoutProblem.BlankLabel, error.Problem);
     }

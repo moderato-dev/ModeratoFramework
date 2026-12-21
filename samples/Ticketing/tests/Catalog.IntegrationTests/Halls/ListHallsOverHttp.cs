@@ -39,7 +39,9 @@ public sealed class ListHallsOverHttp(
     {
         using var reader = api.Reader();
 
-        using var beyond = await reader.SendAsync(HttpMethod.Get, $"{Route}?search=nothing-matches-{Guid.NewGuid():N}&page=9");
+        using var beyond = await reader.SendAsync(
+            HttpMethod.Get,
+            $"{Route}?search=nothing-matches-{Guid.NewGuid():N}&page=9");
         using var tooBig = await reader.SendAsync(HttpMethod.Get, $"{Route}?pageSize=101");
 
         var page = await beyond.ReadAsync<PagedResult<HallListItem>>();
@@ -66,7 +68,8 @@ public sealed class ListHallsOverHttp(
     {
         using var failing = api.Factory.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
             services.AddScoped<IHallReadStore>(_ => new FailingHallReadStore())));
-        using var reader = failing.CreateClientAs(user => user.WithId("reader").InTenant(CatalogApi.Acme).WithPermissions("catalog.read"));
+        using var reader = failing.CreateClientAs(
+            user => user.WithId("reader").InTenant(CatalogApi.Acme).WithPermissions("catalog.read"));
 
         using var response = await reader.SendAsync(HttpMethod.Get, Route);
 
@@ -85,7 +88,9 @@ public sealed class ListHallsOverHttp(
         using var forbidden = await other.SendAsync(HttpMethod.Get, Route);
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Get, Route);
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 
     private sealed class FailingHallReadStore : IHallReadStore

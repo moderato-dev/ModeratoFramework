@@ -13,11 +13,21 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
 
     private static readonly DateTimeOffset Occurrence = JobsTestHost.Start.AddMinutes(5);
 
-    private static readonly RecurringJobDefinition Cleanup =
-        new("shop.nightly-cleanup", "shop.nightly-cleanup", """{"batchSize":100}""", "0 3 * * *", "Europe/Brussels", RecurringScope.Host);
+    private static readonly RecurringJobDefinition Cleanup = new(
+        "shop.nightly-cleanup",
+        "shop.nightly-cleanup",
+        """{"batchSize":100}""",
+        "0 3 * * *",
+        "Europe/Brussels",
+        RecurringScope.Host);
 
-    private static readonly RecurringJobDefinition Prices =
-        new("shop.recalculate-prices", "shop.recalculate-prices", "{}", "*/5 * * * *", "Etc/UTC", RecurringScope.PerTenant);
+    private static readonly RecurringJobDefinition Prices = new(
+        "shop.recalculate-prices",
+        "shop.recalculate-prices",
+        "{}",
+        "*/5 * * * *",
+        "Etc/UTC",
+        RecurringScope.PerTenant);
 
     private readonly JobsTestHost _host = JobsTestHost.Create(jobs => jobs
         .AddJob<NightlyCleanupJob>()
@@ -31,7 +41,9 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
         await _host.Executor.TriggerRecurringAsync(Cleanup, Occurrence, Cancel);
 
         var job = Assert.Single(_host.Backend.Enqueued);
-        Assert.Equal(new JobEnvelope("shop.nightly-cleanup", """{"batchSize":100}""", job.Envelope.Context, Occurrence), job.Envelope);
+        Assert.Equal(
+            new JobEnvelope("shop.nightly-cleanup", """{"batchSize":100}""", job.Envelope.Context, Occurrence),
+            job.Envelope);
         Assert.False(job.Envelope.Context.ContainsKey(ContextHeaders.TenantId));
         Assert.Null(job.RunAt);
     }
@@ -49,7 +61,9 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
     {
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence, Cancel);
 
-        Assert.Equal(["acme", "globex"], _host.Backend.Enqueued.Select(j => j.Envelope.Context[ContextHeaders.TenantId]));
+        Assert.Equal(
+            ["acme", "globex"],
+            _host.Backend.Enqueued.Select(j => j.Envelope.Context[ContextHeaders.TenantId]));
         Assert.Equal(
             ["acme/recurring/shop.recalculate-prices", "globex/recurring/shop.recalculate-prices"],
             _host.Backend.Enqueued.Select(j => j.DeduplicationKey));

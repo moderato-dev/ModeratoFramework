@@ -13,7 +13,10 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers;
 
-/// <summary><c>POST /api/banking/customers/{customerId}/block</c>: blocks a customer (no new accounts). Repeating it changes nothing.</summary>
+/// <summary>
+/// <c>POST /api/banking/customers/{customerId}/block</c>: blocks a customer (no new accounts). Repeating it changes
+/// nothing.
+/// </summary>
 public sealed class BlockCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -21,7 +24,8 @@ public sealed class BlockCustomerEndpoint : IEndpoint
         app.MapPost("/customers/{customerId}/block",
             ([FromRoute] CustomerId customerId, [FromServices] BlockCustomerHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+                handler.HandleAsync(customerId, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("BlockCustomer")
            .WithSummary("Blocks a customer: no new accounts.")
            .RequireAuthorization(BankingPermissions.CustomersBlock)

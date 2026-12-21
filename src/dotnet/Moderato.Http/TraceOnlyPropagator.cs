@@ -3,8 +3,9 @@ using System.Diagnostics;
 namespace Moderato.Http;
 
 /// <summary>
-/// The W3C propagator of .NET without <c>baggage</c>. HttpClient's built-in diagnostics handler sits below every DelegatingHandler and writes
-/// <c>traceparent</c>, <c>tracestate</c> and baggage; this keeps the first two for third parties.
+/// The W3C propagator of .NET without <c>baggage</c>. HttpClient's built-in diagnostics handler sits below every
+/// DelegatingHandler and writes <c>traceparent</c>, <c>tracestate</c> and baggage; this keeps the first two for third
+/// parties.
 /// </summary>
 internal sealed class TraceOnlyPropagator : DistributedContextPropagator
 {
@@ -26,9 +27,15 @@ internal sealed class TraceOnlyPropagator : DistributedContextPropagator
         });
     }
 
-    public override void ExtractTraceIdAndState(object? carrier, PropagatorGetterCallback? getter, out string? traceId, out string? traceState) =>
+    public override void ExtractTraceIdAndState(
+        object? carrier,
+        PropagatorGetterCallback? getter,
+        out string? traceId,
+        out string? traceState) =>
         Default.ExtractTraceIdAndState(carrier, getter, out traceId, out traceState);
 
-    public override IEnumerable<KeyValuePair<string, string?>>? ExtractBaggage(object? carrier, PropagatorGetterCallback? getter) =>
+    public override IEnumerable<KeyValuePair<string, string?>>? ExtractBaggage(
+        object? carrier,
+        PropagatorGetterCallback? getter) =>
         Default.ExtractBaggage(carrier, getter);
 }

@@ -6,8 +6,8 @@ using Microsoft.Extensions.Validation;
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
 /// <summary>
-/// One contract type: property attributes (a failing <see cref="RequiredAttribute"/> skips the others), nested objects and
-/// list items, then type-level attributes and <see cref="IValidatableObject"/> when the properties are valid.
+/// One contract type: property attributes (a failing <see cref="RequiredAttribute"/> skips the others), nested objects
+/// and list items, then type-level attributes and <see cref="IValidatableObject"/> when the properties are valid.
 /// </summary>
 internal sealed class DataAnnotationsTypeInfo : IValidatableTypeInfo
 {
@@ -48,8 +48,14 @@ internal sealed class DataAnnotationsTypeInfo : IValidatableTypeInfo
                     MemberName = property.Info.Name,
                     DisplayName = property.DisplayName,
                 };
-                hasErrors |= ValueValidator.CheckAttributes(propertyValue, validationContext, property.Attributes, path, context);
-                await ValueValidator.CheckNestedAsync(propertyValue, path, context, cancellationToken).ConfigureAwait(false);
+                hasErrors |= ValueValidator.CheckAttributes(
+                    propertyValue,
+                    validationContext,
+                    property.Attributes,
+                    path,
+                    context);
+                await ValueValidator.CheckNestedAsync(propertyValue, path, context, cancellationToken).ConfigureAwait(
+                    false);
             }
 
             if (!hasErrors)
@@ -61,7 +67,10 @@ internal sealed class DataAnnotationsTypeInfo : IValidatableTypeInfo
         }
     }
 
-    public bool TryFindProperty(string propertyName, ValidationOptions options, [NotNullWhen(true)] out IValidatablePropertyInfo? propertyInfo)
+    public bool TryFindProperty(
+        string propertyName,
+        ValidationOptions options,
+        [NotNullWhen(true)] out IValidatablePropertyInfo? propertyInfo)
     {
         propertyInfo = null;
         return false;
@@ -69,10 +78,15 @@ internal sealed class DataAnnotationsTypeInfo : IValidatableTypeInfo
 
     private void CheckObject(object value, string path, ValidateContext context)
     {
-        var validationContext = new ValidationContext(value, context.ServiceProvider, items: null) { DisplayName = _type.Name };
+        var validationContext = new ValidationContext(value, context.ServiceProvider, items: null)
+        {
+            DisplayName = _type.Name
+        };
         foreach (var attribute in _typeAttributes)
         {
-            if (attribute.GetValidationResult(value, validationContext) is { } result && result != ValidationResult.Success)
+            if (attribute.GetValidationResult(
+                value,
+                validationContext) is { } result && result != ValidationResult.Success)
                 ValueValidator.Report(result, path, value, context);
         }
 

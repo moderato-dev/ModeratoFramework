@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Idempotency.Tests;
 
-/// <summary>Retention, the in-flight retry hint, the store per module, and the setup mistakes that fail loudly.</summary>
+/// <summary>
+/// Retention, the in-flight retry hint, the store per module, and the setup mistakes that fail loudly.
+/// </summary>
 public sealed class ConfiguringIdempotency
 {
     private readonly Accounts _accounts = new();
@@ -15,7 +17,9 @@ public sealed class ConfiguringIdempotency
     [Fact]
     public async Task Keeps_keys_for_the_configured_retention()
     {
-        await using var app = await TestApp.StartAsync(MapCreate, services => services.Configure<IdempotencyOptions>(o => o.Retention = TimeSpan.FromHours(1)));
+        await using var app = await TestApp.StartAsync(
+            MapCreate,
+            services => services.Configure<IdempotencyOptions>(o => o.Retention = TimeSpan.FromHours(1)));
         using var client = app.CreateClient();
         using var first = await PostAsync(client, "key-1");
         app.Time.Advance(TimeSpan.FromHours(1));
@@ -31,7 +35,9 @@ public sealed class ConfiguringIdempotency
     public async Task Refuses_a_retention_that_is_not_positive(int hours)
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(() =>
-            TestApp.StartAsync(MapCreate, services => services.Configure<IdempotencyOptions>(o => o.Retention = TimeSpan.FromHours(hours))));
+            TestApp.StartAsync(
+                MapCreate,
+                services => services.Configure<IdempotencyOptions>(o => o.Retention = TimeSpan.FromHours(hours))));
 
         Assert.Contains(nameof(IdempotencyOptions.Retention), exception.Message, StringComparison.Ordinal);
     }
@@ -41,13 +47,18 @@ public sealed class ConfiguringIdempotency
     {
         var banking = new InMemoryIdempotencyStore(TestApp.NewClock());
         await using var app = await TestApp.StartAsync(
-            app => app.MapGroup("/banking").WithIdempotencyStore("banking").MapPost("/accounts", (OpenAccountRequest request) => _accounts.OpenAsync(0, request)).RequireIdempotencyKey(),
+            app => app.MapGroup("/banking").WithIdempotencyStore("banking").MapPost(
+                "/accounts",
+                (OpenAccountRequest request) => _accounts.OpenAsync(0, request)).RequireIdempotencyKey(),
             services => services.AddKeyedSingleton<IIdempotencyStore>("banking", banking));
         using var client = app.CreateClient();
         using var first = await PostAsync(client, "key-1", "/banking/accounts");
 
         var claim = await banking.BeginAsync(
-            new IdempotencyRequest(new IdempotencyKey("acme", "user-1", "POST /banking/accounts", "key-1"), "x", DateTimeOffset.MaxValue),
+            new IdempotencyRequest(
+                new IdempotencyKey("acme", "user-1", "POST /banking/accounts", "key-1"),
+                "x",
+                DateTimeOffset.MaxValue),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(IdempotencyClaimStatus.KeyReused, claim.Status);
@@ -78,11 +89,16 @@ public sealed class ConfiguringIdempotency
     }
 
     private void MapCreate(WebApplication app) =>
-        app.MapPost("/accounts", (OpenAccountRequest request) => _accounts.OpenAsync(0, request)).RequireIdempotencyKey();
+        app.MapPost(
+            "/accounts",
+            (OpenAccountRequest request) => _accounts.OpenAsync(0, request)).RequireIdempotencyKey();
 
     private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string? key, string uri = "/accounts")
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative)) { Content = JsonContent.Create(new OpenAccountRequest("Savings")) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative))
+        {
+            Content = JsonContent.Create(new OpenAccountRequest("Savings"))
+        };
         if (key is not null)
             request.WithIdempotencyKey(key);
         return await client.SendAsync(request, TestContext.Current.CancellationToken);

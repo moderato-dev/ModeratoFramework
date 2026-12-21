@@ -5,7 +5,9 @@ using Moderato.Contracts;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary>The endpoint list the architecture convention tests read (<c>ApiConventions.ListEndpointsReturnPagedResult</c>).</summary>
+/// <summary>
+/// The endpoint list the architecture convention tests read (<c>ApiConventions.ListEndpointsReturnPagedResult</c>).
+/// </summary>
 public sealed class DescribingEndpoints : IAsyncLifetime
 {
     private WebApplication _app = null!;
@@ -13,7 +15,8 @@ public sealed class DescribingEndpoints : IAsyncLifetime
     public async ValueTask InitializeAsync() =>
         _app = await BankingApi.StartAsync(map: app =>
         {
-            app.MapMethods("/status", [HttpMethods.Get, HttpMethods.Head], () => TypedResults.Ok("up")).WithName("Status");
+            app.MapMethods("/status", [HttpMethods.Get, HttpMethods.Head], () => TypedResults.Ok("up")).WithName(
+                "Status");
             app.MapGet("/hidden", () => TypedResults.Ok()).ExcludeFromDescription();
         });
 
@@ -21,7 +24,15 @@ public sealed class DescribingEndpoints : IAsyncLifetime
 
     [Fact]
     public void Describes_name_method_route_response_and_module() =>
-        Assert.Equal(new EndpointInfo("GetCustomer", "GET", "/api/banking/customers/{customerId}", typeof(CustomerResponse), IsList: false, Module: "banking"), Describe("GetCustomer").Single());
+        Assert.Equal(
+            new EndpointInfo(
+                "GetCustomer",
+                "GET",
+                "/api/banking/customers/{customerId}",
+                typeof(CustomerResponse),
+                IsList: false,
+                Module: "banking"),
+            Describe("GetCustomer").Single());
 
     [Fact]
     public void An_endpoint_that_takes_a_page_request_is_a_list()
@@ -41,7 +52,9 @@ public sealed class DescribingEndpoints : IAsyncLifetime
 
     [Fact]
     public void An_endpoint_with_two_methods_is_described_per_method() =>
-        Assert.Equal(["GET", "HEAD"], Describe("Status").Select(endpoint => endpoint.HttpMethod).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["GET", "HEAD"],
+            Describe("Status").Select(endpoint => endpoint.HttpMethod).Order(StringComparer.Ordinal));
 
     [Fact]
     public void Endpoints_outside_a_module_have_no_module() =>

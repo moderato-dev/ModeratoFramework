@@ -4,13 +4,19 @@ using Moderato.Messaging.Abstractions;
 
 namespace Catalog.Application.Performances.EventHandlers;
 
-/// <summary>Domain event → <see cref="PerformanceCompletedIntegrationEvent"/> in the outbox (partition: the performance).</summary>
+/// <summary>
+/// Domain event → <see cref="PerformanceCompletedIntegrationEvent"/> in the outbox (partition: the performance).
+/// </summary>
 public sealed class PublishPerformanceCompleted : IDomainEventHandler<PerformanceCompleted>
 {
     /// <inheritdoc />
     public ValueTask HandleAsync(PerformanceCompleted domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        outbox.Publish(new PerformanceCompletedIntegrationEvent(domainEvent.PerformanceId, domainEvent.HallId, domainEvent.CompletedAt),
+        outbox.Publish(
+            new PerformanceCompletedIntegrationEvent(
+                domainEvent.PerformanceId,
+                domainEvent.HallId,
+                domainEvent.CompletedAt),
             domainEvent.PerformanceId.ToString());
         return ValueTask.CompletedTask;
     }

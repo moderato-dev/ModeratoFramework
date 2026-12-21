@@ -18,11 +18,15 @@ public sealed class JsonStringLocalizerFactory : IStringLocalizerFactory
     /// <summary>Initializes a new instance of the <see cref="JsonStringLocalizerFactory"/> class.</summary>
     /// <param name="options">The registered resources, base language and overlay directory.</param>
     /// <param name="logger">Logs missing keys and invalid translations (each once); optional.</param>
-    public JsonStringLocalizerFactory(IOptions<ModeratoLocalizationOptions> options, ILogger<JsonStringLocalizerFactory>? logger = null)
+    public JsonStringLocalizerFactory(
+        IOptions<ModeratoLocalizationOptions> options,
+        ILogger<JsonStringLocalizerFactory>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         var log = (ILogger?)logger ?? NullLogger.Instance;
-        var catalog = new Lazy<MessageCatalog>(() => Load(options.Value, log), LazyThreadSafetyMode.ExecutionAndPublication);
+        var catalog = new Lazy<MessageCatalog>(
+            () => Load(options.Value, log),
+            LazyThreadSafetyMode.ExecutionAndPublication);
         Translator = new Translator(catalog, log);
         _localizer = new JsonStringLocalizer(Translator);
     }

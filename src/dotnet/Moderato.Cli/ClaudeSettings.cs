@@ -4,8 +4,8 @@ using System.Text.Json.Nodes;
 namespace Moderato.Cli;
 
 /// <summary>
-/// The app's .claude/settings.json: the Moderato marketplace pinned to the release tag of the framework version (#141) and
-/// the moderato bundle plugin, which installs every Moderato plugin of that version. Other settings are kept.
+/// The app's .claude/settings.json: the Moderato marketplace pinned to the release tag of the framework version (#141)
+/// and the moderato bundle plugin, which installs every Moderato plugin of that version. Other settings are kept.
 /// </summary>
 internal static class ClaudeSettings
 {

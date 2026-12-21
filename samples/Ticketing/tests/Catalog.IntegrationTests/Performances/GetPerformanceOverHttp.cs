@@ -13,7 +13,9 @@ public sealed class GetPerformanceOverHttp(
     public async Task A_performance_is_read_with_its_version_as_ETag_304_on_If_None_Match_and_HEAD_without_a_body()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(3));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(3));
         using var reader = api.Reader();
 
         using var get = await reader.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");

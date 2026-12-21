@@ -9,9 +9,10 @@ using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
 namespace Payments.Application.Payments.EventHandlers;
 
 /// <summary>
-/// Reservations' checkout → a pending payment for the order (its PSP session is opened from <see cref="PaymentStarted"/>). One payment
-/// per order: a payment that exists already ends it (a redelivery, or a checkout repeated by the buyer). The order is verified through
-/// <see cref="IPayableOrders"/>: it must await payment with the checkout's amount and currency, else the message is rejected.
+/// Reservations' checkout → a pending payment for the order (its PSP session is opened from
+/// <see cref="PaymentStarted"/>). One payment per order: a payment that exists already ends it (a redelivery, or a
+/// checkout repeated by the buyer). The order is verified through <see cref="IPayableOrders"/>: it must await payment
+/// with the checkout's amount and currency, else the message is rejected.
 /// </summary>
 /// <param name="orders">Reservations' payable orders (read-only, same tenant).</param>
 /// <param name="payments">The payments.</param>
@@ -23,7 +24,10 @@ public sealed class StartPaymentForCheckout(
 ) : IIntegrationEventHandler<OrderCheckoutRequestedIntegrationEvent>
 {
     /// <inheritdoc />
-    public async Task<MessageOutcome> HandleAsync(OrderCheckoutRequestedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public async Task<MessageOutcome> HandleAsync(
+        OrderCheckoutRequestedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var orderId = new OrderId(integrationEvent.OrderId.Value);
@@ -34,7 +38,12 @@ public sealed class StartPaymentForCheckout(
         if (payable.IsFailure || !Matches(payable.Value, integrationEvent))
             return MessageOutcome.From(new PaymentErrors.OrderNotPayable(orderId));
 
-        var payment = Payment.Start(orderId, payable.Value.CustomerId, payable.Value.AmountInCents, payable.Value.Currency, time);
+        var payment = Payment.Start(
+            orderId,
+            payable.Value.CustomerId,
+            payable.Value.AmountInCents,
+            payable.Value.Currency,
+            time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
 
         return saved.Match(

@@ -20,16 +20,22 @@ public sealed record ContractOtherHappened(string Text) : IIntegrationEvent<Cont
 }
 
 /// <summary>One handler call as the contract sees it.</summary>
-public sealed record ProbeCall(string Module, object Message, MessageContext Context, string? UserId, ActivityTraceId? TraceId);
+public sealed record ProbeCall(
+    string Module,
+    object Message,
+    MessageContext Context,
+    string? UserId,
+    ActivityTraceId? TraceId);
 
 /// <summary>
-/// Shared by the contract handlers (singleton): scripts their outcomes per module and records every call. Waits are bounded and
-/// event-driven (no sleeping): they complete as soon as a matching call arrives.
+/// Shared by the contract handlers (singleton): scripts their outcomes per module and records every call. Waits are
+/// bounded and event-driven (no sleeping): they complete as soon as a matching call arrives.
 /// </summary>
 public sealed class ContractProbe
 {
     private readonly ConcurrentQueue<ProbeCall> _calls = new();
-    private readonly ConcurrentDictionary<string, ConcurrentQueue<Func<MessageOutcome>>> _scripts = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, ConcurrentQueue<Func<MessageOutcome>>> _scripts = new(
+        StringComparer.Ordinal);
     private readonly Lock _lock = new();
     private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -37,19 +43,33 @@ public sealed class ContractProbe
 
     public IReadOnlyList<ProbeCall> CallsOf(string module) => [.. _calls.Where(call => call.Module == module)];
 
-    /// <summary>The next call in <paramref name="module"/> runs <paramref name="step"/> (throw for a transient failure).</summary>
+    /// <summary>
+    /// The next call in <paramref name="module"/> runs <paramref name="step"/> (throw for a transient failure).
+    /// </summary>
     public ContractProbe Then(string module, Func<MessageOutcome> step)
     {
         _scripts.GetOrAdd(module, _ => new()).Enqueue(step);
         return this;
     }
 
-    public async Task<MessageOutcome> HandleAsync(string module, object message, MessageContext context, IServiceProvider scope)
+    public async Task<MessageOutcome> HandleAsync(
+        string module,
+        object message,
+        MessageContext context,
+        IServiceProvider scope)
     {
-        var call = new ProbeCall(module, message, context, scope.GetService<ICurrentUser>()?.UserId, Activity.Current?.TraceId);
-        var step = _scripts.TryGetValue(module, out var steps) && steps.TryDequeue(out var next) ? next : () => MessageOutcome.Handled;
+        var call = new ProbeCall(
+            module,
+            message,
+            context,
+            scope.GetService<ICurrentUser>()?.UserId,
+            Activity.Current?.TraceId);
+        var step = _scripts.TryGetValue(module, out var steps) && steps.TryDequeue(out var next)
+            ? next
+            : () => MessageOutcome.Handled;
 
-        // A real handler awaits I/O: yielding lets a transport that ignores partition order interleave, so the order test can catch it.
+        // A real handler awaits I/O: yielding lets a transport that ignores partition order interleave, so the order
+        // test can catch it.
         await Task.Yield();
         try
         {
@@ -62,8 +82,13 @@ public sealed class ContractProbe
         }
     }
 
-    /// <summary>Waits until <paramref name="isDone"/> holds for the recorded calls, at most <paramref name="timeout"/>.</summary>
-    public async Task WaitUntilAsync(Func<IReadOnlyList<ProbeCall>, bool> isDone, TimeSpan timeout, CancellationToken cancellationToken)
+    /// <summary>
+    /// Waits until <paramref name="isDone"/> holds for the recorded calls, at most <paramref name="timeout"/>.
+    /// </summary>
+    public async Task WaitUntilAsync(
+        Func<IReadOnlyList<ProbeCall>, bool> isDone,
+        TimeSpan timeout,
+        CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(timeout);
@@ -86,7 +111,8 @@ public sealed class ContractProbe
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                throw new TimeoutException($"The expected deliveries did not arrive within {timeout}. Calls: {string.Join("; ", Calls)}");
+                throw new TimeoutException(
+                    $"The expected deliveries did not arrive within {timeout}. Calls: {string.Join("; ", Calls)}");
             }
         }
     }
@@ -108,10 +134,16 @@ public sealed class AlphaHandler(
 ) : IIntegrationEventHandler<ContractHappened>,
     IIntegrationEventHandler<ContractOtherHappened>
 {
-    public Task<MessageOutcome> HandleAsync(ContractHappened integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        ContractHappened integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         probe.HandleAsync(MessageTransportContract.Alpha, integrationEvent, context, scope);
 
-    public Task<MessageOutcome> HandleAsync(ContractOtherHappened integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        ContractOtherHappened integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         probe.HandleAsync(MessageTransportContract.Alpha, integrationEvent, context, scope);
 }
 
@@ -122,9 +154,15 @@ public sealed class BetaHandler(
 ) : IIntegrationEventHandler<ContractHappened>,
     IIntegrationEventHandler<ContractOtherHappened>
 {
-    public Task<MessageOutcome> HandleAsync(ContractHappened integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        ContractHappened integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         probe.HandleAsync(MessageTransportContract.Beta, integrationEvent, context, scope);
 
-    public Task<MessageOutcome> HandleAsync(ContractOtherHappened integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        ContractOtherHappened integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         probe.HandleAsync(MessageTransportContract.Beta, integrationEvent, context, scope);
 }

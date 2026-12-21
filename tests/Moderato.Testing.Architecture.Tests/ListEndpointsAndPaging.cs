@@ -35,7 +35,8 @@ public sealed class ListEndpointsAndPaging
     [Fact]
     public void An_endpoint_declared_as_a_list_must_return_a_paged_result()
     {
-        var message = Violations([new EndpointDescriptor("ListCustomers", "GET", "/customers", typeof(string), IsList: true)]);
+        var message = Violations(
+            [new EndpointDescriptor("ListCustomers", "GET", "/customers", typeof(string), IsList: true)]);
 
         Assert.Contains("ListCustomers", message, StringComparison.Ordinal);
         Assert.Contains("PagedResult", message, StringComparison.Ordinal);

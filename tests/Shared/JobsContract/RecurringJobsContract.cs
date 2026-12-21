@@ -4,7 +4,9 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Contract;
 
-/// <summary>What every adapter guarantees for recurring jobs: occurrences, misfire, per-tenant fan-out, no overlap, updates.</summary>
+/// <summary>
+/// What every adapter guarantees for recurring jobs: occurrences, misfire, per-tenant fan-out, no overlap, updates.
+/// </summary>
 public abstract class RecurringJobsContract : JobsContract
 {
     private const string HostTick = "contract.host-tick";
@@ -13,10 +15,17 @@ public abstract class RecurringJobsContract : JobsContract
     private static readonly JobSchedule EveryMinute = JobSchedule.Every(TimeSpan.FromMinutes(1));
 
     private Task StartWithHostTickAsync() =>
-        StartAsync(jobs => jobs.AddRecurring(HostTick, new HostTickArgs(), EveryMinute, "Etc/UTC", RecurringScope.Host));
+        StartAsync(
+            jobs => jobs.AddRecurring(HostTick, new HostTickArgs(), EveryMinute, "Etc/UTC", RecurringScope.Host));
 
     private Task StartWithTenantTickAsync() =>
-        StartAsync(jobs => jobs.AddRecurring(TenantTick, new TenantTickArgs(), EveryMinute, "Etc/UTC", RecurringScope.PerTenant));
+        StartAsync(
+            jobs => jobs.AddRecurring(
+                TenantTick,
+                new TenantTickArgs(),
+                EveryMinute,
+                "Etc/UTC",
+                RecurringScope.PerTenant));
 
     [Fact]
     public async Task Runs_a_declared_recurring_job_in_host_scope_at_every_occurrence()
@@ -49,7 +58,9 @@ public abstract class RecurringJobsContract : JobsContract
 
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
-        Assert.Equal(["acme", "globex"], Probe.RunsOf(TenantTick).Select(r => r.TenantId?.Value).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["acme", "globex"],
+            Probe.RunsOf(TenantTick).Select(r => r.TenantId?.Value).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -68,7 +79,9 @@ public abstract class RecurringJobsContract : JobsContract
     public async Task Keeps_running_the_other_tenants_when_one_tenant_fails()
     {
         await StartWithTenantTickAsync();
-        Probe.Script = (run, _) => run.TenantId == TenantId.From("acme") ? throw new InvalidOperationException("Acme database down.") : Task.CompletedTask;
+        Probe.Script = (run, _) => run.TenantId == TenantId.From("acme")
+            ? throw new InvalidOperationException("Acme database down.")
+            : Task.CompletedTask;
 
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
@@ -110,7 +123,13 @@ public abstract class RecurringJobsContract : JobsContract
         await StartWithHostTickAsync();
 
         await Host.Services.GetRequiredService<IRecurringJobs>()
-            .AddOrUpdateAsync(HostTick, new HostTickArgs(), JobSchedule.Every(TimeSpan.FromMinutes(2)), "Etc/UTC", RecurringScope.Host, Cancel);
+            .AddOrUpdateAsync(
+                HostTick,
+                new HostTickArgs(),
+                JobSchedule.Every(TimeSpan.FromMinutes(2)),
+                "Etc/UTC",
+                RecurringScope.Host,
+                Cancel);
         await Host.AdvanceAsync(TimeSpan.FromMinutes(2));
 
         Assert.Single(Probe.RunsOf(HostTick));

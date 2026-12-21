@@ -6,7 +6,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.ProblemDetails.Tests;
 
-/// <summary>The open-account endpoint of the skill example: each error of the union becomes its status and Problem Details.</summary>
+/// <summary>
+/// The open-account endpoint of the skill example: each error of the union becomes its status and Problem Details.
+/// </summary>
 public sealed class MappingDomainErrorsToProblems : IAsyncLifetime
 {
     private WebApplication _app = null!;
@@ -30,7 +32,10 @@ public sealed class MappingDomainErrorsToProblems : IAsyncLifetime
         using var response = await OpenAccountAsync(customerId: 1, "Holiday savings");
 
         var location = await response.AssertCreatedAsync();
-        Assert.EndsWith($"/banking/accounts/{OpenAccountHandler.OpenedAccountId}", location.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith(
+            $"/banking/accounts/{OpenAccountHandler.OpenedAccountId}",
+            location.OriginalString,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -86,7 +91,9 @@ public sealed class MappingDomainErrorsToProblems : IAsyncLifetime
     [Fact]
     public async Task Detail_follows_the_request_culture()
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri($"/banking/customers/{OpenAccountHandler.FullCustomer}/accounts", UriKind.Relative))
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            new Uri($"/banking/customers/{OpenAccountHandler.FullCustomer}/accounts", UriKind.Relative))
         {
             Content = JsonContent.Create(new { name = "Vakantie" }),
         };
@@ -99,5 +106,8 @@ public sealed class MappingDomainErrorsToProblems : IAsyncLifetime
     }
 
     private Task<HttpResponseMessage> OpenAccountAsync(long customerId, string name) =>
-        _client.PostAsJsonAsync(new Uri($"/banking/customers/{customerId}/accounts", UriKind.Relative), new { name }, TestContext.Current.CancellationToken);
+        _client.PostAsJsonAsync(
+            new Uri($"/banking/customers/{customerId}/accounts", UriKind.Relative),
+            new { name },
+            TestContext.Current.CancellationToken);
 }

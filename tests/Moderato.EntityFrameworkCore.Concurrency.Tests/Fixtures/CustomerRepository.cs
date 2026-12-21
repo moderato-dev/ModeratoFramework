@@ -3,7 +3,9 @@ using Moderato.Results;
 
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Fixtures;
 
-/// <summary>The repository shape of the skill example: whole aggregate in, <c>Result&lt;ConcurrencyConflictError&gt;</c> out.</summary>
+/// <summary>
+/// The repository shape of the skill example: whole aggregate in, <c>Result&lt;ConcurrencyConflictError&gt;</c> out.
+/// </summary>
 public sealed class CustomerRepository(
     CrmDbContext db
 )
@@ -15,7 +17,9 @@ public sealed class CustomerRepository(
         return row?.ToDomain();
     }
 
-    public async Task<Result<long, ConcurrencyConflictError>> AddAsync(Customer customer, CancellationToken cancellationToken)
+    public async Task<Result<long, ConcurrencyConflictError>> AddAsync(
+        Customer customer,
+        CancellationToken cancellationToken)
     {
         var row = CustomerRow.From(customer);
         db.Customers.Add(row);
@@ -27,7 +31,9 @@ public sealed class CustomerRepository(
         return row.Id;
     }
 
-    public async Task<Result<ConcurrencyConflictError>> SaveAsync(Customer customer, CancellationToken cancellationToken)
+    public async Task<Result<ConcurrencyConflictError>> SaveAsync(
+        Customer customer,
+        CancellationToken cancellationToken)
     {
         var row = await db.Customers.Include(c => c.Addresses).SingleAsync(c => c.Id == customer.Id, cancellationToken);
         row.ApplyFrom(customer);
@@ -35,9 +41,13 @@ public sealed class CustomerRepository(
         return await db.SaveAggregateAsync(row, customer, cancellationToken);
     }
 
-    public async Task<Result<ConcurrencyConflictError>> DeleteAsync(Customer customer, CancellationToken cancellationToken)
+    public async Task<Result<ConcurrencyConflictError>> DeleteAsync(
+        Customer customer,
+        CancellationToken cancellationToken)
     {
-        var row = await db.Customers.Include(c => c.Addresses).SingleOrDefaultAsync(c => c.Id == customer.Id, cancellationToken);
+        var row = await db.Customers.Include(c => c.Addresses).SingleOrDefaultAsync(
+            c => c.Id == customer.Id,
+            cancellationToken);
         if (row is null)
             return new ConcurrencyConflictError();
 

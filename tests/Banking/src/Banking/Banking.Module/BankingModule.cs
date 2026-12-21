@@ -32,7 +32,9 @@ namespace Banking.Module;
 
 // <snippet:banking-module>
 // explicit; host: builder.AddModule<BankingModule>().
-/// <summary>The Banking module: customers and their accounts. Host: <c>builder.AddModule&lt;BankingModule&gt;()</c>.</summary>
+/// <summary>
+/// The Banking module: customers and their accounts. Host: <c>builder.AddModule&lt;BankingModule&gt;()</c>.
+/// </summary>
 public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
     /// <inheritdoc />
@@ -41,13 +43,20 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog);   // generated ID catalog: route values, JSON, EF Core, messages
+        // generated ID catalog: route values, JSON, EF Core, messages
+        services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog);
         services.AddPermissions(BankingPermissions.All);
         services.AddBankingPolicies();
-        services.AddScoped<IAuthorizationHandler, AccountAuthorizationHandler>();   // resource rules: handlers call CanAsync
-        services.AddModeratoLocalization(localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));
+        // resource rules: handlers call CanAsync
+        services.AddScoped<IAuthorizationHandler, AccountAuthorizationHandler>();
+        services.AddModeratoLocalization(
+            localization => localization.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
-            .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId"))); // personal data out of the audit
+            // personal data out of the audit
+            .Entity(
+                "customer",
+                AuditLevel.Full,
+                customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId")));
 
         services.AddBankingDatabase(configuration);
         services.AddSanctionsScreening(); // outbound integration adapter
@@ -62,12 +71,14 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
             .Handles<AccountOpened, PublishAccountOpened>()
             .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
             // <snippet:schedule-welcome-bonus>
-            // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
+            // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because
+            // AccountOpened already has its subscriber
             .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
                 e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
             // </snippet:schedule-welcome-bonus>
             // </snippet-hide:banking-module>
-            .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
+            // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
+            .UseBankingDatabase());
         // </snippet:module-messaging>
 
         // <snippet-hide:banking-module> services.AddJobs(Name, jobs => jobs…): jobs.md

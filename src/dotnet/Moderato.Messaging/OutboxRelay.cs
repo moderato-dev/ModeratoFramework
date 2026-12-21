@@ -6,9 +6,10 @@ using Microsoft.Extensions.Options;
 namespace Moderato.Messaging;
 
 /// <summary>
-/// Moves committed outbox messages to the transport, at least once: lease a batch per module, send, mark sent only after the
-/// transport confirmed; a failure is retried with capped exponential backoff and jitter, then dead-lettered.
-/// The background service calls it; tests and tools may call <see cref="RelayOnceAsync"/> directly for a deterministic flush.
+/// Moves committed outbox messages to the transport, at least once: lease a batch per module, send, mark sent only
+/// after the transport confirmed; a failure is retried with capped exponential backoff and jitter, then dead-lettered.
+/// The background service calls it; tests and tools may call <see cref="RelayOnceAsync"/> directly for a deterministic
+/// flush.
 /// </summary>
 public sealed class OutboxRelay
 {
@@ -63,7 +64,10 @@ public sealed class OutboxRelay
             try
             {
                 var store = scope.ServiceProvider.GetRequiredKeyedService<IOutboxStore>(module);
-                var batch = await store.LeaseBatchAsync(options.BatchSize, options.LeaseDuration, cancellationToken).ConfigureAwait(false);
+                var batch = await store.LeaseBatchAsync(
+                    options.BatchSize,
+                    options.LeaseDuration,
+                    cancellationToken).ConfigureAwait(false);
                 if (batch.Count > 0)
                 {
                     await SendAsync(module, store, batch, options, cancellationToken).ConfigureAwait(false);
@@ -72,7 +76,8 @@ public sealed class OutboxRelay
                 await RefreshBacklogAsync(module, store, options, cancellationToken).ConfigureAwait(false);
                 return batch.Count;
             }
-            catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            catch (Exception exception) when (exception is not OperationCanceledException
+                || !cancellationToken.IsCancellationRequested)
             {
                 _logger.RelayFailed(exception, module);
                 return 0;
@@ -80,11 +85,17 @@ public sealed class OutboxRelay
         }
     }
 
-    private async Task SendAsync(string module, IOutboxStore store, IReadOnlyList<OutboxMessage> batch, OutboxRelayOptions options, CancellationToken cancellationToken)
+    private async Task SendAsync(
+        string module,
+        IOutboxStore store,
+        IReadOnlyList<OutboxMessage> batch,
+        OutboxRelayOptions options,
+        CancellationToken cancellationToken)
     {
         var failures = await TrySendAsync(module, batch, cancellationToken).ConfigureAwait(false);
 
-        var sent = batch.Where(message => !failures.ContainsKey(message.Envelope.MessageId)).Select(message => message.Envelope.MessageId).ToList();
+        var sent = batch.Where(message => !failures.ContainsKey(message.Envelope.MessageId)).Select(
+            message => message.Envelope.MessageId).ToList();
         if (sent.Count > 0)
         {
             await store.MarkSentAsync(sent, cancellationToken).ConfigureAwait(false);
@@ -103,26 +114,50 @@ public sealed class OutboxRelay
             var attempt = message.FailedAttempts + 1;
             if (failure.IsPermanent || attempt >= options.MaxAttempts)
             {
-                await store.MarkFailedAsync(message.Envelope.MessageId, failure.Error, retryAt: null, cancellationToken).ConfigureAwait(false);
+                await store.MarkFailedAsync(
+                    message.Envelope.MessageId,
+                    failure.Error,
+                    retryAt: null,
+                    cancellationToken).ConfigureAwait(false);
                 _metrics.DeadLettered(module);
-                _logger.MessageDeadLettered(message.Envelope.MessageId, message.Envelope.Type, module, attempt, failure.Error);
+                _logger.MessageDeadLettered(
+                    message.Envelope.MessageId,
+                    message.Envelope.Type,
+                    module,
+                    attempt,
+                    failure.Error);
             }
             else
             {
                 var retryAt = now + RetryBackoff.Delay(attempt, options, Jitter());
-                await store.MarkFailedAsync(message.Envelope.MessageId, failure.Error, retryAt, cancellationToken).ConfigureAwait(false);
+                await store.MarkFailedAsync(
+                    message.Envelope.MessageId,
+                    failure.Error,
+                    retryAt,
+                    cancellationToken).ConfigureAwait(false);
                 _metrics.Failed(module);
-                _logger.MessageSendFailed(message.Envelope.MessageId, message.Envelope.Type, module, attempt, retryAt, failure.Error);
+                _logger.MessageSendFailed(
+                    message.Envelope.MessageId,
+                    message.Envelope.Type,
+                    module,
+                    attempt,
+                    retryAt,
+                    failure.Error);
             }
         }
     }
 
-    private async Task<Dictionary<Guid, SendFailure>> TrySendAsync(string module, IReadOnlyList<OutboxMessage> batch, CancellationToken cancellationToken)
+    private async Task<Dictionary<Guid, SendFailure>> TrySendAsync(
+        string module,
+        IReadOnlyList<OutboxMessage> batch,
+        CancellationToken cancellationToken)
     {
         try
         {
             var transport = _services.GetService<IMessageTransport>() ?? throw NoTransport();
-            var failures = await transport.SendAsync([.. batch.Select(message => message.Envelope)], cancellationToken).ConfigureAwait(false);
+            var failures = await transport.SendAsync(
+                [.. batch.Select(message => message.Envelope)],
+                cancellationToken).ConfigureAwait(false);
             var byId = new Dictionary<Guid, SendFailure>();
             foreach (var failure in failures)
             {
@@ -131,20 +166,29 @@ public sealed class OutboxRelay
 
             return byId;
         }
-        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (exception is not OperationCanceledException
+            || !cancellationToken.IsCancellationRequested)
         {
             _logger.BatchSendFailed(exception, batch.Count, module);
             var error = $"{exception.GetType().Name}: {exception.Message}";
-            return batch.ToDictionary(message => message.Envelope.MessageId, message => new SendFailure(message.Envelope.MessageId, error));
+            return batch.ToDictionary(
+                message => message.Envelope.MessageId,
+                message => new SendFailure(message.Envelope.MessageId, error));
         }
     }
 
-    private async Task RefreshBacklogAsync(string module, IOutboxStore store, OutboxRelayOptions options, CancellationToken cancellationToken)
+    private async Task RefreshBacklogAsync(
+        string module,
+        IOutboxStore store,
+        OutboxRelayOptions options,
+        CancellationToken cancellationToken)
     {
         var now = _time.GetUtcNow();
         lock (_backlogLock)
         {
-            if (_backlogRefreshedAt.TryGetValue(module, out var refreshedAt) && now - refreshedAt < options.PollingInterval)
+            if (_backlogRefreshedAt.TryGetValue(
+                module,
+                out var refreshedAt) && now - refreshedAt < options.PollingInterval)
             {
                 return;
             }
@@ -156,8 +200,13 @@ public sealed class OutboxRelay
     }
 
     internal static InvalidOperationException NoTransport() =>
-        new("No message transport is configured: call exactly one of m.UseInProcess() or m.UseAzureServiceBus(...) in AddModeratoMessaging.");
+        new(
+            "No message transport is configured: call exactly one of m.UseInProcess() or m.UseAzureServiceBus(...) in "
+            + "AddModeratoMessaging.");
 
-    [SuppressMessage("Security", "CA5394:Do not use insecure randomness", Justification = "Retry jitter, not security.")]
+    [SuppressMessage(
+        "Security",
+        "CA5394:Do not use insecure randomness",
+        Justification = "Retry jitter, not security.")]
     private static double Jitter() => Random.Shared.NextDouble();
 }

@@ -3,10 +3,11 @@ using Reservations.Domain.Shared.Seatings;
 namespace Reservations.Domain.Seatings;
 
 /// <summary>
-/// Demand pricing: the price level of a performance from its occupancy (sold + held share) and the time until it starts, and the
-/// unit price = base price × factor, rounded to whole cents half away from zero (1999 × 1.15 = 2298.85 → 2299; 1005 × 0.90 =
-/// 904.5 → 905). Peak: ≥ 85 % occupied, or ≥ 70 % within 48 hours. High: ≥ 60 %, or ≥ 40 % within 48 hours. Low: under 20 %
-/// and more than 14 days out. Normal otherwise.
+/// Demand pricing: the price level of a performance from its occupancy (sold + held share) and the time until it
+/// starts, and the unit price = base price × factor, rounded to whole cents half away from zero (1999 × 1.15 = 2298.85
+/// → 2299; 1005 × 0.90 =
+/// 904.5 → 905). Peak: ≥ 85 % occupied, or ≥ 70 % within 48 hours. High: ≥ 60 %, or ≥ 40 % within 48 hours. Low: under
+/// 20 % and more than 14 days out. Normal otherwise.
 /// </summary>
 public static class DemandPricingPolicy
 {

@@ -3,7 +3,9 @@ using Microsoft.Extensions.Hosting;
 
 namespace Moderato.Messaging.InProcess.Tests;
 
-/// <summary>The in-process transport delivers inside the sending host: that host always runs its subscriptions.</summary>
+/// <summary>
+/// The in-process transport delivers inside the sending host: that host always runs its subscriptions.
+/// </summary>
 public sealed class ReceivingInTheHost
 {
     [Fact]

@@ -10,7 +10,8 @@ public sealed class DeactivateDiscountCodeOverHttp(
     ReservationsApi api
 ) : IClassFixture<ReservationsApi>
 {
-    private static string Route(DiscountCodeId discountCodeId) => $"/api/reservations/discount-codes/{discountCodeId}/deactivate";
+    private static string Route(DiscountCodeId discountCodeId) =>
+        $"/api/reservations/discount-codes/{discountCodeId}/deactivate";
 
     [Fact]
     public async Task A_deactivated_code_no_longer_applies_and_deactivating_again_changes_nothing()
@@ -27,13 +28,19 @@ public sealed class DeactivateDiscountCodeOverHttp(
 
         await first.AssertStatusAsync(HttpStatusCode.NoContent);
         await again.AssertStatusAsync(HttpStatusCode.NoContent);
-        Assert.Equal("inactive", (await applied.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "discount-codes.not-applicable")).GetParameter<string>("reason"));
+        Assert.Equal(
+            "inactive",
+            (await applied.AssertProblemAsync(
+                HttpStatusCode.UnprocessableEntity,
+                "discount-codes.not-applicable")).GetParameter<string>("reason"));
     }
 
     [Fact]
     public async Task An_unknown_code_and_another_tenants_code_do_not_exist()
     {
-        var globexCode = await api.CreateCodeAsync(ReservationsCalls.UniqueCode("GLOBEX"), tenant: ReservationsApi.Globex);
+        var globexCode = await api.CreateCodeAsync(
+            ReservationsCalls.UniqueCode("GLOBEX"),
+            tenant: ReservationsApi.Globex);
         using var marketing = api.Marketing();
 
         using var unknown = await marketing.SendAsync(HttpMethod.Post, Route(DiscountCodeId.New(api.Time)));

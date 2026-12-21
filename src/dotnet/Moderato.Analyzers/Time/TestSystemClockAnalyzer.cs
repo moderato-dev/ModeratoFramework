@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Moderato.Analyzers.Time;
 
 /// <summary>
-/// MOD0302: <c>TimeProvider.System</c> in a test project. Tests share the fixture's fake clock; mixing it with the real clock
-/// makes a test depend on the calendar. Production code is not checked: the host registers the real clock there.
+/// MOD0302: <c>TimeProvider.System</c> in a test project. Tests share the fixture's fake clock; mixing it with the real
+/// clock makes a test depend on the calendar. Production code is not checked: the host registers the real clock there.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestSystemClockAnalyzer : DiagnosticAnalyzer

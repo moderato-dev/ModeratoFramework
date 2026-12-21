@@ -4,7 +4,9 @@ using Moderato.AspNetCore.OpenApi.Tests.Fixtures;
 
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
-/// <summary>Typed IDs are their primitive in the document, as on the wire: no <c>{ "value": … }</c> object, no component.</summary>
+/// <summary>
+/// Typed IDs are their primitive in the document, as on the wire: no <c>{ "value": … }</c> object, no component.
+/// </summary>
 public sealed class DescribingTypedIds : IAsyncLifetime
 {
     private WebApplication _app = null!;
@@ -22,7 +24,11 @@ public sealed class DescribingTypedIds : IAsyncLifetime
     [InlineData("OpenAccountResponse", "customerId", JsonSchemaType.Integer, "int64")]
     [InlineData("OpenAccountResponse", "accountId", JsonSchemaType.String, "uuid")]
     [InlineData("TicketResponse", "code", JsonSchemaType.String, null)]
-    public void An_id_in_a_contract_is_its_primitive(string schema, string property, JsonSchemaType type, string? format)
+    public void An_id_in_a_contract_is_its_primitive(
+        string schema,
+        string property,
+        JsonSchemaType type,
+        string? format)
     {
         var id = _document.Component(schema).Property(property);
 
@@ -55,7 +61,12 @@ public sealed class DescribingTypedIds : IAsyncLifetime
     [InlineData("/api/banking/branches/{branch}/tickets/{code}", "GET", "branch", JsonSchemaType.Integer, "int32")]
     [InlineData("/api/banking/branches/{branch}/tickets/{code}", "GET", "code", JsonSchemaType.String, null)]
     [InlineData("/api/banking/branches/{branch}/tickets/{code}", "GET", "account", JsonSchemaType.String, "uuid")]
-    public void An_id_in_the_route_or_query_is_its_primitive(string path, string method, string parameter, JsonSchemaType type, string? format)
+    public void An_id_in_the_route_or_query_is_its_primitive(
+        string path,
+        string method,
+        string parameter,
+        JsonSchemaType type,
+        string? format)
     {
         var schema = _document.Operation(path, method).Parameter(parameter).Schema!;
 
@@ -65,5 +76,7 @@ public sealed class DescribingTypedIds : IAsyncLifetime
 
     [Fact]
     public void Ids_are_not_components() =>
-        Assert.DoesNotContain(_document.Components!.Schemas!.Keys, name => name.EndsWith("Id", StringComparison.Ordinal) || name is "TicketCode" or "BranchNumber");
+        Assert.DoesNotContain(
+            _document.Components!.Schemas!.Keys,
+            name => name.EndsWith("Id", StringComparison.Ordinal) || name is "TicketCode" or "BranchNumber");
 }

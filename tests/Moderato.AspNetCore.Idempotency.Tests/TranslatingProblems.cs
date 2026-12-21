@@ -9,8 +9,8 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.Idempotency.Tests;
 
 /// <summary>
-/// <c>AddModeratoIdempotency()</c> registers the translations of its problems (en, nl, fr, de): with Moderato Problem Details
-/// they get the shape of a business error; without it they stay as written.
+/// <c>AddModeratoIdempotency()</c> registers the translations of its problems (en, nl, fr, de): with Moderato Problem
+/// Details they get the shape of a business error; without it they stay as written.
 /// </summary>
 public sealed class TranslatingProblems
 {
@@ -49,7 +49,10 @@ public sealed class TranslatingProblems
         builder.Services.AddModeratoIdempotency().AddInMemoryIdempotencyStore();
 
         var app = builder.Build();
-        app.UseRequestLocalization(options => options.SetDefaultCulture("en").AddSupportedCultures("en", "nl").AddSupportedUICultures("en", "nl"));
+        app.UseRequestLocalization(
+            options => options.SetDefaultCulture("en").AddSupportedCultures("en", "nl").AddSupportedUICultures(
+                "en",
+                "nl"));
         app.UseModeratoIdempotency();
         app.MapPost("/accounts", () => TypedResults.Created()).RequireIdempotencyKey();
         await app.StartAsync(TestContext.Current.CancellationToken);

@@ -1,15 +1,16 @@
 namespace Moderato.Jobs;
 
 /// <summary>
-/// Adapter port: stores recurring jobs and calls <see cref="IJobExecutor.TriggerRecurringAsync"/> once per due occurrence of
-/// <see cref="RecurringJobDefinition.Cron"/> in <see cref="RecurringJobDefinition.TimeZoneId"/> (native time-zone cron, or
-/// <see cref="RecurringJobDefinition.GetNextOccurrence"/>). After downtime: once, not once per missed occurrence.
+/// Adapter port: stores recurring jobs and calls <see cref="IJobExecutor.TriggerRecurringAsync"/> once per due
+/// occurrence of <see cref="RecurringJobDefinition.Cron"/> in <see cref="RecurringJobDefinition.TimeZoneId"/> (native
+/// time-zone cron, or <see cref="RecurringJobDefinition.GetNextOccurrence"/>). After downtime: once, not once per
+/// missed occurrence.
 /// </summary>
 public interface IRecurringJobBackend
 {
     /// <summary>
-    /// Stores the definition, replacing the one with the same ID. An unchanged schedule keeps its next occurrence (startup
-    /// applies every declaration again).
+    /// Stores the definition, replacing the one with the same ID. An unchanged schedule keeps its next occurrence
+    /// (startup applies every declaration again).
     /// </summary>
     /// <param name="definition">The definition.</param>
     /// <param name="cancellationToken">Cancels the request.</param>

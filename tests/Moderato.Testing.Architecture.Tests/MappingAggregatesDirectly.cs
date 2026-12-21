@@ -32,7 +32,8 @@ public sealed class MappingAggregatesDirectly : IDisposable
             }
             """);
 
-        ModuleConventions.For(module => module.Domain(_domain).Infrastructure(infrastructure)).AggregatesAreMappedDirectly();
+        ModuleConventions.For(
+            module => module.Domain(_domain).Infrastructure(infrastructure)).AggregatesAreMappedDirectly();
     }
 
     [Fact]
@@ -48,7 +49,8 @@ public sealed class MappingAggregatesDirectly : IDisposable
             """);
 
         var message = Violations.Of(() =>
-            ModuleConventions.For(module => module.Domain(_domain).Infrastructure(infrastructure)).AggregatesAreMappedDirectly());
+            ModuleConventions.For(
+                module => module.Domain(_domain).Infrastructure(infrastructure)).AggregatesAreMappedDirectly());
 
         Assert.Contains("Banking.Infrastructure.AccountRow", message, StringComparison.Ordinal);
         Assert.Contains("Banking.Infrastructure.CustomerRecord", message, StringComparison.Ordinal);

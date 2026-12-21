@@ -6,9 +6,9 @@ using Moderato.Context;
 namespace Moderato.Messaging.AzureServiceBus;
 
 /// <summary>
-/// Envelope ↔ Service Bus message. Broker fields: <c>MessageId</c> (duplicate detection, inbox key), <c>Subject</c> = type (the
-/// subscription filter), <c>SessionId</c> = partition key (ordering), JSON body as is. CloudEvents AMQP names for source, time and
-/// partition key; the context headers as they are.
+/// Envelope ↔ Service Bus message. Broker fields: <c>MessageId</c> (duplicate detection, inbox key), <c>Subject</c> =
+/// type (the subscription filter), <c>SessionId</c> = partition key (ordering), JSON body as is. CloudEvents AMQP names
+/// for source, time and partition key; the context headers as they are.
 /// </summary>
 internal static class ServiceBusEnvelopes
 {
@@ -16,7 +16,9 @@ internal static class ServiceBusEnvelopes
     public const string TimeProperty = "cloudEvents:time";
     public const string PartitionKeyProperty = "cloudEvents:partitionkey";
 
-    /// <summary>The SDK's own trace property; it starts no activity of its own when the message already carries one.</summary>
+    /// <summary>
+    /// The SDK's own trace property; it starts no activity of its own when the message already carries one.
+    /// </summary>
     public const string DiagnosticIdProperty = "Diagnostic-Id";
 
     public const string JsonContentType = "application/json";
@@ -29,8 +31,11 @@ internal static class ServiceBusEnvelopes
             Subject = envelope.Type,
             ContentType = JsonContentType,
 
-            // Every subscription requires sessions; a message without key is a session of its own (released after one message).
-            SessionId = envelope.PartitionKey is { } key ? ServiceBusNames.Fit(key, ServiceBusNames.MaxSessionIdLength) : envelope.MessageId.ToString(),
+            // Every subscription requires sessions; a message without key is a session of its own (released after one
+            // message).
+            SessionId = envelope.PartitionKey is { } key
+                ? ServiceBusNames.Fit(key, ServiceBusNames.MaxSessionIdLength)
+                : envelope.MessageId.ToString(),
         };
         foreach (var (name, value) in envelope.Headers)
         {
@@ -47,7 +52,8 @@ internal static class ServiceBusEnvelopes
             message.ApplicationProperties[PartitionKeyProperty] = envelope.PartitionKey;
         }
 
-        // The publisher's trace, not the relay's: the SDK's spans (when enabled) then join the same trace as Moderato's.
+        // The publisher's trace, not the relay's: the SDK's spans (when enabled) then join the same trace as
+        // Moderato's.
         if (envelope.Headers.TryGetValue(ContextHeaders.TraceParent, out var traceParent))
         {
             message.ApplicationProperties[DiagnosticIdProperty] = traceParent;
@@ -56,7 +62,10 @@ internal static class ServiceBusEnvelopes
         return message;
     }
 
-    public static bool TryRead(ServiceBusReceivedMessage message, [NotNullWhen(true)] out MessageEnvelope? envelope, [NotNullWhen(false)] out string? error)
+    public static bool TryRead(
+        ServiceBusReceivedMessage message,
+        [NotNullWhen(true)] out MessageEnvelope? envelope,
+        [NotNullWhen(false)] out string? error)
     {
         envelope = null;
         var properties = message.ApplicationProperties;
@@ -79,7 +88,12 @@ internal static class ServiceBusEnvelopes
         }
 
         if (properties.GetValueOrDefault(TimeProperty) is not string time
-            || !DateTimeOffset.TryParseExact(time, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out var occurredAt))
+            || !DateTimeOffset.TryParseExact(
+                time,
+                "O",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var occurredAt))
         {
             error = $"Application property {TimeProperty} is missing or not an ISO 8601 time.";
             return false;
@@ -109,5 +123,8 @@ internal static class ServiceBusEnvelopes
     }
 
     private static bool IsReserved(string name) =>
-        name.StartsWith("cloudEvents:", StringComparison.Ordinal) || string.Equals(name, DiagnosticIdProperty, StringComparison.OrdinalIgnoreCase);
+        name.StartsWith("cloudEvents:", StringComparison.Ordinal) || string.Equals(
+            name,
+            DiagnosticIdProperty,
+            StringComparison.OrdinalIgnoreCase);
 }

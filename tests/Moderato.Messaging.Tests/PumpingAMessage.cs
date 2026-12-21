@@ -22,7 +22,8 @@ public sealed class PumpingAMessage : IDisposable
     public PumpingAMessage()
     {
         _provider = MessagingTestHost.Services(_time, _script).AddSample()
-            .AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport()).ConfigurePump(o => o.MaxHandlerAttempts = 3))
+            .AddModeratoMessaging(
+                m => m.UseTransport(_ => new RecordingTransport()).ConfigurePump(o => o.MaxHandlerAttempts = 3))
             .Build();
         _pump = _provider.GetRequiredService<IMessagePump>();
     }
@@ -31,17 +32,22 @@ public sealed class PumpingAMessage : IDisposable
 
     private sealed record OrderNotFoundError(long OrderId) : DomainError("orders.not-found");
 
-    private static MessageEnvelope PaymentSucceeded(string body = """{"orderId":7}""", Dictionary<string, string>? headers = null) => new()
-    {
-        MessageId = Guid.CreateVersion7(MessagingTestHost.Start),
-        Type = MessagingTestHost.PaymentSucceededType,
-        Source = "payments",
-        OccurredAt = MessagingTestHost.Start,
-        Body = Encoding.UTF8.GetBytes(body),
-        Headers = headers ?? [],
-    };
+    private static MessageEnvelope PaymentSucceeded(
+        string body = """{"orderId":7}""",
+        Dictionary<string, string>? headers = null) => new()
+        {
+            MessageId = Guid.CreateVersion7(MessagingTestHost.Start),
+            Type = MessagingTestHost.PaymentSucceededType,
+            Source = "payments",
+            OccurredAt = MessagingTestHost.Start,
+            Body = Encoding.UTF8.GetBytes(body),
+            Headers = headers ?? [],
+        };
 
-    private Task<DeliveryResult> DeliverAsync(MessageEnvelope envelope, string subscription = Subscription, int deliveryCount = 1) =>
+    private Task<DeliveryResult> DeliverAsync(
+        MessageEnvelope envelope,
+        string subscription = Subscription,
+        int deliveryCount = 1) =>
         _pump.DeliverAsync(subscription, envelope, deliveryCount, TestContext.Current.CancellationToken);
 
     [Fact]
@@ -54,7 +60,14 @@ public sealed class PumpingAMessage : IDisposable
         Assert.Equal(DeliveryStatus.Handled, result.Status);
         var call = Assert.Single(_script.Calls);
         Assert.Equal(new PaymentSucceededIntegrationEvent(new OrderId(7)), call.Message);
-        Assert.Equal(new MessageContext(envelope.MessageId, MessagingTestHost.PaymentSucceededType, "payments", MessagingTestHost.Start, 2), call.Context);
+        Assert.Equal(
+            new MessageContext(
+                envelope.MessageId,
+                MessagingTestHost.PaymentSucceededType,
+                "payments",
+                MessagingTestHost.Start,
+                2),
+            call.Context);
     }
 
     [Fact]
@@ -73,7 +86,9 @@ public sealed class PumpingAMessage : IDisposable
     [Fact]
     public async Task Runs_every_delivery_in_a_new_scope_with_the_publishers_context()
     {
-        Assert.Equal(DeliveryStatus.Handled, (await DeliverAsync(PaymentSucceeded(headers: new() { [ContextHeaders.UserId] = "user-42" }))).Status);
+        Assert.Equal(
+            DeliveryStatus.Handled,
+            (await DeliverAsync(PaymentSucceeded(headers: new() { [ContextHeaders.UserId] = "user-42" }))).Status);
         Assert.Equal(DeliveryStatus.Handled, (await DeliverAsync(PaymentSucceeded())).Status);
 
         Assert.Equal(["user-42", null], _script.Calls.Select(call => call.UserId));
@@ -85,11 +100,15 @@ public sealed class PumpingAMessage : IDisposable
     {
         using var recorder = new ActivityRecorder();
 
-        var result = await DeliverAsync(PaymentSucceeded(headers: new() { [ContextHeaders.TraceParent] = TraceParent }));
+        var result = await DeliverAsync(
+            PaymentSucceeded(headers: new() { [ContextHeaders.TraceParent] = TraceParent }));
 
         Assert.Equal(DeliveryStatus.Handled, result.Status);
 
-        var consume = Assert.Single(recorder.InTrace(ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"), MessagingTelemetry.ConsumeActivityName));
+        var consume = Assert.Single(
+            recorder.InTrace(
+                ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
+                MessagingTelemetry.ConsumeActivityName));
         Assert.Equal(ActivityKind.Consumer, consume.Kind);
         Assert.Equal("b7ad6b7169203331", consume.ParentSpanId.ToHexString());
         Assert.Same(consume, _script.Calls[0].Activity);
@@ -183,9 +202,13 @@ public sealed class PumpingAMessage : IDisposable
 
     [Fact]
     public async Task Has_no_handler_for_an_unknown_subscription() =>
-        Assert.Equal(DeliveryStatus.NoHandler, (await DeliverAsync(PaymentSucceeded(), "billing.payments.payment-succeeded.v1")).Status);
+        Assert.Equal(
+            DeliveryStatus.NoHandler,
+            (await DeliverAsync(PaymentSucceeded(), "billing.payments.payment-succeeded.v1")).Status);
 
     [Fact]
     public async Task Has_no_handler_for_a_message_type_the_subscription_does_not_take() =>
-        Assert.Equal(DeliveryStatus.NoHandler, (await DeliverAsync(PaymentSucceeded() with { Type = "payments.payment-failed.v1" })).Status);
+        Assert.Equal(
+            DeliveryStatus.NoHandler,
+            (await DeliverAsync(PaymentSucceeded() with { Type = "payments.payment-failed.v1" })).Status);
 }

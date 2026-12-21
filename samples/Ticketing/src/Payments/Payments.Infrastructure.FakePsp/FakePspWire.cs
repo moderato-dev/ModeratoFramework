@@ -6,7 +6,12 @@ namespace Payments.Infrastructure.FakePsp;
 /// <param name="AmountInCents">The amount.</param>
 /// <param name="Currency">ISO 4217.</param>
 /// <param name="Description">Shown to the buyer.</param>
-public sealed record FakePspSessionRequest(string Reference, string MerchantAccount, int AmountInCents, string Currency, string Description);
+public sealed record FakePspSessionRequest(
+    string Reference,
+    string MerchantAccount,
+    int AmountInCents,
+    string Currency,
+    string Description);
 
 /// <summary>Answer to <c>POST sessions</c>.</summary>
 /// <param name="Id">The session's ID.</param>
@@ -28,4 +33,10 @@ public sealed record FakePspRefundResponse(string Id);
 /// <param name="SessionId">The session.</param>
 /// <param name="Reference">Our reference (the payment's ID).</param>
 /// <param name="Reason">Why it was declined.</param>
-public sealed record FakePspNotification(string? Id, string? Type, string? MerchantAccount, string? SessionId, string? Reference, string? Reason);
+public sealed record FakePspNotification(
+    string? Id,
+    string? Type,
+    string? MerchantAccount,
+    string? SessionId,
+    string? Reference,
+    string? Reason);

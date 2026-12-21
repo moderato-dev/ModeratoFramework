@@ -6,9 +6,9 @@ using Moderato.Messaging;
 namespace Moderato.EntityFrameworkCore.Outbox;
 
 /// <summary>
-/// The inbox of one module, over the scope's DbContext: <see cref="TryBeginAsync"/> stages the row in the handler's unit of work,
-/// so it commits with the handler's own <c>SaveChanges</c>. A concurrent duplicate then fails that save on the primary key
-/// (subscription, message ID); redelivered, it is a duplicate.
+/// The inbox of one module, over the scope's DbContext: <see cref="TryBeginAsync"/> stages the row in the handler's
+/// unit of work, so it commits with the handler's own <c>SaveChanges</c>. A concurrent duplicate then fails that save
+/// on the primary key (subscription, message ID); redelivered, it is a duplicate.
 /// </summary>
 internal sealed class EntityFrameworkInboxStore(
     DbContext db,
@@ -16,7 +16,8 @@ internal sealed class EntityFrameworkInboxStore(
 ) : IInboxStore
 {
     private static string InsertSql(string table) =>
-        $"INSERT INTO {table} ([Subscription], [MessageId], [ProcessedAt]) VALUES (@subscription, @messageId, @processedAt);";
+        $"INSERT INTO {table} ([Subscription], [MessageId], [ProcessedAt]) VALUES (@subscription, @messageId, "
+        + "@processedAt);";
 
     public async Task<bool> TryBeginAsync(string subscription, Guid messageId, CancellationToken cancellationToken)
     {
@@ -24,7 +25,8 @@ internal sealed class EntityFrameworkInboxStore(
 
         if (Find(subscription, messageId) is { } staged)
         {
-            return staged.State == EntityState.Added;   // begun in this unit of work (true) or already saved by it (false)
+            // begun in this unit of work (true) or already saved by it (false)
+            return staged.State == EntityState.Added;
         }
 
         var isCompleted = await db.Set<InboxMessageRow>()
@@ -34,7 +36,8 @@ internal sealed class EntityFrameworkInboxStore(
         if (isCompleted)
             return false;
 
-        db.Add(new InboxMessageRow { Subscription = subscription, MessageId = messageId, ProcessedAt = time.GetUtcNow() });
+        db.Add(
+            new InboxMessageRow { Subscription = subscription, MessageId = messageId, ProcessedAt = time.GetUtcNow() });
         return true;
     }
 
@@ -50,7 +53,8 @@ internal sealed class EntityFrameworkInboxStore(
         var processedAt = staged?.Entity.ProcessedAt ?? time.GetUtcNow();
         if (staged is not null)
             staged.State = EntityState.Detached;
-        var sql = InsertSql(EntityFrameworkOutboxStore.TableName<InboxMessageRow>(db));   // table name from the model, delimited; values are parameters
+        // table name from the model, delimited; values are parameters
+        var sql = InsertSql(EntityFrameworkOutboxStore.TableName<InboxMessageRow>(db));
         await db.Database.ExecuteSqlRawAsync(
             sql,
             [
@@ -61,7 +65,9 @@ internal sealed class EntityFrameworkInboxStore(
             cancellationToken).ConfigureAwait(false);
     }
 
-    private Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<InboxMessageRow>? Find(string subscription, Guid messageId)
+    private Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<InboxMessageRow>? Find(
+        string subscription,
+        Guid messageId)
     {
         var tracker = db.ChangeTracker;
         var isDetecting = tracker.AutoDetectChangesEnabled;
@@ -69,7 +75,11 @@ internal sealed class EntityFrameworkInboxStore(
         try
         {
             return tracker.Entries<InboxMessageRow>()
-                .FirstOrDefault(e => e.Entity.MessageId == messageId && string.Equals(e.Entity.Subscription, subscription, StringComparison.Ordinal));
+                .FirstOrDefault(
+                    e => e.Entity.MessageId == messageId && string.Equals(
+                        e.Entity.Subscription,
+                        subscription,
+                        StringComparison.Ordinal));
         }
         finally
         {

@@ -19,8 +19,8 @@ using ModeratoApp.Host;
 namespace E2eHost;
 
 /// <summary>
-/// ModeratoApp.Host in Development (the fake identity provider stays allowed) with the production adapters in place of the
-/// in-process ones it chooses there, on the real clock. Settings come from the environment, as for dotnet run.
+/// ModeratoApp.Host in Development (the fake identity provider stays allowed) with the production adapters in place of
+/// the in-process ones it chooses there, on the real clock. Settings come from the environment, as for dotnet run.
 /// </summary>
 #if (serviceBus)
 /// <param name="serviceBusConnectionString">The emulator's connection string.</param>
@@ -39,12 +39,20 @@ internal sealed class ProductionAdapterHost : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
 #if (serviceBus)
         builder
-            .UseSetting(ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, ServiceBusConnectionStringName), serviceBusConnectionString)
-            .UseSetting(ConfigurationPath.Combine(AzureServiceBusOptions.SectionName, nameof(AzureServiceBusOptions.ConnectionStringName)), ServiceBusConnectionStringName)
-            .ConfigureTestServices(services => services.ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus()));
+            .UseSetting(
+                ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, ServiceBusConnectionStringName),
+                serviceBusConnectionString)
+            .UseSetting(
+                ConfigurationPath.Combine(
+                    AzureServiceBusOptions.SectionName,
+                    nameof(AzureServiceBusOptions.ConnectionStringName)),
+                ServiceBusConnectionStringName)
+            .ConfigureTestServices(services =>
+                services.ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus()));
 #endif
 #if (hangfire)
-        builder.ConfigureTestServices(services => services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));
+        builder.ConfigureTestServices(services =>
+            services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));
 #endif
     }
 }

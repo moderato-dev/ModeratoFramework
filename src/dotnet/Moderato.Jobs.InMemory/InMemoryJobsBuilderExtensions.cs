@@ -9,13 +9,16 @@ namespace Moderato.Jobs.InMemory;
 public static class InMemoryJobsBuilderExtensions
 {
     /// <summary>
-    /// Uses the in-memory adapter (<see cref="InMemoryJobs"/>, singleton): non-durable, jobs are lost on restart. For tests and
-    /// local runs. Uses the registered <see cref="TimeProvider"/> (<see cref="TimeProvider.System"/> if none).
+    /// Uses the in-memory adapter (<see cref="InMemoryJobs"/>, singleton): non-durable, jobs are lost on restart. For
+    /// tests and local runs. Uses the registered <see cref="TimeProvider"/> (<see cref="TimeProvider.System"/> if
+    /// none).
     /// </summary>
     /// <param name="jobs">The job runtime builder.</param>
     /// <param name="configure">Worker and poll interval.</param>
     /// <returns>The same builder, for chaining.</returns>
-    public static ModeratoJobsBuilder UseInMemory(this ModeratoJobsBuilder jobs, Action<InMemoryJobsOptions>? configure = null)
+    public static ModeratoJobsBuilder UseInMemory(
+        this ModeratoJobsBuilder jobs,
+        Action<InMemoryJobsOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         var options = new InMemoryJobsOptions();
@@ -34,7 +37,8 @@ public static class InMemoryJobsBuilderExtensions
                     provider.GetRequiredService<InMemoryJobs>(),
                     options,
                     provider.GetRequiredService<TimeProvider>(),
-                    (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<InMemoryJobsWorker>()));
+                    (provider.GetService<ILoggerFactory>()
+                        ?? NullLoggerFactory.Instance).CreateLogger<InMemoryJobsWorker>()));
             }
         });
     }

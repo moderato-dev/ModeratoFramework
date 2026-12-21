@@ -8,7 +8,8 @@ public sealed class PropagatingTheCulture : IDisposable
     private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
     private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
     private readonly List<IServiceScope> _scopes = [];
-    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoContext().BuildServiceProvider(validateScopes: true);
+    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoContext().BuildServiceProvider(
+        validateScopes: true);
 
     public void Dispose()
     {

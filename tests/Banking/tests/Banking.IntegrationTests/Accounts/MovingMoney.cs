@@ -18,11 +18,21 @@ public sealed class MovingMoney(
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Ada Lovelace"));
 
-        using var first = await teller.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 100m }, "deposit-1");
-        using var retry = await teller.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 100m }, "deposit-1");
+        using var first = await teller.PostAsync(
+            $"/api/banking/accounts/{accountId}/deposits",
+            new MoneyRequest { Amount = 100m },
+            "deposit-1");
+        using var retry = await teller.PostAsync(
+            $"/api/banking/accounts/{accountId}/deposits",
+            new MoneyRequest { Amount = 100m },
+            "deposit-1");
 
-        Assert.Equal(await first.Content.ReadAsStringAsync(Cancellation), await retry.Content.ReadAsStringAsync(Cancellation));
-        Assert.Equal(100m, (await teller.GetJsonAsync($"/api/banking/accounts/{accountId}")).GetProperty("balance").GetDecimal());
+        Assert.Equal(
+            await first.Content.ReadAsStringAsync(Cancellation),
+            await retry.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(
+            100m,
+            (await teller.GetJsonAsync($"/api/banking/accounts/{accountId}")).GetProperty("balance").GetDecimal());
     }
 
     [Fact]
@@ -32,10 +42,16 @@ public sealed class MovingMoney(
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Grace Hopper"));
         await teller.DepositAsync(accountId, 30m);
 
-        using var response = await teller.PostAsync($"/api/banking/accounts/{accountId}/withdrawals", new MoneyRequest { Amount = 30.01m });
+        using var response = await teller.PostAsync(
+            $"/api/banking/accounts/{accountId}/withdrawals",
+            new MoneyRequest { Amount = 30.01m });
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.insufficient-funds");
-        Assert.Equal((30m, 30.01m), (problem.GetParameter<decimal>("balance"), problem.GetParameter<decimal>("requested")));
+        var problem = await response.AssertProblemAsync(
+            HttpStatusCode.UnprocessableEntity,
+            "accounts.insufficient-funds");
+        Assert.Equal(
+            (30m, 30.01m),
+            (problem.GetParameter<decimal>("balance"), problem.GetParameter<decimal>("requested")));
         Assert.Equal("The balance (30 EUR) is lower than the 30.01 EUR you asked for.", problem.Detail);
     }
 
@@ -45,7 +61,9 @@ public sealed class MovingMoney(
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Barbara Liskov"));
 
-        using var response = await teller.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 1.005m });
+        using var response = await teller.PostAsync(
+            $"/api/banking/accounts/{accountId}/deposits",
+            new MoneyRequest { Amount = 1.005m });
 
         await response.AssertValidationProblemAsync("Amount");
     }
@@ -58,7 +76,9 @@ public sealed class MovingMoney(
         await teller.DepositAsync(accountId, 12.5m);
 
         using var refused = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { });
-        using (var withdrawn = await teller.PostAsync($"/api/banking/accounts/{accountId}/withdrawals", new MoneyRequest { Amount = 12.5m }))
+        using (var withdrawn = await teller.PostAsync(
+            $"/api/banking/accounts/{accountId}/withdrawals",
+            new MoneyRequest { Amount = 12.5m }))
             await withdrawn.AssertStatusAsync(HttpStatusCode.OK);
         using var closed = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { });
 
@@ -75,7 +95,9 @@ public sealed class MovingMoney(
         using (var closed = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { }))
             await closed.AssertStatusAsync(HttpStatusCode.OK);
 
-        using var response = await teller.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 10m });
+        using var response = await teller.PostAsync(
+            $"/api/banking/accounts/{accountId}/deposits",
+            new MoneyRequest { Amount = 10m });
 
         await response.AssertProblemAsync(HttpStatusCode.Conflict, "accounts.closed");
     }

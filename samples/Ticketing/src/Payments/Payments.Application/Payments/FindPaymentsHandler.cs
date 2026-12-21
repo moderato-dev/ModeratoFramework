@@ -13,5 +13,8 @@ public sealed class FindPaymentsHandler(
     /// <param name="query">Filters and paging.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The page.</returns>
-    public Task<PagedResult<PaymentListItem>> HandleAsync(FindPaymentsQuery query, CancellationToken cancellationToken) => readStore.FindAsync(query, cancellationToken);
+    public Task<PagedResult<PaymentListItem>> HandleAsync(
+        FindPaymentsQuery query,
+        CancellationToken cancellationToken) =>
+        readStore.FindAsync(query, cancellationToken);
 }

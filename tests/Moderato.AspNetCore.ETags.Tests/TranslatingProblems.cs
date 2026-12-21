@@ -10,8 +10,8 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.ETags.Tests;
 
 /// <summary>
-/// <c>AddModeratoETags()</c> registers the translations of its problems (en, nl, fr, de): with Moderato Problem Details they get
-/// the shape of a business error; without it they stay as written.
+/// <c>AddModeratoETags()</c> registers the translations of its problems (en, nl, fr, de): with Moderato Problem Details
+/// they get the shape of a business error; without it they stay as written.
 /// </summary>
 public sealed class TranslatingProblems
 {
@@ -22,8 +22,12 @@ public sealed class TranslatingProblems
 
         using var response = await SendAsync(app, HttpMethod.Put, "/accounts/1");
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.PreconditionRequired, ETagProblemCodes.IfMatchRequired);
-        Assert.Equal("Deze wijziging vereist If-Match met de ETag van de versie waarop ze gebaseerd is.", problem.Detail);
+        var problem = await response.AssertProblemAsync(
+            HttpStatusCode.PreconditionRequired,
+            ETagProblemCodes.IfMatchRequired);
+        Assert.Equal(
+            "Deze wijziging vereist If-Match met de ETag van de versie waarop ze gebaseerd is.",
+            problem.Detail);
         Assert.Equal(ETagProblemCodes.IfMatchRequired, problem.Extensions["messageKey"]?.ToString());
     }
 
@@ -35,7 +39,10 @@ public sealed class TranslatingProblems
         using var response = await SendAsync(app, HttpMethod.Get, "/stale");
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.PreconditionFailed, "concurrency.stale-version");
-        Assert.Equal("Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie 2, de huidige versie is 3). Laad ze opnieuw en probeer het nog eens.", problem.Detail);
+        Assert.Equal(
+            "Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie 2, de huidige versie is 3). Laad ze opnieuw "
+            + "en probeer het nog eens.",
+            problem.Detail);
         Assert.Equal(3, problem.GetParameter<long>("actual"));
     }
 
@@ -47,7 +54,9 @@ public sealed class TranslatingProblems
         using var response = await SendAsync(app, HttpMethod.Get, "/conflict");
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "patch.conflict");
-        Assert.Equal("Iemand anders heeft /name, /branch intussen gewijzigd. Laad opnieuw en probeer het nog eens.", problem.Detail);
+        Assert.Equal(
+            "Iemand anders heeft /name, /branch intussen gewijzigd. Laad opnieuw en probeer het nog eens.",
+            problem.Detail);
         Assert.Equal(["/name", "/branch"], problem.GetParameter<string[]>("fields")!);
     }
 
@@ -69,7 +78,9 @@ public sealed class TranslatingProblems
 
         using var response = await SendAsync(app, HttpMethod.Put, "/accounts/1");
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.PreconditionRequired, ETagProblemCodes.IfMatchRequired);
+        var problem = await response.AssertProblemAsync(
+            HttpStatusCode.PreconditionRequired,
+            ETagProblemCodes.IfMatchRequired);
         Assert.Equal("This change requires If-Match with the ETag of the version it is based on.", problem.Detail);
         Assert.False(problem.Extensions.ContainsKey("messageKey"));
     }
@@ -85,14 +96,27 @@ public sealed class TranslatingProblems
         builder.Services.AddModeratoETags();
 
         var app = builder.Build();
-        app.UseRequestLocalization(options => options.SetDefaultCulture("en").AddSupportedCultures("en", "nl").AddSupportedUICultures("en", "nl"));
+        app.UseRequestLocalization(
+            options => options.SetDefaultCulture("en").AddSupportedCultures("en", "nl").AddSupportedUICultures(
+                "en",
+                "nl"));
         app.MapPut("/accounts/{accountId:long}", (long accountId) => TypedResults.NoContent()).RequireIfMatch();
         if (isModeratoProblemDetails)
         {
-            app.MapGet("/stale", (IProblemFactory problems) => problems.Create(new StaleVersionError(Expected: 2, Actual: 3), StatusCodes.Status412PreconditionFailed));
-            app.MapGet("/conflict", (IProblemFactory problems) => problems.Create(new PatchConflictError(["/name", "/branch"]), StatusCodes.Status409Conflict));
+            app.MapGet(
+                "/stale",
+                (IProblemFactory problems) => problems.Create(
+                    new StaleVersionError(Expected: 2, Actual: 3),
+                    StatusCodes.Status412PreconditionFailed));
+            app.MapGet(
+                "/conflict",
+                (IProblemFactory problems) => problems.Create(
+                    new PatchConflictError(["/name", "/branch"]),
+                    StatusCodes.Status409Conflict));
             app.MapGet("/invalid", (IProblemFactory problems) =>
-                problems.Create(new InvalidPatchError("/name", InvalidPatchError.TestMissing), StatusCodes.Status400BadRequest));
+                problems.Create(
+                    new InvalidPatchError("/name", InvalidPatchError.TestMissing),
+                    StatusCodes.Status400BadRequest));
         }
 
         await app.StartAsync(TestContext.Current.CancellationToken);

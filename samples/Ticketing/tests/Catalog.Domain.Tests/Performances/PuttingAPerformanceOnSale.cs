@@ -70,6 +70,8 @@ public sealed class PuttingAPerformanceOnSale
             _ => Completed(),
         };
 
-        Assert.Equal(state, performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.NotDraft>().State);
+        Assert.Equal(
+            state,
+            performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.NotDraft>().State);
     }
 }

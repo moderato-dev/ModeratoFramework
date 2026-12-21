@@ -30,7 +30,9 @@ public sealed class RecordingTransport : IMessageTransport
         return this;
     }
 
-    public async Task<IReadOnlyList<SendFailure>> SendAsync(IReadOnlyList<MessageEnvelope> batch, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SendFailure>> SendAsync(
+        IReadOnlyList<MessageEnvelope> batch,
+        CancellationToken cancellationToken)
     {
         SendStarted.TrySetResult();
         if (Gate is { } gate)

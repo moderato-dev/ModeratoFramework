@@ -66,7 +66,11 @@ public sealed class HostingAModuleWithoutAnApp
         host.Time.SetUtcNow(now);
         using var client = host.CreateAnonymousClient();
 
-        Assert.Equal(now, await client.GetFromJsonAsync<DateTimeOffset>(new Uri("/api/test-module/time", UriKind.Relative), Cancellation));
+        Assert.Equal(
+            now,
+            await client.GetFromJsonAsync<DateTimeOffset>(
+                new Uri("/api/test-module/time", UriKind.Relative),
+                Cancellation));
     }
 
     [Fact]
@@ -76,7 +80,9 @@ public sealed class HostingAModuleWithoutAnApp
         var clients = host.Services.GetRequiredService<IHttpClientFactory>();
 
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            clients.CreateClient(TestModule.PartnerClient).GetStringAsync(new Uri("ping", UriKind.Relative), Cancellation));
+            clients.CreateClient(TestModule.PartnerClient).GetStringAsync(
+                new Uri("ping", UriKind.Relative),
+                Cancellation));
 
         Assert.Contains(TestModule.PartnerClient, refused.Message, StringComparison.Ordinal);
     }
@@ -96,7 +102,9 @@ public sealed class HostingAModuleWithoutAnApp
         await using var host = await Acmes().AddModule<OtherTestModule>().StartAsync(Cancellation);
         using var client = host.CreateAnonymousClient();
 
-        Assert.Equal("pong", await client.GetStringAsync(new Uri("/api/other-test-module/ping", UriKind.Relative), Cancellation));
+        Assert.Equal(
+            "pong",
+            await client.GetStringAsync(new Uri("/api/other-test-module/ping", UriKind.Relative), Cancellation));
         var modules = host.Services.GetRequiredService<IModuleRegistry>().Modules.Select(module => module.Name);
         Assert.Equal(["testModule", "otherTestModule"], modules);
         Assert.Throws<InvalidOperationException>(() => Acmes().AddModule<TestModule>());

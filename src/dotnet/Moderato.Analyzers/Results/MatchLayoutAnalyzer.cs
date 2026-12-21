@@ -41,7 +41,8 @@ public sealed class MatchLayoutAnalyzer : DiagnosticAnalyzer
         for (var i = 0; i < Names.Length; i++)
         {
             var argument = arguments.Arguments[i];
-            if (argument.NameColon?.Name.Identifier.ValueText != Names[i] || !Lines.StartsLine(argument.GetFirstToken()))
+            if (argument.NameColon?.Name.Identifier.ValueText != Names[i] || !Lines.StartsLine(
+                argument.GetFirstToken()))
                 return false;
         }
 
@@ -54,7 +55,9 @@ public sealed class MatchLayoutAnalyzer : DiagnosticAnalyzer
         if (invocation.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Match" } access
             || invocation.ContainsDiagnostics
             || IsLaidOut(invocation.ArgumentList)
-            || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
+            || context.SemanticModel.GetSymbolInfo(
+                invocation,
+                context.CancellationToken).Symbol is not IMethodSymbol method
             || !IsResult(method.ContainingType.OriginalDefinition, results))
         {
             return;

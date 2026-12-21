@@ -9,8 +9,9 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging;
 
 /// <summary>
-/// Delivers one message to one subscription: deserialise once, then per run a new scope with the publisher's context, the inbox
-/// check, the handler and the inbox record. <see cref="MessageOutcomeKind.Retry"/> runs again in a fresh scope, a bounded number of times.
+/// Delivers one message to one subscription: deserialise once, then per run a new scope with the publisher's context,
+/// the inbox check, the handler and the inbox record. <see cref="MessageOutcomeKind.Retry"/> runs again in a fresh
+/// scope, a bounded number of times.
 /// </summary>
 internal sealed class MessagePump(
     IServiceScopeFactory scopes,
@@ -21,7 +22,11 @@ internal sealed class MessagePump(
     ILogger<MessagePump> logger
 ) : IMessagePump
 {
-    public async Task<DeliveryResult> DeliverAsync(string subscription, MessageEnvelope envelope, int deliveryCount, CancellationToken cancellationToken)
+    public async Task<DeliveryResult> DeliverAsync(
+        string subscription,
+        MessageEnvelope envelope,
+        int deliveryCount,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(subscription);
         ArgumentNullException.ThrowIfNull(envelope);
@@ -37,7 +42,12 @@ internal sealed class MessagePump(
             return Reject(entry, envelope, $"The body is not a valid {envelope.Type}.");
         }
 
-        var context = new MessageContext(envelope.MessageId, envelope.Type, envelope.Source, envelope.OccurredAt, deliveryCount);
+        var context = new MessageContext(
+            envelope.MessageId,
+            envelope.Type,
+            envelope.Source,
+            envelope.OccurredAt,
+            deliveryCount);
         var maxAttempts = options.Value.MaxHandlerAttempts;
         try
         {
@@ -59,15 +69,22 @@ internal sealed class MessagePump(
                     case MessageOutcomeKind.Rejected:
                         return Reject(entry, envelope, $"{run.Outcome.Error!.Code}: {run.Outcome.Error}");
                     case MessageOutcomeKind.Retry when attempt < maxAttempts:
-                        logger.HandlerRetrying(subscription, envelope.MessageId, attempt, maxAttempts, run.Outcome.Error!.Code);
+                        logger.HandlerRetrying(
+                            subscription,
+                            envelope.MessageId,
+                            attempt,
+                            maxAttempts,
+                            run.Outcome.Error!.Code);
                         metrics.HandlerRetried(entry.Descriptor);
                         break;
                     case MessageOutcomeKind.Retry:
                         throw new MessageHandlingException(
-                            $"{subscription} still asked to retry message {envelope.MessageId} after {maxAttempts} runs ({run.Outcome.Error!.Code}); it is redelivered with backoff.");
+                            $"{subscription} still asked to retry message {envelope.MessageId} after {maxAttempts} "
+                            + $"runs ({run.Outcome.Error!.Code}); it is redelivered with backoff.");
                     default:
                         throw new InvalidOperationException(
-                            $"{entry.Descriptor.HandlerType.Name} returned no outcome (default(MessageOutcome)); return MessageOutcome.Handled, Retry or Reject.");
+                            $"{entry.Descriptor.HandlerType.Name} returned no outcome (default(MessageOutcome)); "
+                            + "return MessageOutcome.Handled, Retry or Reject.");
                 }
             }
         }
@@ -98,7 +115,11 @@ internal sealed class MessagePump(
     }
 
     private async Task<(bool IsDuplicate, MessageOutcome Outcome)> RunAsync(
-        SubscriptionEntry entry, MessageEnvelope envelope, object message, MessageContext context, CancellationToken cancellationToken)
+        SubscriptionEntry entry,
+        MessageEnvelope envelope,
+        object message,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         var scope = scopes.CreateAsyncScope();
         await using (scope.ConfigureAwait(false))
@@ -109,15 +130,22 @@ internal sealed class MessagePump(
             try
             {
                 var inbox = services.GetRequiredKeyedService<IInboxStore>(entry.Descriptor.Module);
-                if (!await inbox.TryBeginAsync(entry.Descriptor.Name, envelope.MessageId, cancellationToken).ConfigureAwait(false))
+                if (!await inbox.TryBeginAsync(
+                    entry.Descriptor.Name,
+                    envelope.MessageId,
+                    cancellationToken).ConfigureAwait(false))
                 {
                     return (true, MessageOutcome.Handled);
                 }
 
-                var outcome = await entry.InvokeAsync(services, message, context, cancellationToken).ConfigureAwait(false);
+                var outcome = await entry.InvokeAsync(services, message, context, cancellationToken).ConfigureAwait(
+                    false);
                 if (outcome.Kind == MessageOutcomeKind.Handled)
                 {
-                    await inbox.CompleteAsync(entry.Descriptor.Name, envelope.MessageId, cancellationToken).ConfigureAwait(false);
+                    await inbox.CompleteAsync(
+                        entry.Descriptor.Name,
+                        envelope.MessageId,
+                        cancellationToken).ConfigureAwait(false);
                 }
                 else
                 {

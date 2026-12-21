@@ -21,7 +21,9 @@ public sealed class CompletingAPerformance
 
         Assert.Equal(PerformanceState.Completed, performance.State);
         var completed = performance.AssertRaised<PerformanceCompleted>();
-        Assert.Equal((Id, StoredHalls.Id, Tomorrow().End), (completed.PerformanceId, completed.HallId, completed.CompletedAt));
+        Assert.Equal(
+            (Id, StoredHalls.Id, Tomorrow().End),
+            (completed.PerformanceId, completed.HallId, completed.CompletedAt));
     }
 
     [Fact]
@@ -39,7 +41,11 @@ public sealed class CompletingAPerformance
     {
         _time.SetUtcNow(Tomorrow().End.AddDays(1));
 
-        Assert.Equal(PerformanceState.Draft, Draft().Complete(_time).AssertFailure().Is<PerformanceErrors.NotOnSale>().State);
-        Assert.Equal(PerformanceState.Cancelled, Cancelled().Complete(_time).AssertFailure().Is<PerformanceErrors.NotOnSale>().State);
+        Assert.Equal(
+            PerformanceState.Draft,
+            Draft().Complete(_time).AssertFailure().Is<PerformanceErrors.NotOnSale>().State);
+        Assert.Equal(
+            PerformanceState.Cancelled,
+            Cancelled().Complete(_time).AssertFailure().Is<PerformanceErrors.NotOnSale>().State);
     }
 }

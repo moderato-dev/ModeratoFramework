@@ -15,7 +15,9 @@ public sealed record AccountClosedError(long AccountId) : StateConflictError("ac
 
 public sealed record UnknownBranchError(string BranchCode) : InvalidReferenceError("branches.unknown");
 
-/// <summary>Derives from <see cref="DomainError"/> without a kind (MOD0107 outside test projects): <c>From</c> refuses it.</summary>
+/// <summary>
+/// Derives from <see cref="DomainError"/> without a kind (MOD0107 outside test projects): <c>From</c> refuses it.
+/// </summary>
 public sealed record KindlessError() : DomainError("tests.kindless");
 
 public enum AccountNameProblem

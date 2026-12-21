@@ -1,8 +1,8 @@
 namespace Moderato.StronglyTypedValues.Generators.Tests;
 
 /// <summary>
-/// Catalog = <c>&lt;assembly name&gt;.&lt;Module&gt;StronglyTypedValues</c>. Module = the segment before the first layer segment
-/// (Domain, Contracts, Application, Infrastructure, Api, Host, Primitives), otherwise the last segment.
+/// Catalog = <c>&lt;assembly name&gt;.&lt;Module&gt;StronglyTypedValues</c>. Module = the segment before the first
+/// layer segment (Domain, Contracts, Application, Infrastructure, Api, Host, Primitives), otherwise the last segment.
 /// </summary>
 public sealed class NamingTheCatalog
 {
@@ -11,7 +11,9 @@ public sealed class NamingTheCatalog
     [InlineData("Banking.Domain", "Banking.Domain.BankingStronglyTypedValues")]
     [InlineData("Banking.Contracts", "Banking.Contracts.BankingStronglyTypedValues")]
     [InlineData("Acme.Banking.Domain.Shared", "Acme.Banking.Domain.Shared.BankingStronglyTypedValues")]
-    [InlineData("Acme.Payments.Infrastructure.EfCore", "Acme.Payments.Infrastructure.EfCore.PaymentsStronglyTypedValues")]
+    [InlineData(
+        "Acme.Payments.Infrastructure.EfCore",
+        "Acme.Payments.Infrastructure.EfCore.PaymentsStronglyTypedValues")]
     [InlineData("Moderato.MultiTenancy.Primitives", "Moderato.MultiTenancy.Primitives.MultiTenancyStronglyTypedValues")]
     [InlineData("Ordering", "Ordering.OrderingStronglyTypedValues")]
     [InlineData("Acme.Ordering", "Acme.Ordering.OrderingStronglyTypedValues")]

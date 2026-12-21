@@ -23,9 +23,11 @@ public static class AppModules
     {
         var host = WebHostOptions.Read(builder.Configuration);
 
-        // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services; a test that
-        // needs the production adapters replaces them in its fixture (ReplaceModeratoJobsAdapter, ReplaceModeratoMessagingTransport).
-        var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
+        // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services; a
+        // test that needs the production adapters replaces them in its fixture (ReplaceModeratoJobsAdapter,
+        // ReplaceModeratoMessagingTransport).
+        var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
+            "Testing") || BuildTimeDocument.IsGenerating;
         builder.AddModeratoMessaging(messaging =>
         {
             if (isLocal)

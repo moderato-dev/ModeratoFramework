@@ -25,12 +25,15 @@ public sealed class CancelOrderOverHttp(
 
         using var first = await customer.SendAsync(HttpMethod.Post, Route(placed.OrderId));
         using var again = await customer.SendAsync(HttpMethod.Post, Route(placed.OrderId));
-        var pending = await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString());
+        var pending = await ReservationsTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            placed.OrderId.ToString());
         await api.RelayAsync(Cancellation);
 
         await first.AssertStatusAsync(HttpStatusCode.NoContent);
         await again.AssertStatusAsync(HttpStatusCode.NoContent);
-        Assert.Single(pending, row => row.Type == OrderCancelledIntegrationEvent.MessageType);   // cancelling twice: one event
+        // cancelling twice: one event
+        Assert.Single(pending, row => row.Type == OrderCancelledIntegrationEvent.MessageType);
         var order = await customer.GetOrderAsync(placed.OrderId);
         Assert.Equal((OrderState.Cancelled, CancellationReason.ByCustomer), (order.State, order.CancellationReason));
         Assert.Equal(SeatState.Free, (await customer.GetSeatMapAsync(performanceId)).StateOf("S1"));
@@ -82,6 +85,8 @@ public sealed class CancelOrderOverHttp(
         using var forbidden = await reader.SendAsync(HttpMethod.Post, Route(placed.OrderId));
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Post, Route(placed.OrderId));
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

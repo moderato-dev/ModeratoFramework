@@ -16,11 +16,14 @@ internal sealed class IcuMessage
     /// <summary>Gets the nodes in order.</summary>
     public IcuNode[] Nodes { get; }
 
-    /// <summary>Gets each distinct placeholder (also nested ones) with the position of its first use, in order of appearance.</summary>
+    /// <summary>
+    /// Gets each distinct placeholder (also nested ones) with the position of its first use, in order of appearance.
+    /// </summary>
     public IReadOnlyList<IcuArgumentReference> Arguments { get; }
 
     /// <summary>Gets the distinct placeholder names in order of appearance.</summary>
-    public IReadOnlyList<string> ArgumentNames => _argumentNames ??= Arguments.Select(argument => argument.Name).ToArray();
+    public IReadOnlyList<string> ArgumentNames =>
+        _argumentNames ??= Arguments.Select(argument => argument.Name).ToArray();
 }
 
 /// <summary>A placeholder name and the position (character offset in the pattern) of its first use.</summary>
@@ -45,7 +48,9 @@ internal sealed class IcuText(
     public string Text { get; } = text;
 }
 
-/// <summary><c>{name}</c>, <c>{name, number[, style]}</c>, <c>{name, date[, style]}</c> or <c>{name, time[, style]}</c>.</summary>
+/// <summary>
+/// <c>{name}</c>, <c>{name, number[, style]}</c>, <c>{name, date[, style]}</c> or <c>{name, time[, style]}</c>.
+/// </summary>
 internal sealed class IcuArgument(
     string name,
     IcuArgumentType type,
@@ -139,7 +144,9 @@ internal enum IcuArgumentType
     Time,
 }
 
-/// <summary>The styles of the supported subset (<c>number</c>: integer, percent; <c>date</c>/<c>time</c>: short … full).</summary>
+/// <summary>
+/// The styles of the supported subset (<c>number</c>: integer, percent; <c>date</c>/<c>time</c>: short … full).
+/// </summary>
 internal enum IcuStyle
 {
     Default,

@@ -1,8 +1,8 @@
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
 /// <summary>
-/// A DbContext with tenant-owned rows. The tenant query filter reads <see cref="TenantIsolation"/> of the DbContext that
-/// runs the query, so one cached model serves every tenant.
+/// A DbContext with tenant-owned rows. The tenant query filter reads <see cref="TenantIsolation"/> of the DbContext
+/// that runs the query, so one cached model serves every tenant.
 /// </summary>
 /// <example><code>
 /// public sealed class BankingDbContext(DbContextOptions&lt;BankingDbContext&gt; options, ITenantContext tenantContext)

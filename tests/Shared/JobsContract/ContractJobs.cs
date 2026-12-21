@@ -45,7 +45,10 @@ public sealed class HostTickJob(
 {
     public static string Name => "contract.host-tick";
 
-    public async Task<JobOutcome> ExecuteAsync(HostTickArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        HostTickArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         var run = probe.Record(key: null, context, scope);
         await probe.Script(run, cancellationToken);
@@ -60,7 +63,10 @@ public sealed class TenantTickJob(
 {
     public static string Name => "contract.tenant-tick";
 
-    public async Task<JobOutcome> ExecuteAsync(TenantTickArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        TenantTickArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         var run = probe.Record(key: null, context, scope);
         await probe.Script(run, cancellationToken);
@@ -68,7 +74,9 @@ public sealed class TenantTickJob(
     }
 }
 
-/// <summary>What the contract jobs saw, the idempotent effects they had, and what they do (succeed unless scripted).</summary>
+/// <summary>
+/// What the contract jobs saw, the idempotent effects they had, and what they do (succeed unless scripted).
+/// </summary>
 public sealed class ContractProbe
 {
     private readonly List<ContractRun> _runs = [];
@@ -149,7 +157,10 @@ public sealed record ContractRun(
 /// <summary>A tenant catalog the tests change while the host runs.</summary>
 public sealed class ContractTenants : ITenantCatalog
 {
-    private readonly Collection<TenantInfo> _tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
+    private readonly Collection<TenantInfo> _tenants = [
+        new(TenantId.From("acme"), "Acme"),
+        new(TenantId.From("globex"), "Globex")
+    ];
 
     public void Add(string tenantId)
     {
@@ -163,7 +174,8 @@ public sealed class ContractTenants : ITenantCatalog
     {
         lock (_tenants)
         {
-            return Task.FromResult<IReadOnlyList<TenantInfo>>([.. _tenants.OrderBy(t => t.Id.Value, StringComparer.Ordinal)]);
+            return Task.FromResult<IReadOnlyList<TenantInfo>>(
+                [.. _tenants.OrderBy(t => t.Id.Value, StringComparer.Ordinal)]);
         }
     }
 

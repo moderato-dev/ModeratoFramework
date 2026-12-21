@@ -29,3 +29,4 @@ MOD0801 | Moderato | Warning | EndpointHandlerAnalyzer
 MOD0802 | Moderato | Warning | EndpointHandlerAnalyzer
 MOD0901 | Moderato | Warning | PrimaryConstructorLayoutAnalyzer
 MOD0902 | Moderato | Warning | GuardClauseLayoutAnalyzer
+MOD0903 | Moderato | Warning | LineLengthAnalyzer

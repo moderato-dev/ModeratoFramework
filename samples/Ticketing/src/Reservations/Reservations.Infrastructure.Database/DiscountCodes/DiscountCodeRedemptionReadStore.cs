@@ -12,7 +12,9 @@ public sealed class DiscountCodeRedemptionReadStore(
 ) : IDiscountCodeRedemptionReadStore
 {
     /// <inheritdoc />
-    public async Task<IReadOnlyList<DiscountCodeRedemption>> FindAsync(IReadOnlyCollection<OrderId> orderIds, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DiscountCodeRedemption>> FindAsync(
+        IReadOnlyCollection<OrderId> orderIds,
+        CancellationToken cancellationToken)
     {
         if (orderIds.Count == 0)
             return [];
@@ -21,7 +23,8 @@ public sealed class DiscountCodeRedemptionReadStore(
         return await db.Orders.AsNoTracking()
             .Where(o => ids.Contains(o.Id))
             .OrderBy(o => o.PaidAt).ThenBy(o => o.Id)
-            .Select(o => new DiscountCodeRedemption { OrderId = o.Id, PaidAt = o.PaidAt, TotalInCents = o.TotalInCents })
+            .Select(
+                o => new DiscountCodeRedemption { OrderId = o.Id, PaidAt = o.PaidAt, TotalInCents = o.TotalInCents })
             .ToListAsync(cancellationToken);
     }
 }

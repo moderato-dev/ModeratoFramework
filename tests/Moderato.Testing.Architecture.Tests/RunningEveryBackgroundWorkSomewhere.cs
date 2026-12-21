@@ -8,8 +8,8 @@ using Xunit;
 namespace Moderato.Testing.Architecture.Tests;
 
 /// <summary>
-/// Each host registers its own modules (ADR-0044): every subscription and job a host declares must be run by at least one host
-/// (its transport receives, its job adapter processes), or it would never run.
+/// Each host registers its own modules (ADR-0044): every subscription and job a host declares must be run by at least
+/// one host (its transport receives, its job adapter processes), or it would never run.
 /// </summary>
 public sealed class RunningEveryBackgroundWorkSomewhere
 {
@@ -18,7 +18,8 @@ public sealed class RunningEveryBackgroundWorkSomewhere
 
     [Fact]
     public void One_host_that_receives_and_processes_its_own_work_passes() =>
-        HostConventions.EverySubscriptionAndJobHasAHost(Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt]));
+        HostConventions.EverySubscriptionAndJobHasAHost(
+            Host(isReceiving: true, isProcessing: true, [OrderPaid], [SendReceipt]));
 
     [Fact]
     public void A_web_host_that_only_sends_and_enqueues_passes_next_to_a_worker_that_runs_the_same_work() =>
@@ -60,7 +61,7 @@ public sealed class RunningEveryBackgroundWorkSomewhere
     }
 
     [Fact]
-    public void An_in_process_subscription_and_an_in_memory_job_of_the_web_host_are_not_run_by_a_worker_that_does_not_cross_processes()
+    public void An_in_process_subscription_and_an_in_memory_job_of_the_web_host_are_not_run_by_a_worker()
     {
         var message = Violations.Of(() => HostConventions.EverySubscriptionAndJobHasAHost(
             Host(isReceiving: false, isProcessing: false, [OrderPaid], [SendReceipt], isCrossProcess: false),
@@ -91,7 +92,12 @@ public sealed class RunningEveryBackgroundWorkSomewhere
     public void No_hosts_at_all_fails_instead_of_passing_trivially() =>
         Assert.Throws<ArgumentException>(() => HostConventions.EverySubscriptionAndJobHasAHost());
 
-    private static ServiceProvider Host(bool isReceiving, bool isProcessing, string[] subscriptions, string[] jobs, bool isCrossProcess = true) =>
+    private static ServiceProvider Host(
+        bool isReceiving,
+        bool isProcessing,
+        string[] subscriptions,
+        string[] jobs,
+        bool isCrossProcess = true) =>
         new ServiceCollection()
             .AddSingleton<IMessagingRegistry>(new Registry(subscriptions))
             .AddSingleton(new MessageReceiving(isReceiving, isCrossProcess))
@@ -108,7 +114,15 @@ public sealed class RunningEveryBackgroundWorkSomewhere
         public IReadOnlyList<MessagePublication> Publications => [];
 
         public IReadOnlyList<MessageSubscription> Subscriptions =>
-            [.. subscriptions.Select(name => new MessageSubscription(name, "billing", "orders.order-paid.v1", typeof(object), typeof(object)))];
+            [
+                .. subscriptions.Select(
+                    name => new MessageSubscription(
+                        name,
+                        "billing",
+                        "orders.order-paid.v1",
+                        typeof(object),
+                        typeof(object)))
+            ];
 
         public IReadOnlyList<DomainEventHandlerRegistration> DomainEventHandlers => [];
 

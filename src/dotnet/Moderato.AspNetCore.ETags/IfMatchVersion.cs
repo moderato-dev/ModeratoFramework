@@ -5,8 +5,8 @@ namespace Moderato.AspNetCore.ETags;
 
 /// <summary>
 /// The version a write is based on, from <c>If-Match</c>: an endpoint parameter on an endpoint with
-/// <see cref="ETagEndpointConventionBuilderExtensions.RequireIfMatch"/>. The handler compares <see cref="Version"/> with the
-/// stored aggregate version; another version is a stale-version error the endpoint maps to 412.
+/// <see cref="ETagEndpointConventionBuilderExtensions.RequireIfMatch"/>. The handler compares <see cref="Version"/>
+/// with the stored aggregate version; another version is a stale-version error the endpoint maps to 412.
 /// </summary>
 public sealed record IfMatchVersion : IBindableFromHttpContext<IfMatchVersion>
 {
@@ -29,11 +29,14 @@ public sealed record IfMatchVersion : IBindableFromHttpContext<IfMatchVersion>
         if (context.GetEndpoint()?.Metadata.GetMetadata<IfMatchMetadata>() is null)
         {
             throw new InvalidOperationException(
-                $"Endpoint '{context.GetEndpoint()?.DisplayName}' takes an {nameof(IfMatchVersion)} but does not require If-Match: add .RequireIfMatch() to its mapping.");
+                $"Endpoint '{context.GetEndpoint()?.DisplayName}' takes an {nameof(IfMatchVersion)} but does not "
+                + "require If-Match: add .RequireIfMatch() to its mapping.");
         }
 
         var headers = context.Request.Headers.IfMatch;
         return ValueTask.FromResult<IfMatchVersion?>(
-            headers.Count == 1 && VersionETag.TryParse(headers[0], out var version) ? new IfMatchVersion(version) : Unchecked);
+            headers.Count == 1 && VersionETag.TryParse(headers[0], out var version)
+                ? new IfMatchVersion(version)
+                : Unchecked);
     }
 }

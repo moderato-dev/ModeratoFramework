@@ -19,7 +19,9 @@ public sealed class FollowingTheMessagingConventions(
 
     [Fact]
     public void Every_message_handler_is_registered() =>
-        MessagingConventions.EveryHandlerIsRegistered(host.Services.GetRequiredService<IMessagingRegistry>(), ApplicationAssemblies);
+        MessagingConventions.EveryHandlerIsRegistered(
+            host.Services.GetRequiredService<IMessagingRegistry>(),
+            ApplicationAssemblies);
 
     [Fact]
     public void Every_subscribed_event_is_published_by_a_module() =>

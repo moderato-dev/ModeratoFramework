@@ -6,7 +6,8 @@ namespace Moderato.Migrations;
 /// <c>migrator.Add(<paramref name="connectionStringName"/>, <paramref name="migrations"/>.MigrateUp)</c>.
 /// <c>dotnet new moderato-module</c> writes it next to <c>&lt;M&gt;Migrations</c>.
 /// </summary>
-/// <param name="migrations">The module's static class with <c>public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null)</c>.</param>
+/// <param name="migrations">The module's static class with <c>public static void MigrateUp(string connectionString,
+/// ILoggerFactory? loggerFactory = null)</c>.</param>
 /// <param name="connectionStringName">The module's database (<c>&lt;M&gt;Names.ConnectionStringName</c>).</param>
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
 public sealed class ModuleMigrationsAssemblyAttribute(

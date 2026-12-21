@@ -6,7 +6,9 @@ using OpenTelemetry.Trace;
 
 namespace Moderato.ServiceDefaults.Tests;
 
-/// <summary>The in-memory exporter of the tests: what the OpenTelemetry pipeline of the host would send, kept in lists.</summary>
+/// <summary>
+/// The in-memory exporter of the tests: what the OpenTelemetry pipeline of the host would send, kept in lists.
+/// </summary>
 internal sealed class InMemoryTelemetry
 {
     private readonly List<(string Source, string Name)> _spans = [];
@@ -30,7 +32,9 @@ internal sealed class InMemoryTelemetry
         }
     }
 
-    /// <summary>The server span ends after the response reached the client: yield until it was exported (bounded, no sleeping).</summary>
+    /// <summary>
+    /// The server span ends after the response reached the client: yield until it was exported (bounded, no sleeping).
+    /// </summary>
     public async Task WaitForSpanAsync(string name)
     {
         var watch = Stopwatch.StartNew();

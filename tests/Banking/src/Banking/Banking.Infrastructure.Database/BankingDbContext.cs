@@ -17,8 +17,9 @@ namespace Banking.Infrastructure.Database;
 
 // <snippet:banking-db-context>
 /// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>banking</c>, typed IDs, one version per aggregate, tenant-owned tables, audit columns,
-/// and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations, never by EF Core.
+/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>banking</c>, typed IDs, one version per
+/// aggregate, tenant-owned tables, audit columns, and the framework's outbox, inbox and idempotency tables. The tables
+/// are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class BankingDbContext(
     DbContextOptions<BankingDbContext> options,

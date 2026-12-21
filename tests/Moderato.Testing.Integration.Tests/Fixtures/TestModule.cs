@@ -35,7 +35,8 @@ public sealed class TestModule : IModule, IModuleWithEndpoints
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapGet("/who", (ITenantContext tenant, HttpContext http) =>
-            $"{http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value}@{tenant.TenantId}").RequireAuthorization();
+            $"{http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value}@{tenant.TenantId}")
+                .RequireAuthorization();
         app.MapGet("/time", (TimeProvider time) => time.GetUtcNow());
     }
 }
@@ -108,7 +109,8 @@ public sealed record TestModuleThingHappened(string Reference) : IIntegrationEve
 /// <summary>What the subscription saw: the reference and the tenant it ran in.</summary>
 public sealed class ReceivedNotifications
 {
-    private readonly System.Collections.Concurrent.ConcurrentQueue<(string Reference, string? Tenant)> _received = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(string Reference, string? Tenant)> _received =
+        new();
 
     public IReadOnlyCollection<(string Reference, string? Tenant)> All => _received;
 
@@ -120,7 +122,10 @@ public sealed class RecordNotification(
     ITenantContext tenant
 ) : IIntegrationEventHandler<PartnerNotified>
 {
-    public Task<MessageOutcome> HandleAsync(PartnerNotified integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public Task<MessageOutcome> HandleAsync(
+        PartnerNotified integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         received.Add(integrationEvent.Reference, tenant.TenantId?.ToString());
         return Task.FromResult(MessageOutcome.Handled);

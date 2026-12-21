@@ -1,6 +1,9 @@
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary>Header metadata: packages declare the headers of an endpoint; the OpenAPI document reads them without knowing the package.</summary>
+/// <summary>
+/// Header metadata: packages declare the headers of an endpoint; the OpenAPI document reads them without knowing the
+/// package.
+/// </summary>
 public sealed class DeclaringHeaders
 {
     [Fact]

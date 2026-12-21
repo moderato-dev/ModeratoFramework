@@ -5,7 +5,10 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace Moderato.Analyzers.Tests.Infrastructure;
 
-/// <summary>Runs <typeparamref name="TAnalyzer"/> and <typeparamref name="TFix"/>; <c>fixedSource</c> = source when no fix applies.</summary>
+/// <summary>
+/// Runs <typeparamref name="TAnalyzer"/> and <typeparamref name="TFix"/>; <c>fixedSource</c> = source when no fix
+/// applies.
+/// </summary>
 internal sealed class CodeFixSpec<TAnalyzer, TFix> : CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier>
     where TAnalyzer : DiagnosticAnalyzer, new()
     where TFix : CodeFixProvider, new()

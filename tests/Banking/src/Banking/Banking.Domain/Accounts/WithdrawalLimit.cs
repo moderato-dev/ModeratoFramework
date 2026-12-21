@@ -4,7 +4,9 @@ using Moderato.Results;
 
 namespace Banking.Domain.Accounts;
 
-/// <summary>The most a holder can withdraw at once: from one cent up to <see cref="AccountConstants.MaxWithdrawalLimit"/>.</summary>
+/// <summary>
+/// The most a holder can withdraw at once: from one cent up to <see cref="AccountConstants.MaxWithdrawalLimit"/>.
+/// </summary>
 public readonly record struct WithdrawalLimit
 {
     private WithdrawalLimit(decimal value) => Value = value;

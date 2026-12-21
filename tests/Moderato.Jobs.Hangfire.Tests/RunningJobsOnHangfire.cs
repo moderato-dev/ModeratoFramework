@@ -7,7 +7,9 @@ using Moderato.Jobs.Hangfire.Tests.Fixtures;
 
 namespace Moderato.Jobs.Hangfire.Tests;
 
-/// <summary>What the Hangfire adapter adds to the contract: Hangfire's own clock and states, shutdown, shared storage.</summary>
+/// <summary>
+/// What the Hangfire adapter adds to the contract: Hangfire's own clock and states, shutdown, shared storage.
+/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class RunningJobsOnHangfire(
@@ -23,7 +25,10 @@ public sealed class RunningJobsOnHangfire(
     private HangfireContractHost Hangfire => (HangfireContractHost)Host;
 
     [Fact]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Moderato", "MOD0302", Justification = "Proves Hangfire's own delayed-job scheduler, which decides 'due' on SQL Server's real clock.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Moderato",
+        "MOD0302",
+        Justification = "Proves Hangfire's own delayed-job scheduler, which decides 'due' on SQL Server's real clock.")]
     public async Task Runs_a_scheduled_job_through_Hangfires_own_delayed_scheduler_on_the_system_clock()
     {
         _clock = TimeProvider.System;
@@ -122,7 +127,9 @@ public sealed class RunningJobsOnHangfire(
         await using var other = await StartOtherHostAsync();
         var runAt = Host.Now.AddHours(1);
 
-        var ids = await Task.WhenAll(Enumerable.Range(0, 20).Select(i => ScheduleFromAsync(i % 2 == 0 ? Hangfire : other, runAt, "hold-7")));
+        var ids = await Task.WhenAll(Enumerable.Range(0, 20).Select(i => ScheduleFromAsync(i % 2 == 0
+            ? Hangfire
+            : other, runAt, "hold-7")));
 
         Assert.Single(ids.Distinct());
     }
@@ -130,7 +137,13 @@ public sealed class RunningJobsOnHangfire(
     [Fact]
     public async Task Keeps_recurring_jobs_in_storage_so_the_next_start_removes_those_no_longer_declared()
     {
-        await StartAsync(jobs => jobs.AddRecurring("contract.host-tick", new HostTickArgs(), JobSchedule.Cron("0 3 * * *"), "Europe/Brussels", RecurringScope.Host));
+        await StartAsync(
+            jobs => jobs.AddRecurring(
+                "contract.host-tick",
+                new HostTickArgs(),
+                JobSchedule.Cron("0 3 * * *"),
+                "Europe/Brussels",
+                RecurringScope.Host));
         var declared = await Host.Services.GetRequiredService<IRecurringJobBackend>().GetIdsAsync(Cancel);
 
         await Host.DisposeAsync();
@@ -146,7 +159,13 @@ public sealed class RunningJobsOnHangfire(
     public async Task Triggers_recurring_occurrences_from_its_own_poller_on_the_registered_clock()
     {
         _options = o => o.SchedulePollingInterval = TimeSpan.FromSeconds(30);
-        await StartAsync(jobs => jobs.AddRecurring("contract.host-tick", new HostTickArgs(), JobSchedule.Every(TimeSpan.FromMinutes(1)), "Etc/UTC", RecurringScope.Host));
+        await StartAsync(
+            jobs => jobs.AddRecurring(
+                "contract.host-tick",
+                new HostTickArgs(),
+                JobSchedule.Every(TimeSpan.FromMinutes(1)),
+                "Etc/UTC",
+                RecurringScope.Host));
 
         Hangfire.Time.Advance(TimeSpan.FromSeconds(30));
         await WaitUntilAsync(() => Probe.RunsOf("contract.host-tick").Count == 1);
@@ -171,7 +190,8 @@ public sealed class RunningJobsOnHangfire(
     public async Task Stopping_the_server_twice_at_once_and_again_after_it_was_disposed_is_clean()
     {
         await StartAsync();
-        var server = Hangfire.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<HangfireJobsServer>().Single();
+        var server = Hangfire.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>()
+            .OfType<HangfireJobsServer>().Single();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 
         await Task.WhenAll(server.StopAsync(timeout.Token), server.StopAsync(timeout.Token));

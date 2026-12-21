@@ -7,7 +7,9 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>Signs in the user described by the <see cref="TestAuthenticationHeaders"/>; anonymous without a user ID.</summary>
+/// <summary>
+/// Signs in the user described by the <see cref="TestAuthenticationHeaders"/>; anonymous without a user ID.
+/// </summary>
 internal sealed class TestAuthenticationHandler(
     IOptionsMonitor<TestAuthenticationOptions> options,
     ILoggerFactory logger,
@@ -20,7 +22,8 @@ internal sealed class TestAuthenticationHandler(
         if (environment.IsProduction())
         {
             throw new InvalidOperationException(
-                $"The test authentication scheme '{Scheme.Name}' signs in whoever the request headers name; it refuses to run in Production. "
+                $"The test authentication scheme '{Scheme.Name}' signs in whoever the request headers name; it refuses "
+                + "to run in Production. "
                 + "It belongs in integration tests only (Moderato.Testing.Integration).");
         }
 
@@ -29,14 +32,21 @@ internal sealed class TestAuthenticationHandler(
             return Task.FromResult(AuthenticateResult.NoResult());
 
         List<Claim> claims = [new(Options.UserIdClaimType, userId)];
-        claims.AddRange(Values(TestAuthenticationHeaders.TenantId).Select(tenant => new Claim(Options.TenantIdClaimType, tenant)));
-        claims.AddRange(Values(TestAuthenticationHeaders.Permissions).Select(permission => new Claim(Options.PermissionClaimType, permission)));
+        claims.AddRange(
+            Values(TestAuthenticationHeaders.TenantId).Select(tenant => new Claim(Options.TenantIdClaimType, tenant)));
+        claims.AddRange(
+            Values(TestAuthenticationHeaders.Permissions).Select(
+                permission => new Claim(Options.PermissionClaimType, permission)));
         claims.AddRange(Values(TestAuthenticationHeaders.Roles).Select(role => new Claim(Options.RoleClaimType, role)));
 
         var identity = new ClaimsIdentity(claims, Scheme.Name, Options.UserIdClaimType, Options.RoleClaimType);
-        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
+        return Task.FromResult(
+            AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
     }
 
     private IEnumerable<string> Values(string header) =>
-        Request.Headers[header].SelectMany(value => (value ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        Request.Headers[header].SelectMany(
+            value => (value ?? string.Empty).Split(
+                ',',
+                StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 }

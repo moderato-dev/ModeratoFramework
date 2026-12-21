@@ -6,14 +6,19 @@ namespace E2eHost;
 /// <summary>The entry point; not top-level statements, whose generated <c>Program</c> would hide the host's.</summary>
 internal static class Entry
 {
-    /// <summary>Serves Ticketing.Host on Service Bus and Hangfire until SIGINT or SIGTERM (<c>scripts/e2e/run.mjs --full</c> stops it).</summary>
+    /// <summary>
+    /// Serves Ticketing.Host on Service Bus and Hangfire until SIGINT or SIGTERM (<c>scripts/e2e/run.mjs --full</c>
+    /// stops it).
+    /// </summary>
     /// <returns>0 when stopped, 2 without <c>MODERATO_TEST_SERVICEBUS</c>.</returns>
     public static async Task<int> Main()
     {
         var serviceBus = Environment.GetEnvironmentVariable("MODERATO_TEST_SERVICEBUS");
         if (string.IsNullOrWhiteSpace(serviceBus))
         {
-            await Console.Error.WriteLineAsync("Set MODERATO_TEST_SERVICEBUS to the emulator's connection string (docker compose --profile servicebus up -d).");
+            await Console.Error.WriteLineAsync(
+                "Set MODERATO_TEST_SERVICEBUS to the emulator's connection string (docker compose --profile servicebus "
+                + "up -d).");
             return 2;
         }
 

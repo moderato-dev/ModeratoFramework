@@ -20,8 +20,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 
 /// <summary>
-/// A host as an application wires it: request pipeline (Problem Details, test sign-in, current user, tenant, authorization),
-/// the audited notes module, the audit module, in-process messaging with the relay run by hand. Tenants <c>acme</c>, <c>globex</c>.
+/// A host as an application wires it: request pipeline (Problem Details, test sign-in, current user, tenant,
+/// authorization), the audited notes module, the audit module, in-process messaging with the relay run by hand. Tenants
+/// <c>acme</c>, <c>globex</c>.
 /// </summary>
 public sealed class AuditApp : IAsyncDisposable
 {
@@ -40,7 +41,8 @@ public sealed class AuditApp : IAsyncDisposable
     public IServiceProvider Services => _app.Services;
 
     /// <param name="connectionString">The test database.</param>
-    /// <param name="isDeliveredTwice">Every relayed batch is sent twice: a relay that crashed after sending, before marking.</param>
+    /// <param name="isDeliveredTwice">Every relayed batch is sent twice: a relay that crashed after sending, before
+    /// marking.</param>
     public static async Task<AuditApp> StartAsync(string connectionString, bool isDeliveredTwice = false)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
@@ -87,9 +89,12 @@ public sealed class AuditApp : IAsyncDisposable
     public HttpClient CreateAnonymousClient() => _app.GetTestClient();
 
     /// <summary>A client allowed to read the audit records of <paramref name="tenantId"/>.</summary>
-    public HttpClient CreateAuditor(string tenantId) => CreateClient(tenantId, "auditor-1", AuditPermissions.RecordsRead);
+    public HttpClient CreateAuditor(string tenantId) =>
+        CreateClient(tenantId, "auditor-1", AuditPermissions.RecordsRead);
 
-    /// <summary>Saves a note in <paramref name="tenantId"/>'s scope as <paramref name="userId"/>, as a request handler would.</summary>
+    /// <summary>
+    /// Saves a note in <paramref name="tenantId"/>'s scope as <paramref name="userId"/>, as a request handler would.
+    /// </summary>
     public async Task<long> WriteNoteAsync(string tenantId, string userId, string text)
     {
         await using var scope = _app.Services.CreateAsyncScope();
@@ -103,10 +108,17 @@ public sealed class AuditApp : IAsyncDisposable
     }
 
     /// <summary>The relay's pass: the outbox of every module to its subscribers.</summary>
-    public Task RelayAsync() => _app.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(TestContext.Current.CancellationToken);
+    public Task RelayAsync() =>
+        _app.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(TestContext.Current.CancellationToken);
 
-    /// <summary>Hands the audit module one message, as the transport does; <paramref name="tenantId"/> is the envelope's tenant header.</summary>
-    public Task<DeliveryResult> DeliverAsync(AuditRecordedIntegrationEvent record, string? tenantId, Guid? messageId = null) =>
+    /// <summary>
+    /// Hands the audit module one message, as the transport does; <paramref name="tenantId"/> is the envelope's tenant
+    /// header.
+    /// </summary>
+    public Task<DeliveryResult> DeliverAsync(
+        AuditRecordedIntegrationEvent record,
+        string? tenantId,
+        Guid? messageId = null) =>
         _app.Services.GetRequiredService<IMessagePump>().DeliverAsync(
             AuditedSubscription,
             new MessageEnvelope
@@ -116,7 +128,9 @@ public sealed class AuditApp : IAsyncDisposable
                 Source = NotesModule.ModuleName,
                 OccurredAt = record.OccurredAt,
                 Body = JsonSerializer.SerializeToUtf8Bytes(record, JsonSerializerOptions.Web),
-                Headers = tenantId is null ? new Dictionary<string, string>() : new Dictionary<string, string> { [ContextHeaders.TenantId] = tenantId },
+                Headers = tenantId is null
+                    ? new Dictionary<string, string>()
+                    : new Dictionary<string, string> { [ContextHeaders.TenantId] = tenantId },
                 PartitionKey = $"{record.EntityType}:{record.EntityId}",
             },
             deliveryCount: 1,
@@ -128,14 +142,17 @@ public sealed class AuditApp : IAsyncDisposable
     {
         var transport = services.Single(d => d.ServiceType == typeof(IMessageTransport));
         services.Remove(transport);
-        services.AddSingleton<IMessageTransport>(provider => new SentTwiceTransport((IMessageTransport)transport.ImplementationFactory!(provider)));
+        services.AddSingleton<IMessageTransport>(
+            provider => new SentTwiceTransport((IMessageTransport)transport.ImplementationFactory!(provider)));
     }
 
     private sealed class SentTwiceTransport(
         IMessageTransport inner
     ) : IMessageTransport
     {
-        public async Task<IReadOnlyList<SendFailure>> SendAsync(IReadOnlyList<MessageEnvelope> batch, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<SendFailure>> SendAsync(
+            IReadOnlyList<MessageEnvelope> batch,
+            CancellationToken cancellationToken)
         {
             _ = await inner.SendAsync(batch, cancellationToken);
             return await inner.SendAsync(batch, cancellationToken);
@@ -144,9 +161,13 @@ public sealed class AuditApp : IAsyncDisposable
 
     private sealed class TestTenants : ITenantCatalog
     {
-        private static readonly TenantInfo[] Tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
+        private static readonly TenantInfo[] Tenants = [
+            new(TenantId.From("acme"), "Acme"),
+            new(TenantId.From("globex"), "Globex")
+        ];
 
-        public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<TenantInfo>>(Tenants);
+        public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TenantInfo>>(Tenants);
 
         public Task<TenantInfo?> FindAsync(TenantId tenantId, CancellationToken cancellationToken) =>
             Task.FromResult(Tenants.FirstOrDefault(tenant => tenant.Id == tenantId));

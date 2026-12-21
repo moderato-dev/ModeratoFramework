@@ -21,7 +21,9 @@ public sealed class ShopDbContext(
 
     /// <summary>Options for SQL Server; model building and <c>ToQueryString</c> do not connect.</summary>
     public static ShopDbContext Create(string connectionString = "Server=unused;Database=unused") =>
-        new(new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options, [TestsStronglyTypedValues.Catalog]);
+        new(
+            new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options,
+            [TestsStronglyTypedValues.Catalog]);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -37,7 +39,8 @@ public sealed class ShopDbContext(
         modelBuilder.Entity<OrderRow>(order =>
         {
             order.ToTable("Orders");
-            order.PrimitiveCollection(o => o.ReplacedOrders);   // no element conversion here: UseStronglyTypedValues sets it
+            // no element conversion here: UseStronglyTypedValues sets it
+            order.PrimitiveCollection(o => o.ReplacedOrders);
         });
         modelBuilder.Entity<InvoiceRow>().ToTable("Invoices");
         modelBuilder.Entity<CurrencyRow>(currency =>

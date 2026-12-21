@@ -3,9 +3,9 @@ using System.Collections.Concurrent;
 namespace Moderato.Messaging.InProcess;
 
 /// <summary>
-/// A thread-safe <see cref="IInboxStore"/> in memory. NOT durable: a restart forgets which messages were handled. Not tied to a
-/// transaction either: <see cref="CompleteAsync"/> records at once. For tests and "no infrastructure" flow tests only;
-/// production uses <c>Moderato.EntityFrameworkCore.Outbox</c>. Passes <c>InboxStoreContract</c>.
+/// A thread-safe <see cref="IInboxStore"/> in memory. NOT durable: a restart forgets which messages were handled. Not
+/// tied to a transaction either: <see cref="CompleteAsync"/> records at once. For tests and "no infrastructure" flow
+/// tests only; production uses <c>Moderato.EntityFrameworkCore.Outbox</c>. Passes <c>InboxStoreContract</c>.
 /// </summary>
 public sealed class InMemoryInboxStore : IInboxStore
 {

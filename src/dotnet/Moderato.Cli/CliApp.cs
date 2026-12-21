@@ -22,7 +22,8 @@ internal sealed record CliEnvironment(
 
     /// <summary>The package version (= framework version), without the source revision the SDK appends.</summary>
     private static string ToolVersion() =>
-        typeof(CliApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
+        typeof(CliApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split(
+            '+')[0]
         ?? ClaudeSettings.DevelopmentVersion;
 }
 
@@ -34,10 +35,14 @@ internal static class CliApp
     public static int Run(string[] args, CliEnvironment env)
     {
         var schema = AppSchema.Load();
-        var root = new RootCommand("Moderato: starts a new Moderato app in an empty repository (dnx Moderato.Cli new <App>).");
+        var root =
+            new RootCommand("Moderato: starts a new Moderato app in an empty repository (dnx Moderato.Cli new <App>).");
         root.Subcommands.Add(NewCommand(schema, env));
 
-        var schemaCommand = new Command("schema", "Prints the JSON Schema of every parameter of `new` (what to ask, defaults, allowed values).");
+        var schemaCommand =
+            new Command(
+                "schema",
+                "Prints the JSON Schema of every parameter of `new` (what to ask, defaults, allowed values).");
         schemaCommand.SetAction(_ =>
         {
             env.Out.WriteLine(schema.Text.TrimEnd());
@@ -45,7 +50,12 @@ internal static class CliApp
         });
         root.Subcommands.Add(schemaCommand);
 
-        var topic = new Argument<string?>("topic") { Description = "A parameter: its flag or its name.", Arity = ArgumentArity.ZeroOrOne };
+        var topic =
+            new Argument<string?>("topic")
+            {
+                Description = "A parameter: its flag or its name.",
+                Arity = ArgumentArity.ZeroOrOne
+            };
         var helpCommand = new Command("help", "Explains the parameters of `new`, one topic at a time.") { topic };
         helpCommand.SetAction(parsed => Help(schema, parsed.GetValue(topic), env));
         root.Subcommands.Add(helpCommand);
@@ -74,22 +84,53 @@ internal static class CliApp
 
     private static Command NewCommand(AppSchema schema, CliEnvironment env)
     {
-        var name = new Argument<string?>("name") { Description = schema.Find("name")!.Description, Arity = ArgumentArity.ZeroOrOne };
-        var from = new Option<string?>("--from") { Description = "A JSON file with the answers (moderato schema); flags override it. Never asks.", HelpName = "file.json" };
-        var yes = new Option<bool>("--yes", "-y") { Description = "Never ask: missing values take their defaults (also in CI, or when the input is not a terminal)." };
-        var dryRun = new Option<bool>("--dry-run") { Description = "Prints the answers and the plan; changes nothing." };
-        var noBuild = new Option<bool>("--no-build") { Description = "Skips the first build (dotnet build, pnpm install, api:generate, pnpm build)." };
-        var force = new Option<bool>("--force") { Description = "Generates into a non-empty folder; generated files replace existing ones (README and LICENSE are kept)." };
-        var output = new Option<string?>("--output", "-o") { Description = "The app root. Default: the current folder." };
+        var name =
+            new Argument<string?>("name")
+            {
+                Description = schema.Find("name")!.Description,
+                Arity = ArgumentArity.ZeroOrOne
+            };
+        var from =
+            new Option<string?>("--from")
+            {
+                Description = "A JSON file with the answers (moderato schema); flags override it. Never asks.",
+                HelpName = "file.json"
+            };
+        var yes =
+            new Option<bool>("--yes", "-y")
+            {
+                Description = "Never ask: missing values take their defaults (also in CI, or when the input is not a "
+                    + "terminal)."
+            };
+        var dryRun =
+            new Option<bool>("--dry-run") { Description = "Prints the answers and the plan; changes nothing." };
+        var noBuild =
+            new Option<bool>("--no-build")
+            {
+                Description = "Skips the first build (dotnet build, pnpm install, api:generate, pnpm build)."
+            };
+        var force =
+            new Option<bool>("--force")
+            {
+                Description = "Generates into a non-empty folder; generated files replace existing ones (README and "
+                    + "LICENSE are kept)."
+            };
+        var output =
+            new Option<string?>("--output", "-o") { Description = "The app root. Default: the current folder." };
 
-        var command = new Command("new", "Starts a Moderato app: installs the matching Moderato.Templates, runs dotnet new moderato-app, writes .claude/settings.json, fills the CLAUDE.md choices and runs the first build.")
+        var command = new Command(
+            "new",
+            "Starts a Moderato app: installs the matching Moderato.Templates, runs dotnet new moderato-app, writes "
+            + ".claude/settings.json, fills the CLAUDE.md choices and runs the first build.")
         {
             name, from, yes, dryRun, noBuild, force, output,
         };
         var parameters = new List<(SchemaProperty Property, Option Option)>();
         foreach (var property in schema.Properties.Where(p => p.Flag is not null))
         {
-            Option option = property.Type == "boolean" ? new Option<bool>(property.Flag!) : new Option<string>(property.Flag!);
+            Option option = property.Type == "boolean"
+                ? new Option<bool>(property.Flag!)
+                : new Option<string>(property.Flag!);
             option.Description = HelpText.Option(property);
             command.Options.Add(option);
             parameters.Add((property, option));
@@ -103,9 +144,11 @@ internal static class CliApp
             {
                 try
                 {
-                    given = JsonNode.Parse(File.ReadAllText(Path.GetFullPath(file, env.CurrentDirectory)))?.AsObject() ?? [];
+                    given = JsonNode.Parse(
+                        File.ReadAllText(Path.GetFullPath(file, env.CurrentDirectory)))?.AsObject() ?? [];
                 }
-                catch (Exception e) when (e is IOException or JsonException or InvalidOperationException or UnauthorizedAccessException)
+                catch (Exception e) when (e is IOException or JsonException or InvalidOperationException
+                    or UnauthorizedAccessException)
                 {
                     env.Error.WriteLine($"--from {file}: {e.Message}");
                     return 1;
@@ -121,14 +164,31 @@ internal static class CliApp
                     : JsonValue.Create(parsed.GetValue((Option<string>)option));
             }
 
-            var interactive = !parsed.GetValue(yes) && file is null && !env.IsInputRedirected && !IsSet(env, "CI") && !IsSet(env, "TF_BUILD");
-            var request = new NewRequest(given, interactive, parsed.GetValue(dryRun), !parsed.GetValue(noBuild), parsed.GetValue(force), parsed.GetValue(output));
+            var interactive = !parsed.GetValue(yes) && file is null && !env.IsInputRedirected && !IsSet(
+                env,
+                "CI") && !IsSet(
+                env,
+                "TF_BUILD");
+            var request =
+                new NewRequest(
+                    given,
+                    interactive,
+                    parsed.GetValue(dryRun),
+                    !parsed.GetValue(noBuild),
+                    parsed.GetValue(force),
+                    parsed.GetValue(output));
             return New(schema, request, env);
         });
         return command;
     }
 
-    private sealed record NewRequest(JsonObject Given, bool IsInteractive, bool IsDryRun, bool IsBuildIncluded, bool IsForced, string? Output);
+    private sealed record NewRequest(
+        JsonObject Given,
+        bool IsInteractive,
+        bool IsDryRun,
+        bool IsBuildIncluded,
+        bool IsForced,
+        string? Output);
 
     private static int New(AppSchema schema, NewRequest request, CliEnvironment env)
     {
@@ -138,7 +198,9 @@ internal static class CliApp
         JsonObject answers;
         try
         {
-            answers = Answers.Resolve(schema, request.Given, request.IsInteractive ? new Prompter(env.In, env.Out) : null);
+            answers = Answers.Resolve(schema, request.Given, request.IsInteractive
+                ? new Prompter(env.In, env.Out)
+                : null);
         }
         catch (InvalidOperationException e)
         {
@@ -153,7 +215,9 @@ internal static class CliApp
         var blockers = TargetDirectory.Blockers(root);
         if (blockers.Count > 0 && !request.IsForced)
         {
-            env.Error.WriteLine($"{root} is not empty: {string.Join(", ", blockers)}. Start in an empty folder (a new repository with only .git, README, LICENSE, .gitignore and .gitattributes is fine) or pass --force.");
+            env.Error.WriteLine(
+                $"{root} is not empty: {string.Join(", ", blockers)}. Start in an empty folder (a new repository with "
+                + "only .git, README, LICENSE, .gitignore and .gitattributes is fine) or pass --force.");
             return 1;
         }
 
@@ -169,7 +233,10 @@ internal static class CliApp
 
         if (env.Version == ClaudeSettings.DevelopmentVersion && (string?)answers["localFeed"] is not { Length: > 0 })
         {
-            env.Error.WriteLine($"Moderato.Cli {env.Version} is a local build: no Moderato.Templates of that version is published. Pass --local-feed <folder> (node scripts/pack-local.mjs in the framework repo; for the frontend also --local-js), or run a released version.");
+            env.Error.WriteLine(
+                $"Moderato.Cli {env.Version} is a local build: no Moderato.Templates of that version is published. "
+                + "Pass --local-feed <folder> (node scripts/pack-local.mjs in the framework repo; for the frontend "
+                    + "also --local-js), or run a released version.");
             return 1;
         }
 
@@ -188,11 +255,19 @@ internal static class CliApp
 
         if (exit == 0)
         {
-            env.Out.WriteLine($"{answers["name"]} is ready in {root}. Open Claude Code there; CLAUDE.md lists the choices still to make.");
+            env.Out.WriteLine(
+                $"{answers["name"]} is ready in {root}. Open Claude Code there; CLAUDE.md lists the choices still to "
+                + "make.");
             if (!request.IsBuildIncluded && !string.IsNullOrEmpty((string?)answers["modules"]))
-                env.Out.WriteLine($"The modules register messages: after the first build run {StartPlan.TopologyHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} to regenerate compose/servicebus-emulator.json.");
+                env.Out.WriteLine(
+                    "The modules register messages: after the first build run "
+                    + $"{StartPlan.TopologyHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} "
+                        + "to regenerate compose/servicebus-emulator.json.");
             if (!request.IsBuildIncluded && StartPlan.HasOtherLanguages(answers))
-                env.Out.WriteLine($"Languages other than en and nl: after the first build run {StartPlan.LocalesHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} to write their locale files from the base language.");
+                env.Out.WriteLine(
+                    "Languages other than en and nl: after the first build run "
+                    + $"{StartPlan.LocalesHint.Replace("<App>", (string)answers["name"]!, StringComparison.Ordinal)} "
+                        + "to write their locale files from the base language.");
         }
         return exit;
     }
@@ -205,5 +280,7 @@ internal static class CliApp
     }
 
     private static bool IsSet(CliEnvironment env, string variable) =>
-        env.Variable(variable) is { Length: > 0 } value && !value.Equals("false", StringComparison.OrdinalIgnoreCase) && value != "0";
+        env.Variable(variable) is { Length: > 0 } value && !value.Equals(
+            "false",
+            StringComparison.OrdinalIgnoreCase) && value != "0";
 }

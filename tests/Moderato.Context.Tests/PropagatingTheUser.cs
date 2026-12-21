@@ -5,7 +5,8 @@ namespace Moderato.Context.Tests;
 
 public sealed class PropagatingTheUser : IDisposable
 {
-    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoContext().BuildServiceProvider(validateScopes: true);
+    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoContext().BuildServiceProvider(
+        validateScopes: true);
 
     public void Dispose() => _provider.Dispose();
 

@@ -64,15 +64,20 @@ public sealed class OpenAccountEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/customers/{customerId}/accounts",
-            ([FromRoute] CustomerId customerId, [FromBody] OpenAccountRequest request, [FromServices] OpenAccountHandler handler,
-             CancellationToken cancellationToken) =>
+            (
+                [FromRoute] CustomerId customerId,
+                [FromBody] OpenAccountRequest request,
+                [FromServices] OpenAccountHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
                     "GetAccount",
                     ok => new { accountId = ok.AccountId },
                     error => error switch
                     {
-                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
-                        _ => Problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
+                        // the boundary names the field
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
+                        // every other error by its kind: NotFoundError 404, RuleViolationError 422
+                        _ => Problems.From(error),
                     }))
            .WithName("OpenAccount")
            .WithSummary("Opens a new bank account for a customer.")
@@ -88,7 +93,9 @@ public sealed class OpenAccountEndpoint : IEndpoint
 <!-- snippet: eligible-customers-query eligible-customers-endpoint -->
 ```csharp
 // Banking.Application.Contracts/Customers/EligibleCustomersQuery.cs
-/// <summary>Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.</summary>
+/// <summary>
+/// Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.
+/// </summary>
 public sealed record EligibleCustomersQuery : PageRequest
 {
     /// <summary>Part of the name, case-insensitive.</summary>

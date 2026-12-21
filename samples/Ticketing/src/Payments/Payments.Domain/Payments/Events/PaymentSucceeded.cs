@@ -9,4 +9,9 @@ namespace Payments.Domain.Payments.Events;
 /// <param name="AmountInCents">The amount paid.</param>
 /// <param name="Currency">ISO 4217.</param>
 /// <param name="SucceededAt">When, UTC.</param>
-public sealed record PaymentSucceeded(PaymentId PaymentId, OrderId OrderId, int AmountInCents, string Currency, DateTimeOffset SucceededAt) : IDomainEvent;
+public sealed record PaymentSucceeded(
+    PaymentId PaymentId,
+    OrderId OrderId,
+    int AmountInCents,
+    string Currency,
+    DateTimeOffset SucceededAt) : IDomainEvent;

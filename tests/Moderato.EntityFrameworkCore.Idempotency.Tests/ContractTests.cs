@@ -12,6 +12,7 @@ public sealed class AnEntityFrameworkIdempotencyStore(
 ) : TransactionalIdempotencyStoreContract,
     IClassFixture<IdempotencyDatabase>
 {
-    protected override Task<ITransactionalIdempotencyStoreFixture> CreateTransactionalFixtureAsync(FakeTimeProvider time) =>
+    protected override Task<ITransactionalIdempotencyStoreFixture> CreateTransactionalFixtureAsync(
+        FakeTimeProvider time) =>
         Task.FromResult<ITransactionalIdempotencyStoreFixture>(new OrdersIdempotency(database.ConnectionString, time));
 }

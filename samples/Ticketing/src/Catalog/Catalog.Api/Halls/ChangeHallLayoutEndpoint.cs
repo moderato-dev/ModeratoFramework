@@ -19,14 +19,22 @@ public sealed class ChangeHallLayoutEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPut("/halls/{hallId}/layout",
-            ([FromRoute] HallId hallId, [FromBody] ChangeHallLayoutRequest request, IfMatchVersion expected,
-             [FromServices] ChangeHallLayoutHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(hallId, request, expected.Version, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+            (
+                [FromRoute] HallId hallId,
+                [FromBody] ChangeHallLayoutRequest request,
+                IfMatchVersion expected,
+                [FromServices] ChangeHallLayoutHandler handler,
+                HttpContext context,
+                CancellationToken cancellationToken) =>
+                handler.HandleAsync(hallId, request, expected.Version, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("ChangeHallLayout")
            .WithSummary("Replaces a hall's seating; not while performances are still to come in the hall.")
            .RequireAuthorization(CatalogPermissions.HallsManage)
            .RequireIfMatch()
-           .Audited("audit.halls.layout-changed", (ChangeHallLayoutRequest request) => new() { ["zones"] = request.Zones.Count })
+           .Audited(
+               "audit.halls.layout-changed",
+               (ChangeHallLayoutRequest request) => new() { ["zones"] = request.Zones.Count })
            .Produces<HallResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

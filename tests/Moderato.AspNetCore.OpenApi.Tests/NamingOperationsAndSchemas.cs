@@ -7,7 +7,9 @@ using Moderato.AspNetCore.ETags;
 
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
-/// <summary>Client generators need a unique <c>operationId</c> per operation and one schema per contract type.</summary>
+/// <summary>
+/// Client generators need a unique <c>operationId</c> per operation and one schema per contract type.
+/// </summary>
 public sealed class NamingOperationsAndSchemas
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -15,7 +17,11 @@ public sealed class NamingOperationsAndSchemas
     [Fact]
     public async Task The_HEAD_operation_of_a_GET_and_HEAD_endpoint_gets_its_own_operationId()
     {
-        await using var app = await StartAsync(app => app.MapGetAndHead("/seats/{id}", (int id) => TypedResults.Ok(new Fixtures.Catalog.Seat(id))).WithName("GetSeat"));
+        await using var app = await StartAsync(
+            app => app.MapGetAndHead(
+                "/seats/{id}",
+                (int id) => TypedResults.Ok(new Fixtures.Catalog.Seat(id))).WithName(
+                "GetSeat"));
 
         var document = await OpenApiDocuments.GetAsync(app.Services, cancellationToken: Cancellation);
 
@@ -30,10 +36,13 @@ public sealed class NamingOperationsAndSchemas
         await using var app = await StartAsync(app =>
         {
             app.MapGet("/catalog/seats/{id}", (int id) => TypedResults.Ok(new Fixtures.Catalog.Seat(id)));
-            app.MapGet("/reservations/seats/{id}", (int id) => TypedResults.Ok(new Fixtures.Reservations.Seat(id, IsHeld: false)));
+            app.MapGet(
+                "/reservations/seats/{id}",
+                (int id) => TypedResults.Ok(new Fixtures.Reservations.Seat(id, IsHeld: false)));
         });
 
-        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => OpenApiDocuments.GetAsync(app.Services, cancellationToken: Cancellation));
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => OpenApiDocuments.GetAsync(app.Services, cancellationToken: Cancellation));
 
         Assert.Contains("'Seat'", refusal.Message, StringComparison.Ordinal);
         Assert.Contains(typeof(Fixtures.Catalog.Seat).FullName!, refusal.Message, StringComparison.Ordinal);

@@ -8,8 +8,11 @@ using Moderato.Authorization;
 namespace Banking.Application.Accounts;
 
 // <snippet:account-authorization-handler>
-// One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler (scoped).
-/// <summary>Staff with <c>banking.accounts.read</c> read every account; the holder's online banking user reads their own.</summary>
+// One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler
+// (scoped).
+/// <summary>
+/// Staff with <c>banking.accounts.read</c> read every account; the holder's online banking user reads their own.
+/// </summary>
 /// <param name="customers">The customers, to find the holder.</param>
 public sealed class AccountAuthorizationHandler(
     ICustomerRepository customers
@@ -28,6 +31,9 @@ public sealed class AccountAuthorizationHandler(
 
     private async Task<bool> IsHolderAsync(AuthorizationHandlerContext context, Account account) =>
         context.User.FindUserId() is { } userId
-        && string.Equals((await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId, userId, StringComparison.Ordinal);
+        && string.Equals(
+            (await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId,
+            userId,
+            StringComparison.Ordinal);
 }
 // </snippet:account-authorization-handler>

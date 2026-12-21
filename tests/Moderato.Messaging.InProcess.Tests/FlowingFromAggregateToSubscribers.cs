@@ -31,7 +31,9 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
 
     private sealed record OrderNotFoundError(long OrderId) : DomainError("orders.not-found");
 
-    private async Task<IServiceProvider> StartAsync(bool isRelayInBackground = false, bool isCrashingOnFirstMarkSent = false)
+    private async Task<IServiceProvider> StartAsync(
+        bool isRelayInBackground = false,
+        bool isCrashingOnFirstMarkSent = false)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         builder.Services.AddSingleton<TimeProvider>(_time);
@@ -46,8 +48,12 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
                 return isCrashingOnFirstMarkSent ? new CrashingOutboxStore(_outbox) : _outbox;
             });
         });
-        builder.Services.AddMessaging("shipping", m => m.On<OrderPaidIntegrationEvent>().HandleWith<ShipOrder>().UseInMemoryStores());
-        builder.Services.AddMessaging("invoicing", m => m.On<OrderPaidIntegrationEvent>().HandleWith<InvoiceOrder>().UseInMemoryStores());
+        builder.Services.AddMessaging(
+            "shipping",
+            m => m.On<OrderPaidIntegrationEvent>().HandleWith<ShipOrder>().UseInMemoryStores());
+        builder.Services.AddMessaging(
+            "invoicing",
+            m => m.On<OrderPaidIntegrationEvent>().HandleWith<InvoiceOrder>().UseInMemoryStores());
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options =>
         {
             options.IsEnabled = isRelayInBackground;
@@ -62,7 +68,11 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         return host.Services;
     }
 
-    private static async Task PayAsync(IServiceProvider services, long orderId, decimal amount, string userId = "user-42")
+    private static async Task PayAsync(
+        IServiceProvider services,
+        long orderId,
+        decimal amount,
+        string userId = "user-42")
     {
         await using var request = services.CreateAsyncScope();
         request.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
@@ -71,7 +81,8 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         await request.ServiceProvider.GetRequiredService<OrderRepository>().SaveAsync(order, Token);
     }
 
-    private static Task<int> RelayAsync(IServiceProvider services) => services.GetRequiredService<OutboxRelay>().RelayOnceAsync(Token);
+    private static Task<int> RelayAsync(IServiceProvider services) =>
+        services.GetRequiredService<OutboxRelay>().RelayOnceAsync(Token);
 
     private static ContractProbe Probe(IServiceProvider services) => services.GetRequiredService<ContractProbe>();
 
@@ -85,7 +96,9 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         await PayAsync(services, 1, 25m);
         await RelayAsync(services);
 
-        Assert.Equal(["invoicing", "shipping"], Probe(services).Calls.Select(call => call.Module).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["invoicing", "shipping"],
+            Probe(services).Calls.Select(call => call.Module).Order(StringComparer.Ordinal));
         Assert.All(Probe(services).Calls, call =>
         {
             Assert.Equal(new OrderPaidIntegrationEvent(1, 25m), call.Message);
@@ -100,8 +113,10 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         var stopped = new ConcurrentQueue<Activity>();
         using var listener = new ActivityListener
         {
-            // Both sources, as an app's telemetry does: whether the context restore exists must not depend on other tests' listeners.
-            ShouldListenTo = source => source.Name is MessagingTelemetry.ActivitySourceName or ContextTelemetry.ActivitySourceName,
+            // Both sources, as an app's telemetry does: whether the context restore exists must not depend on other
+            // tests' listeners.
+            ShouldListenTo = source =>
+                source.Name is MessagingTelemetry.ActivitySourceName or ContextTelemetry.ActivitySourceName,
             Sample = (ref _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = stopped.Enqueue,
         };
@@ -115,13 +130,18 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         await RelayAsync(services);
 
         var trace = stopped.Where(activity => activity.TraceId == request.TraceId).ToList();
-        var publish = Assert.Single(trace, activity => activity.OperationName == MessagingTelemetry.PublishActivityName);
-        var consumes = trace.Where(activity => activity.OperationName == MessagingTelemetry.ConsumeActivityName).ToList();
+        var publish = Assert.Single(
+            trace,
+            activity => activity.OperationName == MessagingTelemetry.PublishActivityName);
+        var consumes = trace.Where(
+            activity => activity.OperationName == MessagingTelemetry.ConsumeActivityName).ToList();
         Assert.Equal(2, consumes.Count);
         Assert.All(consumes, consume =>
         {
             var restore = Assert.Single(trace, activity => activity.SpanId == consume.ParentSpanId);
-            Assert.Equal((ContextTelemetry.RestoreActivityName, publish.SpanId), (restore.OperationName, restore.ParentSpanId));
+            Assert.Equal(
+                (ContextTelemetry.RestoreActivityName, publish.SpanId),
+                (restore.OperationName, restore.ParentSpanId));
         });
         Assert.All(Probe(services).Calls, call => Assert.Equal(request.TraceId, call.TraceId));
     }
@@ -203,7 +223,9 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
 
         await RelayAsync(services);
 
-        Assert.Equal([1m, 2m, 3m], Probe(services).CallsOf("shipping").Select(call => ((OrderPaidIntegrationEvent)call.Message).Amount));
+        Assert.Equal(
+            [1m, 2m, 3m],
+            Probe(services).CallsOf("shipping").Select(call => ((OrderPaidIntegrationEvent)call.Message).Amount));
     }
 
     [Fact]
@@ -225,7 +247,10 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
 
         public void Append(MessageEnvelope envelope) => inner.Append(envelope);
 
-        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(int maxCount, TimeSpan leaseDuration, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(
+            int maxCount,
+            TimeSpan leaseDuration,
+            CancellationToken cancellationToken) =>
             inner.LeaseBatchAsync(maxCount, leaseDuration, cancellationToken);
 
         public Task MarkSentAsync(IReadOnlyCollection<Guid> messageIds, CancellationToken cancellationToken) =>
@@ -233,9 +258,14 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
                 ? throw new InvalidOperationException("Process died.")
                 : inner.MarkSentAsync(messageIds, cancellationToken);
 
-        public Task MarkFailedAsync(Guid messageId, string lastError, DateTimeOffset? retryAt, CancellationToken cancellationToken) =>
+        public Task MarkFailedAsync(
+            Guid messageId,
+            string lastError,
+            DateTimeOffset? retryAt,
+            CancellationToken cancellationToken) =>
             inner.MarkFailedAsync(messageId, lastError, retryAt, cancellationToken);
 
-        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) => inner.GetBacklogAsync(cancellationToken);
+        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
+            inner.GetBacklogAsync(cancellationToken);
     }
 }

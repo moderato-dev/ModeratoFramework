@@ -24,9 +24,15 @@ public sealed class GetOrderOverHttp(
 
         var order = await customer.GetOrderAsync(placed.OrderId);
 
-        Assert.Equal((performanceId, OrderState.Pending, 5000, 5000, "EUR"), (order.PerformanceId, order.State, order.SubtotalInCents, order.TotalInCents, order.Currency));
+        Assert.Equal(
+            (performanceId, OrderState.Pending, 5000, 5000, "EUR"),
+            (order.PerformanceId, order.State, order.SubtotalInCents, order.TotalInCents, order.Currency));
         Assert.Equal(["S1", "S2"], order.Lines.Select(line => line.Seat));
-        Assert.All(order.Lines, line => Assert.Equal((TicketType.Adult, 2500, "Stalls"), (line.TicketType, line.UnitPriceInCents, line.Zone)));
+        Assert.All(
+            order.Lines,
+            line => Assert.Equal(
+                (TicketType.Adult, 2500, "Stalls"),
+                (line.TicketType, line.UnitPriceInCents, line.Zone)));
         Assert.Null(order.Discount);
     }
 
@@ -62,7 +68,9 @@ public sealed class GetOrderOverHttp(
         await using var scope = api.TenantScope();
         using var restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>()
             .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = userId }, scope.ServiceProvider);
-        var inAJob = await scope.ServiceProvider.GetRequiredService<GetOrderHandler>().HandleAsync(placed.OrderId, TestContext.Current.CancellationToken);
+        var inAJob = await scope.ServiceProvider.GetRequiredService<GetOrderHandler>().HandleAsync(
+            placed.OrderId,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal((isFound, isFound), (overHttp.StatusCode == HttpStatusCode.OK, inAJob.IsSuccess));
     }
@@ -91,7 +99,10 @@ public sealed class GetOrderOverHttp(
         using var first = await customer.SendAsync(HttpMethod.Get, Route(placed.OrderId));
         var etag = first.AssertETag();
 
-        using var again = await customer.SendAsync(HttpMethod.Get, Route(placed.OrderId), configure: request => request.WithIfNoneMatch(etag));
+        using var again = await customer.SendAsync(
+            HttpMethod.Get,
+            Route(placed.OrderId),
+            configure: request => request.WithIfNoneMatch(etag));
         using var head = await customer.SendAsync(HttpMethod.Head, Route(placed.OrderId));
 
         Assert.Equal((HttpStatusCode.NotModified, HttpStatusCode.OK), (again.StatusCode, head.StatusCode));
@@ -110,6 +121,8 @@ public sealed class GetOrderOverHttp(
         using var forbidden = await marketing.SendAsync(HttpMethod.Get, Route(placed.OrderId));
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Get, Route(placed.OrderId));
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

@@ -12,7 +12,10 @@ public sealed class ServiceDefaultsRateLimitingOptions
     [Range(1, 1_000_000)]
     public int PermitLimit { get; set; } = 300;
 
-    /// <summary>Requests per <see cref="StrictWindow"/> for endpoints with the strict policy (login, uniqueness checks). Default 10.</summary>
+    /// <summary>
+    /// Requests per <see cref="StrictWindow"/> for endpoints with the strict policy (login, uniqueness checks). Default
+    /// 10.
+    /// </summary>
     [Range(1, 1_000_000)]
     public int StrictPermitLimit { get; set; } = 10;
 

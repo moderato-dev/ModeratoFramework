@@ -21,7 +21,10 @@ public sealed class SendReceiptJob(
 {
     public static string Name => "shop.send-receipt";
 
-    public Task<JobOutcome> ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        SendReceiptArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
@@ -32,7 +35,10 @@ public sealed class NightlyCleanupJob(
 {
     public static string Name => "shop.nightly-cleanup";
 
-    public Task<JobOutcome> ExecuteAsync(NightlyCleanupArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        NightlyCleanupArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
@@ -43,7 +49,10 @@ public sealed class RecalculatePricesJob(
 {
     public static string Name => "shop.recalculate-prices";
 
-    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        RecalculatePricesArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
@@ -52,7 +61,10 @@ public sealed class BillingSendReceiptJob : IJob<SendReceiptArgs>
 {
     public static string Name => "billing.send-receipt";
 
-    public Task<JobOutcome> ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        SendReceiptArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -61,7 +73,10 @@ public sealed class SendReceiptCopyJob : IJob<NightlyCleanupArgs>
 {
     public static string Name => "shop.send-receipt";
 
-    public Task<JobOutcome> ExecuteAsync(NightlyCleanupArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        NightlyCleanupArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -70,7 +85,10 @@ public sealed class BadlyNamedJob : IJob<RecalculatePricesArgs>
 {
     public static string Name => "shop.RecalculatePrices";
 
-    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        RecalculatePricesArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -110,7 +128,10 @@ public sealed class EchoJob : IJob<RecalculatePricesArgs>
         visitor.Visit<EchoJob, RecalculatePricesArgs>();
     }
 
-    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        RecalculatePricesArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 

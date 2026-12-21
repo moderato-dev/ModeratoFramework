@@ -1,6 +1,8 @@
 namespace Catalog.Domain.Shared.Halls;
 
-/// <summary>Limits of a hall, shared by the domain, the contracts' data annotations and the EF Core configuration.</summary>
+/// <summary>
+/// Limits of a hall, shared by the domain, the contracts' data annotations and the EF Core configuration.
+/// </summary>
 public static class HallConstants
 {
     /// <summary>The most seats a hall holds.</summary>

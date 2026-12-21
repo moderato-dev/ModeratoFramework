@@ -9,7 +9,8 @@ public sealed class PropagatingTheAuditScope : IDisposable
 {
     private const string ScopeId = "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47";
 
-    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoAuditing().BuildServiceProvider(validateScopes: true);
+    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoAuditing().BuildServiceProvider(
+        validateScopes: true);
 
     public void Dispose() => _provider.Dispose();
 
@@ -49,7 +50,13 @@ public sealed class PropagatingTheAuditScope : IDisposable
     {
         using var scope = _provider.CreateScope();
 
-        var restored = Restore(scope, new() { [ContextHeaders.AuditScopeId] = ScopeId, [ContextHeaders.AuditScopeKey] = "audit.accounts.opened" });
+        var restored = Restore(
+            scope,
+            new()
+            {
+                [ContextHeaders.AuditScopeId] = ScopeId,
+                [ContextHeaders.AuditScopeKey] = "audit.accounts.opened"
+            });
         var child = Context.Current;
         restored.Dispose();
 
@@ -77,7 +84,8 @@ public sealed class PropagatingTheAuditScope : IDisposable
     {
         using var scope = _provider.CreateScope();
 
-        Assert.ThrowsAny<FormatException>(() => Restore(scope, new() { [ContextHeaders.AuditScopeId] = id, [ContextHeaders.AuditScopeKey] = key }));
+        Assert.ThrowsAny<FormatException>(
+            () => Restore(scope, new() { [ContextHeaders.AuditScopeId] = id, [ContextHeaders.AuditScopeKey] = key }));
     }
 
     [Fact]
@@ -91,7 +99,8 @@ public sealed class PropagatingTheAuditScope : IDisposable
     [Fact]
     public void Carries_the_scope_after_the_trace_context_culture_and_user()
     {
-        var carriers = new ServiceCollection().AddModeratoAuditing().Where(d => d.ServiceType == typeof(IContextCarrier)).ToList();
+        var carriers = new ServiceCollection().AddModeratoAuditing().Where(
+            d => d.ServiceType == typeof(IContextCarrier)).ToList();
 
         Assert.Equal(4, carriers.Count);
         Assert.Equal("AuditScopeContextCarrier", carriers[^1].ImplementationFactory?.Method.ReturnType.Name);

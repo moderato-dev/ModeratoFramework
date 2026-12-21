@@ -6,7 +6,10 @@ using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity;
 
-/// <summary>The explicit registrations of <c>AddModeratoIdentity</c> (no scanning): store, resolver, role source, role providers, sign-in policies, personas.</summary>
+/// <summary>
+/// The explicit registrations of <c>AddModeratoIdentity</c> (no scanning): store, resolver, role source, role
+/// providers, sign-in policies, personas.
+/// </summary>
 public sealed class ModeratoIdentityBuilder
 {
     private readonly CodeRoleProvider _codeRoles = new();
@@ -55,7 +58,9 @@ public sealed class ModeratoIdentityBuilder
         return this;
     }
 
-    /// <summary>An own sign-in policy for one sign-in scheme (keyed, scoped); wins over <c>Schemes:&lt;scheme&gt;:SignIn</c>.</summary>
+    /// <summary>
+    /// An own sign-in policy for one sign-in scheme (keyed, scoped); wins over <c>Schemes:&lt;scheme&gt;:SignIn</c>.
+    /// </summary>
     /// <typeparam name="TPolicy">The policy.</typeparam>
     /// <param name="scheme">The sign-in scheme.</param>
     /// <returns>This builder.</returns>
@@ -96,15 +101,20 @@ public sealed class ModeratoIdentityBuilder
     }
 
     /// <summary>
-    /// The <c>persona</c> sign-in scheme for integration tests: personas from <c>Personas:File</c>; only in <c>Personas:Environments</c>
+    /// The <c>persona</c> sign-in scheme for integration tests: personas from <c>Personas:File</c>; only in
+    /// <c>Personas:Environments</c>
     /// (default Development, Testing), otherwise the host refuses to start.
     /// </summary>
     /// <returns>This builder.</returns>
     public ModeratoIdentityBuilder AddPersonaSignIn()
     {
-        Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, PersonaAuthenticationHandler>(IdentityDefaults.PersonaScheme, "Persona", null);
+        Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, PersonaAuthenticationHandler>(
+            IdentityDefaults.PersonaScheme,
+            "Persona",
+            null);
         Services.TryAddSingleton<PersonaCatalog>();
-        Services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, PersonaEnvironmentValidator>());
+        Services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, PersonaEnvironmentValidator>());
         Services.Configure<BffOptions>(bff => bff.AdditionalSignInSchemes.Add(IdentityDefaults.PersonaScheme));
         Services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(IdentityDefaults.PersonaScheme));
         return this;

@@ -48,7 +48,10 @@ public sealed class AContextPropagator
             throw new InvalidOperationException("restore failed");
     }
 
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Created by the DI container.")]
+    [SuppressMessage(
+        "Performance",
+        "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Created by the DI container.")]
     private sealed class TypeRegisteredCarrier(
         Log log
     ) : RecordingCarrier(log, "typed");
@@ -61,7 +64,8 @@ public sealed class AContextPropagator
         services.AddSingleton(_log);
         services.AddModeratoContext();
         carriers(services);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     private static void AddFirst(IServiceCollection services) =>
@@ -97,7 +101,9 @@ public sealed class AContextPropagator
         using var scope = provider.CreateScope();
         var headers = new Dictionary<string, string> { ["first"] = "1", ["second"] = "2" };
 
-        scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, scope.ServiceProvider).Dispose();
+        scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+            headers,
+            scope.ServiceProvider).Dispose();
 
         Assert.Equal(["restore first=1", "restore second=2", "dispose second", "dispose first"], _log.Entries);
     }
@@ -114,7 +120,9 @@ public sealed class AContextPropagator
         var headers = new Dictionary<string, string> { ["first"] = "1" };
 
         Assert.Throws<InvalidOperationException>(
-            () => scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, scope.ServiceProvider));
+            () => scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+                headers,
+                scope.ServiceProvider));
 
         Assert.Equal(["restore first=1", "dispose first"], _log.Entries);
     }
@@ -152,7 +160,8 @@ public sealed class AContextPropagator
     [Fact]
     public void Creates_a_carrier_registered_by_type_from_the_scope()
     {
-        using var provider = BuildWith(s => s.AddContextCarrier<TypeRegisteredCarrier>().AddContextCarrier<TypeRegisteredCarrier>());
+        using var provider = BuildWith(
+            s => s.AddContextCarrier<TypeRegisteredCarrier>().AddContextCarrier<TypeRegisteredCarrier>());
         using var scope = provider.CreateScope();
 
         var headers = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();

@@ -8,4 +8,9 @@ namespace Payments.Domain.Payments;
 /// <param name="PaymentId">The payment the session was opened for.</param>
 /// <param name="Kind">What happened.</param>
 /// <param name="Reason">Why it failed, when it did.</param>
-public sealed record ProviderNotification(string EventId, string MerchantAccount, PaymentId PaymentId, ProviderNotificationKind Kind, string? Reason);
+public sealed record ProviderNotification(
+    string EventId,
+    string MerchantAccount,
+    PaymentId PaymentId,
+    ProviderNotificationKind Kind,
+    string? Reason);

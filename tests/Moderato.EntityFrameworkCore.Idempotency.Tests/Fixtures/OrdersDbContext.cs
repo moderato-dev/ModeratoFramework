@@ -19,7 +19,10 @@ public sealed class NoteRow
     public string Marker { get; set; } = string.Empty;
 }
 
-/// <summary>The orders module's DbContext: its own schema, the default string length, its rows, the outbox and the idempotency records.</summary>
+/// <summary>
+/// The orders module's DbContext: its own schema, the default string length, its rows, the outbox and the idempotency
+/// records.
+/// </summary>
 public sealed class OrdersDbContext(
     DbContextOptions<OrdersDbContext> options
 ) : DbContext(options)
@@ -56,19 +59,29 @@ public sealed class OrdersDbContext(
 }
 
 /// <summary>Integration event of the orders module.</summary>
-public sealed record OrderPlacedIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent<OrderPlacedIntegrationEvent>
+public sealed record OrderPlacedIntegrationEvent(
+    long OrderId,
+    decimal Amount) : IIntegrationEvent<OrderPlacedIntegrationEvent>
 {
     public static string MessageType => "orders.order-placed.v1";
 }
 
-/// <summary>The module tables as the module's FluentMigrator migration would create them: the packages' DDL plus its own.</summary>
+/// <summary>
+/// The module tables as the module's FluentMigrator migration would create them: the packages' DDL plus its own.
+/// </summary>
 internal static class TestMigrations
 {
     public static async Task RunAsync(string connectionString, CancellationToken cancellationToken)
     {
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA orders;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, IdempotencyTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(
+            connectionString,
+            IdempotencyTableScripts.CreateV1(OrdersDbContext.Schema),
+            cancellationToken);
+        await Sql.ExecuteAsync(
+            connectionString,
+            OutboxTableScripts.CreateV1(OrdersDbContext.Schema),
+            cancellationToken);
         await Sql.ExecuteAsync(connectionString, """
             CREATE TABLE orders.Orders (Id bigint NOT NULL PRIMARY KEY, Amount decimal(18, 2) NOT NULL);
             CREATE TABLE orders.Notes (Marker nvarchar(100) NOT NULL PRIMARY KEY);

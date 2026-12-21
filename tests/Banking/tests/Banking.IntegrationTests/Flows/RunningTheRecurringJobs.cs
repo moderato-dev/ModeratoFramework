@@ -22,10 +22,19 @@ public sealed class RunningTheRecurringJobs(
 
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(1), api.Time.Advance, Cancellation);
 
-        var summaries = await api.Database.ReadOutboxAsync("banking", DailyBalanceSummaryIntegrationEvent.MessageType, Cancellation);
-        var byTenant = summaries.GroupBy(s => s.Headers[ContextHeaders.TenantId]).ToDictionary(g => g.Key, g => g.Last().Body);
+        var summaries = await api.Database.ReadOutboxAsync(
+            "banking",
+            DailyBalanceSummaryIntegrationEvent.MessageType,
+            Cancellation);
+        var byTenant = summaries.GroupBy(s => s.Headers[ContextHeaders.TenantId]).ToDictionary(
+            g => g.Key,
+            g => g.Last().Body);
         Assert.Equal([BankingApi.Acme, BankingApi.Globex], byTenant.Keys.Order());
-        Assert.Equal((1, 40m), (byTenant[BankingApi.Acme].GetProperty("openAccounts").GetInt32(), byTenant[BankingApi.Acme].GetProperty("totalBalance").GetDecimal()));
+        Assert.Equal(
+            (1, 40m),
+            (
+                byTenant[BankingApi.Acme].GetProperty("openAccounts").GetInt32(),
+                byTenant[BankingApi.Acme].GetProperty("totalBalance").GetDecimal()));
         Assert.Equal(0, byTenant[BankingApi.Globex].GetProperty("openAccounts").GetInt32());
     }
 }

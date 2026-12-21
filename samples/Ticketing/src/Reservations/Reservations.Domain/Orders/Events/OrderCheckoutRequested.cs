@@ -12,4 +12,9 @@ namespace Reservations.Domain.Orders.Events;
 /// <param name="Buyer">Who pays.</param>
 /// <param name="ExpiresAt">When the hold lapses: a later payment is rejected.</param>
 public sealed record OrderCheckoutRequested(
-    OrderId OrderId, PerformanceId PerformanceId, int AmountInCents, string Currency, Buyer Buyer, DateTimeOffset ExpiresAt) : IDomainEvent;
+    OrderId OrderId,
+    PerformanceId PerformanceId,
+    int AmountInCents,
+    string Currency,
+    Buyer Buyer,
+    DateTimeOffset ExpiresAt) : IDomainEvent;

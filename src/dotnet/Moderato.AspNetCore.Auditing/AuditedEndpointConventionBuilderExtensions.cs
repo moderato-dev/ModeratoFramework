@@ -8,9 +8,9 @@ using Moderato.Auditing.Primitives;
 namespace Moderato.AspNetCore.Auditing;
 
 /// <summary>
-/// Declarative audit scopes (ADR-0004): the endpoint's handler runs inside a scope = business action key + typed parameters.
-/// Parameters are bound by an explicit lambda over the endpoint's arguments, never by reflection over request types: the
-/// author picks what is audited (no personal data by accident), and renames are compile errors.
+/// Declarative audit scopes (ADR-0004): the endpoint's handler runs inside a scope = business action key + typed
+/// parameters. Parameters are bound by an explicit lambda over the endpoint's arguments, never by reflection over
+/// request types: the author picks what is audited (no personal data by accident), and renames are compile errors.
 /// </summary>
 public static class AuditedEndpointConventionBuilderExtensions
 {
@@ -24,8 +24,9 @@ public static class AuditedEndpointConventionBuilderExtensions
         AddScope(builder, key, isRead: false, readOf: null, parameters: null);
 
     /// <summary>
-    /// Runs the handler inside the audit scope <paramref name="key"/> with parameters from the endpoint's one argument of type
-    /// <typeparamref name="TArgument"/>: <c>.Audited("audit.accounts.opened", (OpenAccountRequest r) => new() { ["accountName"] = r.Name })</c>.
+    /// Runs the handler inside the audit scope <paramref name="key"/> with parameters from the endpoint's one argument
+    /// of type <typeparamref name="TArgument"/>: <c>.Audited("audit.accounts.opened", (OpenAccountRequest r) => new() {
+    /// ["accountName"] = r.Name })</c>.
     /// </summary>
     /// <typeparam name="TArgument">The type of exactly one endpoint parameter (request body, route value).</typeparam>
     /// <param name="builder">The endpoint builder.</param>
@@ -37,15 +38,17 @@ public static class AuditedEndpointConventionBuilderExtensions
         AddScope(builder, key, isRead: false, readOf: null, FromArgument(parameters));
 
     /// <summary>
-    /// Runs the handler inside the audit scope <paramref name="key"/> with parameters from the call, for parameters from
-    /// several arguments: <c>call => new() { ["customerId"] = call.GetArgument&lt;long&gt;(0) }</c>.
+    /// Runs the handler inside the audit scope <paramref name="key"/> with parameters from the call, for parameters
+    /// from several arguments: <c>call => new() { ["customerId"] = call.GetArgument&lt;long&gt;(0) }</c>.
     /// </summary>
     /// <param name="builder">The endpoint builder.</param>
     /// <param name="key">The audit key.</param>
     /// <param name="parameters">The scope's typed parameters.</param>
     /// <returns>The same builder.</returns>
     public static RouteHandlerBuilder Audited(
-        this RouteHandlerBuilder builder, string key, Func<EndpointFilterInvocationContext, Dictionary<string, AuditValue>> parameters)
+        this RouteHandlerBuilder builder,
+        string key,
+        Func<EndpointFilterInvocationContext, Dictionary<string, AuditValue>> parameters)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         return AddScope(builder, key, isRead: false, readOf: null, parameters);
@@ -63,7 +66,11 @@ public static class AuditedEndpointConventionBuilderExtensions
     /// <param name="parameters">The scope's typed parameters.</param>
     /// <returns>The same builder.</returns>
     public static RouteHandlerBuilder AuditedRead<TArgument>(
-        this RouteHandlerBuilder builder, string key, string moduleName, string entityType, Func<TArgument, Dictionary<string, AuditValue>> parameters)
+        this RouteHandlerBuilder builder,
+        string key,
+        string moduleName,
+        string entityType,
+        Func<TArgument, Dictionary<string, AuditValue>> parameters)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(moduleName);
         ArgumentException.ThrowIfNullOrWhiteSpace(entityType);
@@ -80,7 +87,8 @@ public static class AuditedEndpointConventionBuilderExtensions
             return matches.Count == 1
                 ? parameters(matches[0])
                 : throw new InvalidOperationException(
-                    $"The audit parameters read the endpoint's {typeof(TArgument).Name} argument, but it has {(matches.Count == 0 ? "none" : "more than one")}. "
+                    $"The audit parameters read the endpoint's {typeof(TArgument).Name} argument, but it has "
+                    + $"{(matches.Count == 0 ? "none" : "more than one")}. "
                     + "Use .Audited(key, call => ...) and pick the argument by position.");
         };
     }
@@ -100,7 +108,9 @@ public static class AuditedEndpointConventionBuilderExtensions
         return builder.WithMetadata(new AuditedMetadata(key, isRead)).AddEndpointFilterFactory((factory, next) =>
         {
             var services = factory.ApplicationServices;
-            if (readOf is { } read && services.GetRequiredService<IAuditPolicy>().GetLevel(read.Module, read.Entity) != AuditLevel.Reads)
+            if (readOf is { } read && services.GetRequiredService<IAuditPolicy>().GetLevel(
+                read.Module,
+                read.Entity) != AuditLevel.Reads)
                 return next;
 
             var scopes = services.GetRequiredService<IAuditScopeFactory>();

@@ -48,14 +48,19 @@ internal sealed class ProblemDetailsCustomizer(
         TranslateCode(context.ProblemDetails);
 
         if (context.Exception is { } exception && IsExceptionDetailIncluded)
-            context.ProblemDetails.Extensions[ProblemMembers.Exception] = new ExceptionDetail(exception.GetType().FullName ?? exception.GetType().Name, exception.Message, exception.StackTrace);
+            context.ProblemDetails.Extensions[ProblemMembers.Exception] = new ExceptionDetail(
+                exception.GetType().FullName ?? exception.GetType().Name,
+                exception.Message,
+                exception.StackTrace);
     }
 
-    private bool IsExceptionDetailIncluded => options.Value.IsExceptionDetailIncluded ?? environment?.IsDevelopment() == true;
+    private bool IsExceptionDetailIncluded =>
+        options.Value.IsExceptionDetailIncluded ?? environment?.IsDevelopment() == true;
 
     /// <summary>
-    /// A problem with a <c>code</c> but no <c>messageKey</c> (written without <see cref="IProblemFactory"/>): the code is the
-    /// translation key, the <c>parameters</c> extension (if any) its arguments. A missing translation keeps the written detail.
+    /// A problem with a <c>code</c> but no <c>messageKey</c> (written without <see cref="IProblemFactory"/>): the code
+    /// is the translation key, the <c>parameters</c> extension (if any) its arguments. A missing translation keeps the
+    /// written detail.
     /// </summary>
     private void TranslateCode(Microsoft.AspNetCore.Mvc.ProblemDetails problem)
     {
@@ -67,10 +72,14 @@ internal sealed class ProblemDetailsCustomizer(
             return;
         }
 
-        var parameters = extensions.TryGetValue(ProblemMembers.Parameters, out var given) && given is IEnumerable<KeyValuePair<string, object?>> pairs
+        var parameters = extensions.TryGetValue(
+            ProblemMembers.Parameters,
+            out var given) && given is IEnumerable<KeyValuePair<string, object?>> pairs
             ? pairs.ToDictionary(StringComparer.Ordinal)
             : new Dictionary<string, object?>(StringComparer.Ordinal);
-        var text = parameters.Count > 0 ? _localizer[code, (IReadOnlyDictionary<string, object?>)parameters] : _localizer[code];
+        var text = parameters.Count > 0
+            ? _localizer[code, (IReadOnlyDictionary<string, object?>)parameters]
+            : _localizer[code];
         if (!text.ResourceNotFound)
             problem.Detail = text.Value;
 
@@ -82,7 +91,8 @@ internal sealed class ProblemDetailsCustomizer(
 
     /// <summary>
     /// A value object's converter rejected a body value: the error's translation under the field's JSON path without
-    /// <c>$.</c> (<c>$.holder.name</c> → <c>holder.name</c>), plus <c>code</c>, <c>messageKey</c> and <c>parameters</c>.
+    /// <c>$.</c> (<c>$.holder.name</c> → <c>holder.name</c>), plus <c>code</c>, <c>messageKey</c> and
+    /// <c>parameters</c>.
     /// </summary>
     private void DescribeInvalidValue(HttpValidationProblemDetails problem, ValueObjectJsonException invalid)
     {
@@ -111,5 +121,6 @@ internal sealed class ProblemDetailsCustomizer(
 /// <summary>The problem <c>type</c> of a code: the documentation base URI plus the code.</summary>
 internal static class ProblemTypes
 {
-    public static string Of(Uri baseUri, string code) => $"{baseUri.AbsoluteUri.TrimEnd('/')}/{Uri.EscapeDataString(code)}";
+    public static string Of(Uri baseUri, string code) =>
+        $"{baseUri.AbsoluteUri.TrimEnd('/')}/{Uri.EscapeDataString(code)}";
 }

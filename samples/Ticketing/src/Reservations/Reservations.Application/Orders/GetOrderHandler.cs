@@ -23,7 +23,9 @@ public sealed class GetOrderHandler(
     /// <param name="orderId">The order.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The order, or not found.</returns>
-    public async Task<Result<OrderResponse, OrderErrors.NotFound>> HandleAsync(OrderId orderId, CancellationToken cancellationToken)
+    public async Task<Result<OrderResponse, OrderErrors.NotFound>> HandleAsync(
+        OrderId orderId,
+        CancellationToken cancellationToken)
     {
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Read))

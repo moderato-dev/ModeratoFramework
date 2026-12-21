@@ -11,18 +11,26 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary><c>POST /api/catalog/performances/{performanceId}/cancel</c>: cancels a draft or a performance on sale until it starts.</summary>
+/// <summary>
+/// <c>POST /api/catalog/performances/{performanceId}/cancel</c>: cancels a draft or a performance on sale until it
+/// starts.
+/// </summary>
 public sealed class CancelPerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/performances/{performanceId}/cancel",
-            ([FromRoute] PerformanceId performanceId, [FromServices] CancelPerformanceHandler handler, CancellationToken cancellationToken) =>
+            (
+                [FromRoute] PerformanceId performanceId,
+                [FromServices] CancelPerformanceHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
            .WithName("CancelPerformance")
            .WithSummary("Cancels a draft or a performance on sale, until it starts.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited("audit.performances.cancelled", (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
+           .Audited(
+               "audit.performances.cancelled",
+               (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

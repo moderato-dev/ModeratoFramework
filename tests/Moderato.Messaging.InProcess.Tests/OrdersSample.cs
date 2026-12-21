@@ -11,7 +11,9 @@ namespace Moderato.Messaging.InProcess.Tests;
 public sealed record OrderPaid(long OrderId, decimal Amount) : IDomainEvent;
 
 /// <summary>Integration event of the orders module.</summary>
-public sealed record OrderPaidIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent<OrderPaidIntegrationEvent>
+public sealed record OrderPaidIntegrationEvent(
+    long OrderId,
+    decimal Amount) : IIntegrationEvent<OrderPaidIntegrationEvent>
 {
     public static string MessageType => "orders.order-paid.v1";
 }
@@ -31,7 +33,9 @@ public sealed class PublishOrderPaid : IDomainEventHandler<OrderPaid>
 {
     public ValueTask HandleAsync(OrderPaid domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        outbox.Publish(new OrderPaidIntegrationEvent(domainEvent.OrderId, domainEvent.Amount), domainEvent.OrderId.ToString(CultureInfo.InvariantCulture));
+        outbox.Publish(
+            new OrderPaidIntegrationEvent(domainEvent.OrderId, domainEvent.Amount),
+            domainEvent.OrderId.ToString(CultureInfo.InvariantCulture));
         return ValueTask.CompletedTask;
     }
 }
@@ -55,7 +59,10 @@ public sealed class ShipOrder(
     IServiceProvider scope
 ) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(OrderPaidIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        OrderPaidIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         probe.HandleAsync("shipping", integrationEvent, context, scope);
 }
 
@@ -65,6 +72,9 @@ public sealed class InvoiceOrder(
     IServiceProvider scope
 ) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(OrderPaidIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        OrderPaidIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         probe.HandleAsync("invoicing", integrationEvent, context, scope);
 }

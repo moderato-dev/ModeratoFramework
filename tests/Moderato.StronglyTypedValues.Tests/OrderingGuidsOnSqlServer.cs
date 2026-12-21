@@ -3,8 +3,8 @@ using System.Data.SqlTypes;
 namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
-/// SQL Server sorts <c>uniqueidentifier</c> on its last 6 bytes first (<see cref="SqlGuid"/> compares like the server), so an
-/// RFC version 7 Guid is not in insert order there: a clustered primary key on it splits pages. A
+/// SQL Server sorts <c>uniqueidentifier</c> on its last 6 bytes first (<see cref="SqlGuid"/> compares like the server),
+/// so an RFC version 7 Guid is not in insert order there: a clustered primary key on it splits pages. A
 /// <see cref="GuidKind.SqlServerSequential"/> Guid puts the timestamp where SQL Server looks first.
 /// </summary>
 public sealed class OrderingGuidsOnSqlServer
@@ -38,7 +38,14 @@ public sealed class OrderingGuidsOnSqlServer
         var milliseconds = Start.ToUnixTimeMilliseconds();
 
         Assert.Equal(
-            [(byte)(milliseconds >> 40), (byte)(milliseconds >> 32), (byte)(milliseconds >> 24), (byte)(milliseconds >> 16), (byte)(milliseconds >> 8), (byte)milliseconds],
+            [
+                (byte)(milliseconds >> 40),
+                (byte)(milliseconds >> 32),
+                (byte)(milliseconds >> 24),
+                (byte)(milliseconds >> 16),
+                (byte)(milliseconds >> 8),
+                (byte)milliseconds
+            ],
             bytes[10..]);
     }
 

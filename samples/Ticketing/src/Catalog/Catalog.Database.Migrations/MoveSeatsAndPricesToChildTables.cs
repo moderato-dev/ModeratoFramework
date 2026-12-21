@@ -5,9 +5,9 @@ using FluentMigrator;
 namespace Catalog.Database.Migrations;
 
 /// <summary>
-/// EF Core maps the aggregates directly (ADR-0050): a hall's seats and a performance's prices move from JSON columns to owned
-/// child tables (tenant column, audit columns), copied in layout order. Expand only: the JSON columns become nullable and stay
-/// until a later release drops them.
+/// EF Core maps the aggregates directly (ADR-0050): a hall's seats and a performance's prices move from JSON columns to
+/// owned child tables (tenant column, audit columns), copied in layout order. Expand only: the JSON columns become
+/// nullable and stay until a later release drops them.
 /// </summary>
 [Migration(2026_12_20_0001, "catalog: hall seats and performance prices as child tables")]
 public sealed class MoveSeatsAndPricesToChildTables : Migration
@@ -18,7 +18,11 @@ public sealed class MoveSeatsAndPricesToChildTables : Migration
     public override void Up()
     {
         Create.Table("HallSeats").InSchema(SchemaName)
-            .WithColumn("HallId").AsGuid().NotNullable().PrimaryKey("PK_HallSeats").ForeignKey("FK_HallSeats_Halls", SchemaName, "Halls", "Id")
+            .WithColumn("HallId").AsGuid().NotNullable().PrimaryKey("PK_HallSeats").ForeignKey(
+                "FK_HallSeats_Halls",
+                SchemaName,
+                "Halls",
+                "Id")
             .WithColumn("Id").AsInt32().NotNullable().PrimaryKey("PK_HallSeats").Identity()
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
             .WithColumn("Zone").AsString(HallConstants.ZoneNameMaxLength).NotNullable()
@@ -42,7 +46,8 @@ public sealed class MoveSeatsAndPricesToChildTables : Migration
             .WithColumn("ChangedAt").AsDateTimeOffset().NotNullable()
             .WithColumn("ChangedBy").AsString(128).Nullable();
 
-        // The stored JSON (camelCase): [{"name","rows":[{"label","seats":["A1"]}]}] and [{"zone","ticketType","amountInCents"}].
+        // The stored JSON (camelCase): [{"name","rows":[{"label","seats":["A1"]}]}] and
+        // [{"zone","ticketType","amountInCents"}].
         Execute.Sql($"""
             INSERT INTO [{SchemaName}].[HallSeats] (HallId, TenantId, Zone, [Row], Seat, CreatedAt, CreatedBy, ChangedAt, ChangedBy)
             SELECT h.Id, h.TenantId, JSON_VALUE(z.[value], '$.name'), JSON_VALUE(r.[value], '$.label'), s.[value],
@@ -66,5 +71,6 @@ public sealed class MoveSeatsAndPricesToChildTables : Migration
     }
 
     /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

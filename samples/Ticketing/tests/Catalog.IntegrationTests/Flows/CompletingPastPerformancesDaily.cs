@@ -6,7 +6,9 @@ using Moderato.Jobs.Abstractions;
 
 namespace Catalog.IntegrationTests.Flows;
 
-/// <summary>The daily job, per tenant, on fake time: what ended on sale is completed and subscribers hear of it.</summary>
+/// <summary>
+/// The daily job, per tenant, on fake time: what ended on sale is completed and subscribers hear of it.
+/// </summary>
 [Trait("Category", "slow")]
 public sealed class CompletingPastPerformancesDaily(
     CatalogApi api
@@ -19,7 +21,9 @@ public sealed class CompletingPastPerformancesDaily(
     {
         var recurring = Assert.Single(api.Jobs.Recurring, job => job.JobName == CompletePastPerformancesJob.Name);
 
-        Assert.Equal(("0 4 * * *", "Europe/Brussels", RecurringScope.PerTenant), (recurring.Cron, recurring.TimeZoneId, recurring.Scope));
+        Assert.Equal(
+            ("0 4 * * *", "Europe/Brussels", RecurringScope.PerTenant),
+            (recurring.Cron, recurring.TimeZoneId, recurring.Scope));
     }
 
     [Fact]
@@ -42,7 +46,9 @@ public sealed class CompletingPastPerformancesDaily(
         Assert.Equal(PerformanceState.Completed, (await globex.GetPerformanceAsync(globexShow)).State);
         Assert.Equal(PerformanceState.OnSale, (await acme.GetPerformanceAsync(later)).State);
         Assert.Equal(PerformanceState.Draft, (await acme.GetPerformanceAsync(draft)).State);
-        Assert.Equal(new HashSet<PerformanceId> { acmeShow, globexShow }, api.Probe.Of<PerformanceCompletedIntegrationEvent>().Select(e => e.PerformanceId).ToHashSet());
+        Assert.Equal(
+            new HashSet<PerformanceId> { acmeShow, globexShow },
+            api.Probe.Of<PerformanceCompletedIntegrationEvent>().Select(e => e.PerformanceId).ToHashSet());
         Assert.Empty(api.Jobs.Dead);
     }
 }

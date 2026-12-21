@@ -15,7 +15,9 @@ public sealed class GetCustomerHandler(
     /// <param name="customerId">The ID.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The customer, or <see cref="CustomerErrors.NotFound"/> (also for another tenant's).</returns>
-    public async Task<Result<CustomerResponse, CustomerErrors.NotFound>> HandleAsync(CustomerId customerId, CancellationToken cancellationToken) =>
+    public async Task<Result<CustomerResponse, CustomerErrors.NotFound>> HandleAsync(
+        CustomerId customerId,
+        CancellationToken cancellationToken) =>
         await customers.GetAsync(customerId, cancellationToken) is { } customer
             ? customer.ToResponse()
             : new CustomerErrors.NotFound(customerId);

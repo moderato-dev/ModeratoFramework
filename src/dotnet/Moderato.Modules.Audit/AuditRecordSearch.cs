@@ -9,7 +9,8 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Moderato.Modules.Audit;
 
 /// <summary>
-/// Searches the stored records of the scope's tenant (host scope: the records without a tenant), newest first: <c>OccurredAt</c>
+/// Searches the stored records of the scope's tenant (host scope: the records without a tenant), newest first:
+/// <c>OccurredAt</c>
 /// descending, then store order descending, so equal times keep one order across pages.
 /// </summary>
 internal sealed class AuditRecordSearch(
@@ -17,7 +18,9 @@ internal sealed class AuditRecordSearch(
     ITenantContext? tenantContext
 )
 {
-    public async Task<PagedResult<AuditRecordItem>> SearchAsync(AuditRecordsQuery query, CancellationToken cancellationToken)
+    public async Task<PagedResult<AuditRecordItem>> SearchAsync(
+        AuditRecordsQuery query,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
 
@@ -46,7 +49,9 @@ internal sealed class AuditRecordSearch(
         ScopeId = row.ScopeId,
         ParentScopeId = row.ParentScopeId,
         ScopeKey = row.ScopeKey,
-        ScopeParameters = JsonSerializer.Deserialize<Dictionary<string, AuditWireValue>>(row.ScopeParameters, JsonSerializerOptions.Web) ?? [],
+        ScopeParameters = JsonSerializer.Deserialize<Dictionary<string, AuditWireValue>>(
+            row.ScopeParameters,
+            JsonSerializerOptions.Web) ?? [],
         TraceId = row.TraceId,
         UserId = row.UserId,
         OccurredAt = row.OccurredAt,

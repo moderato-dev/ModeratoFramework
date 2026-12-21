@@ -12,10 +12,10 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Moderato.EntityFrameworkCore.Auditing;
 
 /// <summary>
-/// Repository snapshot diff on <c>SaveChanges</c>: stamps the audit columns, turns every change of a registered row into an
-/// <see cref="AuditRecord"/> (policy levels and field modes) and adds it to the module's outbox, in the same transaction.
-/// Rows whose keys the database generates are recorded after the insert, in a second save inside one transaction (the
-/// caller's, or one this interceptor begins and commits).
+/// Repository snapshot diff on <c>SaveChanges</c>: stamps the audit columns, turns every change of a registered row
+/// into an <see cref="AuditRecord"/> (policy levels and field modes) and adds it to the module's outbox, in the same
+/// transaction. Rows whose keys the database generates are recorded after the insert, in a second save inside one
+/// transaction (the caller's, or one this interceptor begins and commits).
 /// </summary>
 internal sealed class AuditSaveChangesInterceptor(
     string module,
@@ -28,7 +28,8 @@ internal sealed class AuditSaveChangesInterceptor(
 
     public InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        if (eventData.Context is { } context && BeforeSave(context) is { } state && context.Database.CurrentTransaction is null)
+        if (eventData.Context is { } context && BeforeSave(
+            context) is { } state && context.Database.CurrentTransaction is null)
         {
             state.OwnTransaction = context.Database.BeginTransaction();
         }
@@ -36,11 +37,16 @@ internal sealed class AuditSaveChangesInterceptor(
         return result;
     }
 
-    public async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    public async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is { } context && BeforeSave(context) is { } state && context.Database.CurrentTransaction is null)
+        if (eventData.Context is { } context && BeforeSave(
+            context) is { } state && context.Database.CurrentTransaction is null)
         {
-            state.OwnTransaction = await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            state.OwnTransaction = await context.Database.BeginTransactionAsync(
+                cancellationToken).ConfigureAwait(false);
         }
 
         return result;
@@ -74,7 +80,10 @@ internal sealed class AuditSaveChangesInterceptor(
         return result;
     }
 
-    public async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
+    public async ValueTask<int> SavedChangesAsync(
+        SaveChangesCompletedEventData eventData,
+        int result,
+        CancellationToken cancellationToken = default)
     {
         if (eventData.Context is not { } context || TakeWaiting(context) is not { } state)
             return result;
@@ -119,7 +128,10 @@ internal sealed class AuditSaveChangesInterceptor(
         return Task.CompletedTask;
     }
 
-    /// <summary>Stamps, records what it can, keeps the rest for after the insert. Returns the state when a second save is needed.</summary>
+    /// <summary>
+    /// Stamps, records what it can, keeps the rest for after the insert. Returns the state when a second save is
+    /// needed.
+    /// </summary>
     private SaveState? BeforeSave(DbContext context)
     {
         if (_states.TryGetValue(context, out var current))
@@ -127,14 +139,16 @@ internal sealed class AuditSaveChangesInterceptor(
             if (current.IsNested)
                 return null;
 
-            // A previous save never finished: an interceptor after this one threw in SavingChanges (e.g. the tenant write guard),
-            // and EF Core does not report that as a failed save. Roll back the transaction begun for it and forget its records.
+            // A previous save never finished: an interceptor after this one threw in SavingChanges (e.g. the tenant
+            // write guard), and EF Core does not report that as a failed save. Roll back the transaction begun for it
+            // and forget its records.
             End(context, current);
         }
 
         var tracker = context.ChangeTracker;
         tracker.DetectChanges();
-        var entries = tracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted).ToList();
+        var entries = tracker.Entries().Where(
+            e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted).ToList();
         if (entries.Count == 0)
             return null;
 
@@ -210,7 +224,8 @@ internal sealed class AuditSaveChangesInterceptor(
         if (!ReferenceEquals(scope.GetService(dbContextType), context))
         {
             throw new InvalidOperationException(
-                $"Module '{module}' audits changes of {dbContextType.Name} through its outbox, which uses the DbContext of the DI scope. "
+                $"Module '{module}' audits changes of {dbContextType.Name} through its outbox, which uses the "
+                + "DbContext of the DI scope. "
                 + "Save through that instance (AddDbContext, injected), not one from a factory, pool or 'new'.");
         }
 
@@ -232,7 +247,10 @@ internal sealed class AuditSaveChangesInterceptor(
             now);
     }
 
-    private static void StampAuditColumns(List<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry> entries, DateTimeOffset now, string? userId)
+    private static void StampAuditColumns(
+        List<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry> entries,
+        DateTimeOffset now,
+        string? userId)
     {
         foreach (var entry in entries)
         {
@@ -246,7 +264,10 @@ internal sealed class AuditSaveChangesInterceptor(
             }
             else if (entry.State == EntityState.Modified)
             {
-                foreach (var created in new[] { entry.Property(AuditColumns.CreatedAt), entry.Property(AuditColumns.CreatedBy) })
+                foreach (var created in new[] {
+                    entry.Property(AuditColumns.CreatedAt),
+                    entry.Property(AuditColumns.CreatedBy)
+                })
                 {
                     created.CurrentValue = created.OriginalValue;
                     created.IsModified = false;

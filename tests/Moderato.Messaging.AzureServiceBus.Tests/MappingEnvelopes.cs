@@ -14,7 +14,11 @@ public sealed class MappingEnvelopes
         Source = "payments",
         OccurredAt = new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero).AddTicks(1234567),
         Body = """{"orderId":7}"""u8.ToArray(),
-        Headers = new Dictionary<string, string> { [ContextHeaders.TraceParent] = TraceParent, [ContextHeaders.UserId] = "user-42" },
+        Headers = new Dictionary<string, string>
+        {
+            [ContextHeaders.TraceParent] = TraceParent,
+            [ContextHeaders.UserId] = "user-42"
+        },
         PartitionKey = "order-7",
     };
 
@@ -113,9 +117,17 @@ public sealed class MappingEnvelopes
     [InlineData("not-a-guid", "payments.payment-succeeded.v1", "cloudEvents:source", "MessageId")]
     [InlineData(null, "", "cloudEvents:source", "Subject")]
     [InlineData(null, "payments.payment-succeeded.v1", "other", "cloudEvents:source")]
-    public void Refuses_a_message_that_is_not_an_envelope_and_says_why(string? messageId, string subject, string sourceProperty, string reason)
+    public void Refuses_a_message_that_is_not_an_envelope_and_says_why(
+        string? messageId,
+        string subject,
+        string sourceProperty,
+        string reason)
     {
-        var message = new ServiceBusMessage("{}") { MessageId = messageId ?? Guid.NewGuid().ToString(), Subject = subject };
+        var message = new ServiceBusMessage("{}")
+        {
+            MessageId = messageId ?? Guid.NewGuid().ToString(),
+            Subject = subject
+        };
         message.ApplicationProperties[sourceProperty] = "payments";
         message.ApplicationProperties["cloudEvents:time"] = "2026-12-10T09:00:00+00:00";
 

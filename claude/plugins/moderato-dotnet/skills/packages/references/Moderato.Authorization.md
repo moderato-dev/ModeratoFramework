@@ -32,7 +32,10 @@ public sealed class AccountAuthorizationHandler(
 
     private async Task<bool> IsHolderAsync(AuthorizationHandlerContext context, Account account) =>
         context.User.FindUserId() is { } userId
-        && string.Equals((await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId, userId, StringComparison.Ordinal);
+        && string.Equals(
+            (await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId,
+            userId,
+            StringComparison.Ordinal);
 }
 
 // Banking.Application/Accounts/GetAccountHandler.cs — The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
@@ -42,7 +45,9 @@ public sealed class GetAccountHandler(
     IAuthorizationService authorization
 )
 {
-    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
+    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(
+        AccountId accountId,
+        CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null || !await authorization.CanAsync(user.Principal, account, AccountOperations.Read))

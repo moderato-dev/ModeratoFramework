@@ -29,19 +29,20 @@ public sealed class TenantIsolation
     internal string? TenantFilterMarker => IsBypassed ? null : nameof(TenantFilterMarker);
 
     /// <summary>
-    /// The filter's tenant: the scope's tenant; unused while bypassed. A tenant-owned query in host scope is a bug, so it
-    /// throws instead of returning nothing.
+    /// The filter's tenant: the scope's tenant; unused while bypassed. A tenant-owned query in host scope is a bug, so
+    /// it throws instead of returning nothing.
     /// </summary>
     internal TenantId FilterTenantId =>
         IsBypassed ? default : TenantId ?? throw new InvalidOperationException(
             "A query on tenant-owned rows runs in host scope. Resolve the tenant at the edge (HTTP, message, job), "
-            + "create a scope per tenant, or, for cross-tenant maintenance, use TenantIsolation.BypassForHostMaintenance(reason).");
+            + "create a scope per tenant, or, for cross-tenant maintenance, use "
+                + "TenantIsolation.BypassForHostMaintenance(reason).");
 
     /// <summary>
     /// The only way past tenant isolation, for host-scope maintenance (cross-tenant administration, data repair): until
     /// disposed, queries see every tenant's rows and changes to existing rows of any tenant are saved; an added
-    /// tenant-owned row needs an explicit tenant (<see cref="TenantOwnership.TenantIdProperty"/>). Keep the block short and
-    /// the reason specific: every call is a review point.
+    /// tenant-owned row needs an explicit tenant (<see cref="TenantOwnership.TenantIdProperty"/>). Keep the block short
+    /// and the reason specific: every call is a review point.
     /// </summary>
     /// <param name="reason">Why the bypass is needed, e.g. <c>"Tenant data migration 0003: default roles"</c>.</param>
     /// <returns>Disposing it ends the bypass.</returns>
@@ -53,11 +54,13 @@ public sealed class TenantIsolation
         if (TenantId is { } tenantId)
         {
             throw new InvalidOperationException(
-                $"This scope belongs to tenant '{tenantId}': a bypass is for host-scope maintenance only. Run it in a scope without a tenant.");
+                $"This scope belongs to tenant '{tenantId}': a bypass is for host-scope maintenance only. Run it in a "
+                + "scope without a tenant.");
         }
 
         if (IsBypassed)
-            throw new InvalidOperationException("Host maintenance is already active on this DbContext; dispose the bypass first.");
+            throw new InvalidOperationException(
+                "Host maintenance is already active on this DbContext; dispose the bypass first.");
 
         IsBypassed = true;
         return new Bypass(this);

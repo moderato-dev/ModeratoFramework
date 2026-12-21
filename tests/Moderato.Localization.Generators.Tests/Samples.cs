@@ -1,6 +1,8 @@
 namespace Moderato.Localization.Generators.Tests;
 
-/// <summary>A Banking.Domain.Shared project: errors (as in the dotnet-backend example) and its base-language file.</summary>
+/// <summary>
+/// A Banking.Domain.Shared project: errors (as in the dotnet-backend example) and its base-language file.
+/// </summary>
 internal static class Samples
 {
     public const string EnglishPath = "/src/Banking.Domain.Shared/locales/en.json";

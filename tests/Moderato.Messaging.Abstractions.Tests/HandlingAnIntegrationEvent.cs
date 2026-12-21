@@ -12,14 +12,18 @@ public sealed class HandlingAnIntegrationEvent
 
     public HandlingAnIntegrationEvent() => _handler = new MarkOrderPaid(_repository);
 
-    private static MessageContext Context => new(Guid.CreateVersion7(), "payments.payment-succeeded.v1", "payments", DateTimeOffset.UnixEpoch, 1);
+    private static MessageContext Context =>
+        new(Guid.CreateVersion7(), "payments.payment-succeeded.v1", "payments", DateTimeOffset.UnixEpoch, 1);
 
     [Fact]
     public async Task Handles_the_event_when_the_save_succeeds()
     {
         _repository.Orders[7] = new Order(7);
 
-        var outcome = await _handler.HandleAsync(new PaymentSucceededIntegrationEvent(7), Context, TestContext.Current.CancellationToken);
+        var outcome = await _handler.HandleAsync(
+            new PaymentSucceededIntegrationEvent(7),
+            Context,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(MessageOutcomeKind.Handled, outcome.Kind);
         Assert.True(_repository.Orders[7].IsPaid);
@@ -31,7 +35,10 @@ public sealed class HandlingAnIntegrationEvent
         _repository.Orders[7] = new Order(7);
         _repository.IsConflicting = true;
 
-        var outcome = await _handler.HandleAsync(new PaymentSucceededIntegrationEvent(7), Context, TestContext.Current.CancellationToken);
+        var outcome = await _handler.HandleAsync(
+            new PaymentSucceededIntegrationEvent(7),
+            Context,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(MessageOutcomeKind.Retry, outcome.Kind);
         Assert.IsType<ConcurrencyConflictError>(outcome.Error);
@@ -40,7 +47,10 @@ public sealed class HandlingAnIntegrationEvent
     [Fact]
     public async Task Rejects_an_event_about_an_unknown_order()
     {
-        var outcome = await _handler.HandleAsync(new PaymentSucceededIntegrationEvent(7), Context, TestContext.Current.CancellationToken);
+        var outcome = await _handler.HandleAsync(
+            new PaymentSucceededIntegrationEvent(7),
+            Context,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(MessageOutcomeKind.Rejected, outcome.Kind);
         Assert.Equal(new OrderNotFoundError(7), outcome.Error);
@@ -67,17 +77,23 @@ public sealed class HandlingAnIntegrationEvent
 
         public bool IsConflicting { get; set; }
 
-        public Task<Order?> GetAsync(long orderId, CancellationToken cancellationToken) => Task.FromResult(Orders.GetValueOrDefault(orderId));
+        public Task<Order?> GetAsync(long orderId, CancellationToken cancellationToken) =>
+            Task.FromResult(Orders.GetValueOrDefault(orderId));
 
         public Task<Result<ConcurrencyConflictError>> SaveAsync(Order order, CancellationToken cancellationToken) =>
-            Task.FromResult<Result<ConcurrencyConflictError>>(IsConflicting ? new ConcurrencyConflictError() : Result.Ok());
+            Task.FromResult<Result<ConcurrencyConflictError>>(IsConflicting
+                ? new ConcurrencyConflictError()
+                : Result.Ok());
     }
 
     private sealed class MarkOrderPaid(
         FakeOrderRepository repository
     ) : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
     {
-        public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+        public async Task<MessageOutcome> HandleAsync(
+            PaymentSucceededIntegrationEvent integrationEvent,
+            MessageContext context,
+            CancellationToken cancellationToken)
         {
             var order = await repository.GetAsync(integrationEvent.OrderId, cancellationToken);
             if (order is null)

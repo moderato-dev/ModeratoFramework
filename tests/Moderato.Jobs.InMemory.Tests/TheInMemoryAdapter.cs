@@ -60,10 +60,18 @@ public sealed class TheInMemoryAdapter : JobsContract
     [Fact]
     public async Task Lists_the_recurring_jobs_applied_at_start()
     {
-        await StartAsync(jobs => jobs.AddRecurring("contract.host-tick", new HostTickArgs(), JobSchedule.Cron("0 3 * * *"), "Europe/Brussels", RecurringScope.Host));
+        await StartAsync(
+            jobs => jobs.AddRecurring(
+                "contract.host-tick",
+                new HostTickArgs(),
+                JobSchedule.Cron("0 3 * * *"),
+                "Europe/Brussels",
+                RecurringScope.Host));
 
         var recurring = Assert.Single(Jobs.Recurring);
-        Assert.Equal(("contract.host-tick", "0 3 * * *", "Europe/Brussels"), (recurring.Id, recurring.Cron, recurring.TimeZoneId));
+        Assert.Equal(
+            ("contract.host-tick", "0 3 * * *", "Europe/Brussels"),
+            (recurring.Id, recurring.Cron, recurring.TimeZoneId));
     }
 
     [Fact]
@@ -117,12 +125,24 @@ public sealed class TheInMemoryAdapter : JobsContract
     [Fact]
     public async Task Keeps_the_next_occurrence_when_an_unchanged_recurring_job_is_applied_again()
     {
-        await StartAsync(jobs => jobs.AddRecurring("contract.host-tick", new HostTickArgs(), JobSchedule.Cron("0 3 * * *"), "Etc/UTC", RecurringScope.Host));
+        await StartAsync(
+            jobs => jobs.AddRecurring(
+                "contract.host-tick",
+                new HostTickArgs(),
+                JobSchedule.Cron("0 3 * * *"),
+                "Etc/UTC",
+                RecurringScope.Host));
         var nextBefore = Jobs.NextDueAt;
         await Host.SimulateDowntimeAsync(TimeSpan.FromHours(1));
 
         await Host.Services.GetRequiredService<IRecurringJobs>()
-            .AddOrUpdateAsync("contract.host-tick", new HostTickArgs(), JobSchedule.Cron("0 3 * * *"), "Etc/UTC", RecurringScope.Host, Cancel);
+            .AddOrUpdateAsync(
+                "contract.host-tick",
+                new HostTickArgs(),
+                JobSchedule.Cron("0 3 * * *"),
+                "Etc/UTC",
+                RecurringScope.Host,
+                Cancel);
 
         Assert.Equal(nextBefore, Jobs.NextDueAt);
     }

@@ -4,8 +4,9 @@ using Moderato.Context;
 namespace Moderato.Http;
 
 /// <summary>
-/// Enforces what leaves the process: unless the client is marked internal (<see cref="ModeratoHttpClientOptions.IsContextPropagated"/>),
-/// context headers (user, tenant, audit scope, culture) and baggage are removed, whoever added them.
+/// Enforces what leaves the process: unless the client is marked internal
+/// (<see cref="ModeratoHttpClientOptions.IsContextPropagated"/>), context headers (user, tenant, audit scope, culture)
+/// and baggage are removed, whoever added them.
 /// </summary>
 internal sealed class ContextPolicyHandler(
     string clientName,
@@ -18,7 +19,9 @@ internal sealed class ContextPolicyHandler(
         ContextHeaders.Culture, ContextHeaders.UICulture, "baggage",
     ];
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
     {
         if (!options.Get(clientName).IsContextPropagated)
         {

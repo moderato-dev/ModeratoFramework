@@ -10,14 +10,20 @@ namespace Moderato.Testing.Integration;
 /// <param name="Source">The publishing module.</param>
 /// <param name="Headers">Tenant, trace, audit scope and the other headers.</param>
 /// <param name="Body">The JSON body.</param>
-public sealed record OutboxMessageRow(string Type, string Source, IReadOnlyDictionary<string, string> Headers, JsonElement Body);
+public sealed record OutboxMessageRow(
+    string Type,
+    string Source,
+    IReadOnlyDictionary<string, string> Headers,
+    JsonElement Body);
 
-/// <summary>Reads a module's outbox with plain SQL (no EF Core): the framework's table <c>&lt;schema&gt;.OutboxMessages</c>.</summary>
+/// <summary>
+/// Reads a module's outbox with plain SQL (no EF Core): the framework's table <c>&lt;schema&gt;.OutboxMessages</c>.
+/// </summary>
 public static partial class OutboxReader
 {
     /// <summary>
-    /// The messages in <paramref name="schema"/>'s outbox, in the order they were published; only <paramref name="type"/> when given.
-    /// The relay deletes what it sent: read before <c>RelayAsync</c>.
+    /// The messages in <paramref name="schema"/>'s outbox, in the order they were published; only
+    /// <paramref name="type"/> when given. The relay deletes what it sent: read before <c>RelayAsync</c>.
     /// </summary>
     /// <param name="database">The test database.</param>
     /// <param name="schema">The module's schema, e.g. <c>banking</c>.</param>
@@ -25,15 +31,21 @@ public static partial class OutboxReader
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The messages.</returns>
     /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier.</exception>
-    [SuppressMessage("Security", "CA2100", Justification = "The schema is checked to be a plain identifier; the type is a parameter.")]
+    [SuppressMessage(
+        "Security",
+        "CA2100",
+        Justification = "The schema is checked to be a plain identifier; the type is a parameter.")]
     public static async Task<IReadOnlyList<OutboxMessageRow>> ReadOutboxAsync(
         this TestDatabase database, string schema, string? type = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(database);
         if (schema is null || !IdentifierRegex().IsMatch(schema))
-            throw new ArgumentException($"'{schema}' is not a plain schema name (letters, digits, underscores).", nameof(schema));
+            throw new ArgumentException(
+                $"'{schema}' is not a plain schema name (letters, digits, underscores).",
+                nameof(schema));
 
-        // Same table as Moderato.EntityFrameworkCore.Outbox's OutboxTables.OutboxTableName, read without the module's DbContext.
+        // Same table as Moderato.EntityFrameworkCore.Outbox's OutboxTables.OutboxTableName, read without the module's
+        // DbContext.
         var sql = $"SELECT [Type], [Source], [Headers], [Body] FROM [{schema}].[OutboxMessages]"
             + (type is null ? string.Empty : " WHERE [Type] = @type") + " ORDER BY [Sequence]";
         var rows = new List<OutboxMessageRow>();

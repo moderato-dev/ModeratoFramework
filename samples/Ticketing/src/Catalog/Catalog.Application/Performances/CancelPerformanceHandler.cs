@@ -17,7 +17,9 @@ public sealed class CancelPerformanceHandler(
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>Success, or why it was refused.</returns>
-    public async Task<Result<CancelPerformanceError>> HandleAsync(PerformanceId performanceId, CancellationToken cancellationToken)
+    public async Task<Result<CancelPerformanceError>> HandleAsync(
+        PerformanceId performanceId,
+        CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
         if (performance is null)

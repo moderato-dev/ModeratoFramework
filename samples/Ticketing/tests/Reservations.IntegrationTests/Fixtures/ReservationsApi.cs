@@ -17,8 +17,8 @@ namespace Reservations.IntegrationTests.Fixtures;
 
 /// <summary>
 /// The host on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules: no
-/// exception details, idempotency stores required), with the relay and the job worker off (tests run them), Catalog in the
-/// same host (it puts performances on sale and answers price lists), and deterministic concurrent holds.
+/// exception details, idempotency stores required), with the relay and the job worker off (tests run them), Catalog in
+/// the same host (it puts performances on sale and answers price lists), and deterministic concurrent holds.
 /// </summary>
 public sealed class ReservationsApi(
     TestSqlServer sqlServer
@@ -32,7 +32,9 @@ public sealed class ReservationsApi(
 
     protected override string ConnectionStringName => ReservationsNames.ConnectionStringName;
 
-    /// <summary>Lets another buyer hold a seat between a use case's load and save of a seating (409 scenario).</summary>
+    /// <summary>
+    /// Lets another buyer hold a seat between a use case's load and save of a seating (409 scenario).
+    /// </summary>
     public ConcurrentHolds ConcurrentHolds => Factory.Services.GetRequiredService<ConcurrentHolds>();
 
     /// <summary>A scope of <paramref name="tenant"/>, as a subscriber or another module's handler would run.</summary>
@@ -44,18 +46,26 @@ public sealed class ReservationsApi(
     }
 
     /// <summary>
-    /// Every database of the host, as the deploy step (Ticketing.Migrator) does: the host installs every module (their jobs and
-    /// subscribers run here too), so every module's tables must exist, not only this module's.
+    /// Every database of the host, as the deploy step (Ticketing.Migrator) does: the host installs every module (their
+    /// jobs and subscribers run here too), so every module's tables must exist, not only this module's.
     /// </summary>
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
+        [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
+        ModeratoMigrator.MigrateAsync(
+            MigrationConfiguration(connectionString),
+            DatabaseMigrations.Configure,
+            cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
-        .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
+        .WithSetting(
+            ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
+            "false")
+        .WithSetting(
+            ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
+            "false")
         .ConfigureServices(services =>
         {
             services.AddSingleton<ConcurrentHolds>();
@@ -68,22 +78,28 @@ public sealed class ReservationsApi(
     /// <summary>The PSP Payments talks to when an order is checked out (kept for the fixture's lifetime).</summary>
     public global::Payments.IntegrationTests.Fixtures.FakePspServer Psp { get; } = new();
 
-    /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
+    /// <summary>
+    /// A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.
+    /// </summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 
     /// <summary>A customer of <paramref name="tenant"/>: holds seats and handles their own orders.</summary>
-    public HttpClient Customer(string userId = "customer-1", string tenant = Acme) => Client(tenant, userId, ReservationsPermissions.OrdersPlace);
+    public HttpClient Customer(string userId = "customer-1", string tenant = Acme) =>
+        Client(tenant, userId, ReservationsPermissions.OrdersPlace);
 
     /// <summary>The back office of <paramref name="tenant"/>: every order.</summary>
-    public HttpClient BackOffice(string tenant = Acme) => Client(tenant, $"office@{tenant}", ReservationsPermissions.OrdersManage);
+    public HttpClient BackOffice(string tenant = Acme) =>
+        Client(tenant, $"office@{tenant}", ReservationsPermissions.OrdersManage);
 
     /// <summary>A reader of <paramref name="tenant"/>.</summary>
     public HttpClient Reader(string tenant = Acme) => Client(tenant, $"reader@{tenant}", ReservationsPermissions.Read);
 
     /// <summary>Who manages the discount codes of <paramref name="tenant"/>.</summary>
-    public HttpClient Marketing(string tenant = Acme) => Client(tenant, $"marketing@{tenant}", ReservationsPermissions.DiscountsManage);
+    public HttpClient Marketing(string tenant = Acme) =>
+        Client(tenant, $"marketing@{tenant}", ReservationsPermissions.DiscountsManage);
 
     /// <summary>Catalog's manager of <paramref name="tenant"/>: halls and performances.</summary>
-    public HttpClient Programmer(string tenant = Acme) => Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
+    public HttpClient Programmer(string tenant = Acme) =>
+        Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
 }

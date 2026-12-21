@@ -9,7 +9,9 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Infrastructure.Database.Payments;
 
-/// <summary>Payments in <c>payments.Payments</c>, whole aggregates, version-guarded; one payment per order (unique per tenant).</summary>
+/// <summary>
+/// Payments in <c>payments.Payments</c>, whole aggregates, version-guarded; one payment per order (unique per tenant).
+/// </summary>
 /// <param name="db">The module's DbContext.</param>
 /// <param name="outbox">The module's outbox.</param>
 /// <param name="dispatcher">Domain events → integration events.</param>

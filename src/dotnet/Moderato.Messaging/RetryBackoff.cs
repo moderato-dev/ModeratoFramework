@@ -8,7 +8,9 @@ internal static class RetryBackoff
     /// <param name="random">A value in [0, 1).</param>
     public static TimeSpan Delay(int failedAttempts, OutboxRelayOptions options, double random)
     {
-        var exponential = options.RetryBaseDelay.TotalMilliseconds * Math.Pow(options.RetryBackoffFactor, failedAttempts - 1);
+        var exponential = options.RetryBaseDelay.TotalMilliseconds * Math.Pow(
+            options.RetryBackoffFactor,
+            failedAttempts - 1);
         var capped = Math.Min(exponential, options.RetryMaxDelay.TotalMilliseconds);
         return TimeSpan.FromMilliseconds(capped * (1 - (options.RetryJitterRatio * random)));
     }

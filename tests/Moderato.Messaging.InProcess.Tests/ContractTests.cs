@@ -8,7 +8,9 @@ namespace Moderato.Messaging.InProcess.Tests;
 /// <summary>The in-process transport passes the transport contract.</summary>
 public sealed class InProcessTransport : MessageTransportContract
 {
-    protected override async Task<IMessagingContractHost> StartHostAsync(Action<IServiceCollection> configureModules, CancellationToken cancellationToken)
+    protected override async Task<IMessagingContractHost> StartHostAsync(
+        Action<IServiceCollection> configureModules,
+        CancellationToken cancellationToken)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         configureModules(builder.Services);
@@ -56,7 +58,8 @@ public sealed class AnInMemoryOutboxStore : OutboxStoreContract
 /// <summary>The in-memory inbox store passes the inbox store contract.</summary>
 public sealed class AnInMemoryInboxStore : InboxStoreContract
 {
-    protected override Task<IInboxStoreFixture> CreateFixtureAsync() => Task.FromResult<IInboxStoreFixture>(new Fixture(new InMemoryInboxStore()));
+    protected override Task<IInboxStoreFixture> CreateFixtureAsync() =>
+        Task.FromResult<IInboxStoreFixture>(new Fixture(new InMemoryInboxStore()));
 
     private sealed class Fixture(
         InMemoryInboxStore store

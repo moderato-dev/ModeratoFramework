@@ -16,9 +16,10 @@ using Moderato.MultiTenancy;
 namespace Moderato.AspNetCore.Identity.Tests;
 
 /// <summary>
-/// The app as the template wires it with identity: the BFF (OpenID Connect against <see cref="FakeOidcProvider"/>, claim
-/// <c>roles</c>), <c>AddModeratoIdentity</c> with the in-memory app user store, role permissions in configuration
-/// (<c>teller</c>, <c>auditor</c>), tenants <c>acme</c> and <c>globex</c>, and <c>/me</c> returning <see cref="ICurrentUser.UserId"/>.
+/// The app as the template wires it with identity: the BFF (OpenID Connect against <see cref="FakeOidcProvider"/>,
+/// claim <c>roles</c>), <c>AddModeratoIdentity</c> with the in-memory app user store, role permissions in configuration
+/// (<c>teller</c>, <c>auditor</c>), tenants <c>acme</c> and <c>globex</c>, and <c>/me</c> returning
+/// <see cref="ICurrentUser.UserId"/>.
 /// </summary>
 internal sealed class IdentityApp : IAsyncDisposable
 {
@@ -26,14 +27,23 @@ internal sealed class IdentityApp : IAsyncDisposable
     public const string OpenAccounts = "banking.accounts.open";
     public const string ClientId = "bff-client";
 
-    /// <summary>The OpenID Connect scheme's sign-in policy: <c>Open</c>, every unknown login creates an app user.</summary>
+    /// <summary>
+    /// The OpenID Connect scheme's sign-in policy: <c>Open</c>, every unknown login creates an app user.
+    /// </summary>
     public static readonly IReadOnlyDictionary<string, string?> OpenSignIn =
-        new Dictionary<string, string?> { [$"Moderato:Identity:Schemes:{BffDefaults.OpenIdConnectScheme}:SignIn"] = "Open" };
+        new Dictionary<string, string?>
+        {
+            [$"Moderato:Identity:Schemes:{BffDefaults.OpenIdConnectScheme}:SignIn"] = "Open"
+        };
 
     private readonly WebApplication _app;
     private readonly HttpMessageHandler _backchannel;
 
-    private IdentityApp(WebApplication app, FakeOidcProvider identityProvider, HttpMessageHandler backchannel, FakeTimeProvider time)
+    private IdentityApp(
+        WebApplication app,
+        FakeOidcProvider identityProvider,
+        HttpMessageHandler backchannel,
+        FakeTimeProvider time)
     {
         _app = app;
         IdentityProvider = identityProvider;
@@ -59,7 +69,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
         var backchannel = identityProvider.CreateBackchannelHandler();
-        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environment, ContentRootPath = AppContext.BaseDirectory });
+        var builder = WebApplication.CreateSlimBuilder(
+            new WebApplicationOptions { EnvironmentName = environment, ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -81,7 +92,12 @@ internal sealed class IdentityApp : IAsyncDisposable
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddPermissions(ReadAccounts, OpenAccounts);
-        builder.Services.AddKeyedSingleton<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(BffDefaults.SessionStoreKey, new Microsoft.Extensions.Caching.Distributed.MemoryDistributedCache(Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Caching.Memory.MemoryDistributedCacheOptions())));   // production-like environments need a keyed session store
+        // production-like environments need a keyed session store
+        builder.Services.AddKeyedSingleton<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(
+            BffDefaults.SessionStoreKey,
+            new Microsoft.Extensions.Caching.Distributed.MemoryDistributedCache(
+                Microsoft.Extensions.Options.Options.Create(
+                    new Microsoft.Extensions.Caching.Memory.MemoryDistributedCacheOptions())));
         builder.AddModeratoBff();
         builder.AddModeratoIdentity(i =>
         {
@@ -91,7 +107,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         builder.Services.Configure<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme, options =>
         {
             options.BackchannelHttpHandler = backchannel;
-            // IdentityModel checks token lifetimes against the real clock; this isolated test runs on the fixture's clock.
+            // IdentityModel checks token lifetimes against the real clock; this isolated test runs on the fixture's
+            // clock.
             options.TokenValidationParameters.LifetimeValidator = (notBefore, expires, _, parameters) =>
             {
                 var now = time.GetUtcNow().UtcDateTime;
@@ -115,7 +132,9 @@ internal sealed class IdentityApp : IAsyncDisposable
 
         app.MapModeratoBff();
         var modules = app.MapGroup("").RequireBffCsrfHeader();
-        modules.MapGet("/me", (ICurrentUser user) => TypedResults.Ok(new MeResponse(user.UserId))).RequireAuthorization();
+        modules.MapGet(
+            "/me",
+            (ICurrentUser user) => TypedResults.Ok(new MeResponse(user.UserId))).RequireAuthorization();
         modules.MapPost("/accounts", () => TypedResults.NoContent()).RequireAuthorization(OpenAccounts);
         map?.Invoke(app);
 
@@ -124,11 +143,15 @@ internal sealed class IdentityApp : IAsyncDisposable
     }
 
     /// <summary>The login provider of an OpenID Connect login: <c>&lt;scheme&gt;|&lt;issuer&gt;</c>.</summary>
-    public static string OidcLoginProvider(IdentityApp app) => $"{BffDefaults.OpenIdConnectScheme}|{app.IdentityProvider.Issuer}";
+    public static string OidcLoginProvider(IdentityApp app) =>
+        $"{BffDefaults.OpenIdConnectScheme}|{app.IdentityProvider.Issuer}";
 
     public Browser CreateBrowser() => new(_app.GetTestServer(), Time);
 
-    /// <summary>The whole OpenID Connect sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's response.</summary>
+    /// <summary>
+    /// The whole OpenID Connect sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's
+    /// response.
+    /// </summary>
     public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user)
     {
         using var login = await browser.NavigateAsync("/bff/login");

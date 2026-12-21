@@ -22,8 +22,8 @@ public sealed class ConcurrentWrites
 }
 
 /// <summary>
-/// Decorates the real repository: when <see cref="ConcurrentWrites"/> names the account, another scope deposits one cent and
-/// saves first, so this save is stale. Deterministic: no timing, no parallel requests.
+/// Decorates the real repository: when <see cref="ConcurrentWrites"/> names the account, another scope deposits one
+/// cent and saves first, so this save is stale. Deterministic: no timing, no parallel requests.
 /// </summary>
 internal sealed class InterleavingAccountRepository(
     IAccountRepository inner,
@@ -33,9 +33,12 @@ internal sealed class InterleavingAccountRepository(
 ) : IAccountRepository
 {
     // <snippet-hide> GetAsync and CountOpenAsync forward to inner
-    public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) => inner.GetAsync(accountId, cancellationToken);
+    public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) =>
+        inner.GetAsync(accountId, cancellationToken);
 
-    public Task<int> CountOpenAsync(Banking.Domain.Shared.Customers.CustomerId customerId, CancellationToken cancellationToken) =>
+    public Task<int> CountOpenAsync(
+        Banking.Domain.Shared.Customers.CustomerId customerId,
+        CancellationToken cancellationToken) =>
         inner.CountOpenAsync(customerId, cancellationToken);
     // </snippet-hide>
 
@@ -46,7 +49,8 @@ internal sealed class InterleavingAccountRepository(
             await using var scope = scopes.CreateAsyncScope();
             scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant.TenantId!.Value);
             var other = scope.ServiceProvider.GetRequiredService<IAccountRepository>();
-            var concurrent = await other.GetAsync(account.Id, cancellationToken) ?? throw new InvalidOperationException("No account to change.");
+            var concurrent = await other.GetAsync(account.Id, cancellationToken) ?? throw new InvalidOperationException(
+                "No account to change.");
             concurrent.Deposit(Amount.Create(0.01m).AssertSuccess()).AssertSuccess();
             (await other.SaveAsync(concurrent, cancellationToken)).AssertSuccess();
         }

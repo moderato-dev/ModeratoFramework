@@ -12,7 +12,8 @@ public sealed class ShopDatabase(
     {
         await using var db = ShopDbContext.Create(connectionString);
         await db.Database.EnsureCreatedAsync(cancellationToken);
-        db.Products.AddRange(Enumerable.Range(1, 7).Select(i => new ProductRow { Name = $"Product {i}", PriceInCents = i * 100 }));
+        db.Products.AddRange(
+            Enumerable.Range(1, 7).Select(i => new ProductRow { Name = $"Product {i}", PriceInCents = i * 100 }));
         await db.SaveChangesAsync(cancellationToken);
     }
 }

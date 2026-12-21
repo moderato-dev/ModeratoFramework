@@ -76,7 +76,10 @@ public sealed class RunningTheBackgroundWorkByHand
         Assert.Contains("UseInMemory", refusal.Message, StringComparison.Ordinal);
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Declared for the registry; the test appends its envelope directly.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Declared for the registry; the test appends its envelope directly.")]
     private sealed record OrderPaid(int OrderId) : IIntegrationEvent<OrderPaid>
     {
         public static string MessageType => OrderPaidType;

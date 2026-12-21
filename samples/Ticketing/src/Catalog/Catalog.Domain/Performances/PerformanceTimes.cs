@@ -25,7 +25,9 @@ public sealed record PerformanceTimes
     /// <param name="start">The start.</param>
     /// <param name="end">The end.</param>
     /// <returns>The times, or why they are not valid.</returns>
-    public static Result<PerformanceTimes, PerformanceErrors.InvalidTimes> Create(DateTimeOffset start, DateTimeOffset end)
+    public static Result<PerformanceTimes, PerformanceErrors.InvalidTimes> Create(
+        DateTimeOffset start,
+        DateTimeOffset end)
     {
         if (end <= start)
             return new PerformanceErrors.InvalidTimes();
@@ -37,7 +39,8 @@ public sealed record PerformanceTimes
     /// <param name="start">The start.</param>
     /// <param name="end">The end.</param>
     /// <returns>The times.</returns>
-    public static PerformanceTimes FromStorage(DateTimeOffset start, DateTimeOffset end) => new(start.ToUniversalTime(), end.ToUniversalTime());
+    public static PerformanceTimes FromStorage(DateTimeOffset start, DateTimeOffset end) =>
+        new(start.ToUniversalTime(), end.ToUniversalTime());
 
     /// <summary>
     /// Whether two performances in one hall are too close: they overlap, or leave less than the turnaround
@@ -50,7 +53,9 @@ public sealed record PerformanceTimes
         return Start < other.End + Turnaround && other.Start < End + Turnaround;
     }
 
-    /// <summary>The window in which another performance would clash: the times widened by the turnaround on both sides.</summary>
+    /// <summary>
+    /// The window in which another performance would clash: the times widened by the turnaround on both sides.
+    /// </summary>
     /// <returns>From and to.</returns>
     public (DateTimeOffset From, DateTimeOffset To) ClashWindow() => (Start - Turnaround, End + Turnaround);
 }

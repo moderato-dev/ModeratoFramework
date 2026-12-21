@@ -17,7 +17,8 @@ public sealed class MigratingTheFrameworkTables(
     [Fact]
     public async Task The_idempotency_and_outbox_scripts_match_the_model()
     {
-        await using var context = new OrdersDbContext(new DbContextOptionsBuilder<OrdersDbContext>().UseSqlServer(database.ConnectionString).Options);
+        await using var context = new OrdersDbContext(
+            new DbContextOptionsBuilder<OrdersDbContext>().UseSqlServer(database.ConnectionString).Options);
 
         await SchemaAssert.MatchesModelAsync(context);
     }

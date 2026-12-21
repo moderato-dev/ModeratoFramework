@@ -28,8 +28,10 @@ public sealed class ManagingAnAccount
 
     [Fact]
     public void An_account_name_is_at_most_the_maximum_length() =>
-        Assert.Equal(AccountNameProblem.TooLong,
-            AccountName.Create(new string('a', StringLengths.Name + 1)).AssertFailure().Is<AccountErrors.InvalidName>().Reason);
+        Assert.Equal(
+            AccountNameProblem.TooLong,
+            AccountName.Create(
+                new string('a', StringLengths.Name + 1)).AssertFailure().Is<AccountErrors.InvalidName>().Reason);
 
     [Fact]
     public void The_withdrawal_limit_changes_within_its_bounds()

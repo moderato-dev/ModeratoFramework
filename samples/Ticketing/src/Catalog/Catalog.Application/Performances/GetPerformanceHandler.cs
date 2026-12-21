@@ -16,7 +16,9 @@ public sealed class GetPerformanceHandler(
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The performance, or not found (also for another tenant's).</returns>
-    public async Task<Result<PerformanceResponse, PerformanceErrors.NotFound>> HandleAsync(PerformanceId performanceId, CancellationToken cancellationToken)
+    public async Task<Result<PerformanceResponse, PerformanceErrors.NotFound>> HandleAsync(
+        PerformanceId performanceId,
+        CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
         if (performance is null)

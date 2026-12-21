@@ -50,7 +50,10 @@ public sealed class CreateInvoice(
     InvoicingDbContext db
 ) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
 {
-    public async Task<MessageOutcome> HandleAsync(OrderPlacedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public async Task<MessageOutcome> HandleAsync(
+        OrderPlacedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         db.Invoices.Add(new InvoiceRow { Customer = integrationEvent.Customer });
         await db.SaveChangesAsync(cancellationToken);
@@ -65,7 +68,8 @@ public sealed class AuditProbe
 
     public IReadOnlyList<(AuditRecordedIntegrationEvent Record, string? ScopeTenant)> Received => [.. _received];
 
-    public void Add(AuditRecordedIntegrationEvent record, string? scopeTenant) => _received.Enqueue((record, scopeTenant));
+    public void Add(AuditRecordedIntegrationEvent record, string? scopeTenant) =>
+        _received.Enqueue((record, scopeTenant));
 }
 
 /// <summary>Stands in for the central audit module.</summary>
@@ -74,7 +78,10 @@ public sealed class ProbeAuditRecord(
     ITenantContext tenantContext
 ) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(AuditRecordedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public Task<MessageOutcome> HandleAsync(
+        AuditRecordedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         probe.Add(integrationEvent, tenantContext.TenantId?.Value);
         return Task.FromResult(MessageOutcome.Handled);
@@ -86,13 +93,15 @@ public static class InvoicingModule
 {
     public static IServiceCollection AddInvoicingModule(this IServiceCollection services, string connectionString)
     {
-        services.AddDbContext<InvoicingDbContext>(options => options.UseSqlServer(connectionString).UseTenantIsolation());
+        services.AddDbContext<InvoicingDbContext>(
+            options => options.UseSqlServer(connectionString).UseTenantIsolation());
         services.AddMessaging("invoicing", m => m
             .On<OrderPlacedIntegrationEvent>().HandleWith<CreateInvoice>()
             .UseEntityFrameworkOutbox<InvoicingDbContext>());
         services.AddSingleton(new AuditProbe());
         services.AddMessaging("auditProbe", m => m
-            .SubscribesAs<AuditRecordedIntegrationEvent, ProbeAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf(OrdersModule.Name))
+            .SubscribesAs<AuditRecordedIntegrationEvent, ProbeAuditRecord>(
+                AuditRecordedIntegrationEvent.MessageTypeOf(OrdersModule.Name))
             .UseInMemoryStores());
         return services;
     }

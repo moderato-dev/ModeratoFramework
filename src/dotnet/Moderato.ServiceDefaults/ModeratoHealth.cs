@@ -3,10 +3,15 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>Health check conventions: <c>/health/live</c> runs no checks, <c>/health/ready</c> runs the checks tagged <see cref="ReadyTag"/>.</summary>
+/// <summary>
+/// Health check conventions: <c>/health/live</c> runs no checks, <c>/health/ready</c> runs the checks tagged
+/// <see cref="ReadyTag"/>.
+/// </summary>
 public static class ModeratoHealth
 {
-    /// <summary>The tag of a check that decides readiness (database, broker). Without it a check runs nowhere.</summary>
+    /// <summary>
+    /// The tag of a check that decides readiness (database, broker). Without it a check runs nowhere.
+    /// </summary>
     public const string ReadyTag = "ready";
 
     /// <summary>Path of the liveness endpoint.</summary>

@@ -8,7 +8,9 @@ using Moderato.StronglyTypedValues;
 
 namespace Moderato.Messaging.Tests.Fixtures;
 
-/// <summary>Builds a service provider with the orders/payments/shipping sample, fake time and a recording transport.</summary>
+/// <summary>
+/// Builds a service provider with the orders/payments/shipping sample, fake time and a recording transport.
+/// </summary>
 public static class MessagingTestHost
 {
     public static readonly string OrderPaidType = OrderPaidIntegrationEvent.MessageType;
@@ -22,7 +24,8 @@ public static class MessagingTestHost
         services.AddMetrics();
         services.AddSingleton<TimeProvider>(time);
         services.AddSingleton(script);
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IStronglyTypedValueCatalog>(TestsStronglyTypedValues.Catalog));
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IStronglyTypedValueCatalog>(TestsStronglyTypedValues.Catalog));
         return services;
     }
 
@@ -45,7 +48,11 @@ public static class MessagingTestHost
         (InMemoryOutboxStore)provider.GetRequiredKeyedService<IOutboxStore>(module);
 
     /// <summary>Publishes in a request scope of <paramref name="userId"/>, like a handler would.</summary>
-    public static void Publish<TEvent>(this IServiceProvider provider, TEvent integrationEvent, string? partitionKey = null, string? userId = null)
+    public static void Publish<TEvent>(
+        this IServiceProvider provider,
+        TEvent integrationEvent,
+        string? partitionKey = null,
+        string? userId = null)
         where TEvent : class, Contracts.IIntegrationEvent
     {
         using var scope = provider.CreateScope();

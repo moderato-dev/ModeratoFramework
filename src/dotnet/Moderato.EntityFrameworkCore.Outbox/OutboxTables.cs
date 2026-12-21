@@ -1,9 +1,10 @@
 namespace Moderato.EntityFrameworkCore.Outbox;
 
 /// <summary>
-/// The names of a module's outbox and inbox tables, as the EF Core model (<see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>)
-/// maps them. The module's migration creates them (<c>Moderato.Migrations</c>: <c>OutboxTableScripts.CreateV1(schema)</c>);
-/// the schema-vs-model test checks both agree.
+/// The names of a module's outbox and inbox tables, as the EF Core model
+/// (<see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>) maps them. The module's migration creates them
+/// (<c>Moderato.Migrations</c>: <c>OutboxTableScripts.CreateV1(schema)</c>); the schema-vs-model test checks both
+/// agree.
 /// </summary>
 public static class OutboxTables
 {

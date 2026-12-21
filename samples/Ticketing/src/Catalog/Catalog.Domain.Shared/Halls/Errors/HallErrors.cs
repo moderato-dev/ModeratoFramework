@@ -21,13 +21,16 @@ public static partial class HallErrors
     /// <summary>The hall layout breaks a rule of its shape.</summary>
     /// <param name="Problem">Which rule.</param>
     /// <param name="Subject">The zone name, row label or seat label concerned; empty when none.</param>
-    public sealed record InvalidLayout(HallLayoutProblem Problem, string Subject) : RuleViolationError("halls.layout-invalid");
+    public sealed record InvalidLayout(HallLayoutProblem Problem, string Subject) : RuleViolationError(
+        "halls.layout-invalid");
 
     /// <summary>The hall name is not valid.</summary>
     /// <param name="Reason">Why.</param>
     public sealed record InvalidName(HallNameProblem Reason) : InvalidError("halls.name-invalid");
 
-    /// <summary>The hall a request names does not exist for the caller (another tenant's hall does not exist either).</summary>
+    /// <summary>
+    /// The hall a request names does not exist for the caller (another tenant's hall does not exist either).
+    /// </summary>
     /// <param name="HallId">The hall named.</param>
     public sealed record Unknown(HallId HallId) : InvalidReferenceError("halls.unknown");
 }

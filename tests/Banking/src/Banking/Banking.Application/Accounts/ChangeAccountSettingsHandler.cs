@@ -7,8 +7,8 @@ using Moderato.Results;
 namespace Banking.Application.Accounts;
 
 /// <summary>
-/// <c>PATCH</c>: reads the current settings as an <see cref="AccountPatch"/>, then applies the patched copy. The patched values
-/// are checked by the domain again (422); the version read with the patch model guards the save (409).
+/// <c>PATCH</c>: reads the current settings as an <see cref="AccountPatch"/>, then applies the patched copy. The
+/// patched values are checked by the domain again (422); the version read with the patch model guards the save (409).
 /// </summary>
 public sealed class ChangeAccountSettingsHandler(
     IAccountRepository accounts
@@ -21,7 +21,9 @@ public sealed class ChangeAccountSettingsHandler(
     public async Task<Result<(AccountPatch Model, long Version), AccountErrors.NotFound>> GetPatchModelAsync(
         AccountId accountId, CancellationToken cancellationToken) =>
         await accounts.GetAsync(accountId, cancellationToken) is { } account
-            ? (new AccountPatch { Name = account.Name.Value, WithdrawalLimit = account.WithdrawalLimit.Value }, account.Version)
+            ? (
+                new AccountPatch { Name = account.Name.Value, WithdrawalLimit = account.WithdrawalLimit.Value },
+                account.Version)
             : new AccountErrors.NotFound(accountId);
 
     /// <summary>Applies the patched settings.</summary>

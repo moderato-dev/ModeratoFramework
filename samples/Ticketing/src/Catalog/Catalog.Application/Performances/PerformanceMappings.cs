@@ -25,10 +25,17 @@ public static class PerformanceMappings
         EndsAt = performance.Times.End,
         State = performance.State,
         Prices = [.. performance.PriceList.Prices.Select(price =>
-            new TicketPrice { Zone = price.ZoneName, TicketType = price.TicketType, PriceInCents = price.AmountInCents })],
+            new TicketPrice {
+                Zone = price.ZoneName,
+                TicketType = price.TicketType,
+                PriceInCents = price.AmountInCents
+            })],
         Version = performance.Version,
     };
 
     public static IReadOnlyList<PerformancePrice> ToContract(this PriceList priceList) =>
-        [.. priceList.Prices.Select(price => new PerformancePrice(price.ZoneName, price.TicketType, price.AmountInCents))];
+        [
+            .. priceList.Prices.Select(
+                price => new PerformancePrice(price.ZoneName, price.TicketType, price.AmountInCents))
+        ];
 }

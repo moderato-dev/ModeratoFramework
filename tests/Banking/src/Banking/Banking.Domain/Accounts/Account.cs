@@ -12,8 +12,8 @@ namespace Banking.Domain.Accounts;
 // <snippet:account>
 // aggregate: private ctor, factories, a rule returns a Result, Raise an event.
 /// <summary>
-/// A bank account of one customer. Opening it needs the customer (blocked or not) and the number of accounts the customer
-/// already has open; everything after that is the account's own business.
+/// A bank account of one customer. Opening it needs the customer (blocked or not) and the number of accounts the
+/// customer already has open; everything after that is the account's own business.
 /// </summary>
 public sealed class Account : AggregateRoot
 {
@@ -64,17 +64,20 @@ public sealed class Account : AggregateRoot
     /// <param name="name">The checked name.</param>
     /// <param name="time">The clock: the ID and <see cref="OpenedAt"/>.</param>
     /// <returns>The new account, not stored yet, or the rule it breaks.</returns>
-    public static Result<Account, OpenAccountRuleError> Open(Customer customer, int openAccounts, AccountName name, TimeProvider time)
+    public static Result<Account, OpenAccountRuleError> Open(
+        Customer customer, int openAccounts, AccountName name, TimeProvider time)
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
 
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(
+                openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
-            AccountId.New(time), customer.Id, name, 0m, WithdrawalLimit.Default, openedAt, isClosed: false, isWelcomeBonusPaid: false, version: 0);
+            AccountId.New(time), customer.Id, name, 0m, WithdrawalLimit.Default, openedAt,
+            isClosed: false, isWelcomeBonusPaid: false, version: 0);
         account.Raise(new AccountOpened(account.Id, customer.Id, name, openedAt, IsFirstAccount: openAccounts == 0));
         return account;
     }
@@ -146,8 +149,8 @@ public sealed class Account : AggregateRoot
     }
 
     /// <summary>
-    /// Pays the welcome bonus into an open account, once: the job that calls it runs at least once, so a second run changes
-    /// nothing. A closed account gets nothing.
+    /// Pays the welcome bonus into an open account, once: the job that calls it runs at least once, so a second run
+    /// changes nothing. A closed account gets nothing.
     /// </summary>
     public void PayWelcomeBonus()
     {

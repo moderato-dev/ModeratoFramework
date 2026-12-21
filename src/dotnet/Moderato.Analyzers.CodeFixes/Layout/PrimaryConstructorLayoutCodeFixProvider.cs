@@ -7,20 +7,24 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Moderato.Analyzers.CodeFixes.Layout;
 
-/// <summary>MOD0901 fix: one parameter per line, <c>)</c> on its own line, then <c>) : First,</c> and one base type per line.</summary>
+/// <summary>
+/// MOD0901 fix: one parameter per line, <c>)</c> on its own line, then <c>) : First,</c> and one base type per line.
+/// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(PrimaryConstructorLayoutCodeFixProvider))]
 public sealed class PrimaryConstructorLayoutCodeFixProvider : CodeFixProvider
 {
     private const string EquivalenceKey = "Moderato.PrimaryConstructorLayout";
 
-    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(DiagnosticIds.PrimaryConstructorLayout);
+    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(
+        DiagnosticIds.PrimaryConstructorLayout);
 
     public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        if (root?.FindToken(context.Span.Start).Parent is not TypeDeclarationSyntax { ParameterList: { } parameters } type)
+        if (root?.FindToken(
+            context.Span.Start).Parent is not TypeDeclarationSyntax { ParameterList: { } parameters } type)
             return;
 
         var end = type.BaseList is { } baseList ? baseList.Types.Last().Span.End : parameters.CloseParenToken.Span.End;
@@ -36,7 +40,11 @@ public sealed class PrimaryConstructorLayoutCodeFixProvider : CodeFixProvider
             context.Diagnostics);
     }
 
-    private static async Task<Document> FixAsync(Document document, TypeDeclarationSyntax type, TextSpan span, CancellationToken cancellationToken)
+    private static async Task<Document> FixAsync(
+        Document document,
+        TypeDeclarationSyntax type,
+        TextSpan span,
+        CancellationToken cancellationToken)
     {
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var parameters = type.ParameterList!;

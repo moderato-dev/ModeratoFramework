@@ -3,7 +3,9 @@ using Azure.Messaging.ServiceBus;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 
-/// <summary>A sender whose batches hold at most <c>maxMessagesPerBatch</c> messages of at most <c>maxBodyBytes</c> together.</summary>
+/// <summary>
+/// A sender whose batches hold at most <c>maxMessagesPerBatch</c> messages of at most <c>maxBodyBytes</c> together.
+/// </summary>
 internal sealed class FakeSender(
     string topic,
     int maxMessagesPerBatch,
@@ -21,18 +23,22 @@ internal sealed class FakeSender(
 
     public bool IsDisposed { get; private set; }
 
-    public override ValueTask<ServiceBusMessageBatch> CreateMessageBatchAsync(CancellationToken cancellationToken = default)
+    public override ValueTask<ServiceBusMessageBatch> CreateMessageBatchAsync(
+        CancellationToken cancellationToken = default)
     {
         var contents = new List<ServiceBusMessage>();
         var batch = ServiceBusModelFactory.ServiceBusMessageBatch(
             maxBodyBytes,
             contents,
-            tryAddCallback: message => contents.Count < maxMessagesPerBatch && contents.Sum(added => added.Body.ToMemory().Length) + message.Body.ToMemory().Length <= maxBodyBytes);
+            tryAddCallback: message => contents.Count < maxMessagesPerBatch && contents.Sum(
+                added => added.Body.ToMemory().Length) + message.Body.ToMemory().Length <= maxBodyBytes);
         _contents[batch] = contents;
         return ValueTask.FromResult(batch);
     }
 
-    public override Task SendMessagesAsync(ServiceBusMessageBatch messageBatch, CancellationToken cancellationToken = default)
+    public override Task SendMessagesAsync(
+        ServiceBusMessageBatch messageBatch,
+        CancellationToken cancellationToken = default)
     {
         if (Failures.TryDequeue(out var failure))
         {
@@ -43,7 +49,8 @@ internal sealed class FakeSender(
         return Task.CompletedTask;
     }
 
-#pragma warning disable CA2215 // The base closes a real AMQP link; an instance made through the mocking constructor has none.
+    // The base closes a real AMQP link; an instance made through the mocking constructor has none.
+#pragma warning disable CA2215
     public override ValueTask DisposeAsync()
 #pragma warning restore CA2215
     {
@@ -62,7 +69,8 @@ internal sealed class FakeServiceBusClient(
 
     public IReadOnlyList<FakeSender> SendersOf(string topic) => [.. Senders.Where(sender => sender.Topic == topic)];
 
-    public IReadOnlyList<ServiceBusMessage> SentTo(string topic) => [.. SendersOf(topic).SelectMany(sender => sender.Sent).SelectMany(batch => batch)];
+    public IReadOnlyList<ServiceBusMessage> SentTo(string topic) =>
+        [.. SendersOf(topic).SelectMany(sender => sender.Sent).SelectMany(batch => batch)];
 
     public override ServiceBusSender CreateSender(string queueOrTopicName)
     {
@@ -71,7 +79,8 @@ internal sealed class FakeServiceBusClient(
         return sender;
     }
 
-#pragma warning disable CA2215 // The base closes a real AMQP connection; an instance made through the mocking constructor has none.
+    // The base closes a real AMQP connection; an instance made through the mocking constructor has none.
+#pragma warning disable CA2215
     public override ValueTask DisposeAsync() => ValueTask.CompletedTask;
 #pragma warning restore CA2215
 }

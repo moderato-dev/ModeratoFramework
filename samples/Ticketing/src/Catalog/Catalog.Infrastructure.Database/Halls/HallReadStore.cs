@@ -16,7 +16,9 @@ public sealed class HallReadStore(
     public Task<PagedResult<HallListItem>> ListAsync(ListHallsQuery query, CancellationToken cancellationToken)
     {
         return db.Halls.AsNoTracking()
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Search), h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
+            .WhereIf(
+                !string.IsNullOrWhiteSpace(query.Search),
+                h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
             .OrderBy(h => h.Name).ThenBy(h => h.Id)
             .ToPagedResultAsync(query, HallMappings.ToListItem, cancellationToken);
     }

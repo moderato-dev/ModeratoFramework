@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>Logout through the <c>logoutUrl</c> of <c>/bff/user</c> plus <c>&amp;returnUrl=</c>, as the shell navigates to it.</summary>
+/// <summary>
+/// Logout through the <c>logoutUrl</c> of <c>/bff/user</c> plus <c>&amp;returnUrl=</c>, as the shell navigates to it.
+/// </summary>
 public sealed class SigningOut
 {
     private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
@@ -44,12 +46,16 @@ public sealed class SigningOut
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var location = response.Headers.Location!;
-        Assert.Equal(app.IdentityProvider.EndSessionEndpoint.GetLeftPart(UriPartial.Path), location.GetLeftPart(UriPartial.Path));
+        Assert.Equal(
+            app.IdentityProvider.EndSessionEndpoint.GetLeftPart(UriPartial.Path),
+            location.GetLeftPart(UriPartial.Path));
         var query = QueryHelpers.ParseQuery(location.Query);
         Assert.NotEmpty(query["id_token_hint"].ToString());
         Assert.Equal(BffApp.ClientId, query["client_id"].ToString());
         Assert.Equal("https://app.test/bff/signout-callback-oidc", query["post_logout_redirect_uri"].ToString());
-        Assert.Contains(response.Headers.GetValues("Set-Cookie"), header => header.StartsWith("__Host-bff=;", StringComparison.Ordinal));
+        Assert.Contains(
+            response.Headers.GetValues("Set-Cookie"),
+            header => header.StartsWith("__Host-bff=;", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.Unauthorized, user.StatusCode);
     }
 
@@ -70,7 +76,9 @@ public sealed class SigningOut
     [Theory]
     [InlineData("%2Fbye", "/bye")]
     [InlineData("https%3A%2F%2Fevil.example", "/")]
-    public async Task Logout_without_a_session_returns_to_the_local_return_url(string escapedReturnPath, string expected)
+    public async Task Logout_without_a_session_returns_to_the_local_return_url(
+        string escapedReturnPath,
+        string expected)
     {
         await using var app = await BffApp.StartAsync();
         using var browser = app.CreateBrowser();
@@ -84,7 +92,8 @@ public sealed class SigningOut
     private static async Task<string> LogoutUrlAsync(Browser browser)
     {
         using var response = await browser.FetchAsync("/bff/user");
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return json.RootElement.GetProperty("logoutUrl").GetString()!;
     }
 }

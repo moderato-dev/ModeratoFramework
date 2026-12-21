@@ -32,15 +32,16 @@ internal sealed class MessageEntry(
 }
 
 /// <summary>
-/// All translations, per language, in one global key space. Lookup walks the culture chain (nl-BE → nl → base language).
-/// A key defined twice by the framework packages and the modules, in any combination, is an error at first use; only the
-/// overlay overrides, and it overrides everything.
+/// All translations, per language, in one global key space. Lookup walks the culture chain (nl-BE → nl → base
+/// language). A key defined twice by the framework packages and the modules, in any combination, is an error at first
+/// use; only the overlay overrides, and it overrides everything.
 /// </summary>
 internal sealed class MessageCatalog
 {
     private readonly Dictionary<string, Dictionary<string, MessageEntry>> _languages;
     private readonly string _baseLanguage;
-    private readonly ConcurrentDictionary<string, Dictionary<string, MessageEntry>[]> _chains = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Dictionary<string, MessageEntry>[]> _chains = new(
+        StringComparer.Ordinal);
 
     private MessageCatalog(Dictionary<string, Dictionary<string, MessageEntry>> languages, string baseLanguage)
     {
@@ -64,8 +65,10 @@ internal sealed class MessageCatalog
                 if (entries.TryGetValue(key, out var existing) && source.Kind != LocaleSourceKind.Overlay)
                 {
                     throw new InvalidOperationException(
-                        $"Translation key '{key}' ({source.Language}) is defined twice: in {existing.Origin} and in {source.Origin}. " +
-                        "Keys are global; prefix them with the module area (area.code). To reword a framework text, use the overlay directory.");
+                        $"Translation key '{key}' ({source.Language}) is defined twice: in {existing.Origin} and in "
+                        + $"{source.Origin}. " +
+                        "Keys are global; prefix them with the module area (area.code). To reword a framework text, "
+                        + "use the overlay directory.");
                 }
 
                 entries[key] = new MessageEntry(key, source.Language, pattern, source.Origin, source.Kind);
@@ -77,7 +80,9 @@ internal sealed class MessageCatalog
         return new MessageCatalog(languages, baseLanguage);
     }
 
-    /// <summary>The translation for <paramref name="key"/> in the closest language of <paramref name="culture"/>.</summary>
+    /// <summary>
+    /// The translation for <paramref name="key"/> in the closest language of <paramref name="culture"/>.
+    /// </summary>
     public MessageEntry? Find(string key, CultureInfo culture)
     {
         foreach (var entries in Chain(culture))
@@ -104,7 +109,10 @@ internal sealed class MessageCatalog
     }
 
     private Dictionary<string, MessageEntry>[] Chain(CultureInfo culture) =>
-        _chains.GetOrAdd(culture.Name, static (_, state) => state.Catalog.BuildChain(state.Culture), (Catalog: this, Culture: culture));
+        _chains.GetOrAdd(
+            culture.Name,
+            static (_, state) => state.Catalog.BuildChain(state.Culture),
+            (Catalog: this, Culture: culture));
 
     private Dictionary<string, MessageEntry>[] BuildChain(CultureInfo culture)
     {
@@ -132,7 +140,9 @@ internal sealed class MessageCatalog
         try
         {
             using var stream = source.Open();
-            using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            using var document = JsonDocument.Parse(
+                stream,
+                new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 throw Invalid(source, "the root is not an object");
@@ -148,7 +158,9 @@ internal sealed class MessageCatalog
 
                 if (property.Value.ValueKind != JsonValueKind.String)
                 {
-                    throw Invalid(source, $"the value of '{property.Name}' is not a string (keys are flat: \"area.code\": \"text\")");
+                    throw Invalid(
+                        source,
+                        $"the value of '{property.Name}' is not a string (keys are flat: \"area.code\": \"text\")");
                 }
 
                 entries.Add((property.Name, property.Value.GetString()!));

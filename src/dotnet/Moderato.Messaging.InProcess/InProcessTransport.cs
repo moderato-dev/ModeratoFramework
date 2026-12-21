@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging;
 namespace Moderato.Messaging.InProcess;
 
 /// <summary>
-/// Delivers each message straight to every subscription of its type through <see cref="IMessagePump"/>, in this process.
-/// Messages with the same partition key go in batch order; other keys run concurrently. A subscriber that throws fails the
-/// message (transient: the relay retries with backoff and the inbox skips subscribers that already handled it); a rejection
-/// fails it permanently (dead letter).
+/// Delivers each message straight to every subscription of its type through <see cref="IMessagePump"/>, in this
+/// process. Messages with the same partition key go in batch order; other keys run concurrently. A subscriber that
+/// throws fails the message (transient: the relay retries with backoff and the inbox skips subscribers that already
+/// handled it); a rejection fails it permanently (dead letter).
 /// </summary>
 internal sealed partial class InProcessTransport(
     IMessagePump pump,
@@ -18,7 +18,9 @@ internal sealed partial class InProcessTransport(
     // Delivery count per message while it is being retried; this process only (a restart starts at 1 again).
     private readonly ConcurrentDictionary<Guid, int> _deliveries = new();
 
-    public async Task<IReadOnlyList<SendFailure>> SendAsync(IReadOnlyList<MessageEnvelope> batch, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SendFailure>> SendAsync(
+        IReadOnlyList<MessageEnvelope> batch,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(batch);
 
@@ -30,7 +32,11 @@ internal sealed partial class InProcessTransport(
         return [.. failures.OfType<SendFailure>()];
     }
 
-    private async Task DeliverInOrderAsync(IReadOnlyList<MessageEnvelope> batch, int[] indexes, SendFailure?[] failures, CancellationToken cancellationToken)
+    private async Task DeliverInOrderAsync(
+        IReadOnlyList<MessageEnvelope> batch,
+        int[] indexes,
+        SendFailure?[] failures,
+        CancellationToken cancellationToken)
     {
         foreach (var index in indexes)
         {
@@ -47,13 +53,18 @@ internal sealed partial class InProcessTransport(
         {
             try
             {
-                var result = await pump.DeliverAsync(subscription.Name, envelope, deliveryCount, cancellationToken).ConfigureAwait(false);
+                var result = await pump.DeliverAsync(
+                    subscription.Name,
+                    envelope,
+                    deliveryCount,
+                    cancellationToken).ConfigureAwait(false);
                 if (result.Status is DeliveryStatus.Rejected or DeliveryStatus.NoHandler)
                 {
                     permanent ??= $"{subscription.Name}: {result.Reason}";
                 }
             }
-            catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            catch (Exception exception) when (exception is not OperationCanceledException
+                || !cancellationToken.IsCancellationRequested)
             {
                 LogSubscriberFailed(exception, envelope.MessageId, subscription.Name);
                 transient ??= $"{subscription.Name}: {exception.GetType().Name}: {exception.Message}";
@@ -69,6 +80,9 @@ internal sealed partial class InProcessTransport(
         return permanent is null ? null : new SendFailure(envelope.MessageId, permanent, IsPermanent: true);
     }
 
-    [LoggerMessage(1, LogLevel.Warning, "Subscription {Subscription} failed message {MessageId}; it is redelivered with backoff")]
+    [LoggerMessage(
+        1,
+        LogLevel.Warning,
+        "Subscription {Subscription} failed message {MessageId}; it is redelivered with backoff")]
     private partial void LogSubscriberFailed(Exception exception, Guid messageId, string subscription);
 }

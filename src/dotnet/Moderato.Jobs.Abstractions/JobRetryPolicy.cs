@@ -16,40 +16,57 @@ public sealed record JobRetryPolicy
     public int MaxAttempts
     {
         get;
-        init => field = value >= 1 ? value : throw new ArgumentOutOfRangeException(nameof(MaxAttempts), value, "At least 1.");
+        init =>
+            field = value >= 1
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(MaxAttempts), value, "At least 1.");
     } = 10;
 
     /// <summary>The delay after the first failed attempt.</summary>
     public TimeSpan InitialDelay
     {
         get;
-        init => field = value >= TimeSpan.Zero ? value : throw new ArgumentOutOfRangeException(nameof(InitialDelay), value, "Not negative.");
+        init =>
+            field = value >= TimeSpan.Zero
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(InitialDelay), value, "Not negative.");
     } = TimeSpan.FromSeconds(30);
 
     /// <summary>Each next delay is the previous one times this factor; at least 1 (1 = constant delay).</summary>
     public double BackoffFactor
     {
         get;
-        init => field = value >= 1 ? value : throw new ArgumentOutOfRangeException(nameof(BackoffFactor), value, "At least 1.");
+        init =>
+            field = value >= 1
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(BackoffFactor), value, "At least 1.");
     } = 2;
 
     /// <summary>The longest delay, jitter included.</summary>
     public TimeSpan MaxDelay
     {
         get;
-        init => field = value >= TimeSpan.Zero ? value : throw new ArgumentOutOfRangeException(nameof(MaxDelay), value, "Not negative.");
+        init =>
+            field = value >= TimeSpan.Zero
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(MaxDelay), value, "Not negative.");
     } = TimeSpan.FromHours(1);
 
-    /// <summary>Spread of a delay as a fraction of it, 0 to 1: 0.2 = up to 20 % shorter or longer, so retries do not stampede.</summary>
+    /// <summary>
+    /// Spread of a delay as a fraction of it, 0 to 1: 0.2 = up to 20 % shorter or longer, so retries do not stampede.
+    /// </summary>
     public double Jitter
     {
         get;
-        init => field = value is >= 0 and <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(Jitter), value, "From 0 to 1.");
+        init =>
+            field = value is >= 0 and <= 1
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(Jitter), value, "From 0 to 1.");
     } = 0.2;
 
     /// <summary>
-    /// The delay before the next attempt: <c>min(InitialDelay × BackoffFactor^(failedAttempt − 1) × (1 + Jitter × (2 × random − 1)), MaxDelay)</c>,
-    /// rounded to whole seconds.
+    /// The delay before the next attempt: <c>min(InitialDelay × BackoffFactor^(failedAttempt − 1) × (1 + Jitter × (2 ×
+    /// random − 1)), MaxDelay)</c>, rounded to whole seconds.
     /// </summary>
     /// <param name="failedAttempt">The attempt that failed, starting at 1.</param>
     /// <param name="random">A random number from 0 (inclusive) to 1 (exclusive); 0.5 means no jitter.</param>
@@ -62,7 +79,9 @@ public sealed record JobRetryPolicy
             throw new ArgumentOutOfRangeException(nameof(random), random, "From 0 (inclusive) to 1 (exclusive).");
         }
 
-        var backoff = InitialDelay == TimeSpan.Zero ? 0 : InitialDelay.TotalSeconds * Math.Pow(BackoffFactor, failedAttempt - 1);
+        var backoff = InitialDelay == TimeSpan.Zero
+            ? 0
+            : InitialDelay.TotalSeconds * Math.Pow(BackoffFactor, failedAttempt - 1);
         var seconds = Math.Min(backoff * (1 + (Jitter * ((2 * random) - 1))), MaxDelay.TotalSeconds);
         return TimeSpan.FromSeconds(Math.Round(seconds, MidpointRounding.AwayFromZero));
     }

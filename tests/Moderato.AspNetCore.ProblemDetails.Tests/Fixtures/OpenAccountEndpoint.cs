@@ -13,7 +13,9 @@ public static class OpenAccountEndpoint
         app.MapGet("/accounts/{accountId:guid}", ([FromRoute] Guid accountId) => TypedResults.Ok(accountId))
            .WithName("GetAccount");
         return app.MapPost("/customers/{customerId:long}/accounts", (
-                [FromRoute] long customerId, [FromBody] OpenAccountRequest request, [FromServices] OpenAccountHandler handler,
+                [FromRoute] long customerId,
+                [FromBody] OpenAccountRequest request,
+                [FromServices] OpenAccountHandler handler,
                 CancellationToken cancellationToken) =>
                 handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
                     "GetAccount",

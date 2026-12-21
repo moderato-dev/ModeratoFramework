@@ -18,7 +18,8 @@ public sealed class OutboxDatabase(
         TestMigrations.RunAsync(connectionString, cancellationToken);
 
     /// <summary>The orders module's stores over this database, without the messaging runtime.</summary>
-    public OrdersStores CreateOrdersStores(TimeProvider time, IOutboxSignal? signal = null) => new(ConnectionString, time, signal ?? new CountingOutboxSignal());
+    public OrdersStores CreateOrdersStores(TimeProvider time, IOutboxSignal? signal = null) =>
+        new(ConnectionString, time, signal ?? new CountingOutboxSignal());
 }
 
 /// <summary>Counts <see cref="IOutboxSignal.Notify"/> calls.</summary>
@@ -32,8 +33,8 @@ public sealed class CountingOutboxSignal : IOutboxSignal
 }
 
 /// <summary>
-/// DI for the orders module with only the EF Core stores registered: every <c>OpenStore</c> is a new scope (a new DbContext),
-/// like a request or a relay pass.
+/// DI for the orders module with only the EF Core stores registered: every <c>OpenStore</c> is a new scope (a new
+/// DbContext), like a request or a relay pass.
 /// </summary>
 public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
 {
@@ -50,7 +51,8 @@ public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
         services.AddSingleton(signal);
         services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString));
         services.AddEntityFrameworkOutbox<OrdersDbContext>(Module);
-        _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        _services = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     public IOutboxSignal Signal { get; }
@@ -67,11 +69,15 @@ public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
         var scope = _services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
         _scopes[db] = scope;
-        return (db, scope.ServiceProvider.GetRequiredKeyedService<IOutboxStore>(Module), scope.ServiceProvider.GetRequiredKeyedService<IInboxStore>(Module));
+        return (
+            db,
+            scope.ServiceProvider.GetRequiredKeyedService<IOutboxStore>(Module),
+            scope.ServiceProvider.GetRequiredKeyedService<IInboxStore>(Module));
     }
 
     public Task CommitAsync(IOutboxStore store) =>
-        _scopes[store].ServiceProvider.GetRequiredService<OrdersDbContext>().SaveChangesAsync(TestContext.Current.CancellationToken);
+        _scopes[store].ServiceProvider.GetRequiredService<OrdersDbContext>().SaveChangesAsync(
+            TestContext.Current.CancellationToken);
 
     public async ValueTask DisposeAsync()
     {

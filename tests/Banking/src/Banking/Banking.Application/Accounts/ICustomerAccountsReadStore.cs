@@ -12,5 +12,8 @@ public interface ICustomerAccountsReadStore
     /// <param name="query">Filter and paging.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The page, or <see langword="null"/> when the current tenant has no such customer.</returns>
-    Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken);
+    Task<PagedResult<AccountListItem>?> GetAsync(
+        CustomerId customerId,
+        CustomerAccountsQuery query,
+        CancellationToken cancellationToken);
 }

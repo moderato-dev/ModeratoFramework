@@ -4,7 +4,9 @@ using Moderato.Context;
 
 namespace Moderato.AspNetCore.MultiTenancy.Tests;
 
-/// <summary>The request's <see cref="ICurrentUser"/> comes from the signed-in principal's user ID claim; never a token.</summary>
+/// <summary>
+/// The request's <see cref="ICurrentUser"/> comes from the signed-in principal's user ID claim; never a token.
+/// </summary>
 public sealed class SettingTheCurrentUser
 {
     [Fact]
@@ -42,19 +44,25 @@ public sealed class SettingTheCurrentUser
     }
 
     [Fact]
-    public async Task Exposes_the_claims_of_the_signed_in_principal_for_authorization_and_leaves_the_request_principal_unchanged()
+    public async Task Exposes_the_signed_in_principals_claims_for_authorization_and_leaves_the_request_principal()
     {
         await using var app = await TestApp.StartAsync(web => web.MapGet("/principal",
             (ICurrentUser user, Microsoft.AspNetCore.Http.HttpContext http) =>
-                http.User.Claims.All(claim => user.Principal.HasClaim(claim.Type, claim.Value)) && !http.User.HasClaim(claim => claim.Type == "moderato:user-id")
+                http.User.Claims.All(claim => user.Principal.HasClaim(claim.Type, claim.Value)) && !http.User.HasClaim(
+                    claim => claim.Type == "moderato:user-id")
                     ? "request"
                     : "other"));
         using var client = app.CreateClient(userId: "alice");
 
-        Assert.Equal("request", await client.GetStringAsync(new Uri("/principal", UriKind.Relative), TestContext.Current.CancellationToken));
+        Assert.Equal(
+            "request",
+            await client.GetStringAsync(
+                new Uri("/principal", UriKind.Relative),
+                TestContext.Current.CancellationToken));
     }
 
-    private static void MapUserEcho(WebApplication app) => app.MapGet("/me", (ICurrentUser user) => user.UserId ?? "anonymous");
+    private static void MapUserEcho(WebApplication app) =>
+        app.MapGet("/me", (ICurrentUser user) => user.UserId ?? "anonymous");
 
     private static Task<string> GetUserAsync(HttpClient client) =>
         client.GetStringAsync(new Uri("/me", UriKind.Relative), TestContext.Current.CancellationToken);

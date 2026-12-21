@@ -1,6 +1,9 @@
 namespace Moderato.Jobs;
 
-/// <summary>Names of the jobs' activity source, meter, instruments and tags. OpenTelemetry: <c>AddSource</c> and <c>AddMeter</c> with these names.</summary>
+/// <summary>
+/// Names of the jobs' activity source, meter, instruments and tags. OpenTelemetry: <c>AddSource</c> and <c>AddMeter</c>
+/// with these names.
+/// </summary>
 public static class JobsTelemetry
 {
     /// <summary>The activity source.</summary>

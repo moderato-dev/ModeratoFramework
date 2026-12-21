@@ -11,9 +11,9 @@ namespace Banking.Application.Accounts;
 // <snippet:open-account-handler>
 // coordinates only: check input, load, call the aggregate, save.
 /// <summary>
-/// Opens an account. The rule needs the customer (blocked?) and its open accounts, read in the same use case. Two concurrent
-/// opens can both pass the count: the maximum is a business limit, not a hard invariant, so the account is its own aggregate
-/// and no customer-wide lock is taken (see the reference's README for the trade-off).
+/// Opens an account. The rule needs the customer (blocked?) and its open accounts, read in the same use case. Two
+/// concurrent opens can both pass the count: the maximum is a business limit, not a hard invariant, so the account is
+/// its own aggregate and no customer-wide lock is taken (see the reference's README for the trade-off).
 /// </summary>
 public sealed class OpenAccountHandler(
     ICustomerRepository customers,

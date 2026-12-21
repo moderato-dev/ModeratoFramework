@@ -47,9 +47,13 @@ public sealed class DocumentingProblems : IAsyncLifetime
 
     [Fact]
     public void Every_problem_member_has_an_example() =>
-        Assert.All(_document.Component("HttpValidationProblemDetails").Properties!, property => Assert.NotNull(Assert.IsType<OpenApiSchema>(property.Value).FirstExample()));
+        Assert.All(
+            _document.Component("HttpValidationProblemDetails").Properties!,
+            property => Assert.NotNull(Assert.IsType<OpenApiSchema>(property.Value).FirstExample()));
 
     [Fact]
     public void The_instance_example_is_a_path_under_the_api() =>
-        Assert.Equal("/api/banking/customers/42/accounts", _document.Component("ProblemDetails").Property("instance").FirstExample()?.GetValue<string>());
+        Assert.Equal(
+            "/api/banking/customers/42/accounts",
+            _document.Component("ProblemDetails").Property("instance").FirstExample()?.GetValue<string>());
 }

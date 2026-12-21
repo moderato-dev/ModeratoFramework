@@ -15,7 +15,10 @@ public sealed class PayWelcomeBonusJob(
 {
     public static string Name => "banking.pay-welcome-bonus";
 
-    public async Task<JobOutcome> ExecuteAsync(PayWelcomeBonusArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        PayWelcomeBonusArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
         var account = await accounts.GetAsync(args.AccountId, cancellationToken);
@@ -81,7 +84,8 @@ builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.S
 var host = WebHostOptions.Read(builder.Configuration);
 
 // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
-var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
+var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
+    "Testing") || BuildTimeDocument.IsGenerating;
 builder.AddModeratoMessaging(messaging =>
 {
     if (isLocal)

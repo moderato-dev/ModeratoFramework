@@ -6,7 +6,7 @@ Amendment decided 2026-12-16: error kinds + `problems.From`, guard-clause return
 
 Amendment decided 2026-12-20: endpoints answer with `ToOk`/`ToCreated`/`ToNoContent`/`ToResult` and override through `Problems` (#214)
 
-Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argument per line (MOD0108); a blank line after a guard clause (MOD0902) (#213)
+Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argument per line (MOD0108); a blank line after a guard clause (MOD0902); at most 120 columns (MOD0903) (#213)
 
 ## Context
 - ADR-0002 names `Result`, `Result<T>`, `Result<T, TError>` and union errors, not the API.

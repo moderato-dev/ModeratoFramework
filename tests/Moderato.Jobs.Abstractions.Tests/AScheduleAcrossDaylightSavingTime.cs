@@ -3,8 +3,8 @@ using System.Globalization;
 namespace Moderato.Jobs.Abstractions.Tests;
 
 /// <summary>
-/// Europe/Brussels, 2026: on 29 March local time jumps from 02:00 to 03:00 (01:00 UTC); on 25 October it falls back from
-/// 03:00 to 02:00 (01:00 UTC), so 02:00–02:59 happens twice (+02:00, then +01:00).
+/// Europe/Brussels, 2026: on 29 March local time jumps from 02:00 to 03:00 (01:00 UTC); on 25 October it falls back
+/// from 03:00 to 02:00 (01:00 UTC), so 02:00–02:59 happens twice (+02:00, then +01:00).
 /// </summary>
 public sealed class AScheduleAcrossDaylightSavingTime
 {
@@ -16,7 +16,9 @@ public sealed class AScheduleAcrossDaylightSavingTime
     {
         var schedule = JobSchedule.Cron(cron);
         var result = new List<DateTimeOffset>();
-        for (var next = schedule.GetNextOccurrence(At(after), Brussels); next <= At(until); next = schedule.GetNextOccurrence(next, Brussels))
+        for (var next = schedule.GetNextOccurrence(
+            At(after),
+            Brussels); next <= At(until); next = schedule.GetNextOccurrence(next, Brussels))
         {
             result.Add(next);
         }

@@ -8,9 +8,9 @@ using Moderato.Results;
 namespace Catalog.Application.Performances;
 
 /// <summary>
-/// SchedulePerformance: title and times at the edge, the hall, the hall's schedule around the times; the domain decides. Race:
-/// two performances scheduled at once into the same free slot can both pass (separate aggregates, no hall-wide lock); accepted
-/// and documented (reliability.md, "business limit without a hard invariant").
+/// SchedulePerformance: title and times at the edge, the hall, the hall's schedule around the times; the domain
+/// decides. Race: two performances scheduled at once into the same free slot can both pass (separate aggregates, no
+/// hall-wide lock); accepted and documented (reliability.md, "business limit without a hard invariant").
 /// </summary>
 /// <param name="halls">The halls.</param>
 /// <param name="performances">The performances.</param>

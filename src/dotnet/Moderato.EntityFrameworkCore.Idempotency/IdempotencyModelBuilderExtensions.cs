@@ -7,9 +7,9 @@ public static class IdempotencyModelBuilderExtensions
 {
     /// <summary>
     /// Maps <see cref="IdempotencyTables.TableName"/> into the model's default schema (the module's:
-    /// <c>modelBuilder.HasDefaultSchema("banking")</c>). Every column states its length, so a module's default string length
-    /// (<c>StringLengths.Default</c>) never changes it. Call it in <c>OnModelCreating</c>; the table comes from the module's
-    /// migration (<c>IdempotencyTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
+    /// <c>modelBuilder.HasDefaultSchema("banking")</c>). Every column states its length, so a module's default string
+    /// length (<c>StringLengths.Default</c>) never changes it. Call it in <c>OnModelCreating</c>; the table comes from
+    /// the module's migration (<c>IdempotencyTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
     /// </summary>
     /// <param name="modelBuilder">The module's model builder.</param>
     /// <returns>The same builder.</returns>

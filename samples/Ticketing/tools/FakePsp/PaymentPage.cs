@@ -16,7 +16,8 @@ public static class PaymentPage
               <form method="post" action="/sessions/{id}/pay"><button data-testid="psp-pay">Pay</button></form>
               <form method="post" action="/sessions/{id}/decline"><button data-testid="psp-decline">Decline</button></form>
               """
-            : $"<p data-testid=\"psp-status-{WebUtility.HtmlEncode(session.Status)}\">This session is <strong>{WebUtility.HtmlEncode(session.Status)}</strong>.</p>";
+            : $"<p data-testid=\"psp-status-{WebUtility.HtmlEncode(
+                session.Status)}\">This session is <strong>{WebUtility.HtmlEncode(session.Status)}</strong>.</p>";
         return $"""
             <!DOCTYPE html>
             <html lang="en">

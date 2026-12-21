@@ -7,8 +7,12 @@ public sealed class HealthEndpoints
 {
     private static async Task<(int Status, string Body)> GetAsync(TestHost host, string path)
     {
-        using var response = await host.CreateClient().GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
-        return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var response = await host.CreateClient().GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        return (
+            (int)response.StatusCode,
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -60,7 +64,9 @@ public sealed class HealthEndpoints
     public async Task A_delegate_check_can_be_registered_for_readiness()
     {
         await using var host = await TestHost.StartAsync(build: builder =>
-            builder.Services.AddHealthChecks().AddReadinessCheck("broker", _ => Task.FromResult(HealthCheckResult.Degraded("slow"))));
+            builder.Services.AddHealthChecks().AddReadinessCheck(
+                "broker",
+                _ => Task.FromResult(HealthCheckResult.Degraded("slow"))));
 
         var (status, body) = await GetAsync(host, ModeratoHealth.ReadyPath);
 
@@ -95,5 +101,8 @@ public sealed class HealthEndpoints
 public sealed class DatabaseDown : IHealthCheck
 {
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken) =>
-        Task.FromResult(HealthCheckResult.Unhealthy("connection string Server=prod-sql;Password=hunter2 failed", new InvalidOperationException("secret stack")));
+        Task.FromResult(
+            HealthCheckResult.Unhealthy(
+                "connection string Server=prod-sql;Password=hunter2 failed",
+                new InvalidOperationException("secret stack")));
 }

@@ -7,7 +7,8 @@ using Ticketing.Migrator;
 
 namespace Ticketing.FlowTests;
 
-// One set of connection strings for the host and the Migrator: a renamed one would migrate one database and run on another.
+// One set of connection strings for the host and the Migrator: a renamed one would migrate one database and run on
+// another.
 public sealed class SharingTheSettingsWithTheMigrator
 {
     [Fact]

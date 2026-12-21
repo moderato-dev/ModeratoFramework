@@ -13,14 +13,17 @@ public sealed class GuardClauseLayoutCodeFixProvider : CodeFixProvider
 {
     private const string EquivalenceKey = "Moderato.GuardClauseLayout";
 
-    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(DiagnosticIds.GuardClauseLayout);
+    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(
+        DiagnosticIds.GuardClauseLayout);
 
     public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        if (root?.FindNode(context.Span, getInnermostNodeForTie: true).FirstAncestorOrSelf<StatementSyntax>() is not { } statement)
+        if (root?.FindNode(
+            context.Span,
+            getInnermostNodeForTie: true).FirstAncestorOrSelf<StatementSyntax>() is not { } statement)
             return;
 
         context.RegisterCodeFix(
@@ -31,7 +34,11 @@ public sealed class GuardClauseLayoutCodeFixProvider : CodeFixProvider
             context.Diagnostics);
     }
 
-    private static async Task<Document> FixAsync(Document document, SyntaxNode root, StatementSyntax statement, CancellationToken cancellationToken)
+    private static async Task<Document> FixAsync(
+        Document document,
+        SyntaxNode root,
+        StatementSyntax statement,
+        CancellationToken cancellationToken)
     {
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var newLine = text.ToString().Contains("\r\n") ? SyntaxFactory.CarriageReturnLineFeed : SyntaxFactory.LineFeed;

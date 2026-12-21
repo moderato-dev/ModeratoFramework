@@ -47,7 +47,9 @@ public sealed class CustomerAccountsRepository(
     public Task<CustomerAccounts?> GetAsync(long customerId, CancellationToken cancellationToken) =>
         Task.FromResult(customer?.CustomerId == customerId ? customer : null);
 
-    public async Task<Result<ConcurrencyConflictError>> SaveAsync(CustomerAccounts accounts, CancellationToken cancellationToken)
+    public async Task<Result<ConcurrencyConflictError>> SaveAsync(
+        CustomerAccounts accounts,
+        CancellationToken cancellationToken)
     {
         await Task.Yield();
         if (hasConflict)

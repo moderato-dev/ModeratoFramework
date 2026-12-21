@@ -18,5 +18,7 @@ public sealed class CustomerAccountsHandler(
     /// <returns>The page, or <see cref="CustomerErrors.NotFound"/>.</returns>
     public async Task<Result<PagedResult<AccountListItem>, CustomerErrors.NotFound>> HandleAsync(
         CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken) =>
-        await store.GetAsync(customerId, query, cancellationToken) is { } page ? page : new CustomerErrors.NotFound(customerId);
+        await store.GetAsync(customerId, query, cancellationToken) is { } page
+            ? page
+            : new CustomerErrors.NotFound(customerId);
 }

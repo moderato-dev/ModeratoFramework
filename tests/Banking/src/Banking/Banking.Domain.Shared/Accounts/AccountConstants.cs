@@ -1,6 +1,8 @@
 namespace Banking.Domain.Shared.Accounts;
 
-/// <summary>Limits and amounts of an account, shared by the domain, data annotations, the EF Core mapping and the lookups.</summary>
+/// <summary>
+/// Limits and amounts of an account, shared by the domain, data annotations, the EF Core mapping and the lookups.
+/// </summary>
 public static class AccountConstants
 {
     /// <summary>Most open accounts per customer.</summary>

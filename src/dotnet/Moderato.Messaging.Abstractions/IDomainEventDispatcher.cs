@@ -3,8 +3,9 @@ using Moderato.Domain;
 namespace Moderato.Messaging.Abstractions;
 
 /// <summary>
-/// Runs the registered <see cref="IDomainEventHandler{TEvent}"/>s for dequeued domain events. Called by the repository before
-/// <c>SaveChanges</c>: <c>await dispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, cancellationToken)</c>.
+/// Runs the registered <see cref="IDomainEventHandler{TEvent}"/>s for dequeued domain events. Called by the repository
+/// before <c>SaveChanges</c>: <c>await dispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox,
+/// cancellationToken)</c>.
 /// </summary>
 public interface IDomainEventDispatcher
 {

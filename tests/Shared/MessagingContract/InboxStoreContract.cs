@@ -4,12 +4,16 @@ namespace Moderato.Messaging.Contract;
 /// <summary>An inbox store under test, over one shared database (or memory).</summary>
 public interface IInboxStoreFixture : IAsyncDisposable
 {
-    /// <summary>A store in a new unit of work (a new DI scope / DbContext), as the pump uses one per delivery.</summary>
+    /// <summary>
+    /// A store in a new unit of work (a new DI scope / DbContext), as the pump uses one per delivery.
+    /// </summary>
     /// <returns>The store.</returns>
     IInboxStore OpenStore();
 }
 
-/// <summary>What every <see cref="IInboxStore"/> must do. Derive and create an empty store in <see cref="CreateFixtureAsync"/>.</summary>
+/// <summary>
+/// What every <see cref="IInboxStore"/> must do. Derive and create an empty store in <see cref="CreateFixtureAsync"/>.
+/// </summary>
 public abstract class InboxStoreContract
 {
     private const string Subscription = "alpha.contract.happened.v1";

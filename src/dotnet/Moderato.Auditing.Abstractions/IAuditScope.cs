@@ -3,15 +3,17 @@ using Moderato.Auditing.Primitives;
 namespace Moderato.Auditing.Abstractions;
 
 /// <summary>
-/// A business action being audited (<c>audit.accounts.opened</c>), like an OpenTelemetry activity: ambient while it is open,
-/// its records are children of it. Dispose it to end it; the parent scope (if any) becomes current again.
+/// A business action being audited (<c>audit.accounts.opened</c>), like an OpenTelemetry activity: ambient while it is
+/// open, its records are children of it. Dispose it to end it; the parent scope (if any) becomes current again.
 /// </summary>
 public interface IAuditScope : IDisposable
 {
     /// <summary>The scope ID.</summary>
     AuditScopeId Id { get; }
 
-    /// <summary>The scope this one runs in: a synchronous caller, or the scope that published the message or scheduled the job.</summary>
+    /// <summary>
+    /// The scope this one runs in: a synchronous caller, or the scope that published the message or scheduled the job.
+    /// </summary>
     AuditScopeId? ParentId { get; }
 
     /// <summary>The business action key, translated on read (<c>audit.accounts.opened</c>).</summary>

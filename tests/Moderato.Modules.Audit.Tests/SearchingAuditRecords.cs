@@ -11,8 +11,8 @@ using Moderato.Testing.Integration;
 namespace Moderato.Modules.Audit.Tests;
 
 /// <summary>
-/// <c>QUERY /api/moderato/audit/records</c>: the caller's tenant's records, by object, user, scope, trace, time range or action; newest first in
-/// a stable order; keys and typed values, never translated text.
+/// <c>QUERY /api/moderato/audit/records</c>: the caller's tenant's records, by object, user, scope, trace, time range
+/// or action; newest first in a stable order; keys and typed values, never translated text.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -50,7 +50,9 @@ public sealed class SearchingAuditRecords(
         var changed = await StoreAsync(Records.Note(_app.Time, entityId: "history-1", action: "changed"));
         await StoreAsync(Records.Note(_app.Time, entityId: "history-2"));
 
-        var page = await SearchAsync("acme", new AuditRecordsQuery { Module = "notes", EntityType = "note", EntityId = "history-1" });
+        var page = await SearchAsync(
+            "acme",
+            new AuditRecordsQuery { Module = "notes", EntityType = "note", EntityId = "history-1" });
 
         Assert.Equal([changed.RecordId, created.RecordId], page.Items.Select(r => r.RecordId));
     }
@@ -102,7 +104,9 @@ public sealed class SearchingAuditRecords(
         var inside = await StoreAsync(Records.Note(_app.Time, scopeId: scope, occurredAt: start.AddHours(23)));
         await StoreAsync(Records.Note(_app.Time, scopeId: scope, occurredAt: start.AddDays(1)));
 
-        var page = await SearchAsync("acme", new AuditRecordsQuery { ScopeId = scope, OccurredFrom = start, OccurredBefore = start.AddDays(1) });
+        var page = await SearchAsync(
+            "acme",
+            new AuditRecordsQuery { ScopeId = scope, OccurredFrom = start, OccurredBefore = start.AddDays(1) });
 
         Assert.Equal([inside.RecordId, atStart.RecordId], page.Items.Select(r => r.RecordId));
     }
@@ -142,18 +146,29 @@ public sealed class SearchingAuditRecords(
         var record = await StoreAsync(Records.Note(_app.Time, entityId: "typed-1"));
         using var client = _app.CreateAuditor("acme");
 
-        using var response = await client.QueryAsJsonAsync(AuditRecords, new AuditRecordsQuery { EntityId = "typed-1" }, Token);
+        using var response = await client.QueryAsJsonAsync(
+            AuditRecords,
+            new AuditRecordsQuery { EntityId = "typed-1" },
+            Token);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Token));
         var item = Assert.Single(json.RootElement.GetProperty("items").EnumerateArray());
         Assert.Equal(record.RecordId, item.GetProperty("recordId").GetGuid());
         Assert.Equal("audit.notes.written", item.GetProperty("scopeKey").GetString());
-        Assert.Equal("""{"kind":"wholeNumber","value":"3"}""", item.GetProperty("scopeParameters").GetProperty("noteCount").GetRawText());
+        Assert.Equal(
+            """{"kind":"wholeNumber","value":"3"}""",
+            item.GetProperty("scopeParameters").GetProperty("noteCount").GetRawText());
         Assert.Equal(
             """{"field":"text","oldValue":null,"newValue":{"kind":"text","value":"Hello"},"isValueExcluded":false}""",
             item.GetProperty("changes")[0].GetRawText());
-        Assert.Equal(("user-42", "notes", "note", "created"), (item.GetProperty("userId").GetString(), item.GetProperty("module").GetString(), item.GetProperty("entityType").GetString(), item.GetProperty("action").GetString()));
+        Assert.Equal(
+            ("user-42", "notes", "note", "created"),
+            (
+                item.GetProperty("userId").GetString(),
+                item.GetProperty("module").GetString(),
+                item.GetProperty("entityType").GetString(),
+                item.GetProperty("action").GetString()));
     }
 
     [Fact]
@@ -161,7 +176,10 @@ public sealed class SearchingAuditRecords(
     {
         using var client = _app.CreateAuditor("acme");
 
-        using var response = await client.QueryAsJsonAsync(AuditRecords, new AuditRecordsQuery { PageSize = PageRequest.MaxPageSize + 1 }, Token);
+        using var response = await client.QueryAsJsonAsync(
+            AuditRecords,
+            new AuditRecordsQuery { PageSize = PageRequest.MaxPageSize + 1 },
+            Token);
 
         await response.AssertValidationProblemAsync(nameof(PageRequest.PageSize));
     }
@@ -174,14 +192,18 @@ public sealed class SearchingAuditRecords(
         await StoreAsync(Records.Note(_app.Time, tenantId: "acme", scopeId: scope));
         await using var hostScope = _app.Services.CreateAsyncScope();
 
-        var page = await hostScope.ServiceProvider.GetRequiredService<AuditRecordSearch>().SearchAsync(new AuditRecordsQuery { ScopeId = scope }, Token);
+        var page = await hostScope.ServiceProvider.GetRequiredService<AuditRecordSearch>().SearchAsync(
+            new AuditRecordsQuery { ScopeId = scope },
+            Token);
 
         Assert.Equal([host.RecordId], page.Items.Select(r => r.RecordId));
     }
 
     private Guid NewScope() => Guid.CreateVersion7(_app.Time.GetUtcNow());
 
-    private async Task<AuditRecordedIntegrationEvent> StoreAsync(AuditRecordedIntegrationEvent record, string? tenantId = "acme")
+    private async Task<AuditRecordedIntegrationEvent> StoreAsync(
+        AuditRecordedIntegrationEvent record,
+        string? tenantId = "acme")
     {
         var delivered = await _app.DeliverAsync(record, tenantId);
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);

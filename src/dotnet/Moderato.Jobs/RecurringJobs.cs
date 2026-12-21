@@ -10,7 +10,12 @@ internal sealed class RecurringJobs(
 ) : IRecurringJobs
 {
     public Task AddOrUpdateAsync<TArgs>(
-        string id, TArgs args, JobSchedule schedule, string ianaTimeZone, RecurringScope scope, CancellationToken cancellationToken)
+        string id,
+        TArgs args,
+        JobSchedule schedule,
+        string ianaTimeZone,
+        RecurringScope scope,
+        CancellationToken cancellationToken)
         where TArgs : notnull
     {
         JobNames.EnsureValid(id, nameof(id));
@@ -22,7 +27,13 @@ internal sealed class RecurringJobs(
 
         JobTimeZones.Find(ianaTimeZone, nameof(ianaTimeZone));
         var registration = registry.GetByArgs(typeof(TArgs));
-        var definition = new RecurringJobDefinition(id, registration.Name, serializer.Serialize(args), schedule.Expression, ianaTimeZone, scope);
+        var definition = new RecurringJobDefinition(
+            id,
+            registration.Name,
+            serializer.Serialize(args),
+            schedule.Expression,
+            ianaTimeZone,
+            scope);
         return backend.AddOrUpdateAsync(definition, cancellationToken);
     }
 

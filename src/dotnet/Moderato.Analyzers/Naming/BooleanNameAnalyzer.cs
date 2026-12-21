@@ -47,7 +47,9 @@ public sealed class BooleanNameAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeProperty(SymbolAnalysisContext context)
     {
         var property = (IPropertySymbol)context.Symbol;
-        if (property.IsIndexer || property.IsImplicitlyDeclared || !IsChosenName(property) || IsRecordPositional(property, context.CancellationToken))
+        if (property.IsIndexer || property.IsImplicitlyDeclared || !IsChosenName(property) || IsRecordPositional(
+            property,
+            context.CancellationToken))
             return;
 
         Check(context, property.Type, property.Name, "property", property.Locations);
@@ -76,14 +78,20 @@ public sealed class BooleanNameAnalyzer : DiagnosticAnalyzer
 
         foreach (var parameter in method.Parameters)
         {
-            if (parameter.IsImplicitlyDeclared || (method.IsExtensionMethod && parameter.Ordinal == 0) || parameter.Name == "disposing")
+            if (parameter.IsImplicitlyDeclared || (method.IsExtensionMethod && parameter.Ordinal == 0)
+                || parameter.Name == "disposing")
                 continue;
 
             Check(context, parameter.Type, parameter.Name, "parameter", parameter.Locations);
         }
     }
 
-    private static void Check(SymbolAnalysisContext context, ITypeSymbol type, string name, string kind, ImmutableArray<Location> locations)
+    private static void Check(
+        SymbolAnalysisContext context,
+        ITypeSymbol type,
+        string name,
+        string kind,
+        ImmutableArray<Location> locations)
     {
         if (!IsBoolean(type) || HasBooleanPrefix(name) || locations.IsDefaultOrEmpty || !locations[0].IsInSource)
             return;

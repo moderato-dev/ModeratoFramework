@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace Reservations.Domain.Shared.Orders;
 
-/// <summary>Why an order was cancelled (Payments refunds a paid order cancelled for <see cref="PerformanceCancelled"/>).</summary>
+/// <summary>
+/// Why an order was cancelled (Payments refunds a paid order cancelled for <see cref="PerformanceCancelled"/>).
+/// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<CancellationReason>))]
 public enum CancellationReason
 {

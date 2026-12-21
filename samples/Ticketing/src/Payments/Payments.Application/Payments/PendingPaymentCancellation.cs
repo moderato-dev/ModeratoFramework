@@ -5,9 +5,10 @@ using Payments.Domain.Shared.Payments;
 namespace Payments.Application.Payments;
 
 /// <summary>
-/// Cancels an order's pending payment: at the PSP first (when its session is open), then here. When the PSP says the buyer already
-/// completed the session, the payment stays pending: the notification follows (a success is then refunded through Reservations'
-/// rejection). No payment, or one that is no longer pending: nothing to do. Shared by the order-expired and order-cancelled subscribers.
+/// Cancels an order's pending payment: at the PSP first (when its session is open), then here. When the PSP says the
+/// buyer already completed the session, the payment stays pending: the notification follows (a success is then refunded
+/// through Reservations' rejection). No payment, or one that is no longer pending: nothing to do. Shared by the
+/// order-expired and order-cancelled subscribers.
 /// </summary>
 /// <param name="payments">The payments.</param>
 /// <param name="provider">The PSP.</param>

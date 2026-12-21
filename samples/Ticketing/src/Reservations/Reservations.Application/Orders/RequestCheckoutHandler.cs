@@ -9,7 +9,10 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>RequestCheckout: the buyer's details at the edge, then the order fixes its amount and raises the checkout event (→ outbox → Payments).</summary>
+/// <summary>
+/// RequestCheckout: the buyer's details at the edge, then the order fixes its amount and raises the checkout event (→
+/// outbox → Payments).
+/// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>
 /// <param name="user">The current user.</param>
@@ -26,7 +29,10 @@ public sealed class RequestCheckoutHandler(
     /// <param name="request">The buyer.</param>
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>Success, or why checkout was refused.</returns>
-    public async Task<Result<RequestCheckoutError>> HandleAsync(OrderId orderId, RequestCheckoutRequest request, CancellationToken cancellationToken)
+    public async Task<Result<RequestCheckoutError>> HandleAsync(
+        OrderId orderId,
+        RequestCheckoutRequest request,
+        CancellationToken cancellationToken)
     {
         var buyer = Buyer.Create(request.BuyerEmail, request.BuyerName);
         if (buyer.IsFailure)

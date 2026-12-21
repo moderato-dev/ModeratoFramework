@@ -31,12 +31,19 @@ public sealed class SerializingIdsAsJson
     [Fact]
     public void A_payload_with_ids_round_trips()
     {
-        var transfer = new Transfer(Account, new CustomerId(42), new BranchId(7), TenantId.From("acme"), Approver: null);
+        var transfer = new Transfer(
+            Account,
+            new CustomerId(42),
+            new BranchId(7),
+            TenantId.From("acme"),
+            Approver: null);
 
         var json = JsonSerializer.Serialize(transfer, Options);
 
         Assert.Equal(
-            """{"From":"0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47","Customer":42,"Branch":7,"Tenant":"acme","Approver":null}""",
+            """
+            {"From":"0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47","Customer":42,"Branch":7,"Tenant":"acme","Approver":null}
+            """,
             json);
         Assert.Equal(transfer, JsonSerializer.Deserialize<Transfer>(json, Options));
     }
@@ -74,12 +81,15 @@ public sealed class SerializingIdsAsJson
 
     [Fact]
     public void An_invalid_dictionary_key_is_a_JsonException() =>
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Dictionary<CustomerId, int>>("""{"abc":1}""", Options));
+        Assert.Throws<JsonException>(
+            () => JsonSerializer.Deserialize<Dictionary<CustomerId, int>>("""{"abc":1}""", Options));
 
     [Fact]
     public void Each_id_names_its_generated_converter_in_a_JsonConverter_attribute()
     {
-        var attribute = typeof(CustomerId).GetCustomAttributes(typeof(JsonConverterAttribute), inherit: false).Cast<JsonConverterAttribute>().Single();
+        var attribute = typeof(CustomerId).GetCustomAttributes(
+            typeof(JsonConverterAttribute),
+            inherit: false).Cast<JsonConverterAttribute>().Single();
 
         Assert.Equal(typeof(CustomerIdJsonConverter), attribute.ConverterType);
     }

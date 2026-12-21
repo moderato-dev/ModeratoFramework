@@ -7,7 +7,10 @@ namespace Moderato.ServiceDefaults.Tests;
 
 public sealed class BufferingRequestLogs
 {
-    private static void Chatty(WebApplication app, string path, Func<HttpContext, Microsoft.AspNetCore.Http.IResult> answer) =>
+    private static void Chatty(
+        WebApplication app,
+        string path,
+        Func<HttpContext, Microsoft.AspNetCore.Http.IResult> answer) =>
         app.MapGet(path, (HttpContext context, ILoggerFactory factory) =>
         {
             var log = factory.CreateLogger("Banking");
@@ -17,7 +20,9 @@ public sealed class BufferingRequestLogs
             return answer(context);
         });
 
-    private static Task<TestHost> HostWith(Action<WebApplication> endpoints, Action<WebApplicationBuilder>? build = null) =>
+    private static Task<TestHost> HostWith(
+        Action<WebApplication> endpoints,
+        Action<WebApplicationBuilder>? build = null) =>
         TestHost.StartAsync(map: routes => endpoints((WebApplication)routes), build: build);
 
     [Fact]
@@ -25,7 +30,9 @@ public sealed class BufferingRequestLogs
     {
         await using var host = await HostWith(app => Chatty(app, "/ok", _ => TypedResults.Ok()));
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/ok", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/ok", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.True(response.IsSuccessStatusCode);
         Assert.Contains("information line", host.Logs.Messages);
@@ -38,7 +45,9 @@ public sealed class BufferingRequestLogs
     {
         await using var host = await HostWith(app => Chatty(app, "/boom", _ => TypedResults.StatusCode(500)));
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(500, (int)response.StatusCode);
         Assert.Contains("debug detail", host.Logs.Messages);
@@ -48,7 +57,8 @@ public sealed class BufferingRequestLogs
     [Fact]
     public async Task An_unhandled_exception_flushes_the_buffered_logs()
     {
-        await using var host = await HostWith(app => Chatty(app, "/throws", _ => throw new InvalidOperationException("boom")));
+        await using var host = await HostWith(
+            app => Chatty(app, "/throws", _ => throw new InvalidOperationException("boom")));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             host.CreateClient().GetAsync(new Uri("/throws", UriKind.Relative), TestContext.Current.CancellationToken));
@@ -61,7 +71,9 @@ public sealed class BufferingRequestLogs
     {
         await using var host = await HostWith(app => Chatty(app, "/bad", _ => TypedResults.BadRequest()));
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/bad", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/bad", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(400, (int)response.StatusCode);
         Assert.Contains("debug detail", host.Logs.Messages);
@@ -86,7 +98,9 @@ public sealed class BufferingRequestLogs
         var client = host.CreateClient();
 
         using var good = await client.GetAsync(new Uri("/ok", UriKind.Relative), TestContext.Current.CancellationToken);
-        using var bad = await client.GetAsync(new Uri("/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var bad = await client.GetAsync(
+            new Uri("/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Contains("debug of the failing request", host.Logs.Messages);
         Assert.DoesNotContain("debug of the good request", host.Logs.Messages);
@@ -95,7 +109,8 @@ public sealed class BufferingRequestLogs
     [Fact]
     public async Task After_a_failure_the_next_successful_request_is_buffered_again()
     {
-        // Guards the library's AutoFlushDuration: a non-zero window would write everything for a while after a flush (observed: the default is none).
+        // Guards the library's AutoFlushDuration: a non-zero window would write everything for a while after a flush
+        // (observed: the default is none).
         await using var host = await HostWith(app =>
         {
             Chatty(app, "/boom", _ => TypedResults.StatusCode(500));
@@ -107,7 +122,9 @@ public sealed class BufferingRequestLogs
         });
         var client = host.CreateClient();
 
-        using var bad = await client.GetAsync(new Uri("/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var bad = await client.GetAsync(
+            new Uri("/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
         using var good = await client.GetAsync(new Uri("/ok", UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("debug after the failure", host.Logs.Messages);
@@ -123,7 +140,9 @@ public sealed class BufferingRequestLogs
                 return TypedResults.Ok();
             }));
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/warn", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/warn", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Contains("a warning", host.Logs.Messages);
     }
@@ -148,7 +167,9 @@ public sealed class BufferingRequestLogs
             map: routes => Chatty((WebApplication)routes, "/ok", _ => TypedResults.Ok()),
             configure: options => options.LogBuffering.IsEnabled = false);
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/ok", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/ok", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.True(response.IsSuccessStatusCode);
         Assert.DoesNotContain("debug detail", host.Logs.Messages);
@@ -161,7 +182,9 @@ public sealed class BufferingRequestLogs
             map: routes => Chatty((WebApplication)routes, "/bad", _ => TypedResults.BadRequest()),
             configure: options => options.LogBuffering.FlushFromStatusCode = 500);
 
-        using var response = await host.CreateClient().GetAsync(new Uri("/bad", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/bad", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(400, (int)response.StatusCode);
         Assert.DoesNotContain("debug detail", host.Logs.Messages);

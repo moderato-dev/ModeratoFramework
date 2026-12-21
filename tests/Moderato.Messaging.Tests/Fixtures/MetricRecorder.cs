@@ -3,10 +3,13 @@ using System.Diagnostics.Metrics;
 
 namespace Moderato.Messaging.Tests.Fixtures;
 
-/// <summary>Records the measurements of the messaging meter. Listeners are global: filter on your own module tag.</summary>
+/// <summary>
+/// Records the measurements of the messaging meter. Listeners are global: filter on your own module tag.
+/// </summary>
 public sealed class MetricRecorder : IDisposable
 {
-    private readonly ConcurrentQueue<(string Instrument, double Value, IReadOnlyDictionary<string, object?> Tags)> _measurements = new();
+    private readonly ConcurrentQueue<(string Instrument, double Value, IReadOnlyDictionary<string, object?> Tags)>
+        _measurements = new();
     private readonly MeterListener _listener = new();
 
     public MetricRecorder()
@@ -24,14 +27,22 @@ public sealed class MetricRecorder : IDisposable
         _listener.Start();
     }
 
-    /// <summary>The sum of a counter, or the last value of a gauge, for measurements tagged with <paramref name="module"/>.</summary>
+    /// <summary>
+    /// The sum of a counter, or the last value of a gauge, for measurements tagged with <paramref name="module"/>.
+    /// </summary>
     public double Sum(string instrument, string module) =>
-        _measurements.Where(m => m.Instrument == instrument && Equals(m.Tags.GetValueOrDefault(MessagingTelemetry.ModuleTag), module)).Sum(m => m.Value);
+        _measurements.Where(
+            m => m.Instrument == instrument && Equals(
+                m.Tags.GetValueOrDefault(MessagingTelemetry.ModuleTag),
+                module)).Sum(m => m.Value);
 
     public double? Last(string instrument, string module)
     {
         RecordObservables();
-        return _measurements.LastOrDefault(m => m.Instrument == instrument && Equals(m.Tags.GetValueOrDefault(MessagingTelemetry.ModuleTag), module)) is { Instrument: not null } last
+        return _measurements.LastOrDefault(
+            m => m.Instrument == instrument && Equals(
+                m.Tags.GetValueOrDefault(MessagingTelemetry.ModuleTag),
+                module)) is { Instrument: not null } last
             ? last.Value
             : null;
     }

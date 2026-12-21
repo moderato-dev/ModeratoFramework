@@ -74,7 +74,8 @@ internal static class ResultsStandIn
         }
         """;
 
-    private static readonly Lazy<Task<MetadataReference>> Compiled = new(() => Assemblies.CompileAsync("Moderato.Results", Source));
+    private static readonly Lazy<Task<MetadataReference>> Compiled = new(
+        () => Assemblies.CompileAsync("Moderato.Results", Source));
 
     public static Task<MetadataReference> ReferenceAsync() => Compiled.Value;
 }

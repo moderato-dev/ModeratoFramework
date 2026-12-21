@@ -15,7 +15,10 @@ public sealed class ListHallsEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/halls",
-            async ([AsParameters] ListHallsQuery query, [FromServices] ListHallsHandler handler, CancellationToken cancellationToken) =>
+            async (
+                [AsParameters] ListHallsQuery query,
+                [FromServices] ListHallsHandler handler,
+                CancellationToken cancellationToken) =>
                 TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("ListHalls")
            .WithSummary("Lists the halls by name, then ID; optional name search.")

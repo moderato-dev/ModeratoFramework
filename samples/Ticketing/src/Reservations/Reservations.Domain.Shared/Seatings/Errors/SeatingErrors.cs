@@ -13,7 +13,10 @@ public static partial class SeatingErrors
     /// <param name="Reason">Why.</param>
     public sealed record SalesClosed(SalesClosedReason Reason) : StateConflictError("seatings.sales-closed");
 
-    /// <summary>No tickets are on sale for this performance (unknown, not on sale yet, or another tenant's): 404 on its seat map, 422 in an order.</summary>
+    /// <summary>
+    /// No tickets are on sale for this performance (unknown, not on sale yet, or another tenant's): 404 on its seat
+    /// map, 422 in an order.
+    /// </summary>
     /// <param name="PerformanceId">The performance asked for.</param>
     public sealed record NotFound(PerformanceId PerformanceId) : NotFoundError("seatings.not-found");
 
@@ -26,7 +29,9 @@ public static partial class SeatingErrors
     /// <param name="Maximum">The maximum.</param>
     public sealed record TooManySeats(int Requested, int Maximum) : RuleViolationError("seatings.too-many-seats");
 
-    /// <summary>An order names a performance whose tickets are not on sale (unknown, not on sale yet, or another tenant's).</summary>
+    /// <summary>
+    /// An order names a performance whose tickets are not on sale (unknown, not on sale yet, or another tenant's).
+    /// </summary>
     /// <param name="PerformanceId">The performance named.</param>
     public sealed record Unknown(PerformanceId PerformanceId) : InvalidReferenceError("seatings.unknown");
 

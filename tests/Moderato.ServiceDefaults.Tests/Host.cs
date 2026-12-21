@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.ServiceDefaults.Tests;
 
-/// <summary>A minimal host with the defaults on a <see cref="TestServer"/>, the way an app's Program.cs wires them.</summary>
+/// <summary>
+/// A minimal host with the defaults on a <see cref="TestServer"/>, the way an app's Program.cs wires them.
+/// </summary>
 internal sealed class TestHost : IAsyncDisposable
 {
     private readonly WebApplication _app;

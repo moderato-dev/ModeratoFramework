@@ -2,7 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>Completes the given answers (file + flags) in schema order: asked for when a prompter is given, else the default.</summary>
+/// <summary>
+/// Completes the given answers (file + flags) in schema order: asked for when a prompter is given, else the default.
+/// </summary>
 internal static class Answers
 {
     public static JsonObject Resolve(AppSchema schema, JsonObject given, Prompter? prompter)
@@ -22,7 +24,9 @@ internal static class Answers
     }
 }
 
-/// <summary>Asks a person for one value at a time; an empty line takes the default, an invalid answer is asked again.</summary>
+/// <summary>
+/// Asks a person for one value at a time; an empty line takes the default, an invalid answer is asked again.
+/// </summary>
 internal sealed class Prompter(
     TextReader input,
     TextWriter output
@@ -39,7 +43,8 @@ internal sealed class Prompter(
             if (line is null)
             {
                 return property.Default?.DeepClone()
-                    ?? throw new InvalidOperationException($"{property.Name}: required, and the input ended before it was given.");
+                    ?? throw new InvalidOperationException(
+                        $"{property.Name}: required, and the input ended before it was given.");
             }
 
             if (line.Length == 0 && property.Default is not null)
@@ -55,7 +60,9 @@ internal sealed class Prompter(
 
     private static string Question(SchemaProperty property)
     {
-        var choices = property.Type == "boolean" ? " [y/n]" : property.Enum.Count > 0 ? $" [{string.Join(" | ", property.Enum)}]" : "";
+        var choices = property.Type == "boolean"
+            ? " [y/n]"
+            : property.Enum.Count > 0 ? $" [{string.Join(" | ", property.Enum)}]" : "";
         var fallback = property.Default switch
         {
             null => "",

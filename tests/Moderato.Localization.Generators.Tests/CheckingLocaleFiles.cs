@@ -9,19 +9,26 @@ public sealed class CheckingLocaleFiles
     [Fact]
     public void MODL005_invalid_icu_reports_reason_line_and_column()
     {
-        var run = GeneratorHarness.Run("namespace Banking;", (Samples.EnglishPath, "{\n  \"a.b\": \"ok\",\n  \"a.c\": \"Broken {name\"\n}"));
+        var run = GeneratorHarness.Run(
+            "namespace Banking;",
+            (Samples.EnglishPath, "{\n  \"a.b\": \"ok\",\n  \"a.c\": \"Broken {name\"\n}"));
 
         var diagnostic = run.Single("MODL005");
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(Samples.EnglishPath, diagnostic.Location.GetLineSpan().Path);
         Assert.Equal(new LinePosition(2, 22), diagnostic.Location.GetLineSpan().StartLinePosition);
-        Assert.Contains("Expected ',' or '}'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains(
+            "Expected ',' or '}'",
+            diagnostic.GetMessage(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
     }
 
     [Fact]
     public void MODL005_position_accounts_for_json_escapes()
     {
-        var run = GeneratorHarness.Run("namespace Banking;", (Samples.EnglishPath, "{\n  \"a.b\": \"ok\",\n  \"a.c\": \"Say \\\"hi\\\" \\u007Bname\"\n}"));
+        var run = GeneratorHarness.Run(
+            "namespace Banking;",
+            (Samples.EnglishPath, "{\n  \"a.b\": \"ok\",\n  \"a.c\": \"Say \\\"hi\\\" \\u007Bname\"\n}"));
 
         Assert.Equal(new LinePosition(2, 31), run.Single("MODL005").Location.GetLineSpan().StartLinePosition);
     }
@@ -37,23 +44,33 @@ public sealed class CheckingLocaleFiles
     [Fact]
     public void MODL006_translation_key_that_is_not_in_the_base_file()
     {
-        var run = Samples.Run(dutch: Samples.Dutch.Replace("{\n", "{\n  \"accounts.extra\": \"Extra\",\n", StringComparison.Ordinal));
+        var run = Samples.Run(
+            dutch: Samples.Dutch.Replace("{\n", "{\n  \"accounts.extra\": \"Extra\",\n", StringComparison.Ordinal));
 
         var diagnostic = run.Single("MODL006");
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(Samples.DutchPath, diagnostic.Location.GetLineSpan().Path);
-        Assert.Contains("'accounts.extra'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains(
+            "'accounts.extra'",
+            diagnostic.GetMessage(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
     }
 
     [Fact]
     public void MODL007_base_key_without_translation_is_a_warning()
     {
-        var run = Samples.Run(dutch: """{ "accounts.max-reached": "Max {maximum} {actual}", "accounts.name-invalid": "{reason, select, other {x}}" }""");
+        var run = Samples.Run(
+            dutch: """
+                { "accounts.max-reached": "Max {maximum} {actual}", "accounts.name-invalid": "{reason, select, other {x}}" }
+                """);
 
         var diagnostic = run.Single("MODL007");
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal(Samples.EnglishPath, diagnostic.Location.GetLineSpan().Path);
-        Assert.Contains("'audit.accounts.opened'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains(
+            "'audit.accounts.opened'",
+            diagnostic.GetMessage(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
         Assert.Contains("'nl'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
@@ -62,7 +79,13 @@ public sealed class CheckingLocaleFiles
     {
         var run = GeneratorHarness.Run(
             [Samples.Errors],
-            [(Samples.EnglishPath, Samples.English), (Samples.DutchPath, Samples.Dutch), ("/src/Banking.Domain.Shared/locales/nl-BE.json", """{ "audit.accounts.opened": "Rekening {accountName} geopend (BE)" }""")]);
+            [
+                (Samples.EnglishPath, Samples.English),
+                (Samples.DutchPath, Samples.Dutch),
+                (
+                    "/src/Banking.Domain.Shared/locales/nl-BE.json",
+                    """{ "audit.accounts.opened": "Rekening {accountName} geopend (BE)" }""")
+            ]);
 
         Assert.Empty(run.GeneratorDiagnostics);
     }
@@ -81,7 +104,9 @@ public sealed class CheckingLocaleFiles
     [Fact]
     public void MODL009_duplicate_key_in_one_file()
     {
-        var run = GeneratorHarness.Run("namespace Banking;", (Samples.EnglishPath, "{\n  \"a.b\": \"one\",\n  \"a.b\": \"two\"\n}"));
+        var run = GeneratorHarness.Run(
+            "namespace Banking;",
+            (Samples.EnglishPath, "{\n  \"a.b\": \"one\",\n  \"a.b\": \"two\"\n}"));
 
         var diagnostic = run.Single("MODL009");
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
@@ -93,9 +118,15 @@ public sealed class CheckingLocaleFiles
     {
         var run = GeneratorHarness.Run(
             ["namespace Banking;"],
-            [("/src/Banking/Accounts/locales/en.json", """{ "a.b": "one" }"""), ("/src/Banking/Customers/locales/en.json", """{ "a.b": "two" }""")]);
+            [
+                ("/src/Banking/Accounts/locales/en.json", """{ "a.b": "one" }"""),
+                ("/src/Banking/Customers/locales/en.json", """{ "a.b": "two" }""")
+            ]);
 
-        Assert.Contains("Accounts", run.Single("MODL009").GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains(
+            "Accounts",
+            run.Single("MODL009").GetMessage(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -105,7 +136,9 @@ public sealed class CheckingLocaleFiles
             [Samples.Errors],
             [
                 ("/src/Banking/Accounts/locales/en.json", """{ "accounts.max-reached": "{maximum} {actual}" }"""),
-                ("/src/Banking/Naming/locales/en.json", """{ "accounts.name-invalid": "{reason, select, other {x}}" }"""),
+                (
+                    "/src/Banking/Naming/locales/en.json",
+                    """{ "accounts.name-invalid": "{reason, select, other {x}}" }"""),
             ]);
 
         Assert.Empty(run.GeneratorDiagnostics);
@@ -161,7 +194,10 @@ public sealed class CheckingLocaleFiles
     {
         var run = GeneratorHarness.Run(
             [Samples.Errors],
-            [(Samples.DutchPath, Samples.Dutch), ("/src/Banking.Domain.Shared/locales/fr.json", """{ "accounts.max-reached": "{maximum} {actual}" }""")],
+            [
+                (Samples.DutchPath, Samples.Dutch),
+                ("/src/Banking.Domain.Shared/locales/fr.json", """{ "accounts.max-reached": "{maximum} {actual}" }""")
+            ],
             baseLanguage: "nl");
 
         Assert.Equal(["MODL007", "MODL007"], run.Ids);

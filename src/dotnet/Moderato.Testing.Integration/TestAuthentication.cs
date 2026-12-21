@@ -27,7 +27,9 @@ public static class TestAuthentication
         if (services.Any(descriptor => descriptor.ServiceType == typeof(TestAuthenticationHandler)))
             return services;
 
-        services.AddAuthentication().AddScheme<TestAuthenticationOptions, TestAuthenticationHandler>(SchemeName, configure);
+        services.AddAuthentication().AddScheme<TestAuthenticationOptions, TestAuthenticationHandler>(
+            SchemeName,
+            configure);
         services.PostConfigure<AuthenticationOptions>(options =>
         {
             options.DefaultScheme = SchemeName;

@@ -31,6 +31,7 @@ internal sealed class MultiTenancyOptionsValidator : IValidateOptions<MultiTenan
         var results = new List<ValidationResult>();
         Validator.TryValidateObject(instance, new ValidationContext(instance), results, validateAllProperties: true);
         failures.AddRange(results.Select(result =>
-            $"{MultiTenancyOptions.SectionName}: {prefix}{string.Join(",", result.MemberNames)}: {result.ErrorMessage}"));
+            $"{MultiTenancyOptions.SectionName}: {prefix}{string.Join(",", result.MemberNames)}: "
+            + $"{result.ErrorMessage}"));
     }
 }

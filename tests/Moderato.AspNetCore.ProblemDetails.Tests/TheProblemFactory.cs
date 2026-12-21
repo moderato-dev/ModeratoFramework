@@ -9,7 +9,8 @@ namespace Moderato.AspNetCore.ProblemDetails.Tests;
 /// <summary>The factory on its own: what goes into a problem, before ASP.NET Core writes it.</summary>
 public sealed class TheProblemFactory
 {
-    private readonly IProblemFactory _problems = CreateFactory(options => options.ErrorTypeBaseUri = new Uri(BankingApi.ErrorDocs));
+    private readonly IProblemFactory _problems = CreateFactory(
+        options => options.ErrorTypeBaseUri = new Uri(BankingApi.ErrorDocs));
 
     public static TheoryData<DomainError, int> ErrorsByKind => new()
     {
@@ -34,7 +35,8 @@ public sealed class TheProblemFactory
     [Fact]
     public void From_maps_a_stale_version_to_412_because_only_If_Match_causes_it()
     {
-        var problem = Assert.IsType<ProblemHttpResult>(_problems.From(new StaleVersionError(Expected: 3, Actual: 5))).ProblemDetails;
+        var problem = Assert.IsType<ProblemHttpResult>(
+            _problems.From(new StaleVersionError(Expected: 3, Actual: 5))).ProblemDetails;
 
         Assert.Equal(412, problem.Status);
     }
@@ -52,7 +54,10 @@ public sealed class TheProblemFactory
 
     [Fact]
     public void From_refuses_an_error_without_a_kind_and_names_the_rule() =>
-        Assert.Contains("MOD0107", Assert.Throws<ArgumentException>(() => _problems.From(new KindlessError())).Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "MOD0107",
+            Assert.Throws<ArgumentException>(() => _problems.From(new KindlessError())).Message,
+            StringComparison.Ordinal);
 
     [Fact]
     public void Reads_the_case_a_union_holds()
@@ -68,7 +73,8 @@ public sealed class TheProblemFactory
     [Fact]
     public void Adds_code_message_key_parameters_and_detail()
     {
-        var problem = Assert.IsType<ProblemHttpResult>(_problems.Create(new CustomerNotFoundError(7), 404)).ProblemDetails;
+        var problem = Assert.IsType<ProblemHttpResult>(
+            _problems.Create(new CustomerNotFoundError(7), 404)).ProblemDetails;
 
         Assert.Equal("customers.not-found", problem.Extensions["code"]);
         Assert.Equal("customers.not-found", problem.Extensions["messageKey"]);
@@ -79,7 +85,8 @@ public sealed class TheProblemFactory
     [Fact]
     public void Type_is_the_documentation_url_plus_the_code()
     {
-        var problem = Assert.IsType<ProblemHttpResult>(_problems.Create(new ConcurrencyConflictError(), 409)).ProblemDetails;
+        var problem = Assert.IsType<ProblemHttpResult>(
+            _problems.Create(new ConcurrencyConflictError(), 409)).ProblemDetails;
 
         Assert.Equal("https://docs.example.com/errors/concurrency.conflict", problem.Type);
     }
@@ -89,7 +96,8 @@ public sealed class TheProblemFactory
     {
         var problems = CreateFactory(_ => { });
 
-        var problem = Assert.IsType<ProblemHttpResult>(problems.Create(new ConcurrencyConflictError(), 409)).ProblemDetails;
+        var problem = Assert.IsType<ProblemHttpResult>(
+            problems.Create(new ConcurrencyConflictError(), 409)).ProblemDetails;
 
         Assert.Equal("https://tools.ietf.org/html/rfc9110#section-15.5.10", problem.Type);
     }
@@ -97,7 +105,8 @@ public sealed class TheProblemFactory
     [Fact]
     public void Validation_puts_the_translated_detail_on_the_field()
     {
-        var result = Assert.IsType<ValidationProblem>(_problems.Validation(new InvalidAccountNameError(AccountNameProblem.TooLong), "Name"));
+        var result = Assert.IsType<ValidationProblem>(
+            _problems.Validation(new InvalidAccountNameError(AccountNameProblem.TooLong), "Name"));
 
         Assert.Equal(400, result.StatusCode);
         Assert.Equal(["The account name is too long."], result.ProblemDetails.Errors["Name"]);
@@ -115,7 +124,8 @@ public sealed class TheProblemFactory
     [InlineData("")]
     [InlineData(" ")]
     public void Validation_needs_a_field(string field) =>
-        Assert.Throws<ArgumentException>(() => _problems.Validation(new InvalidAccountNameError(AccountNameProblem.Empty), field));
+        Assert.Throws<ArgumentException>(
+            () => _problems.Validation(new InvalidAccountNameError(AccountNameProblem.Empty), field));
 
     [Fact]
     public void Error_must_be_a_domain_error() =>
@@ -126,7 +136,8 @@ public sealed class TheProblemFactory
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddModeratoProblemDetails(configure);
-        services.AddModeratoLocalization(options => options.AddResources(TestsMessages.Assembly, TestsMessages.GetParameters));
+        services.AddModeratoLocalization(
+            options => options.AddResources(TestsMessages.Assembly, TestsMessages.GetParameters));
         return services.BuildServiceProvider().GetRequiredService<IProblemFactory>();
     }
 }

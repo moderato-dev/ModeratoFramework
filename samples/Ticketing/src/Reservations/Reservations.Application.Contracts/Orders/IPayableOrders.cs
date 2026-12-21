@@ -5,8 +5,8 @@ using Reservations.Domain.Shared.Orders.Errors;
 namespace Reservations.Application.Contracts.Orders;
 
 /// <summary>
-/// Reservations' synchronous, read-only contract for Payments (implemented in Reservations, registered by <c>ReservationsModule</c>).
-/// Runs in the caller's scope: tenant-isolated (another tenant's order is not found).
+/// Reservations' synchronous, read-only contract for Payments (implemented in Reservations, registered by
+/// <c>ReservationsModule</c>). Runs in the caller's scope: tenant-isolated (another tenant's order is not found).
 /// </summary>
 public interface IPayableOrders
 {

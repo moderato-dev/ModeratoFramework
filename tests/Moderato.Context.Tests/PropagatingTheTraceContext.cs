@@ -69,7 +69,8 @@ public sealed class PropagatingTheTraceContext : IDisposable
     [Fact]
     public void Restores_the_captured_trace_as_the_remote_parent_of_a_new_activity()
     {
-        using var restored = Restore(new() { [ContextHeaders.TraceParent] = TraceParent, [ContextHeaders.TraceState] = "vendor=value" });
+        using var restored = Restore(
+            new() { [ContextHeaders.TraceParent] = TraceParent, [ContextHeaders.TraceState] = "vendor=value" });
 
         var activity = Activity.Current!;
         Assert.Equal(ContextTelemetry.ActivitySourceName, activity.Source.Name);

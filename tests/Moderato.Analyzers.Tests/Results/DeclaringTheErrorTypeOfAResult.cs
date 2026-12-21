@@ -24,7 +24,8 @@ public sealed class DeclaringTheErrorTypeOfAResult
         """);
 
     [Fact]
-    public Task As_DomainError_itself_is_reported_because_callers_cannot_know_what_to_handle() => Verify.VerifyAsync(Errors + """
+    public Task As_DomainError_itself_is_reported_because_callers_cannot_know_what_to_handle() =>
+        Verify.VerifyAsync(Errors + """
         public interface IOperations
         {
             Result<{|MOD0105:DomainError|}> Save();
@@ -40,7 +41,8 @@ public sealed class DeclaringTheErrorTypeOfAResult
         """);
 
     [Fact]
-    public Task As_a_domain_error_a_union_of_them_or_a_type_parameter_is_not_reported() => Verify.VerifyAsync(Errors + """
+    public Task As_a_domain_error_a_union_of_them_or_a_type_parameter_is_not_reported() =>
+        Verify.VerifyAsync(Errors + """
         public interface IOperations
         {
             Result<int, NameError> Name();

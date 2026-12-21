@@ -16,8 +16,8 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Moderato.AspNetCore.Idempotency;
 
 /// <summary>
-/// For endpoints with <see cref="IdempotencyKeyMetadata"/>: claims the key in the store, runs the endpoint with its response
-/// buffered, then stores (complete) or drops (abandon) it before the response leaves.
+/// For endpoints with <see cref="IdempotencyKeyMetadata"/>: claims the key in the store, runs the endpoint with its
+/// response buffered, then stores (complete) or drops (abandon) it before the response leaves.
 /// </summary>
 internal sealed partial class IdempotencyMiddleware(
     RequestDelegate next,
@@ -58,7 +58,10 @@ internal sealed partial class IdempotencyMiddleware(
 
         var key = new IdempotencyKey(TenantOf(context), UserOf(context), EndpointOf(context, endpoint), headers[0]!);
         var store = StoreOf(context, endpoint);
-        var request = new IdempotencyRequest(key, await HashAsync(context.Request), time.GetUtcNow() + options.Value.Retention);
+        var request = new IdempotencyRequest(
+            key,
+            await HashAsync(context.Request),
+            time.GetUtcNow() + options.Value.Retention);
         var claim = await store.BeginAsync(request, context.RequestAborted);
         switch (claim.Status)
         {
@@ -76,19 +79,22 @@ internal sealed partial class IdempotencyMiddleware(
                 break;
             default:
                 await Problems.Create(StatusCodes.Status422UnprocessableEntity, IdempotencyProblemCodes.KeyReused,
-                    "This Idempotency-Key was used for another request. Use a new key for a new request.").ExecuteAsync(context);
+                    "This Idempotency-Key was used for another request. Use a new key for a new request.").ExecuteAsync(
+                        context);
                 break;
         }
     }
 
     /// <summary>
-    /// Stored: 2xx (the effect happened) and the handler's final business answers 404, 410, 422 (no effect; a retry of the same
-    /// attempt gets the same answer). Not stored, so a retry runs again: everything else, notably 400, 409, 412, 429, 5xx.
+    /// Stored: 2xx (the effect happened) and the handler's final business answers 404, 410, 422 (no effect; a retry of
+    /// the same attempt gets the same answer). Not stored, so a retry runs again: everything else, notably 400, 409,
+    /// 412, 429, 5xx.
     /// </summary>
     /// <param name="status">The response status.</param>
     /// <returns>Whether the response is stored and replayed.</returns>
     internal static bool IsStored(int status) =>
-        status is (>= 200 and < 300) or StatusCodes.Status404NotFound or StatusCodes.Status410Gone or StatusCodes.Status422UnprocessableEntity;
+        status is (>= 200 and < 300) or StatusCodes.Status404NotFound or StatusCodes.Status410Gone
+            or StatusCodes.Status422UnprocessableEntity;
 
     private static bool IsValidKey(string? key) =>
         key is { Length: > 0 and <= MaxKeyLength } && key.All(character => character is >= '!' and <= '~');
@@ -98,12 +104,16 @@ internal sealed partial class IdempotencyMiddleware(
 
     // ICurrentUser when the user middleware ran; otherwise the principal, so keys never cross users.
     private static string? UserOf(HttpContext context) =>
-        context.RequestServices.GetService<ICurrentUser>()?.UserId ?? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        context.RequestServices.GetService<ICurrentUser>()?.UserId ?? context.User.FindFirst(
+            ClaimTypes.NameIdentifier)?.Value;
 
     private static string EndpointOf(HttpContext context, Endpoint endpoint) =>
-        $"{context.Request.Method} {(endpoint is RouteEndpoint route ? route.RoutePattern.RawText : endpoint.DisplayName)}";
+        $"{context.Request.Method} {(endpoint is RouteEndpoint route
+            ? route.RoutePattern.RawText
+            : endpoint.DisplayName)}";
 
-    // Named on the endpoint (required) > the module that mapped it (MapModules), when it has its own store > the default store.
+    // Named on the endpoint (required) > the module that mapped it (MapModules), when it has its own store > the
+    // default store.
     private static IIdempotencyStore StoreOf(HttpContext context, Endpoint endpoint)
     {
         var services = context.RequestServices;
@@ -177,7 +187,10 @@ internal sealed partial class IdempotencyMiddleware(
                 context.Features.Set(original);
             }
 
-            response = new IdempotentResponse(context.Response.StatusCode, SelectHeaders(context.Response.Headers), buffer.ToArray());
+            response = new IdempotentResponse(
+                context.Response.StatusCode,
+                SelectHeaders(context.Response.Headers),
+                buffer.ToArray());
         }
 
         if (IsStored(response.StatusCode))
@@ -219,6 +232,8 @@ internal sealed partial class IdempotencyMiddleware(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Abandoning an idempotency claim of {Endpoint} failed; the claim ends with its unit of work.")]
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Abandoning an idempotency claim of {Endpoint} failed; the claim ends with its unit of work.")]
     private static partial void LogAbandonFailed(ILogger logger, Exception exception, string endpoint);
 }

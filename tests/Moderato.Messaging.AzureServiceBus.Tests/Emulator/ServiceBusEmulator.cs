@@ -16,7 +16,9 @@ public sealed record LedgerEntryPosted(int EntryId) : IIntegrationEvent<LedgerEn
     public static string MessageType => ServiceBusEmulator.LedgerType;
 }
 
-/// <summary>The tests that share one emulator: they run one after another (the emulator is meant for sequential tests).</summary>
+/// <summary>
+/// The tests that share one emulator: they run one after another (the emulator is meant for sequential tests).
+/// </summary>
 [CollectionDefinition(Name)]
 public sealed class ServiceBusEmulatorGroup : ICollectionFixture<ServiceBusEmulator>
 {
@@ -24,9 +26,9 @@ public sealed class ServiceBusEmulatorGroup : ICollectionFixture<ServiceBusEmula
 }
 
 /// <summary>
-/// The official Service Bus emulator with its SQL Server companion on a private Docker network, started once per test run and
-/// removed after. It starts from a <c>Config.json</c> generated from <see cref="StaticRegistry"/> (proves the emulator config
-/// generator); the contract hosts provision their own topology through the administration client.
+/// The official Service Bus emulator with its SQL Server companion on a private Docker network, started once per test
+/// run and removed after. It starts from a <c>Config.json</c> generated from <see cref="StaticRegistry"/> (proves the
+/// emulator config generator); the contract hosts provision their own topology through the administration client.
 /// </summary>
 public sealed class ServiceBusEmulator : IAsyncLifetime
 {
@@ -36,22 +38,33 @@ public sealed class ServiceBusEmulator : IAsyncLifetime
 
     private const ushort AmqpPort = 5672;
     private const ushort ManagementPort = 5300;
-    private const string Key = "SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;";
+    private const string Key =
+        "SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;";
 
     private readonly INetwork _network = new NetworkBuilder().Build();
     private MsSqlContainer? _sql;
     private IContainer? _emulator;
 
-    /// <summary>ledger publishes LedgerEntryPosted; reporting consumes it. Declared through Config.json, not provisioned.</summary>
+    /// <summary>
+    /// ledger publishes LedgerEntryPosted; reporting consumes it. Declared through Config.json, not provisioned.
+    /// </summary>
     public static IMessagingRegistry StaticRegistry() => Registries.Of(services => services
         .AddMessaging("ledger", m => m.Publishes<LedgerEntryPosted>())
         .AddMessaging("reporting", m => m.On<LedgerEntryPosted>().HandleWith<LedgerHandler>()));
 
-    public static ServiceBusTopology StaticTopology { get; } = ServiceBusTopology.FromRegistry(StaticRegistry(), new ServiceBusTopologySettings { MessageTimeToLive = TimeSpan.FromHours(1), DuplicateDetectionWindow = TimeSpan.FromMinutes(5) });
+    public static ServiceBusTopology StaticTopology { get; } = ServiceBusTopology.FromRegistry(
+        StaticRegistry(),
+        new ServiceBusTopologySettings
+        {
+            MessageTimeToLive = TimeSpan.FromHours(1),
+            DuplicateDetectionWindow = TimeSpan.FromMinutes(5)
+        });
 
-    public string ConnectionString => $"Endpoint=sb://{Emulator.Hostname}:{Emulator.GetMappedPublicPort(AmqpPort)};{Key}";
+    public string ConnectionString =>
+        $"Endpoint=sb://{Emulator.Hostname}:{Emulator.GetMappedPublicPort(AmqpPort)};{Key}";
 
-    public string AdministrationConnectionString => $"Endpoint=sb://{Emulator.Hostname}:{Emulator.GetMappedPublicPort(ManagementPort)};{Key}";
+    public string AdministrationConnectionString =>
+        $"Endpoint=sb://{Emulator.Hostname}:{Emulator.GetMappedPublicPort(ManagementPort)};{Key}";
 
     private IContainer Emulator => _emulator ?? throw new InvalidOperationException("The emulator has not started.");
 
@@ -59,17 +72,22 @@ public sealed class ServiceBusEmulator : IAsyncLifetime
     {
         await _network.CreateAsync();
         var password = $"Sb-{Guid.NewGuid():N}!1";
-        _sql = new MsSqlBuilder(SqlImage).WithNetwork(_network).WithNetworkAliases("mssql").WithPassword(password).Build();
+        _sql = new MsSqlBuilder(
+            SqlImage).WithNetwork(_network).WithNetworkAliases("mssql").WithPassword(password).Build();
         await _sql.StartAsync();
         _emulator = new ContainerBuilder(Image)
             .WithNetwork(_network)
             .WithEnvironment("SQL_SERVER", "mssql")
             .WithEnvironment("MSSQL_SA_PASSWORD", password)
             .WithEnvironment("ACCEPT_EULA", "Y")
-            .WithResourceMapping(Encoding.UTF8.GetBytes(StaticTopology.ToEmulatorConfig()), FilePath.Of("/ServiceBus_Emulator/ConfigFiles/Config.json"))
+            .WithResourceMapping(
+                Encoding.UTF8.GetBytes(StaticTopology.ToEmulatorConfig()),
+                FilePath.Of("/ServiceBus_Emulator/ConfigFiles/Config.json"))
             .WithPortBinding(AmqpPort, assignRandomHostPort: true)
             .WithPortBinding(ManagementPort, assignRandomHostPort: true)
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(ManagementPort).ForPath("/health")))
+            .WithWaitStrategy(
+                Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(
+                    request => request.ForPort(ManagementPort).ForPath("/health")))
             .Build();
         await _emulator.StartAsync();
     }
@@ -93,7 +111,10 @@ public sealed class ServiceBusEmulator : IAsyncLifetime
 
     public ServiceBusClient Client() => new(ConnectionString);
 
-    /// <summary>Deletes the topics of <paramref name="topology"/> (with their subscriptions and messages): every contract host starts empty.</summary>
+    /// <summary>
+    /// Deletes the topics of <paramref name="topology"/> (with their subscriptions and messages): every contract host
+    /// starts empty.
+    /// </summary>
     public async Task ResetAsync(ServiceBusTopology topology, CancellationToken cancellationToken)
     {
         var administration = Administration();
@@ -110,7 +131,8 @@ public sealed class ServiceBusEmulator : IAsyncLifetime
 /// <summary>Records the ledger entries the reporting module handles.</summary>
 public sealed class LedgerProbe
 {
-    private readonly TaskCompletionSource<(LedgerEntryPosted Entry, MessageContext Context)> _handled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<(LedgerEntryPosted Entry, MessageContext Context)> _handled = new(
+        TaskCreationOptions.RunContinuationsAsynchronously);
 
     public Task<(LedgerEntryPosted Entry, MessageContext Context)> Handled => _handled.Task;
 
@@ -121,7 +143,10 @@ public sealed class LedgerHandler(
     LedgerProbe probe
 ) : IIntegrationEventHandler<LedgerEntryPosted>
 {
-    public Task<MessageOutcome> HandleAsync(LedgerEntryPosted integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public Task<MessageOutcome> HandleAsync(
+        LedgerEntryPosted integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         probe.Record(integrationEvent, context);
         return Task.FromResult(MessageOutcome.Handled);

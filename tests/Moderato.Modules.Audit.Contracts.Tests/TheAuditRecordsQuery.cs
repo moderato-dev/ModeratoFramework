@@ -22,7 +22,16 @@ public sealed class TheAuditRecordsQuery
 
         Assert.Equal(
             (null, null, null, null, null, null, null, null, null),
-            (query.Module, query.EntityType, query.EntityId, query.UserId, query.ScopeId, query.TraceId, query.OccurredFrom, query.OccurredBefore, query.Action));
+            (
+                query.Module,
+                query.EntityType,
+                query.EntityId,
+                query.UserId,
+                query.ScopeId,
+                query.TraceId,
+                query.OccurredFrom,
+                query.OccurredBefore,
+                query.Action));
     }
 
     [Fact]
@@ -38,9 +47,31 @@ public sealed class TheAuditRecordsQuery
             JsonSerializerOptions.Web)!;
 
         Assert.Equal(
-            ("banking", "customer", "17", "user-42", Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"), "4bf92f3577b34da6a3ce929d0e0e4736", "changed", 2, 10),
-            (query.Module, query.EntityType, query.EntityId, query.UserId, query.ScopeId, query.TraceId, query.Action, query.Page, query.PageSize));
-        Assert.Equal((new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 11, 0, 0, 0, TimeSpan.Zero)), (query.OccurredFrom, query.OccurredBefore));
+            (
+                "banking",
+                "customer",
+                "17",
+                "user-42",
+                Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"),
+                "4bf92f3577b34da6a3ce929d0e0e4736",
+                "changed",
+                2,
+                10),
+            (
+                query.Module,
+                query.EntityType,
+                query.EntityId,
+                query.UserId,
+                query.ScopeId,
+                query.TraceId,
+                query.Action,
+                query.Page,
+                query.PageSize));
+        Assert.Equal(
+            (
+                new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2026, 12, 11, 0, 0, 0, TimeSpan.Zero)),
+            (query.OccurredFrom, query.OccurredBefore));
     }
 
     [Fact]

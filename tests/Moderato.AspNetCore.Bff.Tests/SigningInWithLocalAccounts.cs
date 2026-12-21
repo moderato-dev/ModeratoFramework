@@ -10,8 +10,10 @@ using Microsoft.Extensions.Logging;
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>
-/// The <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts, challenged once at <c>/bff/login?scheme=local</c>
-/// (the BFF's sign-in form), the account ends in the BFF cookie (sub = Identity user id). Identity runs on an in-memory store.
+/// The <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts, challenged once at
+/// <c>/bff/login?scheme=local</c>
+/// (the BFF's sign-in form), the account ends in the BFF cookie (sub = Identity user id). Identity runs on an in-memory
+/// store.
 /// </summary>
 public sealed partial class SigningInWithLocalAccounts
 {
@@ -42,7 +44,10 @@ public sealed partial class SigningInWithLocalAccounts
         Assert.Equal(HttpStatusCode.OK, form.StatusCode);
         Assert.Equal("text/html", form.Content.Headers.ContentType!.MediaType);
         Assert.Matches(TokenPattern(), await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Contains("frame-ancestors 'none'", Assert.Single(form.Headers.GetValues("Content-Security-Policy")), StringComparison.Ordinal);
+        Assert.Contains(
+            "frame-ancestors 'none'",
+            Assert.Single(form.Headers.GetValues("Content-Security-Policy")),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -67,7 +72,8 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var user = await browser.FetchAsync(BffDefaults.UserPath);
 
-        using var json = JsonDocument.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(await AliceIdAsync(app), json.RootElement.GetProperty("sub").GetString());
         Assert.Equal(UserName, json.RootElement.GetProperty("name").GetString());
     }
@@ -83,14 +89,19 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var user = await browser.FetchAsync(BffDefaults.UserPath);
 
-        using var json = JsonDocument.Parse(await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Equal([BffApp.ReadAccounts], json.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        using var json = JsonDocument.Parse(
+            await user.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            [BffApp.ReadAccounts],
+            json.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
     [Theory]
     [InlineData(UserName, WrongPassword)]
     [InlineData("nobody@contoso.test", Password)]
-    public async Task A_wrong_password_or_an_unknown_user_returns_to_the_form_with_an_error_and_no_session(string userName, string password)
+    public async Task A_wrong_password_or_an_unknown_user_returns_to_the_form_with_an_error_and_no_session(
+        string userName,
+        string password)
     {
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
@@ -98,7 +109,9 @@ public sealed partial class SigningInWithLocalAccounts
         using var signIn = await SignInAsync(browser, userName, password, "/accounts");
 
         Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
-        Assert.Equal("/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts", signIn.Headers.Location!.OriginalString);
+        Assert.Equal(
+            "/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts",
+            signIn.Headers.Location!.OriginalString);
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
     }
 
@@ -138,7 +151,8 @@ public sealed partial class SigningInWithLocalAccounts
     public async Task Sign_in_logs_carry_neither_the_user_name_nor_the_password()
     {
         var logs = new LogRecorder();
-        await using var app = await StartAsync(builder => builder.Logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
+        await using var app = await StartAsync(
+            builder => builder.Logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
         using var browser = app.CreateBrowser();
 
         using var wrong = await SignInAsync(browser, UserName, WrongPassword);
@@ -146,14 +160,17 @@ public sealed partial class SigningInWithLocalAccounts
 
         Assert.Contains(logs.Messages, message => message.StartsWith("Local sign-in failed", StringComparison.Ordinal));
         Assert.DoesNotContain(logs.Messages, message => message.Contains("alice", StringComparison.OrdinalIgnoreCase)
-            || message.Contains(WrongPassword, StringComparison.Ordinal) || message.Contains(Password, StringComparison.Ordinal));
+            || message.Contains(WrongPassword, StringComparison.Ordinal) || message.Contains(
+                Password,
+                StringComparison.Ordinal));
     }
 
     [Fact]
     public async Task An_unknown_user_still_goes_through_the_password_hasher_so_timing_does_not_reveal_accounts()
     {
         var hasher = new CountingPasswordHasher();
-        await using var app = await StartAsync(builder => builder.Services.AddSingleton<IPasswordHasher<TestAccount>>(hasher));
+        await using var app = await StartAsync(
+            builder => builder.Services.AddSingleton<IPasswordHasher<TestAccount>>(hasher));
         using var browser = app.CreateBrowser();
         var before = hasher.Verifications;
 
@@ -166,14 +183,17 @@ public sealed partial class SigningInWithLocalAccounts
     public async Task An_account_with_two_factor_enabled_is_refused_with_the_generic_error_and_the_reason_in_the_log()
     {
         var logs = new LogRecorder();
-        await using var app = await StartAsync(builder => builder.Logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
+        await using var app = await StartAsync(
+            builder => builder.Logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
         var users = app.Services.GetRequiredService<UserManager<TestAccount>>();
         await users.SetTwoFactorEnabledAsync((await users.FindByNameAsync(UserName))!, true);
         using var browser = app.CreateBrowser();
 
         using var signIn = await SignInAsync(browser, UserName, Password, "/accounts");
 
-        Assert.Equal("/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts", signIn.Headers.Location!.OriginalString);
+        Assert.Equal(
+            "/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts",
+            signIn.Headers.Location!.OriginalString);
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
         Assert.Contains(logs.Messages, message => message.Contains("two-factor-unsupported", StringComparison.Ordinal));
     }
@@ -186,10 +206,14 @@ public sealed partial class SigningInWithLocalAccounts
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
 
-        using var form = await browser.NavigateAsync(BffDefaults.LocalSignInPath + "?foreignPath=" + Uri.EscapeDataString(foreignPath));
+        using var form = await browser.NavigateAsync(
+            BffDefaults.LocalSignInPath + "?foreignPath=" + Uri.EscapeDataString(foreignPath));
         using var signIn = await SignInAsync(browser, UserName, Password, foreignPath);
 
-        Assert.Contains("name=\"returnUrl\" value=\"/\"", await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains(
+            "name=\"returnUrl\" value=\"/\"",
+            await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
         Assert.Equal("/", signIn.Headers.Location!.OriginalString);
     }
 
@@ -204,8 +228,10 @@ public sealed partial class SigningInWithLocalAccounts
 
         var ticket = await app.StoredTicketAsync(browser);
 
-        Assert.Equal([BffDefaults.SignInSchemeClaimType, BffDefaults.SessionIdClaimType, "email", "name", "permission", "sub"],
-            ticket.Principal.Claims.Select(claim => claim.Type).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            [BffDefaults.SignInSchemeClaimType, BffDefaults.SessionIdClaimType, "email", "name", "permission", "sub"],
+            ticket.Principal.Claims.Select(claim => claim.Type).Distinct(StringComparer.Ordinal).Order(
+                StringComparer.Ordinal));
     }
 
     [Fact]
@@ -233,8 +259,12 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var schemes = await browser.FetchAsync(BffDefaults.SchemesPath);
 
-        using var json = JsonDocument.Parse(await schemes.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Contains(BffDefaults.LocalScheme, json.RootElement.GetProperty("schemes").EnumerateArray().Select(scheme => scheme.GetProperty("name").GetString()));
+        using var json = JsonDocument.Parse(
+            await schemes.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Contains(
+            BffDefaults.LocalScheme,
+            json.RootElement.GetProperty("schemes").EnumerateArray().Select(
+                scheme => scheme.GetProperty("name").GetString()));
     }
 
     [Fact]
@@ -266,18 +296,29 @@ public sealed partial class SigningInWithLocalAccounts
     private static async Task<string> AliceIdAsync(BffApp app) =>
         (await app.Services.GetRequiredService<UserManager<TestAccount>>().FindByNameAsync(UserName))!.Id;
 
-    /// <summary>The form as a browser fills it in: its antiforgery token (and cookie), the user name, the password, the return path.</summary>
-    private static async Task<HttpResponseMessage> SignInAsync(Browser browser, string userName, string password, string returnUrl = "/")
+    /// <summary>
+    /// The form as a browser fills it in: its antiforgery token (and cookie), the user name, the password, the return
+    /// path.
+    /// </summary>
+    private static async Task<HttpResponseMessage> SignInAsync(
+        Browser browser,
+        string userName,
+        string password,
+        string returnUrl = "/")
     {
-        using var form = await browser.NavigateAsync(BffDefaults.LocalSignInPath + "?returnUrl=" + Uri.EscapeDataString(returnUrl));
-        var token = TokenPattern().Match(await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value;
-        return await browser.PostFormAsync(new Uri(Browser.Origin, BffDefaults.LocalSignInPath), new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = token,
-            ["userName"] = userName,
-            ["password"] = password,
-            ["returnUrl"] = returnUrl,
-        });
+        using var form = await browser.NavigateAsync(
+            BffDefaults.LocalSignInPath + "?returnUrl=" + Uri.EscapeDataString(returnUrl));
+        var token = TokenPattern().Match(
+            await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value;
+        return await browser.PostFormAsync(new Uri(
+            Browser.Origin,
+            BffDefaults.LocalSignInPath), new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token,
+                ["userName"] = userName,
+                ["password"] = password,
+                ["returnUrl"] = returnUrl,
+            });
     }
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
@@ -292,7 +333,10 @@ public sealed partial class SigningInWithLocalAccounts
 
         public string HashPassword(TestAccount user, string password) => _inner.HashPassword(user, password);
 
-        public PasswordVerificationResult VerifyHashedPassword(TestAccount user, string hashedPassword, string providedPassword)
+        public PasswordVerificationResult VerifyHashedPassword(
+            TestAccount user,
+            string hashedPassword,
+            string providedPassword)
         {
             Interlocked.Increment(ref _verifications);
             return _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
@@ -326,9 +370,16 @@ public sealed partial class SigningInWithLocalAccounts
 
             public bool IsEnabled(LogLevel logLevel) => true;
 
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            public void Log<TState>(
+                LogLevel logLevel,
+                EventId eventId,
+                TState state,
+                Exception? exception,
+                Func<TState, Exception?, string> formatter)
             {
-                var values = state is IEnumerable<KeyValuePair<string, object?>> pairs ? string.Join(" ", pairs.Select(pair => $"{pair.Key}={pair.Value}")) : "";
+                var values = state is IEnumerable<KeyValuePair<string, object?>> pairs
+                    ? string.Join(" ", pairs.Select(pair => $"{pair.Key}={pair.Value}"))
+                    : "";
                 lock (messages)
                     messages.Add($"{formatter(state, exception)} {values}");
             }

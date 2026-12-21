@@ -14,7 +14,8 @@ public sealed class MirroringTheTemplateParameters
     public void Every_parameter_of_the_app_template_is_in_the_schema_or_set_by_the_cli()
     {
         var parameters = Symbols().Where(s => (string?)s.Value!["type"] == "parameter").Select(s => s.Key).Order();
-        var mapped = AppSchema.Load().Properties.Select(p => p.TemplateParameter).OfType<string>().Concat(SetByTheCli).Order();
+        var mapped = AppSchema.Load().Properties.Select(
+            p => p.TemplateParameter).OfType<string>().Concat(SetByTheCli).Order();
 
         Assert.Equal(parameters, mapped);
     }
@@ -35,8 +36,11 @@ public sealed class MirroringTheTemplateParameters
     public void A_choice_property_has_the_template_choices()
     {
         var symbols = Symbols();
-        foreach (var property in AppSchema.Load().Properties.Where(p => p.TemplateParameter is not null && (string?)symbols[p.TemplateParameter]!["datatype"] == "choice"))
-            Assert.Equal(symbols[property.TemplateParameter!]!["choices"]!.AsArray().Select(c => (string)c!["choice"]!), property.Enum);
+        foreach (var property in AppSchema.Load().Properties.Where(
+            p => p.TemplateParameter is not null && (string?)symbols[p.TemplateParameter]!["datatype"] == "choice"))
+            Assert.Equal(
+                symbols[property.TemplateParameter!]!["choices"]!.AsArray().Select(c => (string)c!["choice"]!),
+                property.Enum);
     }
 
     [Fact]
@@ -46,13 +50,18 @@ public sealed class MirroringTheTemplateParameters
         var required = Symbols().Where(s => (bool?)s.Value!["isRequired"] == true).Select(s => s.Key).ToArray();
 
         Assert.NotEmpty(required);
-        Assert.All(required, parameter => Assert.Contains(schema.Properties.Single(p => p.TemplateParameter == parameter).Name, schema.Required));
+        Assert.All(
+            required,
+            parameter => Assert.Contains(
+                schema.Properties.Single(p => p.TemplateParameter == parameter).Name,
+                schema.Required));
     }
 
     [Fact]
     public void The_flag_of_a_mapped_property_is_the_long_name_of_the_template_option()
     {
-        var host = JsonNode.Parse(Repo.Read("templates", "app", ".template.config", "dotnetcli.host.json"))!["symbolInfo"]!;
+        var host = JsonNode.Parse(Repo.Read("templates", "app", ".template.config", "dotnetcli.host.json"))![
+            "symbolInfo"]!;
         foreach (var property in AppSchema.Load().Properties.Where(p => p.TemplateParameter is not null))
             Assert.Equal($"--{(string?)host[property.TemplateParameter!]!["longName"]}", property.Flag);
     }

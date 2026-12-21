@@ -14,7 +14,9 @@ public sealed class HostingTheModule(
     {
         using var client = api.CreateAnonymousClient();
 
-        using var response = await client.GetAsync(new Uri("/health/ready", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/health/ready", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }

@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 namespace Moderato.Cli;
 
 /// <summary>
-/// The parameters of a new app: the JSON Schema shipped in the tool (moderato-app.schema.json). Flags, help, prompts and the
-/// validation of answers all read it, so one file documents and checks every parameter.
+/// The parameters of a new app: the JSON Schema shipped in the tool (moderato-app.schema.json). Flags, help, prompts
+/// and the validation of answers all read it, so one file documents and checks every parameter.
 /// </summary>
 internal sealed class AppSchema
 {
@@ -37,11 +37,12 @@ internal sealed class AppSchema
 
     /// <summary>A property by its name or its flag (with or without the dashes).</summary>
     public SchemaProperty? Find(string topic) =>
-        Properties.FirstOrDefault(p => p.Name == topic || (p.Flag is not null && (p.Flag == topic || p.Flag[2..] == topic)));
+        Properties.FirstOrDefault(
+            p => p.Name == topic || (p.Flag is not null && (p.Flag == topic || p.Flag[2..] == topic)));
 
     /// <summary>
-    /// The problems of the answers, one line each (empty: valid). Checks the keywords the schema uses: additionalProperties
-    /// false, type, enum, pattern and, for <paramref name="isComplete"/> answers, required.
+    /// The problems of the answers, one line each (empty: valid). Checks the keywords the schema uses:
+    /// additionalProperties false, type, enum, pattern and, for <paramref name="isComplete"/> answers, required.
     /// </summary>
     public IReadOnlyList<string> Validate(JsonObject answers, bool isComplete)
     {
@@ -68,7 +69,10 @@ internal sealed class AppSchema
     }
 }
 
-/// <summary>One parameter: a property of the schema with its Moderato annotations (x-ask, x-template-parameter, x-enum-titles, x-unique-list).</summary>
+/// <summary>
+/// One parameter: a property of the schema with its Moderato annotations (x-ask, x-template-parameter, x-enum-titles,
+/// x-unique-list).
+/// </summary>
 internal sealed record SchemaProperty(
     string Name,
     string Type,
@@ -81,7 +85,9 @@ internal sealed record SchemaProperty(
     string? TemplateParameter,
     bool IsUniqueList)
 {
-    /// <summary>The command-line flag (--kebab-case of the name); none for the app name (an argument) and $schema.</summary>
+    /// <summary>
+    /// The command-line flag (--kebab-case of the name); none for the app name (an argument) and $schema.
+    /// </summary>
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
 
     /// <summary>$schema: allowed in an answers file for editors, not a parameter.</summary>
@@ -111,21 +117,32 @@ internal sealed record SchemaProperty(
         if (Enum.Count > 0 && !Enum.Contains(text))
             return $"'{text}' is not one of {string.Join(", ", Enum)}";
 
-        if (Pattern is not null && !Regex.IsMatch(text, Pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
+        if (Pattern is not null && !Regex.IsMatch(
+            text,
+            Pattern,
+            RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1)))
             return $"'{text}' does not match {Pattern}";
 
-        if (IsUniqueList && text.Split(',').GroupBy(item => item).FirstOrDefault(group => group.Count() > 1) is { } twice)
+        if (IsUniqueList && text.Split(',').GroupBy(item => item).FirstOrDefault(
+            group => group.Count() > 1) is { } twice)
             return $"'{twice.Key}' is listed twice";
 
         return null;
     }
 
-    /// <summary>How to give a missing choice ("; pass --auth fake|oidc"), or empty for a property without a flag or choices.</summary>
+    /// <summary>
+    /// How to give a missing choice ("; pass --auth fake|oidc"), or empty for a property without a flag or choices.
+    /// </summary>
     public string Pass() => Flag is not null && Enum.Count > 0 ? $"; pass {Flag} {string.Join('|', Enum)}" : "";
 
-    /// <summary>The title of an enum value for people (CLAUDE.md, help), or null for a value without one (undecided).</summary>
+    /// <summary>
+    /// The title of an enum value for people (CLAUDE.md, help), or null for a value without one (undecided).
+    /// </summary>
     public string? Title(string value) => EnumTitles.GetValueOrDefault(value);
 
     private static string Kebab(string name) =>
-        string.Concat(name.Select((c, i) => char.IsUpper(c) ? (i == 0 ? "" : "-") + char.ToLower(c, CultureInfo.InvariantCulture) : c.ToString()));
+        string.Concat(name.Select((c, i) => char.IsUpper(c)
+            ? (i == 0 ? "" : "-") + char.ToLower(c, CultureInfo.InvariantCulture)
+            : c.ToString()));
 }

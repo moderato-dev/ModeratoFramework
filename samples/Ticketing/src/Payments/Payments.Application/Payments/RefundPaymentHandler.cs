@@ -7,7 +7,10 @@ using Payments.Domain.Shared.Payments.Errors;
 
 namespace Payments.Application.Payments;
 
-/// <summary>RefundPayment (back office): asks for the refund of a succeeded payment; the PSP pays it back from the event (<see cref="RefundAtProvider"/>).</summary>
+/// <summary>
+/// RefundPayment (back office): asks for the refund of a succeeded payment; the PSP pays it back from the event
+/// (<see cref="RefundAtProvider"/>).
+/// </summary>
 /// <param name="payments">The payments.</param>
 public sealed class RefundPaymentHandler(
     IPaymentRepository payments
@@ -18,7 +21,10 @@ public sealed class RefundPaymentHandler(
     /// <param name="request">Why.</param>
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>The payment (also when asked before), or why not.</returns>
-    public async Task<Result<PaymentResponse, RefundPaymentError>> HandleAsync(PaymentId paymentId, RefundPaymentRequest request, CancellationToken cancellationToken)
+    public async Task<Result<PaymentResponse, RefundPaymentError>> HandleAsync(
+        PaymentId paymentId,
+        RefundPaymentRequest request,
+        CancellationToken cancellationToken)
     {
         var payment = await payments.GetAsync(paymentId, cancellationToken);
         if (payment is null)

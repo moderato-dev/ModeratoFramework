@@ -7,7 +7,8 @@ namespace Moderato.Analyzers.DataAccess;
 
 /// <summary>
 /// MOD0402: <c>Queryable.Skip</c> in a member that returns <c>Moderato.Contracts.PagedResult&lt;T&gt;</c> (also inside
-/// <c>Task&lt;…&gt;</c>/<c>ValueTask&lt;…&gt;</c>): count, skip, take and project by hand instead of <c>ToPagedResultAsync</c>.
+/// <c>Task&lt;…&gt;</c>/<c>ValueTask&lt;…&gt;</c>): count, skip, take and project by hand instead of
+/// <c>ToPagedResultAsync</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ManualPagingAnalyzer : DiagnosticAnalyzer
@@ -32,7 +33,10 @@ public sealed class ManualPagingAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    private static void Analyze(OperationAnalysisContext context, INamedTypeSymbol pagedResult, INamedTypeSymbol queryable)
+    private static void Analyze(
+        OperationAnalysisContext context,
+        INamedTypeSymbol pagedResult,
+        INamedTypeSymbol queryable)
     {
         var invocation = (IInvocationOperation)context.Operation;
         var method = invocation.TargetMethod;

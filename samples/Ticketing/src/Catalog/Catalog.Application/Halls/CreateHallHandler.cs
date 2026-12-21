@@ -17,7 +17,9 @@ public sealed class CreateHallHandler(
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">Cancels the use case.</param>
     /// <returns>The new hall's ID, or why it was refused.</returns>
-    public async Task<Result<CreateHallResponse, CreateHallError>> HandleAsync(CreateHallRequest request, CancellationToken cancellationToken)
+    public async Task<Result<CreateHallResponse, CreateHallError>> HandleAsync(
+        CreateHallRequest request,
+        CancellationToken cancellationToken)
     {
         var name = HallName.Create(request.Name);
         if (name.IsFailure)

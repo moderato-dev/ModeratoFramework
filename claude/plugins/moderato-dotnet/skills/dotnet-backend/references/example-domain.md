@@ -39,8 +39,12 @@ public static partial class AccountErrors
     public sealed record Closed(AccountId AccountId) : StateConflictError("accounts.closed");
     public sealed record NotEmpty(decimal Balance) : RuleViolationError("accounts.not-empty");
     public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
-    public sealed record InsufficientFunds(decimal Balance, decimal Requested) : RuleViolationError("accounts.insufficient-funds");
-    public sealed record WithdrawalLimitExceeded(decimal Limit, decimal Requested) : RuleViolationError("accounts.withdrawal-limit-exceeded");
+
+    public sealed record InsufficientFunds(decimal Balance, decimal Requested)
+        : RuleViolationError("accounts.insufficient-funds");
+
+    public sealed record WithdrawalLimitExceeded(decimal Limit, decimal Requested)
+        : RuleViolationError("accounts.withdrawal-limit-exceeded");
     public sealed record InvalidName(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
     public sealed record InvalidAmount(AmountProblem Reason) : InvalidError("accounts.amount-invalid");
     public sealed record InvalidWithdrawalLimit(decimal Maximum) : InvalidError("accounts.withdrawal-limit-invalid");
@@ -99,17 +103,20 @@ public sealed class Account : AggregateRoot
 {
     // … private constructor (EF Core binds it), properties with private setters
 
-    public static Result<Account, OpenAccountRuleError> Open(Customer customer, int openAccounts, AccountName name, TimeProvider time)
+    public static Result<Account, OpenAccountRuleError> Open(
+        Customer customer, int openAccounts, AccountName name, TimeProvider time)
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
 
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(
+                openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
-            AccountId.New(time), customer.Id, name, 0m, WithdrawalLimit.Default, openedAt, isClosed: false, isWelcomeBonusPaid: false, version: 0);
+            AccountId.New(time), customer.Id, name, 0m, WithdrawalLimit.Default, openedAt,
+            isClosed: false, isWelcomeBonusPaid: false, version: 0);
         account.Raise(new AccountOpened(account.Id, customer.Id, name, openedAt, IsFirstAccount: openAccounts == 0));
         return account;
     }
@@ -127,7 +134,8 @@ public sealed class Account : AggregateRoot
 }
 
 // Banking.Domain/Accounts/Events/AccountOpened.cs — domain event: stays in the module.
-public sealed record AccountOpened(AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
+public sealed record AccountOpened(
+    AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
     : IDomainEvent;
 
 // Banking.Domain/Accounts/IAccountRepository.cs — port: whole aggregates, no IQueryable.

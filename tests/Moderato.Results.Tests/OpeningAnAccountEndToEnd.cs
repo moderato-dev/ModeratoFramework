@@ -10,7 +10,10 @@ public sealed class OpeningAnAccountEndToEnd
 
     [Fact]
     public async Task A_valid_request_is_created() =>
-        Assert.StartsWith("201 ", await RunAsync(new CustomerAccounts(CustomerId, false, 0), "Savings"), StringComparison.Ordinal);
+        Assert.StartsWith(
+            "201 ",
+            await RunAsync(new CustomerAccounts(CustomerId, false, 0), "Savings"),
+            StringComparison.Ordinal);
 
     [Fact]
     public async Task An_invalid_name_is_a_validation_error() =>
@@ -22,11 +25,15 @@ public sealed class OpeningAnAccountEndToEnd
 
     [Fact]
     public async Task A_customer_at_the_limit_breaks_a_business_rule_with_parameters() =>
-        Assert.Equal("422 accounts.max-reached 6/5", await RunAsync(new CustomerAccounts(CustomerId, false, 5), "Savings"));
+        Assert.Equal(
+            "422 accounts.max-reached 6/5",
+            await RunAsync(new CustomerAccounts(CustomerId, false, 5), "Savings"));
 
     [Fact]
     public async Task A_blocked_customer_breaks_a_business_rule() =>
-        Assert.Equal("422 accounts.customer-blocked", await RunAsync(new CustomerAccounts(CustomerId, true, 0), "Savings"));
+        Assert.Equal(
+            "422 accounts.customer-blocked",
+            await RunAsync(new CustomerAccounts(CustomerId, true, 0), "Savings"));
 
     [Fact]
     public async Task A_concurrent_save_is_a_conflict() =>

@@ -15,7 +15,8 @@ internal sealed class Translator(
     private readonly ConcurrentDictionary<string, byte> _reportedMissing = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<MessageEntry, byte> _reportedInvalid = new();
 
-    public static IReadOnlyDictionary<string, object?> NoArguments { get; } = new Dictionary<string, object?>(StringComparer.Ordinal);
+    public static IReadOnlyDictionary<string, object?> NoArguments { get; } = new Dictionary<string, object?>(
+        StringComparer.Ordinal);
 
     public MessageCatalog Catalog => catalog.Value;
 
@@ -38,13 +39,23 @@ internal sealed class Translator(
         {
             if (_reportedInvalid.TryAdd(entry, 0))
             {
-                Log.InvalidMessage(logger, key, entry.Language, entry.Origin, parsed.Error!.Position, parsed.Error.Reason);
+                Log.InvalidMessage(
+                    logger,
+                    key,
+                    entry.Language,
+                    entry.Origin,
+                    parsed.Error!.Position,
+                    parsed.Error.Reason);
             }
 
             return new LocalizedString(key, entry.Pattern, resourceNotFound: false, entry.Origin);
         }
 
-        return new LocalizedString(key, IcuFormatter.Format(parsed.Message, arguments, culture), resourceNotFound: false, entry.Origin);
+        return new LocalizedString(
+            key,
+            IcuFormatter.Format(parsed.Message, arguments, culture),
+            resourceNotFound: false,
+            entry.Origin);
     }
 
     /// <summary>

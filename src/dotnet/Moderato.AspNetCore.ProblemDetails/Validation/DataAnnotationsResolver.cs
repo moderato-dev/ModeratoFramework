@@ -9,7 +9,9 @@ using Microsoft.Extensions.Validation;
 
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
-/// <summary>Validatable info from data annotations, by reflection, cached per type. Services are never walked.</summary>
+/// <summary>
+/// Validatable info from data annotations, by reflection, cached per type. Services are never walked.
+/// </summary>
 internal sealed class DataAnnotationsResolver(
     IServiceProviderIsService? services
 ) : IValidatableInfoResolver
@@ -22,7 +24,9 @@ internal sealed class DataAnnotationsResolver(
         return validatableTypeInfo is not null;
     }
 
-    public bool TryGetValidatableParameterInfo(ParameterInfo parameterInfo, [NotNullWhen(true)] out IValidatableParameterInfo? validatableParameterInfo)
+    public bool TryGetValidatableParameterInfo(
+        ParameterInfo parameterInfo,
+        [NotNullWhen(true)] out IValidatableParameterInfo? validatableParameterInfo)
     {
         validatableParameterInfo = null;
         if (parameterInfo.Name is null || IsService(parameterInfo) || ValidatableTypes.IsSkipped(parameterInfo))
@@ -30,16 +34,25 @@ internal sealed class DataAnnotationsResolver(
 
         var attributes = parameterInfo.GetCustomAttributes<ValidationAttribute>(inherit: true).ToArray();
         var type = Nullable.GetUnderlyingType(parameterInfo.ParameterType) ?? parameterInfo.ParameterType;
-        var isValidatable = GetTypeInfo(type) is not null || ValidatableTypes.ElementType(type) is { } element && GetTypeInfo(element) is not null;
+        var isValidatable = GetTypeInfo(
+            type) is not null || ValidatableTypes.ElementType(type) is { } element && GetTypeInfo(
+            element) is not null;
         if (attributes.Length == 0 && !isValidatable)
             return false;
 
-        validatableParameterInfo = new DataAnnotationsParameterInfo(parameterInfo.Name, ValidatableTypes.DisplayName(parameterInfo), attributes);
+        validatableParameterInfo = new DataAnnotationsParameterInfo(
+            parameterInfo.Name,
+            ValidatableTypes.DisplayName(parameterInfo),
+            attributes);
         return true;
     }
 
     private DataAnnotationsTypeInfo? GetTypeInfo(Type type) =>
-        _types.GetOrAdd(type, candidate => services?.IsService(candidate) != true && ValidatableTypes.IsValidatable(candidate) ? new DataAnnotationsTypeInfo(candidate) : null);
+        _types.GetOrAdd(
+            type,
+            candidate => services?.IsService(candidate) != true && ValidatableTypes.IsValidatable(candidate)
+                ? new DataAnnotationsTypeInfo(candidate)
+                : null);
 
     private bool IsService(ParameterInfo parameter) =>
         parameter.IsDefined(typeof(FromServicesAttribute), inherit: true)

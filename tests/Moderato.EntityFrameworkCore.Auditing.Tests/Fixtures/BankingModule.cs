@@ -36,7 +36,9 @@ public sealed class CustomerRow
 
     public CustomerStatus Status { get; set; }
 
-    /// <summary>A small value on the customer's own table (EF Core <c>OwnsOne</c>, ADR-0050); none until it is given.</summary>
+    /// <summary>
+    /// A small value on the customer's own table (EF Core <c>OwnsOne</c>, ADR-0050); none until it is given.
+    /// </summary>
     public Address? Address { get; set; }
 }
 
@@ -113,7 +115,9 @@ public sealed class FakeTenantContext(
     string? tenantId
 ) : ITenantContext
 {
-    public TenantId? TenantId { get; } = tenantId is null ? null : Moderato.MultiTenancy.Primitives.TenantId.From(tenantId);
+    public TenantId? TenantId { get; } = tenantId is null
+        ? null
+        : Moderato.MultiTenancy.Primitives.TenantId.From(tenantId);
 }
 
 /// <summary>The banking module's database, migrated as its FluentMigrator migration would.</summary>
@@ -130,7 +134,10 @@ public sealed class BankingDatabase(
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA banking;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(BankingDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(
+            connectionString,
+            OutboxTableScripts.CreateV1(BankingDbContext.Schema),
+            cancellationToken);
         await Sql.ExecuteAsync(connectionString, $"""
             CREATE TABLE banking.Customers (
                 Id bigint IDENTITY NOT NULL PRIMARY KEY, Name nvarchar(100) NOT NULL, Iban nvarchar(34) NULL, LastSeenAt datetimeoffset NULL,
@@ -141,16 +148,24 @@ public sealed class BankingDatabase(
             """, cancellationToken);
     }
 
-    /// <summary>The banking module as a host wires it: DbContext, auditing, policy, messaging with the EF Core outbox.</summary>
+    /// <summary>
+    /// The banking module as a host wires it: DbContext, auditing, policy, messaging with the EF Core outbox.
+    /// </summary>
     public ServiceProvider CreateServices(
-        FakeTimeProvider time, AuditLevel customerLevel = AuditLevel.Full, string? tenantId = "acme", Action<IServiceCollection>? configure = null)
+        FakeTimeProvider time,
+        AuditLevel customerLevel = AuditLevel.Full,
+        string? tenantId = "acme",
+        Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
         services.AddScoped<ITenantContext>(_ => new FakeTenantContext(tenantId));
         services.AddDbContext<BankingDbContext>(options => options.UseSqlServer(ConnectionString));
         services.AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
-            .Entity("customer", customerLevel, customer => customer.ExcludeValue("iban").ExcludeValue("addressStreet").Ignore("lastSeenAt"))
+            .Entity(
+                "customer",
+                customerLevel,
+                customer => customer.ExcludeValue("iban").ExcludeValue("addressStreet").Ignore("lastSeenAt"))
             .Entity("draft", AuditLevel.Off));
         services.AddMessaging("banking", m => m
             .UseEntityFrameworkOutbox<BankingDbContext>()
@@ -159,21 +174,28 @@ public sealed class BankingDatabase(
                 .Entity<NoteRow>("note", note => note.Id)
                 .Entity<DraftRow>("draft", draft => draft.Id)));
         configure?.Invoke(services);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
-    /// <summary>The audit messages in the banking outbox, in append order, as the audit module will read them.</summary>
+    /// <summary>
+    /// The audit messages in the banking outbox, in append order, as the audit module will read them.
+    /// </summary>
     public async Task<IReadOnlyList<AuditRecordedIntegrationEvent>> ReadAuditTrailAsync()
     {
         await using var connection = new Microsoft.Data.SqlClient.SqlConnection(ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new Microsoft.Data.SqlClient.SqlCommand(
-            "SELECT Body FROM banking.OutboxMessages WHERE Type = 'banking.audit-recorded.v1' ORDER BY Sequence", connection);
+            "SELECT Body FROM banking.OutboxMessages WHERE Type = 'banking.audit-recorded.v1' ORDER BY Sequence",
+            connection);
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         var records = new List<AuditRecordedIntegrationEvent>();
         while (await reader.ReadAsync(TestContext.Current.CancellationToken))
         {
-            records.Add(JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>((byte[])reader[0], JsonSerializerOptions.Web)!);
+            records.Add(
+                JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>(
+                    (byte[])reader[0],
+                    JsonSerializerOptions.Web)!);
         }
 
         return records;
@@ -181,5 +203,7 @@ public sealed class BankingDatabase(
 
     /// <summary>The raw bodies, to prove what is not in them.</summary>
     public Task<string> ReadOutboxTextAsync() =>
-        Sql.ScalarAsync<string>(ConnectionString, "SELECT COALESCE(STRING_AGG(CAST(Body AS varchar(max)), ' '), '') FROM banking.OutboxMessages");
+        Sql.ScalarAsync<string>(
+            ConnectionString,
+            "SELECT COALESCE(STRING_AGG(CAST(Body AS varchar(max)), ' '), '') FROM banking.OutboxMessages");
 }

@@ -17,7 +17,8 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
     public string Name => "banking";
 
-    public void Install(IServiceCollection services, IConfiguration configuration) => services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
+    public void Install(IServiceCollection services, IConfiguration configuration) =>
+        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<OpenAccountEndpoint>()
@@ -58,7 +59,8 @@ public static class BankingApi
     public static OpenApiSchema Property(this OpenApiSchema schema, string name) =>
         Assert.IsType<OpenApiSchema>(schema.Properties?[name]);
 
-    public static System.Text.Json.Nodes.JsonNode? FirstExample(this OpenApiSchema schema) => schema.Examples?.FirstOrDefault();
+    public static System.Text.Json.Nodes.JsonNode? FirstExample(this OpenApiSchema schema) =>
+        schema.Examples?.FirstOrDefault();
 
     public static OpenApiOperation Operation(this OpenApiDocument document, string path, string method) =>
         document.Paths[path].Operations![new HttpMethod(method)];

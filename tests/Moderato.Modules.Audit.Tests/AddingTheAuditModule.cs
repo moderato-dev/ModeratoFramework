@@ -36,7 +36,10 @@ public sealed class AddingTheAuditModule
         using var services = builder.Services.BuildServiceProvider();
         var subscriptions = services.GetRequiredService<IMessagingRegistry>().Subscriptions;
         Assert.Equal(
-            [("audit.banking.audit-recorded.v1", "banking.audit-recorded.v1"), ("audit.payments.audit-recorded.v1", "payments.audit-recorded.v1")],
+            [
+                ("audit.banking.audit-recorded.v1", "banking.audit-recorded.v1"),
+                ("audit.payments.audit-recorded.v1", "payments.audit-recorded.v1")
+            ],
             subscriptions.Select(s => (s.Name, s.MessageType)));
         Assert.All(subscriptions, s => Assert.Equal(typeof(AuditRecordedIntegrationEvent), s.EventType));
     }
@@ -49,7 +52,10 @@ public sealed class AddingTheAuditModule
         builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
 
         using var services = builder.Services.BuildServiceProvider();
-        Assert.True(services.GetRequiredService<IServiceProviderIsKeyedService>().IsKeyedService(typeof(IInboxStore), AuditModule.ModuleName));
+        Assert.True(
+            services.GetRequiredService<IServiceProviderIsKeyedService>().IsKeyedService(
+                typeof(IInboxStore),
+                AuditModule.ModuleName));
     }
 
     [Fact]
@@ -60,7 +66,9 @@ public sealed class AddingTheAuditModule
         builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
 
         using var services = builder.Services.BuildServiceProvider();
-        Assert.NotNull(services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(AuditPermissions.RecordsRead));
+        Assert.NotNull(
+            services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(
+                AuditPermissions.RecordsRead));
     }
 
     [Fact]
@@ -78,7 +86,8 @@ public sealed class AddingTheAuditModule
     [Fact]
     public void Needs_a_database()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() => Builder().AddAuditModule(audit => audit.AuditedModules("banking")));
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => Builder().AddAuditModule(audit => audit.AuditedModules("banking")));
 
         Assert.Contains("UseSqlServer", exception.Message, StringComparison.Ordinal);
     }
@@ -96,7 +105,8 @@ public sealed class AddingTheAuditModule
 
     [Fact]
     public void Refuses_a_module_listed_twice() =>
-        Assert.Throws<ArgumentException>(() => Builder().AddAuditModule(audit => audit.AuditedModules("banking").AuditedModules("banking")));
+        Assert.Throws<ArgumentException>(
+            () => Builder().AddAuditModule(audit => audit.AuditedModules("banking").AuditedModules("banking")));
 
     [Fact]
     public void Added_without_its_settings_it_names_the_way_to_add_it()
@@ -116,7 +126,10 @@ public sealed class AddingTheAuditModule
 
         using var services = builder.Services.BuildServiceProvider();
         using var scope = services.CreateScope();
-        Assert.Contains("Initial Catalog=unused", scope.ServiceProvider.GetRequiredService<AuditDbContext>().Database.GetConnectionString(), StringComparison.Ordinal);
+        Assert.Contains(
+            "Initial Catalog=unused",
+            scope.ServiceProvider.GetRequiredService<AuditDbContext>().Database.GetConnectionString(),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -127,10 +140,12 @@ public sealed class AddingTheAuditModule
 
         using var services = builder.Services.BuildServiceProvider();
         using var scope = services.CreateScope();
-        var exception = Assert.Throws<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<AuditDbContext>());
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => scope.ServiceProvider.GetRequiredService<AuditDbContext>());
 
         Assert.Contains("'Audit'", exception.Message, StringComparison.Ordinal);
     }
 
-    private static HostApplicationBuilder Builder() => Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+    private static HostApplicationBuilder Builder() =>
+        Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
 }

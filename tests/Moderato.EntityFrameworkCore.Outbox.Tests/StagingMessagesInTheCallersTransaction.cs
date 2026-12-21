@@ -150,10 +150,16 @@ public sealed class StagingMessagesInTheCallersTransaction(
     }
 
     private Task<int> CountOrdersAsync(long id) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = @id", ("@id", id));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM orders.Orders WHERE Id = @id",
+            ("@id", id));
 
     private Task<int> CountMessagesAsync(Guid messageId) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.OutboxMessages WHERE MessageId = @id", ("@id", messageId));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM orders.OutboxMessages WHERE MessageId = @id",
+            ("@id", messageId));
 
     private static MessageEnvelope Envelope() => new()
     {

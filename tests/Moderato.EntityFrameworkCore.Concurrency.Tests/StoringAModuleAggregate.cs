@@ -36,13 +36,17 @@ public sealed class StoringAModuleAggregate(
     private async Task<CustomerAccounts?> GetAsync(TenantId tenantId, CustomerId customerId)
     {
         await using var scope = database.CreateScope(tenantId);
-        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().GetAsync(customerId, Cancellation);
+        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().GetAsync(
+            customerId,
+            Cancellation);
     }
 
     private async Task<Result<ConcurrencyConflictError>> SaveAsync(TenantId tenantId, CustomerAccounts customer)
     {
         await using var scope = database.CreateScope(tenantId);
-        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().SaveAsync(customer, Cancellation);
+        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().SaveAsync(
+            customer,
+            Cancellation);
     }
 
     [Fact]

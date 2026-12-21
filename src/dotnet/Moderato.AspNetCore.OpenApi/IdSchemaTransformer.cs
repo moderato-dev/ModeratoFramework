@@ -3,12 +3,17 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>A typed ID (property, route or query value) is its primitive, as its JSON converter and <c>IParsable</c> make it.</summary>
+/// <summary>
+/// A typed ID (property, route or query value) is its primitive, as its JSON converter and <c>IParsable</c> make it.
+/// </summary>
 internal sealed class IdSchemaTransformer(
     IReadOnlyDictionary<Type, IdSchema> ids
 ) : IOpenApiSchemaTransformer
 {
-    public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
+    public Task TransformAsync(
+        OpenApiSchema schema,
+        OpenApiSchemaTransformerContext context,
+        CancellationToken cancellationToken)
     {
         var type = context.JsonTypeInfo.Type;
         var underlying = Nullable.GetUnderlyingType(type);

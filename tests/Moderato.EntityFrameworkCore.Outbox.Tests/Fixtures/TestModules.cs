@@ -12,7 +12,9 @@ public sealed class OrderRow
     public decimal Amount { get; set; }
 }
 
-/// <summary>The orders module's DbContext: its own schema, the default string length, the aggregate and the outbox/inbox tables.</summary>
+/// <summary>
+/// The orders module's DbContext: its own schema, the default string length, the aggregate and the outbox/inbox tables.
+/// </summary>
 public sealed class OrdersDbContext(
     DbContextOptions<OrdersDbContext> options
 ) : DbContext(options)
@@ -38,8 +40,8 @@ public sealed class OrdersDbContext(
 }
 
 /// <summary>
-/// The effect of the shipping module's handler. No unique key on <see cref="OrderId"/> on purpose: only the inbox keeps a
-/// redelivered message from shipping twice.
+/// The effect of the shipping module's handler. No unique key on <see cref="OrderId"/> on purpose: only the inbox keeps
+/// a redelivered message from shipping twice.
 /// </summary>
 public sealed class ShipmentRow
 {
@@ -50,7 +52,9 @@ public sealed class ShipmentRow
     public decimal Amount { get; set; }
 }
 
-/// <summary>The shipping module's DbContext: another schema in the same database (a module may move to its own later).</summary>
+/// <summary>
+/// The shipping module's DbContext: another schema in the same database (a module may move to its own later).
+/// </summary>
 public sealed class ShippingDbContext(
     DbContextOptions<ShippingDbContext> options
 ) : DbContext(options)
@@ -72,7 +76,9 @@ public sealed class ShippingDbContext(
 }
 
 /// <summary>Integration event of the orders module.</summary>
-public sealed record OrderPlacedIntegrationEvent(long OrderId, decimal Amount) : IIntegrationEvent<OrderPlacedIntegrationEvent>
+public sealed record OrderPlacedIntegrationEvent(
+    long OrderId,
+    decimal Amount) : IIntegrationEvent<OrderPlacedIntegrationEvent>
 {
     public static string MessageType => "orders.order-placed.v1";
 }
@@ -84,8 +90,14 @@ internal static class TestMigrations
     {
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA orders;", cancellationToken);
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA shipping;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(OrdersDbContext.Schema), cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(ShippingDbContext.Schema), cancellationToken);
+        await Sql.ExecuteAsync(
+            connectionString,
+            OutboxTableScripts.CreateV1(OrdersDbContext.Schema),
+            cancellationToken);
+        await Sql.ExecuteAsync(
+            connectionString,
+            OutboxTableScripts.CreateV1(ShippingDbContext.Schema),
+            cancellationToken);
         await Sql.ExecuteAsync(connectionString, """
             CREATE TABLE orders.Orders (Id bigint NOT NULL PRIMARY KEY, Amount decimal(18, 2) NOT NULL);
             CREATE TABLE shipping.Shipments (Id bigint IDENTITY NOT NULL PRIMARY KEY, OrderId bigint NOT NULL, Amount decimal(18, 2) NOT NULL);

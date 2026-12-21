@@ -22,7 +22,9 @@ public sealed class NotesDbContext(
 
     public DbSet<CommentRow> Comments => Set<CommentRow>();
 
-    public static NotesDbContext Create(TenantId? tenantId, string connectionString = "Server=unused;Database=unused") =>
+    public static NotesDbContext Create(
+        TenantId? tenantId,
+        string connectionString = "Server=unused;Database=unused") =>
         new(Options(connectionString), new FixedTenantContext(tenantId));
 
     public static DbContextOptions<NotesDbContext> Options(string connectionString) =>

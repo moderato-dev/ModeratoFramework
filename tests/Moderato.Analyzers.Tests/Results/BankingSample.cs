@@ -98,7 +98,9 @@ internal static class BankingSample
                     return (OpenAccountRuleError)new CustomerBlockedError(CustomerId);
 
                 if (_accounts.Count >= AccountConstants.MaxAccountsPerCustomer)
-                    return (OpenAccountRuleError)new MaxAccountsReachedError(_accounts.Count + 1, AccountConstants.MaxAccountsPerCustomer);
+                    return (OpenAccountRuleError)new MaxAccountsReachedError(
+                        _accounts.Count + 1,
+                        AccountConstants.MaxAccountsPerCustomer);
 
                 var account = new Account(AccountId.New(time), name, time.GetUtcNow());
                 _accounts.Add(account);
@@ -193,8 +195,12 @@ internal static class BankingSample
 
         public static class OpenAccountEndpoint
         {
-            public static async Task<IResult> HandleAsync(long customerId, OpenAccountRequest request,
-                OpenAccountHandler handler, Moderato.AspNetCore.ProblemDetails.IProblemFactory problems, CancellationToken cancellationToken)
+            public static async Task<IResult> HandleAsync(
+                long customerId,
+                OpenAccountRequest request,
+                OpenAccountHandler handler,
+                Moderato.AspNetCore.ProblemDetails.IProblemFactory problems,
+                CancellationToken cancellationToken)
             {
                 var result = await handler.HandleAsync(new CustomerId(customerId), request, cancellationToken);
 
@@ -213,7 +219,9 @@ internal static class BankingSample
 
         public sealed class GetAccountHandler
         {
-            public Task<Result<AccountResponse, CustomerNotFoundError>> HandleAsync(AccountId accountId, CancellationToken cancellationToken) =>
+            public Task<Result<AccountResponse, CustomerNotFoundError>> HandleAsync(
+                AccountId accountId,
+                CancellationToken cancellationToken) =>
                 Task.FromResult<Result<AccountResponse, CustomerNotFoundError>>(new AccountResponse(accountId.Value, 1));
         }
 
@@ -250,7 +258,9 @@ internal static class BankingSample
             public Task<CustomerAccounts?> GetAsync(CustomerId customerId, CancellationToken cancellationToken) =>
                 db.FindAsync(customerId.Value, cancellationToken);
 
-            public async Task<Result<ConcurrencyConflictError>> SaveAsync(CustomerAccounts customer, CancellationToken cancellationToken)
+            public async Task<Result<ConcurrencyConflictError>> SaveAsync(
+                CustomerAccounts customer,
+                CancellationToken cancellationToken)
             {
                 outbox.AddRange(customer.DequeueEvents());
 

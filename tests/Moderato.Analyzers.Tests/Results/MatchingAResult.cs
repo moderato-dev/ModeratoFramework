@@ -51,7 +51,8 @@ public sealed class MatchingAResult
         """);
 
     [Fact]
-    public Task Reports_a_named_call_on_one_line_and_nothing_on_the_layout_or_another_Match() => Verify.VerifyAsync(Operations + """
+    public Task Reports_a_named_call_on_one_line_and_nothing_on_the_layout_or_another_Match() =>
+        Verify.VerifyAsync(Operations + """
         public static class Other
         {
             public static int Match(int a, int b) => a + b;

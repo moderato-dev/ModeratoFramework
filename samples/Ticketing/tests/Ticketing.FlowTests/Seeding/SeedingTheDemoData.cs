@@ -13,8 +13,9 @@ using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.Performanc
 namespace Ticketing.FlowTests.Seeding;
 
 /// <summary>
-/// <c>dotnet run --project src/Ticketing.Host -- seed</c>: demo data for a local run through the modules' own use cases, per tenant a
-/// hall of three zones (60 seats), two performances on sale and discount codes; a second run changes nothing.
+/// <c>dotnet run --project src/Ticketing.Host -- seed</c>: demo data for a local run through the modules' own use
+/// cases, per tenant a hall of three zones (60 seats), two performances on sale and discount codes; a second run
+/// changes nothing.
 /// </summary>
 [Trait("Category", "slow")]
 public sealed class SeedingTheDemoData(
@@ -40,14 +41,22 @@ public sealed class SeedingTheDemoData(
             Assert.Equal(2, performances.Count);
             foreach (var performance in performances)
             {
-                using var seatMap = await buyer.SendAsync(HttpMethod.Get, $"/api/reservations/performances/{new ReservationsPerformanceId(performance.PerformanceId.Value)}/seat-map");
+                using var seatMap = await buyer.SendAsync(
+                    HttpMethod.Get,
+                    $"/api/reservations/performances/{new ReservationsPerformanceId(performance.PerformanceId.Value)}/"
+                    + "seat-map");
                 await seatMap.AssertStatusAsync(HttpStatusCode.OK);
                 var seats = (await seatMap.ReadAsync<SeatMapResponse>()).Seats;
                 Assert.Equal((60, 3), (seats.Count, seats.Select(seat => seat.Zone).Distinct().Count()));
             }
 
-            using var codes = await office.SendAsync(new HttpMethod(HttpMethods.Query), "/api/reservations/discount-codes", new FindDiscountCodesQuery());
-            Assert.Equal(["PREMIERE25", "WELCOME10"], (await codes.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(code => code.Code).Order());
+            using var codes = await office.SendAsync(
+                new HttpMethod(HttpMethods.Query),
+                "/api/reservations/discount-codes",
+                new FindDiscountCodesQuery());
+            Assert.Equal(
+                ["PREMIERE25", "WELCOME10"],
+                (await codes.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(code => code.Code).Order());
         }
     }
 }

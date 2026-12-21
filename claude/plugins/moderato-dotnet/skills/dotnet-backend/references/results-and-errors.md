@@ -13,7 +13,11 @@
 public union OpenAccountRuleError(CustomerErrors.Blocked, AccountErrors.MaxReached);
 
 // Banking.Domain.Shared/Accounts/Errors/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
-public union OpenAccountError(AccountErrors.InvalidName, CustomerErrors.NotFound, CustomerErrors.Blocked, AccountErrors.MaxReached)
+public union OpenAccountError(
+    AccountErrors.InvalidName,
+    CustomerErrors.NotFound,
+    CustomerErrors.Blocked,
+    AccountErrors.MaxReached)
 {
     // Widening: a new rule error fails the build here until it is added above.
     public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch

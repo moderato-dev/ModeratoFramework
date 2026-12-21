@@ -57,7 +57,10 @@ public sealed class ACurrentUserAccessor
     public void Keeps_the_principal_the_edge_signed_in()
     {
         var accessor = new CurrentUserAccessor();
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42"), new Claim("permission", "orders.read")], "Cookies"));
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                [new Claim(ClaimTypes.NameIdentifier, "user-42"), new Claim("permission", "orders.read")],
+                "Cookies"));
 
         accessor.Set("user-42", principal);
 
@@ -70,7 +73,8 @@ public sealed class ACurrentUserAccessor
     public void Leaves_the_principal_the_edge_signed_in_unchanged_so_a_session_stores_only_its_own_claims()
     {
         var accessor = new CurrentUserAccessor();
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
 
         accessor.Set("user-42", principal);
 
@@ -82,7 +86,8 @@ public sealed class ACurrentUserAccessor
     public void Accepts_the_same_principal_again()
     {
         var accessor = new CurrentUserAccessor();
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
         accessor.Set("user-42", principal);
 
         accessor.Set("user-42", principal);
@@ -94,9 +99,12 @@ public sealed class ACurrentUserAccessor
     public void Refuses_another_principal_once_set()
     {
         var accessor = new CurrentUserAccessor();
-        accessor.Set("user-42", new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies")));
+        accessor.Set(
+            "user-42",
+            new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies")));
 
-        Assert.Throws<InvalidOperationException>(() => accessor.Set("user-42", new ClaimsPrincipal(new ClaimsIdentity([], "Cookies"))));
+        Assert.Throws<InvalidOperationException>(
+            () => accessor.Set("user-42", new ClaimsPrincipal(new ClaimsIdentity([], "Cookies"))));
     }
 
     [Fact]
@@ -116,7 +124,8 @@ public sealed class ACurrentUserAccessor
     {
         var accessor = new CurrentUserAccessor();
         _ = accessor.Principal;
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "user-42")], "Cookies"));
 
         accessor.Set("user-42", principal);
 
@@ -127,7 +136,8 @@ public sealed class ACurrentUserAccessor
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
-    public void Rejects_an_empty_user_id(string userId) => Assert.Throws<ArgumentException>(() => new CurrentUserAccessor().Set(userId));
+    public void Rejects_an_empty_user_id(string userId) =>
+        Assert.Throws<ArgumentException>(() => new CurrentUserAccessor().Set(userId));
 
     [Fact]
     public void Is_the_current_user_of_its_scope()

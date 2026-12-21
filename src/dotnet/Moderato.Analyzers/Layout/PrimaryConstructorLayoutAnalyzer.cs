@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Moderato.Analyzers.Layout;
 
-/// <summary>MOD0901: a class or struct primary constructor puts each parameter, the <c>)</c> and each base type on its own line.</summary>
+/// <summary>
+/// MOD0901: a class or struct primary constructor puts each parameter, the <c>)</c> and each base type on its own line.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PrimaryConstructorLayoutAnalyzer : DiagnosticAnalyzer
 {
@@ -55,6 +57,10 @@ public sealed class PrimaryConstructorLayoutAnalyzer : DiagnosticAnalyzer
         if (type.ParameterList is not { Parameters.Count: > 0 } || type.ContainsDiagnostics || IsLaidOut(type))
             return;
 
-        context.ReportDiagnostic(Diagnostic.Create(Descriptors.PrimaryConstructorLayout, type.Identifier.GetLocation(), type.Identifier.ValueText));
+        context.ReportDiagnostic(
+            Diagnostic.Create(
+                Descriptors.PrimaryConstructorLayout,
+                type.Identifier.GetLocation(),
+                type.Identifier.ValueText));
     }
 }

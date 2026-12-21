@@ -18,11 +18,15 @@ public sealed class RegisteringACustomer(
         using var teller = api.Teller();
         var before = api.Sanctions.Requests;
 
-        using var response = await teller.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = "Ada Lovelace" });
+        using var response = await teller.PostAsync(
+            "/api/banking/customers",
+            new RegisterCustomerRequest { Name = "Ada Lovelace" });
 
         var location = await response.AssertCreatedAsync();
         var customer = await teller.GetJsonAsync(location.ToString());
-        Assert.Equal(("Ada Lovelace", false), (customer.GetProperty("name").GetString(), customer.GetProperty("isBlocked").GetBoolean()));
+        Assert.Equal(
+            ("Ada Lovelace", false),
+            (customer.GetProperty("name").GetString(), customer.GetProperty("isBlocked").GetBoolean()));
         Assert.Equal(before + 1, api.Sanctions.Requests);
         Assert.True(api.Sanctions.IsIdempotencyKeySent);
     }
@@ -32,7 +36,9 @@ public sealed class RegisteringACustomer(
     {
         using var teller = api.Teller();
 
-        using var response = await teller.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = $"{FakeSanctionsService.ListedMarker} Person" });
+        using var response = await teller.PostAsync(
+            "/api/banking/customers",
+            new RegisterCustomerRequest { Name = $"{FakeSanctionsService.ListedMarker} Person" });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "customers.sanctioned");
         Assert.Equal("This customer cannot be registered.", problem.Detail);
@@ -45,11 +51,16 @@ public sealed class RegisteringACustomer(
         api.Sanctions.IsDown = true;
         try
         {
-            using var response = await teller.PostAsync("/api/banking/customers", new RegisterCustomerRequest { Name = "Grace Hopper" });
+            using var response = await teller.PostAsync(
+                "/api/banking/customers",
+                new RegisterCustomerRequest { Name = "Grace Hopper" });
 
             var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
             Assert.False(string.IsNullOrEmpty(problem.GetTraceId()));
-            Assert.DoesNotContain("sanctions-db-01", await response.Content.ReadAsStringAsync(Cancellation), StringComparison.Ordinal);
+            Assert.DoesNotContain(
+                "sanctions-db-01",
+                await response.Content.ReadAsStringAsync(Cancellation),
+                StringComparison.Ordinal);
         }
         finally
         {
@@ -63,7 +74,9 @@ public sealed class RegisteringACustomer(
         using var teller = api.Teller();
         var customerId = await teller.RegisterCustomerAsync("Joan Clarke", onlineBankingUserId: "joan");
 
-        var created = Assert.Single(await BankingDatabase.ReadAuditTrailAsync(api.Database, customerId.ToString()), r => r.EntityType == "customer");
+        var created = Assert.Single(
+            await BankingDatabase.ReadAuditTrailAsync(api.Database, customerId.ToString()),
+            r => r.EntityType == "customer");
         Assert.Equal(("created", "audit.customers.registered"), (created.Action, created.ScopeKey));
         Assert.DoesNotContain("Joan Clarke", created.Changes.GetRawText(), StringComparison.Ordinal);
         Assert.Contains(created.Changes.EnumerateArray(), c => c.GetProperty("field").GetString() == "name");
@@ -83,7 +96,9 @@ public sealed class RegisteringACustomer(
             await teller.RegisterCustomerAsync(name);
 
         using var response = await teller.QueryAsJsonAsync(
-            new Uri("/api/banking/customers/eligible-for-account", UriKind.Relative), new EligibleCustomersQuery { Search = "Lookup", Page = 1, PageSize = 2 }, Cancellation);
+            new Uri("/api/banking/customers/eligible-for-account", UriKind.Relative),
+            new EligibleCustomersQuery { Search = "Lookup", Page = 1, PageSize = 2 },
+            Cancellation);
 
         var page = await response.ReadPageAsync<CustomerLookupItem>(BankingJson.Options, Cancellation);
         Assert.Equal((3L, 2), (page.TotalItems, page.TotalPages));

@@ -11,10 +11,10 @@ using ModeratoModule.Domain.Shared;
 namespace ModeratoModule.Infrastructure.Database;
 
 /// <summary>
-/// The module's DbContext: schema <c>moderatoModule</c>, typed IDs, <c>StringLengths.Default</c> for every string column,
-/// tenant isolation, and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations,
-/// never by EF Core. EF Core maps the aggregate itself (ADR-0050), configured in <c>OnModelCreating</c> with the rest of
-/// the module's conventions; children are owned child tables:
+/// The module's DbContext: schema <c>moderatoModule</c>, typed IDs, <c>StringLengths.Default</c> for every string
+/// column, tenant isolation, and the framework's outbox, inbox and idempotency tables. The tables are created by the
+/// migrations, never by EF Core. EF Core maps the aggregate itself (ADR-0050), configured in <c>OnModelCreating</c>
+/// with the rest of the module's conventions; children are owned child tables:
 /// <code>
 /// modelBuilder.Entity&lt;Order&gt;(order =>
 /// {

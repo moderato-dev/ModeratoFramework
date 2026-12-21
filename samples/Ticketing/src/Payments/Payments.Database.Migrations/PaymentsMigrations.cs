@@ -3,7 +3,9 @@ using Moderato.Migrations;
 using Payments.Domain.Shared;
 
 // The Migrator's generated migrator.AddReferencedModules() finds the module by this marker (ADR-0005).
-[assembly: ModuleMigrationsAssembly(typeof(Payments.Database.Migrations.PaymentsMigrations), PaymentsNames.ConnectionStringName)]
+[assembly: ModuleMigrationsAssembly(
+    typeof(Payments.Database.Migrations.PaymentsMigrations),
+    PaymentsNames.ConnectionStringName)]
 
 namespace Payments.Database.Migrations;
 
@@ -15,7 +17,12 @@ public static class PaymentsMigrations
 {
     /// <summary>Applies the module's pending migrations.</summary>
     /// <param name="connectionString">The module's database, with rights to run DDL.</param>
-    /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none: silent.</param>
+    /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none:
+    /// silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, PaymentsNames.Schema, typeof(PaymentsMigrations).Assembly, loggerFactory);
+        ModuleMigrations.MigrateUp(
+            connectionString,
+            PaymentsNames.Schema,
+            typeof(PaymentsMigrations).Assembly,
+            loggerFactory);
 }

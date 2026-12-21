@@ -13,9 +13,17 @@ public sealed class CreatingADiscountCode
     [Fact]
     public void A_new_code_is_active_upper_cased_and_unredeemed()
     {
-        var code = DiscountCode.Create(" spring-20 ", 20, From, Until, 100, Stored.PerformanceId, Stored.Clock()).AssertSuccess();
+        var code = DiscountCode.Create(
+            " spring-20 ",
+            20,
+            From,
+            Until,
+            100,
+            Stored.PerformanceId,
+            Stored.Clock()).AssertSuccess();
 
-        Assert.Equal(("SPRING-20", 20, true, 0, (Reservations.Domain.Shared.Seatings.PerformanceId?)Stored.PerformanceId),
+        Assert.Equal(
+            ("SPRING-20", 20, true, 0, (Reservations.Domain.Shared.Seatings.PerformanceId?)Stored.PerformanceId),
             (code.Code, code.Percentage, code.IsActive, code.RedemptionCount, code.PerformanceId));
     }
 
@@ -26,6 +34,20 @@ public sealed class CreatingADiscountCode
     [InlineData("SPRING", 101, 30, 1, DiscountCodeDefinitionProblem.PercentageOutOfRange)]
     [InlineData("SPRING", 20, 0, 1, DiscountCodeDefinitionProblem.ValidityInvalid)]
     [InlineData("SPRING", 20, 30, 0, DiscountCodeDefinitionProblem.MaxRedemptionsOutOfRange)]
-    public void A_code_needs_a_valid_code_percentage_validity_and_maximum(string code, int percentage, int days, int maximum, DiscountCodeDefinitionProblem expected) =>
-        Assert.Equal(expected, DiscountCode.Create(code, percentage, From, From.AddDays(days), maximum, null, Stored.Clock()).AssertFailure().Is<DiscountCodeErrors.Invalid>().Problem);
+    public void A_code_needs_a_valid_code_percentage_validity_and_maximum(
+        string code,
+        int percentage,
+        int days,
+        int maximum,
+        DiscountCodeDefinitionProblem expected) =>
+        Assert.Equal(
+            expected,
+            DiscountCode.Create(
+                code,
+                percentage,
+                From,
+                From.AddDays(days),
+                maximum,
+                null,
+                Stored.Clock()).AssertFailure().Is<DiscountCodeErrors.Invalid>().Problem);
 }

@@ -11,7 +11,10 @@ using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary>Reservations' expired, cancelled and payment-rejected orders → the pending payment is cancelled at the PSP, a paid one refunded.</summary>
+/// <summary>
+/// Reservations' expired, cancelled and payment-rejected orders → the pending payment is cancelled at the PSP, a paid
+/// one refunded.
+/// </summary>
 [Trait("Category", "slow")]
 public sealed class SettlingPaymentsForOrders(
     PaymentsApi api
@@ -19,12 +22,22 @@ public sealed class SettlingPaymentsForOrders(
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    private static ReservationsOrderId OrderOf(global::Payments.Domain.Payments.Payment payment) => new(payment.OrderId.Value);
+    private static ReservationsOrderId OrderOf(global::Payments.Domain.Payments.Payment payment) =>
+        new(payment.OrderId.Value);
 
-    private Task<DeliveryResult> ExpiredAsync(global::Payments.Domain.Payments.Payment payment, Guid? messageId = null, int deliveryCount = 1) =>
-        api.DeliverAsync(OrderExpiredIntegrationEvent.MessageType,
-            new OrderExpiredIntegrationEvent(OrderOf(payment), new PerformanceId(Guid.CreateVersion7()), api.Time.GetUtcNow()),
-            payment.OrderId.ToString(), messageId: messageId, deliveryCount: deliveryCount);
+    private Task<DeliveryResult> ExpiredAsync(
+        global::Payments.Domain.Payments.Payment payment,
+        Guid? messageId = null,
+        int deliveryCount = 1) =>
+        api.DeliverAsync(
+            OrderExpiredIntegrationEvent.MessageType,
+            new OrderExpiredIntegrationEvent(
+                OrderOf(payment),
+                new PerformanceId(Guid.CreateVersion7()),
+                api.Time.GetUtcNow()),
+            payment.OrderId.ToString(),
+            messageId: messageId,
+            deliveryCount: deliveryCount);
 
     private async Task<global::Payments.Domain.Payments.Payment> SucceededAsync()
     {
@@ -66,8 +79,16 @@ public sealed class SettlingPaymentsForOrders(
     {
         var payment = await api.CheckedOutAsync();
 
-        var delivered = await api.DeliverAsync(OrderCancelledIntegrationEvent.MessageType,
-            new OrderCancelledIntegrationEvent(OrderOf(payment), new PerformanceId(Guid.CreateVersion7()), CancellationReason.ByCustomer, null, 0, "EUR", api.Time.GetUtcNow()),
+        var delivered = await api.DeliverAsync(
+            OrderCancelledIntegrationEvent.MessageType,
+            new OrderCancelledIntegrationEvent(
+                OrderOf(payment),
+                new PerformanceId(Guid.CreateVersion7()),
+                CancellationReason.ByCustomer,
+                null,
+                0,
+                "EUR",
+                api.Time.GetUtcNow()),
             payment.OrderId.ToString());
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
@@ -80,25 +101,45 @@ public sealed class SettlingPaymentsForOrders(
         var payment = await SucceededAsync();
 
         var delivered = await api.DeliverAsync(OrderCancelledIntegrationEvent.MessageType,
-            new OrderCancelledIntegrationEvent(OrderOf(payment), new PerformanceId(Guid.CreateVersion7()), CancellationReason.PerformanceCancelled,
-                payment.Id.Value, 5000, "EUR", api.Time.GetUtcNow()),
+            new OrderCancelledIntegrationEvent(
+                OrderOf(payment),
+                new PerformanceId(Guid.CreateVersion7()),
+                CancellationReason.PerformanceCancelled,
+                payment.Id.Value,
+                5000,
+                "EUR",
+                api.Time.GetUtcNow()),
             payment.OrderId.ToString());
         await api.RelayAsync(Cancellation);
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
         var stored = await api.ReloadAsync(payment);
-        Assert.Equal((PaymentState.Refunded, "Order cancelled: PerformanceCancelled"), (stored.State, stored.RefundReason));
+        Assert.Equal(
+            (PaymentState.Refunded, "Order cancelled: PerformanceCancelled"),
+            (stored.State, stored.RefundReason));
         Assert.Single(api.Psp.CallsTo("/refunds"), call => call.IdempotencyKey == $"refund-{payment.Id}");
     }
 
     [Fact]
-    public async Task A_payment_the_order_rejected_is_refunded_once_even_when_the_rejection_and_the_refund_request_repeat()
+    public async Task A_payment_the_order_rejected_is_refunded_once_even_when_rejection_and_refund_repeat()
     {
         var payment = await SucceededAsync();
-        var rejected = new OrderPaymentRejectedIntegrationEvent(OrderOf(payment), payment.Id.Value, 5000, "EUR", PaymentRejectionReason.OrderExpired, api.Time.GetUtcNow());
+        var rejected = new OrderPaymentRejectedIntegrationEvent(
+            OrderOf(payment),
+            payment.Id.Value,
+            5000,
+            "EUR",
+            PaymentRejectionReason.OrderExpired,
+            api.Time.GetUtcNow());
 
-        var first = await api.DeliverAsync(OrderPaymentRejectedIntegrationEvent.MessageType, rejected, payment.OrderId.ToString());
-        var again = await api.DeliverAsync(OrderPaymentRejectedIntegrationEvent.MessageType, rejected, payment.OrderId.ToString());
+        var first = await api.DeliverAsync(
+            OrderPaymentRejectedIntegrationEvent.MessageType,
+            rejected,
+            payment.OrderId.ToString());
+        var again = await api.DeliverAsync(
+            OrderPaymentRejectedIntegrationEvent.MessageType,
+            rejected,
+            payment.OrderId.ToString());
         var requests = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
             .Count(row => row.Type == RefundRequestedIntegrationEvent.MessageType);
         await api.RelayAsync(Cancellation);

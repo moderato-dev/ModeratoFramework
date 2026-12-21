@@ -17,9 +17,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 
 /// <summary>
-/// End to end on SQL Server through HTTP: a create endpoint with <c>Idempotency-Key</c> on the module's DbContext. The order,
-/// its outbox message and the idempotency record commit in one transaction; a retry replays; the relay hears of it after the
-/// commit only.
+/// End to end on SQL Server through HTTP: a create endpoint with <c>Idempotency-Key</c> on the module's DbContext. The
+/// order, its outbox message and the idempotency record commit in one transaction; a retry replays; the relay hears of
+/// it after the commit only.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -40,7 +40,8 @@ public sealed class CreatingThroughHttpExactlyOnce(
         await database.Database.ResetAsync(cancellationToken: Token);
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
-        builder.Services.AddSingleton<TimeProvider>(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)));
+        builder.Services.AddSingleton<TimeProvider>(
+            new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)));
         builder.Services.AddProblemDetails();
         builder.Services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(database.ConnectionString));
         builder.Services.AddMessaging(OrdersDbContext.Module, m => m
@@ -50,7 +51,8 @@ public sealed class CreatingThroughHttpExactlyOnce(
         builder.Services.AddSingleton<IOutboxSignal>(_signal);
         builder.Services.AddModeratoIdempotency();
         builder.Services.AddEntityFrameworkIdempotency<OrdersDbContext>(OrdersDbContext.Module);
-        builder.Services.Configure<EntityFrameworkIdempotencyOptions>(options => options.LockTimeout = TimeSpan.FromMilliseconds(300));
+        builder.Services.Configure<EntityFrameworkIdempotencyOptions>(
+            options => options.LockTimeout = TimeSpan.FromMilliseconds(300));
 
         _app = builder.Build();
         _app.UseExceptionHandler();
@@ -136,11 +138,16 @@ public sealed class CreatingThroughHttpExactlyOnce(
     }
 
     private async Task<IResult> PlaceOrderAsync(
-        PlaceOrder request, OrdersDbContext db, [FromKeyedServices(OrdersDbContext.Module)] IOutbox outbox, CancellationToken cancellationToken)
+        PlaceOrder request,
+        OrdersDbContext db,
+        [FromKeyedServices(OrdersDbContext.Module)] IOutbox outbox,
+        CancellationToken cancellationToken)
     {
         _probe.Run();
         db.Orders.Add(new OrderRow { Id = request.OrderId, Amount = request.Amount });
-        outbox.Publish(new OrderPlacedIntegrationEvent(request.OrderId, request.Amount), request.OrderId.ToString(CultureInfo.InvariantCulture));
+        outbox.Publish(
+            new OrderPlacedIntegrationEvent(request.OrderId, request.Amount),
+            request.OrderId.ToString(CultureInfo.InvariantCulture));
         await db.SaveChangesAsync(cancellationToken);
         _probe.SeenAfterSave = await CommittedAsync(request.OrderId);
 
@@ -153,20 +160,29 @@ public sealed class CreatingThroughHttpExactlyOnce(
 
     private async Task<HttpResponseMessage> PostAsync(string key, PlaceOrder order)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/orders/", UriKind.Relative)) { Content = JsonContent.Create(order) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/orders/", UriKind.Relative))
+        {
+            Content = JsonContent.Create(order)
+        };
         return await _client.SendAsync(request.WithIdempotencyKey(key), Token);
     }
 
     // The database is reset before each test: whole-table counts are this test's rows.
     private async Task<Committed> CommittedAsync(long orderId) => new(
         await Sql.CountCommittedAsync(database.ConnectionString, "orders.Orders", "Id = @id", ("@id", orderId)),
-        await Sql.CountCommittedAsync(database.ConnectionString, "orders.OutboxMessages", "PartitionKey = @key", ("@key", orderId.ToString(CultureInfo.InvariantCulture))),
+        await Sql.CountCommittedAsync(
+            database.ConnectionString,
+            "orders.OutboxMessages",
+            "PartitionKey = @key",
+            ("@key", orderId.ToString(CultureInfo.InvariantCulture))),
         await Sql.CountCommittedAsync(database.ConnectionString, "orders.IdempotencyRecords"),
         _signal.Count);
 
     private sealed record Committed(int Orders, int Messages, int Records, int Nudges);
 
-    /// <summary>Counts handler runs, keeps what the handler saw right after its save, and can hold it until released.</summary>
+    /// <summary>
+    /// Counts handler runs, keeps what the handler saw right after its save, and can hold it until released.
+    /// </summary>
     private sealed class OrdersHandlerProbe
     {
         private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
