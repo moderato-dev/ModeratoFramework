@@ -1,6 +1,6 @@
 # ADR-0056: List state in the URL: one shell hook over the Table/Pagination contracts, TanStack Table inside the adapter
 
-Proposed · frontend · 2026-12-21
+Accepted · frontend · 2026-12-21
 
 ## Context
 - Review item 17 (#285, #290). Today each list page wires its own URL state: backoffice `components/Pager.tsx` (27 lines, own `PagedResult` copy, `search: { page }` drops every other param), `search.ts` (5), booking `ordersSearch`; demo inlines `navigate({ search: { ...search, page } })` and never wires `sort` to its `Table`.
