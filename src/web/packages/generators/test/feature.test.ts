@@ -133,6 +133,12 @@ describe('The feature template', () => {
     );
   });
 
+  it('fakes a page of the default size, not a literal number', () => {
+    const test = template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx'];
+    expect(test).toContain('pageSize: defaultPageSize');
+    expect(test).toContain("import { defaultPageSize } from '@moderato-dev/api';");
+  });
+
   it('calls the list operation with the Page and PageSize the backend takes, and has no detail page', () => {
     expect(template.files['src/queries.ts']).toContain('{ Page: page, PageSize: pageSize }');
     expect(template.files['src/queries.ts']).not.toContain('search:');

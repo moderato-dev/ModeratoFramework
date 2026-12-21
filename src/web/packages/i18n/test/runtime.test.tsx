@@ -9,6 +9,7 @@ import {
   I18nProvider,
   icuFormat,
   pickLanguage,
+  useFormat,
   useTranslation,
   type NoParameters,
 } from '../src/index.js';
@@ -178,5 +179,18 @@ describe('formatMessageKey', () => {
   it('takes the first namespace that has the key', async () => {
     const i18n = await make([orders, billing]);
     expect(formatMessageKey(i18n, 'orders.shared')).toBe('from orders');
+  });
+});
+
+describe('useFormat', () => {
+  async function formatIn(language: string) {
+    const i18n = await createI18n({ language, namespaces: [demo] });
+    const wrapper = ({ children }: { children: ReactNode }) => <I18nProvider i18n={i18n}>{children}</I18nProvider>;
+    return renderHook(() => useFormat(), { wrapper }).result.current;
+  }
+
+  it('formats money from cents in the current language and the given currency', async () => {
+    expect((await formatIn('en')).money(123_450, 'EUR')).toBe('€1,234.50');
+    expect((await formatIn('nl-BE')).money(123_450, 'USD')).toBe('US$\u00a01.234,50');
   });
 });
