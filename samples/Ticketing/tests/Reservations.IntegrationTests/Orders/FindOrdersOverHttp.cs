@@ -1,12 +1,12 @@
 using System.Net;
-using Reservations.Application.Contracts.Orders;
-using Reservations.Application.Orders.FindOrders;
-using Reservations.Domain.Shared.Orders;
-using Reservations.IntegrationTests.Fixtures;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
+using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Orders;
+using Reservations.Domain.Shared.Orders;
+using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Orders;
 

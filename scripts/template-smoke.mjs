@@ -187,7 +187,7 @@ try {
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
-  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProducts', 'ListProductsEndpoint.cs'), 'utf8');
+  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
   if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
   if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
@@ -245,7 +245,7 @@ try {
   // The module registers messages and ships en + nl: regenerate the emulator topology and the locale files, as the convention tests say (they fail while stale).
   isRed('stale emulator config and module locales', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date', 'locales/fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json', MODERATO_WRITE_LOCALES: '1' } });
-  passes('app + module', [], APP_TESTS + 3 + 10 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 10; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 3 + 11 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 11; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -319,7 +319,7 @@ try {
   if (!flows.includes(`${FRONTEND_FEATURE}/${FRONTEND_FEATURE}.spec.ts`)) throw new Error(`playwright test --list does not list the flow of ${FRONTEND_FEATURE}:\n${flows}`);
   console.log('   e2e: @app/e2e typechecks and lists the home flow and the generated feature flow');
   buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
-  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 10);   // + module conventions: 10
+  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 11);   // + module conventions: 11
 
   if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
     step('one SQL Server container for every slow stage');

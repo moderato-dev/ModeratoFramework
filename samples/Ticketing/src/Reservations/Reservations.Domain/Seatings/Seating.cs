@@ -1,8 +1,9 @@
+using Moderato.Domain;
+using Moderato.Results;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
-using Moderato.Domain;
-using Moderato.Results;
+using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Domain.Seatings;
 

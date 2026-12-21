@@ -5,10 +5,10 @@ Application code sees only `IJob<TArgs>`, `JobOutcome`, `IJobScheduler`, `JobCon
 ## A job
 <!-- snippet: pay-welcome-bonus-args pay-welcome-bonus-job -->
 ```csharp
-// Banking.Application/Accounts/PayWelcomeBonus/PayWelcomeBonusArgs.cs — args: IDs only, stored as JSON while pending: add properties, never rename.
+// Banking.Application/Accounts/Jobs/PayWelcomeBonusArgs.cs — args: IDs only, stored as JSON while pending: add properties, never rename.
 public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 
-// Banking.Application/Accounts/PayWelcomeBonus/PayWelcomeBonusJob.cs
+// Banking.Application/Accounts/Jobs/PayWelcomeBonusJob.cs
 public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWelcomeBonusArgs>
 {
     public static string Name => "banking.pay-welcome-bonus";

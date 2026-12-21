@@ -1,11 +1,11 @@
+using System.Net;
 using Moderato.Messaging;
+using Moderato.Testing.Integration;
 using Payments.Application.Contracts.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
-using System.Net;
-using Moderato.Testing.Integration;
 using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 

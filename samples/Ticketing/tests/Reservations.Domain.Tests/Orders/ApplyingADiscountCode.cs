@@ -1,6 +1,8 @@
-using Reservations.Domain.Shared.DiscountCodes;
-using Reservations.Domain.Shared.Orders;
 using Moderato.Testing;
+using Reservations.Domain.Shared.DiscountCodes;
+using Reservations.Domain.Shared.DiscountCodes.Errors;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Domain.Tests.Orders;
 

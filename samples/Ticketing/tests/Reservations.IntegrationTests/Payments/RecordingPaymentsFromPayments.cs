@@ -1,13 +1,13 @@
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.Contracts.Orders;
-using Reservations.Application.Orders.RecordPayment;
-using Reservations.Domain.Shared.Orders;
-using Reservations.Domain.Shared.Seatings;
-using Reservations.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.Testing;
+using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Orders;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
+using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Payments;
 

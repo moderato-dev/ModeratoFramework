@@ -1,7 +1,8 @@
+using Moderato.Testing;
 using Reservations.Domain.Orders;
+using Reservations.Domain.Orders.Events;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
-using Moderato.Testing;
 
 namespace Reservations.Domain.Tests.Orders;
 

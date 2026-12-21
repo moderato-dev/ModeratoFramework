@@ -1,5 +1,5 @@
 using Catalog.Domain.Halls;
-using Catalog.Domain.Shared.Halls;
+using Catalog.Domain.Shared.Halls.Errors;
 using Moderato.Testing;
 
 namespace Catalog.Domain.Tests.Halls;

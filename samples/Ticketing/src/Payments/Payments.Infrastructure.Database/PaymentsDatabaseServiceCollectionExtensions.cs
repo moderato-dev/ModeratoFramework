@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.MultiTenancy;
-using Payments.Application.Payments.FindPayments;
+using Payments.Application.Payments;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared;
 using Payments.Infrastructure.Database.Payments;

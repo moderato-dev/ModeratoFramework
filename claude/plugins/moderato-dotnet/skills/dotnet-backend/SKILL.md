@@ -13,7 +13,7 @@ paths:
 
 ## Rules
 1. Modules use only each other's `Application.Contracts`; own schema, migrations, DbContext, outbox.
-2. One folder per use case in `Application` and `Api`; one class per file.
+2. One folder per aggregate, not per use case: `Events/` (Domain), `Errors/` (Domain.Shared), `EventHandlers/` + `Jobs/` (Application); mapping in `<Aggregate>Mappings.cs`; one class per file ([architecture.md](references/architecture.md#folders)).
 3. One business action changes one aggregate; aggregates are always valid.
 4. Business operations return `Result<T, TError>` / `Result<TError>`, `TError` a `union` of their errors; one explicit cast per `return`; never discard a result (MOD0101); unexpected failures throw.
 5. Repositories: whole aggregates, fully materialized, never `IQueryable`, no lazy loading; `public sealed`.

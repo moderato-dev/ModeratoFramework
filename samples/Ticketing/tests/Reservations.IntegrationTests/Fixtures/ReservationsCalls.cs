@@ -2,12 +2,12 @@ using System.Net;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Contracts.Performances;
 using Microsoft.AspNetCore.Http;
+using Moderato.Testing.Integration;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Contracts.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
-using Moderato.Testing.Integration;
 using CatalogPerformanceId = Catalog.Domain.Shared.Performances.PerformanceId;
 using CatalogTicketType = Catalog.Domain.Shared.Performances.TicketType;
 

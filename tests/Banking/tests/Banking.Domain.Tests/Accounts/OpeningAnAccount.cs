@@ -1,6 +1,8 @@
 using Banking.Domain.Accounts;
+using Banking.Domain.Accounts.Events;
 using Banking.Domain.Shared.Accounts;
-using Banking.Domain.Shared.Customers;
+using Banking.Domain.Shared.Accounts.Errors;
+using Banking.Domain.Shared.Customers.Errors;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Testing;
 

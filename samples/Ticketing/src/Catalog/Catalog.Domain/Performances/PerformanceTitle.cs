@@ -1,4 +1,5 @@
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Moderato.Contracts;
 using Moderato.Results;
 

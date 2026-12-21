@@ -1,4 +1,5 @@
 using Banking.Domain.Shared.Accounts;
+using Banking.Domain.Shared.Accounts.Errors;
 using Moderato.Results;
 
 namespace Banking.Domain.Accounts;

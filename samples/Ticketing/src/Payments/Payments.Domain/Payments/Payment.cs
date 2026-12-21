@@ -1,6 +1,8 @@
-using Payments.Domain.Shared.Payments;
 using Moderato.Domain;
 using Moderato.Results;
+using Payments.Domain.Payments.Events;
+using Payments.Domain.Shared.Payments;
+using Payments.Domain.Shared.Payments.Errors;
 
 namespace Payments.Domain.Payments;
 

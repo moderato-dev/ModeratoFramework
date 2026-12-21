@@ -26,7 +26,7 @@ public sealed record OpenAccountResponse
 
 <!-- snippet: open-account-handler -->
 ```csharp
-// Banking.Application/Accounts/OpenAccount/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
+// Banking.Application/Accounts/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
 public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRepository accounts, TimeProvider time)
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
@@ -53,7 +53,7 @@ public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRe
 
 <!-- snippet: open-account-endpoint -->
 ```csharp
-// Banking.Api/Accounts/OpenAccount/OpenAccountEndpoint.cs
+// Banking.Api/Accounts/OpenAccountEndpoint.cs
 public sealed class OpenAccountEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
@@ -91,7 +91,7 @@ public sealed record EligibleCustomersQuery : PageRequest
     public string? Search { get; init; }
 }
 
-// Banking.Api/Customers/EligibleCustomers/EligibleCustomersEndpoint.cs — lookup: the same rule as the aggregate, paged, HTTP QUERY with the search in the body.
+// Banking.Api/Customers/EligibleCustomersEndpoint.cs — lookup: the same rule as the aggregate, paged, HTTP QUERY with the search in the body.
 public sealed class EligibleCustomersEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>

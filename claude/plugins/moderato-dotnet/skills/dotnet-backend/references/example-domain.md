@@ -32,19 +32,19 @@ public enum AccountNameProblem
     InvalidCharacters,
 }
 
-// Banking.Domain.Shared/Accounts/InvalidAccountNameError.cs — one sealed record per error, derived from its kind; code = translation key (`<area>.<kebab>`), parameters typed.
+// Banking.Domain.Shared/Accounts/Errors/InvalidAccountNameError.cs — one sealed record per error, derived from its kind; code = translation key (`<area>.<kebab>`), parameters typed.
 public sealed record InvalidAccountNameError(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
 
-// Banking.Domain.Shared/Accounts/MaxAccountsReachedError.cs
+// Banking.Domain.Shared/Accounts/Errors/MaxAccountsReachedError.cs
 public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
 
-// Banking.Domain.Shared/Customers/CustomerBlockedError.cs
+// Banking.Domain.Shared/Customers/Errors/CustomerBlockedError.cs
 public sealed record CustomerBlockedError(CustomerId CustomerId) : RuleViolationError("customers.blocked");
 
-// Banking.Domain.Shared/Accounts/OpenAccountRuleError.cs — the aggregate's rules.
+// Banking.Domain.Shared/Accounts/Errors/OpenAccountRuleError.cs — the aggregate's rules.
 public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
 
-// Banking.Domain.Shared/Customers/BlockCustomerError.cs — a use case without a rule error.
+// Banking.Domain.Shared/Customers/Errors/BlockCustomerError.cs — a use case without a rule error.
 public union BlockCustomerError(CustomerNotFoundError, ConcurrencyConflictError);
 ```
 
@@ -118,7 +118,7 @@ public sealed class Account : AggregateRoot
     // … Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus
 }
 
-// Banking.Domain/Accounts/AccountOpened.cs — domain event: stays in the module.
+// Banking.Domain/Accounts/Events/AccountOpened.cs — domain event: stays in the module.
 public sealed record AccountOpened(AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
     : IDomainEvent;
 

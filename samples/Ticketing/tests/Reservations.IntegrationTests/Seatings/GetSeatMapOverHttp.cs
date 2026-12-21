@@ -1,8 +1,8 @@
 using System.Net;
+using Moderato.Testing.Integration;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.Seatings;
 

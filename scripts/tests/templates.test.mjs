@@ -12,7 +12,7 @@ describe('wireFeatureIntoModule', () => {
     const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
     assert.match(wired.module, /Handlers: one AddScoped per use case\.\n        services.AddScoped<AddProductHandler>\(\);/);
     assert.match(wired.module, /app.Map<AddProductEndpoint>\(\);/);
-    assert.match(wired.module, /^using Catalog.Api.Products.AddProduct;\nusing Catalog.Application.Products.AddProduct;\n/);
+    assert.match(wired.module, /^using Catalog.Api.Products;\nusing Catalog.Application.Products;\n/);
     assert.match(wired.permissions, /= \[AddProductPermissions.Required\];/);
   });
   test('an anonymous use case (--allow-anonymous) registers handler and endpoint and leaves the permissions alone', () => {
@@ -35,7 +35,8 @@ test('a second use case of the same area does not repeat the usings', () => {
   const first = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
   const second = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts' }, first);
   assert.equal(second.permissions.match(/using Catalog.Application.Contracts.Products;/g).length, 1);
-  assert.equal(second.module.match(/using Catalog.Api.Products.AddProduct;/g).length, 1);
+  assert.equal(second.module.match(/using Catalog.Api.Products;/g).length, 1);
+  assert.equal(second.module.match(/using Catalog.Application.Products;/g).length, 1);
 });
 
 describe('wireFeatureIntoWebApp', () => {

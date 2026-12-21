@@ -1,8 +1,8 @@
-using Reservations.Application.Contracts.Orders;
-using Reservations.Application.Orders.FindOrders;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
+using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Orders;
 
 namespace Reservations.Infrastructure.Database.Orders;
 
@@ -21,16 +21,6 @@ public sealed class OrderReadStore(ReservationsDbContext db) : IOrderReadStore
             .WhereIf(query.PlacedFrom is not null, o => o.PlacedAt >= query.PlacedFrom)
             .WhereIf(query.PlacedBefore is not null, o => o.PlacedAt < query.PlacedBefore)
             .OrderByDescending(o => o.PlacedAt).ThenBy(o => o.Id)
-            .ToPagedResultAsync(query, o => new OrderListItem
-            {
-                OrderId = o.Id,
-                PerformanceId = o.PerformanceId,
-                CustomerId = o.CustomerId,
-                State = o.State,
-                Tickets = o.TicketCount,
-                TotalInCents = o.TotalInCents,
-                PlacedAt = o.PlacedAt,
-                ExpiresAt = o.ExpiresAt,
-            }, cancellationToken);
+            .ToPagedResultAsync(query, OrderMappings.ToListItem, cancellationToken);
     }
 }

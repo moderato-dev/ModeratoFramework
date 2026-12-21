@@ -1,6 +1,8 @@
 using Catalog.Domain.Halls;
+using Catalog.Domain.Performances.Events;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Moderato.Domain;
 using Moderato.Results;
 

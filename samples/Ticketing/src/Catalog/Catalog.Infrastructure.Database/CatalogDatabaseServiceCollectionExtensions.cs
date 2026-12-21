@@ -1,5 +1,5 @@
-using Catalog.Application.Halls.ListHalls;
-using Catalog.Application.Performances.FindPerformances;
+using Catalog.Application.Halls;
+using Catalog.Application.Performances;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;

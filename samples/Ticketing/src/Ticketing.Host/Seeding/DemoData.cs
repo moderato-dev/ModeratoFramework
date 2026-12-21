@@ -1,18 +1,15 @@
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Contracts.Performances;
-using Catalog.Application.Halls.CreateHall;
-using Catalog.Application.Performances.GetPerformance;
-using Catalog.Application.Performances.PutPerformanceOnSale;
-using Catalog.Application.Performances.SchedulePerformance;
-using Catalog.Application.Performances.SetPriceList;
 using Catalog.Domain.Shared.Performances;
 using Moderato.Messaging;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.DiscountCodes.CreateDiscountCode;
-using Reservations.Domain.Shared.DiscountCodes;
 using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
+using Catalog.Application.Halls;
+using Catalog.Application.Performances;
+using Reservations.Application.DiscountCodes;
+using Reservations.Domain.Shared.DiscountCodes.Errors;
 
 namespace Ticketing.Host.Seeding;
 

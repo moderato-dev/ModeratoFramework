@@ -4,7 +4,7 @@ Source: `tests/Banking/src/Banking/Banking.Api/Accounts`. The version of the agg
 
 <!-- snippet: get-account-endpoint -->
 ```csharp
-// Banking.Api/Accounts/GetAccount/GetAccountEndpoint.cs — GET + HEAD, ETag = version; 304 on If-None-Match, no body for HEAD. The endpoint checks the permission, the handler the account.
+// Banking.Api/Accounts/GetAccountEndpoint.cs — GET + HEAD, ETag = version; 304 on If-None-Match, no body for HEAD. The endpoint checks the permission, the handler the account.
 public sealed class GetAccountEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
@@ -24,7 +24,7 @@ public sealed class GetAccountEndpoint : IEndpoint
 
 <!-- snippet: rename-account-endpoint -->
 ```csharp
-// Banking.Api/Accounts/RenameAccount/RenameAccountEndpoint.cs — PUT with If-Match: stale version 412, missing If-Match 428, conflict on save 409.
+// Banking.Api/Accounts/RenameAccountEndpoint.cs — PUT with If-Match: stale version 412, missing If-Match 428, conflict on save 409.
 public sealed class RenameAccountEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
@@ -53,7 +53,7 @@ The handler gets `expected.Version` and returns `StaleVersionError` when the sto
 
 <!-- snippet: change-account-settings-endpoint -->
 ```csharp
-// Banking.Api/Accounts/ChangeAccountSettings/ChangeAccountSettingsEndpoint.cs — PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflictError), a refused value 422.
+// Banking.Api/Accounts/ChangeAccountSettingsEndpoint.cs — PATCH (application/json-patch+json), test + replace only: a failed test is 409 (StateConflictError), a refused value 422.
 public sealed class ChangeAccountSettingsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>

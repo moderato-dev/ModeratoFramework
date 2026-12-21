@@ -38,7 +38,7 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
         && string.Equals((await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId, userId, StringComparison.Ordinal);
 }
 
-// Banking.Application/Accounts/GetAccount/GetAccountHandler.cs — The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
+// Banking.Application/Accounts/GetAccountHandler.cs — The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,

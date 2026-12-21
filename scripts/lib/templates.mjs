@@ -23,7 +23,7 @@ export function wireFeatureIntoModule({ module, area, feature, allowAnonymous = 
   let moduleSource = files.module;
   moduleSource = insertAfter(moduleSource, '// Handlers: one AddScoped per use case.', `        services.AddScoped<${feature}Handler>();`);
   moduleSource = insertAfter(moduleSource, /\/\/ Endpoints: one Map per use case.*/.exec(moduleSource)?.[0] ?? '// Endpoints', `        app.Map<${feature}Endpoint>();`);
-  moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}.${feature}`, `${module}.Application.${area}.${feature}`]);
+  moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}`, `${module}.Application.${area}`]);
   if (allowAnonymous) return { module: moduleSource, permissions: files.permissions };
   const permissions = files.permissions.replace(/All \{ get; \} = \[(.*?)\];/, (_, current) =>
     `All { get; } = [${[current, `${feature}Permissions.Required`].filter(Boolean).join(', ')}];`);

@@ -1,5 +1,5 @@
 using Catalog.Application.Contracts.Performances;
-using Catalog.Application.Performances.FindPerformances;
+using Catalog.Application.Performances;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
@@ -20,14 +20,6 @@ public sealed class PerformanceReadStore(CatalogDbContext db) : IPerformanceRead
             .WhereIf(query.StartsFrom is not null, p => p.Times.Start >= query.StartsFrom)
             .WhereIf(query.StartsBefore is not null, p => p.Times.Start < query.StartsBefore)
             .OrderBy(p => p.Times.Start).ThenBy(p => p.Id)
-            .ToPagedResultAsync(query, p => new PerformanceListItem
-            {
-                PerformanceId = p.Id,
-                HallId = p.HallId,
-                Title = p.Title.Value,
-                StartsAt = p.Times.Start,
-                EndsAt = p.Times.End,
-                State = p.State,
-            }, cancellationToken);
+            .ToPagedResultAsync(query, PerformanceMappings.ToListItem, cancellationToken);
     }
 }

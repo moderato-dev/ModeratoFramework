@@ -1,6 +1,6 @@
-using Reservations.Domain.Orders;
-using Reservations.Domain.Shared.Orders;
 using Moderato.Testing;
+using Reservations.Domain.Orders.Events;
+using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Domain.Tests.Orders;
 

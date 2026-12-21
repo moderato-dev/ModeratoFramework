@@ -1,6 +1,7 @@
 using Moderato.Contracts;
-using Reservations.Domain.Shared.Orders;
 using Moderato.Results;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Domain.Orders;
 

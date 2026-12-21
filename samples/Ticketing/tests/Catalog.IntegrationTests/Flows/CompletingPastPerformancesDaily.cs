@@ -1,5 +1,5 @@
 using Catalog.Application.Contracts.Performances;
-using Catalog.Application.Performances.CompletePastPerformances;
+using Catalog.Application.Performances.Jobs;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Moderato.Jobs.Abstractions;

@@ -9,10 +9,10 @@
 ## Unions: rule union and use-case union
 <!-- snippet: open-account-rule-error open-account-error -->
 ```csharp
-// Banking.Domain.Shared/Accounts/OpenAccountRuleError.cs — the aggregate's rules.
+// Banking.Domain.Shared/Accounts/Errors/OpenAccountRuleError.cs — the aggregate's rules.
 public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
 
-// Banking.Domain.Shared/Accounts/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
+// Banking.Domain.Shared/Accounts/Errors/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
 public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, CustomerBlockedError, MaxAccountsReachedError)
 {
     // Widening: a new rule error fails the build here until it is added above.

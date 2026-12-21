@@ -1,5 +1,5 @@
-using Banking.Application.Accounts.CustomerAccounts;
-using Banking.Application.Customers.EligibleCustomers;
+using Banking.Application.Accounts;
+using Banking.Application.Customers;
 using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared;

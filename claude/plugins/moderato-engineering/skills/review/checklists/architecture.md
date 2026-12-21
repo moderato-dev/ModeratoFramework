@@ -1,6 +1,6 @@
 # Architecture
 - [ ] Cross-module references only to `Application.Contracts`.
-- [ ] Code in the right project; one folder per use case; one class per file.
+- [ ] Code in the right project; one folder per aggregate (no folder per use case), events in `Events/`, errors in `Errors/`, event handlers in `EventHandlers/`, jobs in `Jobs/`; mapping in one `<Aggregate>Mappings.cs`; one class per file.
 - [ ] One action changes one aggregate; rule lives there; aggregate stays valid.
 - [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint one expression: inline lambda, a binding source on every parameter (MOD0801/MOD0802), `.ToOk()`/`.ToCreated(...)`/`.ToNoContent()`/`.ToResult(...)`, errors by kind, overrides above `_ => Problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.

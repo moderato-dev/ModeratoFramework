@@ -87,3 +87,4 @@ override Moderato.Testing.Architecture.ETagResponse.ToString() -> string!
 static Moderato.Testing.Architecture.ETagResponse.operator !=(Moderato.Testing.Architecture.ETagResponse? left, Moderato.Testing.Architecture.ETagResponse? right) -> bool
 static Moderato.Testing.Architecture.ETagResponse.operator ==(Moderato.Testing.Architecture.ETagResponse? left, Moderato.Testing.Architecture.ETagResponse? right) -> bool
 static Moderato.Testing.Architecture.ApiConventions.ETagResponsesCarryAVersion(System.Collections.Generic.IEnumerable<Moderato.Testing.Architecture.ETagResponse!>! responses) -> void
+Moderato.Testing.Architecture.ModuleConventions.FoldersFollowTheAggregate() -> Moderato.Testing.Architecture.ModuleConventions!

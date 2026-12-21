@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Banking.Application.Accounts.Deposit;
+using Banking.Application.Accounts;
 using Banking.Application.Contracts;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
@@ -43,6 +43,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
+
+    [Fact]
+    public void Folders_follow_the_aggregate_with_events_errors_event_handlers_and_jobs_subfolders() => Banking.FoldersFollowTheAggregate();
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();

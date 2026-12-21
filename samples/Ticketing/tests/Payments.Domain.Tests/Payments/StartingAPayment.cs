@@ -1,6 +1,7 @@
-using Payments.Domain.Payments;
-using Payments.Domain.Shared.Payments;
 using Moderato.Testing;
+using Payments.Domain.Payments;
+using Payments.Domain.Payments.Events;
+using Payments.Domain.Shared.Payments;
 
 namespace Payments.Domain.Tests.Payments;
 
