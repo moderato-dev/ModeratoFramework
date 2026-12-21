@@ -69,7 +69,7 @@ Host `.csproj`:
 |`MapQuery` endpoint|3.2: a `query` operation with `requestBody`; 3.1: under `x-oai-additionalOperations.QUERY`|
 |Typed ID (`long`/`int`/`Guid`/`string`) in body, route or query|`integer` int64 / `integer` int32 / `string` uuid / `string`; inline, no component; nullable adds `null`|
 |`/// <example>` on a property (any assembly)|`examples: [...]`, parsed as JSON unless the schema is a string; `<example>null</example>` is JSON `null`|
-|`/// <summary>` on a contract type or property|`description`|
+|`/// <summary>` on a contract type or property|`description`; a line break (also `<para>`) becomes a space, so rewrapping the source keeps the document (and the generated client)|
 |Property of another component type|No example needed (it has its own component); description stays on the component|
 |Data annotations|`maxLength`, `pattern`, `minimum`/`maximum`, `required` (ASP.NET Core native)|
 |Numbers|`integer`/`number` only; ASP.NET's `["integer","string"]` + pattern (from `AllowReadingFromString`) removed|

@@ -16,9 +16,9 @@ public static class ModeratoOpenApiServiceCollectionExtensions
     /// <c>AddOpenApi(documentName)</c>: typed IDs as their primitive (from every registered
     /// <see cref="IStronglyTypedValueCatalog"/>, inline, also in routes and query strings); Problem Details schemas
     /// with <c>code</c>, <c>messageKey</c>, <c>parameters</c>, <c>traceId</c>; <c>[AsParameters]</c> paging parameters
-    /// optional with their defaults; numbers typed as numbers only. Descriptions and examples come from ASP.NET Core's
-    /// XML comment generator, which only works on the host's own <c>AddOpenApi</c> call: the host fails at start-up
-    /// without it. Serve the document with
+    /// optional with their defaults; numbers typed as numbers only; descriptions without the source's line breaks.
+    /// Descriptions and examples come from ASP.NET Core's XML comment generator, which only works on the host's own
+    /// <c>AddOpenApi</c> call: the host fails at start-up without it. Serve the document with
     /// <see cref="ModeratoOpenApiEndpointRouteBuilderExtensions.MapModeratoOpenApi"/>.
     /// </summary>
     /// <param name="services">The services.</param>
@@ -80,8 +80,13 @@ public static class ModeratoOpenApiServiceCollectionExtensions
             configure?.Invoke(options);
         });
         // PostConfigure: after the host's AddOpenApi (the XML comment transformer) whichever call comes first.
-        services.AddOptions<OpenApiOptions>(documentName).PostConfigure(
-            options => options.AddSchemaTransformer(new StringExampleSchemaTransformer()));
+        services.AddOptions<OpenApiOptions>(documentName).PostConfigure(options =>
+        {
+            var descriptions = new DescriptionTransformer();
+            options.AddSchemaTransformer(new StringExampleSchemaTransformer());
+            options.AddSchemaTransformer(descriptions);
+            options.AddOperationTransformer(descriptions);
+        });
         services.AddOptions<OpenApiOptions>(documentName)
             .Validate(NativeXmlComments.IsRegistered, $"The OpenAPI document '{documentName}' has no XML comment "
                 + "transformer, so it would have no descriptions and examples. "
