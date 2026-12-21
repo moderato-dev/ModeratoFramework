@@ -2,8 +2,8 @@ namespace Moderato.Migrations;
 
 /// <summary>
 /// Marks a module's <c>&lt;M&gt;.Database.Migrations</c> assembly for the Migrator's generated
-/// <c>ReferencedModuleMigrations.MigrateReferencedModules(...)</c> (Moderato.Modularity.Generators, ADR-0005): it calls
-/// <c><paramref name="migrations"/>.MigrateUp(connectionString(<paramref name="connectionStringName"/>), loggerFactory)</c>.
+/// <c>migrator.AddReferencedModules()</c> (Moderato.Modularity.Generators, ADR-0005): it adds
+/// <c>migrator.Add(<paramref name="connectionStringName"/>, <paramref name="migrations"/>.MigrateUp)</c>.
 /// <c>dotnet new moderato-module</c> writes it next to <c>&lt;M&gt;Migrations</c>.
 /// </summary>
 /// <param name="migrations">The module's static class with <c>public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null)</c>.</param>

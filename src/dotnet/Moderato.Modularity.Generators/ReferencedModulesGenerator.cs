@@ -42,9 +42,13 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             .Select(static (references, cancellationToken) => references.Scan(FindModules, cancellationToken))
             .WithTrackingName(ScanStep);
 
+        // The Migrator has its own AddReferencedModules(): only a project that references Moderato.Modularity is a host.
+        var isHost = context.CompilationProvider.Select(static (compilation, _) => compilation.GetTypeByMetadataName(ModuleInterface) is not null);
+
         var modules = isCalled
+            .Combine(isHost)
             .Combine(scanned)
-            .Select(static (input, _) => input.Left ? input.Right : (EquatableArray<string>?)null);
+            .Select(static (input, _) => input.Left.Left && input.Left.Right ? input.Right : (EquatableArray<string>?)null);
 
         context.RegisterSourceOutput(modules, static (output, found) =>
         {

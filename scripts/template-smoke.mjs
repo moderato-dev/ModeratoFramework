@@ -135,7 +135,7 @@ try {
   dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
-  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('IdentityMigrations.MigrateUp')) throw new Error('--auth local does not migrate the identity module');
+  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity()')) throw new Error('--auth local does not migrate the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
@@ -238,7 +238,7 @@ try {
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
   if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
-  // No Migrator or host edit: MigrateReferencedModules and AddReferencedModules pick the module up (generated).
+  // No Migrator or host edit: the generated AddReferencedModules() of each picks the module up.
   const hostDir = ['src', `${APP}.Host`];
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
@@ -331,7 +331,7 @@ try {
     step('slow tests of the generated module (SQL Server available)');
     passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
-    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 5);   // + the settings check, the tenant names 2
+    passes('the placeholder flow of the app (a missing database: Moderato.Migrations.Tests)', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 4);   // + the settings check, the tenant names 2
     isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 

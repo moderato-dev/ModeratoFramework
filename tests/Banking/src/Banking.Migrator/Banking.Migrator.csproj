@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The app's Migrator (ADR-0005): a small console app that migrates every database of the app, the deploy step before the
+    The app's Migrator (ADR-0005): ModeratoMigrator.RunAsync migrates every database of the app, the deploy step before the
     new version starts, run with an identity that may run DDL. Runner-agnostic: a pipeline step (dotnet Banking.Migrator.dll),
-    a container job, or locally: dotnet run, project src/Banking.Migrator. The integration tests run its code too.
+    a container job, or locally: dotnet run, project src/Banking.Migrator. The integration tests run its steps too.
     App: <PackageReference Include="Moderato.Modules.Audit.Migrations" />, "Moderato.Jobs.Hangfire",
     "Moderato.Modularity.Generators" and ProjectReferences to the modules' *.Database.Migrations projects.
   -->
@@ -11,13 +11,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Host.CreateApplicationBuilder: appsettings, environment variables, user secrets and the command line, like the host. -->
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
-    <!-- Hangfire's own schema, when Hangfire runs the jobs. -->
+    <!-- Hangfire's own schema, when Hangfire runs the jobs: migrator.AddHangfire() is generated when this is referenced. -->
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
-    <!-- MigrateReferencedModules(...): one MigrateUp per referenced module, found at compile time. -->
+    <!-- migrator.AddReferencedModules(): one step per referenced module, found at compile time. -->
     <ProjectReference Include="$(ModeratoSource)Moderato.Modularity.Generators/Moderato.Modularity.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

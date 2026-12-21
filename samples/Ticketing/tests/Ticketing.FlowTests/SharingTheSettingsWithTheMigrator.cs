@@ -1,17 +1,30 @@
+using Catalog.Domain.Shared;
+using Moderato.Migrations;
+using Payments.Domain.Shared;
+using Reservations.Domain.Shared;
 using Ticketing.Host;
 using Ticketing.Migrator;
 
 namespace Ticketing.FlowTests;
 
-/// <summary>
-/// The Migrator runs with the host's environment (one set of connection strings), so it reads the
-/// same names: a renamed setting on one side would migrate one database and run on another.
-/// </summary>
+// One set of connection strings for the host and the Migrator: a renamed one would migrate one database and run on another.
 public sealed class SharingTheSettingsWithTheMigrator
 {
     [Fact]
-    public void The_Migrator_reads_the_connection_string_names_of_the_host() =>
+    public void The_Migrator_migrates_the_databases_the_host_reads()
+    {
+        var migrator = new MigratorBuilder();
+
+        DatabaseMigrations.Configure(migrator);
+
         Assert.Equal(
-            (HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName, HostSettings.JobsConnectionStringName),
-            (DatabaseMigrations.DefaultConnectionStringName, DatabaseMigrations.AuditConnectionStringName, DatabaseMigrations.JobsConnectionStringName));
+            [
+                CatalogNames.ConnectionStringName,
+                PaymentsNames.ConnectionStringName,
+                ReservationsNames.ConnectionStringName,
+                HostSettings.AuditConnectionStringName,
+                HostSettings.JobsConnectionStringName,
+            ],
+            migrator.Steps.Select(step => step.ConnectionStringName));
+    }
 }

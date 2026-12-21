@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.Http;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
+using Moderato.Migrations;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
 using Payments.Domain.Shared;
@@ -65,7 +66,7 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
+        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory)
     {

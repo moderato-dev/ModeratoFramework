@@ -6,7 +6,7 @@ namespace Moderato.Testing.Integration.Tests;
 
 /// <summary>
 /// The host installs every module, so every fixture migrates every module: through the app's Migrator code
-/// (<c>DatabaseMigrations.RunAsync(configuration)</c>), fed the configuration the fixture builds for the test database.
+/// (<c>ModeratoMigrator.MigrateAsync(configuration, DatabaseMigrations.Configure, ct)</c>), fed the configuration the fixture builds for the test database.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
@@ -49,7 +49,7 @@ public sealed class WholeHostApi(TestSqlServer sqlServer) : ApiFixture<Program>(
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [AuditConnectionStringName];
 
-    /// <summary>What the Migrator's <c>DatabaseMigrations.RunAsync(configuration, ct)</c> gets.</summary>
+    /// <summary>What the Migrator's <c>ModeratoMigrator.MigrateAsync(configuration, ...)</c> gets.</summary>
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         MigratedWith = MigrationConfiguration(connectionString, new Dictionary<string, string?> { ["Moderato:Migrations:Example"] = "Hangfire" });

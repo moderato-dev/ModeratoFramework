@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
+using Moderato.Migrations;
 using Moderato.Testing.Integration;
 using ModeratoApp.Host;
 using ModeratoApp.Migrator;
@@ -25,7 +26,7 @@ public sealed class ModeratoAppApi(TestSqlServer sqlServer) : ApiFixture<Program
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
+        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")

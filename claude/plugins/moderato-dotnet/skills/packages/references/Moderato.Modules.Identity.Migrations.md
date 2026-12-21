@@ -4,16 +4,17 @@ The migrations of the identity module ([Moderato.Modules.Identity](Moderato.Modu
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity.Migrations" />` in `<App>.Migrator` (never in the host).
-2. `IdentityMigrations.MigrateUp(connectionString)` in the Migrator's `DatabaseMigrations.RunAsync`, after the app's modules.
+2. `.AddIdentity()` in the Migrator's `DatabaseMigrations.Configure`, after the app's modules.
 
 ## Use
 ```csharp
 // <App>.Migrator/DatabaseMigrations.cs
-IdentityMigrations.MigrateUp(ConnectionString(configuration, DefaultConnectionStringName), loggerFactory);
+migrator.AddReferencedModules().AddAudit().AddIdentity();   // ConnectionStrings:Identity, else Default
 ```
 
 |Type|Meaning|
 |-|-|
+|`migrator.AddIdentity(connectionStringName = "Identity")`|The identity migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`IdentityMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending identity migrations · `identity`|
 |`CreateIdentityAccounts`|Version 1 (`2026_12_17_0001`): `AspNetUsers`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`; public only because FluentMigrator finds exported migrations|
 

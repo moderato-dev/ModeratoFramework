@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Http;
 using Moderato.Messaging;
+using Moderato.Migrations;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
@@ -50,7 +51,7 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
     protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), cancellationToken);
+        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")

@@ -27,3 +27,19 @@ Moderato.Migrations.Bff.CreateBffSessions.CreateBffSessions() -> void
 override Moderato.Migrations.Bff.CreateBffSessions.Down() -> void
 override Moderato.Migrations.Bff.CreateBffSessions.Up() -> void
 static Moderato.Migrations.BffSessionStoreMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
+const Moderato.Migrations.ModeratoMigrator.ConnectionStringsSection = "ConnectionStrings" -> string!
+const Moderato.Migrations.ModeratoMigrator.DefaultConnectionStringName = "Default" -> string!
+Moderato.Migrations.MigratorBuilder
+Moderato.Migrations.MigratorBuilder.Add(string! connectionStringName, System.Func<string!, Microsoft.Extensions.Logging.ILoggerFactory?, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! migrate) -> Moderato.Migrations.MigratorBuilder!
+Moderato.Migrations.MigratorBuilder.Add(string! connectionStringName, System.Action<string!, Microsoft.Extensions.Logging.ILoggerFactory?>! migrate) -> Moderato.Migrations.MigratorBuilder!
+Moderato.Migrations.MigratorBuilder.AddBffSessions(string! connectionStringName = "Default") -> Moderato.Migrations.MigratorBuilder!
+Moderato.Migrations.MigratorBuilder.MigratorBuilder() -> void
+Moderato.Migrations.MigratorBuilder.Steps.get -> System.Collections.Generic.IReadOnlyList<Moderato.Migrations.MigratorStep!>!
+Moderato.Migrations.MigratorStep
+Moderato.Migrations.MigratorStep.ConnectionStringName.get -> string!
+Moderato.Migrations.MigratorStep.Migrate.get -> System.Func<string!, Microsoft.Extensions.Logging.ILoggerFactory?, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+Moderato.Migrations.MigratorStep.MigratorStep(string! connectionStringName, System.Func<string!, Microsoft.Extensions.Logging.ILoggerFactory?, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! migrate) -> void
+Moderato.Migrations.ModeratoMigrator
+static Moderato.Migrations.ModeratoMigrator.ConnectionString(Microsoft.Extensions.Configuration.IConfiguration! configuration, string! name) -> string!
+static Moderato.Migrations.ModeratoMigrator.MigrateAsync(Microsoft.Extensions.Configuration.IConfiguration! configuration, System.Action<Moderato.Migrations.MigratorBuilder!>! configure, System.Threading.CancellationToken cancellationToken, bool isCreatingMissingDatabases = false, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> System.Threading.Tasks.Task!
+static Moderato.Migrations.ModeratoMigrator.RunAsync(string![]! args, System.Action<Moderato.Migrations.MigratorBuilder!>! configure) -> System.Threading.Tasks.Task<int>!

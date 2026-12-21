@@ -112,11 +112,11 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 |Outbound HTTP (`IHttpClientFactory` clients)|Still on the real network handler: loopback hosts go through, any other host throws `InvalidOperationException` at once (no retry on the fake clock = no hang) naming the client and how to stub it (`AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` or `ReplaceService`). Every fixture of the host needs the stub|
 |`CreateClientAs(...)`, `CreateAnonymousClient()`|Clients (also on any `WebApplicationFactory<T>`)|
 
-`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the app's Migrator code (`<App>.Migrator`, referenced by the test project):
+`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the app's Migrator steps (`<App>.Migrator`, referenced by the test project):
 ```csharp
 protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
 protected override Task MigrateAsync(string connectionString, CancellationToken ct) =>
-    DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), ct);   // + settings the Migrator reads, if any
+    ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, ct);
 ```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).

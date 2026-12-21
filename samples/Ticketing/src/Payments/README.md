@@ -59,7 +59,7 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 |File|Add|
 |-|-|
 |`AppModules.cs`|nothing: `builder.AddReferencedModules()` adds and audits the module (referenced by pattern)|
-|`../Ticketing.Migrator/DatabaseMigrations.cs`|nothing: `MigrateReferencedModules` runs the module's migrations (found by `[assembly: ModuleMigrationsAssembly]` in `PaymentsMigrations.cs`)|
+|`../Ticketing.Migrator/DatabaseMigrations.cs`|nothing: `AddReferencedModules()` migrates the module's migrations (found by `[assembly: ModuleMigrationsAssembly]` in `PaymentsMigrations.cs`)|
 
 ## Tests
 - `tests/Payments.Domain.Tests`: the aggregate.

@@ -4,16 +4,17 @@ The migrations of the audit module ([Moderato.Modules.Audit](Moderato.Modules.Au
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Audit.Migrations" />` in `<App>.Migrator` (never in the host).
-2. `AuditMigrations.MigrateUp(connectionString)` in the Migrator's `DatabaseMigrations.RunAsync`, after the app's modules.
+2. `.AddAudit()` in the Migrator's `DatabaseMigrations.Configure`, after the app's modules.
 
 ## Use
 ```csharp
 // <App>.Migrator/DatabaseMigrations.cs
-AuditMigrations.MigrateUp(ConnectionString(configuration, AuditConnectionStringName));
+migrator.AddReferencedModules().AddAudit();   // ConnectionStrings:Audit, else Default
 ```
 
 |Type|Meaning|
 |-|-|
+|`migrator.AddAudit(connectionStringName = "Audit")`|The audit migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`AuditMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending audit migrations · `audit`|
 |`CreateAuditRecords`|Version 1 (`2026_03_01_0001`); public only because FluentMigrator finds exported migrations|
 

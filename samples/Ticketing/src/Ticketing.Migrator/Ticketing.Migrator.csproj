@@ -1,24 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The app's Migrator (ADR-0005): migrates every database of the app before the new version of the host starts, with an
-    identity that may run DDL; the host needs data rights only and never loads FluentMigrator. Runner-agnostic: a pipeline
-    step (dotnet Ticketing.Migrator.dll), a container job, or locally (dotnet run, project src/Ticketing.Migrator).
-    The integration tests run its code too. Modules' migrations are referenced by pattern; the generator runs each one
-    (DatabaseMigrations.cs calls ReferencedModuleMigrations.MigrateReferencedModules).
+    The app's Migrator (ADR-0005): ModeratoMigrator.RunAsync migrates every database of the app before the new version of the
+    host starts, with an identity that may run DDL; the host needs data rights only and never loads FluentMigrator.
+    Runner-agnostic: a pipeline step (dotnet Ticketing.Migrator.dll), a container job, or locally (dotnet run, project
+    src/Ticketing.Migrator). The integration tests run its steps too. Modules' migrations are referenced by pattern; the
+    generator adds each one (migrator.AddReferencedModules()).
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Host.CreateApplicationBuilder: appsettings, environment variables, user secrets and the command line, like the host. -->
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Moderato.Migrations" />
     <PackageReference Include="Moderato.Modules.Audit.Migrations" />
-    <!-- Hangfire's own schema, when Hangfire runs the jobs. -->
+    <!-- Hangfire's own schema, when Hangfire runs the jobs: migrator.AddHangfire() is generated when this is referenced. -->
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Database.Migrations/*.Database.Migrations.csproj" />
-    <!-- MigrateReferencedModules(...): one MigrateUp per referenced module, found at compile time. -->
+    <!-- migrator.AddReferencedModules(): one step per referenced module, found at compile time. -->
     <PackageReference Include="Moderato.Modularity.Generators" />
   </ItemGroup>
 </Project>
