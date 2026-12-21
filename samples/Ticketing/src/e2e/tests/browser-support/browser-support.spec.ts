@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { bob } from '../shared/personas.js';
+import { signIn } from '../shared/sign-in.js';
 
 const internetExplorer = 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko';
 
@@ -16,7 +18,8 @@ test.describe('Browser support', { tag: '@browser' }, () => {
   test('a supported browser opens the app without a CSP violation', async ({ page }) => {
     const violations = cspViolations(page);
 
-    await page.goto('/');
+    // An app with sign-in sends `/` to the identity provider first: sign in, then the app renders.
+    await signIn(page, bob);
 
     await expect(page).not.toHaveURL(/unsupported/);
     await expect(page.locator('#root')).not.toBeEmpty();
