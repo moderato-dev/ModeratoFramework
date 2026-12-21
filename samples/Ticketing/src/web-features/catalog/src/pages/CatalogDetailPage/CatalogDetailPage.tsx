@@ -1,19 +1,20 @@
-import { useTranslation } from '@moderato-dev/i18n';
+import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { Authorized, useRouteParams } from '@moderato-dev/shell';
 import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getPerformanceQuery } from '@ticketing/api/catalog';
-import { formatMoney } from '../../lib/format.js';
+import { currency } from '../../lib/constants.js';
 import { catalogDetailRoute as route } from '../../routes.js';
 
 export function CatalogDetailPage() {
-  const { t, language } = useTranslation('catalog');
+  const { t } = useTranslation('catalog');
+  const { money } = useFormat();
   const { performanceId } = useRouteParams(route);
   const { data } = useSuspenseQuery(getPerformanceQuery(performanceId));
   const columns: TableColumn<(typeof data.prices)[number]>[] = [
     { id: 'zone', header: t('prices.zone'), isRowHeader: true, cell: (p) => p.zone },
     { id: 'ticketType', header: t('prices.ticketType'), cell: (p) => t(`ticketType.${p.ticketType}`) },
-    { id: 'price', header: t('prices.price'), align: 'end', cell: (p) => formatMoney(language, p.priceInCents) },
+    { id: 'price', header: t('prices.price'), align: 'end', cell: (p) => money(p.priceInCents, currency) },
   ];
   return (
     <Stack gap="lg">

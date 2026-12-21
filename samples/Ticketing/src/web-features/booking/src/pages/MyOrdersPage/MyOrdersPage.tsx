@@ -1,18 +1,19 @@
-import { useTranslation } from '@moderato-dev/i18n';
+import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { useAuth, useRouteSearch } from '@moderato-dev/shell';
-import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
+import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn } from '@moderato-dev/ui-contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { findMyOrders } from '../../queries.js';
 import type * as Model from '@ticketing/api/model';
-import { formatMoney } from '../../lib/format.js';
+import { currency } from '../../lib/constants.js';
+import { orderStateTone } from '../../lib/orderStateTone.js';
 import { myOrdersRoute as route } from '../../routes.js';
 
 type Item = Model.OrderListItem;
-const stateTone: Record<Item['state'], Tone> = { Pending: 'info', AwaitingPayment: 'warning', Paid: 'success', Cancelled: 'neutral', Expired: 'neutral', Refunded: 'neutral' };
 
 export function MyOrdersPage() {
-  const { t, language } = useTranslation('booking');
+  const { t } = useTranslation('booking');
+  const { money } = useFormat();
   const { user } = useAuth();
   const { page } = useRouteSearch(route);
   const navigate = useNavigate();
@@ -23,10 +24,14 @@ export function MyOrdersPage() {
       id: 'order',
       header: t('orders.column.order'),
       isRowHeader: true,
-      cell: (o) => <Link to={`/booking/orders/${o.orderId}`}>{t('orders.link', { amount: formatMoney(language, o.totalInCents), tickets: o.tickets })}</Link>,
+      cell: (o) => (
+        <Link to={`/booking/orders/${o.orderId}`}>
+          {t('orders.link', { amount: money(o.totalInCents, currency), tickets: o.tickets })}
+        </Link>
+      ),
     },
     { id: 'placed', header: t('orders.column.placed'), cell: (o) => t('orders.placed', { when: new Date(o.placedAt) }) },
-    { id: 'state', header: t('orders.column.state'), cell: (o) => <Badge tone={stateTone[o.state]}>{t(`state.${o.state}`)}</Badge> },
+    { id: 'state', header: t('orders.column.state'), cell: (o) => <Badge tone={orderStateTone[o.state]}>{t(`state.${o.state}`)}</Badge> },
   ];
   return (
     <Stack gap="lg">

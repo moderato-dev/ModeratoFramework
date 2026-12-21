@@ -45,3 +45,28 @@ export function useMessageKeyFormatter(): (key: string, parameters?: Record<stri
     [i18n, language],
   );
 }
+
+/** Values formatted in the current language (`Intl`), for a cell or a message parameter. */
+export interface Format {
+  /** Money from cents (amounts travel as cents): `money(123450, 'EUR')` → `€1,234.50` (`en`). */
+  money: (cents: number, currency: string) => string;
+}
+
+/** Formatters for the current language; re-renders on language change. */
+export function useFormat(): Format {
+  const { i18n } = useI18nextTranslation();
+  const language = i18n.language;
+  return useMemo(() => {
+    const money = new Map<string, Intl.NumberFormat>();
+    return {
+      money: (cents, currency) => {
+        let format = money.get(currency);
+        if (!format) {
+          format = new Intl.NumberFormat(language, { style: 'currency', currency });
+          money.set(currency, format);
+        }
+        return format.format(cents / 100);
+      },
+    };
+  }, [language]);
+}

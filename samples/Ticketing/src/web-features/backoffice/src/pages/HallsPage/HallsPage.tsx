@@ -1,4 +1,4 @@
-import { useApiMutation } from '@moderato-dev/api';
+import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { applyServerErrors, bindField, errorSummaryOf, rules, useRouteSearch } from '@moderato-dev/shell';
 import { Alert, Button, Card, EmptyState, ErrorSummary, Form, NumberField, PageHeader, Stack, Table, TextField, type TableColumn } from '@moderato-dev/ui-contracts';
@@ -8,7 +8,6 @@ import { useState } from 'react';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
 import { listHalls } from '../../queries.js';
-import { isBusinessProblem, problemText } from '../../lib/format.js';
 import { Pager } from '../../components/Pager.js';
 import { hallsRoute as route } from '../../routes.js';
 
@@ -54,7 +53,7 @@ function CreateHall() {
         formApi.reset();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) setFailure(problemText(error, t('performance.failed')));
+        if (unmatched.length > 0 || isBusinessProblem(error)) setFailure(problemText(error, t('halls.failed')));
       }
     },
   });

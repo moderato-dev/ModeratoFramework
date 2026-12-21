@@ -1,3 +1,4 @@
+import { defaultPageSize } from '@moderato-dev/api';
 /** The feature in a test app, with a fake backend: shared by the page tests. */
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
@@ -19,7 +20,7 @@ interface Call {
 
 export function fakeHost(overrides: { performanceState?: string; payments?: unknown[] } = {}) {
   const calls: Call[] = [];
-  const paged = (items: unknown[]) => Response.json({ items, page: 1, pageSize: 25, totalItems: items.length, totalPages: 1 });
+  const paged = (items: unknown[]) => Response.json({ items, page: 1, pageSize: defaultPageSize, totalItems: items.length, totalPages: 1 });
   const performance = () => ({
     performanceId,
     hallId,

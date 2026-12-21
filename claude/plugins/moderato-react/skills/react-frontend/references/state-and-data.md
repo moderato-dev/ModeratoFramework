@@ -43,5 +43,6 @@ await save.mutateAsync({ prices });   // no body: cancel.mutateAsync({}) (ApiNoB
 ```
   The path parameter differs per row (a list action): pass a function, `useApiMutation((v: { id: string }, init) => deactivateDiscountCode(v.id, init))`.
   `setData: (data, variables) => queryKey` stores the returned data under a key.
-- Tables use offset paging with the page in the URL.
+- Tables use offset paging with the page in the URL; page size `defaultPageSize` (25) or `maxPageSize` (100) from `@moderato-dev/api`, never a literal.
+- Polling: `refetchInterval: pollWhile((order) => order?.state === 'AwaitingPayment', orderPollInterval)` (`@moderato-dev/api`) stops when the state moves on; every interval is a named constant in the feature's `lib/constants.ts`.
 - Performance: lazy routes per page, size budget failing CI (`size-budget.json`, `pnpm size`), Core Web Vitals to telemetry.

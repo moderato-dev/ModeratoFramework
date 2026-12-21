@@ -97,3 +97,11 @@ export function useApiMutation<Data, Variables extends object>(
     },
   });
 }
+
+/**
+ * A `refetchInterval` that polls every `ms` while `predicate(data)` holds, and stops after:
+ * `refetchInterval: pollWhile((order) => order?.state === 'AwaitingPayment', 2_000)`.
+ */
+export function pollWhile<Data>(predicate: (data: Data | undefined) => boolean, ms: number) {
+  return (query: { state: { data: Data | undefined } }): number | false => (predicate(query.state.data) ? ms : false);
+}

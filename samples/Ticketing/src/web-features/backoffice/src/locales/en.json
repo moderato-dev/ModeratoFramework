@@ -1,5 +1,6 @@
 {
   "halls.title": "Halls",
+  "halls.failed": "The hall could not be added.",
   "@halls.title": "Back office page: the halls of the organiser.",
   "halls.description": "Halls and their seating.",
   "halls.column.name": "Name",
@@ -62,6 +63,7 @@
   "ticketType.Senior": "Senior",
   "ticketType.Student": "Student",
   "codes.title": "Discount codes",
+  "codes.failed": "The discount code could not be created.",
   "codes.description": "Codes buyers can enter at checkout.",
   "codes.column.code": "Code",
   "codes.column.percentage": "Discount",

@@ -1,5 +1,6 @@
 {
   "halls.title": "Zalen",
+  "halls.failed": "De zaal kon niet worden toegevoegd.",
   "halls.description": "Zalen en hun zitplaatsen.",
   "halls.column.name": "Naam",
   "halls.column.capacity": "Plaatsen",
@@ -61,6 +62,7 @@
   "ticketType.Senior": "Senior",
   "ticketType.Student": "Student",
   "codes.title": "Kortingscodes",
+  "codes.failed": "De kortingscode kon niet worden aangemaakt.",
   "codes.description": "Codes die kopers bij het afrekenen kunnen ingeven.",
   "codes.column.code": "Code",
   "codes.column.percentage": "Korting",

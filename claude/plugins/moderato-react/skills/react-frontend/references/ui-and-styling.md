@@ -28,7 +28,7 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 - Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 12 kB script, 8 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
-No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no money formatting (a `formatMoney` helper over `Intl.NumberFormat`; or `{amount, number, ::currency/EUR}` in a message; features cannot share code below `shell`, so keep one copy in the app and pass it in, or accept the duplicate), no `ToggleButtonGroup`.
+No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.
 
 ## i18n (`@moderato-dev/i18n`)
 - ICU via FormatJS `intl-messageformat` (ADR-0045); i18next only loads namespaces. Numbers and dates take a type: `{n, number}`, `{d, date}` (FormatJS leaves `{n}` ungrouped; the generated types reject a `Date` in `{d}`). Select keys without `-` (`tooLong`).
@@ -39,3 +39,4 @@ No toggle/seat button (use `Checkbox` with a label per seat), no date-time field
 - Keys built at run time: one dotted prefix per enum in a `t()` template literal (``t(`state.${state}`)``); `moderato-i18n validate` counts every key starting with that prefix (`state.`) as used (only inside `t(`, only a prefix ending in `.`). Navigation labels: `labelKey` + `namespace` on the `NavigationItem` (the layout translates them), not a fixed string.
 - Languages: `languages.json` in the app root (base + extra, ADR-0009) is the only list: the web app's `i18n.ts` loads `locales/*.json` by `import.meta.glob`, the generator writes one file per language (a language without starter texts as a copy of the base), `moderato-i18n` takes its base from it. A new language: `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests` writes the files and the feature `i18n.ts` loader lines, then translate.
 - Backend problems arrive translated (`detail`); frontend texts never repeat backend messages.
+- Money: `const { money } = useFormat()` (`@moderato-dev/i18n`), `money(cents, currency)` in the current language; the currency comes from the response, or a named constant (`lib/constants.ts`). Never a local `formatMoney`.

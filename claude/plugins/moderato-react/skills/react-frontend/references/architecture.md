@@ -59,10 +59,22 @@ customer-notes/      (src/web-features/)
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
     i18n.ts  search.ts  routes.ts  index.ts   (namespace · URL state · lazy routes · public surface)
     pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
-    components/  lib/              parts used by > 1 page · helpers (format, …): add when needed
+    components/                    parts used by > 1 page: add when needed
+    lib/                           constants.ts (intervals, currency) · <enum>Tone.ts (badge tone per state): add when needed
   test/setup.ts                    shared test setup; a fake backend used by > 1 page test goes in test/ too
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
+One component per file; the file name says what the user sees (≤ 60 lines a part; split a page that grows):
+
+|Suffix|What the user sees|Contracts used|
+|-|-|-|
+|`…Page`|A route: header + its parts (`OrderPage`)|`PageHeader`, `Stack`|
+|`…Form`|Fields + submit; owns its mutation and error alert (`BuyerForm`)|`Form`, fields, `ErrorSummary`, `Alert`|
+|`…Dialog`|A button + the modal it opens to confirm or enter something (`CancelOrderDialog`)|`Dialog`, `Button`|
+|`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
+|`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|
+|`…Section`|A titled block without a submit: read-only data or one action (`OrderPriceSection`)|`Card`, `DescriptionList`|
+Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `problemText`, `isBusinessProblem`, `pollWhile`, `defaultPageSize` (api).
 `package.json` scripts: `generate`, `build` (= `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
 
 ## Routing

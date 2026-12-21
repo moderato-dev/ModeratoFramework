@@ -50,7 +50,8 @@ export function ${n.pascal}ListPage() {
 }
 
 export function pageTest(n: FeatureNames, module: string) {
-  return `import { createI18n } from '@moderato-dev/i18n';
+  return `import { defaultPageSize } from '@moderato-dev/api';
+import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
 import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render, screen } from '@testing-library/react';
@@ -66,7 +67,7 @@ const items = [
 function backend(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/${kebabOf(module)}/${n.kebab}') {
-    return Promise.resolve(Response.json({ items, page: 1, pageSize: 25, totalItems: items.length, totalPages: 1 }));
+    return Promise.resolve(Response.json({ items, page: 1, pageSize: defaultPageSize, totalItems: items.length, totalPages: 1 }));
   }
   return Promise.resolve(Response.json({ status: 404, title: 'Not Found' }, { status: 404 }));
 }
