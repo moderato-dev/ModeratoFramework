@@ -1,12 +1,26 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
-import { useTranslation } from '@moderato-dev/i18n';
-import { applyServerErrors, bindField, rules } from '@moderato-dev/shell';
+import { useTranslation, type Translation } from '@moderato-dev/i18n';
+import { applyServerErrors, bindField, schemaValidation } from '@moderato-dev/shell';
 import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { z } from 'zod/mini';
 import { applyDiscountCodeMutation, getOrderQuery } from '@ticketing/api/reservations';
 
+const codeMaxLength = 32;
 const codePattern = /^[A-Za-z0-9-]+$/;
+
+const discountCodeSchema = (t: Translation<'booking'>['t']) =>
+  z.object({
+    code: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, t('code.required')),
+        z.maxLength(codeMaxLength, t('form.tooLong', { max: codeMaxLength })),
+        z.regex(codePattern, t('code.invalid')),
+      ),
+  });
 
 export function DiscountCodeForm({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
@@ -14,15 +28,15 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
   const [codeError, setCodeError] = useState<string | undefined>();
-  const validCode = ({ value }: { value: string }) =>
-    rules.required(t('code.required'))({ value }) ??
-    rules.pattern(codePattern, t('code.invalid'))({ value });
+  const schema = useMemo(() => discountCodeSchema(t), [t]);
   const form = useForm({
     defaultValues: { code: '' },
+    // The code is optional for the order: checked on apply only, never on leaving the field.
+    ...schemaValidation(schema, { mode: 'submit' }),
     onSubmit: async ({ value, formApi }) => {
       setCodeError(undefined);
       try {
-        await apply.mutateAsync({ code: value.code.trim() });
+        await apply.mutateAsync(schema.parse(value));
         formApi.reset();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
@@ -36,15 +50,15 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
   return (
     <Form aria-label={t('code.form')} onSubmit={() => void form.handleSubmit()}>
       <Stack direction="row" align="end">
-        <form.Field name="code" validators={{ onSubmit: validCode }}>
+        <form.Field name="code">
           {(field) => {
             const bound = bindField<string>(field);
             return (
               <TextField
                 {...bound}
+                maxLength={codeMaxLength}
                 label={t('code.label')}
                 description={t('code.description')}
-                maxLength={32}
                 pattern="[A-Za-z0-9\-]+"
                 autoComplete="off"
                 testId="discount-code"

@@ -220,6 +220,8 @@ export interface BackofficeMessages {
   'refund.keep': NoParameters;
   /** The refund could not be requested. */
   'refund.failed': NoParameters;
+  /** Use at most {max} characters. */
+  'form.tooLong': { max: string | number | boolean | null };
 }
 
 declare module '@moderato-dev/i18n' {

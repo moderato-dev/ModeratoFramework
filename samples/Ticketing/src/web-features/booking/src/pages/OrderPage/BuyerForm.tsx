@@ -1,6 +1,13 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
-import { useTranslation } from '@moderato-dev/i18n';
-import { applyServerErrors, bindField, errorSummaryOf, rules, useAuth } from '@moderato-dev/shell';
+import { useTranslation, type Translation } from '@moderato-dev/i18n';
+import {
+  applyServerErrors,
+  bindField,
+  errorSummaryOf,
+  fieldConstraints,
+  schemaValidation,
+  useAuth,
+} from '@moderato-dev/shell';
 import {
   Alert,
   Button,
@@ -11,10 +18,32 @@ import {
   TextField,
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { z } from 'zod/mini';
 import { getOrderQuery, requestCheckoutMutation } from '@ticketing/api/reservations';
 
+const buyerNameMaxLength = 128;
+const buyerEmailMaxLength = 256;
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+const buyerSchema = (t: Translation<'booking'>['t']) =>
+  z.object({
+    buyerName: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, t('buyer.nameRequired')),
+        z.maxLength(buyerNameMaxLength, t('form.tooLong', { max: buyerNameMaxLength })),
+      ),
+    buyerEmail: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, t('buyer.emailRequired')),
+        z.maxLength(buyerEmailMaxLength, t('form.tooLong', { max: buyerEmailMaxLength })),
+        z.regex(emailPattern, t('buyer.emailInvalid')),
+      ),
+  });
 
 export function BuyerForm({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
@@ -23,19 +52,14 @@ export function BuyerForm({ orderId }: { orderId: string }) {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
   const [failure, setFailure] = useState<string | undefined>();
-  const nameRequired = rules.required(t('buyer.nameRequired'));
-  const validEmail = ({ value }: { value: string }) =>
-    rules.required(t('buyer.emailRequired'))({ value }) ??
-    rules.pattern(emailPattern, t('buyer.emailInvalid'))({ value });
+  const schema = useMemo(() => buyerSchema(t), [t]);
   const form = useForm({
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
+    ...schemaValidation(schema),
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await checkout.mutateAsync({
-          buyerName: value.buyerName.trim(),
-          buyerEmail: value.buyerEmail.trim(),
-        });
+        await checkout.mutateAsync(schema.parse(value));
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
         if (unmatched.length > 0 || isBusinessProblem(error)) {
@@ -63,29 +87,24 @@ export function BuyerForm({ orderId }: { orderId: string }) {
               {failure}
             </Alert>
           ) : null}
-          <form.Field
-            name="buyerName"
-            validators={{ onSubmit: nameRequired, onBlur: nameRequired }}
-          >
+          <form.Field name="buyerName">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.buyerName)}
                 label={t('buyer.name')}
-                isRequired
-                maxLength={128}
                 autoComplete="name"
                 testId="buyer-name"
               />
             )}
           </form.Field>
-          <form.Field name="buyerEmail" validators={{ onSubmit: validEmail }}>
+          <form.Field name="buyerEmail">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.buyerEmail)}
                 label={t('buyer.email')}
                 type="email"
-                isRequired
-                maxLength={256}
                 autoComplete="email"
                 testId="buyer-email"
               />

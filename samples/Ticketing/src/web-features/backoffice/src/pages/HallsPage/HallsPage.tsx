@@ -1,10 +1,11 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
-import { useTranslation } from '@moderato-dev/i18n';
+import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
   applyServerErrors,
   bindField,
   errorSummaryOf,
-  rules,
+  fieldConstraints,
+  schemaValidation,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
@@ -23,7 +24,8 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { z } from 'zod/mini';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
 import { listHalls } from '../../queries.js';
@@ -43,6 +45,44 @@ const zoneOf = (name: string, rows: number, seatsPerRow: number): Model.ZoneLayo
     };
   }),
 });
+
+const hallNameMaxLength = 128;
+const zoneNameMaxLength = 100;
+const rowsMax = 26; // rows are labelled A–Z
+const seatsPerRowMax = 50;
+const hallCapacityMax = 500;
+
+const createHallSchema = (t: Translation<'backoffice'>['t']) => {
+  const rows = t('hall.rowsRequired');
+  const seats = t('hall.seatsRequired');
+  return z
+    .object({
+      name: z
+        .string()
+        .check(
+          z.trim(),
+          z.minLength(1, t('hall.nameRequired')),
+          z.maxLength(hallNameMaxLength, t('form.tooLong', { max: hallNameMaxLength })),
+        ),
+      zone: z
+        .string()
+        .check(
+          z.trim(),
+          z.minLength(1, t('hall.zoneRequired')),
+          z.maxLength(zoneNameMaxLength, t('form.tooLong', { max: zoneNameMaxLength })),
+        ),
+      rows: z.number(rows).check(z.int(rows), z.minimum(1, rows), z.maximum(rowsMax, rows)),
+      seatsPerRow: z
+        .number(seats)
+        .check(z.int(seats), z.minimum(1, seats), z.maximum(seatsPerRowMax, seats)),
+    })
+    .check(
+      z.refine((hall) => hall.rows * hall.seatsPerRow <= hallCapacityMax, {
+        error: t('hall.tooBig'),
+        path: ['seatsPerRow'],
+      }),
+    );
+};
 
 export function HallsPage() {
   const { t } = useTranslation('backoffice');
@@ -78,6 +118,7 @@ function CreateHall() {
   const { t } = useTranslation('backoffice');
   const create = useApiMutation(createHallMutation(), { invalidates: [catalogQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
+  const schema = useMemo(() => createHallSchema(t), [t]);
   const form = useForm({
     defaultValues: {
       name: '',
@@ -85,12 +126,14 @@ function CreateHall() {
       rows: null as number | null,
       seatsPerRow: null as number | null,
     },
+    ...schemaValidation(schema),
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
+      const hall = schema.parse(value);
       try {
         await create.mutateAsync({
-          name: value.name.trim(),
-          zones: [zoneOf(value.zone.trim(), value.rows ?? 0, value.seatsPerRow ?? 0)],
+          name: hall.name,
+          zones: [zoneOf(hall.zone, hall.rows, hall.seatsPerRow)],
         });
         formApi.reset();
       } catch (error) {
@@ -118,73 +161,47 @@ function CreateHall() {
               {failure}
             </Alert>
           ) : null}
-          <form.Field
-            name="name"
-            validators={{
-              onSubmit: rules.required(t('hall.nameRequired')),
-              onBlur: rules.required(t('hall.nameRequired')),
-            }}
-          >
+          <form.Field name="name">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.name)}
                 label={t('hall.name')}
-                isRequired
-                maxLength={128}
                 testId="hall-name"
               />
             )}
           </form.Field>
-          <form.Field name="zone" validators={{ onSubmit: rules.required(t('hall.zoneRequired')) }}>
+          <form.Field name="zone">
             {(field) => (
               <TextField
                 {...bindField<string>(field)}
+                {...fieldConstraints(schema.shape.zone)}
                 label={t('hall.zone')}
-                isRequired
-                maxLength={100}
                 testId="hall-zone"
               />
             )}
           </form.Field>
-          <form.Field
-            name="rows"
-            validators={{
-              onSubmit: ({ value }) =>
-                value === null || value < 1 || value > 26 ? t('hall.rowsRequired') : undefined,
-            }}
-          >
+          <form.Field name="rows">
             {(field) => (
               <NumberField
                 {...bindField<number | null>(field)}
+                {...fieldConstraints(schema.shape.rows)}
                 label={t('hall.rows')}
-                isRequired
                 minValue={1}
-                maxValue={26}
+                maxValue={rowsMax}
                 step={1}
                 testId="hall-rows"
               />
             )}
           </form.Field>
-          <form.Field
-            name="seatsPerRow"
-            validators={{
-              onSubmit: ({ value, fieldApi }) => {
-                if (value === null || value < 1 || value > 50) {
-                  return t('hall.seatsRequired');
-                }
-                return (fieldApi.form.getFieldValue('rows') ?? 0) * value > 500
-                  ? t('hall.tooBig')
-                  : undefined;
-              },
-            }}
-          >
+          <form.Field name="seatsPerRow">
             {(field) => (
               <NumberField
                 {...bindField<number | null>(field)}
+                {...fieldConstraints(schema.shape.seatsPerRow)}
                 label={t('hall.seatsPerRow')}
-                isRequired
                 minValue={1}
-                maxValue={50}
+                maxValue={seatsPerRowMax}
                 step={1}
                 testId="hall-seats"
               />

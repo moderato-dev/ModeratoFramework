@@ -176,6 +176,8 @@ export interface BookingMessages {
   'orders.empty.description': NoParameters;
   /** {when, date, short} {when, time, short} */
   'orders.placed': { when: number | Date | null };
+  /** Use at most {max} characters. */
+  'form.tooLong': { max: string | number | boolean | null };
 }
 
 declare module '@moderato-dev/i18n' {
