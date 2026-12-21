@@ -5,7 +5,7 @@ import { wireFeatureIntoAreasFile } from './areas.js';
 import { writeFeature } from './generate.js';
 import { featureNames, validateFeatureName } from './names.js';
 
-export { featureTemplate, type FeatureOptions, type FeatureTemplate } from './feature.js';
+export { featureTemplate, type FeatureOptions, type FeatureTemplate } from './feature/index.js';
 export { areasPath, wireFeatureIntoAreas, wireFeatureIntoAreasFile } from './areas.js';
 export { renderFeature, writeFeature } from './generate.js';
 export { featureNames, validateFeatureName, type FeatureNames } from './names.js';

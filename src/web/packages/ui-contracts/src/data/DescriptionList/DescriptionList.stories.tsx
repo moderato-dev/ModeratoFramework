@@ -1,0 +1,19 @@
+import { Badge, DescriptionList } from '../../index.js';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+const meta = { title: 'Data/DescriptionList' } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const DescriptionListStory: Story = {
+  name: 'DescriptionList',
+  render: () => (
+    <DescriptionList
+      items={[
+        { term: 'IBAN', description: 'BE68 5390 0754 7034' },
+        { term: 'Holder', description: 'Ada Lovelace' },
+        { term: 'Status', description: <Badge tone="success">open</Badge> },
+      ]}
+    />
+  ),
+};

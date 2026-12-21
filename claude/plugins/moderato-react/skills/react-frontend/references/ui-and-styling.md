@@ -2,28 +2,29 @@
 
 ## Contracts and adapters
 - `@moderato-dev/ui-contracts`: props/events of every component (`contractNames`), layout primitives (`Stack`, `PageHeader`, `Table`, `Form`, `TextField`, …), `UiProvider`. Features import contracts only; the app picks the adapter (`tailwindComponents`) and passes it to `startApp`.
-- `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + adapter implementation + story.
+- `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + story (in `ui-contracts`) + adapter implementation: [write-a-ui-adapter.md](write-a-ui-adapter.md).
+- Folder rule: one folder per component, grouped by family (`actions`, `fields`, `form`, `overlays`, `navigation`, `data`, `feedback`, `layout`). `ui-contracts`: `src/<family>/<Name>/<Name>.contract.ts` + `<Name>.stories.tsx`. Adapter: `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; the family's CSS module `src/<family>/<family>.module.css`.
 - Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, toast.
 
 ## Styling rule
 Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); components style BEM-named classes in CSS modules with `@apply` of token-backed utilities or `var(--token)`; TSX never contains utility classes.
 ```css
-/* src/web/packages/ui-tailwind/src/components/actions.module.css */
+/* src/web/packages/ui-tailwind/src/actions/actions.module.css */
 @reference '../styles/theme.css';
 .button { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium; }
 .button--primary { @apply bg-primary text-text-inverse; }
 ```
 ```tsx
-// actions.tsx
+// actions/Button/Button.tsx
 className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styles['button--sm'])}
 ```
 - Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
-- Enforced by tests in `ui-tailwind/test/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
+- Enforced by tests in `ui-tailwind/src/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
 - Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
 
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
-- Every UI component has stories for every state (loading, error, disabled, long text); a jsdom axe test runs over every story (`ui-tailwind/test/stories.test.tsx`); `@storybook/addon-a11y` in Storybook.
+- Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`); `@storybook/addon-a11y` in Storybook.
 - Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 12 kB script, 8 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)

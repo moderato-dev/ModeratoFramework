@@ -1,5 +1,6 @@
 import { createContext, use, useMemo, type ComponentType, type ReactNode } from 'react';
-import type { ContractName, ToastApi, UiComponents } from './contracts.js';
+import type { ToastApi } from './feedback/ToastProvider/ToastProvider.contract.js';
+import type { ContractName, UiComponents } from './names.js';
 import { mergeMessages, type DeepPartial, type UiMessages } from './messages.js';
 
 export interface UiEnvironment {

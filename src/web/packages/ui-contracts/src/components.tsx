@@ -1,5 +1,6 @@
 import { createElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
-import type { ContractName, TableProps, UiComponents } from './contracts.js';
+import type { TableProps } from './data/Table/Table.contract.js';
+import type { ContractName, UiComponents } from './names.js';
 import { useContract, useContractComponent } from './provider.js';
 
 /*
