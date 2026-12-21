@@ -1,7 +1,7 @@
 # Data access
 
 ## Demo data
-A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a local database. It lives in the host (modules do not know each other), calls the modules' own use cases in a tenant scope (never SQL), is idempotent per tenant, and relays the outbox at the end.
+A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a local database. It lives in the host (modules do not know each other), calls the modules' own use cases in a tenant scope (never SQL), is idempotent per tenant, and relays the outbox at the end. The Migrator never seeds: it is schema only, without app services.
 
 ## Repositories
 - Interface in `Domain` (`IAccountRepository`), implementation in `Infrastructure.Database`: `public sealed class AccountRepository(...)`, registered `AddScoped` in `Add<M>Database`.

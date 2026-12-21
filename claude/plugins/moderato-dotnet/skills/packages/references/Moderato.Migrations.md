@@ -1,6 +1,6 @@
 # Moderato.Migrations
 
-Database migrations per module on FluentMigrator (ADR-0005): the app's Migrator (`ModeratoMigrator`), the runner with a history per module, and the frozen DDL of the framework tables the EF Core packages map. For `<M>.Database.Migrations` and the app's Migrator only; the host never references it (`HostConventions.HostLoadsNoMigrations`).
+Database migrations per module on FluentMigrator (ADR-0005): the app's Migrator (`ModeratoMigrator`), the runner with a history per module, and the frozen DDL of the framework tables the EF Core packages map. For `<M>.Database.Migrations` and the app's Migrator only; the host never references it (`HostConventions.HostLoadsNoMigrations`). The Migrator is schema only: no app services, no use cases; demo data is the host's `seed` command (#208).
 
 ## Install
 1. `<PackageReference Include="Moderato.Migrations" />` in `<M>.Database.Migrations` (next to a reference to `<M>.Domain.Shared`, never the DbContext).
