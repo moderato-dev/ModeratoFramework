@@ -12,7 +12,7 @@ namespace Moderato.Testing.Architecture.Tests.Fixtures;
 /// <summary>
 /// Emits small assemblies in memory and loads them, so a test can show a conforming and a violating module without fixture projects.
 /// Compiled against the net11.0 reference assemblies, so their references look like a real project's (System.Runtime, not System.Private.CoreLib).
-/// Moderato.Results, Domain, Contracts and Messaging.Abstractions are the real ones.
+/// Moderato.Results, Domain, Contracts, Messaging.Abstractions and Jobs.Abstractions are the real ones.
 /// </summary>
 internal sealed class Sample : IDisposable
 {
@@ -35,6 +35,7 @@ internal sealed class Sample : IDisposable
             MetadataReference.CreateFromFile(typeof(AggregateRoot).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(PagedResult).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(Moderato.Messaging.Abstractions.IOutbox).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(Moderato.Jobs.Abstractions.IJob).Assembly.Location),
         };
         references.AddRange(_assemblies.Values.Select(a => a.Reference));
 
