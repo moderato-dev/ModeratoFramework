@@ -1,5 +1,5 @@
 import type { SwitchProps } from '@moderato-dev/ui-contracts';
-import { CheckLike } from '../CheckLike.js';
+import { CheckLike } from '../Checkbox/CheckLike.js';
 
 /** Native checkbox with `role="switch"`: on/off that applies immediately. */
 export function Switch(props: SwitchProps) {

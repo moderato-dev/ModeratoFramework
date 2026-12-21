@@ -6,11 +6,34 @@ import { tailwindComponents } from './index.js';
 
 const srcDir = new URL('./', import.meta.url);
 const stylesheets = globSync('**/*.module.css', { cwd: srcDir });
+const families = [
+  'actions',
+  'fields',
+  'form',
+  'overlays',
+  'navigation',
+  'data',
+  'feedback',
+  'layout',
+];
 const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('The Tailwind adapter', () => {
   it('implements every contract', () => {
     expect(Object.keys(tailwindComponents).sort()).toEqual([...contractNames].sort());
+  });
+
+  describe('component folders', () => {
+    it.each(contractNames)('%s sits in a family folder: src/<family>/<Name>/<Name>.tsx', (name) => {
+      const [file] = globSync(`*/${name}/${name}.tsx`, { cwd: srcDir });
+      expect(families).toContain(file?.split('/')[0]);
+    });
+
+    it.each(families)('%s/ holds component folders and its CSS module only', (family) => {
+      expect(globSync(`${family}/*.*`, { cwd: srcDir })).toEqual([
+        `${family}/${family}.module.css`,
+      ]);
+    });
   });
 
   describe('design tokens', () => {
