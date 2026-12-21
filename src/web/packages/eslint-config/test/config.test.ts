@@ -1,0 +1,170 @@
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ESLint } from 'eslint';
+import { describe, expect, it } from 'vitest';
+import { moderato, type ModeratoRole } from '../src/index.js';
+
+const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
+
+async function lint(
+  role: ModeratoRole,
+  packageDir: string,
+  relativeFile: string,
+  code: string,
+): Promise<string[]> {
+  const cwd = join(fixtures, packageDir);
+  const eslint = new ESLint({
+    cwd,
+    overrideConfigFile: true,
+    overrideConfig: moderato({ tsconfigRootDir: cwd, role, typeChecked: false }),
+  });
+  const [result] = await eslint.lintText(code, { filePath: join(cwd, relativeFile) });
+  return (result?.messages ?? []).map((m) => m.ruleId ?? m.message);
+}
+
+describe('a feature package', () => {
+  it('may not import another feature', async () => {
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'src/index.ts',
+      "export { X } from '@acme/features-customers';\n",
+    );
+    expect(rules).toContain('moderato/feature-boundaries');
+  });
+
+  it('may not import a UI adapter', async () => {
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'src/index.ts',
+      "export { Button } from '@moderato-dev/ui-tailwind';\n",
+    );
+    expect(rules).toContain('moderato/feature-boundaries');
+  });
+
+  it('may render its tests through a UI adapter', async () => {
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'test/AccountsPage.test.tsx',
+      "export { tailwindComponents } from '@moderato-dev/ui-tailwind';\n",
+    );
+    expect(rules).not.toContain('moderato/feature-boundaries');
+  });
+
+  it('renders no HTML elements in its business components', async () => {
+    const code = 'export const AccountCard = () => <div>x</div>;\n';
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'src/components/AccountCard.tsx',
+      code,
+    );
+    expect(rules).toContain('moderato/no-ui-plumbing');
+  });
+
+  it('may use HTML in stories and tests', async () => {
+    const code = 'export const Wrapper = () => <section aria-label="story">x</section>;\n';
+    const rules = await lint(
+      'feature',
+      'features-accounts',
+      'src/components/AccountCard.stories.tsx',
+      code,
+    );
+    expect(rules).not.toContain('moderato/no-ui-plumbing');
+  });
+});
+
+describe('a UI adapter package', () => {
+  it.each([
+    ['@tanstack/react-query', "export { useQuery } from '@tanstack/react-query';\n"],
+    ['@moderato-dev/api', "export { createApiClient } from '@moderato-dev/api';\n"],
+    ['@moderato-dev/shell', "export { useAuth } from '@moderato-dev/shell';\n"],
+    ['a feature', "export { X } from '@acme/features-accounts';\n"],
+    ['a feature folder', "export { X } from '../../web-features/accounts/src/index.js';\n"],
+  ])('may not import business code: %s', async (_, code) => {
+    expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain(
+      'no-restricted-imports',
+    );
+  });
+
+  it('may not call the network', async () => {
+    const code = "export const load = () => fetch('/api');\n";
+    expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain(
+      'no-restricted-globals',
+    );
+  });
+
+  it('may import its own building blocks', async () => {
+    const code = "export { Button } from 'react-aria-components';\n";
+    expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toEqual([]);
+  });
+});
+
+describe('every React package', () => {
+  it('checks accessibility of JSX', async () => {
+    const code = 'export const Logo = () => <img src="/logo.svg" />;\n';
+    expect(await lint('ui-adapter', 'ui-acme', 'src/Logo.tsx', code)).toContain(
+      'jsx-a11y/alt-text',
+    );
+  });
+
+  it('checks the rules of hooks', async () => {
+    const code =
+      "import { useState } from 'react';\nexport function C(p: { on: boolean }) { if (p.on) { useState(1); } return null; }\n";
+    expect(await lint('ui-adapter', 'ui-acme', 'src/C.tsx', code)).toContain(
+      'react-hooks/rules-of-hooks',
+    );
+  });
+});
+
+describe('every package', () => {
+  it('warns when a file passes 150 lines of code', async () => {
+    const code =
+      Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
+    expect(await lint('library', 'typed', 'src/long.ts', code)).toContain('max-lines');
+  });
+
+  it('counts no blank lines or comments toward the file size', async () => {
+    const lines = Array.from({ length: 150 }, (_, i) => `export const a${i} = ${i};\n\n// note`);
+    expect(await lint('library', 'typed', 'src/spaced.ts', lines.join('\n') + '\n')).not.toContain(
+      'max-lines',
+    );
+  });
+
+  it('skips generated files for the size guard', async () => {
+    const code =
+      Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
+    expect(await lint('library', 'typed', 'src/api.gen.ts', code)).not.toContain('max-lines');
+  });
+
+  it('requires braces on a one-line if', async () => {
+    const code = 'export function f(x: boolean) {\n  if (x) return;\n  return 1;\n}\n';
+    expect(await lint('library', 'typed', 'src/guard.ts', code)).toContain('curly');
+  });
+});
+
+// Type-checked rules build a TypeScript program first: seconds on a loaded CI runner, beyond Vitest's 5 s default.
+const typeChecked = { timeout: 30_000 };
+
+describe('type-checked linting', () => {
+  it('reports floating promises (strict-type-checked)', typeChecked, async () => {
+    const cwd = join(fixtures, 'typed');
+    const eslint = new ESLint({
+      cwd,
+      overrideConfigFile: true,
+      overrideConfig: moderato({ tsconfigRootDir: cwd, role: 'library' }),
+    });
+    const [result] = await eslint.lintFiles(['src/floating.ts']);
+    expect(result?.messages.map((m) => m.ruleId)).toContain(
+      '@typescript-eslint/no-floating-promises',
+    );
+  });
+
+  it('leaves formatting to Prettier', typeChecked, async () => {
+    const code = 'export const a = 1;;;\nexport const b   =   "x"\n';
+    const rules = await lint('library', 'typed', 'src/format.ts', code);
+    expect(rules.filter((r) => /semi|quotes|indent/.test(r))).toEqual([]);
+  });
+});

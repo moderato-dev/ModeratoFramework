@@ -4,6 +4,10 @@ Accepted · backend · 2026-12-10 · amends ADR-0002
 
 Amendment decided 2026-12-16: error kinds + `problems.From`, guard-clause return on its own line (#15, #16)
 
+Amendment decided 2026-12-20: endpoints answer with `ToOk`/`ToCreated`/`ToNoContent`/`ToResult` and override through `Problems` (#214)
+
+Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argument per line (MOD0108); a blank line after a guard clause (MOD0902); at most 120 columns (MOD0903) (#213)
+
 ## Context
 - ADR-0002 names `Result`, `Result<T>`, `Result<T, TError>` and union errors, not the API.
 - Owner requirement: an error must be impossible to ignore.
@@ -22,7 +26,7 @@ Amendment decided 2026-12-16: error kinds + `problems.From`, guard-clause return
 |`Result<TError>`|Operation without a value (save, delete)|
 
 - No untyped `Result` and no value-only `Result<T>`: every failure has a declared error type.
-- Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match`, `Map`, `MapError`, value equality, `ToString`.
+- Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match` (named `success:` / `failure:`, one per line), `Map`, `MapError`, value equality, `ToString`.
 - Creation: implicit from a value, an error, or a marker from the static factories:
 
 |Factory|Marker|Converts to|
@@ -49,7 +53,9 @@ public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
     };
 }
 // handler
-if (opened.IsFailure) return (OpenAccountError)opened.Error;
+if (opened.IsFailure)
+    return (OpenAccountError)opened.Error;
+
 ```
 - A new rule error then fails the build in one place (the operator) instead of in every handler.
 - Handlers return early (`if (x.IsFailure) return …`); no `Bind`/`Then`/`Ensure`, no async variants.
@@ -81,12 +87,13 @@ if (opened.IsFailure) return (OpenAccountError)opened.Error;
 
 - Specific errors stay named records with domain identity (`AccountClosedError(AccountId)`), never request field names; the boundary maps fields (`problems.Validation(e, nameof(Request.Name))`, a GraphQL path, an import column).
 - `IProblemFactory.From(error)` maps kind → status; `MessageOutcome.From(error)` maps kind → retry or reject (`StaleVersionError` rejects: a retry reads the same expected version). An error without a kind throws `ArgumentException`.
-- An endpoint overrides single errors in a switch and maps the rest by kind; MOD0103 allows a catch-all arm only when it calls one of the two `From` methods:
+- An endpoint answers in one expression (amendment 2026-12-20, #214): `handler.HandleAsync(...).ToOk()` / `.ToCreated("GetAccount", ok => new { accountId = ok.AccountId })` / `.ToNoContent()` / `.ToResult(ok => ...)`; an error maps by kind unless the `error` override answers it. `Problems.From/Validation/Create` are `IProblemFactory` as results that resolve the factory when written, so the endpoint needs no factory parameter.
+- The override switches single errors and maps the rest by kind; MOD0103 allows a catch-all arm only when it calls a `From` method (`Problems`, `IProblemFactory`, `MessageOutcome`):
 ```csharp
 error => error switch
 {
-    InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
-    _ => problems.From(error),
+    InvalidAccountNameError e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
+    _ => Problems.From(error),
 }
 ```
 - Scope: kinds only (A). Module-level overrides of the kind → status map (C) come later, per-error boundary maps (B) only if a real case needs them.
@@ -114,6 +121,6 @@ error => error switch
 - Every `union` trips CA1815 (equality) and CA2225 (named alternate for the widening operator) under `AnalysisLevel latest-all`: Moderato.Analyzers suppress both for unions (DiagnosticSuppressor).
 - Tests read a union error with `result.Error.Value` and `Assert.IsType<TCase>`.
 - Choosing the kind is a domain decision per error (`AccountClosedError` is a `StateConflictError`: 409, not 422); a wrong kind shows as a wrong status in the endpoint's integration test.
-- A catch-all `_ => problems.From(error)` gives up exhaustiveness for the overrides: a new error that needs a field mapping falls back to its kind (400 without a field) until the endpoint adds an arm.
+- A catch-all `_ => Problems.From(error)` gives up exhaustiveness for the overrides: a new error that needs a field mapping falls back to its kind (400 without a field) until the endpoint adds an arm.
 - A test that calls an operation for its side effects asserts on the result instead of discarding it.
 - Skills and ADR-0002 drop `Result` / `Result<T>`; handler example uses the widening operator.

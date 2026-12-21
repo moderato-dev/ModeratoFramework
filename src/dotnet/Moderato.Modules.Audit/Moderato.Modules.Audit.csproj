@@ -12,6 +12,8 @@
     <!-- Subscribes to <module>.audit-recorded.v1; its inbox (idempotent delivery) lives in its own DbContext. -->
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <!-- WhereIf, ToPagedResultAsync. -->
+    <ProjectReference Include="../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <!-- IModuleWithEndpoints, MapQuery, permissions. -->
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- The scope's tenant: records are stored with theirs and searched per tenant. -->

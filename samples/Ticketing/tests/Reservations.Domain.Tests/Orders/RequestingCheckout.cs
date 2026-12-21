@@ -1,6 +1,8 @@
-using Reservations.Domain.Orders;
-using Reservations.Domain.Shared.Orders;
 using Moderato.Testing;
+using Reservations.Domain.Orders;
+using Reservations.Domain.Orders.Events;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Domain.Tests.Orders;
 
@@ -15,7 +17,9 @@ public sealed class RequestingCheckout
 
         Assert.Equal(OrderState.AwaitingPayment, order.State);
         var requested = order.AssertRaised<OrderCheckoutRequested>();
-        Assert.Equal((9000, "EUR", "ada@example.com", Stored.Now.AddMinutes(15)), (requested.AmountInCents, requested.Currency, requested.Buyer.Email, requested.ExpiresAt));
+        Assert.Equal(
+            (9000, "EUR", "ada@example.com", Stored.Now.AddMinutes(15)),
+            (requested.AmountInCents, requested.Currency, requested.Buyer.Email, requested.ExpiresAt));
     }
 
     [Fact]
@@ -35,7 +39,11 @@ public sealed class RequestingCheckout
     {
         var other = Buyer.Create("grace@example.com", "Grace Hopper").AssertSuccess();
 
-        Assert.Equal(OrderState.AwaitingPayment, Stored.AwaitingPayment().RequestCheckout(other, Stored.Clock()).AssertFailure().Is<OrderNotPendingError>().State);
+        Assert.Equal(
+            OrderState.AwaitingPayment,
+            Stored.AwaitingPayment().RequestCheckout(
+                other,
+                Stored.Clock()).AssertFailure().Is<OrderErrors.NotPending>().State);
     }
 
     [Fact]
@@ -44,7 +52,7 @@ public sealed class RequestingCheckout
         var clock = Stored.Clock();
         clock.Advance(TimeSpan.FromMinutes(15));
 
-        Stored.Pending().RequestCheckout(Stored.Buyer(), clock).AssertFailure().Is<HoldExpiredError>();
+        Stored.Pending().RequestCheckout(Stored.Buyer(), clock).AssertFailure().Is<OrderErrors.HoldExpired>();
     }
 
     [Theory]
@@ -52,5 +60,5 @@ public sealed class RequestingCheckout
     [InlineData("a@b@c", "Ada", BuyerProblem.EmailInvalid)]
     [InlineData("ada@example.com", "  ", BuyerProblem.NameEmpty)]
     public void The_buyer_needs_an_email_address_and_a_name(string email, string name, BuyerProblem expected) =>
-        Assert.Equal(expected, Buyer.Create(email, name).AssertFailure().Is<InvalidBuyerError>().Reason);
+        Assert.Equal(expected, Buyer.Create(email, name).AssertFailure().Is<OrderErrors.InvalidBuyer>().Reason);
 }

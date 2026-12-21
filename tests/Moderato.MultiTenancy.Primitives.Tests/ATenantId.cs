@@ -11,7 +11,8 @@ public sealed class ATenantId
     [InlineData("acme-europe")]
     [InlineData("tenant42")]
     [InlineData("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47")]
-    public void Accepts_lowercase_letters_digits_and_inner_hyphens(string value) => Assert.Equal(value, TenantId.Create(value).Value.Value);
+    public void Accepts_lowercase_letters_digits_and_inner_hyphens(string value) =>
+        Assert.Equal(value, TenantId.Create(value).Value.Value);
 
     [Fact]
     public void Accepts_at_most_63_characters() => Assert.True(TenantId.Create(new string('a', 63)).IsSuccess);
@@ -33,10 +34,12 @@ public sealed class ATenantId
     public void Rejects_more_than_63_characters() => Assert.True(TenantId.Create(new string('a', 64)).IsFailure);
 
     [Fact]
-    public void From_trusts_the_value_without_validation() => Assert.Equal("Not Valid", TenantId.From("Not Valid").Value);
+    public void From_trusts_the_value_without_validation() =>
+        Assert.Equal("Not Valid", TenantId.From("Not Valid").Value);
 
     [Fact]
-    public void Is_equal_to_a_tenant_id_with_the_same_value() => Assert.Equal(TenantId.From("acme"), TenantId.Parse("acme", null));
+    public void Is_equal_to_a_tenant_id_with_the_same_value() =>
+        Assert.Equal(TenantId.From("acme"), TenantId.Parse("acme", null));
 
     [Fact]
     public void Formats_as_its_value() => Assert.Equal("acme", TenantId.From("acme").ToString());
@@ -49,7 +52,8 @@ public sealed class ATenantId
     [InlineData(null)]
     [InlineData("")]
     [InlineData("ACME")]
-    public void Does_not_try_parse_an_invalid_value(string? value) => Assert.False(TenantId.TryParse(value, null, out _));
+    public void Does_not_try_parse_an_invalid_value(string? value) =>
+        Assert.False(TenantId.TryParse(value, null, out _));
 
     [Fact]
     public void Try_parses_a_valid_value()

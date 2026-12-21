@@ -16,18 +16,19 @@ using ModeratoModule.Infrastructure.ModeratoIntegration;
 
 namespace ModeratoModule.Module;
 
-/// <summary>The ModeratoModule module. Host: <c>builder.AddModule&lt;ModeratoModuleModule&gt;()</c>.</summary>
 public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
 {
-    /// <inheritdoc />
     public string Name => ModeratoModuleNames.Module;
 
-    /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        // services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog);   // once the module has a [StronglyTypedId] type (add using Moderato.StronglyTypedValues): route values, JSON, EF Core
+        // services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog);   // once the module has a
+        // [StronglyTypedId] type (add using Moderato.StronglyTypedValues): route values, JSON, EF Core
         services.AddPermissions(ModeratoModulePermissions.All);
-        services.AddModeratoLocalization(localization => localization.AddResources(ModeratoModuleMessages.Assembly, ModeratoModuleMessages.GetParameters));
+        services.AddModeratoLocalization(
+            localization => localization.AddResources(
+                ModeratoModuleMessages.Assembly,
+                ModeratoModuleMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full);
 
         services.AddModeratoModuleDatabase(configuration);
@@ -42,7 +43,6 @@ public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
             .UseModeratoModuleDatabase());
     }
 
-    /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);

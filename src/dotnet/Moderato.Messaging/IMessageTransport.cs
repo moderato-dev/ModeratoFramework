@@ -14,5 +14,7 @@ public interface IMessageTransport
     /// <param name="batch">The messages, oldest first.</param>
     /// <param name="cancellationToken">Cancels the send; nothing is marked, leases expire.</param>
     /// <returns>The failures; empty when all were sent.</returns>
-    Task<IReadOnlyList<SendFailure>> SendAsync(IReadOnlyList<MessageEnvelope> batch, CancellationToken cancellationToken);
+    Task<IReadOnlyList<SendFailure>> SendAsync(
+        IReadOnlyList<MessageEnvelope> batch,
+        CancellationToken cancellationToken);
 }

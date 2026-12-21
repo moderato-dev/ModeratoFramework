@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace Reservations.Domain.Shared.Orders;
 
-/// <summary>Where an order is: Pending (seats held) → AwaitingPayment (checkout) → Paid; final: Cancelled, Expired, Refunded.</summary>
+/// <summary>
+/// Where an order is: Pending (seats held) → AwaitingPayment (checkout) → Paid; final: Cancelled, Expired, Refunded.
+/// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<OrderState>))]
 public enum OrderState
 {

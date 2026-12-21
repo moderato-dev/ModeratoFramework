@@ -3,8 +3,12 @@ using Microsoft.Extensions.Caching.Distributed;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>An <see cref="IDistributedCache"/> that expires entries on the test's clock, and shows what it holds.</summary>
-internal sealed class FakeTimeCache(TimeProvider time) : IDistributedCache
+/// <summary>
+/// An <see cref="IDistributedCache"/> that expires entries on the test's clock, and shows what it holds.
+/// </summary>
+internal sealed class FakeTimeCache(
+    TimeProvider time
+) : IDistributedCache
 {
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
 
@@ -16,7 +20,9 @@ internal sealed class FakeTimeCache(TimeProvider time) : IDistributedCache
 
     private byte[]? Read(string key)
     {
-        if (!_entries.TryGetValue(key, out var entry)) return null;
+        if (!_entries.TryGetValue(key, out var entry))
+            return null;
+
         var now = time.GetUtcNow();
         if (entry.Absolute <= now || now - entry.LastAccess >= entry.Sliding)
         {
@@ -43,9 +49,17 @@ internal sealed class FakeTimeCache(TimeProvider time) : IDistributedCache
     }
 
     public void Set(string key, byte[] value, DistributedCacheEntryOptions options) =>
-        _entries[key] = new Entry(value, options.AbsoluteExpiration ?? DateTimeOffset.MaxValue, options.SlidingExpiration ?? TimeSpan.MaxValue) { LastAccess = time.GetUtcNow() };
+        _entries[key] = new Entry(
+            value,
+            options.AbsoluteExpiration ?? DateTimeOffset.MaxValue,
+            options.SlidingExpiration ?? TimeSpan.MaxValue)
+        { LastAccess = time.GetUtcNow() };
 
-    public Task SetAsync(string key, byte[] value, DistributedCacheEntryOptions options, CancellationToken token = default)
+    public Task SetAsync(
+        string key,
+        byte[] value,
+        DistributedCacheEntryOptions options,
+        CancellationToken token = default)
     {
         Set(key, value, options);
         return Task.CompletedTask;

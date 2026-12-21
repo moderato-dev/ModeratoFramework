@@ -2,7 +2,9 @@ using System.Net;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
-/// <summary>Module endpoints on the same host, authenticated by the session cookie; the shell's fetches carry <c>X-CSRF: 1</c>.</summary>
+/// <summary>
+/// Module endpoints on the same host, authenticated by the session cookie; the shell's fetches carry <c>X-CSRF: 1</c>.
+/// </summary>
 public sealed class ProtectingTheApi
 {
     private static readonly FakeOidcUser Auditor = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };

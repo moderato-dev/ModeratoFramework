@@ -3,9 +3,9 @@ using Microsoft.CodeAnalysis;
 namespace Moderato.StronglyTypedValues.Generators.Tests;
 
 /// <summary>
-/// <c>[ValueObject&lt;TValue&gt;] readonly partial record struct X;</c> plus the author's <c>Validate</c>: the generator writes the
-/// private constructor, <c>Value</c>, <c>Create</c>, <c>TryCreate</c>, <c>From</c>, parsing, <c>ToString</c>, the JSON converter
-/// and the catalog entry (ADR-0042, #27).
+/// <c>[ValueObject&lt;TValue&gt;] readonly partial record struct X;</c> plus the author's <c>Validate</c>: the
+/// generator writes the private constructor, <c>Value</c>, <c>Create</c>, <c>TryCreate</c>, <c>From</c>, parsing,
+/// <c>ToString</c>, the JSON converter and the catalog entry (ADR-0042, #27).
 /// </summary>
 public sealed class GeneratingAValueObject
 {
@@ -48,10 +48,25 @@ public sealed class GeneratingAValueObject
         var interfaces = type.AllInterfaces.Select(item => item.ToDisplayString()).ToList();
         var members = type.GetMembers().Select(member => member.Name).ToHashSet();
 
-        Assert.Contains("Moderato.StronglyTypedValues.IValueObject<Banking.Customers.EmailAddress, string>", interfaces);
+        Assert.Contains(
+            "Moderato.StronglyTypedValues.IValueObject<Banking.Customers.EmailAddress, string>",
+            interfaces);
         Assert.Contains("System.ISpanParsable<Banking.Customers.EmailAddress>", interfaces);
-        Assert.Superset(new HashSet<string> { "Value", "IsDefault", "Create", "TryCreate", "From", "Parse", "TryParse", "ToString" }, members);
-        Assert.All(type.InstanceConstructors.Where(constructor => constructor.Parameters.Length > 0), constructor => Assert.Equal(Accessibility.Private, constructor.DeclaredAccessibility));
+        Assert.Superset(
+            new HashSet<string> {
+                "Value",
+                "IsDefault",
+                "Create",
+                "TryCreate",
+                "From",
+                "Parse",
+                "TryParse",
+                "ToString"
+            },
+            members);
+        Assert.All(
+            type.InstanceConstructors.Where(constructor => constructor.Parameters.Length > 0),
+            constructor => Assert.Equal(Accessibility.Private, constructor.DeclaredAccessibility));
         Assert.Empty(run.CompilationProblems);
     }
 
@@ -60,9 +75,12 @@ public sealed class GeneratingAValueObject
     {
         var run = Run(EmailAddress);
 
-        var create = (IMethodSymbol)run.Compilation.GetTypeByMetadataName("Banking.Customers.EmailAddress")!.GetMembers("Create").Single();
+        var create = (IMethodSymbol)run.Compilation.GetTypeByMetadataName("Banking.Customers.EmailAddress")!.GetMembers(
+            "Create").Single();
 
-        Assert.Equal("Moderato.Results.Result<Banking.Customers.EmailAddress, Banking.Customers.InvalidEmailAddressError>", create.ReturnType.ToDisplayString());
+        Assert.Equal(
+            "Moderato.Results.Result<Banking.Customers.EmailAddress, Banking.Customers.InvalidEmailAddressError>",
+            create.ReturnType.ToDisplayString());
     }
 
     [Fact]
@@ -108,7 +126,10 @@ public sealed class GeneratingAValueObject
 
         Assert.Empty(run.GeneratorDiagnostics);
         Assert.Empty(run.CompilationProblems);
-        Assert.DoesNotContain("public override string ToString()", run.Source("Banking.Customers.EmailAddress.g.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "public override string ToString()",
+            run.Source("Banking.Customers.EmailAddress.g.cs"),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -163,20 +184,41 @@ public sealed class GeneratingAValueObject
             """);
 
         var catalog = run.Source("Banking.Domain.Shared.BankingStronglyTypedValues.g.cs");
-        var id = catalog.IndexOf("visitor.VisitId<global::Banking.Customers.CustomerId, long>(null);", StringComparison.Ordinal);
-        var valueObject = catalog.IndexOf("visitor.VisitValueObject<global::Banking.Customers.EmailAddress, string>();", StringComparison.Ordinal);
+        var id = catalog.IndexOf(
+            "visitor.VisitId<global::Banking.Customers.CustomerId, long>(null);",
+            StringComparison.Ordinal);
+        var valueObject = catalog.IndexOf(
+            "visitor.VisitValueObject<global::Banking.Customers.EmailAddress, string>();",
+            StringComparison.Ordinal);
 
         Assert.True(id >= 0 && valueObject > id, catalog);
     }
 
     [Theory]
-    [InlineData("public readonly record struct EmailAddress { private static InvalidEmailAddressError? Validate(string value) => null; }", "MODVO001")]
-    [InlineData("public partial record struct EmailAddress { private static InvalidEmailAddressError? Validate(string value) => null; }", "MODVO002")]
-    [InlineData("public readonly partial record struct EmailAddress(string Value) { private static InvalidEmailAddressError? Validate(string value) => null; }", "MODVO004")]
-    [InlineData("public readonly partial record struct EmailAddress { public string Value { get; init; } private static InvalidEmailAddressError? Validate(string value) => null; }", "MODVO004")]
-    [InlineData("public readonly partial record struct EmailAddress { public EmailAddress(int length) { } private static InvalidEmailAddressError? Validate(string value) => null; }", "MODVO004")]
+    [InlineData(
+        "public readonly record struct EmailAddress { private static InvalidEmailAddressError? Validate(string value) "
+        + "=> null; }",
+        "MODVO001")]
+    [InlineData(
+        "public partial record struct EmailAddress { private static InvalidEmailAddressError? Validate(string value) "
+        + "=> null; }",
+        "MODVO002")]
+    [InlineData(
+        "public readonly partial record struct EmailAddress(string Value) { private static InvalidEmailAddressError? "
+        + "Validate(string value) => null; }",
+        "MODVO004")]
+    [InlineData(
+        "public readonly partial record struct EmailAddress { public string Value { get; init; } private static "
+        + "InvalidEmailAddressError? Validate(string value) => null; }",
+        "MODVO004")]
+    [InlineData(
+        "public readonly partial record struct EmailAddress { public EmailAddress(int length) { } private static "
+        + "InvalidEmailAddressError? Validate(string value) => null; }",
+        "MODVO004")]
     [InlineData("public readonly partial record struct EmailAddress;", "MODVO006")]
-    [InlineData("public readonly partial record struct EmailAddress { private static string? Validate(string value) => null; }", "MODVO006")]
+    [InlineData(
+        "public readonly partial record struct EmailAddress { private static string? Validate(string value) => null; }",
+        "MODVO006")]
     public void Misuse_is_reported_and_nothing_is_generated(string declaration, string id)
     {
         var run = Run("[ValueObject<string>]\n" + declaration);
@@ -247,5 +289,6 @@ public sealed class GeneratingAValueObject
         """;
 
     private static GeneratorRun Run(string source) =>
-        GeneratorHarness.Run([Errors, "using Moderato.StronglyTypedValues;\n\nnamespace Banking.Customers;\n\n" + source]);
+        GeneratorHarness.Run(
+            [Errors, "using Moderato.StronglyTypedValues;\n\nnamespace Banking.Customers;\n\n" + source]);
 }

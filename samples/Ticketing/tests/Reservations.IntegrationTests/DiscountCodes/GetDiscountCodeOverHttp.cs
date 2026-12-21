@@ -1,17 +1,19 @@
 using System.Net;
 using System.Text.Json;
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.Orders.RecordPayment;
-using Reservations.Domain.Shared.DiscountCodes;
-using Reservations.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging.Abstractions;
 using Moderato.Testing.Integration;
+using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Orders;
+using Reservations.Domain.Shared.DiscountCodes;
+using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.DiscountCodes;
 
 [Trait("Category", "slow")]
-public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class GetDiscountCodeOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static string Route(DiscountCodeId discountCodeId) => $"/api/reservations/discount-codes/{discountCodeId}";
 
@@ -28,7 +30,9 @@ public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture
         await using (var scope = api.TenantScope())
         {
             var paid = await scope.ServiceProvider.GetRequiredService<MarkOrderPaid>()
-                .HandleAsync(new SucceededPayment(placed.OrderId, Guid.CreateVersion7(), total), TestContext.Current.CancellationToken);
+                .HandleAsync(
+                    new SucceededPayment(placed.OrderId, Guid.CreateVersion7(), total),
+                    TestContext.Current.CancellationToken);
             Assert.Equal(MessageOutcomeKind.Handled, paid.Kind);
         }
 
@@ -40,8 +44,15 @@ public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         var read = await response.ReadAsync<DiscountCodeResponse>();
-        Assert.Equal((code.Code, 20, 5, 1, 4, DiscountCodeStatus.Active),
-            (read.Code, read.Percentage, read.MaxRedemptions, read.Redemptions, read.RemainingRedemptions, read.Status));
+        Assert.Equal(
+            (code.Code, 20, 5, 1, 4, DiscountCodeStatus.Active),
+            (
+                read.Code,
+                read.Percentage,
+                read.MaxRedemptions,
+                read.Redemptions,
+                read.RemainingRedemptions,
+                read.Status));
         Assert.True(read.ValidFrom < api.Time.GetUtcNow() && api.Time.GetUtcNow() < read.ValidUntil);
         var redeemed = Assert.Single(read.RedeemedBy);
         Assert.Equal((placed.OrderId, total), (redeemed.OrderId, redeemed.TotalInCents));
@@ -67,7 +78,8 @@ public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture
     {
         using var marketing = api.Marketing();
         var now = api.Time.GetUtcNow();
-        using var created = await marketing.PostWithKeyAsync("/api/reservations/discount-codes", new CreateDiscountCodeRequest
+        using var created = await marketing.PostWithKeyAsync("/api/reservations/"
+            + "discount-codes", new CreateDiscountCodeRequest
         {
             Code = ReservationsCalls.UniqueCode("HERE"),
             Percentage = 10,
@@ -82,14 +94,18 @@ public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture
 
         Assert.EndsWith(Route(body.DiscountCodeId), created.Headers.Location!.ToString(), StringComparison.Ordinal);
         var code = await read.ReadAsync<DiscountCodeResponse>();
-        Assert.Equal((body.DiscountCodeId, DiscountCodeStatus.Scheduled, 0, 3), (code.DiscountCodeId, code.Status, code.Redemptions, code.RemainingRedemptions));
+        Assert.Equal(
+            (body.DiscountCodeId, DiscountCodeStatus.Scheduled, 0, 3),
+            (code.DiscountCodeId, code.Status, code.Redemptions, code.RemainingRedemptions));
         Assert.Empty(code.RedeemedBy);
     }
 
     [Fact]
     public async Task An_unknown_code_and_another_tenants_code_do_not_exist()
     {
-        var globexCode = await api.CreateCodeAsync(ReservationsCalls.UniqueCode("GLOBEX"), tenant: ReservationsApi.Globex);
+        var globexCode = await api.CreateCodeAsync(
+            ReservationsCalls.UniqueCode("GLOBEX"),
+            tenant: ReservationsApi.Globex);
         using var marketing = api.Marketing();
 
         using var unknown = await marketing.SendAsync(HttpMethod.Get, Route(DiscountCodeId.New(api.Time)));
@@ -109,7 +125,9 @@ public sealed class GetDiscountCodeOverHttp(ReservationsApi api) : IClassFixture
 
         using var asCustomer = await customer.SendAsync(HttpMethod.Get, Route(code.DiscountCodeId));
         using var asBackOffice = await backOffice.SendAsync(HttpMethod.Get, Route(code.DiscountCodeId));
-        using var asAnonymous = await anonymous.GetAsync(new Uri(Route(code.DiscountCodeId), UriKind.Relative), TestContext.Current.CancellationToken);
+        using var asAnonymous = await anonymous.GetAsync(
+            new Uri(Route(code.DiscountCodeId), UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
             (asCustomer.StatusCode, asBackOffice.StatusCode, asAnonymous.StatusCode));

@@ -3,9 +3,11 @@ using System.Globalization;
 namespace Moderato.Auditing.Primitives;
 
 /// <summary>
-/// An <see cref="AuditValue"/> on the wire: its kind and its value as invariant text, so every kind round-trips exactly.
+/// An <see cref="AuditValue"/> on the wire: its kind and its value as invariant text, so every kind round-trips
+/// exactly.
 /// </summary>
-/// <param name="Kind"><c>text</c>, <c>wholeNumber</c>, <c>number</c>, <c>flag</c>, <c>identifier</c>, <c>timestamp</c> or <c>date</c>.</param>
+/// <param name="Kind"><c>text</c>, <c>wholeNumber</c>, <c>number</c>, <c>flag</c>, <c>identifier</c>, <c>timestamp</c>
+/// or <c>date</c>.</param>
 /// <param name="Value">
 /// Text as is; whole number and number in invariant culture (<c>7</c>, <c>12.50</c>); flag <c>true</c>/<c>false</c>;
 /// identifier as GUID <c>D</c>; timestamp ISO 8601 round-trip (<c>O</c>, with offset); date <c>yyyy-MM-dd</c>.
@@ -30,8 +32,12 @@ public sealed record AuditWireValue(string Kind, string Value)
         AuditValueKind.Number => new("number", ((decimal)value.Value).ToString(CultureInfo.InvariantCulture)),
         AuditValueKind.Flag => new("flag", (bool)value.Value ? "true" : "false"),
         AuditValueKind.Identifier => new("identifier", ((Guid)value.Value).ToString("D")),
-        AuditValueKind.Timestamp => new("timestamp", ((DateTimeOffset)value.Value).ToString("O", CultureInfo.InvariantCulture)),
-        AuditValueKind.Date => new("date", ((DateOnly)value.Value).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+        AuditValueKind.Timestamp => new(
+            "timestamp",
+            ((DateTimeOffset)value.Value).ToString("O", CultureInfo.InvariantCulture)),
+        AuditValueKind.Date => new(
+            "date",
+            ((DateOnly)value.Value).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
         _ => throw new ArgumentOutOfRangeException(nameof(value), value.Kind, "Unknown audit value kind."),
     };
 
@@ -45,12 +51,16 @@ public sealed record AuditWireValue(string Kind, string Value)
             return Kind switch
             {
                 "text" => AuditValue.FromString(Value),
-                "wholeNumber" => AuditValue.FromInt64(long.Parse(Value, NumberStyles.Integer, CultureInfo.InvariantCulture)),
-                "number" => AuditValue.FromDecimal(decimal.Parse(Value, NumberStyles.Number, CultureInfo.InvariantCulture)),
+                "wholeNumber" => AuditValue.FromInt64(
+                    long.Parse(Value, NumberStyles.Integer, CultureInfo.InvariantCulture)),
+                "number" => AuditValue.FromDecimal(
+                    decimal.Parse(Value, NumberStyles.Number, CultureInfo.InvariantCulture)),
                 "flag" => AuditValue.FromBoolean(bool.Parse(Value)),
                 "identifier" => AuditValue.FromGuid(Guid.ParseExact(Value, "D")),
-                "timestamp" => AuditValue.FromDateTimeOffset(DateTimeOffset.ParseExact(Value, "O", CultureInfo.InvariantCulture, DateTimeStyles.None)),
-                "date" => AuditValue.FromDateOnly(DateOnly.ParseExact(Value, "yyyy-MM-dd", CultureInfo.InvariantCulture)),
+                "timestamp" => AuditValue.FromDateTimeOffset(
+                    DateTimeOffset.ParseExact(Value, "O", CultureInfo.InvariantCulture, DateTimeStyles.None)),
+                "date" => AuditValue.FromDateOnly(
+                    DateOnly.ParseExact(Value, "yyyy-MM-dd", CultureInfo.InvariantCulture)),
                 _ => throw new FormatException($"'{Kind}' is not an audit value kind."),
             };
         }
@@ -66,7 +76,11 @@ public sealed record AuditWireValue(string Kind, string Value)
 /// <param name="OldValue">The value before; <see langword="null"/> when empty, new, or excluded.</param>
 /// <param name="NewValue">The value after; <see langword="null"/> when empty, deleted, or excluded.</param>
 /// <param name="IsValueExcluded">Personal data: only the field is recorded, never its values.</param>
-public sealed record AuditWireFieldChange(string Field, AuditWireValue? OldValue, AuditWireValue? NewValue, bool IsValueExcluded)
+public sealed record AuditWireFieldChange(
+    string Field,
+    AuditWireValue? OldValue,
+    AuditWireValue? NewValue,
+    bool IsValueExcluded)
 {
     /// <summary>The field key, translated on read.</summary>
     /// <example>name</example>
@@ -99,5 +113,6 @@ public sealed record AuditWireFieldChange(string Field, AuditWireValue? OldValue
         ? AuditFieldChange.ValueExcluded(Field)
         : new AuditFieldChange(Field, OldValue?.ToAuditValue(), NewValue?.ToAuditValue());
 
-    private static AuditWireValue? Wire(AuditValue? value) => value is { } present ? AuditWireValue.From(present) : null;
+    private static AuditWireValue? Wire(AuditValue? value) =>
+        value is { } present ? AuditWireValue.From(present) : null;
 }

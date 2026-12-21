@@ -9,21 +9,21 @@ describe('jsManifests', () => {
   let dir;
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'jspackages-'));
-    for (const p of ['packages/shell', 'features/demo', 'apps/web']) {
-      mkdirSync(join(dir, 'src', 'js', p), { recursive: true });
-      writeFileSync(join(dir, 'src', 'js', p, 'package.json'), '{}');
+    for (const p of ['packages/shell', 'features/demo', 'playground']) {
+      mkdirSync(join(dir, 'src', 'web', p), { recursive: true });
+      writeFileSync(join(dir, 'src', 'web', p, 'package.json'), '{}');
     }
-    mkdirSync(join(dir, 'src', 'js', 'packages', 'no-manifest'));
+    mkdirSync(join(dir, 'src', 'web', 'packages', 'no-manifest'));
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  test('lists the manifest of every package, feature and app, and nothing else', () =>
+  test('lists the manifest of every package, feature and app (playground), and nothing else', () =>
     assert.deepEqual(jsManifests(dir), [
-      'src/js/packages/shell/package.json',
-      'src/js/features/demo/package.json',
-      'src/js/apps/web/package.json',
+      'src/web/packages/shell/package.json',
+      'src/web/features/demo/package.json',
+      'src/web/playground/package.json',
     ]));
-  test('a repo without src/js has none', () => assert.deepEqual(jsManifests(join(dir, 'nowhere')), []));
+  test('a repo without src/web has none', () => assert.deepEqual(jsManifests(join(dir, 'nowhere')), []));
 });
 
 describe('withManifestVersion', () => {
@@ -37,10 +37,10 @@ describe('withManifestVersion', () => {
 
 describe('moderatoPackages', () => {
   const manifests = {
-    'src/js/packages/api/package.json': { name: '@moderato-dev/api', version: '0.1.0' },
-    'src/js/packages/shell/package.json': { name: '@moderato-dev/shell', version: '0.1.0' },
-    'src/js/features/demo/package.json': { name: '@app/features-demo', version: '0.1.0', private: true },
-    'src/js/apps/web/package.json': { name: '@moderato-dev/internal', version: '0.1.0', private: true },
+    'src/web/packages/api/package.json': { name: '@moderato-dev/api', version: '0.1.0' },
+    'src/web/packages/shell/package.json': { name: '@moderato-dev/shell', version: '0.1.0' },
+    'src/web/features/demo/package.json': { name: '@app/features-demo', version: '0.1.0', private: true },
+    'src/web/playground/package.json': { name: '@moderato-dev/internal', version: '0.1.0', private: true },
   };
   let dir;
   before(() => {
@@ -54,8 +54,8 @@ describe('moderatoPackages', () => {
 
   test('are the non-private @moderato-dev/* packages, sorted by name', () =>
     assert.deepEqual(moderatoPackages(dir, (m) => manifests[m]).map((p) => [p.name, p.dir]), [
-      ['@moderato-dev/api', 'src/js/packages/api'],
-      ['@moderato-dev/shell', 'src/js/packages/shell'],
+      ['@moderato-dev/api', 'src/web/packages/api'],
+      ['@moderato-dev/shell', 'src/web/packages/shell'],
     ]));
   test('get the tarball name pnpm pack gives them', () =>
     assert.equal(tarballName('@moderato-dev/ui-tailwind', '0.1.0'), 'moderato-dev-ui-tailwind-0.1.0.tgz'));

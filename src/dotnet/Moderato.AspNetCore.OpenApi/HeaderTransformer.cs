@@ -7,12 +7,16 @@ using Moderato.AspNetCore.Endpoints;
 namespace Moderato.AspNetCore.OpenApi;
 
 /// <summary>
-/// Headers other packages attach as endpoint metadata: each <see cref="IRequestHeaderMetadata"/> becomes a header parameter (once
-/// per name), each <see cref="IResponseHeaderMetadata"/> a header of the responses it names (none: 2xx and 304).
+/// Headers other packages attach as endpoint metadata: each <see cref="IRequestHeaderMetadata"/> becomes a header
+/// parameter (once per name), each <see cref="IResponseHeaderMetadata"/> a header of the responses it names (none: 2xx
+/// and 304).
 /// </summary>
 internal sealed class HeaderTransformer : IOpenApiOperationTransformer
 {
-    public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
+    public Task TransformAsync(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken cancellationToken)
     {
         var metadata = context.Description.ActionDescriptor.EndpointMetadata;
         foreach (var header in metadata.OfType<IRequestHeaderMetadata>())
@@ -27,7 +31,11 @@ internal sealed class HeaderTransformer : IOpenApiOperationTransformer
     private static void AddParameter(OpenApiOperation operation, IRequestHeaderMetadata header)
     {
         var parameters = operation.Parameters ??= [];
-        if (parameters.Any(parameter => parameter.In == ParameterLocation.Header && string.Equals(parameter.Name, header.HeaderName, StringComparison.OrdinalIgnoreCase)))
+        if (parameters.Any(
+            parameter => parameter.In == ParameterLocation.Header && string.Equals(
+                parameter.Name,
+                header.HeaderName,
+                StringComparison.OrdinalIgnoreCase)))
             return;
 
         parameters.Add(new OpenApiParameter
@@ -57,7 +65,11 @@ internal sealed class HeaderTransformer : IOpenApiOperationTransformer
     }
 
     private static bool Carries(IResponseHeaderMetadata header, string status) =>
-        int.TryParse(status, NumberStyles.None, CultureInfo.InvariantCulture, out var code) && (header.StatusCodes.Count > 0
+        int.TryParse(
+            status,
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var code) && (header.StatusCodes.Count > 0
             ? header.StatusCodes.Contains(code)
             : code is (>= 200 and < 300) or StatusCodes.Status304NotModified);
 }

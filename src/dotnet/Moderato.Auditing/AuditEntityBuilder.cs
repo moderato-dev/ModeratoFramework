@@ -2,7 +2,9 @@ using Moderato.Auditing.Primitives;
 
 namespace Moderato.Auditing;
 
-/// <summary>Configures the fields of one audited entity type; fields not mentioned are <see cref="AuditFieldMode.Recorded"/>.</summary>
+/// <summary>
+/// Configures the fields of one audited entity type; fields not mentioned are <see cref="AuditFieldMode.Recorded"/>.
+/// </summary>
 public sealed class AuditEntityBuilder
 {
     internal AuditEntityBuilder(AuditLevel level) => Level = level;
@@ -11,7 +13,9 @@ public sealed class AuditEntityBuilder
 
     internal Dictionary<string, AuditFieldMode> Fields { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>Records that the field changed, never its values: personal data. Configured here, outside the domain.</summary>
+    /// <summary>
+    /// Records that the field changed, never its values: personal data. Configured here, outside the domain.
+    /// </summary>
     /// <param name="field">The field key (<c>iban</c>).</param>
     /// <returns>The same builder.</returns>
     public AuditEntityBuilder ExcludeValue(string field) => Set(field, AuditFieldMode.ValueExcluded);

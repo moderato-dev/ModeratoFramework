@@ -1,6 +1,8 @@
 namespace Moderato.Auditing.Primitives;
 
-/// <summary>The type of an <see cref="AuditValue"/>; it decides how the value is stored and formatted on read.</summary>
+/// <summary>
+/// The type of an <see cref="AuditValue"/>; it decides how the value is stored and formatted on read.
+/// </summary>
 public enum AuditValueKind
 {
     /// <summary><see cref="string"/>: names, keys, enum names.</summary>

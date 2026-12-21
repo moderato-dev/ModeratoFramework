@@ -13,16 +13,23 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "size": "turbo run size",
+    "format": "prettier --write \"src/{web,web-*,e2e}/**/*.{ts,tsx,js,mjs,json,css,md}\"",
+    "format:check": "prettier --check \"src/{web,web-*,e2e}/**/*.{ts,tsx,js,mjs,json,css,md}\"",
     "gen:feature": "turbo gen moderato-feature",
-    "api:generate": "pnpm --filter @ticketing/web run api:generate",
-    "api:check": "pnpm --filter @ticketing/web run api:check"
+    "api:generate": "pnpm --filter @ticketing/api run api:generate",
+    "api:check": "pnpm --filter @ticketing/api run api:check"
   },
   "devDependencies": {
     "@moderato-dev/generators": "0.0.0-dev",
     "@turbo/gen": "2.11.14",
     "orval": "8.54.0",
+    "prettier": "3.10.2",
     "turbo": "2.11.14",
     "typescript": "6.0.3"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true
   },
   "pnpm": {
     "overrides": {

@@ -8,7 +8,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
 |`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
-|`src/js/`|`@moderato-dev/*` packages, playground|
+|`src/web/`|`@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
 |`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
@@ -25,6 +25,9 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|
 |Skill or plugin|`llms.txt` (`build-llms-txt`)|docs-check|
+|New convention test or rule|every module: Banking, each Ticketing module, the module template|convention tests|
+|A type other packages use|tests of every package that uses it|their tests|
+|Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
 
 ## Workflow
 - Backlog: GitHub Issues. Milestones `M1` → `M4` → `Later`; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the lowest open milestone: `gh issue list --milestone "M2 Sync and docs"`.
@@ -49,7 +52,7 @@ node scripts/cli-smoke.mjs                # gate for Moderato.Cli: dnx the packe
 (cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
-pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/js
+pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/web
 node scripts/docs-check.mjs               # also sync-version, build-llms-txt and snippets --check
 node scripts/snippets.mjs                 # inject Banking regions into skill code blocks (docs/MAINTAINING.md, Snippets)
 node --test "scripts/tests/*.test.mjs"    # script tests
@@ -57,6 +60,7 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 ```
 
 ## Rules
+- Before coding: read `.claude/workflows/review-lessons.md` (findings reviews keep raising); get it right first, not at review.
 - TDD always: failing test first. Class + test names read as a specification.
 - Follow the plugins' conventions; this repo eats its own cooking.
 - One version for everything: `version.json` + `node scripts/sync-version.mjs`; committed it stays `0.0.0-dev`, only `release.yml` makes a version (ADR-0038).

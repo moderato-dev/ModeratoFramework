@@ -31,6 +31,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |-|-|
 |`Moderato.Domain`|`AggregateRoot`, `IDomainEvent`|
 |`Moderato.Context`|Execution context (trace, culture, user, tenant, audit scope) shared by requests, jobs and messages|
+|`Moderato.Authorization`|Resource-based checks in a handler: `CanAsync`, `HasPermission`, `FindUserId` (on `Microsoft.AspNetCore.Authorization`, no web framework)|
 |`Moderato.Modularity`|`IModule`, `AddModule<T>()`|
 |`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
@@ -52,9 +53,10 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
-|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency`|One concern each|EF Core (SQL Server)|
+|`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
+|`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
@@ -76,17 +78,17 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`….Domain.Shared`|Results, StronglyTypedValues (+generator), Localization.Generators|
 |`….Domain`|`Layer.Domain.Shared` + Domain|
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
-|`….Application`|Results, Context, `Auditing`/`Jobs`/`Messaging.Abstractions`, Localization|
+|`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging.Abstractions`, Localization|
 |`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
-|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency) + Messaging|
+|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency, Querying) + Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Localization|
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
 
-## JavaScript (`src/js/packages`)
+## JavaScript (`src/web/packages`)
 |Package|Contents|
 |-|-|
-|`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier, feature boundaries|
+|`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier compat, `curly`, `max-lines` 150, feature boundaries|
 |`@moderato-dev/api`|Fetch mutator of the generated client (ProblemDetails, idempotency key, `ifMatch`), query scope, `useApiMutation`, `moderato-api` generator (orval)|
 |`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|

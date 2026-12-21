@@ -12,9 +12,10 @@ internal enum ModuleLayer
 }
 
 /// <summary>
-/// A module project recognised by its assembly name, the same way <c>Moderato.Analyzers</c> does: <c>&lt;Module&gt;.Domain.Shared</c>, <c>.Domain</c>,
-/// <c>.Application.Contracts</c>, <c>.Application</c>, <c>.Infrastructure.&lt;Adapter&gt;</c>, <c>.Api</c>, <c>.Module</c>.
-/// Framework packages (<c>Moderato</c>, <c>Moderato.*</c> except <c>Moderato.Modules.*</c>) and every other name are not module projects.
+/// A module project recognised by its assembly name, the same way <c>Moderato.Analyzers</c> does:
+/// <c>&lt;Module&gt;.Domain.Shared</c>, <c>.Domain</c>, <c>.Application.Contracts</c>, <c>.Application</c>,
+/// <c>.Infrastructure.&lt;Adapter&gt;</c>, <c>.Api</c>, <c>.Module</c>. Framework packages (<c>Moderato</c>,
+/// <c>Moderato.*</c> except <c>Moderato.Modules.*</c>) and every other name are not module projects.
 /// </summary>
 internal sealed record ModuleAssemblyName(string Name, string Module, ModuleLayer Layer)
 {
@@ -55,5 +56,7 @@ internal sealed record ModuleAssemblyName(string Name, string Module, ModuleLaye
 
     private static bool IsFramework(string name) =>
         name == "Moderato"
-        || (name.StartsWith("Moderato.", StringComparison.Ordinal) && !name.StartsWith("Moderato.Modules.", StringComparison.Ordinal));
+        || (name.StartsWith("Moderato.", StringComparison.Ordinal) && !name.StartsWith(
+            "Moderato.Modules.",
+            StringComparison.Ordinal));
 }

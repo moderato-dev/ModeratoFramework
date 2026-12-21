@@ -49,7 +49,12 @@ internal static partial class SourceWriter
 
         if (model.Generates("TryParse:string"))
         {
-            members.Add(ValueObjectTryParse(model.Kind, self, "string?", "[global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] "));
+            members.Add(
+                ValueObjectTryParse(
+                    model.Kind,
+                    self,
+                    "string?",
+                    "[global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] "));
         }
 
         if (model.Generates("TryParse:span"))
@@ -83,7 +88,9 @@ internal static partial class SourceWriter
         }
 
         var body = string.Join("\n\n", members.Select(member => Indent(member)));
-        var attribute = model.GeneratesJsonConverter ? $"[global::System.Text.Json.Serialization.JsonConverter(typeof({model.Name}JsonConverter))]\n" : string.Empty;
+        var attribute = model.GeneratesJsonConverter
+            ? $"[global::System.Text.Json.Serialization.JsonConverter(typeof({model.Name}JsonConverter))]\n"
+            : string.Empty;
         var converter = model.GeneratesJsonConverter
             ? $$"""
 
@@ -95,7 +102,8 @@ internal static partial class SourceWriter
                 }
                 """
             : string.Empty;
-        var source = $"{attribute}readonly partial record struct {model.Name} : global::Moderato.StronglyTypedValues.IValueObject<{self}, {value}>\n{{\n{body}\n}}{converter}";
+        var source = $"{attribute}readonly partial record struct {model.Name} : "
+            + $"global::Moderato.StronglyTypedValues.IValueObject<{self}, {value}>\n{{\n{body}\n}}{converter}";
         return Wrap(model.Namespace, source);
     }
 
@@ -147,14 +155,20 @@ internal static partial class SourceWriter
         }
         """;
 
-    /// <summary>The null guard for <c>string</c> and the call to the author's <c>Normalize</c>, each on its own line.</summary>
+    /// <summary>
+    /// The null guard for <c>string</c> and the call to the author's <c>Normalize</c>, each on its own line.
+    /// </summary>
     private static string Prepare(ValueObjectModel model) =>
-        (model.Kind == IdValueKind.String ? "    global::System.ArgumentNullException.ThrowIfNull(value);\n" : string.Empty)
+        (model.Kind == IdValueKind.String
+            ? "    global::System.ArgumentNullException.ThrowIfNull(value);\n"
+            : string.Empty)
         + (model.HasNormalize ? "    value = Normalize(value);\n" : string.Empty);
 
     private static string ValueObjectParseString(ValueObjectModel model, string self)
     {
-        var guard = model.Kind == IdValueKind.String ? "global::System.ArgumentNullException.ThrowIfNull(s);\n    " : string.Empty;
+        var guard = model.Kind == IdValueKind.String
+            ? "global::System.ArgumentNullException.ThrowIfNull(s);\n    "
+            : string.Empty;
         return $$"""
             /// <inheritdoc/>
             {{GeneratedCode}}
@@ -172,17 +186,28 @@ internal static partial class SourceWriter
             TryParse(s, provider, out var result) ? result : throw new global::System.FormatException("The value is not a valid {{model.Name}}.");
         """;
 
-    /// <summary><c>TryParse</c>: the raw value in the invariant culture, then <c>TryCreate</c> (normalizes and validates).</summary>
+    /// <summary>
+    /// <c>TryParse</c>: the raw value in the invariant culture, then <c>TryCreate</c> (normalizes and validates).
+    /// </summary>
     private static string ValueObjectTryParse(IdValueKind kind, string self, string input, string attribute)
     {
         var (condition, raw) = kind switch
         {
             IdValueKind.String when input == "string?" => ("s is not null && ", "s"),
             IdValueKind.String => (string.Empty, "s.ToString()"),
-            IdValueKind.Int32 or IdValueKind.Int64 => ($"{Keyword(kind)}.TryParse(s, global::System.Globalization.NumberStyles.Integer, {Invariant}, out var value) && ", "value"),
-            IdValueKind.Decimal => ($"decimal.TryParse(s, global::System.Globalization.NumberStyles.AllowLeadingSign | global::System.Globalization.NumberStyles.AllowDecimalPoint, {Invariant}, out var value) && ", "value"),
+            IdValueKind.Int32 or IdValueKind.Int64 => (
+                $"{Keyword(kind)}.TryParse(s, global::System.Globalization.NumberStyles.Integer, {Invariant}, out var "
+                + "value) && ",
+                "value"),
+            IdValueKind.Decimal => (
+                "decimal.TryParse(s, global::System.Globalization.NumberStyles.AllowLeadingSign | "
+                + $"global::System.Globalization.NumberStyles.AllowDecimalPoint, {Invariant}, out var value) && ",
+                "value"),
             IdValueKind.Guid => ("global::System.Guid.TryParse(s, out var value) && ", "value"),
-            _ => ($"global::System.DateOnly.TryParseExact(s, {IsoDate}, {Invariant}, global::System.Globalization.DateTimeStyles.None, out var value) && ", "value"),
+            _ => (
+                $"global::System.DateOnly.TryParseExact(s, {IsoDate}, {Invariant}, "
+                + "global::System.Globalization.DateTimeStyles.None, out var value) && ",
+                "value"),
         };
         return $$"""
             /// <inheritdoc/>

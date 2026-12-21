@@ -4,9 +4,10 @@ using Moderato.StronglyTypedValues.Tests.Fixtures;
 namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
-/// The generated catalog hands every ID and value object to a visitor as type arguments. These visitors are the shapes the API (OpenAPI)
-/// and database (EF Core value converters) packages build on; JSON is in <see cref="SerializingIdsAsJson"/>.
-/// The catalog of this assembly (<c>Moderato.StronglyTypedValues.Tests</c>, no layer segment) is <c>TestsStronglyTypedValues</c>.
+/// The generated catalog hands every ID and value object to a visitor as type arguments. These visitors are the shapes
+/// the API (OpenAPI) and database (EF Core value converters) packages build on; JSON is in
+/// <see cref="SerializingIdsAsJson"/>. The catalog of this assembly (<c>Moderato.StronglyTypedValues.Tests</c>, no
+/// layer segment) is <c>TestsStronglyTypedValues</c>.
 /// </summary>
 public sealed class VisitingTheCatalog
 {
@@ -36,11 +37,18 @@ public sealed class VisitingTheCatalog
 
         TestsStronglyTypedValues.Catalog.Accept(visitor);
 
-        Assert.Equal([(typeof(BirthDate), typeof(DateOnly)), (typeof(EmailAddress), typeof(string)), (typeof(Price), typeof(decimal))], visitor.ValueObjects);
+        Assert.Equal(
+            [
+                (typeof(BirthDate), typeof(DateOnly)),
+                (typeof(EmailAddress), typeof(string)),
+                (typeof(Price), typeof(decimal))
+            ],
+            visitor.ValueObjects);
     }
 
     [Fact]
-    public void Rejects_a_missing_visitor() => Assert.Throws<ArgumentNullException>(() => TestsStronglyTypedValues.Catalog.Accept(null!));
+    public void Rejects_a_missing_visitor() =>
+        Assert.Throws<ArgumentNullException>(() => TestsStronglyTypedValues.Catalog.Accept(null!));
 
     [Fact]
     public void An_OpenAPI_visitor_maps_each_id_to_the_schema_of_its_value()
@@ -66,7 +74,9 @@ public sealed class VisitingTheCatalog
         Assert.Equal(42L, toProvider.Compile().DynamicInvoke(new CustomerId(42)));
         Assert.Equal(new CustomerId(42), fromProvider.Compile().DynamicInvoke(42L));
         Assert.Equal(9, visitor.Converters.Count);
-        Assert.Equal("a@b", visitor.Converters[typeof(EmailAddress)].ToProvider.Compile().DynamicInvoke(EmailAddress.From("a@b")));
+        Assert.Equal(
+            "a@b",
+            visitor.Converters[typeof(EmailAddress)].ToProvider.Compile().DynamicInvoke(EmailAddress.From("a@b")));
     }
 
     private sealed class RecordingVisitor : IStronglyTypedValueVisitor
@@ -110,8 +120,9 @@ public sealed class VisitingTheCatalog
     }
 
     /// <summary>
-    /// What <c>Moderato.EntityFrameworkCore.StronglyTypedValues</c> needs: <c>ValueConverter&lt;TId, TValue&gt;</c> takes expressions.
-    /// An expression tree cannot call a static abstract member (CS8927), so <c>TId.From</c> goes through a generic helper.
+    /// What <c>Moderato.EntityFrameworkCore.StronglyTypedValues</c> needs: <c>ValueConverter&lt;TId, TValue&gt;</c>
+    /// takes expressions. An expression tree cannot call a static abstract member (CS8927), so <c>TId.From</c> goes
+    /// through a generic helper.
     /// </summary>
     private sealed class ValueConverterVisitor : IStronglyTypedValueVisitor
     {

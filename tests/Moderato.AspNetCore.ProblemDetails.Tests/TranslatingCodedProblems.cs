@@ -23,11 +23,21 @@ public sealed class TranslatingCodedProblems : IAsyncLifetime
     {
         _app = await BankingApi.StartAsync(app =>
         {
-            app.MapGet("/coded", () => TypedResults.Problem(detail: "Customer 7 is blocked (package text).", statusCode: StatusCodes.Status422UnprocessableEntity,
-                extensions: new Dictionary<string, object?> { ["code"] = "customers.blocked", ["parameters"] = new Dictionary<string, object?> { ["customerId"] = 7 } }));
-            app.MapGet("/untranslated", () => TypedResults.Problem(detail: "Kept as written.", statusCode: StatusCodes.Status409Conflict,
+            app.MapGet("/coded", () => TypedResults.Problem(
+                detail: "Customer 7 is blocked (package text).",
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                extensions: new Dictionary<string, object?>
+                {
+                    ["code"] = "customers.blocked",
+                    ["parameters"] = new Dictionary<string, object?> { ["customerId"] = 7 }
+                }));
+            app.MapGet("/untranslated", () => TypedResults.Problem(
+                detail: "Kept as written.",
+                statusCode: StatusCodes.Status409Conflict,
                 extensions: new Dictionary<string, object?> { ["code"] = "tests.not-translated" }));
-            app.MapGet("/uncoded", () => TypedResults.Problem(detail: "No code.", statusCode: StatusCodes.Status409Conflict));
+            app.MapGet(
+                "/uncoded",
+                () => TypedResults.Problem(detail: "No code.", statusCode: StatusCodes.Status409Conflict));
         }, pipeline: app => app.Use(WriteACodedProblemFromAMiddlewareAsync));
         _client = _app.GetTestClient();
     }
@@ -107,7 +117,10 @@ public sealed class TranslatingCodedProblems : IAsyncLifetime
             {
                 Status = StatusCodes.Status403Forbidden,
                 Detail = "Customer 7 is blocked (package text).",
-                Extensions = { ["code"] = "customers.blocked", ["parameters"] = new Dictionary<string, object?> { ["customerId"] = 7 } },
+                Extensions = {
+                    ["code"] = "customers.blocked",
+                    ["parameters"] = new Dictionary<string, object?> { ["customerId"] = 7 }
+                },
             },
         });
     }

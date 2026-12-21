@@ -44,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 6 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 6 (web host 4, with the worker 2); worker tenants = host tenants: 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 10 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -116,13 +116,18 @@ try {
 
   // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
   // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
-  step('moderato-app without --auth fails; --auth none, windows and local generate and build');
+  step('moderato-app without --auth fails; --auth none, windows, local and --api-auth bearer generate and build');
   if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
   dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
-  if (/Bff|JwtBearer|Authentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
+  if (/Bff|Bearer|"Authentication"|AddAuthentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
+  // Default adapters (--jobs inmemory, --messaging inprocess): only the in-process ones, no Hangfire or Service Bus package (#210).
+  const noSignInPackages = ['Host', 'Migrator'].map((p) => readFileSync(noSignIn('src', `NoSignIn.${p}`, `NoSignIn.${p}.csproj`), 'utf8')).join('');
+  if (/Moderato\.Jobs\.Hangfire|Moderato\.Messaging\.AzureServiceBus/.test(noSignInPackages)) throw new Error('the default adapters still reference Hangfire or Service Bus');
+  if (existsSync(noSignIn('tools', 'E2eHost'))) throw new Error('the default adapters still generate tools/E2eHost (E2E-full on the production adapters)');
+  if (/framework #210|not available/.test(readFileSync(noSignIn('scripts', 'e2e', 'run.mjs'), 'utf8'))) throw new Error('scripts/e2e/run.mjs still disables --full');
   dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
@@ -130,26 +135,31 @@ try {
   dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
-  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('IdentityMigrations.MigrateUp')) throw new Error('--auth local does not migrate the identity module');
+  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity()')) throw new Error('--auth local does not migrate the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
+  // --api-auth bearer (#207): one line in Program.cs, no BFF package.
+  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
+  if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
-    const locales = join(work, generated, 'src', 'js', 'apps', 'web', 'src', 'locales');
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
+    const locales = join(work, generated, 'src', 'web', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
   }
   // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }
   rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
+  rmSync(join(work, 'BearerApi'), { recursive: true, force: true });
 
   // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
   // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
   step('--auth none: module + anonymous feature build, conventions and the web app pass without sign-in');
-  const noSignInWeb = noSignIn('src', 'js', 'apps', 'web', 'src');
+  const noSignInWeb = noSignIn('src', 'web', 'src');
   if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
   const inNoSignIn = { cwd: noSignIn() };
   const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
@@ -177,7 +187,7 @@ try {
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
-  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProducts', 'ListProductsEndpoint.cs'), 'utf8');
+  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
   if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
   if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
@@ -203,6 +213,10 @@ try {
     if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);
   if (!readFileSync(join(app, '.github/workflows/security.yml'), 'utf8').includes('${{ github.workflow }}'))
     throw new Error('The template engine mangled the ${{ }} expressions in security.yml');
+  // --worker = Service Bus + Hangfire: E2E-full starts the host through tools/E2eHost, which replaces the in-process adapters in code (#210).
+  const e2eHost = read('tools', 'E2eHost', 'Program.cs') + read('tools', 'E2eHost', 'ProductionAdapterHost.cs');
+  if (!e2eHost.includes('ReplaceModeratoMessagingTransport') || !e2eHost.includes('ReplaceModeratoJobsAdapter') || !read(`${APP}.slnx`).includes('tools/E2eHost/E2eHost.csproj'))
+    throw new Error('--worker: tools/E2eHost does not replace both adapters or is not in the solution');
   if (read('languages.json').trim() !== '{ "base": "en", "extra": ["fr"] }') throw new Error(`--languages en,fr not applied in languages.json: ${read('languages.json')}`);
   // --tenants fills the host and worker settings and the personas; the identity-provider convention test (in the app tests) proves personas == host tenants.
   for (const file of [['src', `${APP}.Host`, 'appsettings.json'], ['src', `${APP}.Worker`, 'appsettings.json'], ['personas.json']]) {
@@ -215,7 +229,7 @@ try {
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
   // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
-  const webLocales = ['src', 'js', 'apps', 'web', 'src', 'locales'];
+  const webLocales = ['src', 'web', 'src', 'locales'];
   isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_LOCALES: '1' } });
   if (!existsSync(join(app, ...webLocales, 'fr.json')) || existsSync(join(app, ...webLocales, 'nl.json'))) throw new Error('MODERATO_WRITE_LOCALES=1 did not write fr.json and remove nl.json');
@@ -224,14 +238,14 @@ try {
   step(`moderato-module -n ${MODULE} --app ${APP} --integration ${INTEGRATION}`);
   const moduleOut = dotnetNew(['moderato-module', '-n', MODULE, '--app', APP, '--integration', INTEGRATION], app);
   if (!/Successfully added project\(s\) to a solution file/.test(moduleOut)) { console.error(moduleOut); throw new Error('The module projects were not added to the solution'); }
-  // No Migrator or host edit: MigrateReferencedModules and AddReferencedModules pick the module up (generated).
+  // No Migrator or host edit: the generated AddReferencedModules() of each picks the module up.
   const hostDir = ['src', `${APP}.Host`];
   write([...hostDir, 'appsettings.json'], addHttpClientSetting(read(...hostDir, 'appsettings.json'), kebab(INTEGRATION), 'https://integration.example.com/v1/'));
   buildHasNoWarnings('app + module');
   // The module registers messages and ships en + nl: regenerate the emulator topology and the locale files, as the convention tests say (they fail while stale).
   isRed('stale emulator config and module locales', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['servicebus-emulator.json is out of date', 'locales/fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json', MODERATO_WRITE_LOCALES: '1' } });
-  passes('app + module', [], APP_TESTS + 3 + 8 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 8; module domain tests: 2
+  passes('app + module', [], APP_TESTS + 3 + 11 + 2);   // builds (copies the regenerated emulator config to the test output); + the fast flow test; module conventions: 11; module domain tests: 2
 
   // The generated contracts use the aggregate's typed id (the wire-up comment of the endpoint says to create it).
   write(['src', MODULE, `${MODULE}.Domain.Shared`, 'ProductId.cs'], 'namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ProductId(Guid Value);\n');
@@ -277,16 +291,16 @@ try {
   step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);
   pnpm(['gen:feature', '--args', FRONTEND_FEATURE, MODULE]);
   // The generator lists the feature's end-to-end area next to the template's @app (#58).
-  const e2eAreas = JSON.parse(read('src', 'js', 'apps', 'e2e', 'areas.json')).areas;
-  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/js/features/features-${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/js/apps/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
+  const e2eAreas = JSON.parse(read('src', 'e2e', 'areas.json')).areas;
+  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/web-features/${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
   const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
-    packageJson: read('src', 'js', 'apps', 'web', 'package.json'),
-    features: read('src', 'js', 'apps', 'web', 'src', 'features.ts'),
+    packageJson: read('src', 'web', 'package.json'),
+    features: read('src', 'web', 'src', 'features.ts'),
   });
-  write(['src', 'js', 'apps', 'web', 'package.json'], wiredWeb.packageJson);
-  write(['src', 'js', 'apps', 'web', 'src', 'features.ts'], wiredWeb.features);
+  write(['src', 'web', 'package.json'], wiredWeb.packageJson);
+  write(['src', 'web', 'src', 'features.ts'], wiredWeb.features);
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
-  for (const script of ['build', 'lint', 'typecheck', 'test', 'size']) {
+  for (const script of ['format:check', 'build', 'lint', 'typecheck', 'test', 'size']) {
     const at = performance.now();
     try { pnpm([script]); }
     catch (error) {
@@ -301,9 +315,11 @@ try {
   pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'typecheck']);
   const flows = pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'exec', 'playwright', 'test', '--list']);
   if (!/home\.spec\.ts.*start page/.test(flows)) throw new Error(`playwright test --list does not list the home flow:\n${flows}`);
-  console.log('   e2e: @app/e2e typechecks and lists the home flow');
+  // pnpm gen:feature wrote the feature's end-to-end folder: spec, actions, a page object per page (#286).
+  if (!flows.includes(`${FRONTEND_FEATURE}/${FRONTEND_FEATURE}.spec.ts`)) throw new Error(`playwright test --list does not list the flow of ${FRONTEND_FEATURE}:\n${flows}`);
+  console.log('   e2e: @app/e2e typechecks and lists the home flow and the generated feature flow');
   buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
-  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 8);
+  passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 11);   // + module conventions: 11
 
   if (!(consumer.MODERATO_TEST_SQL ?? '').trim() && hasDocker()) {
     step('one SQL Server container for every slow stage');
@@ -315,7 +331,7 @@ try {
     step('slow tests of the generated module (SQL Server available)');
     passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
-    passes('the placeholder flow of the app and a missing database created by the Migrator', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 5);   // + the settings check, the tenant names 2
+    passes('the placeholder flow of the app (a missing database: Moderato.Migrations.Tests)', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 4);   // + the settings check, the tenant names 2
     isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 

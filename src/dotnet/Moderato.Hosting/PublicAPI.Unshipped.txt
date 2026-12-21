@@ -1,0 +1,27 @@
+#nullable enable
+Moderato.Hosting.ModeratoHostingExtensions
+static Moderato.Hosting.ModeratoHostingExtensions.AddModeratoBearer(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Hosting.ModeratoHostingExtensions.AddModeratoDefaults(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Collections.Generic.IReadOnlyList<string!>! cultures) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Hosting.ModeratoHostingExtensions.UseModerato(this Microsoft.AspNetCore.Builder.WebApplication! app, System.Action<Microsoft.AspNetCore.Builder.WebApplication!>? beforeAuthentication = null) -> Microsoft.AspNetCore.Builder.WebApplication!
+const Moderato.Hosting.ModeratoFrontendExtensions.EnvironmentHeaderName = "Moderato-Environment" -> string!
+const Moderato.Hosting.ModeratoFrontendOptions.Section = "Moderato:Frontend" -> string!
+Moderato.Hosting.EnvironmentTone
+Moderato.Hosting.EnvironmentTone.Danger = 3 -> Moderato.Hosting.EnvironmentTone
+Moderato.Hosting.EnvironmentTone.Info = 0 -> Moderato.Hosting.EnvironmentTone
+Moderato.Hosting.EnvironmentTone.Success = 1 -> Moderato.Hosting.EnvironmentTone
+Moderato.Hosting.EnvironmentTone.Warning = 2 -> Moderato.Hosting.EnvironmentTone
+Moderato.Hosting.ModeratoFrontendExtensions
+Moderato.Hosting.ModeratoFrontendOptions
+Moderato.Hosting.ModeratoFrontendOptions.Environment.get -> string?
+Moderato.Hosting.ModeratoFrontendOptions.Environment.set -> void
+Moderato.Hosting.ModeratoFrontendOptions.EnvironmentLabel.get -> string?
+Moderato.Hosting.ModeratoFrontendOptions.EnvironmentLabel.set -> void
+Moderato.Hosting.ModeratoFrontendOptions.EnvironmentTone.get -> Moderato.Hosting.EnvironmentTone?
+Moderato.Hosting.ModeratoFrontendOptions.EnvironmentTone.set -> void
+Moderato.Hosting.ModeratoFrontendOptions.IsEnvironmentBannerShown.get -> bool?
+Moderato.Hosting.ModeratoFrontendOptions.IsEnvironmentBannerShown.set -> void
+Moderato.Hosting.ModeratoFrontendOptions.ModeratoFrontendOptions() -> void
+Moderato.Hosting.ModeratoFrontendOptions.Path.get -> string?
+Moderato.Hosting.ModeratoFrontendOptions.Path.set -> void
+static Moderato.Hosting.ModeratoFrontendExtensions.AddModeratoFrontend(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Hosting.ModeratoFrontendExtensions.UseModeratoFrontend(this Microsoft.AspNetCore.Builder.WebApplication! app) -> Microsoft.AspNetCore.Builder.WebApplication!

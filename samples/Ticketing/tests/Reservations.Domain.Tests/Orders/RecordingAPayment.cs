@@ -1,6 +1,7 @@
-using Reservations.Domain.Orders;
-using Reservations.Domain.Shared.Orders;
 using Moderato.Testing;
+using Reservations.Domain.Orders;
+using Reservations.Domain.Orders.Events;
+using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Domain.Tests.Orders;
 
@@ -54,7 +55,9 @@ public sealed class RecordingAPayment
         Assert.Equal(OrderState.Expired, order.State);
         var events = order.DequeueEvents();
         Assert.Contains(events, e => e is OrderExpired);
-        Assert.Contains(events, e => e is OrderPaymentRejected { Reason: PaymentRejectionReason.OrderExpired, AmountInCents: 5000 });
+        Assert.Contains(
+            events,
+            e => e is OrderPaymentRejected { Reason: PaymentRejectionReason.OrderExpired, AmountInCents: 5000 });
     }
 
     [Theory]
@@ -63,7 +66,9 @@ public sealed class RecordingAPayment
     [InlineData(OrderState.Refunded, PaymentRejectionReason.OrderRefunded)]
     [InlineData(OrderState.Pending, PaymentRejectionReason.NotCheckedOut)]
     [InlineData(OrderState.Paid, PaymentRejectionReason.AlreadyPaid)]
-    public void A_payment_the_order_cannot_take_is_rejected_and_the_order_is_unchanged(OrderState state, PaymentRejectionReason expected)
+    public void A_payment_the_order_cannot_take_is_rejected_and_the_order_is_unchanged(
+        OrderState state,
+        PaymentRejectionReason expected)
     {
         var order = Stored.InState(state);
 

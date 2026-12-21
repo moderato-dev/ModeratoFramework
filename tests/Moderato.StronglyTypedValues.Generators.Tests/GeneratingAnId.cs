@@ -73,7 +73,10 @@ public sealed class GeneratingAnId
             """);
 
         Assert.Empty(run.CompilationProblems);
-        Assert.Contains($"public static global::Banking.Accounts.AccountId {signature}", run.Source("Banking.Accounts.AccountId.g.cs"), StringComparison.Ordinal);
+        Assert.Contains(
+            $"public static global::Banking.Accounts.AccountId {signature}",
+            run.Source("Banking.Accounts.AccountId.g.cs"),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -98,10 +101,19 @@ public sealed class GeneratingAnId
     }
 
     [Theory]
-    [InlineData("V7", "public static AccountId New(string seed) => new(Guid.Parse(seed));", "New(global::System.TimeProvider time)")]
-    [InlineData("V4", "public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));", "New()")]
+    [InlineData(
+        "V7",
+        "public static AccountId New(string seed) => new(Guid.Parse(seed));",
+        "New(global::System.TimeProvider time)")]
+    [InlineData(
+        "V4",
+        "public static AccountId New(TimeProvider time) => new(Guid.CreateVersion7(time.GetUtcNow()));",
+        "New()")]
     [InlineData("V7", "public static AccountId New() => new(Guid.NewGuid());", "New(global::System.TimeProvider time)")]
-    public void Author_written_New_with_another_signature_does_not_replace_the_generated_one(string kind, string authorNew, string generated)
+    public void Author_written_New_with_another_signature_does_not_replace_the_generated_one(
+        string kind,
+        string authorNew,
+        string generated)
     {
         var run = GeneratorHarness.Run($$"""
             using System;
@@ -117,7 +129,10 @@ public sealed class GeneratingAnId
             """);
 
         Assert.Empty(run.CompilationProblems);
-        Assert.Contains($"public static global::Banking.Accounts.AccountId {generated}", run.Source("Banking.Accounts.AccountId.g.cs"), StringComparison.Ordinal);
+        Assert.Contains(
+            $"public static global::Banking.Accounts.AccountId {generated}",
+            run.Source("Banking.Accounts.AccountId.g.cs"),
+            StringComparison.Ordinal);
     }
 
     [Fact]

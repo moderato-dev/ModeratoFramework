@@ -4,10 +4,10 @@ using System.Numerics;
 namespace Moderato.Jobs.Abstractions;
 
 /// <summary>
-/// A parsed 5-field cron expression: minute, hour, day of month, month, day of week. Per field: <c>*</c>, a value, a range
-/// <c>a-b</c>, a step <c>*/n</c>, <c>a-b/n</c> or <c>a/n</c>, and lists of those. Months and days of week also by
-/// three-letter English name; day of week 0–7, 0 and 7 being Sunday. Not supported: <c>?</c>, <c>L</c>, <c>W</c>, <c>#</c>,
-/// seconds, years, and restricting both day of month and day of week (dialects disagree on how they combine).
+/// A parsed 5-field cron expression: minute, hour, day of month, month, day of week. Per field: <c>*</c>, a value, a
+/// range <c>a-b</c>, a step <c>*/n</c>, <c>a-b/n</c> or <c>a/n</c>, and lists of those. Months and days of week also by
+/// three-letter English name; day of week 0–7, 0 and 7 being Sunday. Not supported: <c>?</c>, <c>L</c>, <c>W</c>,
+/// <c>#</c>, seconds, years, and restricting both day of month and day of week (dialects disagree on how they combine).
 /// </summary>
 internal sealed class CronExpression
 {
@@ -16,7 +16,21 @@ internal sealed class CronExpression
 
     private const uint AllHours = (1u << 24) - 1;
 
-    private static readonly string[] MonthNames = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    private static readonly string[] MonthNames = [
+        "",
+        "JAN",
+        "FEB",
+        "MAR",
+        "APR",
+        "MAY",
+        "JUN",
+        "JUL",
+        "AUG",
+        "SEP",
+        "OCT",
+        "NOV",
+        "DEC"
+    ];
     private static readonly string[] DayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
     private static readonly int[] MaxDaysPerMonth = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -77,7 +91,9 @@ internal sealed class CronExpression
         return expression;
     }
 
-    /// <summary>The first matching minute at or after <paramref name="from"/> (local wall-clock time, seconds ignored).</summary>
+    /// <summary>
+    /// The first matching minute at or after <paramref name="from"/> (local wall-clock time, seconds ignored).
+    /// </summary>
     /// <param name="from">The local time to start from.</param>
     /// <returns>The matching local time.</returns>
     public DateTime NextMatch(DateTime from)
@@ -145,7 +161,11 @@ internal sealed class CronExpression
         var slash = item.IndexOf('/', StringComparison.Ordinal);
         var range = slash < 0 ? item : item[..slash];
         var step = 1;
-        if (slash >= 0 && (!int.TryParse(item[(slash + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out step) || step < 1))
+        if (slash >= 0 && (!int.TryParse(
+            item[(slash + 1)..],
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out step) || step < 1))
         {
             throw Invalid($"Invalid step in the {name} field: '{item}'.");
         }
@@ -183,10 +203,14 @@ internal sealed class CronExpression
     {
         if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
         {
-            return value >= min && value <= max ? value : throw Invalid($"{value} is outside {min}–{max} in the {name} field.");
+            return value >= min && value <= max
+                ? value
+                : throw Invalid($"{value} is outside {min}–{max} in the {name} field.");
         }
 
-        var index = names is null ? -1 : Array.FindIndex(names, n => n.Length > 0 && string.Equals(n, text, StringComparison.OrdinalIgnoreCase));
+        var index = names is null
+            ? -1
+            : Array.FindIndex(names, n => n.Length > 0 && string.Equals(n, text, StringComparison.OrdinalIgnoreCase));
         return index >= 0 ? index : throw Invalid($"'{text}' is not a value of the {name} field.");
     }
 

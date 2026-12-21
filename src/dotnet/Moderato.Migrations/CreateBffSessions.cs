@@ -4,7 +4,8 @@ namespace Moderato.Migrations.Bff;
 
 /// <summary>
 /// Version 1: the table of Microsoft's SQL Server distributed cache (what <c>dotnet sql-cache create</c> writes), as
-/// <c>bff.Sessions</c>. Frozen: a later layout ships as a new migration. Public only because FluentMigrator finds exported migrations.
+/// <c>bff.Sessions</c>. Frozen: a later layout ships as a new migration. Public only because FluentMigrator finds
+/// exported migrations.
 /// </summary>
 [Migration(2026_12_17_0001, "bff: sessions")]
 public sealed class CreateBffSessions : Migration
@@ -23,5 +24,6 @@ public sealed class CreateBffSessions : Migration
         """);
 
     /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

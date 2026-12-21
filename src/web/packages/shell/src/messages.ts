@@ -1,0 +1,118 @@
+import { isApiProblem } from '@moderato-dev/api';
+import { shellLocales, type ShellKey } from './locales/index.js';
+
+/** Texts the shell renders itself: its i18n namespace `shell` (en, nl), else English; `messages.shell` overrides one. */
+export interface ShellMessages {
+  loading: string;
+  error: {
+    title: string;
+    retry: string;
+    /** Shown with the backend's trace id so support can find the server trace. */
+    reference: (traceId: string) => string;
+    network: string;
+    server: string;
+    forbidden: string;
+    notFound: string;
+    unexpected: string;
+    /** A validation problem the form's schema did not catch (client and server disagree). */
+    invalid: string;
+    /** A concurrency conflict (`concurrency.*`): changed meanwhile, reload. */
+    conflict: string;
+  };
+  unsavedChanges: { title: string; body: string; stay: string; leave: string };
+  pageNotFound: { title: string; body: string; home: string };
+  colorScheme: { label: string; system: string; light: string; dark: string };
+  /** The session-expired dialog: the page and its form stay (ADR-0047). */
+  sessionExpired: { title: string; body: string; signIn: string };
+  /** The new version banner (ADR-0046). */
+  newVersion: { title: string; body: string; refresh: string };
+  /** The environment banner (ADR-0054). */
+  environment: { body: (name: string) => string };
+}
+
+/** A shell text by key with its ICU values (`{traceId}`). */
+export type ShellText = (key: ShellKey, values?: Record<string, string>) => string;
+
+/** The shell's texts from one source of them (the English defaults, or the app's i18n `shell` namespace). */
+export function toShellMessages(text: ShellText): ShellMessages {
+  const group = <K extends string>(prefix: string, keys: readonly K[]) =>
+    Object.fromEntries(keys.map((k) => [k, text(`${prefix}.${k}` as ShellKey)])) as Record<
+      K,
+      string
+    >;
+  return {
+    loading: text('loading'),
+    error: {
+      ...group('error', [
+        'title',
+        'retry',
+        'network',
+        'server',
+        'forbidden',
+        'notFound',
+        'unexpected',
+        'invalid',
+        'conflict',
+      ]),
+      reference: (traceId) => text('error.reference', { traceId }),
+    },
+    unsavedChanges: group('unsavedChanges', ['title', 'body', 'stay', 'leave']),
+    pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
+    colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
+    sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
+    newVersion: group('newVersion', ['title', 'body', 'refresh']),
+    environment: { body: (name) => text('environment.body', { name }) },
+  };
+}
+
+/** `{name}` → its value; the English defaults have no other ICU syntax. */
+export const englishText: ShellText = (key, values = {}) =>
+  shellLocales.en[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
+
+/** The English texts: the shell without i18n. */
+export const defaultShellMessages: ShellMessages = toShellMessages(englishText);
+
+/** Formats a `messageKey` + `parameters` from the app's catalogue; `undefined` when the key is unknown. */
+export type FormatMessageKey = (
+  key: string,
+  parameters?: Record<string, unknown>,
+) => string | undefined;
+
+/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
+export function describeError(
+  error: unknown,
+  messages: ShellMessages,
+  formatKey?: FormatMessageKey,
+): string {
+  if (!isApiProblem(error)) {
+    return messages.error.unexpected;
+  }
+  switch (error.kind) {
+    case 'network':
+      return messages.error.network;
+    case 'server':
+      return messages.error.server;
+    case 'forbidden':
+      return messages.error.forbidden;
+    case 'validation':
+      return (
+        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
+        messages.error.invalid
+      );
+    case 'business':
+      if (error.isConcurrencyConflict) {
+        return messages.error.conflict;
+      }
+      if (error.isNotFound) {
+        return messages.error.notFound;
+      }
+      return (
+        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
+        error.detail ??
+        error.title ??
+        messages.error.unexpected
+      );
+    case 'unauthorized':
+      return messages.error.unexpected;
+  }
+}

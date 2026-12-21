@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class SetPriceListOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private async Task<PerformanceId> DraftAsync(HttpClient manager) =>
         await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(5));
@@ -24,7 +26,9 @@ public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<Catalog
         Assert.Equal("\"2\"", response.AssertETag().Tag);
         var performance = await response.ReadAsync<PerformanceResponse>();
         Assert.Equal(8, performance.Prices.Count);
-        Assert.Contains(performance.Prices, p => p is { Zone: "Balcony", TicketType: TicketType.Senior, PriceInCents: 1800 });
+        Assert.Contains(
+            performance.Prices,
+            p => p is { Zone: "Balcony", TicketType: TicketType.Senior, PriceInCents: 1800 });
     }
 
     [Fact]
@@ -34,7 +38,10 @@ public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<Catalog
         var performanceId = await DraftAsync(manager);
         TicketPrice adult = new() { Zone = "Stalls", TicketType = TicketType.Adult, PriceInCents = 2500 };
 
-        using var response = await manager.SetPricesAsync(performanceId, 1, [adult, adult with { PriceInCents = 2000 }]);
+        using var response = await manager.SetPricesAsync(
+            performanceId,
+            1,
+            [adult, adult with { PriceInCents = 2000 }]);
 
         await response.AssertValidationProblemAsync("Prices");
     }
@@ -48,7 +55,9 @@ public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<Catalog
         using var response = await manager.SetPricesAsync(performanceId, 1,
             [new() { Zone = "Gallery", TicketType = TicketType.Adult, PriceInCents = 900 }]);
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "performances.zone-unknown");
+        var problem = await response.AssertProblemAsync(
+            HttpStatusCode.UnprocessableEntity,
+            "performances.zone-unknown");
         Assert.Equal("The hall has no zone named Gallery.", problem.Detail);
     }
 
@@ -59,7 +68,9 @@ public sealed class SetPriceListOverHttp(CatalogApi api) : IClassFixture<Catalog
         var performanceId = await DraftAsync(manager);
 
         using var stale = await manager.SetPricesAsync(performanceId, 5, CatalogCalls.CompletePrices());
-        using var missing = await manager.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/price-list",
+        using var missing = await manager.SendAsync(
+            HttpMethod.Put,
+            $"/api/catalog/performances/{performanceId}/price-list",
             new SetPriceListRequest { Prices = CatalogCalls.CompletePrices() });
 
         await stale.AssertProblemAsync(HttpStatusCode.PreconditionFailed, "concurrency.stale-version");

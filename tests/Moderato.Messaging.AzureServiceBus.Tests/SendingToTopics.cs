@@ -23,7 +23,9 @@ public sealed class SendingToTopics : IAsyncDisposable
     {
         await using var client = new FakeServiceBusClient();
 
-        var failures = await Transport(client).SendAsync([Envelope("payments.payment-succeeded.v1"), Envelope("orders.order-paid.v1")], Token);
+        var failures = await Transport(client).SendAsync(
+            [Envelope("payments.payment-succeeded.v1"), Envelope("orders.order-paid.v1")],
+            Token);
 
         Assert.Empty(failures);
         Assert.Equal("payments.payment-succeeded.v1", Assert.Single(client.SentTo("payments")).Subject);
@@ -38,7 +40,9 @@ public sealed class SendingToTopics : IAsyncDisposable
 
         await Transport(client).SendAsync(batch, Token);
 
-        Assert.Equal(batch.Select(envelope => envelope.MessageId.ToString()), client.SentTo("payments").Select(message => message.MessageId));
+        Assert.Equal(
+            batch.Select(envelope => envelope.MessageId.ToString()),
+            client.SentTo("payments").Select(message => message.MessageId));
     }
 
     [Fact]
@@ -64,7 +68,9 @@ public sealed class SendingToTopics : IAsyncDisposable
 
         Assert.Empty(failures);
         Assert.Equal([2, 2, 1], Assert.Single(client.SendersOf("payments")).Sent.Select(sent => sent.Count));
-        Assert.Equal(batch.Select(envelope => envelope.MessageId.ToString()), client.SentTo("payments").Select(message => message.MessageId));
+        Assert.Equal(
+            batch.Select(envelope => envelope.MessageId.ToString()),
+            client.SentTo("payments").Select(message => message.MessageId));
     }
 
     [Fact]
@@ -88,12 +94,18 @@ public sealed class SendingToTopics : IAsyncDisposable
         await using var client = new FakeServiceBusClient();
         var transport = Transport(client);
         await transport.SendAsync([Envelope("payments.payment-succeeded.v1")], Token);
-        client.SendersOf("payments")[0].Failures.Enqueue(new ServiceBusException("Busy.", ServiceBusFailureReason.ServiceBusy));
-        MessageEnvelope[] batch = [Envelope("payments.payment-succeeded.v1"), Envelope("payments.payment-succeeded.v1")];
+        client.SendersOf("payments")[0].Failures.Enqueue(
+            new ServiceBusException("Busy.", ServiceBusFailureReason.ServiceBusy));
+        MessageEnvelope[] batch = [
+            Envelope("payments.payment-succeeded.v1"),
+            Envelope("payments.payment-succeeded.v1")
+        ];
 
         var failures = await transport.SendAsync(batch, Token);
 
-        Assert.Equal(batch.Select(envelope => (envelope.MessageId, false)), failures.Select(failure => (failure.MessageId, failure.IsPermanent)));
+        Assert.Equal(
+            batch.Select(envelope => (envelope.MessageId, false)),
+            failures.Select(failure => (failure.MessageId, failure.IsPermanent)));
         Assert.All(failures, failure => Assert.Contains("ServiceBusy", failure.Error, StringComparison.Ordinal));
     }
 
@@ -103,7 +115,8 @@ public sealed class SendingToTopics : IAsyncDisposable
         await using var client = new FakeServiceBusClient();
         var transport = Transport(client);
         await transport.SendAsync([Envelope("payments.payment-succeeded.v1")], Token);
-        client.SendersOf("payments")[0].Failures.Enqueue(new ServiceBusException("Too big.", ServiceBusFailureReason.MessageSizeExceeded));
+        client.SendersOf("payments")[0].Failures.Enqueue(
+            new ServiceBusException("Too big.", ServiceBusFailureReason.MessageSizeExceeded));
         var envelope = Envelope("payments.payment-succeeded.v1");
 
         var failure = Assert.Single(await transport.SendAsync([envelope], Token));
@@ -133,7 +146,8 @@ public sealed class SendingToTopics : IAsyncDisposable
         await using var client = new FakeServiceBusClient();
         var transport = Transport(client);
         await transport.SendAsync([Envelope("payments.payment-succeeded.v1")], Token);
-        client.SendersOf("payments")[0].Failures.Enqueue(new ServiceBusException("Missing.", ServiceBusFailureReason.MessagingEntityNotFound));
+        client.SendersOf("payments")[0].Failures.Enqueue(
+            new ServiceBusException("Missing.", ServiceBusFailureReason.MessagingEntityNotFound));
         var failing = Envelope("payments.payment-succeeded.v1");
 
         var failures = await transport.SendAsync([failing, Envelope("orders.order-paid.v1")], Token);

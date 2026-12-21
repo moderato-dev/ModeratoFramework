@@ -30,6 +30,24 @@
       "x-template-parameter": "worker",
       "x-ask": "When the app has heavy or long-running background jobs; small apps start without it (ADR-0044)."
     },
+    "jobs": {
+      "type": "string",
+      "description": "Job adapter outside Development and Testing (those run in-memory jobs): inmemory (one process, nothing durable) or hangfire (SQL Server). Chosen in code in AppModules.cs; the host references only its package. worker implies hangfire.",
+      "enum": ["inmemory", "hangfire"],
+      "x-enum-titles": { "inmemory": "In-memory", "hangfire": "Hangfire (SQL Server)" },
+      "default": "inmemory",
+      "x-template-parameter": "jobs",
+      "x-ask": "When the app has jobs that must survive a restart or run on more than one instance."
+    },
+    "messaging": {
+      "type": "string",
+      "description": "Message transport outside Development and Testing (those deliver in-process): inprocess (one process) or azureservicebus. Chosen in code in AppModules.cs; the host references only its package. worker implies azureservicebus.",
+      "enum": ["inprocess", "azureservicebus"],
+      "x-enum-titles": { "inprocess": "In-process", "azureservicebus": "Azure Service Bus" },
+      "default": "inprocess",
+      "x-template-parameter": "messaging",
+      "x-ask": "When modules run in more than one process or integration events must survive a restart of the sender."
+    },
     "hosting": {
       "type": "string",
       "description": "Azure hosting of the backend (CLAUDE.md choices table, Hosting).",
@@ -45,6 +63,15 @@
       "x-enum-titles": { "fake": "Fake OIDC (choose a provider before production)", "oidc": "OpenID Connect (Entra ID, Entra External ID or Google)", "windows": "Windows (Negotiate: Kerberos/NTLM)", "local": "Local accounts (ASP.NET Core Identity)", "none": "None: no user sign-in" },
       "x-template-parameter": "auth",
       "x-ask": "Always: a business decision per app; never guess it."
+    },
+    "apiAuth": {
+      "type": "string",
+      "description": "How the API authenticates the signed-in user (not with auth none): bff: the cookie BFF on this host (builder.AddModeratoBff(), the web app signs in at /bff/login). bearer: bearer tokens only (builder.AddModeratoBearer(), Authentication:Schemes:Bearer), for a frontend hosted elsewhere; only with auth fake or oidc (windows and local sign in through the BFF). One line in the host's Program.cs: switch later by changing it (+ package).",
+      "enum": ["bff", "bearer"],
+      "x-enum-titles": { "bff": "Cookie BFF on this host", "bearer": "Bearer tokens (frontend hosted elsewhere)" },
+      "default": "bff",
+      "x-template-parameter": "apiAuth",
+      "x-ask": "When the frontend is hosted elsewhere or other clients call the API with tokens; otherwise bff."
     },
     "tenants": {
       "type": "string",

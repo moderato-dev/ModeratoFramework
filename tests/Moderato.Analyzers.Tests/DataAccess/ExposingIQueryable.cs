@@ -1,5 +1,6 @@
 using Moderato.Analyzers.Tests.Results;
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.DataAccess.QueryableExposureAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.DataAccess.QueryableExposureAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.DataAccess;
 

@@ -1,0 +1,8 @@
+{
+  "navigation": "Hoofdmenu",
+  //#if (signIn)
+  "signOut": "Afmelden",
+  //#endif
+  "home.title": "Welkom",
+  "home.body": "Dit is de startpagina van de app."
+}

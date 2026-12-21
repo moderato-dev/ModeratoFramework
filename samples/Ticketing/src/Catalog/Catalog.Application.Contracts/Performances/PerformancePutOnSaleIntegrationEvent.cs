@@ -5,9 +5,10 @@ using Moderato.Contracts;
 namespace Catalog.Application.Contracts.Performances;
 
 /// <summary>
-/// <c>catalog.performance-put-on-sale.v1</c>: tickets for a performance are on sale. Carries everything a seller needs to build
-/// its seating and prices without calling Catalog back: every seat of the hall with its zone, and the complete price list
-/// (every zone × ticket type). The price list and the times no longer change; partition key = performance ID.
+/// <c>catalog.performance-put-on-sale.v1</c>: tickets for a performance are on sale. Carries everything a seller needs
+/// to build its seating and prices without calling Catalog back: every seat of the hall with its zone, and the complete
+/// price list (every zone × ticket type). The price list and the times no longer change; partition key = performance
+/// ID.
 /// </summary>
 /// <param name="PerformanceId">The performance.</param>
 /// <param name="HallId">Its hall.</param>

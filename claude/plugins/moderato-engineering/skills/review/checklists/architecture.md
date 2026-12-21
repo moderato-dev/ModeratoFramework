@@ -1,18 +1,32 @@
 # Architecture
 - [ ] Cross-module references only to `Application.Contracts`.
-- [ ] Code in the right project; one folder per use case; one class per file.
+- [ ] Code in the right project; one folder per aggregate (no folder per use case), events in `Events/`, errors in `Errors/`, event handlers in `EventHandlers/`, jobs in `Jobs/`; mapping in one `<Aggregate>Mappings.cs`; one class per file.
 - [ ] One action changes one aggregate; rule lives there; aggregate stays valid.
-- [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint maps by kind (`problems.From(error)`), overrides above `_ => problems.From(error)`, no other `_` arm.
+- [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107) nested in its aggregate's static `<Aggregate>Errors` class, no status or field names in the domain; endpoint one expression: inline lambda, a binding source on every parameter (MOD0801/MOD0802), `.ToOk()`/`.ToCreated(...)`/`.ToNoContent()`/`.ToResult(...)`, errors by kind, overrides above `_ => Problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
+- [ ] Null guards (`ThrowIfNull`) only at the edge (endpoints, message/job input, external clients); none in application or domain code.
+- [ ] Frontend: one folder per page (`src/pages/<Page>/`: page + its parts + its test), one component per file named by its UI kind (`…Page · …Form · …Dialog · …Table · …Alert · …Section`), `components/` for parts of > 1 page; no local copies of package helpers (`formatMoney`), no literal intervals or page sizes; list state in the URL through `useListSearch(route)` + a `listSearch` route schema, no own `Pager` or `navigate({ search })` per page (ADR-0056); UI packages one folder per component in a family folder, no atomic levels (contract + stories in `ui-contracts`, implementation + test in the adapter; #292).
+- [ ] Frontend API client: generated once per app in `src/web-api` (`pnpm api:generate`, `api:check` clean), a folder per module; features import `@<app>/api/<module>`; no hand-written or copied fetch calls, query or mutation options; one query-key scope per module, no hand-made keys (ADR-0048, #284).
+- [ ] Frontend app shell: `<noscript>` and `/unsupported.html` generated (`moderatoI18n`, `moderatoBrowserSupport()`), one `browserslist` in the app's `package.json` (ADR-0052); `<html lang>` follows the i18n language; shell texts from the `shell` namespace, none copied into the app (#285).
+- [ ] Frontend forms: one hand-written Zod 4 mini schema per form (`zod/mini`), no generated schema or custom rules (ADR-0053, #291); a failed save = `<FormProblem error={save.error} />` above the form, no `try`/`catch` or message `useState` per form; uncaught server validation goes to telemetry (ADR-0055, #289).
+- [ ] Frontend environment banner: from the shell (host `config.json` `environment`, header fallback), tuned only via `startApp({ environmentBanner })` or host settings; no banner or environment check of its own in the app (ADR-0054, #293).
+- [ ] Comments: none by default; a `//` only for a constraint, invariant, workaround (+ issue) or surprise, ≤ 2 lines; XML docs only on `*.Application.Contracts` (+ the `Domain.Shared` enums it exposes).
+- [ ] Frontend style: `pnpm format:check` and lint clean (`curly`, no `max-lines` warning); component blocks hooks · derived · handlers · return; comments only for a constraint, invariant or workaround; JSDoc only on package public API.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
+- [ ] Read stores: optional filters with `WhereIf`, stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
 - [ ] One `SaveChanges` per use case; subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
-- [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator, never at app start; the host loads no migrations; the assembly carries `[assembly: ModuleMigrationsAssembly]` (`MigrationsAssemblyIsMarked`), or the Migrator skips the module.
+- [ ] Web host `Program.cs`: `AddModeratoDefaults` + one line per capability + `app.UseModerato()`; no hand-written pipeline, no runtime BFF/bearer switch (ejected only with a reason, from the list in `Moderato.Hosting.md`; ADR-0051)
+- [ ] Messaging transport and job adapter chosen in code in the host (`AppModules.cs`): in-process/in-memory in Development and Testing, the production adapter elsewhere; no `Host:*` adapter key; the host references only the adapter packages it uses.
+- [ ] Settings: an options class per section with `const string Section`, `BindConfiguration(X.Section).ValidateOnStart()`; a choice is an enum; keys as `ConfigurationPath.Combine(X.Section, nameof(X.Property))`, never a literal key, `GetSection("...")` or a string compare (`scripts/tests/configuration-keys.test.mjs`).
+- [ ] Migration per module in `<M>.Database.Migrations` (FluentMigrator, framework tables from `*TableScripts.CreateV1`), run by the app's Migrator (`ModeratoMigrator.RunAsync` + a `Configure` that lists the steps; no hand-written plumbing), never at app start; the host loads no migrations; the assembly carries `[assembly: ModuleMigrationsAssembly]` (`MigrationsAssemblyIsMarked`), or the Migrator skips the module.
 - [ ] Expand → contract: no drop or rename of a column/table the running release still uses; a new NOT NULL column has a default.
-- [ ] Changed rows or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
-- [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`).
+- [ ] EF Core maps the aggregate directly (no row class, no `ToDomain`/`ApplyFrom`; a separate persistence model only with a stated reason); children are owned child tables with `IsTenantOwned()` + `HasAuditColumns()`; JSON only via EF Core `ToJson()`, never `JsonSerializer` into a column (MOD0403; ADR-0050).
+- [ ] Changed aggregates or mappings: the schema-vs-model test (`SchemaAssert.MatchesModelAsync`) still passes.
+- [ ] Text lengths from `StringLengths` (module constant only where different); the DbContext sets `Properties<string>().HaveMaxLength(StringLengths.Default)`; no accidental `nvarchar(max)`.
+- [ ] Explicit wiring; no runtime scanning (compile-time `AddReferencedModules()` only, ADR-0044); registration extensions are `Add*` (`Add<M>Database`); `Replace*` only swaps one already registered.
 - [ ] No excluded package (ADR-0006); new package justified.
 - [ ] `ModeratoAnalyzers=false` only with a reason in the project file.
 - [ ] `ModeratoLockFiles=false` only with a reason in the project file; changed versions come with updated `packages.lock.json`.

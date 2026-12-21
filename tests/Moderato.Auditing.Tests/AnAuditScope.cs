@@ -7,7 +7,9 @@ namespace Moderato.Auditing.Tests;
 
 public sealed class AnAuditScope : IDisposable
 {
-    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    private sealed class FixedTime(
+        DateTimeOffset now
+    ) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
     }
@@ -40,7 +42,9 @@ public sealed class AnAuditScope : IDisposable
     [Fact]
     public void Carries_its_key_and_typed_parameters()
     {
-        using var scope = Scopes.Begin("audit.accounts.opened", new Dictionary<string, AuditValue> { ["accountName"] = "Holiday savings" });
+        using var scope = Scopes.Begin(
+            "audit.accounts.opened",
+            new Dictionary<string, AuditValue> { ["accountName"] = "Holiday savings" });
 
         Assert.Equal("audit.accounts.opened", scope.Key);
         Assert.Equal((AuditValue)"Holiday savings", scope.Parameters["accountName"]);
@@ -171,11 +175,13 @@ public sealed class AnAuditScope : IDisposable
     [InlineData("accounts.opened")]
     [InlineData("audit.")]
     [InlineData("Audit.accounts.opened")]
-    public void Rejects_a_key_that_is_not_an_audit_key(string key) => Assert.Throws<ArgumentException>(() => Scopes.Begin(key));
+    public void Rejects_a_key_that_is_not_an_audit_key(string key) =>
+        Assert.Throws<ArgumentException>(() => Scopes.Begin(key));
 
     [Fact]
     public void Rejects_an_empty_parameter_name() =>
-        Assert.Throws<ArgumentException>(() => Scopes.Begin("audit.accounts.opened", new Dictionary<string, AuditValue> { [" "] = 1 }));
+        Assert.Throws<ArgumentException>(
+            () => Scopes.Begin("audit.accounts.opened", new Dictionary<string, AuditValue> { [" "] = 1 }));
 
     [Fact]
     public void Is_shared_by_the_context_and_the_factory() =>

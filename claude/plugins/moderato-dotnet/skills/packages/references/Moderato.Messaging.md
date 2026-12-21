@@ -5,7 +5,7 @@ For the Module project, the host and adapters: the messaging runtime: explicit r
 ## Install
 1. `<PackageReference Include="Moderato.Messaging" />` in `<M>.Module` and the host (or via `Moderato.Layer.Host`).
 2. Per module, in `IModule.Install`: `services.AddMessaging(Name, m => ...)`, plus the module's stores (EF Core outbox; `m.UseInMemoryStores()` in tests).
-3. Host: `builder.AddModeratoMessaging(m => m.UseInProcess())`: exactly one transport. Calls `AddModeratoContext()`.
+3. Host: `builder.AddModeratoMessaging(m => m.UseInProcess())`: exactly one transport. Calls `AddModeratoContext()`. A test fixture swaps it after the host registered its services: `services.ReplaceModeratoMessagingTransport(m => m.UseAzureServiceBus())` (subscriptions, relay and pump settings stay; without `AddModeratoMessaging`: `InvalidOperationException`).
 4. Strongly typed values in bodies travel as raw values through their generated `[JsonConverter]`: no registration. Bodies respect required constructor parameters and nullable annotations; an invalid value object or a missing member makes the message poison; a `null` in a non-nullable member throws on `Publish` (inside the transaction).
 5. OpenTelemetry: `tracing.AddSource(MessagingTelemetry.ActivitySourceName)`, `metrics.AddMeter(MessagingTelemetry.MeterName)`.
 

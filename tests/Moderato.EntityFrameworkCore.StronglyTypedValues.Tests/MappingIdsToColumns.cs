@@ -5,8 +5,8 @@ using Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.Fixtures;
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues.Tests;
 
 /// <summary>
-/// <c>configurationBuilder.UseStronglyTypedValues(catalogs)</c> in <c>ConfigureConventions</c> maps every ID of the registered catalogs to the
-/// column of its underlying value. The model is built without a database.
+/// <c>configurationBuilder.UseStronglyTypedValues(catalogs)</c> in <c>ConfigureConventions</c> maps every ID of the
+/// registered catalogs to the column of its underlying value. The model is built without a database.
 /// </summary>
 public sealed class MappingIdsToColumns : IDisposable
 {
@@ -37,7 +37,10 @@ public sealed class MappingIdsToColumns : IDisposable
     [Fact]
     public void Makes_long_and_int_id_keys_identity_columns()
     {
-        foreach (var key in new[] { Property<CustomerRow>(nameof(CustomerRow.Id)), Property<BranchRow>(nameof(BranchRow.Id)) })
+        foreach (var key in new[] {
+            Property<CustomerRow>(nameof(CustomerRow.Id)),
+            Property<BranchRow>(nameof(BranchRow.Id))
+        })
         {
             Assert.Equal(ValueGenerated.OnAdd, key.ValueGenerated);
             Assert.Equal(SqlServerValueGenerationStrategy.IdentityColumn, key.GetValueGenerationStrategy());
@@ -51,7 +54,22 @@ public sealed class MappingIdsToColumns : IDisposable
 
         Assert.Equal("nvarchar(max)", email.GetColumnType());
         Assert.Equal("a@b", email.GetTypeMapping().Converter!.ConvertToProvider(CustomerEmail.From("a@b")));
-        Assert.Equal(CustomerEmail.From("not validated"), email.GetTypeMapping().Converter!.ConvertFromProvider("not validated"));
+        Assert.Equal(
+            CustomerEmail.From("not validated"),
+            email.GetTypeMapping().Converter!.ConvertFromProvider("not validated"));
+    }
+
+    [Fact]
+    public void Stores_a_primitive_collection_of_ids_as_a_json_array_of_underlying_values()
+    {
+        var replacedOrders = Property<OrderRow>(nameof(OrderRow.ReplacedOrders));
+        var orderId = new OrderId(Guid.CreateVersion7());
+
+        var element = replacedOrders.GetElementType()!.GetTypeMapping();
+
+        Assert.Equal("nvarchar(max)", replacedOrders.GetColumnType());
+        Assert.Equal(orderId.Value, element.Converter!.ConvertToProvider(orderId));
+        Assert.Equal(orderId, element.Converter.ConvertFromProvider(orderId.Value));
     }
 
     [Fact]
@@ -111,15 +129,20 @@ public sealed class MappingIdsToColumns : IDisposable
         Assert.Throws<InvalidOperationException>(() => db.Model);
     }
 
-    private sealed class WithoutRegisteredCatalogDbContext() : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options)
+    private sealed class WithoutRegisteredCatalogDbContext() : DbContext(
+        new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options)
     {
-        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues([]);
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+            configurationBuilder.UseStronglyTypedValues([]);
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<BranchRow>();
     }
 
-    /// <summary>Its own type: EF Core caches the model per DbContext type, so a misconfigured model must not be shared.</summary>
-    private sealed class WithoutCatalogsDbContext() : DbContext(new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options)
+    /// <summary>
+    /// Its own type: EF Core caches the model per DbContext type, so a misconfigured model must not be shared.
+    /// </summary>
+    private sealed class WithoutCatalogsDbContext() : DbContext(
+        new DbContextOptionsBuilder().UseSqlServer("Server=unused").Options)
     {
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
             configurationBuilder.UseStronglyTypedValues(null!);

@@ -10,7 +10,9 @@ namespace Moderato.Testing.Integration;
 /// <param name="Name">The display name (<c>name</c>).</param>
 public sealed record FakeOidcUser(string Id, string Name)
 {
-    /// <summary>The tenant id, issued as <see cref="FakeOidcProviderOptions.TenantClaimType"/>; none: no tenant claim.</summary>
+    /// <summary>
+    /// The tenant id, issued as <see cref="FakeOidcProviderOptions.TenantClaimType"/>; none: no tenant claim.
+    /// </summary>
     public string? Tenant { get; init; }
 
     /// <summary>The identity provider roles, issued at <see cref="FakeOidcProviderOptions.RoleClaimType"/>.</summary>
@@ -19,6 +21,8 @@ public sealed record FakeOidcUser(string Id, string Name)
     /// <summary>The email address (<c>email</c>); none: no claim.</summary>
     public string? Email { get; init; }
 
-    /// <summary>More ID token claims (e.g. a <c>groups</c> array); a claim the provider already issues is not overridden.</summary>
+    /// <summary>
+    /// More ID token claims (e.g. a <c>groups</c> array); a claim the provider already issues is not overridden.
+    /// </summary>
     public JsonObject? Claims { get; init; }
 }

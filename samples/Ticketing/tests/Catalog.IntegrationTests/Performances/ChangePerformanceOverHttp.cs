@@ -8,11 +8,18 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class ChangePerformanceOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
-    private static async Task<HttpResponseMessage> PatchAsync(HttpClient client, object performanceId, string operations)
+    private static async Task<HttpResponseMessage> PatchAsync(
+        HttpClient client,
+        object performanceId,
+        string operations)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Patch, new Uri($"/api/catalog/performances/{performanceId}", UriKind.Relative))
+        using var request = new HttpRequestMessage(
+            HttpMethod.Patch,
+            new Uri($"/api/catalog/performances/{performanceId}", UriKind.Relative))
         {
             Content = new StringContent(operations, Encoding.UTF8, "application/json-patch+json"),
         };
@@ -23,23 +30,37 @@ public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
     public async Task A_patch_that_tests_the_current_title_before_replacing_it_changes_the_title()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(4));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(4));
 
-        using var response = await PatchAsync(manager, performanceId,
-            """[{"op":"test","path":"/title","value":"Swan Lake"},{"op":"replace","path":"/title","value":"Giselle"}]""");
+        using var response = await PatchAsync(
+            manager,
+            performanceId,
+            """
+            [{"op":"test","path":"/title","value":"Swan Lake"},{"op":"replace","path":"/title","value":"Giselle"}]
+            """);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
-        Assert.Equal(("Giselle", "\"2\""), ((await response.ReadAsync<PerformanceResponse>()).Title, response.AssertETag().Tag));
+        Assert.Equal(
+            ("Giselle", "\"2\""),
+            ((await response.ReadAsync<PerformanceResponse>()).Title, response.AssertETag().Tag));
     }
 
     [Fact]
     public async Task A_failing_test_in_the_patch_is_a_409_naming_the_field_and_changes_nothing()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(4));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(4));
 
-        using var response = await PatchAsync(manager, performanceId,
-            """[{"op":"test","path":"/title","value":"Nutcracker"},{"op":"replace","path":"/title","value":"Giselle"}]""");
+        using var response = await PatchAsync(
+            manager,
+            performanceId,
+            """
+            [{"op":"test","path":"/title","value":"Nutcracker"},{"op":"replace","path":"/title","value":"Giselle"}]
+            """);
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "patch.conflict");
         Assert.Equal(["/title"], problem.GetParameter<string[]>("fields") ?? []);
@@ -50,9 +71,14 @@ public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
     public async Task A_replace_without_a_test_is_a_bad_request()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(4));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(4));
 
-        using var response = await PatchAsync(manager, performanceId, """[{"op":"replace","path":"/title","value":"Giselle"}]""");
+        using var response = await PatchAsync(
+            manager,
+            performanceId,
+            """[{"op":"replace","path":"/title","value":"Giselle"}]""");
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, "patch.invalid");
     }
@@ -61,7 +87,8 @@ public sealed class ChangePerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
     public async Task A_draft_moves_but_a_performance_on_sale_keeps_its_times()
     {
         using var manager = api.Manager();
-        var draft = await manager.GetPerformanceAsync(await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(4)));
+        var draft = await manager.GetPerformanceAsync(
+            await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(4)));
         var (_, onSaleId) = await manager.ReadyToSellAsync(api.Time.GetUtcNow());
         await manager.PutOnSaleAsync(onSaleId);
         var onSale = await manager.GetPerformanceAsync(onSaleId);

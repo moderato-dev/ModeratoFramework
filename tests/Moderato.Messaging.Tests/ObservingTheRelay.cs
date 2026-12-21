@@ -104,7 +104,9 @@ public sealed class ObservingTheRelay : IDisposable
 
         await Relay.RelayOnceAsync(TestContext.Current.CancellationToken);
 
-        var entry = Assert.Single(_logs.Entries, e => e.Level == LogLevel.Warning && Equals(e.Values.GetValueOrDefault("MessageId"), message.MessageId));
+        var entry = Assert.Single(
+            _logs.Entries,
+            e => e.Level == LogLevel.Warning && Equals(e.Values.GetValueOrDefault("MessageId"), message.MessageId));
         Assert.Equal(Module, entry.Values["Module"]);
         Assert.Contains("{MessageId}", (string)entry.Values["{OriginalFormat}"]!, StringComparison.Ordinal);
     }
@@ -117,7 +119,9 @@ public sealed class ObservingTheRelay : IDisposable
 
         await Relay.RelayOnceAsync(TestContext.Current.CancellationToken);
 
-        var entry = Assert.Single(_logs.Entries, e => e.Level == LogLevel.Error && Equals(e.Values.GetValueOrDefault("MessageId"), message.MessageId));
+        var entry = Assert.Single(
+            _logs.Entries,
+            e => e.Level == LogLevel.Error && Equals(e.Values.GetValueOrDefault("MessageId"), message.MessageId));
         Assert.Equal("shipping: orders.not-found", entry.Values["Error"]);
         Assert.Equal(ObservedOrderPaidIntegrationEvent.MessageType, entry.Values["MessageType"]);
     }

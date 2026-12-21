@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Banking.Application.Accounts.Deposit;
+using Banking.Application.Accounts;
 using Banking.Application.Contracts;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
@@ -10,7 +10,6 @@ using Moderato.Testing.Architecture;
 namespace Banking.ConventionTests;
 
 // <snippet:module-conventions>
-/// <summary>The module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
 public sealed class FollowingTheModuleConventions
 {
     private static readonly ModuleConventions Banking = ModuleConventions.For(module => module
@@ -33,16 +32,25 @@ public sealed class FollowingTheModuleConventions
     public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Endpoints_leave_resource_checks_to_the_handlers() => Banking.EndpointsLeaveResourceChecksToHandlers();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
+    public void Folders_follow_the_aggregate_with_its_subfolders() => Banking.FoldersFollowTheAggregate();
+
+    [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
 
     [Fact]
-    public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
+    public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
 
     [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>

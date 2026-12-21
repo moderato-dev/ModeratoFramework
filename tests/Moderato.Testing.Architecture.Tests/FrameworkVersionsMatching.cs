@@ -16,12 +16,16 @@ public sealed class FrameworkVersionsMatching : IDisposable
         File.WriteAllText(path, content);
     }
 
-    private static string GlobalJson(string version) => $$"""{ "sdk": { "version": "11.0.100" }, "msbuild-sdks": { "Moderato.Sdk": "{{version}}" } }""";
+    private static string GlobalJson(string version) =>
+        $$"""{ "sdk": { "version": "11.0.100" }, "msbuild-sdks": { "Moderato.Sdk": "{{version}}" } }""";
 
     private static string Settings(string reference) =>
-        $$"""{ "extraKnownMarketplaces": { "moderato": { "source": { "source": "git", "url": "x", "ref": "{{reference}}" } } }, "enabledPlugins": { "moderato@moderato": true } }""";
+        $$"""
+        { "extraKnownMarketplaces": { "moderato": { "source": { "source": "git", "url": "x", "ref": "{{reference}}" } } }, "enabledPlugins": { "moderato@moderato": true } }
+        """;
 
-    private static string PackageJson(string version) => $$"""{ "dependencies": { "@moderato-dev/ui": "^{{version}}", "react": "^19.0.0" } }""";
+    private static string PackageJson(string version) =>
+        $$"""{ "dependencies": { "@moderato-dev/ui": "^{{version}}", "react": "^19.0.0" } }""";
 
     [Fact]
     public void Sdk_npm_packages_and_plugin_marketplace_at_the_same_version_conform()

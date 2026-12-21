@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class SchedulePerformanceOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private const string Route = "/api/catalog/performances";
 
@@ -31,7 +33,9 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
         var location = await response.AssertCreatedAsync();
         using var read = await manager.SendAsync(HttpMethod.Get, location.PathAndQuery);
         var performance = await read.ReadAsync<PerformanceResponse>();
-        Assert.Equal((hallId, "Swan Lake", PerformanceState.Draft, 1L), (performance.HallId, performance.Title, performance.State, performance.Version));
+        Assert.Equal(
+            (hallId, "Swan Lake", PerformanceState.Draft, 1L),
+            (performance.HallId, performance.Title, performance.State, performance.Version));
         Assert.Empty(performance.Prices);
     }
 
@@ -53,7 +57,7 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
     }
 
     [Fact]
-    public async Task A_performance_within_60_minutes_of_another_in_the_hall_is_a_business_rule_translated_for_the_caller()
+    public async Task A_performance_within_60_minutes_of_another_in_the_hall_is_a_translated_business_rule()
     {
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
@@ -70,7 +74,10 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "performances.overlaps");
         Assert.Equal(60, problem.GetParameter<int>("turnaroundMinutes"));
-        Assert.Equal("Een andere voorstelling in deze zaal ligt te dichtbij: een zaal heeft 60 minuten nodig tussen twee voorstellingen.", problem.Detail);
+        Assert.Equal(
+            "Een andere voorstelling in deze zaal ligt te dichtbij: een zaal heeft 60 minuten nodig tussen twee "
+            + "voorstellingen.",
+            problem.Detail);
     }
 
     [Fact]
@@ -78,7 +85,12 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
     {
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
-        var request = new SchedulePerformanceRequest { HallId = hallId, Title = "Once", StartsAt = NextWeek, EndsAt = NextWeek.AddHours(2) };
+        var request = new SchedulePerformanceRequest {
+            HallId = hallId,
+            Title = "Once",
+            StartsAt = NextWeek,
+            EndsAt = NextWeek.AddHours(2)
+        };
         var key = Guid.NewGuid().ToString();
 
         using var first = await manager.PostWithKeyAsync(Route, request, key);
@@ -114,11 +126,18 @@ public sealed class SchedulePerformanceOverHttp(CatalogApi api) : IClassFixture<
     {
         using var reader = api.Reader();
         using var anonymous = api.CreateAnonymousClient();
-        var request = new SchedulePerformanceRequest { HallId = default, Title = "Nope", StartsAt = NextWeek, EndsAt = NextWeek.AddHours(2) };
+        var request = new SchedulePerformanceRequest {
+            HallId = default,
+            Title = "Nope",
+            StartsAt = NextWeek,
+            EndsAt = NextWeek.AddHours(2)
+        };
 
         using var forbidden = await reader.PostWithKeyAsync(Route, request);
         using var unauthorized = await anonymous.PostWithKeyAsync(Route, request);
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

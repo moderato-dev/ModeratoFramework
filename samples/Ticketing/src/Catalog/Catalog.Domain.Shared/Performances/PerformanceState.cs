@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace Catalog.Domain.Shared.Performances;
 
-/// <summary>Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too).</summary>
+/// <summary>
+/// Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too).
+/// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PerformanceState>))]
 public enum PerformanceState
 {

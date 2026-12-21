@@ -1,6 +1,7 @@
-using Payments.Domain.Payments;
-using Payments.Domain.Shared.Payments;
 using Moderato.Testing;
+using Payments.Domain.Payments;
+using Payments.Domain.Payments.Events;
+using Payments.Domain.Shared.Payments;
 
 namespace Payments.Domain.Tests.Payments;
 
@@ -11,7 +12,9 @@ public sealed class StartingAPayment
     {
         var payment = Payment.Start(StoredPayments.OrderId, "customer-1", 5000, "EUR", StoredPayments.Clock());
 
-        Assert.Equal((PaymentState.Pending, 5000, "EUR", StoredPayments.Now), (payment.State, payment.AmountInCents, payment.Currency, payment.StartedAt));
+        Assert.Equal(
+            (PaymentState.Pending, 5000, "EUR", StoredPayments.Now),
+            (payment.State, payment.AmountInCents, payment.Currency, payment.StartedAt));
         Assert.Null(payment.ProviderReference);
         Assert.Equal(new PaymentStarted(payment.Id, StoredPayments.OrderId), payment.AssertRaised<PaymentStarted>());
     }
@@ -24,7 +27,8 @@ public sealed class StartingAPayment
         var session = new PaymentSession("sess_9", new Uri("https://psp.test/sessions/sess_9"));
 
         Assert.True(payment.AttachSession(session));
-        Assert.False(payment.AttachSession(new PaymentSession("sess_other", new Uri("https://psp.test/sessions/sess_other"))));
+        Assert.False(
+            payment.AttachSession(new PaymentSession("sess_other", new Uri("https://psp.test/sessions/sess_other"))));
         Assert.False(cancelled.AttachSession(session));
 
         Assert.Equal(("sess_9", session.RedirectUrl), (payment.ProviderReference, payment.RedirectUrl));

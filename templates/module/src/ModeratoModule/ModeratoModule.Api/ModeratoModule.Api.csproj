@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    HTTP endpoints, one class per use case in <Area>/<UseCase>/ (IEndpoint). Maps results to HTTP; no logic.
+    HTTP endpoints, one class per use case in <Area>/ (IEndpoint). Maps results to HTTP; no logic.
   -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

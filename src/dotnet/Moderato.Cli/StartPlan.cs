@@ -7,16 +7,27 @@ namespace Moderato.Cli;
 /// <param name="IsBuildIncluded">Install the frontend and run the first build.</param>
 internal sealed record StartSettings(string Output, string Version, bool IsBuildIncluded);
 
-/// <summary>The ordered, deterministic steps of `moderato new`: the same answers and settings give the same plan.</summary>
+/// <summary>
+/// The ordered, deterministic steps of `moderato new`: the same answers and settings give the same plan.
+/// </summary>
 internal static class StartPlan
 {
-    /// <summary>dotnet new generates here first, so existing README/LICENSE files never block it; then the files move up.</summary>
+    /// <summary>
+    /// dotnet new generates here first, so existing README/LICENSE files never block it; then the files move up.
+    /// </summary>
     public const string Staging = ".moderato-new";
 
-    /// <summary>Modules register messages, so the generated compose/servicebus-emulator.json is out of date until this test run rewrites it.</summary>
-    public const string TopologyHint = "MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/<App>.ConventionTests";
+    /// <summary>
+    /// Modules register messages, so the generated compose/servicebus-emulator.json is out of date until this test run
+    /// rewrites it.
+    /// </summary>
+    public const string TopologyHint = "MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test "
+        + "--project tests/<App>.ConventionTests";
 
-    /// <summary>Languages other than the template's (en, nl) have no locale files until this test run writes them from the base language.</summary>
+    /// <summary>
+    /// Languages other than the template's (en, nl) have no locale files until this test run writes them from the base
+    /// language.
+    /// </summary>
     public const string LocalesHint = "MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests";
 
     public static IReadOnlyList<PlanStep> Create(JsonObject answers, StartSettings settings)
@@ -30,13 +41,15 @@ internal static class StartPlan
         if (localFeed.Length > 0)
             install.AddRange(["--add-source", localFeed]);
 
-        List<string> generate = ["new", "moderato-app", "-n", name, "-o", Staging, "--moderato-version", settings.Version];
+        List<string> generate =
+            ["new", "moderato-app", "-n", name, "-o", Staging, "--moderato-version", settings.Version];
         foreach (var property in schema.Properties.Where(p => p.TemplateParameter is not null))
         {
             var value = answers[property.Name];
             if (property.Type == "boolean" && value is not null && (bool)value)
                 generate.Add(property.Flag!);
-            else if (property.Type == "string" && (string?)value is { Length: > 0 } text && text != (string?)property.Default)
+            else if (property.Type == "string" && (string?)value is { Length: > 0 } text
+                && text != (string?)property.Default)
                 generate.AddRange([property.Flag!, text]);
         }
 
@@ -57,7 +70,12 @@ internal static class StartPlan
         {
             steps.Add(new RunStep("dotnet", ["build", $"{name}.slnx"], output));
             if (hasModules || hasOtherLanguages)
-                steps.Add(new RunStep("dotnet", ["test", "--project", $"tests/{name}.ConventionTests"], output, GeneratedFilesEnvironment(hasModules, hasOtherLanguages)));
+                steps.Add(
+                    new RunStep(
+                        "dotnet",
+                        ["test", "--project", $"tests/{name}.ConventionTests"],
+                        output,
+                        GeneratedFilesEnvironment(hasModules, hasOtherLanguages)));
             steps.AddRange(
             [
                 // CI turns on pnpm's frozen lockfile; a new app has no lock file yet.
@@ -70,14 +88,20 @@ internal static class StartPlan
         return steps;
     }
 
-    /// <summary>Whether the answers name other languages than the template's default (en, nl): their locale files must be written.</summary>
+    /// <summary>
+    /// Whether the answers name other languages than the template's default (en, nl): their locale files must be
+    /// written.
+    /// </summary>
     /// <param name="answers">The validated answers.</param>
     /// <returns><see langword="true"/> when the languages differ from the default.</returns>
     public static bool HasOtherLanguages(JsonObject answers) =>
         (string?)answers["languages"] is { Length: > 0 } languages
         && languages != (string?)AppSchema.Load().Properties.Single(p => p.Name == "languages").Default;
 
-    /// <summary>The write modes of the convention tests: the emulator topology for modules, the locale files for other languages.</summary>
+    /// <summary>
+    /// The write modes of the convention tests: the emulator topology for modules, the locale files for other
+    /// languages.
+    /// </summary>
     private static Dictionary<string, string> GeneratedFilesEnvironment(bool hasModules, bool hasOtherLanguages)
     {
         var environment = new Dictionary<string, string>();
@@ -97,16 +121,27 @@ internal abstract record PlanStep
     protected static string Relative(string root, string path) => Path.GetRelativePath(root, path).Replace('\\', '/');
 }
 
-internal sealed record RunStep(string Command, IReadOnlyList<string> Arguments, string WorkingDirectory, IReadOnlyDictionary<string, string>? Environment = null) : PlanStep
+internal sealed record RunStep(
+    string Command,
+    IReadOnlyList<string> Arguments,
+    string WorkingDirectory,
+    IReadOnlyDictionary<string, string>? Environment = null) : PlanStep
 {
     public override string Describe(string root) =>
-        string.Join(' ', [.. (Environment ?? new Dictionary<string, string>()).Select(e => $"{e.Key}={e.Value}"), Command, .. Arguments]);
+        string.Join(
+            ' ',
+            [
+                .. (Environment ?? new Dictionary<string, string>()).Select(e => $"{e.Key}={e.Value}"),
+                Command,
+                .. Arguments
+            ]);
 }
 
 internal sealed record MoveGeneratedStep(string From, string To) : PlanStep
 {
     public override string Describe(string root) =>
-        $"move the generated files from {Relative(root, From)} into {Relative(root, To)} (an existing README or LICENSE is kept)";
+        $"move the generated files from {Relative(root, From)} into {Relative(root, To)} (an existing README or "
+        + "LICENSE is kept)";
 }
 
 internal sealed record WriteClaudeSettingsStep(string Path, string Version) : PlanStep
@@ -114,7 +149,8 @@ internal sealed record WriteClaudeSettingsStep(string Path, string Version) : Pl
     public override string Describe(string root)
     {
         var at = ClaudeSettings.MarketplaceRef(Version) is { } tag ? $" at {tag}" : " (no ref: development version)";
-        return $"write {Relative(root, Path)}: marketplace github {ClaudeSettings.Repository}{at}, plugin {ClaudeSettings.Plugin}";
+        return $"write {Relative(root, Path)}: marketplace github {ClaudeSettings.Repository}{at}, plugin "
+            + $"{ClaudeSettings.Plugin}";
     }
 }
 

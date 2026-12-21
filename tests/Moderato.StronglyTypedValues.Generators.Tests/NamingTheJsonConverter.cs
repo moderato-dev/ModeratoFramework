@@ -1,8 +1,8 @@
 namespace Moderato.StronglyTypedValues.Generators.Tests;
 
 /// <summary>
-/// Every strongly typed value carries <c>[JsonConverter]</c> naming a generated closed converter, so every serializer uses it
-/// without registration (ADR-0042). An author's own <c>[JsonConverter]</c> wins.
+/// Every strongly typed value carries <c>[JsonConverter]</c> naming a generated closed converter, so every serializer
+/// uses it without registration (ADR-0042). An author's own <c>[JsonConverter]</c> wins.
 /// </summary>
 public sealed class NamingTheJsonConverter
 {
@@ -17,7 +17,8 @@ public sealed class NamingTheJsonConverter
             """);
 
         var id = run.Compilation.GetTypeByMetadataName("Banking.Customers.CustomerId")!;
-        var attribute = id.GetAttributes().Single(attribute => attribute.AttributeClass?.Name == "JsonConverterAttribute");
+        var attribute = id.GetAttributes().Single(
+            attribute => attribute.AttributeClass?.Name == "JsonConverterAttribute");
         var converter = run.Compilation.GetTypeByMetadataName("Banking.Customers.CustomerIdJsonConverter")!;
 
         Assert.Equal(converter, attribute.ConstructorArguments[0].Value);

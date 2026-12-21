@@ -1,12 +1,14 @@
 using System.Net;
+using Moderato.Testing.Integration;
 using Reservations.Domain.Shared.Orders;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class ApplyDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class ApplyDiscountCodeOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     [Fact]
     public async Task A_valid_code_discounts_a_pending_order_whatever_its_case()
@@ -20,7 +22,9 @@ public sealed class ApplyDiscountCodeOverHttp(ReservationsApi api) : IClassFixtu
 
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
         var order = await customer.GetOrderAsync(placed.OrderId);
-        Assert.Equal((DiscountKind.Code, code.Code, 20, 1000), (order.Discount!.Kind, order.Discount.Code, order.Discount.Percentage, order.Discount.AmountInCents));
+        Assert.Equal(
+            (DiscountKind.Code, code.Code, 20, 1000),
+            (order.Discount!.Kind, order.Discount.Code, order.Discount.Percentage, order.Discount.AmountInCents));
         Assert.Equal(4000, order.TotalInCents);
     }
 
@@ -36,7 +40,9 @@ public sealed class ApplyDiscountCodeOverHttp(ReservationsApi api) : IClassFixtu
 
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
         var order = await customer.GetOrderAsync(placed.OrderId);
-        Assert.Equal((DiscountKind.Group, 10, 9000), (order.Discount!.Kind, order.Discount.Percentage, order.TotalInCents));
+        Assert.Equal(
+            (DiscountKind.Group, 10, 9000),
+            (order.Discount!.Kind, order.Discount.Percentage, order.TotalInCents));
     }
 
     [Fact]
@@ -55,8 +61,14 @@ public sealed class ApplyDiscountCodeOverHttp(ReservationsApi api) : IClassFixtu
         api.Time.Advance(TimeSpan.FromMinutes(16));
         using var lapsed = await customer.ApplyCodeAsync(placed.OrderId, valid.Code);
 
-        Assert.Equal("NO-SUCH-CODE", (await unknown.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "discount-codes.unknown")).GetParameter<string>("enteredCode"));
-        var problem = await otherPerformance.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "discount-codes.not-applicable");
+        Assert.Equal(
+            "NO-SUCH-CODE",
+            (await unknown.AssertProblemAsync(
+                HttpStatusCode.UnprocessableEntity,
+                "discount-codes.unknown")).GetParameter<string>("enteredCode"));
+        var problem = await otherPerformance.AssertProblemAsync(
+            HttpStatusCode.UnprocessableEntity,
+            "discount-codes.not-applicable");
         Assert.Equal("otherPerformance", problem.GetParameter<string>("reason"));
         await lapsed.AssertProblemAsync(HttpStatusCode.Conflict, "orders.hold-expired");
     }

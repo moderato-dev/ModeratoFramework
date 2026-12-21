@@ -12,9 +12,13 @@ public enum JobAttemptOutcomeKind
     /// <summary>Run the same job ID again, attempt + 1, after <see cref="JobAttemptOutcome.RetryAfter"/>.</summary>
     Retry,
 
-    /// <summary>Never run again: keep it as failed/dead with <see cref="JobAttemptOutcome.Error"/>; free its deduplication key.</summary>
+    /// <summary>
+    /// Never run again: keep it as failed/dead with <see cref="JobAttemptOutcome.Error"/>; free its deduplication key.
+    /// </summary>
     Dead,
 
-    /// <summary>The host is shutting down: run it again later with the same attempt number (the attempt did not count).</summary>
+    /// <summary>
+    /// The host is shutting down: run it again later with the same attempt number (the attempt did not count).
+    /// </summary>
     Interrupted,
 }

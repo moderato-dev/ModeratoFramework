@@ -9,6 +9,6 @@ public enum HallNameProblem
     /// <summary>No name, or only spaces.</summary>
     Empty,
 
-    /// <summary>Longer than <see cref="HallConstants.NameMaxLength"/>.</summary>
+    /// <summary>Longer than <see cref="Moderato.Contracts.StringLengths.Name"/>.</summary>
     TooLong,
 }

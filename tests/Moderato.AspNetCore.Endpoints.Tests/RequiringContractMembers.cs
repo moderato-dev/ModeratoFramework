@@ -8,7 +8,8 @@ namespace Moderato.AspNetCore.Endpoints.Tests;
 
 /// <summary>
 /// System.Text.Json leaves an absent member <c>default</c> without calling its converter, so a value object would slip
-/// through unvalidated. <c>AddModeratoEndpoints</c> respects required constructor parameters and nullable annotations (ADR-0042).
+/// through unvalidated. <c>AddModeratoEndpoints</c> respects required constructor parameters and nullable annotations
+/// (ADR-0042).
 /// </summary>
 public sealed class RequiringContractMembers : IAsyncLifetime
 {
@@ -17,7 +18,8 @@ public sealed class RequiringContractMembers : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _app = await BankingApi.StartAsync(map: app => app.MapPost("/notes", (NoteRequest request) => TypedResults.Ok(request)).AllowAnonymous());
+        _app = await BankingApi.StartAsync(
+            map: app => app.MapPost("/notes", (NoteRequest request) => TypedResults.Ok(request)).AllowAnonymous());
         _client = _app.ClientWith();
     }
 
@@ -36,7 +38,10 @@ public sealed class RequiringContractMembers : IAsyncLifetime
     {
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-        using var response = await _client.PostAsync(new Uri("/notes", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        using var response = await _client.PostAsync(
+            new Uri("/notes", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, response.StatusCode);
     }

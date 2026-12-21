@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Identity;
 namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
-/// Who may sign in through one sign-in scheme (ADR-0036): asked when a login is unknown, decides whether it creates an app user.
-/// Built in: <see cref="SignInPolicyKind"/> per scheme in configuration; own logic: <c>UseSignInPolicy&lt;T&gt;(scheme)</c>.
-/// A disabled app user is refused whatever the policy.
+/// Who may sign in through one sign-in scheme (ADR-0036): asked when a login is unknown, decides whether it creates an
+/// app user. Built in: <see cref="SignInPolicyKind"/> per scheme in configuration; own logic:
+/// <c>UseSignInPolicy&lt;T&gt;(scheme)</c>. A disabled app user is refused whatever the policy.
 /// </summary>
 public interface ISignInPolicy
 {
@@ -35,7 +35,10 @@ public sealed record SignInDecision(bool IsAllowed, IReadOnlyList<string> Roles)
 /// <summary>The built-in sign-in policies (<c>Moderato:Identity:Schemes:&lt;scheme&gt;:SignIn</c>).</summary>
 public enum SignInPolicyKind
 {
-    /// <summary>Only a known login (a pre-added app user, or one an <see cref="IAppUserResolver"/> finds); others are refused. The default.</summary>
+    /// <summary>
+    /// Only a known login (a pre-added app user, or one an <see cref="IAppUserResolver"/> finds); others are refused.
+    /// The default.
+    /// </summary>
     InviteOnly,
 
     /// <summary>Every unknown login creates an app user with the scheme's <c>DefaultRoles</c>.</summary>
@@ -43,8 +46,12 @@ public enum SignInPolicyKind
 }
 
 /// <summary>The configured <see cref="SignInPolicyKind"/> of a scheme.</summary>
-internal sealed class ConfiguredSignInPolicy(SignInSchemeOptions scheme) : ISignInPolicy
+internal sealed class ConfiguredSignInPolicy(
+    SignInSchemeOptions scheme
+) : ISignInPolicy
 {
     public ValueTask<SignInDecision> DecideAsync(UserLoginInfo login, ClaimsPrincipal signIn, CancellationToken ct) =>
-        ValueTask.FromResult(scheme.SignIn == SignInPolicyKind.Open ? SignInDecision.Allow([.. scheme.DefaultRoles]) : SignInDecision.Refuse);
+        ValueTask.FromResult(scheme.SignIn == SignInPolicyKind.Open
+            ? SignInDecision.Allow([.. scheme.DefaultRoles])
+            : SignInDecision.Refuse);
 }

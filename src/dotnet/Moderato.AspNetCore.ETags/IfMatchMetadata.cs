@@ -4,7 +4,8 @@ namespace Moderato.AspNetCore.ETags;
 
 /// <summary>
 /// Endpoint metadata of <see cref="ETagEndpointConventionBuilderExtensions.RequireIfMatch"/>: the request header
-/// <see cref="HeaderName"/> is required. For <see cref="IfMatchVersion"/> and, as <see cref="IRequestHeaderMetadata"/>, the OpenAPI document.
+/// <see cref="HeaderName"/> is required. For <see cref="IfMatchVersion"/> and, as <see cref="IRequestHeaderMetadata"/>,
+/// the OpenAPI document.
 /// </summary>
 public sealed class IfMatchMetadata : IRequestHeaderMetadata
 {
@@ -23,5 +24,6 @@ public sealed class IfMatchMetadata : IRequestHeaderMetadata
 
     /// <summary>What the client sends.</summary>
     public string Description { get; } =
-        "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.";
+        "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. "
+        + "Another version: 412.";
 }

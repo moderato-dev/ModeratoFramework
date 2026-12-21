@@ -1,23 +1,20 @@
 using Catalog.Domain.Shared;
-using Catalog.Domain.Shared.Halls;
-using Catalog.Domain.Shared.Performances;
 using FluentMigrator;
+using Moderato.Contracts;
 
 namespace Catalog.Database.Migrations;
 
-/// <summary>Halls and performances: tenant column first in every index, audit columns, application-incremented versions.</summary>
 [Migration(2026_12_11_0001, "catalog: halls, performances")]
 public sealed class CreateHallsAndPerformances : Migration
 {
     private const string SchemaName = CatalogNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("Halls").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Halls")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("Name").AsString(HallConstants.NameMaxLength).NotNullable()
+            .WithColumn("Name").AsString(StringLengths.Name).NotNullable()
             .WithColumn("Capacity").AsInt32().NotNullable()
             .WithColumn("Layout").AsString(int.MaxValue).NotNullable()
             .WithColumn("Version").AsInt64().NotNullable()
@@ -32,7 +29,7 @@ public sealed class CreateHallsAndPerformances : Migration
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Performances")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
             .WithColumn("HallId").AsGuid().NotNullable().ForeignKey("FK_Performances_Halls", SchemaName, "Halls", "Id")
-            .WithColumn("Title").AsString(PerformanceConstants.TitleMaxLength).NotNullable()
+            .WithColumn("Title").AsString(StringLengths.Name).NotNullable()
             .WithColumn("StartsAt").AsDateTimeOffset().NotNullable()
             .WithColumn("EndsAt").AsDateTimeOffset().NotNullable()
             .WithColumn("State").AsAnsiString(20).NotNullable()
@@ -50,6 +47,6 @@ public sealed class CreateHallsAndPerformances : Migration
             .OnColumn("TenantId").Ascending().OnColumn("State").Ascending().OnColumn("EndsAt").Ascending();
     }
 
-    /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

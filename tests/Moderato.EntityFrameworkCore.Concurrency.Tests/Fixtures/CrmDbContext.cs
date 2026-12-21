@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Fixtures;
 
 /// <summary>The storage model: rows, separate from the aggregate; the version lives on the root row only.</summary>
-public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbContext(options)
+public sealed class CrmDbContext(
+    DbContextOptions<CrmDbContext> options
+) : DbContext(options)
 {
     public DbSet<CustomerRow> Customers => Set<CustomerRow>();
 

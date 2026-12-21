@@ -1,0 +1,54 @@
+{
+  "name": "@ticketing/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The web app: shell, Tailwind adapter and the feature packages, served by the host.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "generate": "moderato-i18n generate --namespace app",
+    "build": "moderato-i18n check --namespace app && tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && moderato-i18n validate --namespace app --sources src",
+    "test": "vitest run",
+    "size": "moderato-size"
+  },
+  "dependencies": {
+    "@ticketing/api": "workspace:*",
+    "@ticketing/features-backoffice": "workspace:*",
+    "@ticketing/features-booking": "workspace:*",
+    "@ticketing/features-catalog": "workspace:*",
+    "@moderato-dev/api": "0.0.0-dev",
+    "@moderato-dev/i18n": "0.0.0-dev",
+    "@moderato-dev/shell": "0.0.0-dev",
+    "@moderato-dev/ui-contracts": "0.0.0-dev",
+    "@moderato-dev/ui-tailwind": "0.0.0-dev",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@moderato-dev/eslint-config": "0.0.0-dev",
+    "@moderato-dev/size-budget": "0.0.0-dev",
+    "@moderato-dev/tsconfig": "0.0.0-dev",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "9.39.5",
+    "jsdom": "31.1.0",
+    "msw": "3.0.10",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "browserslist": [
+    "baseline widely available"
+  ]
+}

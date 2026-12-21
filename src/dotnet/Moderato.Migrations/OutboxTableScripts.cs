@@ -1,18 +1,20 @@
 namespace Moderato.Migrations;
 
 /// <summary>
-/// The frozen DDL of a module's outbox and inbox (<c>Moderato.EntityFrameworkCore.Outbox</c> maps exactly these tables), for
-/// the module's migration: <c>Execute.Sql(OutboxTableScripts.CreateV1(BankingNames.Schema))</c>.
+/// The frozen DDL of a module's outbox and inbox (<c>Moderato.EntityFrameworkCore.Outbox</c> maps exactly these
+/// tables), for the module's migration: <c>Execute.Sql(OutboxTableScripts.CreateV1(BankingNames.Schema))</c>.
 /// </summary>
 public static class OutboxTableScripts
 {
     /// <summary>
-    /// The version 1 tables, their indexes and the HiLo sequence in <paramref name="schema"/> (which must exist). Never changes:
-    /// a later layout ships as a separate upgrade script, so a migration that calls this keeps producing the same schema.
+    /// The version 1 tables, their indexes and the HiLo sequence in <paramref name="schema"/> (which must exist). Never
+    /// changes: a later layout ships as a separate upgrade script, so a migration that calls this keeps producing the
+    /// same schema.
     /// </summary>
     /// <param name="schema">The module's schema (<c>banking</c>).</param>
     /// <returns>One T-SQL batch.</returns>
-    /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier (letters, digits, underscores).</exception>
+    /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier (letters, digits,
+    /// underscores).</exception>
     public static string CreateV1(string schema)
     {
         SchemaName.ThrowIfNotPlain(schema, nameof(schema));

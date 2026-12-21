@@ -4,10 +4,14 @@ using Microsoft.Extensions.Logging;
 namespace Moderato.Messaging.AzureServiceBus;
 
 /// <summary>
-/// Opt-in, dev only: creates the topics, subscriptions and rules of a topology that do not exist yet. Never changes or deletes an
-/// existing entity (sessions and duplicate detection cannot change after creation anyway); in Azure, Bicep owns the entities.
+/// Opt-in, dev only: creates the topics, subscriptions and rules of a topology that do not exist yet. Never changes or
+/// deletes an existing entity (sessions and duplicate detection cannot change after creation anyway); in Azure, Bicep
+/// owns the entities.
 /// </summary>
-internal sealed partial class ServiceBusTopologyProvisioner(ServiceBusAdministrationClient administration, ILogger logger)
+internal sealed partial class ServiceBusTopologyProvisioner(
+    ServiceBusAdministrationClient administration,
+    ILogger logger
+)
 {
     public async Task ApplyAsync(ServiceBusTopology topology, CancellationToken cancellationToken)
     {
@@ -31,7 +35,10 @@ internal sealed partial class ServiceBusTopologyProvisioner(ServiceBusAdministra
 
         foreach (var subscription in topology.Subscriptions)
         {
-            if (!await administration.SubscriptionExistsAsync(subscription.Topic, subscription.Name, cancellationToken).ConfigureAwait(false))
+            if (!await administration.SubscriptionExistsAsync(
+                subscription.Topic,
+                subscription.Name,
+                cancellationToken).ConfigureAwait(false))
             {
                 await administration.CreateSubscriptionAsync(
                     new CreateSubscriptionOptions(subscription.Topic, subscription.Name)
@@ -43,7 +50,9 @@ internal sealed partial class ServiceBusTopologyProvisioner(ServiceBusAdministra
                         DeadLetteringOnMessageExpiration = true,
                         EnableDeadLetteringOnFilterEvaluationExceptions = true,
                     },
-                    new CreateRuleOptions(ServiceBusTopology.RuleName, new CorrelationRuleFilter { Subject = subscription.MessageType }),
+                    new CreateRuleOptions(
+                        ServiceBusTopology.RuleName,
+                        new CorrelationRuleFilter { Subject = subscription.MessageType }),
                     cancellationToken).ConfigureAwait(false);
                 LogCreated("subscription", $"{subscription.Topic}/{subscription.Name}");
             }

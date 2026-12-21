@@ -7,11 +7,9 @@ using Ticketing.FlowTests.Fixtures;
 
 namespace Ticketing.FlowTests.Flows;
 
-/// <summary>
-/// From the seat to the money: put on sale → hold → checkout → payment at the PSP → webhook → order paid or cancelled; a hold that
-/// lapses while paying; a late success; repeated webhooks and messages. Run per transport by the derived classes.
-/// </summary>
-public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
+public abstract class PayingForOrders<TApi>(
+    TApi api
+) where TApi : TicketingApi
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -28,9 +26,14 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
         Assert.Equal((PaymentState.Pending, 4000), (payment.State, payment.AmountInCents));
         Assert.NotNull(payment.RedirectUrl);
         using var paid = await api.PspNotifiesAsync(payment);
-        await api.SettleAsync(async () => (await buyer.OrderAsync(orderId)).State == OrderState.Paid && await api.RedemptionsAsync(code) == 1, Cancellation);
+        await api.SettleAsync(
+            async () => (await buyer.OrderAsync(
+                orderId)).State == OrderState.Paid && await api.RedemptionsAsync(code) == 1,
+            Cancellation);
 
-        Assert.Equal((SeatState.Sold, SeatState.Sold), (await buyer.SeatAsync(performanceId, "S1"), await buyer.SeatAsync(performanceId, "S2")));
+        Assert.Equal(
+            (SeatState.Sold, SeatState.Sold),
+            (await buyer.SeatAsync(performanceId, "S1"), await buyer.SeatAsync(performanceId, "S2")));
         Assert.Equal(PaymentState.Succeeded, (await buyer.FindPaymentAsync(orderId))!.State);
     }
 
@@ -47,11 +50,13 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
 
         var order = await buyer.OrderAsync(orderId);
         Assert.Equal((OrderState.Cancelled, CancellationReason.PaymentFailed), (order.State, order.CancellationReason));
-        Assert.Equal((PaymentState.Failed, "card-declined"), ((await buyer.FindPaymentAsync(orderId))!.State, (await buyer.FindPaymentAsync(orderId))!.FailureReason));
+        Assert.Equal(
+            (PaymentState.Failed, "card-declined"),
+            ((await buyer.FindPaymentAsync(orderId))!.State, (await buyer.FindPaymentAsync(orderId))!.FailureReason));
     }
 
     [Fact]
-    public async Task A_hold_that_lapses_while_the_payment_is_pending_expires_the_order_and_cancels_the_payment_at_the_PSP()
+    public async Task A_hold_lapsing_while_the_payment_is_pending_expires_the_order_and_cancels_the_PSP_payment()
     {
         var performanceId = await api.OnSaleAsync();
         using var buyer = api.Customer("flow-buyer-3");
@@ -59,7 +64,9 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
         var payment = await api.CheckOutAsync(buyer, orderId);
 
         await api.PassAsync(TimeSpan.FromMinutes(16), Cancellation);
-        await api.SettleAsync(async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Cancelled, Cancellation);
+        await api.SettleAsync(
+            async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Cancelled,
+            Cancellation);
 
         Assert.Equal(OrderState.Expired, (await buyer.OrderAsync(orderId)).State);
         Assert.Equal(SeatState.Free, await buyer.SeatAsync(performanceId, "S4"));
@@ -74,10 +81,14 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
         var orderId = await buyer.HoldAsync(performanceId, "S5");
         var payment = await api.CheckOutAsync(buyer, orderId);
         await api.PassAsync(TimeSpan.FromMinutes(16), Cancellation);
-        await api.SettleAsync(async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Cancelled, Cancellation);
+        await api.SettleAsync(
+            async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Cancelled,
+            Cancellation);
 
         using var late = await api.PspNotifiesAsync(payment);
-        await api.SettleAsync(async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Refunded, Cancellation);
+        await api.SettleAsync(
+            async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Refunded,
+            Cancellation);
 
         Assert.Equal(OrderState.Expired, (await buyer.OrderAsync(orderId)).State);
         Assert.Equal(SeatState.Free, await buyer.SeatAsync(performanceId, "S5"));
@@ -97,7 +108,8 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
 
         using var first = await api.PspNotifiesAsync(payment, eventId: eventId);
         using var again = await api.PspNotifiesAsync(payment, eventId: eventId);
-        var succeeded = Assert.Single(await OutboxTables.ReadAsync(api.Database.ConnectionString, "payments", orderId.ToString()),
+        var succeeded = Assert.Single(
+            await OutboxTables.ReadAsync(api.Database.ConnectionString, "payments", orderId.ToString()),
             row => row.Type == PaymentSucceededIntegrationEvent.MessageType);
         var subscription = $"reservations.{PaymentSucceededIntegrationEvent.MessageType}";
         var delivered = await api.DeliverAsync(subscription, succeeded, 1);
@@ -107,15 +119,22 @@ public abstract class PayingForOrders<TApi>(TApi api) where TApi : TicketingApi
         Assert.Equal((DeliveryStatus.Handled, DeliveryStatus.Duplicate), (delivered.Status, redelivered.Status));
         Assert.Equal(OrderState.Paid, (await buyer.OrderAsync(orderId)).State);
         Assert.Equal(SeatState.Sold, await buyer.SeatAsync(performanceId, "S6"));
-        Assert.DoesNotContain(api.Psp.CallsTo("/refunds"), call => call.IdempotencyKey == $"refund-{payment.PaymentId}");
+        Assert.DoesNotContain(
+            api.Psp.CallsTo("/refunds"),
+            call => call.IdempotencyKey == $"refund-{payment.PaymentId}");
     }
 }
 
 [Trait("Category", "slow")]
-public sealed class PayingForOrdersInProcess(TicketingApi api) : PayingForOrders<TicketingApi>(api), IClassFixture<TicketingApi>;
+public sealed class PayingForOrdersInProcess(
+    TicketingApi api
+) : PayingForOrders<TicketingApi>(api),
+    IClassFixture<TicketingApi>;
 
-/// <summary>The same flows on Azure Service Bus (emulator) and Hangfire: opt-in, see <see cref="ServiceBusTicketingApi"/>.</summary>
 [Trait("Category", "slow")]
 [Trait("Category", "servicebus")]
 [Collection(OneServiceBusNamespace.Name)]
-public sealed class PayingForOrdersOnServiceBus(ServiceBusTicketingApi api) : PayingForOrders<ServiceBusTicketingApi>(api), IClassFixture<ServiceBusTicketingApi>;
+public sealed class PayingForOrdersOnServiceBus(
+    ServiceBusTicketingApi api
+) : PayingForOrders<ServiceBusTicketingApi>(api),
+    IClassFixture<ServiceBusTicketingApi>;

@@ -27,3 +27,5 @@ static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtension
 static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions.AddModeratoTenantResolution<TResolver>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata.Instance.get -> Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata!
 static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.SkipTenantResolution<TBuilder>(this TBuilder builder) -> TBuilder
+Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtensions
+static Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtensions.AddModeratoMultiTenancy(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

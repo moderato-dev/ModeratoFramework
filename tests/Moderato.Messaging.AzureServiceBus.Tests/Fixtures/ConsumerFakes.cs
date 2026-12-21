@@ -6,11 +6,17 @@ namespace Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 public sealed record PumpCall(string Subscription, MessageEnvelope Envelope, int DeliveryCount, Activity? Ambient);
 
 /// <summary>Returns a scripted result (or throws) and records each call with the activity that was current.</summary>
-public sealed class ScriptedPump(Func<DeliveryResult> step) : IMessagePump
+public sealed class ScriptedPump(
+    Func<DeliveryResult> step
+) : IMessagePump
 {
     public ConcurrentQueue<PumpCall> Calls { get; } = new();
 
-    public Task<DeliveryResult> DeliverAsync(string subscription, MessageEnvelope envelope, int deliveryCount, CancellationToken cancellationToken)
+    public Task<DeliveryResult> DeliverAsync(
+        string subscription,
+        MessageEnvelope envelope,
+        int deliveryCount,
+        CancellationToken cancellationToken)
     {
         Calls.Enqueue(new PumpCall(subscription, envelope, deliveryCount, Activity.Current));
         return Task.FromResult(step());

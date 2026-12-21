@@ -6,7 +6,10 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
-/// <summary>Descriptions and examples come from ASP.NET Core's own XML comment generator, which only works when the host calls <c>AddOpenApi</c>.</summary>
+/// <summary>
+/// Descriptions and examples come from ASP.NET Core's own XML comment generator, which only works when the host calls
+/// <c>AddOpenApi</c>.
+/// </summary>
 public sealed class RequiringTheNativeXmlComments
 {
     [Fact]
@@ -14,7 +17,8 @@ public sealed class RequiringTheNativeXmlComments
     {
         await using var app = Host(hasOpenApi: false);
 
-        var failure = await Assert.ThrowsAsync<OptionsValidationException>(() => app.StartAsync(TestContext.Current.CancellationToken));
+        var failure = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => app.StartAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains("AddOpenApi(\"v1\")", failure.Message, StringComparison.Ordinal);
     }

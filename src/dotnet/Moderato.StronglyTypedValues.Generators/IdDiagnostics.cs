@@ -2,7 +2,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>Misuse of <c>[StronglyTypedId]</c>. Errors: an ID that is not generated would fail later in less obvious places.</summary>
+/// <summary>
+/// Misuse of <c>[StronglyTypedId]</c>. Errors: an ID that is not generated would fail later in less obvious places.
+/// </summary>
 internal static class IdDiagnostics
 {
     private const string Category = "Moderato.StronglyTypedValues";
@@ -25,7 +27,8 @@ internal static class IdDiagnostics
     public static readonly DiagnosticDescriptor NotSingleValue = Create(
         "MODID004",
         "ID must have exactly one property, the positional Value",
-        "ID '{0}' must declare exactly one positional parameter named 'Value' and no other instance properties or fields");
+        "ID '{0}' must declare exactly one positional parameter named 'Value' and no other instance properties or "
+        + "fields");
 
     public static readonly DiagnosticDescriptor NotTopLevel = Create(
         "MODID005",
@@ -35,7 +38,8 @@ internal static class IdDiagnostics
     public static readonly DiagnosticDescriptor MissingGuidKind = Create(
         "MODID006",
         "Guid ID must state a defined GuidKind",
-        "Guid ID '{0}' must state a defined GuidKind: [StronglyTypedId(GuidKind.V4)], (GuidKind.V7) or (GuidKind.SqlServerSequential)");
+        "Guid ID '{0}' must state a defined GuidKind: [StronglyTypedId(GuidKind.V4)], (GuidKind.V7) or "
+        + "(GuidKind.SqlServerSequential)");
 
     public static readonly DiagnosticDescriptor GuidKindWithoutGuid = Create(
         "MODID007",
@@ -50,10 +54,18 @@ internal static class IdDiagnostics
     public static readonly DiagnosticDescriptor EmptyOwner = Create(
         "MODID009",
         "Owner must name a module or system",
-        "ID '{0}' has an empty Owner; name the module (\"reservations\") or system (\"psp\") that assigns it, or remove Owner");
+        "ID '{0}' has an empty Owner; name the module (\"reservations\") or system (\"psp\") that assigns it, or "
+        + "remove Owner");
 
     private static DiagnosticDescriptor Create(string id, string title, string message) =>
-        new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
-            description: "Strongly typed IDs: [StronglyTypedId] public readonly partial record struct CustomerId(long Value);",
+        new(
+            id,
+            title,
+            message,
+            Category,
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            description: "Strongly typed IDs: [StronglyTypedId] public readonly partial record struct CustomerId(long "
+                + "Value);",
             helpLinkUri: HelpLinks.For("Moderato.StronglyTypedValues.Generators", id));
 }

@@ -21,7 +21,13 @@ public abstract class JobsContract : IAsyncDisposable
     public const string Module = "contract";
 
     /// <summary>Retries of the contract jobs: 3 attempts, 5 s then 10 s, no jitter.</summary>
-    public static readonly JobRetryPolicy RetryPolicy = new() { MaxAttempts = 3, InitialDelay = TimeSpan.FromSeconds(5), BackoffFactor = 2, Jitter = 0 };
+    public static readonly JobRetryPolicy RetryPolicy = new()
+    {
+        MaxAttempts = 3,
+        InitialDelay = TimeSpan.FromSeconds(5),
+        BackoffFactor = 2,
+        Jitter = 0
+    };
 
     private IJobsContractHost? _host;
 
@@ -44,8 +50,8 @@ public abstract class JobsContract : IAsyncDisposable
     }
 
     /// <summary>
-    /// Builds and starts a host: <paramref name="configureServices"/>, then the adapter (<c>AddModeratoJobs(j => j.UseX())</c>)
-    /// and its time source, then the hosted services are started.
+    /// Builds and starts a host: <paramref name="configureServices"/>, then the adapter (<c>AddModeratoJobs(j =>
+    /// j.UseX())</c>) and its time source, then the hosted services are started.
     /// </summary>
     /// <param name="configureServices">The contract's services: jobs, tenants, context.</param>
     /// <returns>The started host.</returns>
@@ -70,7 +76,10 @@ public abstract class JobsContract : IAsyncDisposable
         });
 
     /// <summary>Schedules from a new scope; optionally of a tenant and a user.</summary>
-    protected async Task<T> FromScopeAsync<T>(Func<IJobScheduler, Task<T>> schedule, string? tenant = null, string? user = null)
+    protected async Task<T> FromScopeAsync<T>(
+        Func<IJobScheduler, Task<T>> schedule,
+        string? tenant = null,
+        string? user = null)
     {
         await using var scope = Host.Services.CreateAsyncScope();
         if (tenant is not null)
@@ -86,17 +95,30 @@ public abstract class JobsContract : IAsyncDisposable
         return await schedule(scope.ServiceProvider.GetRequiredService<IJobScheduler>());
     }
 
-    protected Task<string> EnqueueAsync(string key, JobOptions? options = null, string? tenant = null, string? user = null) =>
-        FromScopeAsync(scheduler => scheduler.EnqueueAsync(new ProbeArgs(key), options ?? JobOptions.Default, Cancel), tenant, user);
+    protected Task<string> EnqueueAsync(
+        string key,
+        JobOptions? options = null,
+        string? tenant = null,
+        string? user = null) =>
+        FromScopeAsync(
+            scheduler => scheduler.EnqueueAsync(new ProbeArgs(key), options ?? JobOptions.Default, Cancel),
+            tenant,
+            user);
 
     protected Task<string> ScheduleAsync(string key, DateTimeOffset runAt, JobOptions? options = null) =>
-        FromScopeAsync(scheduler => scheduler.ScheduleAsync(new ProbeArgs(key), runAt, options ?? JobOptions.Default, Cancel));
+        FromScopeAsync(
+            scheduler => scheduler.ScheduleAsync(new ProbeArgs(key), runAt, options ?? JobOptions.Default, Cancel));
 
     /// <summary>Makes every run of the probe job with <paramref name="key"/> fail.</summary>
     protected void Failing(string key, Exception? exception = null) =>
-        Probe.Script = (run, _) => run.Key == key ? throw exception ?? new InvalidOperationException("Scripted failure.") : Task.CompletedTask;
+        Probe.Script = (run, _) => run.Key == key
+            ? throw exception ?? new InvalidOperationException("Scripted failure.")
+            : Task.CompletedTask;
 
-    /// <summary>The job for <paramref name="key"/> returns <c>JobOutcome.From(new ContractOrderGoneError(key))</c>: rejected, dead at once.</summary>
+    /// <summary>
+    /// The job for <paramref name="key"/> returns <c>JobOutcome.From(new ContractOrderGoneError(key))</c>: rejected,
+    /// dead at once.
+    /// </summary>
     protected void Rejecting(string key) =>
         Probe.Outcome = run => run.Key == key ? JobOutcome.From(new ContractOrderGoneError(key)) : JobOutcome.Succeeded;
 

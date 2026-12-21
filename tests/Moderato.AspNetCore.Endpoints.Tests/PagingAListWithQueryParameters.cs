@@ -59,17 +59,24 @@ public sealed class PagingAListWithQueryParameters : IAsyncLifetime
     [Fact]
     public async Task An_absent_filter_without_an_initializer_takes_its_default_instead_of_failing_the_binding()
     {
-        using var response = await _client.GetAsync(new Uri("/accounts?pageSize=5", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await _client.GetAsync(
+            new Uri("/accounts?pageSize=5", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(System.Net.HttpStatusCode.OK);
-        Assert.Equal(new AccountsQuery { PageSize = 5 }, await response.Content.ReadFromJsonAsync<AccountsQuery>(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            new AccountsQuery { PageSize = 5 },
+            await response.Content.ReadFromJsonAsync<AccountsQuery>(TestContext.Current.CancellationToken));
     }
 
 
     private async Task<EligibleCustomersQuery> GetAsync(string uri)
     {
-        using var response = await _client.GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await _client.GetAsync(
+            new Uri(uri, UriKind.Relative),
+            TestContext.Current.CancellationToken);
         await response.AssertStatusAsync(System.Net.HttpStatusCode.OK);
-        return (await response.Content.ReadFromJsonAsync<EligibleCustomersQuery>(TestContext.Current.CancellationToken))!;
+        return (await response.Content.ReadFromJsonAsync<EligibleCustomersQuery>(
+            TestContext.Current.CancellationToken))!;
     }
 }

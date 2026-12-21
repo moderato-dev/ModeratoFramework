@@ -5,8 +5,8 @@ namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>
 /// A browser against the app on https://app.test: keeps cookies (Secure ones too), never follows redirects, sends
-/// <c>X-CSRF: 1</c> only when asked, as the shell does on fetches and never on navigations. Cookies expire on the test's clock
-/// (not the real one), so the whole test runs on the fixture's fake time.
+/// <c>X-CSRF: 1</c> only when asked, as the shell does on fetches and never on navigations. Cookies expire on the
+/// test's clock (not the real one), so the whole test runs on the fixture's fake time.
 /// </summary>
 internal sealed class Browser : IDisposable
 {
@@ -20,17 +20,26 @@ internal sealed class Browser : IDisposable
     public Browser(TestServer server, TimeProvider time)
     {
         _time = time;
-        _client = new HttpClient(new CookieJar(this) { InnerHandler = server.CreateHandler() }, disposeHandler: true) { BaseAddress = Origin };
+        _client = new HttpClient(new CookieJar(this) { InnerHandler = server.CreateHandler() }, disposeHandler: true)
+        {
+            BaseAddress = Origin
+        };
     }
 
     /// <summary>The cookies the browser still holds at the test clock's current time.</summary>
     public IReadOnlyList<BrowserCookie> Cookies => [.. _cookies.Values.Where(cookie => !IsExpired(cookie))];
 
     /// <summary>A full-page navigation: no custom headers.</summary>
-    public Task<HttpResponseMessage> NavigateAsync(string pathOrUrl) => SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false);
+    public Task<HttpResponseMessage> NavigateAsync(string pathOrUrl) =>
+        SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false);
 
-    /// <summary>A full-page navigation that answers an authentication challenge (<c>Authorization</c>, e.g. Negotiate), as the browser does.</summary>
-    public Task<HttpResponseMessage> NavigateAsync(string pathOrUrl, System.Net.Http.Headers.AuthenticationHeaderValue authorization) =>
+    /// <summary>
+    /// A full-page navigation that answers an authentication challenge (<c>Authorization</c>, e.g. Negotiate), as the
+    /// browser does.
+    /// </summary>
+    public Task<HttpResponseMessage> NavigateAsync(
+        string pathOrUrl,
+        System.Net.Http.Headers.AuthenticationHeaderValue authorization) =>
         SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false, authorization);
 
     /// <summary>A fetch of the shell: <c>X-CSRF: 1</c> unless <paramref name="hasCsrfHeader"/> is false.</summary>
@@ -40,26 +49,37 @@ internal sealed class Browser : IDisposable
     /// <summary>The identity provider's auto-submitted form post back to the app.</summary>
     public async Task<HttpResponseMessage> PostFormAsync(Uri url, IReadOnlyDictionary<string, string> fields)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(fields) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new FormUrlEncodedContent(fields)
+        };
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
     public void Dispose() => _client.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string pathOrUrl, bool hasCsrfHeader, System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null)
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method,
+        string pathOrUrl,
+        bool hasCsrfHeader,
+        System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(pathOrUrl, UriKind.RelativeOrAbsolute));
         request.Headers.Authorization = authorization;
-        if (hasCsrfHeader) request.Headers.Add("X-CSRF", "1");
+        if (hasCsrfHeader)
+            request.Headers.Add("X-CSRF", "1");
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
     private bool IsExpired(BrowserCookie cookie) => cookie.Expires is { } expires && expires <= _time.GetUtcNow();
 
-    private string CookieHeader(Uri uri) => string.Join("; ",
-        Cookies.Where(cookie => uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal)).Select(cookie => $"{cookie.Name}={cookie.Value}"));
+    private string CookieHeader(Uri uri) => string.Join(
+        "; ",
+        Cookies.Where(cookie => uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal)).Select(
+            cookie => $"{cookie.Name}={cookie.Value}"));
 
-    // Name=value; Path=…; Expires=…; Max-Age=…; other attributes are kept by the server's rules (Secure, HttpOnly, SameSite).
+    // Name=value; Path=…; Expires=…; Max-Age=…; other attributes are kept by the server's rules (Secure, HttpOnly,
+    // SameSite).
     private void Store(string setCookie)
     {
         var parts = setCookie.Split(';', StringSplitOptions.TrimEntries);
@@ -78,7 +98,10 @@ internal sealed class Browser : IDisposable
             else if (key.Equals("max-age", StringComparison.OrdinalIgnoreCase))
                 expires = _time.GetUtcNow().AddSeconds(int.Parse(attributeValue, CultureInfo.InvariantCulture));
             else if (key.Equals("expires", StringComparison.OrdinalIgnoreCase) && expires is null)
-                expires = DateTimeOffset.Parse(attributeValue, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+                expires = DateTimeOffset.Parse(
+                    attributeValue,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal);
         }
 
         _cookies[name] = new BrowserCookie(name, value, path, expires);
@@ -86,9 +109,13 @@ internal sealed class Browser : IDisposable
             _cookies.Remove(name);
     }
 
-    private sealed class CookieJar(Browser browser) : DelegatingHandler
+    private sealed class CookieJar(
+        Browser browser
+    ) : DelegatingHandler
     {
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
         {
             var header = browser.CookieHeader(request.RequestUri!);
             if (header.Length > 0)

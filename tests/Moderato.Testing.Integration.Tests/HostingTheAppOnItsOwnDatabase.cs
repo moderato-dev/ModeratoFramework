@@ -6,7 +6,9 @@ namespace Moderato.Testing.Integration.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixture<TestAppApi>
+public sealed class HostingTheAppOnItsOwnDatabase(
+    TestAppApi api
+) : IClassFixture<TestAppApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -25,7 +27,9 @@ public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixtur
     {
         using var client = api.CreateAnonymousClient();
 
-        var greetings = await client.GetFromJsonAsync<string[]>(new Uri("/db/greetings", UriKind.Relative), Cancellation);
+        var greetings = await client.GetFromJsonAsync<string[]>(
+            new Uri("/db/greetings", UriKind.Relative),
+            Cancellation);
 
         Assert.Equal([TestMigrations.SeededGreeting], greetings!);
     }
@@ -35,13 +39,16 @@ public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixtur
     {
         using var client = api.CreateAnonymousClient();
 
-        Assert.Equal(TestAppApi.FakeGreeting, await client.GetStringAsync(new Uri("/greeting", UriKind.Relative), Cancellation));
+        Assert.Equal(
+            TestAppApi.FakeGreeting,
+            await client.GetStringAsync(new Uri("/greeting", UriKind.Relative), Cancellation));
     }
 
     [Fact]
     public async Task Clients_sign_in_as_test_users()
     {
-        using var client = api.CreateClientAs(user => user.WithId("u1").InTenant("acme").WithPermissions(TestAppSettings.ReadAccounts));
+        using var client = api.CreateClientAs(
+            user => user.WithId("u1").InTenant("acme").WithPermissions(TestAppSettings.ReadAccounts));
 
         using var response = await client.GetAsync(new Uri("/accounts", UriKind.Relative), Cancellation);
 

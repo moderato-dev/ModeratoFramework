@@ -9,9 +9,10 @@ namespace Moderato.AspNetCore.Idempotency;
 public static class IdempotencyApplicationBuilderExtensions
 {
     /// <summary>
-    /// Handles <c>Idempotency-Key</c> for endpoints with <see cref="IdempotencyEndpointConventionBuilderExtensions.RequireIdempotencyKey"/>.
-    /// Order: after authentication, the request's user and tenant, and authorization (only authorized requests claim keys);
-    /// directly before the endpoints.
+    /// Handles <c>Idempotency-Key</c> for endpoints with
+    /// <see cref="IdempotencyEndpointConventionBuilderExtensions.RequireIdempotencyKey"/>. Order: after authentication,
+    /// the request's user and tenant, and authorization (only authorized requests claim keys); directly before the
+    /// endpoints.
     /// </summary>
     /// <param name="app">The application.</param>
     /// <returns>The same application, for chaining.</returns>

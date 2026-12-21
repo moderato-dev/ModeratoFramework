@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host: AddModeratoDefaults, AddModeratoBearer and UseModerato, the Moderato pipeline in its order (ADR-0051).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <ProjectReference Include="../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <ProjectReference Include="../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <!-- The current user (every host) and the tenant resolution UseModerato adds after AddModeratoMultiTenancy. -->
+    <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+  </ItemGroup>
+</Project>

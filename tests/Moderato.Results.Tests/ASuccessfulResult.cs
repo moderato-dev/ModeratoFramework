@@ -23,7 +23,10 @@ public sealed class ASuccessfulResult
 
     [Fact]
     public void Matches_the_success_branch() =>
-        Assert.Equal("ok 5", _result.Match(value => $"ok {value}", _ => "error"));
+        Assert.Equal("ok 5", _result.Match(
+            success: value => $"ok {value}",
+            failure: _ => "error"
+        ));
 
     [Fact]
     public void Maps_its_value() => Assert.Equal(10, _result.Map(value => value * 2).Value);

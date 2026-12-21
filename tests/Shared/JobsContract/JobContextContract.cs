@@ -7,7 +7,9 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Contract;
 
-/// <summary>What every adapter guarantees for the context: captured when scheduling, restored in a new scope when running.</summary>
+/// <summary>
+/// What every adapter guarantees for the context: captured when scheduling, restored in a new scope when running.
+/// </summary>
 public abstract class JobContextContract : JobsContract
 {
     [Fact]

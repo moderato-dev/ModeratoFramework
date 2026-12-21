@@ -3,12 +3,14 @@ using Moderato.Migrations.Tests.Fixtures;
 namespace Moderato.Migrations.Tests;
 
 /// <summary>
-/// Each module migrates its own schema from its own migrations assembly, with its own history <c>&lt;schema&gt;.VersionInfo</c>:
-/// modules migrate independently, and a second run applies nothing.
+/// Each module migrates its own schema from its own migrations assembly, with its own history
+/// <c>&lt;schema&gt;.VersionInfo</c>: modules migrate independently, and a second run applies nothing.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingAModule(EmptyDatabase database) : IClassFixture<EmptyDatabase>
+public sealed class MigratingAModule(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
 {
     private string ConnectionString => database.Database.ConnectionString;
 
@@ -17,8 +19,14 @@ public sealed class MigratingAModule(EmptyDatabase database) : IClassFixture<Emp
     {
         ModuleMigrations.MigrateUp(ConnectionString, OrdersMigrations.Schema, typeof(OrdersMigrations).Assembly);
 
-        Assert.Equal(1, await Sql.ScalarAsync<int>(ConnectionString, "SELECT COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = 'orders' AND name = 'Orders'"));
-        Assert.Equal(OrdersMigrations.Version, await Sql.ScalarAsync<long>(ConnectionString, "SELECT MAX(Version) FROM orders.VersionInfo"));
+        Assert.Equal(
+            1,
+            await Sql.ScalarAsync<int>(
+                ConnectionString,
+                "SELECT COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = 'orders' AND name = 'Orders'"));
+        Assert.Equal(
+            OrdersMigrations.Version,
+            await Sql.ScalarAsync<long>(ConnectionString, "SELECT MAX(Version) FROM orders.VersionInfo"));
     }
 
     [Fact]
@@ -35,7 +43,8 @@ public sealed class MigratingAModule(EmptyDatabase database) : IClassFixture<Emp
     [InlineData("")]
     [InlineData("orders]; DROP TABLE x; --")]
     public void A_schema_that_is_not_a_plain_identifier_is_refused(string schema) =>
-        Assert.ThrowsAny<ArgumentException>(() => ModuleMigrations.MigrateUp("Server=unused", schema, typeof(OrdersMigrations).Assembly));
+        Assert.ThrowsAny<ArgumentException>(
+            () => ModuleMigrations.MigrateUp("Server=unused", schema, typeof(OrdersMigrations).Assembly));
 }
 
 /// <summary>The history table of one module.</summary>

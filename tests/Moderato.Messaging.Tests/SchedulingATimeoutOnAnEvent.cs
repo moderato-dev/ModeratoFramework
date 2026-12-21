@@ -25,7 +25,10 @@ public sealed class SchedulingATimeoutOnAnEvent
             });
 
     private static void ExpireOrder(ModuleMessagingBuilder m) =>
-        m.On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId);
+        m.On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(
+            e => new(e.OrderId),
+            e => e.ExpiresAt,
+            e => e.OrderId);
 
     [Fact]
     public void Lists_the_timeout_as_the_modules_subscription_to_the_event_with_its_job()
@@ -42,7 +45,9 @@ public sealed class SchedulingATimeoutOnAnEvent
     [Fact]
     public void Leaves_the_timeout_job_empty_on_a_handler_subscription()
     {
-        var registry = MessagingTestHost.Services(_time, _script).AddSample().Build().GetRequiredService<IMessagingRegistry>();
+        var registry = MessagingTestHost.Services(
+            _time,
+            _script).AddSample().Build().GetRequiredService<IMessagingRegistry>();
 
         Assert.All(registry.Subscriptions, subscription => Assert.Null(subscription.TimeoutJob));
     }
@@ -63,11 +68,18 @@ public sealed class SchedulingATimeoutOnAnEvent
             Headers = new Dictionary<string, string>(),
         };
 
-        var result = await provider.GetRequiredService<IMessagePump>().DeliverAsync(Subscription, envelope, 1, TestContext.Current.CancellationToken);
+        var result = await provider.GetRequiredService<IMessagePump>().DeliverAsync(
+            Subscription,
+            envelope,
+            1,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(DeliveryStatus.Handled, result.Status);
         Assert.Equal(
-            new ScheduledCall(new ExpireOrderArgs(new OrderId(7)), MessagingTestHost.Start.AddMinutes(15), "orders.expire-order:7"),
+            new ScheduledCall(
+                new ExpireOrderArgs(new OrderId(7)),
+                MessagingTestHost.Start.AddMinutes(15),
+                "orders.expire-order:7"),
             Assert.Single(_jobs.Calls));
     }
 
@@ -76,7 +88,10 @@ public sealed class SchedulingATimeoutOnAnEvent
         Assert.Throws<InvalidOperationException>(() => Services(m =>
         {
             ExpireOrder(m);
-            m.On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId);
+            m.On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(
+                e => new(e.OrderId),
+                e => e.ExpiresAt,
+                e => e.OrderId);
         }));
 
     [Fact]
@@ -90,7 +105,8 @@ public sealed class SchedulingATimeoutOnAnEvent
     [Fact]
     public async Task Passes_a_due_time_in_the_past_to_the_scheduler_as_it_is()
     {
-        using var provider = Services(ExpireOrder).AddModeratoMessaging(m => m.UseTransport(_ => new RecordingTransport())).Build();
+        using var provider = Services(ExpireOrder).AddModeratoMessaging(
+            m => m.UseTransport(_ => new RecordingTransport())).Build();
 
         var result = await DeliverAsync(provider, """{"orderId":7,"expiresAt":"2026-12-01T00:00:00+00:00"}""");
 
@@ -143,7 +159,10 @@ public sealed class SchedulingATimeoutOnAnEvent
     public void Rejects_a_job_of_another_module()
     {
         var error = Assert.Throws<ArgumentException>(() => Services(m =>
-            m.On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ArchiveOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId)));
+            m.On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ArchiveOrderJob, ExpireOrderArgs>(
+                e => new(e.OrderId),
+                e => e.ExpiresAt,
+                e => e.OrderId)));
 
         Assert.Contains("orders.", error.Message, StringComparison.Ordinal);
     }

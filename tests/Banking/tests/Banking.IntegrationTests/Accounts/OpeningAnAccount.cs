@@ -10,7 +10,9 @@ namespace Banking.IntegrationTests.Accounts;
 // <snippet:opening-an-account-integration>
 // the fixture gives each class its own migrated database.
 [Trait("Category", "slow")]
-public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
+public sealed class OpeningAnAccount(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -21,13 +23,19 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         using var teller = api.Teller();
         var customerId = await teller.RegisterCustomerAsync("Ada Lovelace");
 
-        using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Holiday savings" });
+        using var response = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Holiday savings" });
 
         var location = await response.AssertCreatedAsync();
         var account = await teller.GetJsonAsync(location.ToString());
         Assert.Equal(("Holiday savings", customerId.Value, 0m, 1000m, 1L),
-            (account.GetProperty("name").GetString(), account.GetProperty("customerId").GetInt64(), account.GetProperty("balance").GetDecimal(),
-             account.GetProperty("withdrawalLimit").GetDecimal(), account.GetProperty("version").GetInt64()));
+            (
+                account.GetProperty("name").GetString(),
+                account.GetProperty("customerId").GetInt64(),
+                account.GetProperty("balance").GetDecimal(),
+                account.GetProperty("withdrawalLimit").GetDecimal(),
+                account.GetProperty("version").GetInt64()));
     }
 
     [Fact]
@@ -36,7 +44,9 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         using var teller = api.Teller();
         var customerId = await teller.RegisterCustomerAsync("Grace Hopper");
 
-        using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Savings <b>" });
+        using var response = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Savings <b>" });
 
         await response.AssertValidationProblemAsync("Name");
     }
@@ -47,10 +57,13 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
     {
         using var teller = api.Teller(); // tenant "acme", every permission except read-own
         var customerId = await teller.RegisterCustomerAsync("Margaret Hamilton");
-        for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(customerId, $"Account {i}");
+        for (var i = 1; i <= 5; i++)
+            await teller.OpenAccountAsync(customerId, $"Account {i}");
         teller.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
 
-        using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Sixth" });
+        using var response = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Sixth" });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
         Assert.Equal((5, 6), (problem.GetParameter<int>("maximum"), problem.GetParameter<int>("actual")));
@@ -63,9 +76,12 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
     {
         using var teller = api.Teller();
         var customerId = await teller.RegisterCustomerAsync("Barbara Liskov");
-        using (var blocked = await teller.PostAsync($"/api/banking/customers/{customerId}/block", new { })) await blocked.AssertStatusAsync(HttpStatusCode.OK);
+        using (var blocked = await teller.PostAsync($"/api/banking/customers/{customerId}/block", new { }))
+            await blocked.AssertStatusAsync(HttpStatusCode.OK);
 
-        using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Daily" });
+        using var response = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Daily" });
 
         await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "customers.blocked");
     }
@@ -77,7 +93,9 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         using var globex = api.Teller(BankingApi.Globex);
         var customerId = await acme.RegisterCustomerAsync("Frances Allen");
 
-        using var response = await globex.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Daily" });
+        using var response = await globex.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Daily" });
 
         await response.AssertProblemAsync(HttpStatusCode.NotFound, "customers.not-found");
     }
@@ -89,11 +107,19 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         var customerId = await teller.RegisterCustomerAsync("Katherine Johnson");
         var request = new OpenAccountRequest { Name = "Once" };
 
-        using var first = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", request, idempotencyKey: "open-once");
-        using var second = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", request, idempotencyKey: "open-once");
+        using var first = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            request,
+            idempotencyKey: "open-once");
+        using var second = await teller.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            request,
+            idempotencyKey: "open-once");
 
         Assert.Equal((HttpStatusCode.Created, HttpStatusCode.Created), (first.StatusCode, second.StatusCode));
-        Assert.Equal(await first.Content.ReadAsStringAsync(Cancellation), await second.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(
+            await first.Content.ReadAsStringAsync(Cancellation),
+            await second.Content.ReadAsStringAsync(Cancellation));
         var accounts = await teller.GetJsonAsync($"/api/banking/customers/{customerId}/accounts");
         Assert.Equal(1, accounts.GetProperty("totalItems").GetInt64());
     }
@@ -106,10 +132,16 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
 
         var accountId = await teller.OpenAccountAsync(customerId, "Published");
 
-        var message = Assert.Single(await api.Database.ReadOutboxAsync("banking", AccountOpenedIntegrationEvent.MessageType, Cancellation),
+        var message = Assert.Single(
+            await api.Database.ReadOutboxAsync("banking", AccountOpenedIntegrationEvent.MessageType, Cancellation),
             m => m.Body.GetProperty("accountId").GetGuid() == accountId.Value);
-        Assert.Equal(("banking", BankingApi.Globex, "audit.accounts.opened", "teller-1"),
-            (message.Source, message.Headers[ContextHeaders.TenantId], message.Headers[ContextHeaders.AuditScopeKey], message.Headers[ContextHeaders.UserId]));
+        Assert.Equal(
+            ("banking", BankingApi.Globex, "audit.accounts.opened", "teller-1"),
+            (
+                message.Source,
+                message.Headers[ContextHeaders.TenantId],
+                message.Headers[ContextHeaders.AuditScopeKey],
+                message.Headers[ContextHeaders.UserId]));
         Assert.True(message.Headers.ContainsKey(ContextHeaders.TraceParent));
         Assert.True(message.Body.GetProperty("isFirstAccount").GetBoolean());
     }
@@ -122,10 +154,16 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
         using var reader = api.Client(BankingApi.Acme, "reader-1", BankingPermissions.AccountsRead);
         using var anonymous = api.CreateAnonymousClient();
 
-        using var forbidden = await reader.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Daily" });
-        using var unauthorized = await anonymous.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Daily" });
+        using var forbidden = await reader.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Daily" });
+        using var unauthorized = await anonymous.PostAsync(
+            $"/api/banking/customers/{customerId}/accounts",
+            new OpenAccountRequest { Name = "Daily" });
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
     // </snippet-hide>
 }

@@ -30,7 +30,8 @@ public sealed class IntegrationEventsInAsyncApi : IDisposable
     public void Every_event_missing_from_the_document_is_listed_and_requests_and_abstract_bases_are_not_events()
     {
         var message = Violations.Of(() =>
-            ModuleConventions.For(module => module.ApplicationContracts(_contracts)).EveryIntegrationEventIsDocumented([]));
+            ModuleConventions.For(module => module.ApplicationContracts(_contracts)).EveryIntegrationEventIsDocumented(
+                []));
 
         Assert.Contains("AccountOpenedIntegrationEvent", message, StringComparison.Ordinal);
         Assert.Contains("AccountClosed", message, StringComparison.Ordinal);
@@ -41,5 +42,6 @@ public sealed class IntegrationEventsInAsyncApi : IDisposable
     [Fact]
     public void Documented_names_may_be_full_type_names() =>
         ModuleConventions.For(module => module.ApplicationContracts(_contracts))
-            .EveryIntegrationEventIsDocumented(["Banking.Contracts.AccountOpenedIntegrationEvent", "Banking.Contracts.AccountClosed"]);
+            .EveryIntegrationEventIsDocumented(
+                ["Banking.Contracts.AccountOpenedIntegrationEvent", "Banking.Contracts.AccountClosed"]);
 }

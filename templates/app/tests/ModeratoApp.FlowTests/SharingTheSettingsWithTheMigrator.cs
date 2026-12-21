@@ -1,17 +1,30 @@
+using Moderato.Migrations;
 using ModeratoApp.Host;
 using ModeratoApp.Migrator;
 
 namespace ModeratoApp.FlowTests;
 
-/// <summary>
-/// The Migrator runs with the host's environment (one set of connection strings and <c>Host:JobsAdapter</c>), so it reads the
-/// same names: a renamed setting on one side would migrate one database and run on another.
-/// </summary>
+// One set of connection strings for the host and the Migrator: a renamed one would migrate one database and run on
+// another.
 public sealed class SharingTheSettingsWithTheMigrator
 {
     [Fact]
-    public void The_Migrator_reads_the_connection_string_names_and_the_jobs_adapter_of_the_host() =>
-        Assert.Equal(
-            (HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName, HostSettings.IdentityConnectionStringName, HostSettings.JobsConnectionStringName, HostSettings.JobsAdapter),
-            (DatabaseMigrations.DefaultConnectionStringName, DatabaseMigrations.AuditConnectionStringName, DatabaseMigrations.IdentityConnectionStringName, DatabaseMigrations.JobsConnectionStringName, DatabaseMigrations.JobsAdapter));
+    public void The_Migrator_migrates_the_databases_the_host_reads()
+    {
+        var migrator = new MigratorBuilder();
+
+        DatabaseMigrations.Configure(migrator);
+
+        var names = migrator.Steps.Select(step => step.ConnectionStringName).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains(HostSettings.AuditConnectionStringName, names);
+#if (signIn)
+        Assert.Contains(HostSettings.DefaultConnectionStringName, names);
+#endif
+#if (authLocal)
+        Assert.Contains(HostSettings.IdentityConnectionStringName, names);
+#endif
+#if (hangfire)
+        Assert.Contains(HostSettings.JobsConnectionStringName, names);
+#endif
+    }
 }

@@ -10,14 +10,15 @@ using Xunit;
 namespace Moderato.Testing.Integration.EntityFrameworkCore;
 
 /// <summary>
-/// The schema-vs-model test (ADR-0005): the migrations own the schema and the DbContext only maps it, so drift shows here
-/// instead of in the first query that touches it. Run it once per DbContext, after the Migrator's code migrated the test
-/// database. SQL Server.
+/// The schema-vs-model test (ADR-0005): the migrations own the schema and the DbContext only maps it, so drift shows
+/// here instead of in the first query that touches it. Run it once per DbContext, after the Migrator's code migrated
+/// the test database. SQL Server.
 /// </summary>
 /// <remarks>
-/// Not checked: non-unique indexes, foreign keys, check constraints, default values (only whether one exists), collations,
-/// index filters and included columns, computed column expressions, views, and objects the model does not map. Those are
-/// the migrations' own business; a query that depends on them shows it in the module's integration tests.
+/// Not checked: non-unique indexes, foreign keys, check constraints, default values (only whether one exists),
+/// collations, index filters and included columns, computed column expressions, views, and objects the model does not
+/// map. Those are the migrations' own business; a query that depends on them shows it in the module's integration
+/// tests.
 /// </remarks>
 public static class SchemaAssert
 {
@@ -45,13 +46,16 @@ public static class SchemaAssert
         ORDER BY s.name, t.name, i.name, ic.key_ordinal
         """;
 
-    private const string SequencesQuery = "SELECT SCHEMA_NAME(schema_id), name, TYPE_NAME(user_type_id), CAST(increment AS bigint) FROM sys.sequences";
+    private const string SequencesQuery =
+        "SELECT SCHEMA_NAME(schema_id), name, TYPE_NAME(user_type_id), CAST(increment AS bigint) FROM sys.sequences";
 
     private static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
 
-    private static readonly HashSet<string> LengthTypes = new(StringComparer.Ordinal) { "char", "varchar", "nchar", "nvarchar", "binary", "varbinary" };
+    private static readonly HashSet<string> LengthTypes =
+        new(StringComparer.Ordinal) { "char", "varchar", "nchar", "nvarchar", "binary", "varbinary" };
 
-    private static readonly HashSet<string> PrecisionTypes = new(StringComparer.Ordinal) { "datetime2", "datetimeoffset", "time" };
+    private static readonly HashSet<string> PrecisionTypes =
+        new(StringComparer.Ordinal) { "datetime2", "datetimeoffset", "time" };
 
     /// <summary>
     /// Fails unless the database matches the model of <typeparamref name="TDbContext"/>, resolved in a scope of
@@ -70,13 +74,13 @@ public static class SchemaAssert
     }
 
     /// <summary>
-    /// Fails unless everything the model of <paramref name="context"/> maps exists in its database as mapped: tables; columns
-    /// with their store type, nullability and identity (the model generates the value as identity, or sets it itself); the
-    /// primary key; unique indexes and alternate keys (same columns, in order); sequences with their type and increment. Every
-    /// NOT NULL column the model does not map needs a default (identity, computed, rowversion or a default constraint), so
-    /// inserts through the model work. Unmapped tables (<c>VersionInfo</c>) and unmapped nullable columns (an expand step ahead
-    /// of the code) pass. Names compare case-insensitively. The failure lists every difference. What is not checked: see the
-    /// remarks of <see cref="SchemaAssert"/>.
+    /// Fails unless everything the model of <paramref name="context"/> maps exists in its database as mapped: tables;
+    /// columns with their store type, nullability and identity (the model generates the value as identity, or sets it
+    /// itself); the primary key; unique indexes and alternate keys (same columns, in order); sequences with their type
+    /// and increment. Every NOT NULL column the model does not map needs a default (identity, computed, rowversion or a
+    /// default constraint), so inserts through the model work. Unmapped tables (<c>VersionInfo</c>) and unmapped
+    /// nullable columns (an expand step ahead of the code) pass. Names compare case-insensitively. The failure lists
+    /// every difference. What is not checked: see the remarks of <see cref="SchemaAssert"/>.
     /// </summary>
     /// <param name="context">The DbContext, connected to the migrated database.</param>
     /// <returns>A task that completes when the schema was compared.</returns>
@@ -88,7 +92,9 @@ public static class SchemaAssert
         var schema = await ReadSchemaAsync(context, TestContext.Current.CancellationToken).ConfigureAwait(false);
 
         var differences = new List<string>();
-        foreach (var table in model.GetRelationalModel().Tables.OrderBy(t => t.Schema, StringComparer.Ordinal).ThenBy(t => t.Name, StringComparer.Ordinal))
+        foreach (var table in model.GetRelationalModel().Tables.OrderBy(t => t.Schema, StringComparer.Ordinal).ThenBy(
+            t => t.Name,
+            StringComparer.Ordinal))
             CompareTable(table, table.Schema ?? defaultSchema, schema, differences);
 
         foreach (var sequence in model.GetSequences())
@@ -100,14 +106,17 @@ public static class SchemaAssert
                 continue;
             }
 
-            var expected = $"{SequenceType(sequence.Type)} increment {sequence.IncrementBy.ToString(CultureInfo.InvariantCulture)}";
+            var expected =
+                $"{SequenceType(sequence.Type)} increment "
+                + $"{sequence.IncrementBy.ToString(CultureInfo.InvariantCulture)}";
             if (!Names.Equals(expected, stored))
                 differences.Add($"sequence {name}: model {expected}, database {stored}");
         }
 
         if (differences.Count > 0)
         {
-            Assert.Fail($"The database schema does not match the EF Core model of {context.GetType().Name}:{Environment.NewLine}- "
+            Assert.Fail("The database schema does not match the EF Core model of "
+                + $"{context.GetType().Name}:{Environment.NewLine}- "
                 + string.Join($"{Environment.NewLine}- ", differences));
         }
     }
@@ -134,15 +143,21 @@ public static class SchemaAssert
             if (!StoreTypesMatch(column.StoreType, found.StoreType))
                 differences.Add($"{name}: model {Normalize(column.StoreType)}, database {found.StoreType}");
             if (column.IsNullable != found.IsNullable)
-                differences.Add($"{name}: model {Nullability(column.IsNullable)}, database {Nullability(found.IsNullable)}");
-            var isIdentity = column.PropertyMappings.Any(mapping => mapping.Property.GetValueGenerationStrategy(storeObject) == SqlServerValueGenerationStrategy.IdentityColumn);
+                differences.Add(
+                    $"{name}: model {Nullability(column.IsNullable)}, database {Nullability(found.IsNullable)}");
+            var isIdentity =
+                column.PropertyMappings.Any(
+                    mapping => mapping.Property.GetValueGenerationStrategy(
+                        storeObject) == SqlServerValueGenerationStrategy.IdentityColumn);
             if (isIdentity != found.IsIdentity)
                 differences.Add($"{name}: model {Identity(isIdentity)}, database {Identity(found.IsIdentity)}");
         }
 
         var mapped = new HashSet<string>(table.Columns.Select(c => c.Name), Names);
         foreach (var extra in stored.Values.Where(c => !c.IsNullable && !c.IsGenerated && !mapped.Contains(c.Name)))
-            differences.Add($"column {tableName}.{extra.Name} is NOT NULL without a default and not in the model: inserts through the model fail");
+            differences.Add(
+                $"column {tableName}.{extra.Name} is NOT NULL without a default and not in the model: inserts through "
+                + "the model fail");
 
         schema.UniqueIndexes.TryGetValue(tableName, out var uniques);
         uniques ??= [];
@@ -154,7 +169,8 @@ public static class SchemaAssert
                 differences.Add($"primary key of {tableName}: model {expected}, database {actual}");
         }
 
-        var modelUniques = table.UniqueConstraints.Where(u => !u.GetIsPrimaryKey()).Select(u => u.Columns.Select(c => c.Name))
+        var modelUniques = table.UniqueConstraints.Where(u => !u.GetIsPrimaryKey()).Select(
+            u => u.Columns.Select(c => c.Name))
             .Concat(table.Indexes.Where(i => i.IsUnique).Select(i => i.Columns.Select(c => c.Name)))
             .Select(Columns).Distinct(Names);
         foreach (var unique in modelUniques.Where(u => !uniques.Any(stored => Names.Equals(stored.Columns, u))))
@@ -177,7 +193,9 @@ public static class SchemaAssert
         _ => type.Name,
     };
 
-    /// <summary>A model type without arguments (<c>datetimeoffset</c>, <c>decimal</c>) accepts the database's default ones.</summary>
+    /// <summary>
+    /// A model type without arguments (<c>datetimeoffset</c>, <c>decimal</c>) accepts the database's default ones.
+    /// </summary>
     private static bool StoreTypesMatch(string modelType, string databaseType)
     {
         var model = Normalize(modelType);
@@ -202,44 +220,56 @@ public static class SchemaAssert
     {
         var connection = context.Database.GetDbConnection();
         var isOpenedHere = connection.State != ConnectionState.Open;
-        if (isOpenedHere) await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        if (isOpenedHere)
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             var schema = new DatabaseSchema();
             await ReadAsync(connection, ColumnsQuery, reader =>
             {
                 var key = $"{reader.GetString(0)}.{reader.GetString(1)}";
-                if (!schema.Columns.TryGetValue(key, out var table)) schema.Columns[key] = table = new Dictionary<string, DatabaseColumn>(Names);
+                if (!schema.Columns.TryGetValue(key, out var table))
+                    schema.Columns[key] = table = new Dictionary<string, DatabaseColumn>(Names);
                 var column = DatabaseColumn.Read(reader);
                 table[column.Name] = column;
             }, cancellationToken).ConfigureAwait(false);
 
-            var indexes = new Dictionary<string, (string Table, bool IsPrimaryKey, List<string> Columns)>(StringComparer.Ordinal);
+            var indexes =
+                new Dictionary<string, (string Table, bool IsPrimaryKey, List<string> Columns)>(StringComparer.Ordinal);
             await ReadAsync(connection, UniqueIndexesQuery, reader =>
             {
                 var table = $"{reader.GetString(0)}.{reader.GetString(1)}";
                 var key = $"{table}.{reader.GetString(2)}";
-                if (!indexes.TryGetValue(key, out var index)) indexes[key] = index = (table, reader.GetInt32(3) == 1, []);
+                if (!indexes.TryGetValue(key, out var index))
+                    indexes[key] = index = (table, reader.GetInt32(3) == 1, []);
                 index.Columns.Add(reader.GetString(4));
             }, cancellationToken).ConfigureAwait(false);
             foreach (var (table, isPrimaryKey, columns) in indexes.Values)
             {
-                if (!schema.UniqueIndexes.TryGetValue(table, out var list)) schema.UniqueIndexes[table] = list = [];
+                if (!schema.UniqueIndexes.TryGetValue(table, out var list))
+                    schema.UniqueIndexes[table] = list = [];
                 list.Add(new DatabaseUniqueIndex(isPrimaryKey, Columns(columns)));
             }
 
             await ReadAsync(connection, SequencesQuery, reader =>
-                schema.Sequences[$"{reader.GetString(0)}.{reader.GetString(1)}"] = $"{reader.GetString(2)} increment {reader.GetInt64(3).ToString(CultureInfo.InvariantCulture)}",
+                schema.Sequences[
+                    $"{reader.GetString(0)}.{reader.GetString(1)}"] = $"{reader.GetString(2)} increment "
+                        + $"{reader.GetInt64(3).ToString(CultureInfo.InvariantCulture)}",
                 cancellationToken).ConfigureAwait(false);
             return schema;
         }
         finally
         {
-            if (isOpenedHere) await connection.CloseAsync().ConfigureAwait(false);
+            if (isOpenedHere)
+                await connection.CloseAsync().ConfigureAwait(false);
         }
     }
 
-    private static async Task ReadAsync(DbConnection connection, string query, Action<DbDataReader> read, CancellationToken cancellationToken)
+    private static async Task ReadAsync(
+        DbConnection connection,
+        string query,
+        Action<DbDataReader> read,
+        CancellationToken cancellationToken)
     {
         var command = connection.CreateCommand();
         await using (command.ConfigureAwait(false))
@@ -250,7 +280,8 @@ public static class SchemaAssert
             var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             await using (reader.ConfigureAwait(false))
             {
-                while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false)) read(reader);
+                while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                    read(reader);
             }
         }
     }
@@ -266,7 +297,12 @@ public static class SchemaAssert
 
     private sealed record DatabaseUniqueIndex(bool IsPrimaryKey, string Columns);
 
-    private sealed record DatabaseColumn(string Name, string StoreType, bool IsNullable, bool IsGenerated, bool IsIdentity)
+    private sealed record DatabaseColumn(
+        string Name,
+        string StoreType,
+        bool IsNullable,
+        bool IsGenerated,
+        bool IsIdentity)
     {
         public static DatabaseColumn Read(DbDataReader reader)
         {
@@ -275,13 +311,21 @@ public static class SchemaAssert
             {
                 "timestamp" => "rowversion",
                 "decimal" or "numeric" => $"{dataType}({Number(reader, 5)},{Number(reader, 6)})",
-                _ when LengthTypes.Contains(dataType) => $"{dataType}({(Number(reader, 4) == -1 ? "max" : Number(reader, 4).ToString(CultureInfo.InvariantCulture))})",
+                _ when LengthTypes.Contains(dataType) => $"{dataType}({(Number(reader, 4) == -1
+                    ? "max"
+                    : Number(reader, 4).ToString(CultureInfo.InvariantCulture))})",
                 _ when PrecisionTypes.Contains(dataType) => $"{dataType}({Number(reader, 7)})",
                 _ => dataType,
             };
-            return new DatabaseColumn(reader.GetString(2), storeType, reader.GetString(8) == "YES", reader.GetInt32(9) == 1, reader.GetInt32(10) == 1);
+            return new DatabaseColumn(
+                reader.GetString(2),
+                storeType,
+                reader.GetString(8) == "YES",
+                reader.GetInt32(9) == 1,
+                reader.GetInt32(10) == 1);
         }
 
-        private static int Number(DbDataReader reader, int ordinal) => Convert.ToInt32(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
+        private static int Number(DbDataReader reader, int ordinal) =>
+            Convert.ToInt32(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
     }
 }

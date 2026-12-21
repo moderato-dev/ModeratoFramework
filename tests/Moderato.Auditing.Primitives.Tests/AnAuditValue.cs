@@ -62,10 +62,12 @@ public sealed class AnAuditValue
     }
 
     [Fact]
-    public void Is_equal_to_a_value_of_the_same_kind_and_value() => Assert.Equal(AuditValue.FromInt64(7), (AuditValue)7);
+    public void Is_equal_to_a_value_of_the_same_kind_and_value() =>
+        Assert.Equal(AuditValue.FromInt64(7), (AuditValue)7);
 
     [Fact]
-    public void Differs_from_the_same_number_of_another_kind() => Assert.NotEqual(AuditValue.FromInt64(7), AuditValue.FromDecimal(7m));
+    public void Differs_from_the_same_number_of_another_kind() =>
+        Assert.NotEqual(AuditValue.FromInt64(7), AuditValue.FromDecimal(7m));
 
     [Fact]
     public void Rejects_null_text() => Assert.Throws<ArgumentNullException>(() => AuditValue.FromString(null!));

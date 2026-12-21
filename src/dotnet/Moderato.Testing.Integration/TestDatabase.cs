@@ -69,21 +69,29 @@ public sealed class TestDatabase : IAsyncDisposable
     {
         _serverConnectionString = serverConnectionString;
         Name = name;
-        ConnectionString = new SqlConnectionStringBuilder(serverConnectionString) { InitialCatalog = name }.ConnectionString;
+        ConnectionString = new SqlConnectionStringBuilder(serverConnectionString)
+        {
+            InitialCatalog = name
+        }.ConnectionString;
     }
 
-    /// <summary>Test databases older than this are left over from crashed runs and dropped at the start of a run.</summary>
+    /// <summary>
+    /// Test databases older than this are left over from crashed runs and dropped at the start of a run.
+    /// </summary>
     public static TimeSpan StaleAfter { get; } = TimeSpan.FromHours(2);
 
-    /// <summary>The database name: <see cref="NamePrefix"/>, the test class name, a random suffix; at most 128 characters.</summary>
+    /// <summary>
+    /// The database name: <see cref="NamePrefix"/>, the test class name, a random suffix; at most 128 characters.
+    /// </summary>
     public string Name { get; }
 
     /// <summary>The connection string of this database; give it to the app under test.</summary>
     public string ConnectionString { get; }
 
     /// <summary>
-    /// Deletes every row, keeping the schema and the rows of <paramref name="keepTables"/> (e.g. reference data seeded by a
-    /// migration). For tests that assert on whole tables (counts, lists); tests that only touch their own rows need no reset.
+    /// Deletes every row, keeping the schema and the rows of <paramref name="keepTables"/> (e.g. reference data seeded
+    /// by a migration). For tests that assert on whole tables (counts, lists); tests that only touch their own rows
+    /// need no reset.
     /// </summary>
     /// <param name="keepTables">Tables whose rows stay, as <c>name</c> (any schema) or <c>schema.name</c>.</param>
     /// <param name="cancellationToken">Cancels the reset; it runs in one transaction.</param>
@@ -101,7 +109,8 @@ public sealed class TestDatabase : IAsyncDisposable
     /// <returns>A task that completes when the database is gone.</returns>
     public async ValueTask DisposeAsync()
     {
-        await using (var pooled = new SqlConnection(ConnectionString)) SqlConnection.ClearPool(pooled);
+        await using (var pooled = new SqlConnection(ConnectionString))
+            SqlConnection.ClearPool(pooled);
         await DropAsync(_serverConnectionString, Name, CancellationToken.None).ConfigureAwait(false);
     }
 
@@ -109,7 +118,8 @@ public sealed class TestDatabase : IAsyncDisposable
     {
         var simpleName = testClassName[(testClassName.LastIndexOf('.', StringComparison.Ordinal) + 1)..];
         var sanitized = new StringBuilder(simpleName.Length);
-        foreach (var character in simpleName) sanitized.Append(char.IsAsciiLetterOrDigit(character) || character == '_' ? character : '_');
+        foreach (var character in simpleName)
+            sanitized.Append(char.IsAsciiLetterOrDigit(character) || character == '_' ? character : '_');
 
         var room = MaxNameLength - NamePrefix.Length - 1 - SuffixLength;
         var classPart = sanitized.Length > room ? sanitized.ToString(0, room) : sanitized.ToString();
@@ -117,9 +127,13 @@ public sealed class TestDatabase : IAsyncDisposable
     }
 
     internal static async Task<TestDatabase> CreateAsync(
-        string serverConnectionString, string name, Func<string, CancellationToken, Task>? migrate, CancellationToken cancellationToken)
+        string serverConnectionString,
+        string name,
+        Func<string, CancellationToken, Task>? migrate,
+        CancellationToken cancellationToken)
     {
-        await using (var connection = await OpenMasterAsync(serverConnectionString, cancellationToken).ConfigureAwait(false))
+        await using (var connection = await OpenMasterAsync(serverConnectionString, cancellationToken).ConfigureAwait(
+            false))
         await using (var command = new SqlCommand(CreateSql, connection))
         {
             command.Parameters.AddWithValue("@name", name);
@@ -127,7 +141,8 @@ public sealed class TestDatabase : IAsyncDisposable
         }
 
         var database = new TestDatabase(serverConnectionString, name);
-        if (migrate is null) return database;
+        if (migrate is null)
+            return database;
 
         try
         {
@@ -141,12 +156,22 @@ public sealed class TestDatabase : IAsyncDisposable
         }
     }
 
-    /// <summary>Best effort: drops databases with the prefix created at least <paramref name="olderThan"/> ago; never throws.</summary>
-    internal static async Task DropStaleAsync(string serverConnectionString, string prefix, TimeSpan olderThan, CancellationToken cancellationToken)
+    /// <summary>
+    /// Best effort: drops databases with the prefix created at least <paramref name="olderThan"/> ago; never throws.
+    /// </summary>
+    internal static async Task DropStaleAsync(
+        string serverConnectionString,
+        string prefix,
+        TimeSpan olderThan,
+        CancellationToken cancellationToken)
     {
         try
         {
-            foreach (var name in await FindStaleAsync(serverConnectionString, prefix, olderThan, cancellationToken).ConfigureAwait(false))
+            foreach (var name in await FindStaleAsync(
+                serverConnectionString,
+                prefix,
+                olderThan,
+                cancellationToken).ConfigureAwait(false))
             {
                 try
                 {
@@ -167,25 +192,30 @@ public sealed class TestDatabase : IAsyncDisposable
     private static async Task<List<string>> FindStaleAsync(
         string serverConnectionString, string prefix, TimeSpan olderThan, CancellationToken cancellationToken)
     {
-        await using var connection = await OpenMasterAsync(serverConnectionString, cancellationToken).ConfigureAwait(false);
+        await using var connection = await OpenMasterAsync(serverConnectionString, cancellationToken).ConfigureAwait(
+            false);
         await using var command = new SqlCommand(StaleSql, connection);
         command.Parameters.AddWithValue("@pattern", EscapeLike(prefix) + "%");
         command.Parameters.AddWithValue("@seconds", (int)olderThan.TotalSeconds);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         var names = new List<string>();
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false)) names.Add(reader.GetString(0));
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            names.Add(reader.GetString(0));
         return names;
     }
 
     private static async Task DropAsync(string serverConnectionString, string name, CancellationToken cancellationToken)
     {
-        await using var connection = await OpenMasterAsync(serverConnectionString, cancellationToken).ConfigureAwait(false);
+        await using var connection = await OpenMasterAsync(serverConnectionString, cancellationToken).ConfigureAwait(
+            false);
         await using var command = new SqlCommand(DropSql, connection);
         command.Parameters.AddWithValue("@name", name);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private static async Task<SqlConnection> OpenMasterAsync(string serverConnectionString, CancellationToken cancellationToken)
+    private static async Task<SqlConnection> OpenMasterAsync(
+        string serverConnectionString,
+        CancellationToken cancellationToken)
     {
         var connection = new SqlConnection(MasterOf(serverConnectionString));
         try

@@ -23,8 +23,12 @@ public sealed class GeneratingTheCatalog
 
         Assert.Empty(run.CompilationProblems);
         var catalog = run.Source("Banking.Domain.Shared.BankingStronglyTypedValues.g.cs");
-        var account = catalog.IndexOf("visitor.VisitId<global::Banking.Accounts.AccountId, global::System.Guid>(null);", StringComparison.Ordinal);
-        var customer = catalog.IndexOf("visitor.VisitId<global::Banking.Customers.CustomerId, long>(null);", StringComparison.Ordinal);
+        var account = catalog.IndexOf(
+            "visitor.VisitId<global::Banking.Accounts.AccountId, global::System.Guid>(null);",
+            StringComparison.Ordinal);
+        var customer = catalog.IndexOf(
+            "visitor.VisitId<global::Banking.Customers.CustomerId, long>(null);",
+            StringComparison.Ordinal);
         Assert.InRange(account, 0, customer - 1);
     }
 
@@ -43,7 +47,9 @@ public sealed class GeneratingTheCatalog
 
         Assert.True(property.IsStatic);
         Assert.Equal("Moderato.StronglyTypedValues.IStronglyTypedValueCatalog", property.Type.ToDisplayString());
-        Assert.Contains("Moderato.StronglyTypedValues.IStronglyTypedValueCatalog", catalog.AllInterfaces.Select(type => type.ToDisplayString()));
+        Assert.Contains(
+            "Moderato.StronglyTypedValues.IStronglyTypedValueCatalog",
+            catalog.AllInterfaces.Select(type => type.ToDisplayString()));
     }
 
     [Fact]

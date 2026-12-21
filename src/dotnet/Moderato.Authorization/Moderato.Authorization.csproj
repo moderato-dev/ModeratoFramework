@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The authorization core (IAuthorizationService, handlers, requirements) without the web framework: application layers and worker hosts. -->
+    <PackageReference Include="Microsoft.AspNetCore.Authorization" />
+  </ItemGroup>
+</Project>

@@ -2,7 +2,9 @@ using Moderato.Auditing.Primitives;
 
 namespace Moderato.Auditing;
 
-/// <summary>Configures the audited entity types of one module; entity types not mentioned use the module's level.</summary>
+/// <summary>
+/// Configures the audited entity types of one module; entity types not mentioned use the module's level.
+/// </summary>
 public sealed class AuditModuleBuilder
 {
     internal AuditModuleBuilder()

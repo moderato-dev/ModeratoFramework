@@ -11,8 +11,18 @@ public sealed class ApplyingRecurringDeclarations
     private static void Shop(ModuleJobsBuilder jobs) => jobs
         .AddJob<NightlyCleanupJob>()
         .AddJob<RecalculatePricesJob>()
-        .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Europe/Brussels", RecurringScope.Host)
-        .AddRecurring("shop.recalculate-prices", new RecalculatePricesArgs(), JobSchedule.Every(TimeSpan.FromMinutes(5)), "Etc/UTC", RecurringScope.PerTenant);
+        .AddRecurring(
+            "shop.nightly-cleanup",
+            new NightlyCleanupArgs(100),
+            JobSchedule.Cron("0 3 * * *"),
+            "Europe/Brussels",
+            RecurringScope.Host)
+        .AddRecurring(
+            "shop.recalculate-prices",
+            new RecalculatePricesArgs(),
+            JobSchedule.Every(TimeSpan.FromMinutes(5)),
+            "Etc/UTC",
+            RecurringScope.PerTenant);
 
     [Fact]
     public async Task Adds_every_declared_recurring_job_to_the_adapter_at_start()
@@ -23,8 +33,20 @@ public sealed class ApplyingRecurringDeclarations
 
         Assert.Equal(
             [
-                new RecurringJobDefinition("shop.nightly-cleanup", "shop.nightly-cleanup", """{"batchSize":100}""", "0 3 * * *", "Europe/Brussels", RecurringScope.Host),
-                new RecurringJobDefinition("shop.recalculate-prices", "shop.recalculate-prices", "{}", "*/5 * * * *", "Etc/UTC", RecurringScope.PerTenant),
+                new RecurringJobDefinition(
+                    "shop.nightly-cleanup",
+                    "shop.nightly-cleanup",
+                    """{"batchSize":100}""",
+                    "0 3 * * *",
+                    "Europe/Brussels",
+                    RecurringScope.Host),
+                new RecurringJobDefinition(
+                    "shop.recalculate-prices",
+                    "shop.recalculate-prices",
+                    "{}",
+                    "*/5 * * * *",
+                    "Etc/UTC",
+                    RecurringScope.PerTenant),
             ],
             host.Backend.Recurring.Values.OrderBy(d => d.Id, StringComparer.Ordinal));
     }
@@ -33,8 +55,13 @@ public sealed class ApplyingRecurringDeclarations
     public async Task Updates_a_declared_recurring_job_the_adapter_already_has()
     {
         await using var host = JobsTestHost.Create(Shop);
-        host.Backend.Recurring["shop.nightly-cleanup"] =
-            new RecurringJobDefinition("shop.nightly-cleanup", "shop.nightly-cleanup", """{"batchSize":5}""", "0 4 * * *", "Etc/UTC", RecurringScope.Host);
+        host.Backend.Recurring["shop.nightly-cleanup"] = new RecurringJobDefinition(
+            "shop.nightly-cleanup",
+            "shop.nightly-cleanup",
+            """{"batchSize":5}""",
+            "0 4 * * *",
+            "Etc/UTC",
+            RecurringScope.Host);
 
         await host.StartAsync();
 
@@ -46,8 +73,13 @@ public sealed class ApplyingRecurringDeclarations
     public async Task Removes_recurring_jobs_of_its_modules_that_are_no_longer_declared()
     {
         await using var host = JobsTestHost.Create(Shop);
-        host.Backend.Recurring["shop.old-report"] =
-            new RecurringJobDefinition("shop.old-report", "shop.old-report", "{}", "0 1 * * *", "Etc/UTC", RecurringScope.Host);
+        host.Backend.Recurring["shop.old-report"] = new RecurringJobDefinition(
+            "shop.old-report",
+            "shop.old-report",
+            "{}",
+            "0 1 * * *",
+            "Etc/UTC",
+            RecurringScope.Host);
 
         await host.StartAsync();
 
@@ -58,8 +90,13 @@ public sealed class ApplyingRecurringDeclarations
     public async Task Keeps_recurring_jobs_of_modules_without_jobs_in_this_host()
     {
         await using var host = JobsTestHost.Create(Shop);
-        host.Backend.Recurring["billing.invoice-run"] =
-            new RecurringJobDefinition("billing.invoice-run", "billing.invoice-run", "{}", "0 1 * * *", "Etc/UTC", RecurringScope.Host);
+        host.Backend.Recurring["billing.invoice-run"] = new RecurringJobDefinition(
+            "billing.invoice-run",
+            "billing.invoice-run",
+            "{}",
+            "0 1 * * *",
+            "Etc/UTC",
+            RecurringScope.Host);
 
         await host.StartAsync();
 

@@ -19,11 +19,16 @@ internal sealed class JobExecutor(
     JobsRuntimeOptions options,
     JobsMetrics metrics,
     TimeProvider time,
-    ILogger logger) : IJobExecutor
+    ILogger logger
+) : IJobExecutor
 {
     private static readonly ActivitySource Source = new(JobsTelemetry.ActivitySourceName);
 
-    public async Task<JobAttemptOutcome> ExecuteAsync(JobEnvelope envelope, string jobId, int attempt, CancellationToken cancellationToken)
+    public async Task<JobAttemptOutcome> ExecuteAsync(
+        JobEnvelope envelope,
+        string jobId,
+        int attempt,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentException.ThrowIfNullOrEmpty(jobId);
@@ -32,7 +37,11 @@ internal sealed class JobExecutor(
         if (!registry.TryGetByName(envelope.Name, out var registration))
         {
             JobsLog.UnknownJob(logger, envelope.Name, jobId);
-            return Finish(envelope.Name, JobAttemptOutcome.Dead($"No job is registered with the name '{envelope.Name}'."), hasFailed: false, TimeSpan.Zero);
+            return Finish(
+                envelope.Name,
+                JobAttemptOutcome.Dead($"No job is registered with the name '{envelope.Name}'."),
+                hasFailed: false,
+                TimeSpan.Zero);
         }
 
         JobInvocation invocation;
@@ -49,7 +58,9 @@ internal sealed class JobExecutor(
         IDisposable restored;
         try
         {
-            restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(envelope.Context, scope.ServiceProvider);
+            restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+                envelope.Context,
+                scope.ServiceProvider);
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException)
         {
@@ -61,7 +72,12 @@ internal sealed class JobExecutor(
             using var activity = StartActivity(envelope, jobId, attempt);
             var started = time.GetTimestamp();
             var context = new JobContext(jobId, envelope.Name, attempt, envelope.ScheduledFor);
-            var (outcome, failure) = await RunAsync(invocation, scope.ServiceProvider, context, registration, cancellationToken);
+            var (outcome, failure) = await RunAsync(
+                invocation,
+                scope.ServiceProvider,
+                context,
+                registration,
+                cancellationToken);
             var hasFailed = outcome.Kind is JobAttemptOutcomeKind.Retry or JobAttemptOutcomeKind.Dead;
             if (activity is not null)
             {
@@ -81,7 +97,10 @@ internal sealed class JobExecutor(
         }
     }
 
-    public async Task TriggerRecurringAsync(RecurringJobDefinition definition, DateTimeOffset occurrence, CancellationToken cancellationToken)
+    public async Task TriggerRecurringAsync(
+        RecurringJobDefinition definition,
+        DateTimeOffset occurrence,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(definition);
 
@@ -106,19 +125,38 @@ internal sealed class JobExecutor(
             return;
         }
 
-        foreach (var tenant in await scope.ServiceProvider.GetRequiredService<ITenantCatalog>().GetAllAsync(cancellationToken))
+        foreach (var tenant in await scope.ServiceProvider.GetRequiredService<ITenantCatalog>().GetAllAsync(
+            cancellationToken))
         {
-            var tenantContext = new Dictionary<string, string>(context, StringComparer.Ordinal) { [ContextHeaders.TenantId] = tenant.Id.Value };
-            await EnqueueForTenantAsync(definition, tenant.Id, new JobEnvelope(definition.JobName, definition.ArgsJson, tenantContext, occurrence), cancellationToken);
+            var tenantContext = new Dictionary<string, string>(context, StringComparer.Ordinal)
+            {
+                [ContextHeaders.TenantId] = tenant.Id.Value
+            };
+            await EnqueueForTenantAsync(
+                definition,
+                tenant.Id,
+                new JobEnvelope(definition.JobName, definition.ArgsJson, tenantContext, occurrence),
+                cancellationToken);
         }
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "One tenant's failure must not stop the others; it is logged.")]
-    private async Task EnqueueForTenantAsync(RecurringJobDefinition definition, TenantId tenant, JobEnvelope envelope, CancellationToken cancellationToken)
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "One tenant's failure must not stop the others; it is logged.")]
+    private async Task EnqueueForTenantAsync(
+        RecurringJobDefinition definition,
+        TenantId tenant,
+        JobEnvelope envelope,
+        CancellationToken cancellationToken)
     {
         try
         {
-            await backend.EnqueueAsync(envelope, runAt: null, DeduplicationKeys.ForRecurring(tenant, definition.Id), cancellationToken);
+            await backend.EnqueueAsync(
+                envelope,
+                runAt: null,
+                DeduplicationKeys.ForRecurring(tenant, definition.Id),
+                cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -126,9 +164,16 @@ internal sealed class JobExecutor(
         }
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of a job is an outcome for the adapter, never an exception.")]
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Any failure of a job is an outcome for the adapter, never an exception.")]
     private async Task<(JobAttemptOutcome Outcome, Exception? Failure)> RunAsync(
-        JobInvocation invocation, IServiceProvider scope, JobContext context, JobRegistration registration, CancellationToken cancellationToken)
+        JobInvocation invocation,
+        IServiceProvider scope,
+        JobContext context,
+        JobRegistration registration,
+        CancellationToken cancellationToken)
     {
         JobOutcome outcome;
         try
@@ -157,7 +202,9 @@ internal sealed class JobExecutor(
         return (Carry(outcome, context, registration), null);
     }
 
-    /// <summary>A returned outcome: no exception, but <c>Retry</c> and <c>Rejected</c> fail the attempt like one.</summary>
+    /// <summary>
+    /// A returned outcome: no exception, but <c>Retry</c> and <c>Rejected</c> fail the attempt like one.
+    /// </summary>
     private JobAttemptOutcome Carry(JobOutcome outcome, JobContext context, JobRegistration registration)
     {
         if (outcome.Kind == JobOutcomeKind.Succeeded)
@@ -168,7 +215,8 @@ internal sealed class JobExecutor(
 
         var error = outcome.Error is { } domainError
             ? $"{domainError.Code}: {domainError}"
-            : $"{context.Name} returned no outcome (default(JobOutcome)); return JobOutcome.Succeeded, Retry or Reject.";
+            : $"{context.Name} returned no outcome (default(JobOutcome)); return JobOutcome.Succeeded, Retry or "
+                + "Reject.";
         if (outcome.Kind == JobOutcomeKind.Rejected || context.Attempt >= PolicyOf(registration).MaxAttempts)
         {
             JobsLog.DeadByOutcome(logger, context.Name, context.JobId, context.Attempt, outcome.ToString());
@@ -180,13 +228,16 @@ internal sealed class JobExecutor(
         return JobAttemptOutcome.Retry(delay, error);
     }
 
-    private JobRetryPolicy PolicyOf(JobRegistration registration) => registration.RetryPolicy ?? options.DefaultRetryPolicy;
+    private JobRetryPolicy PolicyOf(JobRegistration registration) =>
+        registration.RetryPolicy ?? options.DefaultRetryPolicy;
 
-    private TimeSpan RetryDelay(JobRegistration registration, int attempt) => PolicyOf(registration).GetRetryDelay(attempt, options.RandomSource());
+    private TimeSpan RetryDelay(JobRegistration registration, int attempt) =>
+        PolicyOf(registration).GetRetryDelay(attempt, options.RandomSource());
 
     private static Activity? StartActivity(JobEnvelope envelope, string jobId, int attempt)
     {
-        // The context restore continues the captured trace only when Moderato.Context is sampled; otherwise continue it here.
+        // The context restore continues the captured trace only when Moderato.Context is sampled; otherwise continue it
+        // here.
         var parent = default(ActivityContext);
         if (Activity.Current?.Source.Name != ContextTelemetry.ActivitySourceName
             && envelope.Context.TryGetValue(ContextHeaders.TraceParent, out var traceParent))
@@ -207,7 +258,11 @@ internal sealed class JobExecutor(
     private JobAttemptOutcome Unreadable(JobEnvelope envelope, string jobId, Exception exception)
     {
         JobsLog.Unreadable(logger, exception, envelope.Name, jobId);
-        return Finish(envelope.Name, JobAttemptOutcome.Dead($"{exception.GetType().FullName}: {exception.Message}"), hasFailed: true, TimeSpan.Zero);
+        return Finish(
+            envelope.Name,
+            JobAttemptOutcome.Dead($"{exception.GetType().FullName}: {exception.Message}"),
+            hasFailed: true,
+            TimeSpan.Zero);
     }
 
     private JobAttemptOutcome Finish(string jobName, JobAttemptOutcome outcome, bool hasFailed, TimeSpan duration)

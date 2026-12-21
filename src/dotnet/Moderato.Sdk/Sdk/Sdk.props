@@ -82,6 +82,7 @@
     <PackageVersion Include="Moderato.EntityFrameworkCore.Auditing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.StronglyTypedValues" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Idempotency" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Querying" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />
@@ -104,5 +105,7 @@
     <PackageVersion Include="Moderato.Layer.Module" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Authorization" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

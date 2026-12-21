@@ -1,5 +1,6 @@
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Testing;
 using static Catalog.Domain.Tests.StoredPerformances;
@@ -26,7 +27,7 @@ public sealed class ChangingAPerformance
     [Fact]
     public void A_cancelled_performance_keeps_its_title()
     {
-        var error = Cancelled().Retitle(Giselle).AssertFailure().Is<PerformanceClosedError>();
+        var error = Cancelled().Retitle(Giselle).AssertFailure().Is<PerformanceErrors.Closed>();
 
         Assert.Equal(PerformanceState.Cancelled, error.State);
     }
@@ -49,7 +50,7 @@ public sealed class ChangingAPerformance
         var other = Slot(Tomorrow().End.AddHours(1), Tomorrow().End.AddHours(3));
         var later = PerformanceTimes.FromStorage(Tomorrow().Start.AddHours(1), Tomorrow().End.AddHours(1));
 
-        Draft().Reschedule(later, [other], _time).AssertFailure().Is<PerformanceOverlapsError>();
+        Draft().Reschedule(later, [other], _time).AssertFailure().Is<PerformanceErrors.Overlaps>();
     }
 
     [Fact]
@@ -57,7 +58,7 @@ public sealed class ChangingAPerformance
     {
         var past = PerformanceTimes.FromStorage(Now.AddHours(-2), Now.AddHours(-1));
 
-        Draft().Reschedule(past, [], _time).AssertFailure().Is<PerformanceStartNotInFutureError>();
+        Draft().Reschedule(past, [], _time).AssertFailure().Is<PerformanceErrors.StartNotInFuture>();
     }
 
     [Fact]
@@ -66,7 +67,7 @@ public sealed class ChangingAPerformance
         var performance = OnSale();
         var later = PerformanceTimes.FromStorage(Tomorrow().Start.AddDays(1), Tomorrow().End.AddDays(1));
 
-        var error = performance.Reschedule(later, [], _time).AssertFailure().Is<PerformanceNotDraftError>();
+        var error = performance.Reschedule(later, [], _time).AssertFailure().Is<PerformanceErrors.NotDraft>();
 
         Assert.Equal(PerformanceState.OnSale, error.State);
         Assert.Equal(Tomorrow(), performance.Times);

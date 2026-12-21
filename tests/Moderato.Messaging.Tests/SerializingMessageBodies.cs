@@ -5,8 +5,9 @@ using Moderato.StronglyTypedValues;
 namespace Moderato.Messaging.Tests;
 
 /// <summary>
-/// Message bodies respect required constructor parameters and nullable annotations (ADR-0042): an absent value object is
-/// poison instead of an unvalidated <c>default</c>, and a <c>null</c> in a non-nullable member fails on write (in <c>Publish</c>).
+/// Message bodies respect required constructor parameters and nullable annotations (ADR-0042): an absent value object
+/// is poison instead of an unvalidated <c>default</c>, and a <c>null</c> in a non-nullable member fails on write (in
+/// <c>Publish</c>).
 /// </summary>
 public sealed class SerializingMessageBodies
 {
@@ -18,14 +19,17 @@ public sealed class SerializingMessageBodies
 
     [Fact]
     public void A_null_in_a_non_nullable_member_is_rejected_on_write() =>
-        Assert.ThrowsAny<JsonException>(() => JsonSerializer.Serialize(new VoucherIssued(VoucherCode.Create("ABC").Value, null!), _options));
+        Assert.ThrowsAny<JsonException>(
+            () => JsonSerializer.Serialize(new VoucherIssued(VoucherCode.Create("ABC").Value, null!), _options));
 
     [Fact]
     public void A_complete_body_round_trips()
     {
         var message = new VoucherIssued(VoucherCode.Create("ABC").Value, "x");
 
-        Assert.Equal(message, JsonSerializer.Deserialize<VoucherIssued>(JsonSerializer.Serialize(message, _options), _options));
+        Assert.Equal(
+            message,
+            JsonSerializer.Deserialize<VoucherIssued>(JsonSerializer.Serialize(message, _options), _options));
     }
 }
 
@@ -38,7 +42,8 @@ public sealed record VoucherIssued(VoucherCode Code, string Note);
 [ValueObject<string>]
 public readonly partial record struct VoucherCode
 {
-    private static InvalidVoucherCodeError? Validate(string value) => value.Length == 3 ? null : new InvalidVoucherCodeError();
+    private static InvalidVoucherCodeError? Validate(string value) =>
+        value.Length == 3 ? null : new InvalidVoucherCodeError();
 }
 
 /// <summary>The voucher code is not valid.</summary>

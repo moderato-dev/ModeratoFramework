@@ -5,8 +5,8 @@ using Moderato.Testing;
 namespace Moderato.AspNetCore.ETags.Tests;
 
 /// <summary>
-/// PATCH = JSON Patch with a <c>test</c> per changed field on its original value, then <c>replace</c>. A failing <c>test</c> is a
-/// conflict naming the field (409); the document is checked before anything changes.
+/// PATCH = JSON Patch with a <c>test</c> per changed field on its original value, then <c>replace</c>. A failing
+/// <c>test</c> is a conflict naming the field (409); the document is checked before anything changes.
 /// </summary>
 public sealed class ApplyingAJsonPatch
 {
@@ -68,7 +68,9 @@ public sealed class ApplyingAJsonPatch
             [ { "op": "replace", "path": "/name", "value": "Savings" }, { "op": "test", "path": "/name", "value": "Checking" } ]
             """);
 
-        Assert.Equal(InvalidPatchError.TestMissing, patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>().Reason);
+        Assert.Equal(
+            InvalidPatchError.TestMissing,
+            patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>().Reason);
     }
 
     [Fact]
@@ -79,7 +81,9 @@ public sealed class ApplyingAJsonPatch
               { "op": "replace", "path": "/address/city", "value": "Bruges" } ]
             """);
 
-        Assert.Equal(new AddressPatch { City = "Bruges", Street = "Veldstraat 1" }, patch.ApplyWithTests(Current).AssertSuccess().Address);
+        Assert.Equal(
+            new AddressPatch { City = "Bruges", Street = "Veldstraat 1" },
+            patch.ApplyWithTests(Current).AssertSuccess().Address);
     }
 
     [Theory]
@@ -89,9 +93,12 @@ public sealed class ApplyingAJsonPatch
     [InlineData("""{ "op": "copy", "from": "/name", "path": "/tags/0" }""")]
     public void Refuses_operations_other_than_test_and_replace(string operation)
     {
-        var patch = Parse<AccountPatch>($$"""[ { "op": "test", "path": "/tags", "value": ["daily"] }, {{operation}} ]""");
+        var patch = Parse<AccountPatch>(
+            $$"""[ { "op": "test", "path": "/tags", "value": ["daily"] }, {{operation}} ]""");
 
-        Assert.Equal(InvalidPatchError.OperationNotSupported, patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>().Reason);
+        Assert.Equal(
+            InvalidPatchError.OperationNotSupported,
+            patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>().Reason);
     }
 
     [Fact]
@@ -101,7 +108,9 @@ public sealed class ApplyingAJsonPatch
             [ { "op": "test", "path": "/nickname", "value": null }, { "op": "replace", "path": "/nickname", "value": "Sav" } ]
             """);
 
-        Assert.Equal(new InvalidPatchError("/nickname", InvalidPatchError.PathNotFound), patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>());
+        Assert.Equal(
+            new InvalidPatchError("/nickname", InvalidPatchError.PathNotFound),
+            patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>());
     }
 
     [Fact]
@@ -111,7 +120,9 @@ public sealed class ApplyingAJsonPatch
             [ { "op": "test", "path": "/owner", "value": 7 }, { "op": "replace", "path": "/owner", "value": "not a number" } ]
             """);
 
-        Assert.Equal(new InvalidPatchError("/owner", InvalidPatchError.ValueInvalid), patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>());
+        Assert.Equal(
+            new InvalidPatchError("/owner", InvalidPatchError.ValueInvalid),
+            patch.ApplyWithTests(Current).AssertFailure().Is<InvalidPatchError>());
     }
 
     [Fact]

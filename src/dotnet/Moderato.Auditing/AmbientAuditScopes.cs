@@ -5,10 +5,13 @@ using Moderato.Auditing.Primitives;
 namespace Moderato.Auditing;
 
 /// <summary>
-/// The ambient audit scope (singleton): an <see cref="AsyncLocal{T}"/>, so it flows into awaited calls and tasks started
-/// inside it, and not into flows that started before it.
+/// The ambient audit scope (singleton): an <see cref="AsyncLocal{T}"/>, so it flows into awaited calls and tasks
+/// started inside it, and not into flows that started before it.
 /// </summary>
-internal sealed class AmbientAuditScopes(TimeProvider time) : IAuditContext, IAuditScopeFactory
+internal sealed class AmbientAuditScopes(
+    TimeProvider time
+) : IAuditContext,
+    IAuditScopeFactory
 {
     private const string KeyPrefix = "audit.";
 
@@ -29,7 +32,9 @@ internal sealed class AmbientAuditScopes(TimeProvider time) : IAuditContext, IAu
     {
         if (!IsKey(key))
         {
-            throw new ArgumentException($"'{key}' is not an audit key: it starts with '{KeyPrefix}' (audit.accounts.opened).", nameof(key));
+            throw new ArgumentException(
+                $"'{key}' is not an audit key: it starts with '{KeyPrefix}' (audit.accounts.opened).",
+                nameof(key));
         }
 
         var copy = new Dictionary<string, AuditValue>(StringComparer.Ordinal);
@@ -52,7 +57,8 @@ internal sealed class AmbientAuditScopes(TimeProvider time) : IAuditContext, IAu
         AuditScopeId? parentId,
         string key,
         IReadOnlyDictionary<string, AuditValue> parameters,
-        string? traceId) : IAuditScope
+        string? traceId
+    ) : IAuditScope
     {
         public AuditScopeId Id { get; } = id;
 

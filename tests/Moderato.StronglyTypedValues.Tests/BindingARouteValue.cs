@@ -5,7 +5,8 @@ namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
 /// Minimal APIs bind a route or query value to any <see cref="IParsable{TSelf}"/> via
-/// <c>TryParse(string, IFormatProvider, out T)</c> with the invariant culture: <c>/accounts/{accountId}</c> binds <c>AccountId</c>.
+/// <c>TryParse(string, IFormatProvider, out T)</c> with the invariant culture: <c>/accounts/{accountId}</c> binds
+/// <c>AccountId</c>.
 /// </summary>
 public sealed class BindingARouteValue
 {

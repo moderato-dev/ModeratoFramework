@@ -8,7 +8,7 @@ public enum AccountNameProblem
     /// <summary>Empty or white space.</summary>
     Empty,
 
-    /// <summary>Longer than <see cref="AccountConstants.NameMaxLength"/>.</summary>
+    /// <summary>Longer than <see cref="Moderato.Contracts.StringLengths.Name"/>.</summary>
     TooLong,
 
     /// <summary>Characters outside <see cref="AccountConstants.NamePattern"/>.</summary>

@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Catalog.Application.Contracts.Halls;
 
-/// <summary>The hall's new seating; replaces the old one (not while performances are still to come in the hall).</summary>
+/// <summary>
+/// The hall's new seating; replaces the old one (not while performances are still to come in the hall).
+/// </summary>
 public sealed record ChangeHallLayoutRequest
 {
     /// <summary>The zones, in order.</summary>

@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class CreateHallOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private const string Route = "/api/catalog/halls";
 
@@ -17,7 +19,9 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
     {
         using var manager = api.Manager();
 
-        using var response = await manager.PostWithKeyAsync(Route, new CreateHallRequest { Name = "Main hall", Zones = CatalogCalls.SmallHall() });
+        using var response = await manager.PostWithKeyAsync(
+            Route,
+            new CreateHallRequest { Name = "Main hall", Zones = CatalogCalls.SmallHall() });
 
         var location = await response.AssertCreatedAsync();
         using var read = await manager.SendAsync(HttpMethod.Get, location.PathAndQuery);
@@ -31,7 +35,9 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
     {
         using var manager = api.Manager();
 
-        using var response = await manager.PostWithKeyAsync(Route, new CreateHallRequest { Name = "   ", Zones = CatalogCalls.SmallHall() });
+        using var response = await manager.PostWithKeyAsync(
+            Route,
+            new CreateHallRequest { Name = "   ", Zones = CatalogCalls.SmallHall() });
 
         await response.AssertValidationProblemAsync("Name");
     }
@@ -42,7 +48,9 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
         using var manager = api.Manager();
         manager.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
 
-        using var response = await manager.PostWithKeyAsync(Route, new CreateHallRequest { Name = "Arena", Zones = CatalogCalls.HallOf(501) });
+        using var response = await manager.PostWithKeyAsync(
+            Route,
+            new CreateHallRequest { Name = "Arena", Zones = CatalogCalls.HallOf(501) });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.capacity-exceeded");
         Assert.Equal((501, 500), (problem.GetParameter<int>("actual"), problem.GetParameter<int>("maximum")));
@@ -59,7 +67,9 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
             new() { Name = "Balcony", Rows = [new() { Label = "B", Seats = ["A2"] }] },
         };
 
-        using var response = await manager.PostWithKeyAsync(Route, new CreateHallRequest { Name = "Twice", Zones = zones });
+        using var response = await manager.PostWithKeyAsync(
+            Route,
+            new CreateHallRequest { Name = "Twice", Zones = zones });
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.layout-invalid");
         Assert.Equal("Seat A2 appears more than once in the hall.", problem.Detail);
@@ -76,7 +86,9 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
         using var first = await manager.PostWithKeyAsync(Route, request, key);
         using var second = await manager.PostWithKeyAsync(Route, request, key);
 
-        Assert.Equal((await first.ReadAsync<CreateHallResponse>()).HallId, (await second.ReadAsync<CreateHallResponse>()).HallId);
+        Assert.Equal(
+            (await first.ReadAsync<CreateHallResponse>()).HallId,
+            (await second.ReadAsync<CreateHallResponse>()).HallId);
         Assert.Equal("true", Assert.Single(second.Headers.GetValues("Idempotent-Replayed")));
         using var list = await manager.SendAsync(HttpMethod.Get, $"{Route}?search={name}");
         Assert.Equal(1, (await list.ReadAsync<PagedResult<HallListItem>>()).TotalItems);
@@ -92,7 +104,9 @@ public sealed class CreateHallOverHttp(CatalogApi api) : IClassFixture<CatalogAp
         using var forbidden = await reader.PostWithKeyAsync(Route, request);
         using var unauthorized = await anonymous.PostWithKeyAsync(Route, request);
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
         Assert.Contains(CatalogPermissions.HallsManage, CatalogPermissions.All);
     }
 }

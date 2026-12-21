@@ -6,7 +6,10 @@ namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : IClassFixture<OutboxDatabase>, IAsyncDisposable
+public sealed class RecordingDeliveriesInTheInbox(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>,
+    IAsyncDisposable
 {
     private const string Subscription = "orders.payments.payment-succeeded.v1";
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
@@ -20,7 +23,8 @@ public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : ICl
 
     public async ValueTask DisposeAsync()
     {
-        if (_stores is not null) await _stores.DisposeAsync();
+        if (_stores is not null)
+            await _stores.DisposeAsync();
     }
 
     [Fact]
@@ -76,7 +80,9 @@ public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : ICl
         await inbox.CompleteAsync(Subscription, messageId, Token);
 
         Assert.Equal(1, await CountInboxRowsAsync(messageId));
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 204"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 204"));
     }
 
     [Fact]
@@ -94,7 +100,9 @@ public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : ICl
         await Assert.ThrowsAsync<DbUpdateException>(() => second.SaveChangesAsync(Token));
 
         Assert.False(await Stores.OpenInbox().TryBeginAsync(Subscription, messageId, Token));
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 206"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = 206"));
     }
 
     [Fact]
@@ -123,5 +131,8 @@ public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : ICl
     }
 
     private Task<int> CountInboxRowsAsync(Guid messageId) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.InboxMessages WHERE MessageId = @id", ("@id", messageId));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM orders.InboxMessages WHERE MessageId = @id",
+            ("@id", messageId));
 }

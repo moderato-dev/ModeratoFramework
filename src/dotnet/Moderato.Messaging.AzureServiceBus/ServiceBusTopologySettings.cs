@@ -3,8 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace Moderato.Messaging.AzureServiceBus;
 
 /// <summary>
-/// The entity settings of the topology, the same for every topic and subscription. Fixed by design (not settings): sessions on every
-/// subscription (ordering per partition key), duplicate detection on every topic, dead-lettering on expiry.
+/// The entity settings of the topology, the same for every topic and subscription. Fixed by design (not settings):
+/// sessions on every subscription (ordering per partition key), duplicate detection on every topic, dead-lettering on
+/// expiry.
 /// </summary>
 public sealed class ServiceBusTopologySettings
 {
@@ -17,8 +18,8 @@ public sealed class ServiceBusTopologySettings
     public TimeSpan LockDuration { get; set; } = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// How long a topic remembers message IDs: a resend within it (relay crash after send, before mark) is dropped by the broker.
-    /// The inbox catches what arrives later.
+    /// How long a topic remembers message IDs: a resend within it (relay crash after send, before mark) is dropped by
+    /// the broker. The inbox catches what arrives later.
     /// </summary>
     [Range(typeof(TimeSpan), "00:00:20", "7.00:00:00")]
     public TimeSpan DuplicateDetectionWindow { get; set; } = TimeSpan.FromMinutes(10);

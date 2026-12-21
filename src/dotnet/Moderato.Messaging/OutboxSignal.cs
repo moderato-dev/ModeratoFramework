@@ -2,7 +2,9 @@ using System.Threading.Channels;
 
 namespace Moderato.Messaging;
 
-/// <summary>One pending wake-up at most: notifications while the relay works collapse into one extra pass, none is lost.</summary>
+/// <summary>
+/// One pending wake-up at most: notifications while the relay works collapse into one extra pass, none is lost.
+/// </summary>
 internal sealed class OutboxSignal : IOutboxSignal
 {
     private readonly Channel<bool> _wakeUps = Channel.CreateBounded<bool>(

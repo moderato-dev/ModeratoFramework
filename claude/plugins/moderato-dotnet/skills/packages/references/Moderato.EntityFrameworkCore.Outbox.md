@@ -20,13 +20,13 @@ services.AddMessaging("orders", m => m
     .Publishes<OrderPlacedIntegrationEvent>()
     .UseEntityFrameworkOutbox<OrdersDbContext>());
 
-// Repository (one use case = one SaveChanges): row + message commit together, or neither
-db.Orders.Add(new OrderRow { Id = orderId, Amount = amount });
-outbox.Publish(new OrderPlacedIntegrationEvent(orderId, amount), orderId.ToString(CultureInfo.InvariantCulture));
+// Repository (one use case = one SaveChanges): aggregate + message commit together, or neither
+db.Orders.Add(order);                           // the aggregate, mapped directly (ADR-0050)
+outbox.Publish(new OrderPlacedIntegrationEvent(order.Id, order.Amount), order.Id.ToString(CultureInfo.InvariantCulture));
 await db.SaveChangesAsync(cancellationToken);   // then the relay is nudged
 
 // Consuming module: the handler's own save commits the effect and the inbox row
-db.Shipments.Add(new ShipmentRow { OrderId = integrationEvent.OrderId, Amount = integrationEvent.Amount });
+db.Shipments.Add(Shipment.Prepare(integrationEvent.OrderId, integrationEvent.Amount));
 await db.SaveChangesAsync(cancellationToken);
 return MessageOutcome.Handled;
 ```

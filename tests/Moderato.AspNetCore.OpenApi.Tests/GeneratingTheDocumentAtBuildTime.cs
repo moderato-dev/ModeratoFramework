@@ -8,8 +8,8 @@ using Microsoft.Extensions.Options;
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
 /// <summary>
-/// <c>dotnet build</c> writes the document by starting the host with a mock server (GetDocument.Insider): settings that only a
-/// deployed host has (secrets, partner addresses) are missing there, so start-up validation must not stop it.
+/// <c>dotnet build</c> writes the document by starting the host with a mock server (GetDocument.Insider): settings that
+/// only a deployed host has (secrets, partner addresses) are missing there, so start-up validation must not stop it.
 /// </summary>
 public sealed class GeneratingTheDocumentAtBuildTime
 {
@@ -20,7 +20,8 @@ public sealed class GeneratingTheDocumentAtBuildTime
 
         await app.StartAsync(TestContext.Current.CancellationToken);
 
-        Assert.NotNull(await OpenApiDocuments.GetAsync(app.Services, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.NotNull(
+            await OpenApiDocuments.GetAsync(app.Services, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -28,7 +29,8 @@ public sealed class GeneratingTheDocumentAtBuildTime
     {
         await using var app = Host(isGeneratingDocument: false);
 
-        await Assert.ThrowsAsync<OptionsValidationException>(() => app.StartAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<OptionsValidationException>(
+            () => app.StartAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -50,7 +52,10 @@ public sealed class GeneratingTheDocumentAtBuildTime
         return app;
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the options system.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the options system.")]
     private sealed class PartnerOptions
     {
         [Required]

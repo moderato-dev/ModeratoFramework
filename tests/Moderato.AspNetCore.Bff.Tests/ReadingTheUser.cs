@@ -21,20 +21,31 @@ public sealed class ReadingTheUser
     public async Task The_user_has_exactly_the_shape_the_shell_expects()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan Janssens") { Email = "jan@example.test", Tenant = "acme", Roles = ["teller"] });
+        using var browser = await app.SignedInBrowserAsync(
+            new FakeOidcUser("u-1", "Jan Janssens")
+            {
+                Email = "jan@example.test",
+                Tenant = "acme",
+                Roles = ["teller"]
+            });
 
         using var response = await browser.FetchAsync("/bff/user");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var user = json.RootElement;
-        Assert.Equal(["sub", "name", "email", "tenantId", "permissions", "logoutUrl"], user.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(
+            ["sub", "name", "email", "tenantId", "permissions", "logoutUrl"],
+            user.EnumerateObject().Select(property => property.Name));
         Assert.Equal("u-1", user.GetProperty("sub").GetString());
         Assert.Equal("Jan Janssens", user.GetProperty("name").GetString());
         Assert.Equal("jan@example.test", user.GetProperty("email").GetString());
         Assert.Equal("acme", user.GetProperty("tenantId").GetString());
-        Assert.Equal([BffApp.OpenAccounts, BffApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.Equal(
+            [BffApp.OpenAccounts, BffApp.ReadAccounts],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
         Assert.StartsWith("/bff/logout?sid=", user.GetProperty("logoutUrl").GetString(), StringComparison.Ordinal);
     }
 
@@ -46,8 +57,11 @@ public sealed class ReadingTheUser
 
         using var response = await browser.FetchAsync("/bff/user");
 
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(["sub", "name", "permissions", "logoutUrl"], json.RootElement.EnumerateObject().Select(property => property.Name));
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            ["sub", "name", "permissions", "logoutUrl"],
+            json.RootElement.EnumerateObject().Select(property => property.Name));
         Assert.Empty(json.RootElement.GetProperty("permissions").EnumerateArray());
     }
 

@@ -7,7 +7,9 @@ namespace Moderato.StronglyTypedValues.Generators;
 /// <summary>Turns one <c>[ValueObject&lt;TValue&gt;]</c> type into a <see cref="ValueObjectCandidate"/>.</summary>
 internal static class ValueObjectParser
 {
-    public static ValueObjectCandidate Parse(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
+    public static ValueObjectCandidate Parse(
+        GeneratorAttributeSyntaxContext context,
+        CancellationToken cancellationToken)
     {
         var type = (INamedTypeSymbol)context.TargetSymbol;
         var declaration = (TypeDeclarationSyntax)context.TargetNode;
@@ -15,7 +17,8 @@ internal static class ValueObjectParser
         var diagnostics = new List<DiagnosticInfo>();
 
         void Report(DiagnosticDescriptor descriptor, params string[] arguments) =>
-            diagnostics.Add(new DiagnosticInfo(descriptor, location, new EquatableArray<string>([type.Name, .. arguments])));
+            diagnostics.Add(
+                new DiagnosticInfo(descriptor, location, new EquatableArray<string>([type.Name, .. arguments])));
 
         if (type.ContainingType is not null || type.IsGenericType || type.IsFileLocal)
         {
@@ -64,7 +67,8 @@ internal static class ValueObjectParser
         }
 
         var all = new EquatableArray<DiagnosticInfo>(diagnostics);
-        if (kind is null || error is null || diagnostics.Any(diagnostic => diagnostic.Descriptor.DefaultSeverity == DiagnosticSeverity.Error))
+        if (kind is null || error is null || diagnostics.Any(
+            diagnostic => diagnostic.Descriptor.DefaultSeverity == DiagnosticSeverity.Error))
         {
             return new ValueObjectCandidate(null, all);
         }
@@ -75,17 +79,27 @@ internal static class ValueObjectParser
             type.DeclaredAccessibility == Accessibility.Public ? "public" : "internal",
             type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             kind.Value,
-            error.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            HasNormalize: type.GetMembers("Normalize").OfType<IMethodSymbol>().Any(method => IsNormalize(method, valueType!)),
+            error.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(
+                SymbolDisplayFormat.FullyQualifiedFormat),
+            HasNormalize: type.GetMembers("Normalize").OfType<IMethodSymbol>().Any(
+                method => IsNormalize(method, valueType!)),
             AuthorMembers(type, valueType!),
-            GeneratesJsonConverter: !type.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == "System.Text.Json.Serialization.JsonConverterAttribute"));
+            GeneratesJsonConverter: !type.GetAttributes().Any(
+                attribute =>
+                    attribute.AttributeClass?.ToDisplayString()
+                        == "System.Text.Json.Serialization.JsonConverterAttribute"));
         return new ValueObjectCandidate(model, all);
     }
 
-    /// <summary>The error type of <c>static TError? Validate(TValue value)</c> when TError derives from <c>DomainError</c>.</summary>
+    /// <summary>
+    /// The error type of <c>static TError? Validate(TValue value)</c> when TError derives from <c>DomainError</c>.
+    /// </summary>
     private static ITypeSymbol? FindValidate(INamedTypeSymbol type, ITypeSymbol valueType) =>
         type.GetMembers("Validate").OfType<IMethodSymbol>()
-            .Where(method => IsHook(method, valueType) && method.ReturnType.IsReferenceType && DerivesFrom(method.ReturnType, "Moderato.Results.DomainError"))
+            .Where(
+                method => IsHook(method, valueType) && method.ReturnType.IsReferenceType && DerivesFrom(
+                    method.ReturnType,
+                    "Moderato.Results.DomainError"))
             .Select(method => method.ReturnType)
             .FirstOrDefault();
 
@@ -100,7 +114,8 @@ internal static class ValueObjectParser
     private static EquatableArray<string> AuthorMembers(INamedTypeSymbol type, ITypeSymbol valueType)
     {
         bool Has(string name, int parameters, Func<IMethodSymbol, bool> match) =>
-            type.GetMembers(name).OfType<IMethodSymbol>().Any(method => !method.IsImplicitlyDeclared && method.Parameters.Length == parameters && match(method));
+            type.GetMembers(name).OfType<IMethodSymbol>().Any(
+                method => !method.IsImplicitlyDeclared && method.Parameters.Length == parameters && match(method));
 
         var keys = new List<string>();
         void Add(string key, bool written)
@@ -113,11 +128,23 @@ internal static class ValueObjectParser
 
         Add("IsDefault", type.GetMembers("IsDefault").Any(member => !member.IsImplicitlyDeclared));
         Add("Create", Has("Create", 1, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
-        Add("TryCreate", Has("TryCreate", 3, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
+        Add(
+            "TryCreate",
+            Has("TryCreate", 3, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
         Add("From", Has("From", 1, method => method.IsStatic && SameType(method.Parameters[0].Type, valueType)));
-        Add("Parse:string", Has("Parse", 2, method => method.IsStatic && method.Parameters[0].Type.SpecialType == SpecialType.System_String));
+        Add(
+            "Parse:string",
+            Has(
+                "Parse",
+                2,
+                method => method.IsStatic && method.Parameters[0].Type.SpecialType == SpecialType.System_String));
         Add("Parse:span", Has("Parse", 2, method => method.IsStatic && IsCharSpan(method.Parameters[0].Type)));
-        Add("TryParse:string", Has("TryParse", 3, method => method.IsStatic && method.Parameters[0].Type.SpecialType == SpecialType.System_String));
+        Add(
+            "TryParse:string",
+            Has(
+                "TryParse",
+                3,
+                method => method.IsStatic && method.Parameters[0].Type.SpecialType == SpecialType.System_String));
         Add("TryParse:span", Has("TryParse", 3, method => method.IsStatic && IsCharSpan(method.Parameters[0].Type)));
         Add("ToString", Has("ToString", 0, method => !method.IsStatic));
         Add("Equals", Has("Equals", 1, method => !method.IsStatic && SameType(method.Parameters[0].Type, type)));
@@ -126,13 +153,18 @@ internal static class ValueObjectParser
     }
 
     private static bool IsCharSpan(ITypeSymbol type) =>
-        type is INamedTypeSymbol { Name: "ReadOnlySpan", TypeArguments.Length: 1 } span && span.TypeArguments[0].SpecialType == SpecialType.System_Char;
+        type is INamedTypeSymbol { Name: "ReadOnlySpan", TypeArguments.Length: 1 } span && span.TypeArguments[
+            0].SpecialType == SpecialType.System_Char;
 
     private static bool SameType(ITypeSymbol left, ITypeSymbol right) =>
-        SymbolEqualityComparer.Default.Equals(left.WithNullableAnnotation(NullableAnnotation.NotAnnotated), right.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
+        SymbolEqualityComparer.Default.Equals(
+            left.WithNullableAnnotation(NullableAnnotation.NotAnnotated),
+            right.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
 
     private static bool IsHook(IMethodSymbol method, ITypeSymbol valueType) =>
-        method is { IsStatic: true, Parameters.Length: 1 } && SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated), valueType.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
+        method is { IsStatic: true, Parameters.Length: 1 } && SymbolEqualityComparer.Default.Equals(
+            method.Parameters[0].Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated),
+            valueType.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
 
     private static bool DerivesFrom(ITypeSymbol type, string baseName)
     {
@@ -151,7 +183,9 @@ internal static class ValueObjectParser
         type.InstanceConstructors.Any(constructor => !constructor.IsImplicitlyDeclared);
 
     private static bool HasInstanceState(INamedTypeSymbol type) =>
-        type.GetMembers().Any(member => member is IFieldSymbol or IPropertySymbol && member is { IsStatic: false, IsImplicitlyDeclared: false });
+        type.GetMembers().Any(
+            member => member is IFieldSymbol or IPropertySymbol
+                && member is { IsStatic: false, IsImplicitlyDeclared: false });
 
     private static IdValueKind? KindOf(ITypeSymbol type) => type switch
     {
@@ -159,8 +193,14 @@ internal static class ValueObjectParser
         { SpecialType: SpecialType.System_Int64 } => IdValueKind.Int64,
         { SpecialType: SpecialType.System_Decimal } => IdValueKind.Decimal,
         { SpecialType: SpecialType.System_String } => IdValueKind.String,
-        { Name: "Guid", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } } => IdValueKind.Guid,
-        { Name: "DateOnly", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } } => IdValueKind.DateOnly,
+        {
+            Name: "Guid",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+        } => IdValueKind.Guid,
+        {
+            Name: "DateOnly",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+        } => IdValueKind.DateOnly,
         _ => null,
     };
 }

@@ -1,15 +1,18 @@
 using System.Net;
+using Moderato.Testing.Integration;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.Seatings;
 
 [Trait("Category", "slow")]
-public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class GetSeatMapOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
-    private static string Route(PerformanceId performanceId) => $"/api/reservations/performances/{performanceId}/seat-map";
+    private static string Route(PerformanceId performanceId) =>
+        $"/api/reservations/performances/{performanceId}/seat-map";
 
     [Fact]
     public async Task A_performance_put_on_sale_has_every_seat_free_at_Catalogs_base_prices()
@@ -20,8 +23,12 @@ public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<Rese
         var seatMap = await customer.GetSeatMapAsync(performanceId);
 
         Assert.Equal(8, seatMap.Seats.Count);
-        Assert.All(seatMap.Seats, seat => Assert.Equal((SeatState.Free, "Stalls", "S"), (seat.State, seat.Zone, seat.Row)));
-        Assert.Equal((PriceLevel.Normal, 0, (SalesClosedReason?)null), (seatMap.PriceLevel, seatMap.OccupancyPercentage, seatMap.ClosedReason));
+        Assert.All(
+            seatMap.Seats,
+            seat => Assert.Equal((SeatState.Free, "Stalls", "S"), (seat.State, seat.Zone, seat.Row)));
+        Assert.Equal(
+            (PriceLevel.Normal, 0, (SalesClosedReason?)null),
+            (seatMap.PriceLevel, seatMap.OccupancyPercentage, seatMap.ClosedReason));
         Assert.Equal(2500, seatMap.Prices.Single(price => price.TicketType == TicketType.Adult).PriceInCents);
         Assert.Equal(1200, seatMap.Prices.Single(price => price.TicketType == TicketType.Child).PriceInCents);
     }
@@ -37,7 +44,9 @@ public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<Rese
         api.Time.Advance(TimeSpan.FromMinutes(SeatingConstants.HoldMinutes) + TimeSpan.FromSeconds(1));
         var lapsed = await customer.GetSeatMapAsync(performanceId);
 
-        Assert.Equal((SeatState.Held, SeatState.Held, SeatState.Free, 25), (held.StateOf("S1"), held.StateOf("S2"), held.StateOf("S3"), held.OccupancyPercentage));
+        Assert.Equal(
+            (SeatState.Held, SeatState.Held, SeatState.Free, 25),
+            (held.StateOf("S1"), held.StateOf("S2"), held.StateOf("S3"), held.OccupancyPercentage));
         Assert.Equal((SeatState.Free, 0), (lapsed.StateOf("S1"), lapsed.OccupancyPercentage));
     }
 
@@ -49,7 +58,10 @@ public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<Rese
         using var first = await reader.SendAsync(HttpMethod.Get, Route(performanceId));
         var etag = first.AssertETag();
 
-        using var again = await reader.SendAsync(HttpMethod.Get, Route(performanceId), configure: request => request.WithIfNoneMatch(etag));
+        using var again = await reader.SendAsync(
+            HttpMethod.Get,
+            Route(performanceId),
+            configure: request => request.WithIfNoneMatch(etag));
         using var head = await reader.SendAsync(HttpMethod.Head, Route(performanceId));
 
         Assert.Equal((HttpStatusCode.NotModified, HttpStatusCode.OK), (again.StatusCode, head.StatusCode));
@@ -82,6 +94,8 @@ public sealed class GetSeatMapOverHttp(ReservationsApi api) : IClassFixture<Rese
         using var forbidden = await marketing.SendAsync(HttpMethod.Get, Route(performanceId));
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Get, Route(performanceId));
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

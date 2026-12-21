@@ -4,10 +4,11 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
-  <!-- For <M>.Application: handlers see the abstractions (and ICurrentUser in Context); the host wires the implementations. -->
+  <!-- For <M>.Application: handlers see the abstractions (ICurrentUser in Context, resource-based checks in Authorization); the host wires the implementations. -->
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Authorization/Moderato.Authorization.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" PrivateAssets="none" />

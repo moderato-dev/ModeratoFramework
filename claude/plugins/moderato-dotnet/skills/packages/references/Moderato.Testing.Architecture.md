@@ -32,16 +32,25 @@ public sealed class FollowingTheModuleConventions
     public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Endpoints_leave_resource_checks_to_the_handlers() => Banking.EndpointsLeaveResourceChecksToHandlers();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Banking.RepositoriesDoNotExposeIQueryable();
+
+    [Fact]
+    public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
+    public void Folders_follow_the_aggregate_with_its_subfolders() => Banking.FoldersFollowTheAggregate();
+
+    [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
 
     [Fact]
-    public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
+    public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
 
     [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
@@ -71,8 +80,11 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
+|Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
+|EF Core maps the aggregate itself (ADR-0050)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
+|Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
@@ -94,17 +106,21 @@ API rules take plain values, so this package stays free of ASP.NET Core; map the
 <!-- snippet: api-conventions -->
 ```csharp
 // Banking.ConventionTests/FollowingTheApiConventions.cs — endpoints from Moderato.AspNetCore.Endpoints, the document from Moderato.AspNetCore.OpenApi.
-public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture<BankingHost>
+public sealed class FollowingTheApiConventions(
+    BankingHost host
+) : IClassFixture<BankingHost>
 {
     [Fact]
     public void Every_list_endpoint_answers_a_page() =>
         ApiConventions.ListEndpointsReturnPagedResult(EndpointCatalog.Describe(host.Services)
-            .Select(endpoint => new EndpointDescriptor(endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.ResponseType, endpoint.IsList)));
+            .Select(endpoint => new EndpointDescriptor(
+                endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.ResponseType, endpoint.IsList)));
 
     [Fact]
     public async Task Every_contract_property_has_an_example()
     {
-        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+        var document =
+            await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
 
         ApiConventions.EveryContractPropertyHasAnExample(OpenApiDocuments.SchemaProperties(document)
             .Select(property => new SchemaProperty(property.Schema, property.Property, property.HasExample)));
@@ -113,7 +129,8 @@ public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture
     [Fact]
     public async Task Every_response_with_an_ETag_has_a_version()
     {
-        var document = await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
+        var document =
+            await OpenApiDocuments.GetAsync(host.Services, cancellationToken: TestContext.Current.CancellationToken);
 
         ApiConventions.ETagResponsesCarryAVersion(OpenApiDocuments.ETagResponses(document)
             .Select(response => new ETagResponse(response.Operation, response.HasVersion)));

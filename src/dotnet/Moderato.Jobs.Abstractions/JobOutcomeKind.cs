@@ -9,7 +9,10 @@ public enum JobOutcomeKind
     /// <summary>Done.</summary>
     Succeeded,
 
-    /// <summary>A retryable business outcome (concurrency conflict): a failed attempt, retried after the backoff, dead after the last attempt.</summary>
+    /// <summary>
+    /// A retryable business outcome (concurrency conflict): a failed attempt, retried after the backoff, dead after the
+    /// last attempt.
+    /// </summary>
     Retry,
 
     /// <summary>Can never succeed: dead at once with the error.</summary>

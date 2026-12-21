@@ -1,23 +1,28 @@
 # Data access
 
 ## Demo data
-A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a local database. It lives in the host (modules do not know each other), calls the modules' own use cases in a tenant scope (never SQL), is idempotent per tenant, and relays the outbox at the end.
+A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a local database. It lives in the host (modules do not know each other), calls the modules' own use cases in a tenant scope (never SQL), is idempotent per tenant, and relays the outbox at the end. The Migrator never seeds: it is schema only, without app services.
 
 ## Repositories
 - Interface in `Domain` (`IAccountRepository`), implementation in `Infrastructure.Database`: `public sealed class AccountRepository(...)`, registered `AddScoped` in `Add<M>Database`.
-- Whole aggregate in and out; no `IQueryable`, no lazy loading, fully materialized. Storage rows (`AccountRow`, `internal`) differ from the domain model: `ToDomain()` / `ApplyFrom(aggregate)`.
-- `GetAsync` → `AsNoTracking` read; `SaveAsync(aggregate)` → `Task<Result<ConcurrencyConflictError>>`: load the tracked row, `ApplyFrom`, dispatch domain events (`IDomainEventDispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)`), then `db.SaveAggregateAsync(row, aggregate, ct)` (checks the aggregate's version; conflict or deleted → `ConcurrencyConflictError`).
+- Whole aggregate in and out; no `IQueryable`, no lazy loading, fully materialized. EF Core maps the aggregate itself (ADR-0050): no row class, no `ToDomain`/`ApplyFrom`.
+- `GetAsync` → tracked load (`db.Accounts.SingleOrDefaultAsync(...)`, owned children included); `SaveAsync(aggregate)` → `Task<Result<ConcurrencyConflictError>>`: dispatch domain events (`IDomainEventDispatcher.DispatchAsync(aggregate.DequeueEvents(), outbox, ct)`), then `db.SaveAggregateAsync(aggregate, ct)` (adds a new one; checks the loaded version; conflict or deleted → `ConcurrencyConflictError`).
+- Children → owned child tables: the domain keeps `private readonly List<OrderLine> _lines` behind `IReadOnlyList<OrderLine> Lines`; `order.OwnsMany(o => o.Lines, line => { line.ToTable("OrderLines"); line.WithOwner().HasForeignKey("OrderId"); line.IsTenantOwned(); line.HasAuditColumns(); })`. A removed child is deleted; any child change raises the root's version.
+- JSON only through EF Core (`OwnsMany(...).ToJson()`, `ComplexProperty(...).ToJson()`) for a value list never queried or constrained; never `JsonSerializer` into a string column (MOD0403).
+- Domain shape EF Core needs: a private constructor it can bind (or a private parameterless one), `{ get; private set; }`, collections in a private `List<T>` field. Multi-field value (`AccountReference`) → `ComplexProperty` (columns on the owner's table, `HasColumnName`); hand-written value record → `HasConversion(v => v.Value, s => X.FromStorage(s))`.
+- Opt-in separate persistence model (legacy table shape; say why in the repository's summary): `<Aggregate>Row`, `HasVersion(r => r.Version)`, `SaveAggregateAsync(row, aggregate, ct)`.
 - Read side: specific read stores (ports in `Application`, e.g. `ICustomerAccountsReadStore`); plain SQL allowed; frontend filters travel as data and are translated here.
+- A read store: `AsNoTracking()`, optional filters with `.WhereIf(query.X is not null, r => r.X == query.X)`, a stable order (`OrderBy(…).ThenBy(r => r.Id)`), then `.ToPagedResultAsync(query, r => new Item { … }, ct)` (one count, one page, projected in SQL; `Moderato.EntityFrameworkCore.Querying`). No hand-rolled `Skip`/`Take` (MOD0402).
 - Inject the module's outbox: `[FromKeyedServices(BankingNames.Module)] IOutbox outbox`.
 
 ## DbContext (`BankingDbContext`)
-- `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedValues(idCatalogs)`; `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per row: `ToTable`, `HasMaxLength` from constants, `HasVersion(r => r.Version)`, `IsTenantOwned()`, `HasAuditColumns()`.
+- `public sealed`, implements `ITenantIsolatedDbContext`; `ConfigureConventions` → `UseStronglyTypedValues(idCatalogs)` and `Properties<string>().HaveMaxLength(StringLengths.Default)` (no string column is `nvarchar(max)` by accident); `OnModelCreating`: `HasDefaultSchema`, `ApplyModeratoOutbox()`, `ApplyModeratoIdempotency()`, per aggregate: `ToTable`, `HasMaxLength(StringLengths.Name)` or a module constant where the length is not the default (a deliberate `nvarchar(max)`: `HasColumnType("nvarchar(max)")`), `HasVersion()`, `IsTenantOwned()`, `HasAuditColumns()`; per owned child table: `ToTable`, `IsTenantOwned()`, `HasAuditColumns()`.
 - Registration: `AddDbContext<…>(o => o.UseSqlServer(configuration.GetConnectionString(name) ?? throw …).UseTenantIsolation())`; no `EnableRetryOnFailure` (idempotency needs a user transaction). The connection string is read lazily (inside the options lambda): the build-time OpenAPI run starts `Program` without connection strings.
 - Tables are created by migrations, never by EF Core.
-- A strongly typed value is one column (`UseStronglyTypedValues`); LINQ over its `.Value` does not translate: compare whole values (`c.Email == email`) or map a separate column. A `decimal` value object states its precision in `ConfigureConventions`: `configurationBuilder.Properties<Price>().HavePrecision(18, 2)`.
+- A strongly typed value is one column (`UseStronglyTypedValues`); LINQ over its `.Value` does not translate: compare whole values (`c.Email == email`); search inside it with `((string)(object)c.Name).Contains(s)` (a `CAST`, not sargable). A `decimal` value object states its precision in `ConfigureConventions`: `configurationBuilder.Properties<Price>().HavePrecision(18, 2)`.
 
 ## Versions
-- Version = application-incremented `bigint` on the root row (not `rowversion`); ETag = version. Writes past `SaveAggregateAsync` (raw SQL, `ExecuteUpdate`) must set `Version = Version + 1`.
+- Version = application-incremented `bigint` on the root table (not `rowversion`); ETag = version. Writes past `SaveAggregateAsync` (raw SQL, `ExecuteUpdate`) must set `Version = Version + 1`.
 
 ## Tenants
 - `IsTenantOwned()` adds `TenantId varchar(63)`, a query filter and a save guard; fail-closed (a query on a tenant-owned row in host scope throws). Only `BypassForHostMaintenance(reason)` bypasses. Details: [multitenancy.md](multitenancy.md).
@@ -26,15 +31,18 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 - Project `<M>.Database.Migrations` (`Moderato.Migrations`, sees `<M>.Domain.Shared`, never the DbContext): `<M>Migrations.MigrateUp(cs) => ModuleMigrations.MigrateUp(cs, <M>Names.Schema, typeof(<M>Migrations).Assembly)` (own history `<schema>.VersionInfo`, which creates the schema), marked `[assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), <M>Names.ConnectionStringName)]` for the Migrator (convention `MigrationsAssemblyIsMarked`; unmarked, the module is silently not migrated), and `Create<M>Tables` etc. with `[Migration(yyyy_MM_dd_nnnn)]`.
 - Framework tables: `Execute.Sql(OutboxTableScripts.CreateV1(Schema))`, `Execute.Sql(IdempotencyTableScripts.CreateV1(Schema))` in the module's first migration. Never edit an applied migration: add one. `Down` throws.
 - Expand → contract: a release only adds (tables, nullable or defaulted columns, indexes); drop or rename in a later release than the code that stops using the old shape. A new NOT NULL column gets a default.
-- Run by the app's Migrator `src/<App>.Migrator` (`dotnet run --project src/<App>.Migrator`; deployed: a pipeline step or container job before the new version, identity with DDL rights) and by the integration-test fixture (its `DatabaseMigrations.RunAsync`); **never at app start**, never from the host (`HostConventions.HostLoadsNoMigrations`). `DatabaseMigrations.RunAsync` runs every module (generated `ReferencedModuleMigrations.MigrateReferencedModules(...)`, Moderato.Modularity.Generators), the audit module (`AuditMigrations.MigrateUp`) and Hangfire's schema.
+- Run by the app's Migrator `src/<App>.Migrator` (`dotnet run --project src/<App>.Migrator`; deployed: a pipeline step or container job before the new version, identity with DDL rights) and by the integration-test fixture (`ModeratoMigrator.MigrateAsync(configuration, DatabaseMigrations.Configure, ct)`); **never at app start**, never from the host (`HostConventions.HostLoadsNoMigrations`). The Migrator is the framework's: `Main` = `ModeratoMigrator.RunAsync(args, DatabaseMigrations.Configure)`; `Configure` lists the steps: `.AddReferencedModules()` (generated, every module), `.AddAudit()`, `.AddHangfire()` (generated with Hangfire), `.AddBffSessions()`, `.AddIdentity()` as the host needs them. No hand-written plumbing (signals, exit codes, database creation) in the app.
 - Schema-vs-model test per DbContext: `SchemaAssert.MatchesModelAsync<<M>DbContext>(api.Services)` (`Moderato.Testing.Integration.EntityFrameworkCore`, generated by the module template; what it checks: its package doc).
-- The Migrator logs what it applies, exits 1 on failure, stops between modules on Ctrl+C/SIGTERM; two runs at once take turns per module (application lock).
+- The Migrator logs what it applies, exits 1 on failure, stops between steps on Ctrl+C/SIGTERM; two runs at once take turns per module (application lock). In Development it creates a missing database first.
+- Connection strings: `ConnectionStrings:<Module>`, else `ConnectionStrings:Default`; authentication in the connection string (`Password=` · `Integrated Security=true` · `Authentication=Active Directory Managed Identity`), from environment variables or Key Vault; the Migrator's identity needs DDL rights, the host's data rights only ([Moderato.Migrations](../../packages/references/Moderato.Migrations.md#connection-strings)).
 
 <!-- snippet: schema-matches-model -->
 ```csharp
 // Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the module's own migrations (MigrateUp) migrated.
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<BankingApi>
+public sealed class MatchingTheSchemaToTheModel(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_BankingDbContext_model() =>
@@ -46,7 +54,7 @@ public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<
 - Schema camelCase per module; tables, columns PascalCase; tenant column first in every index.
 - IDs `int`/`long` identity; `Guid` with `GuidKind.SqlServerSequential` when needed (a v7 Guid is out of insert order on SQL Server). Money `decimal(19,2)`.
 - Real delete; audit keeps history; soft delete only on domain request.
-- Audit columns (`CreatedAt/By`, `ChangedAt/By`) on every aggregate table.
+- Audit columns (`CreatedAt/By`, `ChangedAt/By`) on every aggregate table and child table.
 
 ## Caching
 - HybridCache (memory; Redis as L2 when scaling). Invalidation mandatory: changing module publishes an event; handler removes tagged entries.

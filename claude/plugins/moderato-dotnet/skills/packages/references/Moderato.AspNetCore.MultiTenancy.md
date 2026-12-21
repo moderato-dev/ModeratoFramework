@@ -4,9 +4,10 @@ The request's user and tenant: fills `ICurrentUser` from the signed-in principal
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.MultiTenancy" />` (or via `Moderato.Layer.Api`)
-2. `services.AddModeratoCurrentUser()`; multi-tenant apps also `services.AddModeratoTenantResolution()` and an `ITenantCatalog` (`AddModeratoMultiTenancy(configuration)` or the tenant module's).
+2. Web host: `builder.AddModeratoDefaults(cultures)` ([Moderato.Hosting](Moderato.Hosting.md)) adds the current user; multi-tenant apps `builder.AddModeratoMultiTenancy()` (tenants from `Moderato:MultiTenancy:Tenants` + `AddModeratoTenantResolution()`), and `app.UseModerato()` puts both middlewares in place. By hand: `services.AddModeratoCurrentUser()`, `services.AddModeratoTenantResolution()` and an `ITenantCatalog` (`AddModeratoMultiTenancy(configuration)` or the tenant module's).
 
 ## Middleware order
+`UseModerato()` adds them in this order; an ejected pipeline keeps it:
 ```csharp
 app.UseExceptionHandler();          // problems for everything below
 app.UseAuthentication();
@@ -29,13 +30,16 @@ public sealed class HeaderTenantResolver : ITenantResolver
 }
 
 // Webhook: anonymous, no tenant from the request; the payload names it
-app.MapPost("/webhooks/payments", PaymentWebhookAsync).AllowAnonymous().SkipTenantResolution();
+app.MapPost("/webhooks/payments",
+        async ([FromBody] PaymentNotification notification, [FromServices] TenantSelection tenant, CancellationToken cancellationToken) =>
+        {
+            if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken))
+                return TypedResults.NotFound();
 
-private static async Task<IResult> PaymentWebhookAsync(PaymentNotification notification, TenantSelection tenant, CancellationToken cancellationToken)
-{
-    if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken)) return TypedResults.NotFound();
-    ...   // runs in the payload's tenant from here
-}
+            ...   // runs in the payload's tenant from here
+        })
+   .AllowAnonymous()
+   .SkipTenantResolution();
 ```
 
 ## Behaviour

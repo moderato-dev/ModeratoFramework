@@ -3,8 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
-/// A module registers its catalog once (<c>services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)</c>); the API and database layers read every
-/// registered catalog as <c>IEnumerable&lt;IStronglyTypedValueCatalog&gt;</c>.
+/// A module registers its catalog once (<c>services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)</c>);
+/// the API and database layers read every registered catalog as <c>IEnumerable&lt;IStronglyTypedValueCatalog&gt;</c>.
 /// </summary>
 public sealed class RegisteringACatalog
 {
@@ -26,7 +26,8 @@ public sealed class RegisteringACatalog
     {
         var services = new ServiceCollection();
 
-        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog).AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
+        services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog).AddStronglyTypedValues(
+            TestsStronglyTypedValues.Catalog);
 
         Assert.Single(services);
     }
@@ -52,7 +53,9 @@ public sealed class RegisteringACatalog
     }
 
     [Fact]
-    public void Rejects_a_missing_catalog() => Assert.Throws<ArgumentNullException>(() => new ServiceCollection().AddStronglyTypedValues((IStronglyTypedValueCatalog)null!));
+    public void Rejects_a_missing_catalog() =>
+        Assert.Throws<ArgumentNullException>(
+            () => new ServiceCollection().AddStronglyTypedValues((IStronglyTypedValueCatalog)null!));
 
     private sealed class OtherModuleIds : IStronglyTypedValueCatalog
     {

@@ -16,12 +16,16 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IGreeter, Greeter>();
 
 // An outbound client to a third party, as an integration adapter registers it.
-builder.Services.AddHttpClient(TestAppSettings.PartnerClient, client => client.BaseAddress = new Uri("https://partner.example.com/"));
+builder.Services.AddHttpClient(
+    TestAppSettings.PartnerClient,
+    client => client.BaseAddress = new Uri("https://partner.example.com/"));
 
 // A production-like default scheme: the test scheme has to take over the defaults.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
 builder.Services.AddAuthorization(options =>
-    options.AddPolicy(TestAppSettings.ReadAccounts, policy => policy.RequireClaim("permission", TestAppSettings.ReadAccounts)));
+    options.AddPolicy(
+        TestAppSettings.ReadAccounts,
+        policy => policy.RequireClaim("permission", TestAppSettings.ReadAccounts)));
 
 var app = builder.Build();
 
@@ -30,7 +34,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGet("/settings/connection-string", () => connectionString);
-app.MapGet("/settings/connection-strings/{name}", (string name, IConfiguration configuration) => configuration.GetConnectionString(name) ?? string.Empty);
+app.MapGet(
+    "/settings/connection-strings/{name}",
+    (string name, IConfiguration configuration) => configuration.GetConnectionString(name) ?? string.Empty);
 app.MapGet("/time", (TimeProvider time) => time.GetUtcNow());
 app.MapGet("/greeting", (IGreeter greeter) => greeter.Greet());
 
@@ -59,7 +65,9 @@ app.MapGet("/problems/unexpected", string () => throw new InvalidOperationExcept
 app.MapPost("/items", () => TypedResults.Created("/items/42", new Item(42, TestAppSettings.CurrentVersion)));
 app.MapGet("/items/{id:int}", (int id, HttpContext context) =>
 {
-    if (context.Request.Headers.IfNoneMatch == TestAppSettings.CurrentETag) return Results.StatusCode(StatusCodes.Status304NotModified);
+    if (context.Request.Headers.IfNoneMatch == TestAppSettings.CurrentETag)
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+
     context.Response.Headers.ETag = TestAppSettings.CurrentETag;
     return Results.Ok(new Item(id, TestAppSettings.CurrentVersion));
 });
@@ -92,7 +100,8 @@ app.MapGet("/db/greetings", async (CancellationToken cancellationToken) =>
     await using var command = new SqlCommand("SELECT Text FROM dbo.Greetings ORDER BY Text", connection);
     await using var reader = await command.ExecuteReaderAsync(cancellationToken);
     var greetings = new List<string>();
-    while (await reader.ReadAsync(cancellationToken)) greetings.Add(reader.GetString(0));
+    while (await reader.ReadAsync(cancellationToken))
+        greetings.Add(reader.GetString(0));
     return greetings;
 });
 

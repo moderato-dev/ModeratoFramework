@@ -3,7 +3,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.Fixtures;
 
 /// <summary>A database with the shop schema, created from the model.</summary>
-public sealed class ShopDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class ShopDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public ShopDbContext CreateContext() => ShopDbContext.Create(Database.ConnectionString);
 

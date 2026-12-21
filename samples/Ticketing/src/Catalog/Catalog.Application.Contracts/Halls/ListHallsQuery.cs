@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Catalog.Domain.Shared.Halls;
 using Moderato.Contracts;
 
 namespace Catalog.Application.Contracts.Halls;
@@ -9,6 +8,6 @@ public sealed record ListHallsQuery : PageRequest
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>main</example>
-    [MaxLength(HallConstants.NameMaxLength)]
+    [MaxLength(StringLengths.Name)]
     public string? Search { get; init; }
 }

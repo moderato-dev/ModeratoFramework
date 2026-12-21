@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Use cases: one handler per use case in <Area>/<UseCase>/; they only coordinate (convert input, load, call the domain, save).
+    Use cases: one handler per use case in <Area>/ (event handlers in <Area>/EventHandlers/, jobs in <Area>/Jobs/, mapping in <Aggregate>Mappings.cs); they only coordinate (convert input, load, call the domain, save).
     App: <PackageReference Include="Moderato.Layer.Application" />.
   -->
   <ItemGroup>
@@ -8,5 +8,7 @@
     <ProjectReference Include="../Banking.Application.Contracts/Banking.Application.Contracts.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Authorization/Moderato.Authorization.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Context/Moderato.Context.csproj" />
   </ItemGroup>
 </Project>

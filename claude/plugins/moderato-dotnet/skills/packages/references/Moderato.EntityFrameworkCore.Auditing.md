@@ -4,27 +4,28 @@ Audits a module's EF Core changes (ADR-0004): a `SaveChanges` interceptor diffs 
 
 ## Install
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Auditing" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
-2. Rows: `entity.HasAuditColumns()`; module: `m.UseEntityFrameworkAuditing<TDbContext>(...)` next to `m.UseEntityFrameworkOutbox<TDbContext>()`; levels: `services.AddAuditPolicy(...)` (Moderato.Auditing).
+2. Aggregates and their owned child tables: `HasAuditColumns()`; module: `m.UseEntityFrameworkAuditing<TDbContext>(...)` next to `m.UseEntityFrameworkOutbox<TDbContext>()`; levels: `services.AddAuditPolicy(...)` (Moderato.Auditing).
 3. Migration: the four audit columns on every audited table (below). `AddModeratoAuditing()` is called for you.
 
 ## Use
 ```csharp
-// BankingDbContext.OnModelCreating: every aggregate row gets the audit columns
-modelBuilder.Entity<CustomerRow>(customer =>
+// BankingDbContext.OnModelCreating: every aggregate table and owned child table gets the audit columns
+modelBuilder.Entity<Customer>(customer =>
 {
     customer.ToTable("Customers");
     customer.HasAuditColumns();   // CreatedAt, CreatedBy, ChangedAt, ChangedBy (shadow properties)
+    customer.OwnsMany(c => c.Notes, note => { note.ToTable("CustomerNotes"); note.HasAuditColumns(); });
 });
 
-// BankingModule.Install: explicit row → entity type mapping (storage model ≠ domain model), personal data outside the domain
+// BankingModule.Install: explicit type → entity type mapping, personal data outside the domain
 services.AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
     .Entity("customer", AuditLevel.Full, customer => customer.ExcludeValue("iban").Ignore("lastSeenAt"))
     .Entity("draft", AuditLevel.Off));
 services.AddMessaging("banking", m => m
     .UseEntityFrameworkOutbox<BankingDbContext>()
     .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
-        .Entity<CustomerRow>("customer", customer => customer.Id)
-        .Entity<NoteRow>("note", note => note.Id)));
+        .Entity<Customer>("customer", customer => customer.Id)
+        .Entity<Account>("account", account => account.Id)));
 
 // Handler: the scope gives the records their business meaning; the repository's SaveChanges does the rest
 using var action = scopes.Begin("audit.customers.registered", new Dictionary<string, AuditValue> { ["customerName"] = "Ada" });
@@ -34,7 +35,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |-|-|
 |`UseEntityFrameworkAuditing<TDbContext>(audit)`|Publishes `<module>.audit-recorded.v1`, keyed scoped `IAuditRecordSink`, interceptor on `TDbContext`|
 |`AuditedEntitiesBuilder.Entity<TRow>(entityType, id, fields?)`|Exact row type → entity type key + ID (read after the insert); `fields.Field(nameof(Row.Prop), "key")` renames|
-|`HasAuditColumns()`|Shadow columns, stamped on every insert/update of the row, whatever the level. `CreatedAt`, `CreatedBy`, `ChangedAt`, `ChangedBy` are reserved: a row property with one of these names fails at model build (use `StartedAt`)|
+|`HasAuditColumns()`|On an entity or an owned child table (`OwnsMany`/`OwnsOne` with `ToTable`; not on `ToJson()`). Shadow columns, stamped on every insert/update of the row, whatever the level. `CreatedAt`, `CreatedBy`, `ChangedAt`, `ChangedBy` are reserved: a row property with one of these names fails at model build (use `StartedAt`)|
 |`AuditColumns`|Column names (`EF.Property<DateTimeOffset>(row, AuditColumns.CreatedAt)` in queries)|
 |`AuditRecordedIntegrationEvent`|The wire contract below, in [Moderato.Auditing.Primitives](Moderato.Auditing.Primitives.md)|
 |`EntityFrameworkAuditing.UnscopedKey`|`audit.unscoped`: scope key of saves outside an audit scope (one new scope ID per save)|
@@ -54,7 +55,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: add them with `IAuditRecordSink`|
 |Field `ValueExcluded` · `Ignored`|Field name only, never a value · not recorded; a save changing only ignored fields records nothing|
 |Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns, the tenant column of a tenant-owned row|
-|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name|
+|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name; an owned value (`OwnsOne`) is part of its owner's record: `<navigation><Property>` (`Buyer.Email` → `buyerEmail`), also when replaced by a new instance. Owned child tables (`OwnsMany`) are not in the record|
 |Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction or one the interceptor begins and commits|
 |Save fails (either save)|Nothing stored: neither the change nor its records|
 |Another interceptor throws in `SavingChanges` (e.g. the tenant write guard registered after this one)|Nothing stored; the next save on that DbContext rolls back the transaction begun for it and forgets its records|

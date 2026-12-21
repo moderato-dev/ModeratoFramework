@@ -14,7 +14,11 @@ public sealed class ExecutingAJob : IAsyncDisposable
 
     private async Task<JobEnvelope> ScheduleAsync()
     {
-        await _host.InScopeAsync(scheduler => scheduler.ScheduleAsync(new SendReceiptArgs(new OrderId(42)), JobsTestHost.Start.AddMinutes(5), Cancel));
+        await _host.InScopeAsync(
+            scheduler => scheduler.ScheduleAsync(
+                new SendReceiptArgs(new OrderId(42)),
+                JobsTestHost.Start.AddMinutes(5),
+                Cancel));
         return _host.Backend.Enqueued[^1].Envelope;
     }
 
@@ -81,7 +85,8 @@ public sealed class ExecutingAJob : IAsyncDisposable
     public async Task Uses_the_retry_policy_registered_with_the_job()
     {
         await _host.DisposeAsync();
-        _host = JobsTestHost.Create(jobs => jobs.AddJob<SendReceiptJob>(JobRetryPolicy.Default with { MaxAttempts = 2 }));
+        _host = JobsTestHost.Create(
+            jobs => jobs.AddJob<SendReceiptJob>(JobRetryPolicy.Default with { MaxAttempts = 2 }));
         Failing(new InvalidOperationException("Mail server down."));
 
         var outcome = await ExecuteAsync(attempt: 2);
@@ -198,7 +203,10 @@ public sealed class ExecutingAJob : IAsyncDisposable
     [Fact]
     public async Task Is_dead_when_the_context_cannot_be_restored()
     {
-        var envelope = await ScheduleAsync() with { Context = new Dictionary<string, string> { [ContextHeaders.TenantId] = "Not A Tenant" } };
+        var envelope = await ScheduleAsync() with
+        {
+            Context = new Dictionary<string, string> { [ContextHeaders.TenantId] = "Not A Tenant" }
+        };
 
         var outcome = await _host.Executor.ExecuteAsync(envelope, "job-1", 1, Cancel);
 
@@ -211,6 +219,7 @@ public sealed class ExecutingAJob : IAsyncDisposable
     {
         var envelope = await ScheduleAsync();
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _host.Executor.ExecuteAsync(envelope, "job-1", 0, Cancel));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => _host.Executor.ExecuteAsync(envelope, "job-1", 0, Cancel));
     }
 }

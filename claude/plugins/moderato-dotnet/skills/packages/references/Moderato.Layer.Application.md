@@ -17,6 +17,7 @@ Everything a module's `<M>.Application` handlers need: results and the abstracti
 |-|-|
 |[Moderato.Results](Moderato.Results.md)|Handlers return `Result`|
 |[Moderato.Context](Moderato.Context.md)|`ICurrentUser`|
+|[Moderato.Authorization](Moderato.Authorization.md)|`IAuthorizationService.CanAsync`, resource handlers|
 |[Moderato.MultiTenancy.Abstractions](Moderato.MultiTenancy.Abstractions.md)|`ITenantContext`; added by `ModeratoMultiTenancy=true` (Moderato.Sdk), not bundled|
 |[Moderato.Auditing.Abstractions](Moderato.Auditing.Abstractions.md)|Audit scopes, `IAuditRecordSink`|
 |[Moderato.Jobs.Abstractions](Moderato.Jobs.Abstractions.md)|`IJobScheduler`|
@@ -24,5 +25,5 @@ Everything a module's `<M>.Application` handlers need: results and the abstracti
 |[Moderato.Localization](Moderato.Localization.md)|Register the generated messages; `IStringLocalizer`|
 
 ## Rules
-- Handlers see abstractions only; no EF Core, no ASP.NET Core here.
+- Handlers see abstractions only; no EF Core, no ASP.NET Core web framework here (the authorization core is host-neutral).
 - [Architecture](../../dotnet-backend/references/architecture.md)

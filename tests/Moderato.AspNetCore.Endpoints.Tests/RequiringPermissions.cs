@@ -10,7 +10,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary>Permission = policy: a module declares its permissions, each becomes a policy requiring a <c>permission</c> claim.</summary>
+/// <summary>
+/// Permission = policy: a module declares its permissions, each becomes a policy requiring a <c>permission</c> claim.
+/// </summary>
 public sealed class RequiringPermissions
 {
     private static readonly Uri Customer = new("/api/banking/customers/42", UriKind.Relative);
@@ -29,12 +31,16 @@ public sealed class RequiringPermissions
     {
         // The module's core runs in every host (ADR-0044): its permissions must not need the HTTP edge's services.
         var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new());
-        builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
+        builder.ConfigureContainer(
+            new DefaultServiceProviderFactory(
+                new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
         builder.Services.AddPermissions(BankingPermissions.All);
 
         using var host = builder.Build();
 
-        Assert.NotNull(host.Services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(BankingPermissions.AccountsRead));
+        Assert.NotNull(
+            host.Services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(
+                BankingPermissions.AccountsRead));
     }
 
     [Fact]
@@ -75,7 +81,9 @@ public sealed class RequiringPermissions
     {
         await using var app = await BankingApi.StartAsync(services => services
             .Configure<PermissionOptions>(options => options.ClaimType = "scp")
-            .Configure<TestAuthenticationOptions>(TestAuthentication.SchemeName, options => options.PermissionClaimType = "scp"));
+            .Configure<TestAuthenticationOptions>(
+                TestAuthentication.SchemeName,
+                options => options.PermissionClaimType = "scp"));
         using var client = app.ClientWith(BankingPermissions.AccountsRead);
 
         using var response = await client.GetAsync(Customer, TestContext.Current.CancellationToken);
@@ -86,7 +94,8 @@ public sealed class RequiringPermissions
     [Theory]
     [InlineData(BankingPermissions.AccountsRead)]
     [InlineData(BankingPermissions.AccountsOpen)]
-    public async Task An_endpoint_that_accepts_any_of_several_permissions_allows_a_user_with_one_of_them(string permission)
+    public async Task An_endpoint_that_accepts_any_of_several_permissions_allows_a_user_with_one_of_them(
+        string permission)
     {
         await using var app = await BankingApi.StartAsync(map: MapStatement);
         using var client = app.ClientWith(permission);
@@ -124,7 +133,9 @@ public sealed class RequiringPermissions
         await using var app = await BankingApi.StartAsync(
             services => services
                 .Configure<PermissionOptions>(options => options.ClaimType = "scp")
-                .Configure<TestAuthenticationOptions>(TestAuthentication.SchemeName, options => options.PermissionClaimType = "scp"),
+                .Configure<TestAuthenticationOptions>(
+                    TestAuthentication.SchemeName,
+                    options => options.PermissionClaimType = "scp"),
             MapStatement);
         using var client = app.ClientWith(BankingPermissions.AccountsOpen);
 
@@ -140,7 +151,9 @@ public sealed class RequiringPermissions
     private static readonly Uri Statement = new("/statement", UriKind.Relative);
 
     private static void MapStatement(WebApplication app) =>
-        app.MapGet("/statement", () => TypedResults.Ok()).RequireAnyPermission(BankingPermissions.AccountsRead, BankingPermissions.AccountsOpen);
+        app.MapGet("/statement", () => TypedResults.Ok()).RequireAnyPermission(
+            BankingPermissions.AccountsRead,
+            BankingPermissions.AccountsOpen);
 
     private sealed class ConventionBuilderStub : IEndpointConventionBuilder
     {
@@ -158,12 +171,16 @@ public sealed class RequiringPermissions
     [Fact]
     public void Two_modules_may_declare_the_same_permission()
     {
-        var services = new ServiceCollection().AddPermissions("reports.read").AddPermissions("reports.read", "reports.export");
+        var services = new ServiceCollection().AddPermissions("reports.read").AddPermissions(
+            "reports.read",
+            "reports.export");
         using var provider = services.BuildServiceProvider();
 
         var authorization = provider.GetRequiredService<IOptions<AuthorizationOptions>>().Value;
 
         Assert.NotNull(authorization.GetPolicy("reports.export"));
-        Assert.Equal(["reports.read", "reports.export"], provider.GetRequiredService<IOptions<PermissionOptions>>().Value.Permissions);
+        Assert.Equal(
+            ["reports.read", "reports.export"],
+            provider.GetRequiredService<IOptions<PermissionOptions>>().Value.Permissions);
     }
 }

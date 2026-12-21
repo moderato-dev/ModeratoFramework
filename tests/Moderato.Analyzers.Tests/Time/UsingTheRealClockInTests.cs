@@ -3,8 +3,9 @@ using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Ana
 namespace Moderato.Analyzers.Tests.Time;
 
 /// <summary>
-/// MOD0302: a test that takes <c>TimeProvider.System</c> next to a fixture's fixed fake clock breaks once the calendar passes
-/// the fake date (#1: idempotency keys expired from 2026-12-11). Tests share the fixture's clock; real time is a stated choice.
+/// MOD0302: a test that takes <c>TimeProvider.System</c> next to a fixture's fixed fake clock breaks once the calendar
+/// passes the fake date (#1: idempotency keys expired from 2026-12-11). Tests share the fixture's clock; real time is a
+/// stated choice.
 /// </summary>
 public sealed class UsingTheRealClockInTests
 {

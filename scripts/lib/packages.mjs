@@ -36,12 +36,12 @@ export function parseNewPackageArgs(argv) {
 // bundles (Layer.*, no code) stand outside. Names without `Moderato.`; the suffix rule wins over the table.
 const LEVEL_TABLE = {
   0: ['Results', 'StronglyTypedValues', 'StronglyTypedValues.Generators', 'Contracts', 'Localization.Generators'],
-  1: ['Domain', 'Context', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
+  1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
   2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus'],
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
-const FAMILY_LEVEL = { AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
+const FAMILY_LEVEL = { Hosting: 2, AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
 // Level-1 packages every level-1 package may use.
 const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 const JS_LEVEL = {
@@ -59,7 +59,7 @@ export function packageLevel(id) {
   return level === undefined ? FAMILY_LEVEL[segments[0]] : Number(level);
 }
 
-// Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/js.
+// Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/web.
 const family = (id) => {
   if (id.startsWith('@moderato-dev/')) return id;
   const [first, second] = id.replace(/^Moderato\./, '').split('.');
@@ -75,14 +75,14 @@ export function levelRuleViolation(from, to) {
   if (family(to) === 'Testing' && family(from) !== 'Testing') return `${from} references ${to}: only tests reference Testing packages`;
   if (lt > lf) return `${from} (level ${lf}) references ${to} (level ${lt}): a higher level; a package references only lower levels`;
   if (lt < lf || lf === 0 || family(from) === family(to)) return undefined;
-  // Test support composes a host from the level-2 integrations, as an app does; only test projects reference it.
-  if (lf === 2 && family(from) === 'Testing') return undefined;
+  // Test support and the host composition (Moderato.Hosting, ADR-0051) compose a host from the level-2 integrations, as an app does.
+  if (lf === 2 && ['Testing', 'Hosting'].includes(family(from))) return undefined;
   const short = to.replace(/^Moderato\./, '');
   if (lf === 1 && (short.endsWith('.Abstractions') || FOUNDATIONS.includes(short))) return undefined;
   if (lf === 3 && short.endsWith('.Contracts')) return undefined;
   const rule = {
     1: "on level 1 only the own family, another family's .Abstractions or a foundation (Domain, Context, Modularity, Localization)",
-    2: 'on level 2 only the own family (Testing may compose the others)',
+    2: 'on level 2 only the own family (Testing and Hosting may compose the others)',
     3: 'on level 3 another module only through its contracts',
   }[lf];
   return `${from} references ${to} on the same level ${lf}: ${rule}`;
@@ -147,7 +147,8 @@ export const assemblyMarker = (id) => [
 export const tracksPublicApi = ({ analyzer, meta }) => !analyzer && !meta;
 export const publicApiFile = '#nullable enable\n';
 
-// #28: like the native AddDbContext, a registration on the services or a host builder is Add*; Get* only reads.
+// #28: like the native AddDbContext, a registration on the services or a host builder is Add*; Get* only reads;
+// Replace* swaps one already registered (native services.Replace), e.g. an adapter in a test fixture.
 // Map*/Use* on the built app or the endpoints and Use* on a Moderato builder are other receivers, so not checked.
 const registrationReceiver = /^static ([\w.]+?)\.(\w+)(?:<[^>]*>)?\(this (?:Microsoft\.Extensions\.DependencyInjection\.IServiceCollection|Microsoft\.Extensions\.Hosting\.IHostApplicationBuilder|Microsoft\.AspNetCore\.Builder\.WebApplicationBuilder|Microsoft\.Extensions\.Hosting\.IHostBuilder)!? /;
 
@@ -157,7 +158,7 @@ const extensionBlockRegistration = /^([\w.]+?)\.extension\((?:Microsoft\.Extensi
 /** A PublicAPI.*.txt line that registers services under another name than Add*: the message, else undefined. */
 export function registrationNameViolation(line) {
   const match = registrationReceiver.exec(line) ?? extensionBlockRegistration.exec(line);
-  if (!match || /^(Add|Get)[A-Z]/.test(match[2])) return undefined;
+  if (!match || /^(Add|Get|Replace)[A-Z]/.test(match[2])) return undefined;
   return `${match[1]}.${match[2]}: a registration on the services or a host builder is named Add* (#28), like AddDbContext`;
 }
 
@@ -167,7 +168,7 @@ const genericRegistration = /public static [^(;{]*?\b(\w+)<[^>]*>\(\s*this (\w+)
 /** C# source: one message per generic extension constrained to a host builder whose name is not Add* or Get*. */
 export function genericRegistrationViolations(source, file) {
   return [...source.matchAll(genericRegistration)]
-    .filter(([, name]) => !/^(Add|Get)[A-Z]/.test(name))
+    .filter(([, name]) => !/^(Add|Get|Replace)[A-Z]/.test(name))
     .map(([, name, , receiver]) => `${file}: ${name} extends a ${receiver}: a registration is named Add* (#28), like AddDbContext`);
 }
 

@@ -1,8 +1,9 @@
 namespace Moderato.Messaging;
 
 /// <summary>
-/// Telemetry names of messaging. Add <see cref="ActivitySourceName"/> to the OpenTelemetry tracer and <see cref="MeterName"/> to the meter
-/// provider; alert on <see cref="BacklogInstrument"/>, <see cref="OldestAgeInstrument"/> and <see cref="DeadLettersInstrument"/>.
+/// Telemetry names of messaging. Add <see cref="ActivitySourceName"/> to the OpenTelemetry tracer and
+/// <see cref="MeterName"/> to the meter provider; alert on <see cref="BacklogInstrument"/>,
+/// <see cref="OldestAgeInstrument"/> and <see cref="DeadLettersInstrument"/>.
 /// </summary>
 public static class MessagingTelemetry
 {
@@ -12,7 +13,9 @@ public static class MessagingTelemetry
     /// <summary>The meter of the relay and pump instruments.</summary>
     public const string MeterName = "Moderato.Messaging";
 
-    /// <summary>Producer activity around <c>IOutbox.Publish</c>; its ID is the <c>traceparent</c> stored with the message.</summary>
+    /// <summary>
+    /// Producer activity around <c>IOutbox.Publish</c>; its ID is the <c>traceparent</c> stored with the message.
+    /// </summary>
     public const string PublishActivityName = "message.publish";
 
     /// <summary>Consumer activity around a handler; child of the publish activity (via the restored context).</summary>
@@ -36,7 +39,10 @@ public static class MessagingTelemetry
     /// <summary>Gauge: dead-lettered messages per module, waiting for an operator.</summary>
     public const string DeadLettersInstrument = "moderato.messaging.outbox.dead_letters";
 
-    /// <summary>Counter: deliveries to a subscription (tags <see cref="ModuleTag"/>, <see cref="SubscriptionTag"/>, <see cref="OutcomeTag"/>).</summary>
+    /// <summary>
+    /// Counter: deliveries to a subscription (tags <see cref="ModuleTag"/>, <see cref="SubscriptionTag"/>,
+    /// <see cref="OutcomeTag"/>).
+    /// </summary>
     public const string DeliveriesInstrument = "moderato.messaging.consumer.deliveries";
 
     /// <summary>Counter: handler runs repeated after <c>MessageOutcome.Retry</c>.</summary>

@@ -5,13 +5,17 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class GetPerformanceOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class GetPerformanceOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     [Fact]
     public async Task A_performance_is_read_with_its_version_as_ETag_304_on_If_None_Match_and_HEAD_without_a_body()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(3));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(3));
         using var reader = api.Reader();
 
         using var get = await reader.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");

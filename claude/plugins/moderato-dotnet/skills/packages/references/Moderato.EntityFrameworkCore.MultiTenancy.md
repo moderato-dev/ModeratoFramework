@@ -5,20 +5,30 @@ Tenant column strategy: rows marked tenant-owned get a `TenantId` column, a glob
 ## Install
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.MultiTenancy" />` (or via `Moderato.Layer.Infrastructure.EfCore`)
 2. Host: `services.AddModeratoMultiTenancy(...)` ([Moderato.MultiTenancy](Moderato.MultiTenancy.md)). Module `AddXDatabase`: `options.UseSqlServer(...).UseTenantIsolation()`.
-3. The DbContext implements `ITenantIsolatedDbContext`; each tenant-owned row type calls `IsTenantOwned()`.
+3. The DbContext implements `ITenantIsolatedDbContext`; each tenant-owned aggregate and its owned child tables call `IsTenantOwned()`.
 
 ## Use
 ```csharp
-public sealed class NotesDbContext(DbContextOptions<NotesDbContext> options, ITenantContext tenantContext)
+public sealed class NotesDbContext(
+    DbContextOptions<NotesDbContext> options,
+    ITenantContext tenantContext
+)
     : DbContext(options), ITenantIsolatedDbContext
 {
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<FolderRow>();                              // global: not marked
-        modelBuilder.Entity<NoteRow>(note => note.IsTenantOwned());    // explicit per row type, no scanning
-        modelBuilder.Entity<CommentRow>(comment => comment.IsTenantOwned());
+        modelBuilder.Entity<Folder>();                                 // global: not marked
+        modelBuilder.Entity<Note>(note =>
+        {
+            note.IsTenantOwned();                                      // explicit per type, no scanning
+            note.OwnsMany(n => n.Comments, comment =>                  // owned child table: column + guard,
+            {                                                          // filtered through its owner
+                comment.ToTable("NoteComments");
+                comment.IsTenantOwned();
+            });
+        });
     }
 }
 
@@ -43,6 +53,7 @@ using (db.TenantIsolation.BypassForHostMaintenance("Tenant data migration 0003: 
 |Query filter `Moderato.Tenant`|`TenantId = @tenant`, read from the DbContext running the query: one cached model for all tenants|
 |SQL|`WHERE [n].[TenantId] = @ef_filter__FilterTenantId` (sargable, no catch-all `OR`); bypassed: no tenant predicate|
 |Composite indexes|`(TenantId, …)` per query need: the module's own `HasIndex`|
+|Owned child table|`TenantId` column, index and save guard; no filter of its own (EF Core has none for owned types): loaded only through its tenant-owned owner|
 
 ## Behaviour
 |Case|Result|

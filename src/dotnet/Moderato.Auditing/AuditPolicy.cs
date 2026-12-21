@@ -3,7 +3,9 @@ using Moderato.Auditing.Primitives;
 namespace Moderato.Auditing;
 
 /// <summary>Combines the registered module policies.</summary>
-internal sealed class AuditPolicy(IEnumerable<AuditModulePolicy> modules) : IAuditPolicy
+internal sealed class AuditPolicy(
+    IEnumerable<AuditModulePolicy> modules
+) : IAuditPolicy
 {
     /// <summary>The level of a module without a policy: who and when is always audited (ADR-0004).</summary>
     public const AuditLevel DefaultLevel = AuditLevel.Basic;

@@ -14,16 +14,23 @@
     "test": "turbo run test",
     "size": "turbo run size",
     "e2e": "node scripts/e2e/run.mjs",
+    "format": "prettier --write \"src/{web,web-*,e2e}/**/*.{ts,tsx,js,mjs,json,css,md}\"",
+    "format:check": "prettier --check \"src/{web,web-*,e2e}/**/*.{ts,tsx,js,mjs,json,css,md}\"",
     "gen:feature": "turbo gen moderato-feature",
-    "api:generate": "pnpm --filter @moderatoapp/web run api:generate",
-    "api:check": "pnpm --filter @moderatoapp/web run api:check"
+    "api:generate": "pnpm --filter @moderatoapp/api run api:generate",
+    "api:check": "pnpm --filter @moderatoapp/api run api:check"
   },
   "devDependencies": {
     "@moderato-dev/generators": "MODERATO_VERSION",
     "@turbo/gen": "2.11.14",
     "orval": "8.54.0",
+    "prettier": "3.10.2",
     "turbo": "2.11.14",
     "typescript": "6.0.3"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true
   },
   "pnpm": {
 //#if (hasLocalJs)

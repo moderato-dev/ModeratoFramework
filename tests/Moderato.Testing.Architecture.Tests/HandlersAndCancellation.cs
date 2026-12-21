@@ -44,7 +44,8 @@ public sealed class HandlersAndCancellation : IDisposable
             }
             """);
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Application(application)).HandlersTakeCancellationToken());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Application(application)).HandlersTakeCancellationToken());
 
         Assert.Contains("CloseAccountHandler.HandleAsync", message, StringComparison.Ordinal);
         Assert.Contains("CloseAccountHandler.ReopenAsync", message, StringComparison.Ordinal);

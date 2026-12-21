@@ -1,4 +1,4 @@
-// #28: every DI registration on IServiceCollection, IHostApplicationBuilder, WebApplicationBuilder or IHostBuilder is named Add*,
+// #28: every DI registration on IServiceCollection, IHostApplicationBuilder, WebApplicationBuilder or IHostBuilder is named Add* (Replace* swaps one),
 // like the native AddDbContext / AddAuthentication. Map* and Use* on the built app and the endpoints stay native.
 // Reads the real public API (src/dotnet/*/PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt) and, for generic
 // `this TBuilder` extensions whose constraint those files drop, the source (src/dotnet/**/*.cs).

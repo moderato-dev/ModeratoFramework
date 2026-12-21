@@ -10,7 +10,10 @@ public readonly partial record struct CustomerId(long Value);
 [StronglyTypedId]
 public readonly partial record struct BranchId(int Value);
 
-/// <summary>Guid in SQL Server order, assigned by the domain: the ID is needed before saving; the generator adds <c>New(TimeProvider)</c>.</summary>
+/// <summary>
+/// Guid in SQL Server order, assigned by the domain: the ID is needed before saving; the generator adds
+/// <c>New(TimeProvider)</c>.
+/// </summary>
 [StronglyTypedId(GuidKind.SqlServerSequential)]
 public readonly partial record struct OrderId(Guid Value);
 
@@ -26,7 +29,8 @@ public readonly partial record struct InvoiceNumber(long Value);
 [ValueObject<string>]
 public readonly partial record struct CustomerEmail
 {
-    private static InvalidCustomerEmailError? Validate(string value) => value.Contains('@', StringComparison.Ordinal) ? null : new InvalidCustomerEmailError();
+    private static InvalidCustomerEmailError? Validate(string value) =>
+        value.Contains('@', StringComparison.Ordinal) ? null : new InvalidCustomerEmailError();
 }
 
 /// <summary>The email address is not valid.</summary>
@@ -36,7 +40,8 @@ public sealed record InvalidCustomerEmailError() : Moderato.Results.InvalidError
 [ValueObject<decimal>]
 public readonly partial record struct InvoiceAmount
 {
-    private static InvalidInvoiceAmountError? Validate(decimal value) => value >= 0m ? null : new InvalidInvoiceAmountError();
+    private static InvalidInvoiceAmountError? Validate(decimal value) =>
+        value >= 0m ? null : new InvalidInvoiceAmountError();
 }
 
 /// <summary>The amount is negative.</summary>

@@ -5,8 +5,8 @@ using Microsoft.Net.Http.Headers;
 namespace Moderato.AspNetCore.ETags;
 
 /// <summary>
-/// The one <c>ETag</c> format of Moderato: the aggregate version as a strong tag, <c>"42"</c>. Strong, because the version
-/// changes with every stored change; the same version always has the same representation for an endpoint.
+/// The one <c>ETag</c> format of Moderato: the aggregate version as a strong tag, <c>"42"</c>. Strong, because the
+/// version changes with every stored change; the same version always has the same representation for an endpoint.
 /// </summary>
 public static class VersionETag
 {
@@ -20,7 +20,9 @@ public static class VersionETag
         return new EntityTagHeaderValue(string.Create(CultureInfo.InvariantCulture, $"\"{version}\""));
     }
 
-    /// <summary>Reads a version from one strong tag in this format; anything else (weak, <c>*</c>, a list) is no version.</summary>
+    /// <summary>
+    /// Reads a version from one strong tag in this format; anything else (weak, <c>*</c>, a list) is no version.
+    /// </summary>
     /// <param name="value">A header value, e.g. of <c>If-Match</c>.</param>
     /// <param name="version">The version, when this returns <see langword="true"/>.</param>
     /// <returns>Whether <paramref name="value"/> is exactly one version tag.</returns>
@@ -33,7 +35,8 @@ public static class VersionETag
     }
 
     /// <summary>
-    /// Whether <c>If-None-Match</c> matches <paramref name="etag"/>: <c>*</c>, or any listed tag by weak comparison (RFC 9110).
+    /// Whether <c>If-None-Match</c> matches <paramref name="etag"/>: <c>*</c>, or any listed tag by weak comparison
+    /// (RFC 9110).
     /// </summary>
     /// <param name="ifNoneMatch">The header values.</param>
     /// <param name="etag">The current tag.</param>

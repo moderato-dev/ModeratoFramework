@@ -10,7 +10,7 @@ public sealed record OpenAccountRequest
 {
     /// <summary>The account's name.</summary>
     /// <example>Holiday savings</example>
-    [Required, MaxLength(AccountConstants.NameMaxLength), RegularExpression(AccountConstants.NamePattern)]
+    [Required, MaxLength(StringLengths.Name), RegularExpression(AccountConstants.NamePattern)]
     public required string Name { get; init; }
 }
 
@@ -26,22 +26,28 @@ public sealed record OpenAccountResponse
 
 <!-- snippet: open-account-handler -->
 ```csharp
-// Banking.Application/Accounts/OpenAccount/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
-public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRepository accounts, TimeProvider time)
+// Banking.Application/Accounts/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
+public sealed class OpenAccountHandler(
+    ICustomerRepository customers,
+    IAccountRepository accounts,
+    TimeProvider time
+)
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
         CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var name = AccountName.Create(request.Name);
-        if (name.IsFailure) return (OpenAccountError)name.Error;
+        if (name.IsFailure)
+            return (OpenAccountError)name.Error;
 
         var customer = await customers.GetAsync(customerId, cancellationToken);
-        if (customer is null) return (OpenAccountError)new CustomerNotFoundError(customerId);
+        if (customer is null)
+            return (OpenAccountError)new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
         var opened = Account.Open(customer, openAccounts, name.Value, time);
-        if (opened.IsFailure) return (OpenAccountError)opened.Error;   // widening operator on the union
+        if (opened.IsFailure)
+            return (OpenAccountError)opened.Error;   // widening operator on the union
 
         var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
         return saved.IsFailure
@@ -53,11 +59,26 @@ public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRe
 
 <!-- snippet: open-account-endpoint -->
 ```csharp
-// Banking.Api/Accounts/OpenAccount/OpenAccountEndpoint.cs
+// Banking.Api/Accounts/OpenAccountEndpoint.cs
 public sealed class OpenAccountEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/customers/{customerId}/accounts", HandleAsync)
+        app.MapPost("/customers/{customerId}/accounts",
+            (
+                [FromRoute] CustomerId customerId,
+                [FromBody] OpenAccountRequest request,
+                [FromServices] OpenAccountHandler handler,
+                CancellationToken cancellationToken) =>
+                handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+                    "GetAccount",
+                    ok => new { accountId = ok.AccountId },
+                    error => error switch
+                    {
+                        // the boundary names the field
+                        AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),
+                        // every other error by its kind: NotFoundError 404, RuleViolationError 422
+                        _ => Problems.From(error),
+                    }))
            .WithName("OpenAccount")
            .WithSummary("Opens a new bank account for a customer.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
@@ -66,44 +87,35 @@ public sealed class OpenAccountEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-
-    private static async Task<IResult> HandleAsync(
-        CustomerId customerId, OpenAccountRequest request, OpenAccountHandler handler, IProblemFactory problems, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(customerId, request, cancellationToken)).Match(
-            ok => TypedResults.CreatedAtRoute(ok, "GetAccount", new { accountId = ok.AccountId }),
-            error => error switch
-            {
-                InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // the boundary names the field
-                _ => problems.From(error),   // every other error by its kind: NotFoundError 404, RuleViolationError 422
-            });
 }
 ```
 
 <!-- snippet: eligible-customers-query eligible-customers-endpoint -->
 ```csharp
 // Banking.Application.Contracts/Customers/EligibleCustomersQuery.cs
-/// <summary>Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.</summary>
+/// <summary>
+/// Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.
+/// </summary>
 public sealed record EligibleCustomersQuery : PageRequest
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>love</example>
-    [MaxLength(CustomerConstants.NameMaxLength)]
+    [MaxLength(StringLengths.Name)]
     public string? Search { get; init; }
 }
 
-// Banking.Api/Customers/EligibleCustomers/EligibleCustomersEndpoint.cs — lookup: the same rule as the aggregate, paged, HTTP QUERY with the search in the body.
+// Banking.Api/Customers/EligibleCustomersEndpoint.cs — lookup: the same rule as the aggregate, paged, HTTP QUERY with the search in the body.
 public sealed class EligibleCustomersEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapQuery("/customers/eligible-for-account", HandleAsync)
+        app.MapQuery("/customers/eligible-for-account",
+            async ([FromBody] EligibleCustomersQuery query, [FromServices] EligibleCustomersLookupHandler handler,
+                   CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("EligibleCustomersForAccount")
            .WithSummary("Customers who can open an account now.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
            .ProducesValidationProblem();
-
-    private static async Task<Ok<PagedResult<CustomerLookupItem>>> HandleAsync(
-        EligibleCustomersQuery query, EligibleCustomersLookupHandler handler, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
 }
 ```
-GET list: `CustomerAccountsEndpoint` binds `[AsParameters] CustomerAccountsQuery query` (a `PageRequest`) → `TypedResults.Ok(page)`.
+GET list: `CustomerAccountsEndpoint` binds `[AsParameters] CustomerAccountsQuery query` (a `PageRequest`) → `.ToOk()`.

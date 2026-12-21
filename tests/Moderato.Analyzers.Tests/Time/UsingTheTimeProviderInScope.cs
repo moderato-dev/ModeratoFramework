@@ -56,7 +56,8 @@ public sealed class UsingTheTimeProviderInScope
         """);
 
     [Fact]
-    public Task Offers_nothing_without_a_usable_TimeProvider_or_for_local_time_with_a_different_Kind() => Verify.VerifyAsync(
+    public Task Offers_nothing_without_a_usable_TimeProvider_or_for_local_time_with_a_different_Kind() =>
+        Verify.VerifyAsync(
         """
         public sealed class Handler
         {

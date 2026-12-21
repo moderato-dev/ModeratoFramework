@@ -10,7 +10,10 @@ public sealed class AContextPropagator
         public List<string> Entries { get; } = [];
     }
 
-    private abstract class RecordingCarrier(Log log, string name) : IContextCarrier
+    private abstract class RecordingCarrier(
+        Log log,
+        string name
+    ) : IContextCarrier
     {
         public void Capture(IDictionary<string, string> headers) => headers[name] = "captured";
 
@@ -20,24 +23,38 @@ public sealed class AContextPropagator
             return new Undo(log, name);
         }
 
-        private sealed class Undo(Log log, string name) : IDisposable
+        private sealed class Undo(
+            Log log,
+            string name
+        ) : IDisposable
         {
             public void Dispose() => log.Entries.Add($"dispose {name}");
         }
     }
 
-    private sealed class FirstCarrier(Log log) : RecordingCarrier(log, "first");
+    private sealed class FirstCarrier(
+        Log log
+    ) : RecordingCarrier(log, "first");
 
-    private sealed class SecondCarrier(Log log) : RecordingCarrier(log, "second");
+    private sealed class SecondCarrier(
+        Log log
+    ) : RecordingCarrier(log, "second");
 
-    private sealed class FailingCarrier(Log log) : RecordingCarrier(log, "failing")
+    private sealed class FailingCarrier(
+        Log log
+    ) : RecordingCarrier(log, "failing")
     {
         public override IDisposable Restore(IReadOnlyDictionary<string, string> headers, IServiceProvider scope) =>
             throw new InvalidOperationException("restore failed");
     }
 
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Created by the DI container.")]
-    private sealed class TypeRegisteredCarrier(Log log) : RecordingCarrier(log, "typed");
+    [SuppressMessage(
+        "Performance",
+        "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Created by the DI container.")]
+    private sealed class TypeRegisteredCarrier(
+        Log log
+    ) : RecordingCarrier(log, "typed");
 
     private readonly Log _log = new();
 
@@ -47,7 +64,8 @@ public sealed class AContextPropagator
         services.AddSingleton(_log);
         services.AddModeratoContext();
         carriers(services);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     private static void AddFirst(IServiceCollection services) =>
@@ -59,7 +77,11 @@ public sealed class AContextPropagator
     [Fact]
     public void Captures_the_headers_of_every_carrier()
     {
-        using var provider = BuildWith(s => { AddFirst(s); AddSecond(s); });
+        using var provider = BuildWith(s =>
+        {
+            AddFirst(s);
+            AddSecond(s);
+        });
         using var scope = provider.CreateScope();
 
         var headers = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
@@ -71,11 +93,17 @@ public sealed class AContextPropagator
     [Fact]
     public void Restores_the_carriers_in_registration_order_and_undoes_them_in_reverse()
     {
-        using var provider = BuildWith(s => { AddFirst(s); AddSecond(s); });
+        using var provider = BuildWith(s =>
+        {
+            AddFirst(s);
+            AddSecond(s);
+        });
         using var scope = provider.CreateScope();
         var headers = new Dictionary<string, string> { ["first"] = "1", ["second"] = "2" };
 
-        scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, scope.ServiceProvider).Dispose();
+        scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+            headers,
+            scope.ServiceProvider).Dispose();
 
         Assert.Equal(["restore first=1", "restore second=2", "dispose second", "dispose first"], _log.Entries);
     }
@@ -92,7 +120,9 @@ public sealed class AContextPropagator
         var headers = new Dictionary<string, string> { ["first"] = "1" };
 
         Assert.Throws<InvalidOperationException>(
-            () => scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, scope.ServiceProvider));
+            () => scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+                headers,
+                scope.ServiceProvider));
 
         Assert.Equal(["restore first=1", "dispose first"], _log.Entries);
     }
@@ -114,7 +144,11 @@ public sealed class AContextPropagator
     [Fact]
     public void Registers_a_carrier_once_when_it_is_added_twice()
     {
-        using var provider = BuildWith(s => { AddFirst(s); AddFirst(s); });
+        using var provider = BuildWith(s =>
+        {
+            AddFirst(s);
+            AddFirst(s);
+        });
         using var scope = provider.CreateScope();
 
         scope.ServiceProvider.GetRequiredService<IContextPropagator>()
@@ -126,7 +160,8 @@ public sealed class AContextPropagator
     [Fact]
     public void Creates_a_carrier_registered_by_type_from_the_scope()
     {
-        using var provider = BuildWith(s => s.AddContextCarrier<TypeRegisteredCarrier>().AddContextCarrier<TypeRegisteredCarrier>());
+        using var provider = BuildWith(
+            s => s.AddContextCarrier<TypeRegisteredCarrier>().AddContextCarrier<TypeRegisteredCarrier>());
         using var scope = provider.CreateScope();
 
         var headers = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();

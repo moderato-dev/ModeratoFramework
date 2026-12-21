@@ -5,9 +5,10 @@ using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Flows;
 
-/// <summary>Catalog cancels a performance → Reservations closes its sales and cancels every open order, one job per order.</summary>
 [Trait("Category", "slow")]
-public sealed class CancellingAPerformanceCancelsItsOrders(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class CancellingAPerformanceCancelsItsOrders(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -23,14 +24,17 @@ public sealed class CancellingAPerformanceCancelsItsOrders(ReservationsApi api) 
         await api.RelayAsync(Cancellation);
 
         await api.CancelPerformanceAsync(performanceId);
-        await api.RelayAsync(Cancellation);                              // performance cancelled → sales closed, cancel-order jobs enqueued
+        // performance cancelled → sales closed, cancel-order jobs enqueued
+        await api.RelayAsync(Cancellation);
         await api.Jobs.AdvanceAsync(TimeSpan.FromSeconds(1), api.Time.Advance, Cancellation);
         await api.RelayAsync(Cancellation);                              // orders cancelled → seats released
 
         foreach (var (client, orderId) in new[] { (first, pending.OrderId), (second, checkedOut.OrderId) })
         {
             var order = await client.GetOrderAsync(orderId);
-            Assert.Equal((OrderState.Cancelled, CancellationReason.PerformanceCancelled), (order.State, order.CancellationReason));
+            Assert.Equal(
+                (OrderState.Cancelled, CancellationReason.PerformanceCancelled),
+                (order.State, order.CancellationReason));
         }
 
         var seatMap = await first.GetSeatMapAsync(performanceId);
@@ -50,7 +54,8 @@ public sealed class CancellingAPerformanceCancelsItsOrders(ReservationsApi api) 
         await api.RelayAsync(Cancellation);
         await api.Jobs.AdvanceAsync(TimeSpan.FromSeconds(1), api.Time.Advance, Cancellation);
 
-        var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
+        var row = Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
             message => message.Type == OrderCancelledIntegrationEvent.MessageType);
         Assert.Equal("PerformanceCancelled", row.BodyJson.GetProperty("reason").GetString());
     }

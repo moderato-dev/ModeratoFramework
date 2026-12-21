@@ -1,0 +1,23 @@
+# Review lessons
+
+Findings reviewers raised more than once. Self-check before every push. Reviewers: add a line when a finding is likely to recur.
+
+## Code (house rules)
+- `if` → statement on its own line. Found: #216, #207.
+- Blank line after a guard block. Found: #207.
+- Primary constructor: one parameter per line, `)` on its own line. Found: #208, #211.
+
+## Completeness
+- A new convention test or rule → add it to EVERY module (Banking, each Ticketing module, module template). Found: #211.
+- Every "Done when" item met, or blocked with a comment. Never a stub that ships a framework gap to consumers. Found: #210 (E2E `--full` stub in the app template).
+- Changing a shared type (e.g. the request principal) → run the tests of every package that uses it. Found: #211 (BFF session claims).
+
+## Gates
+- Run `node --test "scripts/tests/*.test.mjs"` when names, scripts or registrations change. Found: #210 (registration-names).
+- Skill references max 150 lines, also after merging with another branch. Found: #217.
+- Report anything that did not run as not run.
+
+## Process
+- Never force-push: rebased work goes to a new `<branch>-rebased`. Found: #211.
+- Owner decision needed → `status/blocked` + one comment with options, before building. Found: #208, #210.
+- Disk is ~60 GB: delete worktree build output before returning.

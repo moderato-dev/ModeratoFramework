@@ -1,12 +1,14 @@
 using System.Net;
+using Moderato.Testing.Integration;
 using Reservations.Domain.Shared.Orders;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class RemoveDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class RemoveDiscountCodeOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}/discount-code";
 

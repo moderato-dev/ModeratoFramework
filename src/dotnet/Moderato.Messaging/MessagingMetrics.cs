@@ -21,14 +21,41 @@ internal sealed class MessagingMetrics : IDisposable
         _time = time;
         _isOwnMeter = meterFactory is null;
         _meter = meterFactory?.Create(MessagingTelemetry.MeterName) ?? new Meter(MessagingTelemetry.MeterName);
-        _published = _meter.CreateCounter<long>(MessagingTelemetry.PublishedInstrument, "{message}", "Outbox messages the transport confirmed.");
-        _failed = _meter.CreateCounter<long>(MessagingTelemetry.FailedInstrument, "{message}", "Failed send attempts that will be retried.");
-        _deadLettered = _meter.CreateCounter<long>(MessagingTelemetry.DeadLetteredInstrument, "{message}", "Outbox messages dead-lettered.");
-        _deliveries = _meter.CreateCounter<long>(MessagingTelemetry.DeliveriesInstrument, "{delivery}", "Deliveries to a subscription, by outcome.");
-        _handlerRetries = _meter.CreateCounter<long>(MessagingTelemetry.HandlerRetriesInstrument, "{run}", "Handler runs repeated after MessageOutcome.Retry.");
-        _meter.CreateObservableGauge(MessagingTelemetry.BacklogInstrument, () => Observe(backlog => backlog.PendingCount), "{message}", "Pending outbox messages.");
-        _meter.CreateObservableGauge(MessagingTelemetry.DeadLettersInstrument, () => Observe(backlog => backlog.DeadLetteredCount), "{message}", "Dead-lettered outbox messages.");
-        _meter.CreateObservableGauge(MessagingTelemetry.OldestAgeInstrument, ObserveOldestAge, "s", "Age of the oldest pending outbox message.");
+        _published = _meter.CreateCounter<long>(
+            MessagingTelemetry.PublishedInstrument,
+            "{message}",
+            "Outbox messages the transport confirmed.");
+        _failed = _meter.CreateCounter<long>(
+            MessagingTelemetry.FailedInstrument,
+            "{message}",
+            "Failed send attempts that will be retried.");
+        _deadLettered = _meter.CreateCounter<long>(
+            MessagingTelemetry.DeadLetteredInstrument,
+            "{message}",
+            "Outbox messages dead-lettered.");
+        _deliveries = _meter.CreateCounter<long>(
+            MessagingTelemetry.DeliveriesInstrument,
+            "{delivery}",
+            "Deliveries to a subscription, by outcome.");
+        _handlerRetries = _meter.CreateCounter<long>(
+            MessagingTelemetry.HandlerRetriesInstrument,
+            "{run}",
+            "Handler runs repeated after MessageOutcome.Retry.");
+        _meter.CreateObservableGauge(
+            MessagingTelemetry.BacklogInstrument,
+            () => Observe(backlog => backlog.PendingCount),
+            "{message}",
+            "Pending outbox messages.");
+        _meter.CreateObservableGauge(
+            MessagingTelemetry.DeadLettersInstrument,
+            () => Observe(backlog => backlog.DeadLetteredCount),
+            "{message}",
+            "Dead-lettered outbox messages.");
+        _meter.CreateObservableGauge(
+            MessagingTelemetry.OldestAgeInstrument,
+            ObserveOldestAge,
+            "s",
+            "Age of the oldest pending outbox message.");
     }
 
     public void Published(string module, int count) => _published.Add(count, Module(module));
@@ -47,7 +74,10 @@ internal sealed class MessagingMetrics : IDisposable
             new(MessagingTelemetry.OutcomeTag, outcome));
 
     public void HandlerRetried(MessageSubscription subscription) =>
-        _handlerRetries.Add(1, new(MessagingTelemetry.ModuleTag, subscription.Module), new(MessagingTelemetry.SubscriptionTag, subscription.Name));
+        _handlerRetries.Add(
+            1,
+            new(MessagingTelemetry.ModuleTag, subscription.Module),
+            new(MessagingTelemetry.SubscriptionTag, subscription.Name));
 
     public void Dispose()
     {

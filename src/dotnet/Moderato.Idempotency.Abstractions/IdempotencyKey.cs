@@ -13,7 +13,8 @@ public sealed record IdempotencyKey
     /// <summary>Creates the key.</summary>
     /// <param name="tenantId">The request's tenant; <see langword="null"/> = host scope.</param>
     /// <param name="userId">The request's user; <see langword="null"/> = anonymous.</param>
-    /// <param name="endpoint">The endpoint: method and route pattern, e.g. <c>POST /customers/{customerId:long}/accounts</c>.</param>
+    /// <param name="endpoint">The endpoint: method and route pattern, e.g. <c>POST
+    /// /customers/{customerId:long}/accounts</c>.</param>
     /// <param name="key">The header value.</param>
     /// <exception cref="ArgumentException"><paramref name="endpoint"/> or <paramref name="key"/> is blank.</exception>
     public IdempotencyKey(string? tenantId, string? userId, string endpoint, string key)
@@ -40,7 +41,9 @@ public sealed record IdempotencyKey
     /// <summary>The <c>Idempotency-Key</c> header value.</summary>
     public string Key { get; }
 
-    /// <summary>Storage key: lowercase hex SHA-256 (64 characters) of the length-prefixed parts; <see langword="null"/> ≠ empty.</summary>
+    /// <summary>
+    /// Storage key: lowercase hex SHA-256 (64 characters) of the length-prefixed parts; <see langword="null"/> ≠ empty.
+    /// </summary>
     public string Id { get; }
 
     private static string ComputeId(params ReadOnlySpan<string?> parts)
@@ -48,7 +51,9 @@ public sealed record IdempotencyKey
         var text = new StringBuilder();
         foreach (var part in parts)
         {
-            text.Append(part is null ? "-" : string.Create(CultureInfo.InvariantCulture, $"{part.Length}:{part}")).Append('|');
+            text.Append(part is null
+                ? "-"
+                : string.Create(CultureInfo.InvariantCulture, $"{part.Length}:{part}")).Append('|');
         }
 
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));

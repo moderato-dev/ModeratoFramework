@@ -9,7 +9,11 @@ Integration events leave the module through its outbox; other modules (or the mo
 <!-- snippet: account-opened-integration-event -->
 ```csharp
 // Banking.Application.Contracts/Accounts/AccountOpenedIntegrationEvent.cs
-public sealed record AccountOpenedIntegrationEvent(AccountId AccountId, CustomerId CustomerId, DateTimeOffset OpenedAt, bool IsFirstAccount)
+public sealed record AccountOpenedIntegrationEvent(
+    AccountId AccountId,
+    CustomerId CustomerId,
+    DateTimeOffset OpenedAt,
+    bool IsFirstAccount)
     : IIntegrationEvent<AccountOpenedIntegrationEvent>
 {
     public static string MessageType => "banking.account-opened.v1";
@@ -22,20 +26,24 @@ public sealed record AccountOpenedIntegrationEvent(AccountId AccountId, Customer
 ## Publish: domain event → integration event
 <!-- snippet: publish-account-opened -->
 ```csharp
-// Banking.Application/Accounts/OpenAccount/PublishAccountOpened.cs — next to the use case; it only translates.
+// Banking.Application/Accounts/EventHandlers/PublishAccountOpened.cs — in the aggregate's EventHandlers/; it only translates.
 public sealed class PublishAccountOpened : IDomainEventHandler<AccountOpened>
 {
     public ValueTask HandleAsync(AccountOpened domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(
-            new AccountOpenedIntegrationEvent(domainEvent.AccountId, domainEvent.CustomerId, domainEvent.OpenedAt, domainEvent.IsFirstAccount),
+            new AccountOpenedIntegrationEvent(
+                domainEvent.AccountId,
+                domainEvent.CustomerId,
+                domainEvent.OpenedAt,
+                domainEvent.IsFirstAccount),
             domainEvent.CustomerId.ToString());   // partition: one customer's events in order
         if (domainEvent.IsFirstAccount)
         {
             outbox.Publish(
-                new WelcomeBonusDueIntegrationEvent(domainEvent.AccountId, domainEvent.OpenedAt.AddDays(AccountConstants.WelcomeBonusDelayInDays)),
+                new WelcomeBonusDueIntegrationEvent(
+                    domainEvent.AccountId,
+                    domainEvent.OpenedAt.AddDays(AccountConstants.WelcomeBonusDelayInDays)),
                 domainEvent.CustomerId.ToString());
         }
 
@@ -48,9 +56,10 @@ A domain event handler only translates; it never changes another aggregate. A do
 ## Subscribe
 <!-- snippet: record-account-opened -->
 ```csharp
-// Banking.Application/Customers/PrimaryAccount/RecordAccountOpened.cs
-public sealed class RecordAccountOpened(ICustomerRepository customers)
-    : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
+// Banking.Application/Customers/EventHandlers/RecordAccountOpened.cs
+public sealed class RecordAccountOpened(
+    ICustomerRepository customers
+) : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
 {
     public async Task<MessageOutcome> HandleAsync(
         AccountOpenedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
@@ -58,11 +67,16 @@ public sealed class RecordAccountOpened(ICustomerRepository customers)
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
         if (customer is null)
-            return MessageOutcome.From(new CustomerNotFoundError(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
+            // NotFoundError: rejected (dead letter)
+            return MessageOutcome.From(new CustomerErrors.NotFound(integrationEvent.CustomerId));
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError: retried (reload, run again)
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From   // ConcurrencyError: retried (reload, run again)
+        );
     }
 }
 ```
@@ -86,17 +100,19 @@ services.AddMessaging(Name, messaging => messaging
     .Publishes<WelcomeBonusDueIntegrationEvent>()
     .Handles<AccountOpened, PublishAccountOpened>()
     .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
-    // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because AccountOpened already has its subscriber
+    // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because
+    // AccountOpened already has its subscriber
     .On<WelcomeBonusDueIntegrationEvent>().ScheduleTimeout<PayWelcomeBonusJob, PayWelcomeBonusArgs>(
         e => new(e.AccountId), e => e.DueAt, e => e.AccountId)
-    .UseBankingDatabase()); // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
+    // module extension: UseEntityFrameworkOutbox<TDbContext>() + UseEntityFrameworkAuditing<TDbContext>(…)
+    .UseBankingDatabase());
 ```
 - `Publishes<TEvent>()` and `On<TEvent>().HandleWith<THandler>()` read the wire name from the contract; `THandler : IIntegrationEventHandler<TEvent>` is checked by the compiler. `On<T>()` without `HandleWith` fails at registration. No lambda handlers: the handler class translates the event into the use case, errors included.
 - A timeout needs no handler class: `On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)` schedules the module's job ([jobs.md](jobs.md)); it is the module's one subscription to that event.
 - A module may subscribe to its own integration events (`Publishes<T>()` and `On<T>()` for one type): the follow-up runs in its own transaction on another aggregate. Used when a use case would otherwise change two aggregates.
 - The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
 - One subscription per module per message type (`<module>.<type>`). Another module subscribes to the publisher's contract type with its own handler.
-- Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (default) or `m.UseAzureServiceBus()`, chosen by configuration (`Host:MessagingTransport`). Exactly one transport.
+- Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (Development and Testing) or `m.UseAzureServiceBus()`, chosen in code by an environment branch (no `Host:*` key; snippet in [jobs.md](jobs.md#host-adapter-chosen-in-code)); the host references only the transport it chose (`--messaging azureservicebus`). Exactly one transport. A test on Service Bus replaces it in its fixture: `services.ReplaceModeratoMessagingTransport(m => m.UseAzureServiceBus())`.
 - Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
 
 ## Audit records travel the same way

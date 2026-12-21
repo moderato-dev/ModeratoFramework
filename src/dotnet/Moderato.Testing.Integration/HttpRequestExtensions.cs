@@ -3,7 +3,9 @@ using System.Text.Json;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>Request helpers for the HTTP conventions: conditional requests, <c>Idempotency-Key</c>, <c>QUERY</c>.</summary>
+/// <summary>
+/// Request helpers for the HTTP conventions: conditional requests, <c>Idempotency-Key</c>, <c>QUERY</c>.
+/// </summary>
 public static class HttpRequestExtensions
 {
     /// <summary>The header that makes a create request idempotent.</summary>
@@ -42,7 +44,9 @@ public static class HttpRequestExtensions
         return request;
     }
 
-    /// <summary>Sends an HTTP <c>QUERY</c> with a JSON body: the convention for complex searches instead of <c>POST /search</c>.</summary>
+    /// <summary>
+    /// Sends an HTTP <c>QUERY</c> with a JSON body: the convention for complex searches instead of <c>POST /search</c>.
+    /// </summary>
     /// <typeparam name="TValue">The query type.</typeparam>
     /// <param name="client">The client.</param>
     /// <param name="requestUri">The endpoint.</param>

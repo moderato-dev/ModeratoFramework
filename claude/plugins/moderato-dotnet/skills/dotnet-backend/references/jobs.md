@@ -5,27 +5,36 @@ Application code sees only `IJob<TArgs>`, `JobOutcome`, `IJobScheduler`, `JobCon
 ## A job
 <!-- snippet: pay-welcome-bonus-args pay-welcome-bonus-job -->
 ```csharp
-// Banking.Application/Accounts/PayWelcomeBonus/PayWelcomeBonusArgs.cs — args: IDs only, stored as JSON while pending: add properties, never rename.
+// Banking.Application/Accounts/Jobs/PayWelcomeBonusArgs.cs — args: IDs only, stored as JSON while pending: add properties, never rename.
 public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 
-// Banking.Application/Accounts/PayWelcomeBonus/PayWelcomeBonusJob.cs
-public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWelcomeBonusArgs>
+// Banking.Application/Accounts/Jobs/PayWelcomeBonusJob.cs
+public sealed class PayWelcomeBonusJob(
+    IAccountRepository accounts
+) : IJob<PayWelcomeBonusArgs>
 {
     public static string Name => "banking.pay-welcome-bonus";
 
-    public async Task<JobOutcome> ExecuteAsync(PayWelcomeBonusArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        PayWelcomeBonusArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
         var account = await accounts.GetAsync(args.AccountId, cancellationToken);
         if (account is null)
-            return JobOutcome.From(new AccountNotFoundError(args.AccountId));   // NotFoundError: dead at once
+            return JobOutcome.From(new AccountErrors.NotFound(args.AccountId));   // NotFoundError: dead at once
 
         if (account.IsWelcomeBonusPaid || account.IsClosed)
             return JobOutcome.Succeeded;   // idempotent: runs at least once
 
         account.PayWelcomeBonus();
         var saved = await accounts.SaveAsync(account, cancellationToken);
-        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);   // ConcurrencyError: retried after the backoff
+
+        return saved.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From   // ConcurrencyError: retried after the backoff
+        );
     }
 }
 ```
@@ -65,8 +74,33 @@ services.AddJobs(Name, jobs => jobs
 - Misfire: after downtime an occurrence runs once. DST: the runtime evaluates every schedule (`GetNextOccurrence`), also on Hangfire: Hangfire's own recurring jobs (Cronos) run step schedules twice in the autumn overlap, so the adapter does not use them (ADR-0020).
 - Declarations are applied at start; recurring IDs of this module no longer declared are removed. No run-time recurring jobs.
 
-## Host adapter (a configuration choice)
-`builder.AddModeratoJobs(jobs => …)`: `UseInMemory()` (default: tests, local, non-durable; `Host:IsJobsWorkerEnabled=false` stops the worker) or `UseHangfire("Jobs")` (durable; `HangfireJobsSchema.InstallAsync` in the app's Migrator). Exactly one.
+## Host adapter (chosen in code)
+`builder.AddModeratoJobs(jobs => …)`: `UseInMemory()` (Development and Testing; non-durable; `Host:IsJobsWorkerEnabled=false` (`WebHostOptions`) stops the worker) or `UseHangfire("Jobs")` (durable; `HangfireJobsSchema.InstallAsync` in the app's Migrator). Exactly one. An explicit environment branch in the host, no `Host:*` key; the host references only the production adapter it chose (`dotnet new moderato-app --jobs hangfire`). A test on the production adapter replaces it in its fixture: `services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("Jobs"))`.
+
+<!-- snippet: adapters-chosen-in-code -->
+```csharp
+// Banking.Host/Program.cs — The host's own settings: options with a Section constant, validated on start; read here, before the container exists.
+builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
+var host = WebHostOptions.Read(builder.Configuration);
+
+// Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
+var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
+    "Testing") || BuildTimeDocument.IsGenerating;
+builder.AddModeratoMessaging(messaging =>
+{
+    if (isLocal)
+        messaging.UseInProcess();
+    else
+        messaging.UseAzureServiceBus();
+});
+builder.AddModeratoJobs(jobs =>
+{
+    if (isLocal)
+        jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
+    else
+        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
+});
+```
 
 ## Tests
 `BankingApi.Jobs` (`InMemoryJobs`) + `api.Time` (fake clock): `await api.Jobs.AdvanceAsync(TimeSpan.FromDays(7), api.Time.Advance, ct)` runs due jobs ([example-tests.md](example-tests.md)).

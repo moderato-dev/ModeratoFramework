@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary><c>IEndpoint</c>: one class per use case maps itself; the module lists them explicitly with <c>Map&lt;T&gt;()</c>.</summary>
+/// <summary>
+/// <c>IEndpoint</c>: one class per use case maps itself; the module lists them explicitly with <c>Map&lt;T&gt;()</c>.
+/// </summary>
 public sealed class MappingEndpoints
 {
     [Fact]
@@ -21,8 +23,12 @@ public sealed class MappingEndpoints
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();
 
-        using var ping = await client.GetAsync(new Uri("/ping/ping", UriKind.Relative), TestContext.Current.CancellationToken);
-        using var pong = await client.GetAsync(new Uri("/ping/pong", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var ping = await client.GetAsync(
+            new Uri("/ping/ping", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        using var pong = await client.GetAsync(
+            new Uri("/ping/pong", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await ping.AssertStatusAsync(HttpStatusCode.OK);
         await pong.AssertStatusAsync(HttpStatusCode.OK);

@@ -1,5 +1,0 @@
-{
-  "extends": "@moderato-dev/tsconfig/library.json",
-  "compilerOptions": { "rootDir": "src", "outDir": "dist", "emitDeclarationOnly": true, "types": [] },
-  "include": ["src"]
-}

@@ -5,16 +5,19 @@ using Xunit.Sdk;
 namespace Moderato.Testing;
 
 /// <summary>
-/// Assertions on <see cref="Result{T, TError}"/> and <see cref="Result{TError}"/>. They return what they unwrapped, so a test reads as one line:
-/// <c>var error = result.AssertFailure().Is&lt;MaxAccountsReachedError&gt;();</c>.
+/// Assertions on <see cref="Result{T, TError}"/> and <see cref="Result{TError}"/>. They return what they unwrapped, so
+/// a test reads as one line: <c>var error = result.AssertFailure().Is&lt;AccountErrors.MaxReached&gt;();</c>.
 /// </summary>
 /// <remarks>
-/// <c>result.AssertFailure&lt;MaxAccountsReachedError&gt;()</c> is not possible: C# cannot infer <c>T</c>/<c>TError</c> while the caller names only the case,
-/// and a C# 14 extension block hides a generic method that is called with explicit type arguments (compiler limitation, .NET 11 preview SDK).
+/// <c>result.AssertFailure&lt;AccountErrors.MaxReached&gt;()</c> is not possible: C# cannot infer
+/// <c>T</c>/<c>TError</c> while the caller names only the case, and a C# 14 extension block hides a generic method that
+/// is called with explicit type arguments (compiler limitation, .NET 11 preview SDK).
 /// </remarks>
 public static class ResultAssertions
 {
-    /// <summary>Asserts that the result is a success and returns its value; the failure message shows the actual error.</summary>
+    /// <summary>
+    /// Asserts that the result is a success and returns its value; the failure message shows the actual error.
+    /// </summary>
     /// <typeparam name="T">The value type.</typeparam>
     /// <typeparam name="TError">The error type.</typeparam>
     /// <param name="result">The result under test.</param>
@@ -36,7 +39,10 @@ public static class ResultAssertions
             throw Fail($"Expected a success, but the result failed with {DomainError.From(result.Error)}.");
     }
 
-    /// <summary>Asserts that the result is a failure; continue with <see cref="FailureAssertion.Is{TCase}"/> to name the expected error.</summary>
+    /// <summary>
+    /// Asserts that the result is a failure; continue with <see cref="FailureAssertion.Is{TCase}"/> to name the
+    /// expected error.
+    /// </summary>
     /// <typeparam name="T">The value type.</typeparam>
     /// <typeparam name="TError">The error type: a domain error or a union of them.</typeparam>
     /// <param name="result">The result under test.</param>
@@ -48,7 +54,10 @@ public static class ResultAssertions
             ? new FailureAssertion(DomainError.From(result.Error))
             : throw Fail($"Expected a failure, but the result succeeded with {result}.");
 
-    /// <summary>Asserts that the result is a failure; continue with <see cref="FailureAssertion.Is{TCase}"/> to name the expected error.</summary>
+    /// <summary>
+    /// Asserts that the result is a failure; continue with <see cref="FailureAssertion.Is{TCase}"/> to name the
+    /// expected error.
+    /// </summary>
     /// <typeparam name="TError">The error type: a domain error or a union of them.</typeparam>
     /// <param name="result">The result under test.</param>
     /// <returns>The failure, whatever case it holds.</returns>

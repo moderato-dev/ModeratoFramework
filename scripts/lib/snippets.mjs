@@ -84,8 +84,13 @@ export function renderSnippet(region, label, flags = new Set(), name = undefined
   while (body.length && !body[0]) body.shift();
   while (body.length && !body.at(-1)) body.pop();
   if (isXml(label)) return [`<!-- ${label} -->`, ...body].join('\n');
-  const comment = body[0]?.match(/^\/\/ (?!\/)(.*)$/);
-  if (comment) return [`// ${label} — ${comment[1]}`, ...body.slice(1)].join('\n');
+  const lead = /^\/\/ (?!\/)(.*)$/;
+  let comments = 0;
+  while (comments < body.length && lead.test(body[comments])) comments++;
+  if (comments) {
+    const text = body.slice(0, comments).map((l) => l.match(lead)[1]).join(' ');
+    return [`// ${label} — ${text}`, ...body.slice(comments)].join('\n');
+  }
   return [`// ${label}`, ...body].join('\n');
 }
 

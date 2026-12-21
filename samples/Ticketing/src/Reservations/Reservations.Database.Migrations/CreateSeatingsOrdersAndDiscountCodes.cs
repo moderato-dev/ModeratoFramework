@@ -1,17 +1,16 @@
+using FluentMigrator;
+using Moderato.Contracts;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
-using FluentMigrator;
 
 namespace Reservations.Database.Migrations;
 
-/// <summary>Seatings, orders and discount codes: tenant column first in every index, audit columns, application-incremented versions.</summary>
 [Migration(2026_12_11_0002, "reservations: seatings, orders, discount codes")]
 public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
 {
     private const string SchemaName = ReservationsNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("Seatings").InSchema(SchemaName)
@@ -34,7 +33,11 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
         Create.Table("Orders").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Orders")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("PerformanceId").AsGuid().NotNullable().ForeignKey("FK_Orders_Seatings", SchemaName, "Seatings", "Id")
+            .WithColumn("PerformanceId").AsGuid().NotNullable().ForeignKey(
+                "FK_Orders_Seatings",
+                SchemaName,
+                "Seatings",
+                "Id")
             .WithColumn("CustomerId").AsString(OrderConstants.CustomerIdMaxLength).NotNullable()
             .WithColumn("State").AsAnsiString(20).NotNullable()
             .WithColumn("PriceLevel").AsAnsiString(20).NotNullable()
@@ -47,8 +50,8 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
             .WithColumn("DiscountCodeId").AsGuid().Nullable()
             .WithColumn("DiscountCode").AsString(DiscountCodeConstants.CodeMaxLength).Nullable()
             .WithColumn("DiscountPercentage").AsInt32().Nullable()
-            .WithColumn("BuyerEmail").AsString(OrderConstants.BuyerEmailMaxLength).Nullable()
-            .WithColumn("BuyerName").AsString(OrderConstants.BuyerNameMaxLength).Nullable()
+            .WithColumn("BuyerEmail").AsString(StringLengths.Email).Nullable()
+            .WithColumn("BuyerName").AsString(StringLengths.Name).Nullable()
             .WithColumn("PaymentId").AsGuid().Nullable()
             .WithColumn("PaidAt").AsDateTimeOffset().Nullable()
             .WithColumn("CancellationReason").AsAnsiString(30).Nullable()
@@ -87,6 +90,6 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
             .OnColumn("TenantId").Ascending().OnColumn("Code").Ascending().WithOptions().Unique();
     }
 
-    /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

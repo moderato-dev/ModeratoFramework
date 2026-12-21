@@ -49,7 +49,8 @@ public sealed class BooleanNames : IDisposable
             }
             """);
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Domain(domain)).BooleansUseVerbPrefix());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Domain(domain)).BooleansUseVerbPrefix());
 
         Assert.Contains("Account.blocked", message, StringComparison.Ordinal);
         Assert.Contains("Account.Active", message, StringComparison.Ordinal);
@@ -62,9 +63,12 @@ public sealed class BooleanNames : IDisposable
     [Fact]
     public void A_record_parameter_is_reported_once_not_again_as_its_property()
     {
-        var domain = _sample.Add("Banking.Domain", "namespace Banking.Domain { public sealed record Limit(bool Enforced); }");
+        var domain = _sample.Add(
+            "Banking.Domain",
+            "namespace Banking.Domain { public sealed record Limit(bool Enforced); }");
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Domain(domain)).BooleansUseVerbPrefix());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Domain(domain)).BooleansUseVerbPrefix());
 
         Assert.Single(message.Split('\n'), line => line.Contains("Enforced", StringComparison.Ordinal));
     }
@@ -98,10 +102,15 @@ public sealed class BooleanNames : IDisposable
     [Fact]
     public void Every_configured_layer_is_checked()
     {
-        var application = _sample.Add("Banking.Application", "namespace Banking.Application { public sealed class Handler { public bool Done { get; set; } } }");
-        var api = _sample.Add("Banking.Api", "namespace Banking.Api { public sealed class Endpoint { public bool Done { get; set; } } }");
+        var application = _sample.Add(
+            "Banking.Application",
+            "namespace Banking.Application { public sealed class Handler { public bool Done { get; set; } } }");
+        var api = _sample.Add(
+            "Banking.Api",
+            "namespace Banking.Api { public sealed class Endpoint { public bool Done { get; set; } } }");
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Application(application).Api(api)).BooleansUseVerbPrefix());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Application(application).Api(api)).BooleansUseVerbPrefix());
 
         Assert.Contains("Handler.Done", message, StringComparison.Ordinal);
         Assert.Contains("Endpoint.Done", message, StringComparison.Ordinal);

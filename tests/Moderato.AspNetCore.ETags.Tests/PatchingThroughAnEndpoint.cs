@@ -10,8 +10,8 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.ETags.Tests;
 
 /// <summary>
-/// The PATCH idiom: read the current values into the patch model, apply with tests, then call the handler (rules → 422).
-/// The document binds from <c>application/json-patch+json</c> with the app's JSON options (typed IDs included).
+/// The PATCH idiom: read the current values into the patch model, apply with tests, then call the handler (rules →
+/// 422). The document binds from <c>application/json-patch+json</c> with the app's JSON options (typed IDs included).
 /// </summary>
 public sealed class PatchingThroughAnEndpoint : IAsyncLifetime
 {
@@ -54,18 +54,29 @@ public sealed class PatchingThroughAnEndpoint : IAsyncLifetime
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, "patch.invalid");
     }
 
-    // One line per step: current values → patched copy → handler. The ProblemDetails package's factory replaces the inline problems.
+    // One line per step: current values → patched copy → handler. The ProblemDetails package's factory replaces the
+    // inline problems.
     private IResult PatchAccountEndpoint(long accountId, JsonPatchDocument<AccountPatch> patch) =>
         patch.ApplyWithTests(_stored).Match<IResult>(
-            patched => { _stored = patched; return TypedResults.Ok(patched); },
-            error => error switch
+            success: patched =>
+            {
+                _stored = patched;
+                return TypedResults.Ok(patched);
+            },
+            failure: error => error switch
             {
                 PatchConflictError e => Problem(StatusCodes.Status409Conflict, e.Code, new() { ["fields"] = e.Fields }),
-                InvalidPatchError e => Problem(StatusCodes.Status400BadRequest, e.Code, new() { ["path"] = e.Path, ["reason"] = e.Reason }),
-            });
+                InvalidPatchError e => Problem(
+                    StatusCodes.Status400BadRequest,
+                    e.Code,
+                    new() { ["path"] = e.Path, ["reason"] = e.Reason }),
+            }
+        );
 
     private static ProblemHttpResult Problem(int status, string code, Dictionary<string, object?> parameters) =>
-        TypedResults.Problem(statusCode: status, extensions: new Dictionary<string, object?> { ["code"] = code, ["parameters"] = parameters });
+        TypedResults.Problem(
+            statusCode: status,
+            extensions: new Dictionary<string, object?> { ["code"] = code, ["parameters"] = parameters });
 
     private Task<HttpResponseMessage> PatchAsync(string json) =>
         _app.SendAsync(HttpMethod.Patch, "/accounts/1", request =>

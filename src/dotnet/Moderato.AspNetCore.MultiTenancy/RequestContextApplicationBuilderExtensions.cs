@@ -11,7 +11,9 @@ namespace Moderato.AspNetCore.MultiTenancy;
 /// </summary>
 public static class RequestContextApplicationBuilderExtensions
 {
-    /// <summary>Sets <see cref="ICurrentUser"/> of the request from the signed-in principal (<see cref="CurrentUserOptions"/>).</summary>
+    /// <summary>
+    /// Sets <see cref="ICurrentUser"/> of the request from the signed-in principal (<see cref="CurrentUserOptions"/>).
+    /// </summary>
     /// <param name="app">The application.</param>
     /// <returns>The same application, for chaining.</returns>
     public static IApplicationBuilder UseModeratoCurrentUser(this IApplicationBuilder app)
@@ -23,8 +25,9 @@ public static class RequestContextApplicationBuilderExtensions
     }
 
     /// <summary>
-    /// Resolves the tenant of each request (<see cref="ITenantResolver"/>) into its tenant context. Signed in without a tenant:
-    /// 403; unknown tenant: 403/404; anonymous: host scope. Endpoints with <c>SkipTenantResolution()</c> are left alone.
+    /// Resolves the tenant of each request (<see cref="ITenantResolver"/>) into its tenant context. Signed in without a
+    /// tenant: 403; unknown tenant: 403/404; anonymous: host scope. Endpoints with <c>SkipTenantResolution()</c> are
+    /// left alone.
     /// </summary>
     /// <param name="app">The application.</param>
     /// <returns>The same application, for chaining.</returns>

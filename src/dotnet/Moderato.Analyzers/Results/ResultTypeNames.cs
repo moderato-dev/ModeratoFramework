@@ -30,11 +30,13 @@ internal static class ResultTypeNames
     ];
 
     /// <summary>
-    /// Types whose <c>From(error)</c> maps every error by its kind; a catch-all arm that only calls it hides no error (MOD0103).
+    /// Types whose <c>From(error)</c> maps every error by its kind; a catch-all arm that only calls it hides no error
+    /// (MOD0103).
     /// </summary>
     public static readonly string[] ErrorKindMappers =
     [
         "Moderato.AspNetCore.ProblemDetails.IProblemFactory",
+        "Moderato.AspNetCore.ProblemDetails.Problems",
         "Moderato.Messaging.Abstractions.MessageOutcome",
     ];
 

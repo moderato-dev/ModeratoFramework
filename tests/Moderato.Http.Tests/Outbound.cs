@@ -7,7 +7,9 @@ using Microsoft.Extensions.Time.Testing;
 namespace Moderato.Http.Tests;
 
 /// <summary>The adapter's typed client.</summary>
-public sealed class PaymentsClient(HttpClient http)
+public sealed class PaymentsClient(
+    HttpClient http
+)
 {
     public HttpClient Http { get; } = http;
 }
@@ -44,7 +46,8 @@ internal sealed class Outbound : IAsyncDisposable
         var network = new ScriptedHandler();
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var host = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = environment });
-        if (configuration is not null) host.Configuration.AddInMemoryCollection(configuration);
+        if (configuration is not null)
+            host.Configuration.AddInMemoryCollection(configuration);
         host.Services.AddSingleton<TimeProvider>(time);
         var client = host.Services.AddModeratoHttpClient<PaymentsClient>(ClientName, options =>
         {
@@ -70,7 +73,10 @@ internal sealed class Outbound : IAsyncDisposable
         }
         catch (Exception exception) when (Flatten(exception).Any(inner => inner is OptionsValidationException))
         {
-            return string.Join(" | ", Flatten(exception).OfType<OptionsValidationException>().Select(inner => inner.Message).Distinct(StringComparer.Ordinal));
+            return string.Join(
+                " | ",
+                Flatten(exception).OfType<OptionsValidationException>().Select(inner => inner.Message).Distinct(
+                    StringComparer.Ordinal));
         }
 
         throw new InvalidOperationException("The host started although its settings are invalid.");
@@ -79,7 +85,9 @@ internal sealed class Outbound : IAsyncDisposable
     private static IEnumerable<Exception> Flatten(Exception exception) =>
         exception is AggregateException aggregate ? aggregate.InnerExceptions.SelectMany(Flatten) : [exception];
 
-    /// <summary>Completes a call that waits on fake time (backoff, timeouts) by moving the clock in small steps.</summary>
+    /// <summary>
+    /// Completes a call that waits on fake time (backoff, timeouts) by moving the clock in small steps.
+    /// </summary>
     public async Task<T> RunAsync<T>(Task<T> call)
     {
         for (var step = 0; step < 5_000_000 && !call.IsCompleted; step++)

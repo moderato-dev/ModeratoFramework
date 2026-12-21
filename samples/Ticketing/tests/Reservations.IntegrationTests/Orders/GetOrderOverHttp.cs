@@ -1,12 +1,17 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
+using Moderato.Testing.Integration;
+using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class GetOrderOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static string Route(OrderId orderId) => $"/api/reservations/orders/{orderId}";
 
@@ -19,9 +24,15 @@ public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<Reserv
 
         var order = await customer.GetOrderAsync(placed.OrderId);
 
-        Assert.Equal((performanceId, OrderState.Pending, 5000, 5000, "EUR"), (order.PerformanceId, order.State, order.SubtotalInCents, order.TotalInCents, order.Currency));
+        Assert.Equal(
+            (performanceId, OrderState.Pending, 5000, 5000, "EUR"),
+            (order.PerformanceId, order.State, order.SubtotalInCents, order.TotalInCents, order.Currency));
         Assert.Equal(["S1", "S2"], order.Lines.Select(line => line.Seat));
-        Assert.All(order.Lines, line => Assert.Equal((TicketType.Adult, 2500, "Stalls"), (line.TicketType, line.UnitPriceInCents, line.Zone)));
+        Assert.All(
+            order.Lines,
+            line => Assert.Equal(
+                (TicketType.Adult, 2500, "Stalls"),
+                (line.TicketType, line.UnitPriceInCents, line.Zone)));
         Assert.Null(order.Discount);
     }
 
@@ -41,6 +52,27 @@ public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<Reserv
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (asBackOffice.StatusCode, asReader.StatusCode));
         await asOther.AssertProblemAsync(HttpStatusCode.NotFound, "orders.not-found");
+    }
+
+    [Theory]
+    [InlineData("owner-in-a-job", true)]
+    [InlineData("stranger-in-a-job", false)]
+    public async Task A_message_or_job_finds_the_order_as_the_same_user_over_http_does(string userId, bool isFound)
+    {
+        var performanceId = await api.OnSaleAsync();
+        using var owner = api.Customer("owner-in-a-job");
+        var placed = await owner.PlaceAsync(performanceId, "S5");
+        using var caller = api.Customer(userId);
+        using var overHttp = await caller.SendAsync(HttpMethod.Get, Route(placed.OrderId));
+
+        await using var scope = api.TenantScope();
+        using var restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>()
+            .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = userId }, scope.ServiceProvider);
+        var inAJob = await scope.ServiceProvider.GetRequiredService<GetOrderHandler>().HandleAsync(
+            placed.OrderId,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal((isFound, isFound), (overHttp.StatusCode == HttpStatusCode.OK, inAJob.IsSuccess));
     }
 
     [Fact]
@@ -67,7 +99,10 @@ public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<Reserv
         using var first = await customer.SendAsync(HttpMethod.Get, Route(placed.OrderId));
         var etag = first.AssertETag();
 
-        using var again = await customer.SendAsync(HttpMethod.Get, Route(placed.OrderId), configure: request => request.WithIfNoneMatch(etag));
+        using var again = await customer.SendAsync(
+            HttpMethod.Get,
+            Route(placed.OrderId),
+            configure: request => request.WithIfNoneMatch(etag));
         using var head = await customer.SendAsync(HttpMethod.Head, Route(placed.OrderId));
 
         Assert.Equal((HttpStatusCode.NotModified, HttpStatusCode.OK), (again.StatusCode, head.StatusCode));
@@ -86,6 +121,8 @@ public sealed class GetOrderOverHttp(ReservationsApi api) : IClassFixture<Reserv
         using var forbidden = await marketing.SendAsync(HttpMethod.Get, Route(placed.OrderId));
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Get, Route(placed.OrderId));
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

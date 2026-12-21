@@ -12,8 +12,18 @@ describe('wireFeatureIntoModule', () => {
     const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
     assert.match(wired.module, /Handlers: one AddScoped per use case\.\n        services.AddScoped<AddProductHandler>\(\);/);
     assert.match(wired.module, /app.Map<AddProductEndpoint>\(\);/);
-    assert.match(wired.module, /^using Catalog.Api.Products.AddProduct;\nusing Catalog.Application.Products.AddProduct;\n/);
-    assert.match(wired.permissions, /= \[AddProductPermissions.Required\];/);
+    assert.match(wired.module, /^using Catalog.Api.Products;\nusing Catalog.Application.Products;\n/);
+    assert.match(wired.permissions, /All \{ get; \} =\n        \[\n            AddProductPermissions.Required\n        \];/);
+  });
+  test('lists one permission per line, so a long list stays under the line limit (MOD0903)', () => {
+    const first = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
+    const second = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts' }, { ...files, ...first });
+    assert.match(second.permissions, /\[\n            AddProductPermissions.Required,\n            ListProductsPermissions.Required\n        \];/);
+  });
+  test('accepts the template shape, an empty list over two lines', () => {
+    const permissions = 'public static IReadOnlyList<string> All { get; } =\n        [\n        ];';
+    const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, { ...files, permissions });
+    assert.match(wired.permissions, /=\n        \[\n            AddProductPermissions.Required\n        \];/);
   });
   test('an anonymous use case (--allow-anonymous) registers handler and endpoint and leaves the permissions alone', () => {
     const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts', allowAnonymous: true }, files);
@@ -35,7 +45,8 @@ test('a second use case of the same area does not repeat the usings', () => {
   const first = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
   const second = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts' }, first);
   assert.equal(second.permissions.match(/using Catalog.Application.Contracts.Products;/g).length, 1);
-  assert.equal(second.module.match(/using Catalog.Api.Products.AddProduct;/g).length, 1);
+  assert.equal(second.module.match(/using Catalog.Api.Products;/g).length, 1);
+  assert.equal(second.module.match(/using Catalog.Application.Products;/g).length, 1);
 });
 
 describe('wireFeatureIntoWebApp', () => {
@@ -89,20 +100,20 @@ describe('the Playwright scaffold of the app template (#58)', () => {
   const sample = (path) => readFileSync(new URL(`../../samples/Ticketing/${path}`, import.meta.url), 'utf8');
 
   test('the home flow carries the tag of the area the template lists', () => {
-    const areas = JSON.parse(file('src/js/apps/e2e/areas.json'));
-    assert.deepEqual(Object.keys(areas.areas), ['@app']);
-    assert.match(file('src/js/apps/e2e/tests/home.spec.ts'), /tag: '@app'/);
+    const areas = JSON.parse(file('src/e2e/areas.json'));
+    assert.deepEqual(Object.keys(areas.areas), ['@app', '@browser']);
+    assert.match(file('src/e2e/tests/home/home.spec.ts'), /tag: '@app'/);
   });
 
   test('the E2E package runs its flows with the script e2e, not test, so pnpm test needs no running stack', () => {
-    const { scripts } = JSON.parse(file('src/js/apps/e2e/package.json'));
+    const { scripts } = JSON.parse(file('src/e2e/package.json'));
     assert.equal(scripts.e2e, 'playwright test');
     assert.equal(scripts.test, undefined);
   });
 
   test('Playwright is pinned to the version the Ticketing harness uses', () => {
     const version = (text) => JSON.parse(text).devDependencies['@playwright/test'];
-    assert.equal(version(file('src/js/apps/e2e/package.json')), version(sample('src/js/apps/e2e/package.json')));
+    assert.equal(version(file('src/e2e/package.json')), version(sample('src/e2e/package.json')));
   });
 
   test('the run script knows no Ticketing names and no payment provider', () => {

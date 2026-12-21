@@ -5,10 +5,10 @@ namespace Moderato.Auditing.Primitives;
 /// <summary>
 /// One <see cref="AuditRecord"/> on its way from a module's outbox to the central audit module (ADR-0004). Message type
 /// <c>&lt;module&gt;.audit-recorded.v1</c> (<see cref="MessageTypeOf"/>), one message per record, partition key
-/// <c>&lt;entityType&gt;:&lt;entityId&gt;</c>. The audit module subscribes per audited module with this type and stores the
-/// record idempotently on <see cref="RecordId"/>. Keys and typed values only, never translated text. Not sealed: the
-/// publisher (<c>Moderato.EntityFrameworkCore.Auditing</c>) derives one CLR type per module, because the messaging registry
-/// allows one publisher per event type; the JSON is the same.
+/// <c>&lt;entityType&gt;:&lt;entityId&gt;</c>. The audit module subscribes per audited module with this type and stores
+/// the record idempotently on <see cref="RecordId"/>. Keys and typed values only, never translated text. Not sealed:
+/// the publisher (<c>Moderato.EntityFrameworkCore.Auditing</c>) derives one CLR type per module, because the messaging
+/// registry allows one publisher per event type; the JSON is the same.
 /// </summary>
 public record AuditRecordedIntegrationEvent : IIntegrationEvent
 {
@@ -21,14 +21,19 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     /// <summary>The audit scope (business action) the change belongs to.</summary>
     public required Guid ScopeId { get; init; }
 
-    /// <summary>The parent of that scope (caller, or the scope that published the message the change handled).</summary>
+    /// <summary>
+    /// The parent of that scope (caller, or the scope that published the message the change handled).
+    /// </summary>
     public Guid? ParentScopeId { get; init; }
 
-    /// <summary>The scope's key (<c>audit.accounts.opened</c>); <c>audit.unscoped</c> for changes outside a scope.</summary>
+    /// <summary>
+    /// The scope's key (<c>audit.accounts.opened</c>); <c>audit.unscoped</c> for changes outside a scope.
+    /// </summary>
     public required string ScopeKey { get; init; }
 
     /// <summary>The scope's typed parameters.</summary>
-    public IReadOnlyDictionary<string, AuditWireValue> ScopeParameters { get; init; } = new Dictionary<string, AuditWireValue>();
+    public IReadOnlyDictionary<string, AuditWireValue> ScopeParameters { get; init; } =
+        new Dictionary<string, AuditWireValue>();
 
     /// <summary>The OpenTelemetry trace ID (32 hex characters), if any.</summary>
     public string? TraceId { get; init; }
@@ -81,7 +86,10 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
             ScopeId = record.ScopeId.Value,
             ParentScopeId = record.ParentScopeId?.Value,
             ScopeKey = record.ScopeKey,
-            ScopeParameters = record.ScopeParameters.ToDictionary(p => p.Key, p => AuditWireValue.From(p.Value), StringComparer.Ordinal),
+            ScopeParameters = record.ScopeParameters.ToDictionary(
+                p => p.Key,
+                p => AuditWireValue.From(p.Value),
+                StringComparer.Ordinal),
             TraceId = record.TraceId,
             UserId = record.UserId,
             TenantId = record.TenantId,

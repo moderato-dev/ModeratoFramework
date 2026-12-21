@@ -7,19 +7,30 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging.Tests.Fixtures;
 
 /// <summary>What a handler saw on one call.</summary>
-public sealed record HandlerCall(string Handler, object Message, MessageContext? Context, string? UserId, Activity? Activity, IServiceProvider? Scope);
+public sealed record HandlerCall(
+    string Handler,
+    object Message,
+    MessageContext? Context,
+    string? UserId,
+    Activity? Activity,
+    IServiceProvider? Scope);
 
-/// <summary>Scripts the test handlers (singleton): queued outcomes or exceptions per handler, and a record of every call.</summary>
+/// <summary>
+/// Scripts the test handlers (singleton): queued outcomes or exceptions per handler, and a record of every call.
+/// </summary>
 public sealed class HandlerScript
 {
-    private readonly ConcurrentDictionary<string, ConcurrentQueue<Func<MessageOutcome>>> _steps = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, ConcurrentQueue<Func<MessageOutcome>>> _steps = new(
+        StringComparer.Ordinal);
     private readonly ConcurrentQueue<HandlerCall> _calls = new();
 
     public IReadOnlyList<HandlerCall> Calls => [.. _calls];
 
     public IReadOnlyList<HandlerCall> CallsOf(string handler) => [.. _calls.Where(call => call.Handler == handler)];
 
-    /// <summary>The next call of <paramref name="handler"/> runs <paramref name="step"/>; without a step it returns Handled.</summary>
+    /// <summary>
+    /// The next call of <paramref name="handler"/> runs <paramref name="step"/>; without a step it returns Handled.
+    /// </summary>
     public HandlerScript Then(string handler, Func<MessageOutcome> step)
     {
         _steps.GetOrAdd(handler, _ => new()).Enqueue(step);
@@ -29,11 +40,15 @@ public sealed class HandlerScript
     public HandlerScript ThenThrow(string handler, string message = "Database unreachable.") =>
         Then(handler, () => throw new InvalidOperationException(message));
 
-    public void Record(string handler, object message) => _calls.Enqueue(new(handler, message, null, null, Activity.Current, null));
+    public void Record(string handler, object message) =>
+        _calls.Enqueue(new(handler, message, null, null, Activity.Current, null));
 
     public Task<MessageOutcome> RunAsync(string handler, object message, MessageContext context, IServiceProvider scope)
     {
-        _calls.Enqueue(new(handler, message, context, scope.GetService<ICurrentUser>()?.UserId, Activity.Current, scope));
-        return Task.FromResult(_steps.TryGetValue(handler, out var steps) && steps.TryDequeue(out var step) ? step() : MessageOutcome.Handled);
+        _calls.Enqueue(
+            new(handler, message, context, scope.GetService<ICurrentUser>()?.UserId, Activity.Current, scope));
+        return Task.FromResult(_steps.TryGetValue(handler, out var steps) && steps.TryDequeue(out var step)
+            ? step()
+            : MessageOutcome.Handled);
     }
 }

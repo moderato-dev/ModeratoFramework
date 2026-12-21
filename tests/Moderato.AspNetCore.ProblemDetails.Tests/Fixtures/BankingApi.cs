@@ -7,7 +7,9 @@ using Moderato.Localization;
 
 namespace Moderato.AspNetCore.ProblemDetails.Tests.Fixtures;
 
-/// <summary>A tiny Banking host on the test server: the host wiring the package doc shows, plus extra endpoints per test.</summary>
+/// <summary>
+/// A tiny Banking host on the test server: the host wiring the package doc shows, plus extra endpoints per test.
+/// </summary>
 public static class BankingApi
 {
     public const string ErrorDocs = "https://docs.example.com/errors/";
@@ -23,7 +25,8 @@ public static class BankingApi
         builder.Logging.ClearProviders();
 
         builder.Services.AddModeratoProblemDetails(options => options.ErrorTypeBaseUri = new Uri(ErrorDocs));
-        builder.Services.AddModeratoLocalization(options => options.AddResources(TestsMessages.Assembly, TestsMessages.GetParameters));
+        builder.Services.AddModeratoLocalization(
+            options => options.AddResources(TestsMessages.Assembly, TestsMessages.GetParameters));
         builder.Services.AddSingleton<OpenAccountHandler>();
         services?.Invoke(builder.Services);
 

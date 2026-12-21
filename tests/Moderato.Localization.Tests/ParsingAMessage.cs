@@ -2,7 +2,9 @@ using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Tests;
 
-/// <summary>The ICU parser is shared with the generator (linked source): these cases hold for build-time checks too.</summary>
+/// <summary>
+/// The ICU parser is shared with the generator (linked source): these cases hold for build-time checks too.
+/// </summary>
 public sealed class ParsingAMessage
 {
     [Theory]
@@ -12,7 +14,9 @@ public sealed class ParsingAMessage
     [InlineData("{d, date} {d, date, short} {t, time, full}", new[] { "d", "t" })]
     [InlineData("{count, plural, =0 {none} one {# item} other {# items of {owner}}}", new[] { "count", "owner" })]
     [InlineData("{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}", new[] { "place" })]
-    [InlineData("{reason, select, empty {Required.} tooLong {Too long.} other {Invalid {name}.}}", new[] { "reason", "name" })]
+    [InlineData(
+        "{reason, select, empty {Required.} tooLong {Too long.} other {Invalid {name}.}}",
+        new[] { "reason", "name" })]
     [InlineData("{count, plural, offset:1 one {you} other {you and # others}}", new[] { "count" })]
     [InlineData("It''s '{literal}' text", new string[0])]
     public void Valid_message_lists_its_placeholders_in_order_of_appearance(string pattern, string[] placeholders)
@@ -49,7 +53,10 @@ public sealed class ParsingAMessage
     [Fact]
     public void Nesting_deeper_than_the_limit_is_rejected_instead_of_overflowing_the_stack()
     {
-        var pattern = string.Concat(Enumerable.Repeat("{s, select, other {", IcuParser.MaxDepth + 1)) + "x" + new string('}', 2 * (IcuParser.MaxDepth + 1));
+        var pattern = string.Concat(
+            Enumerable.Repeat("{s, select, other {", IcuParser.MaxDepth + 1)) + "x" + new string(
+            '}',
+            2 * (IcuParser.MaxDepth + 1));
 
         var result = IcuParser.Parse(pattern);
 

@@ -20,11 +20,15 @@ services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectio
 services.AddEntityFrameworkIdempotency<OrdersDbContext>("orders");
 
 // Endpoint: one SaveChanges joins the request's transaction; the store commits it with the record
-app.MapPost("/orders", PlaceOrderAsync).RequireIdempotencyKey();
-db.Orders.Add(new OrderRow { Id = request.OrderId, Amount = request.Amount });
-outbox.Publish(new OrderPlacedIntegrationEvent(request.OrderId, request.Amount), request.OrderId.ToString(CultureInfo.InvariantCulture));
-await db.SaveChangesAsync(cancellationToken);   // not visible to others, no relay nudge yet
-return TypedResults.Created($"/orders/{request.OrderId}", new { orderId = request.OrderId });   // stored, committed, nudged
+app.MapPost("/orders",
+        async ([FromBody] PlaceOrderRequest request, [FromServices] OrdersDbContext db, [FromServices] IOutbox outbox, CancellationToken cancellationToken) =>
+        {
+            db.Orders.Add(Order.Place(request.OrderId, request.Amount));   // the aggregate, mapped directly (ADR-0050)
+            outbox.Publish(new OrderPlacedIntegrationEvent(request.OrderId, request.Amount), request.OrderId.ToString(CultureInfo.InvariantCulture));
+            await db.SaveChangesAsync(cancellationToken);   // not visible to others, no relay nudge yet
+            return TypedResults.Created($"/orders/{request.OrderId}", new { orderId = request.OrderId });   // stored, committed, nudged
+        })
+   .RequireIdempotencyKey();
 
 // Retention job (e.g. hourly)
 await db.DeleteExpiredIdempotencyRecordsAsync(time.GetUtcNow(), batchSize: 1000, cancellationToken);

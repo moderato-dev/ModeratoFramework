@@ -1,5 +1,6 @@
-using Reservations.Domain.Shared.Seatings;
 using Moderato.Testing;
+using Reservations.Domain.Shared.Seatings;
+using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Domain.Tests.Seatings;
 
@@ -29,7 +30,9 @@ public sealed class ReleasingAndSellingSeats
         seating.Sell(Stored.OrderId, ["A1", "A2"], clock).AssertSuccess();
         seating.Sell(Stored.OrderId, ["A1", "A2"], clock).AssertSuccess();   // idempotent
 
-        Assert.All(seating.Seats.Where(seat => seat.Label is "A1" or "A2"), seat => Assert.Equal((SeatState.Sold, Stored.OrderId), (seat.State, seat.OrderId)));
+        Assert.All(
+            seating.Seats.Where(seat => seat.Label is "A1" or "A2"),
+            seat => Assert.Equal((SeatState.Sold, Stored.OrderId), (seat.State, seat.OrderId)));
     }
 
     [Fact]
@@ -41,7 +44,10 @@ public sealed class ReleasingAndSellingSeats
         clock.Advance(TimeSpan.FromMinutes(16));
         seating.Hold(Stored.OtherOrderId, Stored.Adults("A2"), Stored.Prices(), clock).AssertSuccess();
 
-        var error = seating.Sell(Stored.OrderId, ["A1", "A2"], clock).AssertFailure().Is<SeatsUnavailableError>();
+        var error = seating.Sell(
+            Stored.OrderId,
+            ["A1", "A2"],
+            clock).AssertFailure().Is<SeatingErrors.SeatsUnavailable>();
 
         Assert.Equal("A2", error.Seats);
         Assert.Equal(SeatState.Held, seating.Seats.Single(seat => seat.Label == "A1").State);   // all or nothing

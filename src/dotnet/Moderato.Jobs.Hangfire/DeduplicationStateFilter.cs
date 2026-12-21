@@ -4,17 +4,23 @@ using Hangfire.Storage;
 namespace Moderato.Jobs.Hangfire;
 
 /// <summary>
-/// Frees a job's deduplication key when the job leaves the pending states (succeeded, failed = dead, deleted = cancelled), in
-/// the same transaction as the state change. Only when the key still points at this job.
+/// Frees a job's deduplication key when the job leaves the pending states (succeeded, failed = dead, deleted =
+/// cancelled), in the same transaction as the state change. Only when the key still points at this job.
 /// </summary>
 internal sealed class DeduplicationStateFilter : IApplyStateFilter
 {
-    private static readonly string[] FinishedStates = [SucceededState.StateName, FailedState.StateName, DeletedState.StateName];
+    private static readonly string[] FinishedStates = [
+        SucceededState.StateName,
+        FailedState.StateName,
+        DeletedState.StateName
+    ];
 
     public void OnStateApplied(ApplyStateContext context, IWriteOnlyTransaction transaction)
     {
         if (!FinishedStates.Contains(context.NewState.Name, StringComparer.OrdinalIgnoreCase)
-            || context.GetJobParameter<string>(HangfireJobParameters.DeduplicationKeyName, allowStale: true) is not { } key)
+            || context.GetJobParameter<string>(
+                HangfireJobParameters.DeduplicationKeyName,
+                allowStale: true) is not { } key)
         {
             return;
         }

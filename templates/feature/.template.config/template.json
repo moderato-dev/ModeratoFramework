@@ -159,7 +159,7 @@
             "**/ModeratoFeatureRequest.cs",
             "**/ModeratoFeatureResponse.cs",
             "**/ModeratoFeatureError.cs",
-            "**/ModeratoFeatureNotAllowedError.cs"
+            "**/ModeratoAggregateErrors.ModeratoFeature.cs"
           ]
         },
         {

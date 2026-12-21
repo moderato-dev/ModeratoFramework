@@ -105,7 +105,8 @@ public sealed class PublishingThroughTheOutbox : IDisposable
         using var scope = provider.CreateScope();
         var outbox = scope.ServiceProvider.GetRequiredKeyedService<IOutbox>("archive");
 
-        Assert.Throws<InvalidOperationException>(() => outbox.Publish(new OrderPaidIntegrationEvent(new OrderId(7), 1m)));
+        Assert.Throws<InvalidOperationException>(
+            () => outbox.Publish(new OrderPaidIntegrationEvent(new OrderId(7), 1m)));
     }
 }
 

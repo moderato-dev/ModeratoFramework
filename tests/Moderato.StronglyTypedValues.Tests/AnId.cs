@@ -1,6 +1,6 @@
 using System.Data.SqlTypes;
-using Microsoft.Extensions.Time.Testing;
 using System.Globalization;
+using Microsoft.Extensions.Time.Testing;
 using Moderato.StronglyTypedValues.Tests.Fixtures;
 
 namespace Moderato.StronglyTypedValues.Tests;
@@ -129,6 +129,8 @@ public sealed class AnId
     private static long ReadVersion7Milliseconds(Guid guid)
     {
         var bytes = guid.ToByteArray(bigEndian: true);
-        return ((long)bytes[0] << 40) | ((long)bytes[1] << 32) | ((long)bytes[2] << 24) | ((long)bytes[3] << 16) | ((long)bytes[4] << 8) | bytes[5];
+        return ((long)bytes[
+            0] << 40) | ((long)bytes[
+                1] << 32) | ((long)bytes[2] << 24) | ((long)bytes[3] << 16) | ((long)bytes[4] << 8) | bytes[5];
     }
 }

@@ -22,7 +22,7 @@ new Account().AssertNoEventsRaised();
 var account = customer.OpenAccount(name, time).AssertSuccess();
 
 // failure: names the expected case, returns it (the error itself, or the case inside a union, also nested)
-var error = customer.OpenAccount(name, time).AssertFailure().Is<MaxAccountsReachedError>();
+var error = customer.OpenAccount(name, time).AssertFailure().Is<AccountErrors.MaxReached>();
 Assert.Equal(5, error.Maximum);
 ```
 

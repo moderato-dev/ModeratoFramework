@@ -5,9 +5,9 @@ using Microsoft.Extensions.Options;
 namespace Moderato.Messaging;
 
 /// <summary>
-/// Runs <see cref="OutboxRelay"/> in the background: a pass right after a nudge or the polling interval, again at once while
-/// passes find messages. Validates the topology on start. On stop, the batch in flight finishes (until the host's shutdown
-/// timeout cancels it); unsent leases simply expire.
+/// Runs <see cref="OutboxRelay"/> in the background: a pass right after a nudge or the polling interval, again at once
+/// while passes find messages. Validates the topology on start. On stop, the batch in flight finishes (until the host's
+/// shutdown timeout cancels it); unsent leases simply expire.
 /// </summary>
 internal sealed class OutboxRelayService(
     OutboxRelay relay,
@@ -15,7 +15,8 @@ internal sealed class OutboxRelayService(
     MessagingStartupValidator validator,
     IOptions<OutboxRelayOptions> options,
     TimeProvider time,
-    ILogger<OutboxRelayService> logger) : BackgroundService
+    ILogger<OutboxRelayService> logger
+) : BackgroundService
 {
     private readonly CancellationTokenSource _inFlight = new();
     private readonly Lock _gate = new();
@@ -31,7 +32,9 @@ internal sealed class OutboxRelayService(
     {
         // The shutdown timeout (or an already cancelled token) also cancels the batch in flight.
         // Stopping is idempotent: again, concurrently or after Dispose (a test host stopped twice) it is a no-op.
-        using var abandon = cancellationToken.Register(static state => ((OutboxRelayService)state!).AbandonInFlight(), this);
+        using var abandon = cancellationToken.Register(
+            static state => ((OutboxRelayService)state!).AbandonInFlight(),
+            this);
         await base.StopAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -76,7 +79,8 @@ internal sealed class OutboxRelayService(
             {
                 return;
             }
-#pragma warning disable CA1031 // The loop must survive anything; RelayOnceAsync already isolates modules, this is the last guard.
+            // The loop must survive anything; RelayOnceAsync already isolates modules, this is the last guard.
+#pragma warning disable CA1031
             catch (Exception exception)
 #pragma warning restore CA1031
             {

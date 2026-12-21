@@ -104,7 +104,7 @@
             "in": "query",
             "description": "Part of the name, case-insensitive.",
             "schema": {
-              "maxLength": 100,
+              "maxLength": 128,
               "type": "string"
             },
             "example": "main"
@@ -2357,7 +2357,7 @@
             "description": "The field changes (keys, typed old and new values); empty below level `Full`."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the\nuser ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -2486,7 +2486,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records\nare searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -2707,7 +2707,7 @@
             "examples": [
               "Main hall"
             ],
-            "maxLength": 100,
+            "maxLength": 128,
             "type": "string",
             "description": "The hall's name."
           },
@@ -4768,7 +4768,7 @@
             "examples": [
               "ada@example.com"
             ],
-            "maxLength": 254,
+            "maxLength": 256,
             "type": "string",
             "description": "The buyer's email address."
           },
@@ -4776,7 +4776,7 @@
             "examples": [
               "Ada Lovelace"
             ],
-            "maxLength": 200,
+            "maxLength": 128,
             "type": "string",
             "description": "The buyer's name."
           }
@@ -4854,7 +4854,7 @@
             "examples": [
               "Swan Lake"
             ],
-            "maxLength": 200,
+            "maxLength": 128,
             "type": "string",
             "description": "The title."
           },

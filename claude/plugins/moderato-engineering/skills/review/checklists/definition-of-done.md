@@ -4,6 +4,7 @@
 |-|-|
 |Ticket, Conventional Commits, branch name|Hooks + PR check|
 |TDD, behavioural test names|Check flags code without test changes; rest by review|
+|Code layout: guards, blank lines between load · act · save, primary constructors, `Match`, 120 columns|IDE2001, MOD0108, MOD0901, MOD0902, MOD0903 (build); grouping: review|
 |`CancellationToken` everywhere|CA2016 + convention test|
 |Lists paged|Convention test|
 |OpenAPI complete with examples|Convention test + contract check|
@@ -11,6 +12,8 @@
 |Error codes documented + translated|Analyzer + convention test|
 |All texts translated|Analyzer (backend), CI check (frontend)|
 |Edit forms guard unsaved changes (`<UnsavedChangesGuard form={form} />`)|Review|
+|Forms validate with one Zod mini schema per form (`schemaValidation`), messages from `t`; `isRequired`/`maxLength` from `fieldConstraints`, no length literals in JSX|Review|
+|A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|

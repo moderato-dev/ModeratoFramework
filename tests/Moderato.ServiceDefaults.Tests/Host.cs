@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.ServiceDefaults.Tests;
 
-/// <summary>A minimal host with the defaults on a <see cref="TestServer"/>, the way an app's Program.cs wires them.</summary>
+/// <summary>
+/// A minimal host with the defaults on a <see cref="TestServer"/>, the way an app's Program.cs wires them.
+/// </summary>
 internal sealed class TestHost : IAsyncDisposable
 {
     private readonly WebApplication _app;
@@ -31,7 +33,8 @@ internal sealed class TestHost : IAsyncDisposable
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
         builder.WebHost.UseTestServer();
-        if (configuration is not null) builder.Configuration.AddInMemoryCollection(configuration);
+        if (configuration is not null)
+            builder.Configuration.AddInMemoryCollection(configuration);
         var logs = new RecordingLogs();
         builder.Logging.ClearProviders();
         builder.Logging.AddProvider(logs);
@@ -56,7 +59,8 @@ internal sealed class TestHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var client in _clients) client.Dispose();
+        foreach (var client in _clients)
+            client.Dispose();
         await _app.StopAsync(TestContext.Current.CancellationToken);
         await _app.DisposeAsync();
     }

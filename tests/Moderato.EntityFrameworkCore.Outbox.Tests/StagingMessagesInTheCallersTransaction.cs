@@ -7,7 +7,10 @@ namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StagingMessagesInTheCallersTransaction(OutboxDatabase database) : IClassFixture<OutboxDatabase>, IAsyncDisposable
+public sealed class StagingMessagesInTheCallersTransaction(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>,
+    IAsyncDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
@@ -20,7 +23,8 @@ public sealed class StagingMessagesInTheCallersTransaction(OutboxDatabase databa
 
     public async ValueTask DisposeAsync()
     {
-        if (_stores is not null) await _stores.DisposeAsync();
+        if (_stores is not null)
+            await _stores.DisposeAsync();
     }
 
     [Fact]
@@ -146,10 +150,16 @@ public sealed class StagingMessagesInTheCallersTransaction(OutboxDatabase databa
     }
 
     private Task<int> CountOrdersAsync(long id) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.Orders WHERE Id = @id", ("@id", id));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM orders.Orders WHERE Id = @id",
+            ("@id", id));
 
     private Task<int> CountMessagesAsync(Guid messageId) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM orders.OutboxMessages WHERE MessageId = @id", ("@id", messageId));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM orders.OutboxMessages WHERE MessageId = @id",
+            ("@id", messageId));
 
     private static MessageEnvelope Envelope() => new()
     {

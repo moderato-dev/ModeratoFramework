@@ -3,7 +3,6 @@ using System.Net;
 
 namespace FakePsp;
 
-/// <summary>The buyer's page of a session: what to pay, and Pay/Decline while it is open.</summary>
 public static class PaymentPage
 {
     public static string Render(CheckoutSession session)
@@ -13,10 +12,11 @@ public static class PaymentPage
         var id = WebUtility.HtmlEncode(session.Id);
         var actions = session.Status == "open"
             ? $"""
-              <form method="post" action="/sessions/{id}/pay"><button>Pay</button></form>
-              <form method="post" action="/sessions/{id}/decline"><button>Decline</button></form>
+              <form method="post" action="/sessions/{id}/pay"><button data-testid="psp-pay">Pay</button></form>
+              <form method="post" action="/sessions/{id}/decline"><button data-testid="psp-decline">Decline</button></form>
               """
-            : $"<p>This session is <strong>{WebUtility.HtmlEncode(session.Status)}</strong>.</p>";
+            : $"<p data-testid=\"psp-status-{WebUtility.HtmlEncode(
+                session.Status)}\">This session is <strong>{WebUtility.HtmlEncode(session.Status)}</strong>.</p>";
         return $"""
             <!DOCTYPE html>
             <html lang="en">

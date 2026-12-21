@@ -33,8 +33,12 @@ public sealed class AnIntervalSchedule
         var brussels = TimeZoneInfo.FindSystemTimeZoneById("Europe/Brussels");
 
         var next = JobSchedule.Every(TimeSpan.FromHours(6))
-            .GetNextOccurrence(DateTimeOffset.Parse("2026-01-10T04:30:00Z", System.Globalization.CultureInfo.InvariantCulture), brussels);
+            .GetNextOccurrence(
+                DateTimeOffset.Parse("2026-01-10T04:30:00Z", System.Globalization.CultureInfo.InvariantCulture),
+                brussels);
 
-        Assert.Equal(DateTimeOffset.Parse("2026-01-10T06:00:00+01:00", System.Globalization.CultureInfo.InvariantCulture), next);
+        Assert.Equal(
+            DateTimeOffset.Parse("2026-01-10T06:00:00+01:00", System.Globalization.CultureInfo.InvariantCulture),
+            next);
     }
 }

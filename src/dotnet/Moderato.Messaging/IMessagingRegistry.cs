@@ -1,8 +1,9 @@
 namespace Moderato.Messaging;
 
 /// <summary>
-/// Everything the modules registered explicitly with <c>services.AddMessaging(module, ...)</c>: publications, subscriptions and
-/// domain event handlers. Read by transports (topology), AsyncAPI generation and convention tests; nothing is scanned.
+/// Everything the modules registered explicitly with <c>services.AddMessaging(module, ...)</c>: publications,
+/// subscriptions and domain event handlers. Read by transports (topology), AsyncAPI generation and convention tests;
+/// nothing is scanned.
 /// </summary>
 public interface IMessagingRegistry
 {

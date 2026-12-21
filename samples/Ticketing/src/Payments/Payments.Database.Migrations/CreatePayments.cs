@@ -1,16 +1,15 @@
+using FluentMigrator;
+using Moderato.Contracts;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
-using FluentMigrator;
 
 namespace Payments.Database.Migrations;
 
-/// <summary>Payments: one per order (unique per tenant), tenant column first in every index, audit columns, application-incremented version.</summary>
 [Migration(2026_12_11_0002, "payments: payments")]
 public sealed class CreatePayments : Migration
 {
     private const string SchemaName = PaymentsNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("Payments").InSchema(SchemaName)
@@ -23,7 +22,7 @@ public sealed class CreatePayments : Migration
             .WithColumn("State").AsAnsiString(20).NotNullable()
             .WithColumn("StartedAt").AsDateTimeOffset().NotNullable()
             .WithColumn("ProviderReference").AsAnsiString(PaymentConstants.ProviderReferenceMaxLength).Nullable()
-            .WithColumn("RedirectUrl").AsAnsiString(PaymentConstants.RedirectUrlMaxLength).Nullable()
+            .WithColumn("RedirectUrl").AsAnsiString(StringLengths.Url).Nullable()
             .WithColumn("FailureReason").AsString(PaymentConstants.ReasonMaxLength).Nullable()
             .WithColumn("CompletedAt").AsDateTimeOffset().Nullable()
             .WithColumn("IsRefundRequested").AsBoolean().NotNullable()
@@ -44,6 +43,6 @@ public sealed class CreatePayments : Migration
             .OnColumn("TenantId").Ascending().OnColumn("State").Ascending().OnColumn("StartedAt").Descending();
     }
 
-    /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

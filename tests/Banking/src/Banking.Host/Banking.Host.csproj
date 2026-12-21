@@ -2,9 +2,9 @@
   <!--
     The deployable host: pipeline, adapters chosen by configuration, the modules. No migrations: Banking.Migrator runs them
     before the host starts (ADR-0005), so FluentMigrator never loads here.
-    App: <PackageReference Include="Moderato.Layer.Host" />, "Moderato.Layer.Api", "Moderato.Modules.Audit",
-    "Moderato.Messaging.AzureServiceBus", "Moderato.Jobs.Hangfire", "Microsoft.AspNetCore.Authentication.JwtBearer",
-    "Microsoft.Extensions.ApiDescription.Server" and the module's Banking.Module project.
+    App: <PackageReference Include="Moderato.Layer.Host" />, "Moderato.Hosting", "Moderato.Layer.Api", "Moderato.Modules.Audit",
+    "Moderato.Messaging.AzureServiceBus", "Moderato.Jobs.Hangfire", "Microsoft.Extensions.ApiDescription.Server" and the module's
+    Banking.Module project.
   -->
   <PropertyGroup>
     <!-- The OpenAPI document is written at build into openapi/ and committed: a contract change shows in the diff (drift test). -->
@@ -13,14 +13,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Not pinned in Directory.Packages.props yet: VersionOverride until it is (reported). -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <ProjectReference Include="../Banking/Banking.Module/Banking.Module.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Host/Moderato.Layer.Host.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Hosting/Moderato.Hosting.csproj" />
     <!-- Multi-tenant: an app gets these two through <ModeratoMultiTenancy>true</ModeratoMultiTenancy> (Moderato.Sdk). -->
     <ProjectReference Include="$(ModeratoSource)Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />

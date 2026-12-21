@@ -23,7 +23,8 @@ internal static class SourceWriter
     private const string ReadOnlyDictionary = "global::System.Collections.Generic.IReadOnlyDictionary<string, object?>";
 
     private static readonly string GeneratedCode =
-        $"[global::System.CodeDom.Compiler.GeneratedCode(\"Moderato.Localization.Generators\", \"{typeof(SourceWriter).Assembly.GetName().Version}\")]";
+        "[global::System.CodeDom.Compiler.GeneratedCode(\"Moderato.Localization.Generators\", "
+        + $"\"{typeof(SourceWriter).Assembly.GetName().Version}\")]";
 
     public static string Messages(MessagesModel model)
     {
@@ -79,16 +80,19 @@ internal static class SourceWriter
             }
 
             _ = builder.Append("            ").Append(error.FullyQualifiedName).Append(" e => new ").Append(Dictionary)
-                .Append('(').Append(error.Parameters.Count).Append(", global::System.StringComparer.Ordinal)\n            {\n");
+                .Append('(').Append(error.Parameters.Count).Append(
+                    ", global::System.StringComparer.Ordinal)\n            {\n");
             foreach (var parameter in error.Parameters)
             {
                 var value = parameter switch
                 {
                     { EnumType: null } => $"e.{parameter.PropertyName}",
-                    { IsNullableEnum: true } => $"e.{parameter.PropertyName} is {{ }} {Camel(parameter.PropertyName)} ? SelectKey({Camel(parameter.PropertyName)}) : null",
+                    { IsNullableEnum: true } => $"e.{parameter.PropertyName} is {{ }} {Camel(parameter.PropertyName)} "
+                        + $"? SelectKey({Camel(parameter.PropertyName)}) : null",
                     _ => $"SelectKey(e.{parameter.PropertyName})",
                 };
-                _ = builder.Append("                [").Append(Literal(parameter.Placeholder)).Append("] = ").Append(value).Append(",\n");
+                _ = builder.Append("                [").Append(Literal(parameter.Placeholder)).Append("] = ").Append(
+                    value).Append(",\n");
             }
 
             _ = builder.Append("            },\n");
@@ -102,7 +106,8 @@ internal static class SourceWriter
             .OrderBy(group => group.Key, StringComparer.Ordinal);
         foreach (var group in enums)
         {
-            _ = builder.Append("\n    private static string SelectKey(").Append(group.Key).Append(" value) =>\n        value switch\n        {\n");
+            _ = builder.Append("\n    private static string SelectKey(").Append(group.Key).Append(
+                " value) =>\n        value switch\n        {\n");
             foreach (var member in group.First().EnumMembers.Distinct(StringComparer.Ordinal))
             {
                 _ = builder.Append("            ").Append(group.Key).Append('.').Append(Escape(member)).Append(" => ")
@@ -132,8 +137,12 @@ internal static class SourceWriter
 
             isFirst = false;
             var text = key.Text is null ? string.Empty : ": " + XmlText(key.Text);
-            _ = builder.Append("        /// <summary><c>").Append(XmlText(key.Key)).Append("</c>").Append(text).Append("</summary>\n")
-                .Append("        public const string ").Append(key.Identifier).Append(" = ").Append(Literal(key.Key)).Append(";\n");
+            _ = builder.Append("        /// <summary><c>").Append(XmlText(key.Key)).Append("</c>").Append(text).Append(
+                "</summary>\n")
+                .Append(
+                    "        public const string ").Append(key.Identifier).Append(" = ").Append(
+                        Literal(key.Key)).Append(
+                        ";\n");
         }
 
         _ = builder.Append("    }\n");

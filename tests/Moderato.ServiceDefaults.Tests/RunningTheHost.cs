@@ -31,7 +31,10 @@ public sealed class RunningTheHost
     }
 
     [Fact]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Moderato", "MOD0302", Justification = "The real clock is the subject: the host must register it.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Moderato",
+        "MOD0302",
+        Justification = "The real clock is the subject: the host must register it.")]
     public async Task The_system_clock_is_registered()
     {
         await using var host = await TestHost.StartAsync();
@@ -44,7 +47,8 @@ public sealed class RunningTheHost
     {
         var fake = new FakeTimeProvider();
 
-        await using var host = await TestHost.StartAsync(build: builder => builder.Services.AddSingleton<TimeProvider>(fake));
+        await using var host = await TestHost.StartAsync(
+            build: builder => builder.Services.AddSingleton<TimeProvider>(fake));
 
         Assert.Same(fake, host.Services.GetRequiredService<TimeProvider>());
     }
@@ -52,9 +56,12 @@ public sealed class RunningTheHost
     [Fact]
     public async Task The_shutdown_timeout_follows_the_limits()
     {
-        await using var host = await TestHost.StartAsync(configure: options => options.Limits.ShutdownTimeout = TimeSpan.FromSeconds(12));
+        await using var host = await TestHost.StartAsync(
+            configure: options => options.Limits.ShutdownTimeout = TimeSpan.FromSeconds(12));
 
-        Assert.Equal(TimeSpan.FromSeconds(12), host.Services.GetRequiredService<IOptions<HostOptions>>().Value.ShutdownTimeout);
+        Assert.Equal(
+            TimeSpan.FromSeconds(12),
+            host.Services.GetRequiredService<IOptions<HostOptions>>().Value.ShutdownTimeout);
     }
 
     [Fact]
@@ -64,7 +71,10 @@ public sealed class RunningTheHost
             configure: options => options.Limits.MaxRequestBodySize = 10,
             configuration: new() { ["Moderato:ServiceDefaults:Limits:MaxRequestBodySize"] = "2048" });
 
-        Assert.Equal(2048, host.Services.GetRequiredService<IOptions<ModeratoServiceDefaultsOptions>>().Value.Limits.MaxRequestBodySize);
+        Assert.Equal(
+            2048,
+            host.Services
+                .GetRequiredService<IOptions<ModeratoServiceDefaultsOptions>>().Value.Limits.MaxRequestBodySize);
     }
 
     [Fact]
@@ -97,7 +107,9 @@ public sealed class RunningTheHost
             TestHost.StartAsync(configure: options => options.RateLimiting.Window = TimeSpan.FromHours(2)));
 
         Assert.Contains(refusal.Failures, failure =>
-            failure.Contains("Window", StringComparison.Ordinal) && failure.Contains("01:00:00", StringComparison.Ordinal));
+            failure.Contains("Window", StringComparison.Ordinal) && failure.Contains(
+                "01:00:00",
+                StringComparison.Ordinal));
     }
 
     [Fact]
@@ -107,7 +119,9 @@ public sealed class RunningTheHost
 
         var lazyTimeRanges = sections
             .SelectMany(section => section.GetProperties())
-            .Where(property => property.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.RangeAttribute), inherit: true)
+            .Where(property => property.GetCustomAttributes(
+                typeof(System.ComponentModel.DataAnnotations.RangeAttribute),
+                inherit: true)
                 .Cast<System.ComponentModel.DataAnnotations.RangeAttribute>()
                 .Any(range => range.OperandType == typeof(TimeSpan)))
             .Select(property => $"{property.DeclaringType!.Name}.{property.Name}");
@@ -118,16 +132,21 @@ public sealed class RunningTheHost
     [Fact]
     public async Task Hosts_started_in_parallel_all_pass_options_validation()
     {
-        var hosts = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => TestHost.StartAsync(), TestContext.Current.CancellationToken)));
+        var hosts = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(
+                _ => Task.Run(() => TestHost.StartAsync(), TestContext.Current.CancellationToken)));
 
-        foreach (var host in hosts) await host.DisposeAsync();
+        foreach (var host in hosts)
+            await host.DisposeAsync();
         Assert.Equal(8, hosts.Length);
     }
 }
 
 public sealed class Scoped;
 
-public sealed class SingletonHoldingScoped(Scoped scoped)
+public sealed class SingletonHoldingScoped(
+    Scoped scoped
+)
 {
     public Scoped Scoped { get; } = scoped;
 }

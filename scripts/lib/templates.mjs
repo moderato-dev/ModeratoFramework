@@ -1,6 +1,6 @@
 // Pure helpers for scripts/template-smoke.mjs: the manual edits that dotnet new moderato-module / moderato-feature print as
 // instructions (templates/module/src/ModeratoModule/README.md, the "Wire-up" comment of a generated *Endpoint.cs), as text transforms.
-// A new module needs no Migrator or host edit: MigrateReferencedModules and AddReferencedModules are generated.
+// A new module needs no Migrator or host edit: both AddReferencedModules() (host and Migrator) are generated.
 // The smoke test applies them exactly as a developer would, so an instruction that no longer works fails the smoke test.
 
 const insertAfter = (text, marker, line) => {
@@ -23,10 +23,13 @@ export function wireFeatureIntoModule({ module, area, feature, allowAnonymous = 
   let moduleSource = files.module;
   moduleSource = insertAfter(moduleSource, '// Handlers: one AddScoped per use case.', `        services.AddScoped<${feature}Handler>();`);
   moduleSource = insertAfter(moduleSource, /\/\/ Endpoints: one Map per use case.*/.exec(moduleSource)?.[0] ?? '// Endpoints', `        app.Map<${feature}Endpoint>();`);
-  moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}.${feature}`, `${module}.Application.${area}.${feature}`]);
+  moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}`, `${module}.Application.${area}`]);
   if (allowAnonymous) return { module: moduleSource, permissions: files.permissions };
-  const permissions = files.permissions.replace(/All \{ get; \} = \[(.*?)\];/, (_, current) =>
-    `All { get; } = [${[current, `${feature}Permissions.Required`].filter(Boolean).join(', ')}];`);
+  // One entry per line (as Banking): a one-line list of several use cases passes the line limit (MOD0903).
+  const permissions = files.permissions.replace(/All \{ get; \} =\s*\[([^\]]*)\];/, (_, current) => {
+    const entries = [...current.split(',').map((e) => e.trim()).filter(Boolean), `${feature}Permissions.Required`];
+    return `All { get; } =\n        [\n${entries.map((e) => `            ${e}`).join(',\n')}\n        ];`;
+  });
   if (permissions === files.permissions) throw new Error('Permissions class: All not found');
   return { module: moduleSource, permissions: prependUsings(permissions, [`${module}.Application.Contracts.${area}`]) };
 }
@@ -45,7 +48,7 @@ export const kebab = (pascal) => pascal.replace(/([a-z0-9])([A-Z])/g, '$1-$2').t
 export const camel = (kebabName) => kebabName.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
 /**
- * Web app edits for a new frontend feature (the "Next:" of `pnpm gen:feature`; templates/app/src/js/apps/web/src/features.ts):
+ * Web app edits for a new frontend feature (the "Next:" of `pnpm gen:feature`; templates/app/src/web/src/features.ts):
  * the package dependency, and the feature, its import and its messages in features.ts.
  */
 export function wireFeatureIntoWebApp({ scope, feature }, files) {

@@ -2,10 +2,13 @@ using Moderato.Testing.Integration.Tests.Fixtures;
 
 namespace Moderato.Testing.Integration.Tests;
 
-/// <summary>ADR-0017: MODERATO_TEST_SQL, then Testcontainers when a Docker daemon answers, else fail. Never skip.</summary>
+/// <summary>
+/// ADR-0017: MODERATO_TEST_SQL, then Testcontainers when a Docker daemon answers, else fail. Never skip.
+/// </summary>
 public sealed class ResolvingTheSqlServer
 {
-    private const string HarnessConnectionString = "Server=sql.harness,1433;User ID=sa;Password=Harness1!;TrustServerCertificate=True";
+    private const string HarnessConnectionString = "Server=sql.harness,1433;User "
+        + "ID=sa;Password=Harness1!;TrustServerCertificate=True";
 
     private static Func<string, string?> Environment(string? testSql) =>
         name => name == TestSqlServer.ConnectionStringVariable ? testSql : null;
@@ -66,7 +69,9 @@ public sealed class ResolvingTheSqlServer
     [Fact]
     public async Task A_container_that_exits_at_start_is_started_again()
     {
-        var containers = new FakeContainers(isDockerAvailable: true, failedStarts: TestSqlServer.ContainerStartAttempts - 1);
+        var containers = new FakeContainers(
+            isDockerAvailable: true,
+            failedStarts: TestSqlServer.ContainerStartAttempts - 1);
         await using var server = new TestSqlServer(Environment(null), containers, NoWait);
 
         await server.InitializeAsync();
@@ -79,7 +84,9 @@ public sealed class ResolvingTheSqlServer
     public async Task Each_new_start_waits_a_little_longer_than_the_one_before()
     {
         var waits = new List<TimeSpan>();
-        var containers = new FakeContainers(isDockerAvailable: true, failedStarts: TestSqlServer.ContainerStartAttempts - 1);
+        var containers = new FakeContainers(
+            isDockerAvailable: true,
+            failedStarts: TestSqlServer.ContainerStartAttempts - 1);
         await using var server = new TestSqlServer(Environment(null), containers, (wait, _) =>
         {
             waits.Add(wait);
@@ -120,7 +127,9 @@ public sealed class ResolvingTheSqlServer
     [Fact]
     public async Task A_malformed_MODERATO_TEST_SQL_fails_naming_the_variable()
     {
-        await using var server = new TestSqlServer(Environment("not a connection string"), new FakeContainers(isDockerAvailable: true));
+        await using var server = new TestSqlServer(
+            Environment("not a connection string"),
+            new FakeContainers(isDockerAvailable: true));
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(async () => await server.InitializeAsync());
 
@@ -130,7 +139,9 @@ public sealed class ResolvingTheSqlServer
     [Fact]
     public async Task The_connection_string_is_unavailable_before_initialization()
     {
-        await using var server = new TestSqlServer(Environment(HarnessConnectionString), new FakeContainers(isDockerAvailable: false));
+        await using var server = new TestSqlServer(
+            Environment(HarnessConnectionString),
+            new FakeContainers(isDockerAvailable: false));
 
         Assert.Throws<InvalidOperationException>(() => server.ConnectionString);
     }

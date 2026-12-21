@@ -9,14 +9,18 @@ namespace Moderato.AspNetCore.Identity.Tests;
 public sealed class TheFrontendUserIsTheCurrentUser
 {
     [Fact]
-    public async Task After_an_OpenID_Connect_sign_in_the_sub_is_the_current_user_and_the_app_user_not_the_identity_provider_subject()
+    public async Task After_an_OpenID_Connect_sign_in_the_current_user_is_the_app_user_not_the_provider_subject()
     {
         await using var app = await IdentityApp.StartAsync(settings: IdentityApp.OpenSignIn);
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("idp-subject-1", "Jan Janssens") { Tenant = "acme" });
+        using var browser = await app.SignedInBrowserAsync(
+            new FakeOidcUser("idp-subject-1", "Jan Janssens") { Tenant = "acme" });
 
         var sub = (await SigningInAsAPersona.UserAsync(browser)).GetProperty("sub").GetString();
 
-        var appUser = await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "idp-subject-1", TestContext.Current.CancellationToken);
+        var appUser = await app.Users.FindByLoginAsync(
+            IdentityApp.OidcLoginProvider(app),
+            "idp-subject-1",
+            TestContext.Current.CancellationToken);
         Assert.Equal(appUser!.Id.ToString(), sub);
         Assert.NotEqual("idp-subject-1", sub);
         Assert.Equal(sub, await CurrentUserAsync(browser));
@@ -37,6 +41,7 @@ public sealed class TheFrontendUserIsTheCurrentUser
     {
         using var response = await browser.FetchAsync("/me");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<IdentityApp.MeResponse>(TestContext.Current.CancellationToken))!.UserId;
+        return (await response.Content.ReadFromJsonAsync<IdentityApp.MeResponse>(
+            TestContext.Current.CancellationToken))!.UserId;
     }
 }

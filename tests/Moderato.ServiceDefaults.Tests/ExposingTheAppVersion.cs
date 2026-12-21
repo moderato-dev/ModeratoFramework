@@ -12,7 +12,9 @@ public sealed class ExposingTheAppVersion
 {
     private static async Task<string?> VersionHeaderOfAsync(TestHost host, string path)
     {
-        using var response = await host.CreateClient().GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
         return response.Headers.TryGetValues(ModeratoAppVersion.HeaderName, out var values) ? values.Single() : null;
     }
 
@@ -40,7 +42,9 @@ public sealed class ExposingTheAppVersion
                 endpoints.MapGet("/api/boom", string () => throw new InvalidOperationException("boom"));
             },
             configure: options => options.ServiceVersion = "2026.3.1");
-        using var response = await host.CreateClient().GetAsync(new Uri("/api/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().GetAsync(
+            new Uri("/api/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(System.Net.HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("2026.3.1", response.Headers.GetValues(ModeratoAppVersion.HeaderName).Single());
@@ -65,7 +69,9 @@ public sealed class ExposingTheAppVersion
     [Fact]
     public async Task The_version_defaults_to_the_informational_version_of_the_app_without_build_metadata()
     {
-        var informational = Assembly.GetEntryAssembly()!.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        var informational = Assembly.GetEntryAssembly()!
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion;
         await using var host = await TestHost.StartAsync();
 
         Assert.Equal(informational.Split('+')[0], await VersionHeaderOfAsync(host, ModeratoHealth.LivePath));
@@ -78,7 +84,9 @@ public sealed class ExposingTheAppVersion
 
         var resource = host.Services.GetRequiredService<TracerProvider>().GetResource();
 
-        Assert.Contains(resource.Attributes, attribute => attribute.Key == "service.version" && Equals(attribute.Value, "2026.3.1"));
+        Assert.Contains(
+            resource.Attributes,
+            attribute => attribute.Key == "service.version" && Equals(attribute.Value, "2026.3.1"));
     }
 
     [Fact]

@@ -2,11 +2,6 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Modularity.Generators.Tests;
 
-/// <summary>
-/// <c>ReferencedModuleMigrations.MigrateReferencedModules(...)</c> in the Migrator: one <c>&lt;M&gt;Migrations.MigrateUp</c> per
-/// referenced migrations assembly marked <c>[assembly: ModuleMigrationsAssembly(...)]</c>, found at compile time (ADR-0005,
-/// ADR-0044), cancellation checked before each module; nothing for a project that does not call it.
-/// </summary>
 public sealed class MigratingTheReferencedModules
 {
     private const string Catalog = """
@@ -38,16 +33,17 @@ public sealed class MigratingTheReferencedModules
         """;
 
     [Fact]
-    public void A_migrator_that_calls_it_migrates_every_marked_assembly_in_name_order_checking_cancellation_before_each()
+    public void A_migrator_that_calls_it_adds_every_marked_assembly_in_name_order()
     {
-        var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Orders.Database.Migrations", Orders), ("Shop.Catalog.Database.Migrations", Catalog));
+        var run = GeneratorHarness.RunMigrator(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Orders.Database.Migrations", Orders),
+            ("Shop.Catalog.Database.Migrations", Catalog));
 
         Assert.Equal(
             [
-                "cancellationToken.ThrowIfCancellationRequested();",
-                "global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp(connectionString(\"Catalog\"), loggerFactory);",
-                "cancellationToken.ThrowIfCancellationRequested();",
-                "global::Shop.Orders.Database.Migrations.OrdersMigrations.MigrateUp(connectionString(\"Orders\"), loggerFactory);",
+                "migrator.Add(\"Catalog\", global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp);",
+                "migrator.Add(\"Orders\", global::Shop.Orders.Database.Migrations.OrdersMigrations.MigrateUp);",
             ],
             run.MigrateLines);
         Assert.Empty(run.CompilationProblems);
@@ -66,12 +62,14 @@ public sealed class MigratingTheReferencedModules
             public static class Placeholder;
             """;
 
-        var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog), ("Shop.Foreign", foreign));
+        var run = GeneratorHarness.RunMigrator(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Catalog.Database.Migrations", Catalog),
+            ("Shop.Foreign", foreign));
 
         Assert.Equal(
             [
-                "cancellationToken.ThrowIfCancellationRequested();",
-                "global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp(connectionString(\"Catalog\"), loggerFactory);",
+                "migrator.Add(\"Catalog\", global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp);",
             ],
             run.MigrateLines);
     }
@@ -79,7 +77,9 @@ public sealed class MigratingTheReferencedModules
     [Fact]
     public void The_generated_file_is_ReferencedModuleMigrations_g_cs()
     {
-        var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog));
+        var run = GeneratorHarness.RunMigrator(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Catalog.Database.Migrations", Catalog));
 
         Assert.Equal(["ReferencedModuleMigrations.g.cs"], run.HintNames);
     }
@@ -116,12 +116,14 @@ public sealed class MigratingTheReferencedModules
             }
             """;
 
-        var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Legacy.Database.Migrations", unmarked), ("Shop.Catalog.Database.Migrations", Catalog));
+        var run = GeneratorHarness.RunMigrator(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Legacy.Database.Migrations", unmarked),
+            ("Shop.Catalog.Database.Migrations", Catalog));
 
         Assert.Equal(
             [
-                "cancellationToken.ThrowIfCancellationRequested();",
-                "global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp(connectionString(\"Catalog\"), loggerFactory);",
+                "migrator.Add(\"Catalog\", global::Shop.Catalog.Database.Migrations.CatalogMigrations.MigrateUp);",
             ],
             run.MigrateLines);
     }
@@ -154,30 +156,124 @@ public sealed class MigratingTheReferencedModules
 
         var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Odd", quoted));
 
-        Assert.Contains("global::Shop.Odd.OddMigrations.MigrateUp(connectionString(\"Odd\\\"Name\"), loggerFactory);", run.MigrateLines);
+        Assert.Contains("migrator.Add(\"Odd\\\"Name\", global::Shop.Odd.OddMigrations.MigrateUp);", run.MigrateLines);
         Assert.Empty(run.CompilationProblems);
     }
 
     [Fact]
     public void The_generated_file_is_marked_generated_and_says_how_to_eject()
     {
-        var run = GeneratorHarness.RunMigrator(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog));
+        var run = GeneratorHarness.RunMigrator(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Catalog.Database.Migrations", Catalog));
 
         var source = run.Source(ReferencedModuleMigrationsGenerator.HintName);
         Assert.Contains("// <auto-generated/>", source, StringComparison.Ordinal);
         Assert.Contains("Eject", source, StringComparison.Ordinal);
         var version = typeof(ReferencedModuleMigrationsGenerator).Assembly.GetName().Version!.ToString();
-        Assert.Contains($"GeneratedCode(\"Moderato.Modularity.Generators\", \"{version}\")", source, StringComparison.Ordinal);
+        Assert.Contains(
+            $"GeneratedCode(\"Moderato.Modularity.Generators\", \"{version}\")",
+            source,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_host_that_calls_its_own_AddReferencedModules_gets_no_migrations()
+    {
+        const string host = """
+            namespace Shop.Host;
+
+            public sealed class Builder;
+
+            public static class Hosting
+            {
+                public static Builder AddReferencedModules(this Builder builder) => builder;
+
+                public static void Configure(Builder builder) => builder.AddReferencedModules();
+            }
+            """;
+
+        var compilation = GeneratorHarness.CreateHost(host, ("Shop.Catalog.Database.Migrations", Catalog))
+            .RemoveReferences(GeneratorHarness.MigrationsReference);
+        var driver = GeneratorHarness.CreateDriver(new ReferencedModuleMigrationsGenerator()).RunGenerators(
+            compilation,
+            TestContext.Current.CancellationToken);
+
+        Assert.Empty(driver.GetRunResult().Results.Single().GeneratedSources);
+    }
+
+    [Fact]
+    public void A_migrator_without_Moderato_Modularity_gets_no_host_AddReferencedModules()
+    {
+        var compilation = GeneratorHarness.CreateHost(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Catalog.Database.Migrations", Catalog))
+            .RemoveReferences(GeneratorHarness.ModularityReference);
+        var driver = GeneratorHarness.CreateDriver(new ReferencedModulesGenerator()).RunGenerators(
+            compilation,
+            TestContext.Current.CancellationToken);
+
+        Assert.Empty(driver.GetRunResult().Results.Single().GeneratedSources);
+    }
+
+    [Fact]
+    public void A_migrator_that_references_Hangfire_can_add_its_schema_in_the_Jobs_database()
+    {
+        const string hangfire = """
+            namespace Moderato.Jobs.Hangfire;
+
+            public static class HangfireJobsSchema
+            {
+                public static System.Threading.Tasks.Task InstallAsync(string connectionString, string schemaName = "hangfire", System.Threading.CancellationToken cancellationToken = default) =>
+                    System.Threading.Tasks.Task.CompletedTask;
+            }
+            """;
+        const string migrator = """
+            using Moderato.Migrations;
+
+            namespace Shop.Migrator;
+
+            public static class DatabaseMigrations
+            {
+                public static MigratorBuilder Configure(MigratorBuilder migrator) => migrator.AddReferencedModules().AddHangfire();
+            }
+            """;
+
+        var run = GeneratorHarness.RunMigrator(migrator, ("Moderato.Jobs.Hangfire", hangfire));
+
+        Assert.Contains(ReferencedModuleMigrationsGenerator.HangfireHintName, run.HintNames);
+        Assert.Contains(
+            "string connectionStringName = \"Jobs\"",
+            run.Source(ReferencedModuleMigrationsGenerator.HangfireHintName),
+            StringComparison.Ordinal);
+        Assert.Empty(run.CompilationProblems);
+    }
+
+    [Fact]
+    public void A_migrator_without_Hangfire_gets_no_AddHangfire()
+    {
+        var run = GeneratorHarness.RunMigrator(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Catalog.Database.Migrations", Catalog));
+
+        Assert.DoesNotContain(ReferencedModuleMigrationsGenerator.HangfireHintName, run.HintNames);
     }
 
     [Fact]
     public void An_edit_in_the_migrator_does_not_scan_the_referenced_assemblies_again()
     {
-        var compilation = GeneratorHarness.CreateHost(GeneratorHarness.CallingMigrator, ("Shop.Catalog.Database.Migrations", Catalog));
-        var driver = GeneratorHarness.CreateDriver(new ReferencedModuleMigrationsGenerator()).RunGenerators(compilation, TestContext.Current.CancellationToken);
+        var compilation = GeneratorHarness.CreateHost(
+            GeneratorHarness.CallingMigrator,
+            ("Shop.Catalog.Database.Migrations", Catalog));
+        var driver = GeneratorHarness.CreateDriver(new ReferencedModuleMigrationsGenerator()).RunGenerators(
+            compilation,
+            TestContext.Current.CancellationToken);
 
-        var edited = compilation.AddSyntaxTrees(GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Other.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var edited = compilation.AddSyntaxTrees(
+            GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Other.cs"));
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         var steps = result.TrackedSteps[ReferencedModuleMigrationsGenerator.ScanStep].SelectMany(step => step.Outputs)
             .Concat(result.TrackedOutputSteps.SelectMany(step => step.Value).SelectMany(step => step.Outputs)).ToList();

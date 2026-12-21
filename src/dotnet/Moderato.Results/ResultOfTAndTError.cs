@@ -8,15 +8,19 @@ namespace Moderato.Results;
 /// <typeparamref name="TError"/> is one <see cref="DomainError"/> or a <c>union</c> of them.
 /// </summary>
 /// <remarks>
-/// <para>Create it implicitly from a value, an error, <see cref="Result.Ok{T}(T)"/> or <see cref="Result.Fail{TError}(TError)"/>.
-/// A union case needs one cast to its union: <c>return (OpenAccountError)new CustomerNotFoundError(id);</c>.</para>
+/// <para>Create it implicitly from a value, an error, <see cref="Result.Ok{T}(T)"/> or
+/// <see cref="Result.Fail{TError}(TError)"/>. A union case needs one cast to its union: <c>return (OpenAccountError)new
+/// CustomerErrors.NotFound(id);</c>.</para>
 /// <para><c>default</c> is invalid: every member except equality and <see cref="ToString"/> throws on it.</para>
 /// </remarks>
 /// <typeparam name="T">The value on success.</typeparam>
 /// <typeparam name="TError">The error on failure.</typeparam>
 [MustUse]
-[SuppressMessage("Usage", "CA2225:Operator overloads have named alternates",
-    Justification = "Result.Ok and Result.Fail are the named alternates; static members on a generic type would trip CA1000.")]
+[SuppressMessage(
+    "Usage",
+    "CA2225:Operator overloads have named alternates",
+    Justification = "Result.Ok and Result.Fail are the named alternates; static members on a generic type would trip "
+        + "CA1000.")]
 public readonly struct Result<T, TError> : IEquatable<Result<T, TError>>
     where T : notnull
     where TError : notnull
@@ -118,7 +122,10 @@ public readonly struct Result<T, TError> : IEquatable<Result<T, TError>>
     };
 
     internal static Result<T, TError> Succeeded(T value) =>
-        new(value ?? throw new ArgumentNullException(nameof(value), "A successful result needs a value."), default, ResultState.Success);
+        new(
+            value ?? throw new ArgumentNullException(nameof(value), "A successful result needs a value."),
+            default,
+            ResultState.Success);
 
     internal static Result<T, TError> Failed(TError error) =>
         new(default!, ResultGuard.RequireError(error), ResultState.Failure);

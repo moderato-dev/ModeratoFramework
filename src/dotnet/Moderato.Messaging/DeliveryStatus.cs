@@ -12,7 +12,9 @@ public enum DeliveryStatus
     /// <summary>The inbox already has it: skipped; complete the message.</summary>
     Duplicate,
 
-    /// <summary>The subscription is unknown or does not take this message type (topology drift): dead-letter it.</summary>
+    /// <summary>
+    /// The subscription is unknown or does not take this message type (topology drift): dead-letter it.
+    /// </summary>
     NoHandler,
 
     /// <summary>Never succeeds (handler rejected it, body unreadable): dead-letter it with the reason.</summary>

@@ -15,7 +15,8 @@ internal static partial class SourceWriter
         """;
 
     private static readonly string GeneratedCode =
-        $"[global::System.CodeDom.Compiler.GeneratedCode(\"Moderato.StronglyTypedValues.Generators\", \"{typeof(SourceWriter).Assembly.GetName().Version}\")]";
+        "[global::System.CodeDom.Compiler.GeneratedCode(\"Moderato.StronglyTypedValues.Generators\", "
+        + $"\"{typeof(SourceWriter).Assembly.GetName().Version}\")]";
 
     public static string Id(IdModel id)
     {
@@ -41,7 +42,8 @@ internal static partial class SourceWriter
             "\n",
             catalog.Entries.Select(entry => entry.IsValueObject
                 ? $"        visitor.VisitValueObject<{entry.FullyQualifiedName}, {Keyword(entry.Kind)}>();"
-                : $"        visitor.VisitId<{entry.FullyQualifiedName}, {Keyword(entry.Kind)}>({Literal(entry.Owner)});"));
+                : $"        visitor.VisitId<{entry.FullyQualifiedName}, "
+                    + $"{Keyword(entry.Kind)}>({Literal(entry.Owner)});"));
         var body = $$"""
             /// <summary>
             /// The strongly typed values of this assembly. Register it in the module: <c>services.AddStronglyTypedValues({{catalog.ClassName}}.Catalog)</c>.
@@ -67,11 +69,17 @@ internal static partial class SourceWriter
         return Wrap(catalog.Namespace, body);
     }
 
-    /// <summary><c>[JsonConverter]</c> naming the generated converter; empty when the author put one on the type.</summary>
+    /// <summary>
+    /// <c>[JsonConverter]</c> naming the generated converter; empty when the author put one on the type.
+    /// </summary>
     private static string JsonConverterAttribute(string name, bool generates) =>
-        generates ? $"[global::System.Text.Json.Serialization.JsonConverter(typeof({name}JsonConverter))]\n" : string.Empty;
+        generates
+            ? $"[global::System.Text.Json.Serialization.JsonConverter(typeof({name}JsonConverter))]\n"
+            : string.Empty;
 
-    /// <summary>The closed JSON converter the attribute names: raw value on the wire, also as a dictionary key.</summary>
+    /// <summary>
+    /// The closed JSON converter the attribute names: raw value on the wire, also as a dictionary key.
+    /// </summary>
     private static string JsonConverter(IdModel id, string value) => !id.GeneratesJsonConverter ? string.Empty : $$"""
 
         /// <summary>Reads and writes <see cref="{{id.FullyQualifiedName}}"/> as its raw value. Named by the <c>[JsonConverter]</c> on the type.</summary>
@@ -81,7 +89,9 @@ internal static partial class SourceWriter
         }
         """;
 
-    /// <summary><c>New</c> for a Guid ID of the stated kind; empty when the author wrote one or the ID is not a Guid.</summary>
+    /// <summary>
+    /// <c>New</c> for a Guid ID of the stated kind; empty when the author wrote one or the ID is not a Guid.
+    /// </summary>
     private static string New(IdModel id)
     {
         if (!id.GeneratesNew)
@@ -104,7 +114,9 @@ internal static partial class SourceWriter
 
         var (summary, create) = id.GuidKind == IdGuidKind.V7
             ? ("Creates a new time-ordered ID (RFC 9562 version 7 Guid).", "global::System.Guid.CreateVersion7")
-            : ("Creates a new ID in SQL Server's uniqueidentifier order.", "global::Moderato.StronglyTypedValues.SqlServerSequentialGuid.Create");
+            : (
+                "Creates a new ID in SQL Server's uniqueidentifier order.",
+                "global::Moderato.StronglyTypedValues.SqlServerSequentialGuid.Create");
         return $$"""
 
                 /// <summary>{{summary}}</summary>
@@ -244,7 +256,9 @@ internal static partial class SourceWriter
         _ => "string",
     };
 
-    /// <summary>Adds the header and namespace; <c>\n</c> line endings whatever the checkout uses (deterministic output).</summary>
+    /// <summary>
+    /// Adds the header and namespace; <c>\n</c> line endings whatever the checkout uses (deterministic output).
+    /// </summary>
     private static string Wrap(string? @namespace, string body)
     {
         var source = @namespace is null
@@ -254,5 +268,7 @@ internal static partial class SourceWriter
     }
 
     private static string Indent(string text) =>
-        string.Join("\n", text.Replace("\r\n", "\n").Split('\n').Select(line => line.Length == 0 ? line : "    " + line));
+        string.Join("\n", text.Replace("\r\n", "\n").Split('\n').Select(line => line.Length == 0
+            ? line
+            : "    " + line));
 }

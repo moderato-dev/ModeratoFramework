@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class CancelPerformanceOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class CancelPerformanceOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private static string Route(PerformanceId performanceId) => $"/api/catalog/performances/{performanceId}/cancel";
 
@@ -22,7 +24,8 @@ public sealed class CancelPerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
 
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
         Assert.Equal(PerformanceState.Cancelled, (await manager.GetPerformanceAsync(performanceId)).State);
-        var row = Assert.Single(await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString()),
+        var row = Assert.Single(
+            await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString()),
             message => message.Type == PerformanceCancelledIntegrationEvent.MessageType);
         Assert.True(row.BodyJson.GetProperty("isCancelledWhileOnSale").GetBoolean());
     }
@@ -31,7 +34,9 @@ public sealed class CancelPerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
     public async Task A_cancelled_performance_cannot_be_cancelled_again()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(2));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(2));
         using var first = await manager.SendAsync(HttpMethod.Post, Route(performanceId));
 
         using var second = await manager.SendAsync(HttpMethod.Post, Route(performanceId));
@@ -45,13 +50,17 @@ public sealed class CancelPerformanceOverHttp(CatalogApi api) : IClassFixture<Ca
     public async Task Without_the_permission_it_is_forbidden_and_without_a_user_unauthorized()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(2));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(2));
         using var reader = api.Reader();
         using var anonymous = api.CreateAnonymousClient();
 
         using var forbidden = await reader.SendAsync(HttpMethod.Post, Route(performanceId));
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Post, Route(performanceId));
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

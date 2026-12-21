@@ -3,8 +3,8 @@ using Moderato.Auditing.Primitives;
 namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>
-/// One stored audit record, as <c>QUERY /audit/records</c> returns it: keys and typed values (translated by the client), the
-/// user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
+/// One stored audit record, as <c>QUERY /audit/records</c> returns it: keys and typed values (translated by the
+/// client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
 /// </summary>
 public sealed record AuditRecordItem
 {

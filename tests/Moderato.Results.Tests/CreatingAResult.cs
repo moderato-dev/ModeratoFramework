@@ -62,7 +62,8 @@ public sealed class CreatingAResult
 
     [Fact]
     public void A_null_error_is_refused() =>
-        Assert.Throws<ArgumentNullException>(() => (Result<int, InvalidAccountNameError>)(InvalidAccountNameError)null!);
+        Assert.Throws<ArgumentNullException>(
+            () => (Result<int, InvalidAccountNameError>)(InvalidAccountNameError)null!);
 
     [Fact]
     public void An_empty_union_error_is_refused()

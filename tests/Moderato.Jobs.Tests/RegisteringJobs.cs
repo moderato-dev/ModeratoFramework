@@ -24,7 +24,9 @@ public sealed class RegisteringJobs
     {
         var services = JobsTestHost.Services(jobs => jobs.AddJob<SendReceiptJob>());
 
-        Assert.Equal(["shop.send-receipt"], services.BuildServiceProvider().GetRequiredService<IJobRegistry>().JobNames);
+        Assert.Equal(
+            ["shop.send-receipt"],
+            services.BuildServiceProvider().GetRequiredService<IJobRegistry>().JobNames);
     }
 
     [Fact]
@@ -32,13 +34,16 @@ public sealed class RegisteringJobs
     {
         var services = JobsTestHost.Services(jobs => jobs.AddJob<SendReceiptJob>());
 
-        Assert.Equal(ServiceLifetime.Scoped, Assert.Single(services, d => d.ServiceType == typeof(SendReceiptJob)).Lifetime);
+        Assert.Equal(
+            ServiceLifetime.Scoped,
+            Assert.Single(services, d => d.ServiceType == typeof(SendReceiptJob)).Lifetime);
     }
 
     [Fact]
     public void Rejects_a_job_whose_name_is_not_kebab_case()
     {
-        var exception = Assert.Throws<ArgumentException>(() => JobsTestHost.Services(jobs => jobs.AddJob<BadlyNamedJob>()));
+        var exception = Assert.Throws<ArgumentException>(
+            () => JobsTestHost.Services(jobs => jobs.AddJob<BadlyNamedJob>()));
 
         Assert.Contains(nameof(BadlyNamedJob), exception.Message, StringComparison.Ordinal);
     }
@@ -60,7 +65,8 @@ public sealed class RegisteringJobs
 
     [Fact]
     public void Rejects_a_job_named_for_another_module() =>
-        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddJobs("orders", jobs => jobs.AddJob<SendReceiptJob>()));
+        Assert.Throws<ArgumentException>(
+            () => new ServiceCollection().AddJobs("orders", jobs => jobs.AddJob<SendReceiptJob>()));
 
     [Fact]
     public void Rejects_a_module_name_that_is_not_camel_case() =>
@@ -102,37 +108,68 @@ public sealed class RegisteringJobs
     [Fact]
     public void Rejects_a_recurring_job_whose_arguments_have_no_job_in_the_module() =>
         Assert.Throws<InvalidOperationException>(() => JobsTestHost.Services(jobs => jobs
-            .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Europe/Brussels", RecurringScope.Host)));
+            .AddRecurring(
+                "shop.nightly-cleanup",
+                new NightlyCleanupArgs(100),
+                JobSchedule.Cron("0 3 * * *"),
+                "Europe/Brussels",
+                RecurringScope.Host)));
 
     [Fact]
     public void Rejects_a_recurring_job_in_an_unknown_time_zone() =>
         Assert.Throws<ArgumentException>(() => JobsTestHost.Services(jobs => jobs
             .AddJob<NightlyCleanupJob>()
-            .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Mars/Olympus", RecurringScope.Host)));
+            .AddRecurring(
+                "shop.nightly-cleanup",
+                new NightlyCleanupArgs(100),
+                JobSchedule.Cron("0 3 * * *"),
+                "Mars/Olympus",
+                RecurringScope.Host)));
 
     [Fact]
     public void Rejects_a_windows_time_zone_id_so_the_schedule_means_the_same_on_every_os() =>
         Assert.Throws<ArgumentException>(() => JobsTestHost.Services(jobs => jobs
             .AddJob<NightlyCleanupJob>()
-            .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Romance Standard Time", RecurringScope.Host)));
+            .AddRecurring(
+                "shop.nightly-cleanup",
+                new NightlyCleanupArgs(100),
+                JobSchedule.Cron("0 3 * * *"),
+                "Romance Standard Time",
+                RecurringScope.Host)));
 
     [Fact]
     public void Rejects_a_recurring_job_id_declared_twice() =>
         Assert.Throws<InvalidOperationException>(() => JobsTestHost.Services(jobs => jobs
             .AddJob<NightlyCleanupJob>()
-            .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Etc/UTC", RecurringScope.Host)
-            .AddRecurring("shop.nightly-cleanup", new NightlyCleanupArgs(5), JobSchedule.Cron("0 4 * * *"), "Etc/UTC", RecurringScope.Host)));
+            .AddRecurring(
+                "shop.nightly-cleanup",
+                new NightlyCleanupArgs(100),
+                JobSchedule.Cron("0 3 * * *"),
+                "Etc/UTC",
+                RecurringScope.Host)
+            .AddRecurring(
+                "shop.nightly-cleanup",
+                new NightlyCleanupArgs(5),
+                JobSchedule.Cron("0 4 * * *"),
+                "Etc/UTC",
+                RecurringScope.Host)));
 
     [Fact]
     public void Rejects_a_recurring_job_id_outside_the_module() =>
         Assert.Throws<ArgumentException>(() => JobsTestHost.Services(jobs => jobs
             .AddJob<NightlyCleanupJob>()
-            .AddRecurring("billing.nightly-cleanup", new NightlyCleanupArgs(100), JobSchedule.Cron("0 3 * * *"), "Etc/UTC", RecurringScope.Host)));
+            .AddRecurring(
+                "billing.nightly-cleanup",
+                new NightlyCleanupArgs(100),
+                JobSchedule.Cron("0 3 * * *"),
+                "Etc/UTC",
+                RecurringScope.Host)));
 
     [Fact]
     public void Requires_an_adapter()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddModeratoJobs(_ => { }));
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => new ServiceCollection().AddModeratoJobs(_ => { }));
 
         Assert.Contains("UseInMemory", exception.Message, StringComparison.Ordinal);
     }
@@ -148,7 +185,8 @@ public sealed class RegisteringJobs
     {
         var services = JobsTestHost.Services(_ => { });
 
-        Assert.Throws<InvalidOperationException>(() => services.AddModeratoJobs(jobs => jobs.UseAdapter("Other", _ => { })));
+        Assert.Throws<InvalidOperationException>(
+            () => services.AddModeratoJobs(jobs => jobs.UseAdapter("Other", _ => { })));
     }
 
     [Fact]

@@ -21,30 +21,32 @@
   </ItemGroup>
 
   <!-- dotnet publish serves the web app from wwwroot: build it first (pnpm build). -->
-  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../js/apps/web/dist/index.html')">
-    <None Include="../js/apps/web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../web/dist/index.html')">
+    <None Include="../web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
-    <!--#if (signIn) -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <!--#endif -->
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Moderato.Layer.Api" />
-    <!--#if (signIn) -->
+    <!--#if (bff) -->
     <PackageReference Include="Moderato.AspNetCore.Bff" />
     <PackageReference Include="Moderato.AspNetCore.Bff.SqlServer" />
     <!--#endif -->
     <PackageReference Include="Moderato.Layer.Host" />
+    <PackageReference Include="Moderato.Hosting" />
     <PackageReference Include="Moderato.Modules.Audit" />
     <!--#if (authLocal) -->
     <PackageReference Include="Moderato.Modules.Identity" />
     <!--#endif -->
+    <!--#if (serviceBus) -->
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
+    <!--#endif -->
+    <!--#if (hangfire) -->
     <PackageReference Include="Moderato.Jobs.Hangfire" />
+    <!--#endif -->
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />
   </ItemGroup>
 </Project>

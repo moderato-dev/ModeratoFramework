@@ -18,7 +18,10 @@ public enum HallLayoutProblem
     /// <summary>A zone, row or seat label that is blank.</summary>
     BlankLabel,
 
-    /// <summary>A zone name longer than <see cref="HallConstants.ZoneNameMaxLength"/>, or a row or seat label longer than <see cref="HallConstants.LabelMaxLength"/>.</summary>
+    /// <summary>
+    /// A zone name longer than <see cref="HallConstants.ZoneNameMaxLength"/>, or a row or seat label longer than
+    /// <see cref="HallConstants.LabelMaxLength"/>.
+    /// </summary>
     LabelTooLong,
 
     /// <summary>Two zones with the same name (case-insensitive).</summary>

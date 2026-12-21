@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Catalog.Application.Contracts.Performances;
 
-/// <summary>The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once.</summary>
+/// <summary>
+/// The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once.
+/// </summary>
 public sealed record SetPriceListRequest
 {
     /// <summary>The prices.</summary>

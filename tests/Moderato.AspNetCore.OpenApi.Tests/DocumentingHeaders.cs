@@ -1,7 +1,7 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using Moderato.AspNetCore.Endpoints;
@@ -13,8 +13,9 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
 /// <summary>
-/// Headers the other packages attach as endpoint metadata (<see cref="IRequestHeaderMetadata"/>, <see cref="IResponseHeaderMetadata"/>)
-/// become header parameters and response headers, next to their 304/409/412/422/428 responses.
+/// Headers the other packages attach as endpoint metadata (<see cref="IRequestHeaderMetadata"/>,
+/// <see cref="IResponseHeaderMetadata"/>) become header parameters and response headers, next to their
+/// 304/409/412/422/428 responses.
 /// </summary>
 public sealed class DocumentingHeaders : IAsyncLifetime
 {
@@ -37,7 +38,12 @@ public sealed class DocumentingHeaders : IAsyncLifetime
         _app.MapPost("/accounts", () => TypedResults.Created("/accounts/1", "Savings"))
             .RequireIdempotencyKey();
         _app.MapPost("/transfers", () => TypedResults.Accepted(new Uri("/transfers/1", UriKind.Relative)))
-            .WithMetadata(new HeaderOnlyThisTestKnows(), new ResponseHeaderMetadata("X-Rate-Remaining", "Requests left in this minute.", StatusCodes.Status202Accepted));
+            .WithMetadata(
+                new HeaderOnlyThisTestKnows(),
+                new ResponseHeaderMetadata(
+                    "X-Rate-Remaining",
+                    "Requests left in this minute.",
+                    StatusCodes.Status202Accepted));
         await _app.StartAsync(TestContext.Current.CancellationToken);
         _document = await _app.DocumentAsync();
     }
@@ -104,12 +110,16 @@ public sealed class DocumentingHeaders : IAsyncLifetime
         var operation = _document.Operation("/transfers", "POST");
 
         Assert.False(operation.Parameter("X-Request-Channel").Required);
-        Assert.Equal("Requests left in this minute.", operation.Responses!["202"].Headers!["X-Rate-Remaining"].Description);
+        Assert.Equal(
+            "Requests left in this minute.",
+            operation.Responses!["202"].Headers!["X-Rate-Remaining"].Description);
     }
 
     [Fact]
     public void A_header_is_documented_once_per_operation() =>
-        Assert.Single(_document.Operation("/accounts/{accountId}", "PUT").Parameters!, parameter => parameter.Name == "If-Match");
+        Assert.Single(
+            _document.Operation("/accounts/{accountId}", "PUT").Parameters!,
+            parameter => parameter.Name == "If-Match");
 
     private sealed class HeaderOnlyThisTestKnows : IRequestHeaderMetadata
     {

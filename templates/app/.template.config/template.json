@@ -54,8 +54,48 @@
     "worker": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Adds the worker host (src/ModeratoApp.Worker, its own AppModules.cs): the modules' subscriptions and jobs outside the web process (Azure Service Bus + Hangfire; the web host sets Host:BackgroundWork = Worker).",
+      "description": "Adds the worker host (src/ModeratoApp.Worker, its own AppModules.cs): the modules' subscriptions and jobs outside the web process (implies --messaging azureservicebus and --jobs hangfire; the web host sets Host:BackgroundWork = Worker).",
       "defaultValue": "false"
+    },
+    "jobs": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The job adapter outside Development and Testing (those always run in-memory jobs): AppModules.cs chooses it in code and the host references only its package.",
+      "defaultValue": "inmemory",
+      "choices": [
+        {
+          "choice": "inmemory",
+          "description": "In-memory jobs in every environment (one process, nothing durable): no Hangfire."
+        },
+        {
+          "choice": "hangfire",
+          "description": "Hangfire on SQL Server (connection string Jobs; the Migrator installs its schema)."
+        }
+      ]
+    },
+    "messaging": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The message transport outside Development and Testing (those always run in-process): AppModules.cs chooses it in code and the host references only its package.",
+      "defaultValue": "inprocess",
+      "choices": [
+        {
+          "choice": "inprocess",
+          "description": "In-process delivery in every environment (one process): no Azure Service Bus."
+        },
+        {
+          "choice": "azureservicebus",
+          "description": "Azure Service Bus (Moderato:Messaging:AzureServiceBus)."
+        }
+      ]
+    },
+    "hangfire": {
+      "type": "computed",
+      "value": "(jobs == \"hangfire\" || worker)"
+    },
+    "serviceBus": {
+      "type": "computed",
+      "value": "(messaging == \"azureservicebus\" || worker)"
     },
     "auth": {
       "type": "parameter",
@@ -82,6 +122,22 @@
         {
           "choice": "none",
           "description": "No user sign-in (API or worker only, or a public site): no BFF, no bearer tokens, no fake provider; endpoints must allow anonymous access."
+        }
+      ]
+    },
+    "apiAuth": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "bff",
+      "description": "How the API authenticates the signed-in user (not with --auth none): one line in the host's Program.cs and its package. Switch later: change that line (+ package).",
+      "choices": [
+        {
+          "choice": "bff",
+          "description": "The cookie BFF on this host (Moderato.AspNetCore.Bff, builder.AddModeratoBff()): the web app signs in at /bff/login, the session cookie authenticates the API."
+        },
+        {
+          "choice": "bearer",
+          "description": "Bearer tokens only (builder.AddModeratoBearer(), Authentication:Schemes:Bearer), e.g. for a frontend hosted elsewhere. With --auth fake or oidc only: windows and local sign in through the BFF."
         }
       ]
     },
@@ -205,6 +261,14 @@
       "type": "computed",
       "value": "(auth != \"none\")"
     },
+    "bearer": {
+      "type": "computed",
+      "value": "(apiAuth == \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"
+    },
+    "bff": {
+      "type": "computed",
+      "value": "(auth != \"none\" && !(apiAuth == \"bearer\" && (auth == \"fake\" || auth == \"oidc\")))"
+    },
     "hasLocalJs": {
       "type": "computed",
       "value": "localJs != \"\""
@@ -229,10 +293,23 @@
           ]
         },
         {
+          "condition": "(!serviceBus)",
+          "exclude": [
+            "tests/ModeratoApp.ConventionTests/ProvisioningTheServiceBusEmulator.cs"
+          ]
+        },
+        {
+          "condition": "(!hangfire && !serviceBus)",
+          "exclude": [
+            "tools/E2eHost/**"
+          ]
+        },
+        {
           "condition": "(authNone)",
           "exclude": [
             "tools/FakeOidc/**",
             "personas.json",
+            "src/e2e/tests/shared/personas.ts",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
           ]

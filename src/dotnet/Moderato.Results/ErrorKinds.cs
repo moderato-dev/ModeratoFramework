@@ -5,7 +5,8 @@ namespace Moderato.Results;
 
 /// <summary>
 /// Error kind: the object the operation is about does not exist, or the caller may not know it exists (hidden by
-/// authorization, another tenant). <c>public sealed record AccountNotFoundError(AccountId AccountId) : NotFoundError("accounts.not-found");</c>
+/// authorization, another tenant). <c>public sealed record NotFound(AccountId AccountId) :
+/// NotFoundError("accounts.not-found");</c>
 /// </summary>
 public abstract record NotFoundError : DomainError
 {
@@ -33,7 +34,7 @@ public abstract record InvalidReferenceError : DomainError
 
 /// <summary>
 /// Error kind: the object's current state does not allow the operation (closed, not pending, already sent).
-/// <c>public sealed record AccountClosedError(AccountId AccountId) : StateConflictError("accounts.closed");</c>
+/// <c>public sealed record Closed(AccountId AccountId) : StateConflictError("accounts.closed");</c>
 /// </summary>
 public abstract record StateConflictError : DomainError
 {
@@ -47,7 +48,7 @@ public abstract record StateConflictError : DomainError
 
 /// <summary>
 /// Error kind: a business rule forbids the operation (a limit, a policy).
-/// <c>public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");</c>
+/// <c>public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");</c>
 /// </summary>
 public abstract record RuleViolationError : DomainError
 {
@@ -60,9 +61,9 @@ public abstract record RuleViolationError : DomainError
 }
 
 /// <summary>
-/// Error kind: a value is not valid (empty, too long, out of range). The error names the domain concept, never a request
-/// field: the boundary maps it to its own field.
-/// <c>public sealed record InvalidAccountNameError(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");</c>
+/// Error kind: a value is not valid (empty, too long, out of range). The error names the domain concept, never a
+/// request field: the boundary maps it to its own field.
+/// <c>public sealed record InvalidName(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");</c>
 /// </summary>
 public abstract record InvalidError : DomainError
 {
@@ -75,8 +76,8 @@ public abstract record InvalidError : DomainError
 }
 
 /// <summary>
-/// Error kind: the object changed since it was read (<see cref="ConcurrencyConflictError"/>, <see cref="StaleVersionError"/>);
-/// trying again on fresh data may succeed.
+/// Error kind: the object changed since it was read (<see cref="ConcurrencyConflictError"/>,
+/// <see cref="StaleVersionError"/>); trying again on fresh data may succeed.
 /// </summary>
 public abstract record ConcurrencyError : DomainError
 {

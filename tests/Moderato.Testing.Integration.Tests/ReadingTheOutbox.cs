@@ -6,12 +6,14 @@ using Moderato.Testing.Integration.Tests.Fixtures;
 namespace Moderato.Testing.Integration.Tests;
 
 /// <summary>
-/// What a use case published is in its module's outbox until the relay sends (and deletes) it: <c>ReadOutboxAsync</c> reads
-/// it with plain SQL, so a test checks the envelope before it calls <c>RelayAsync</c>.
+/// What a use case published is in its module's outbox until the relay sends (and deletes) it: <c>ReadOutboxAsync</c>
+/// reads it with plain SQL, so a test checks the envelope before it calls <c>RelayAsync</c>.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class ReadingTheOutbox(OutboxDatabase database) : IClassFixture<OutboxDatabase>
+public sealed class ReadingTheOutbox(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -26,7 +28,11 @@ public sealed class ReadingTheOutbox(OutboxDatabase database) : IClassFixture<Ou
         var messages = await database.Database.ReadOutboxAsync("orders", "orders.order-paid.v1", Cancellation);
 
         Assert.Equal([1, 2], messages.Select(message => message.Body.GetProperty("orderId").GetInt32()));
-        Assert.All(messages, message => Assert.Equal(("orders.order-paid.v1", "orders", "acme"), (message.Type, message.Source, message.Headers["tenant-id"])));
+        Assert.All(
+            messages,
+            message => Assert.Equal(
+                ("orders.order-paid.v1", "orders", "acme"),
+                (message.Type, message.Source, message.Headers["tenant-id"])));
     }
 
     [Fact]
@@ -43,7 +49,9 @@ public sealed class ReadingTheOutbox(OutboxDatabase database) : IClassFixture<Ou
 }
 
 /// <summary>A module database with the framework's outbox tables in schema <c>orders</c>.</summary>
-public sealed class OutboxDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class OutboxDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public Task InsertAsync(long sequence, string type, string body) => Sql.ExecuteAsync(Database.ConnectionString, $"""
         INSERT orders.{OutboxTables.OutboxTableName} ([Sequence], MessageId, [Type], [Source], OccurredAt, Body, Headers, FailedAttempts, RetryAt)

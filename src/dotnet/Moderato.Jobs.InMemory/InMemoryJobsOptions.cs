@@ -4,8 +4,9 @@ namespace Moderato.Jobs.InMemory;
 public sealed class InMemoryJobsOptions
 {
     /// <summary>
-    /// Runs a background worker that calls <see cref="InMemoryJobs.RunDueAsync"/> every <see cref="PollInterval"/> on the
-    /// registered <c>TimeProvider</c>. On for local runs; off in tests that drive <see cref="InMemoryJobs"/> themselves.
+    /// Runs a background worker that calls <see cref="InMemoryJobs.RunDueAsync"/> every <see cref="PollInterval"/> on
+    /// the registered <c>TimeProvider</c>. On for local runs; off in tests that drive <see cref="InMemoryJobs"/>
+    /// themselves.
     /// </summary>
     public bool IsWorkerEnabled { get; set; } = true;
 
@@ -13,6 +14,9 @@ public sealed class InMemoryJobsOptions
     public TimeSpan PollInterval
     {
         get;
-        set => field = value > TimeSpan.Zero ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "More than zero.");
+        set =>
+            field = value > TimeSpan.Zero
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(value), value, "More than zero.");
     } = TimeSpan.FromSeconds(1);
 }

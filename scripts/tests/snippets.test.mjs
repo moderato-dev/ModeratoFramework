@@ -52,6 +52,13 @@ describe('renderSnippet', () => {
     const region = ['enum E', '{', '    /// <summary>A</summary>', '    A,', '', '    /// <summary>B</summary>', '    B,', '}', '', '/// <summary>C</summary>', 'class C {}'];
     assert.equal(renderSnippet(region, 'f.cs'), lines('// f.cs', 'enum E', '{', '    A,', '    B,', '}', '', 'class C {}'));
   });
+  test('joins a leading comment wrapped over several lines onto the label as one line', () => {
+    assert.equal(
+      renderSnippet(['  // one place,', '  // no literals', '  class A {}'], 'P/A.cs'),
+      lines('// P/A.cs — one place, no literals', 'class A {}'),
+    );
+  });
+
   test('keeps XML doc comments with keep-docs, without joining them onto the label', () => {
     const region = ['/// <summary>A</summary>', 'class A {}'];
     assert.equal(renderSnippet(region, 'P/A.cs', new Set(['keep-docs'])), lines('// P/A.cs', '/// <summary>A</summary>', 'class A {}'));

@@ -1353,7 +1353,7 @@
             "description": "The field changes (keys, typed old and new values); empty below level `Full`."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the\nuser ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -1482,7 +1482,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records\nare searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -1685,7 +1685,7 @@
             "examples": [
               "love"
             ],
-            "maxLength": 200,
+            "maxLength": 128,
             "type": [
               "null",
               "string"
@@ -1921,7 +1921,7 @@
             "examples": [
               "Holiday savings"
             ],
-            "maxLength": 100,
+            "maxLength": 128,
             "pattern": "^[\\p{L}\\p{N} .'-]+$",
             "type": "string",
             "description": "The account's name."
@@ -2189,7 +2189,7 @@
             "examples": [
               "Ada Lovelace"
             ],
-            "maxLength": 200,
+            "maxLength": 128,
             "pattern": "^[\\p{L}\\p{M} .'-]+$",
             "type": "string",
             "description": "The customer's full name."
@@ -2218,7 +2218,7 @@
             "examples": [
               "Rainy day"
             ],
-            "maxLength": 100,
+            "maxLength": 128,
             "pattern": "^[\\p{L}\\p{N} .'-]+$",
             "type": "string",
             "description": "The new name."

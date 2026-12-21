@@ -20,7 +20,9 @@ public sealed class MappingAJobToHangfire
 
         Assert.Equal((typeof(HangfireJobRunner), nameof(HangfireJobRunner.RunAsync)), (job.Type, job.Method.Name));
         Assert.All(job.Args.Take(4), argument => Assert.IsType<string>(argument));
-        Assert.Equal([typeof(PerformContext), typeof(CancellationToken)], job.Method.GetParameters().Skip(4).Select(p => p.ParameterType));
+        Assert.Equal(
+            [typeof(PerformContext), typeof(CancellationToken)],
+            job.Method.GetParameters().Skip(4).Select(p => p.ParameterType));
     }
 
     [Fact]
@@ -28,9 +30,15 @@ public sealed class MappingAJobToHangfire
     {
         var job = HangfireJobArguments.ToJob(Envelope, "default");
 
-        var envelope = HangfireJobArguments.ToEnvelope((string)job.Args[0], (string)job.Args[1], (string)job.Args[2], (string)job.Args[3]);
+        var envelope = HangfireJobArguments.ToEnvelope(
+            (string)job.Args[0],
+            (string)job.Args[1],
+            (string)job.Args[2],
+            (string)job.Args[3]);
 
-        Assert.Equal((Envelope.Name, Envelope.ArgsJson, Envelope.ScheduledFor, Envelope.ScheduledFor.Offset), (envelope.Name, envelope.ArgsJson, envelope.ScheduledFor, envelope.ScheduledFor.Offset));
+        Assert.Equal(
+            (Envelope.Name, Envelope.ArgsJson, Envelope.ScheduledFor, Envelope.ScheduledFor.Offset),
+            (envelope.Name, envelope.ArgsJson, envelope.ScheduledFor, envelope.ScheduledFor.Offset));
         Assert.Equal(Envelope.Context, envelope.Context);
     }
 
@@ -49,13 +57,16 @@ public sealed class MappingAJobToHangfire
 
         var displayName = job.Method.GetCustomAttribute<JobDisplayNameAttribute>()!.DisplayName;
 
-        Assert.Equal("contract.probe", string.Format(System.Globalization.CultureInfo.InvariantCulture, displayName, [.. job.Args]));
+        Assert.Equal(
+            "contract.probe",
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, displayName, [.. job.Args]));
     }
 
     [Fact]
     public void Turns_Hangfires_automatic_retry_off_on_the_entry_point()
     {
-        var retry = typeof(HangfireJobRunner).GetMethod(nameof(HangfireJobRunner.RunAsync))!.GetCustomAttribute<AutomaticRetryAttribute>();
+        var retry = typeof(HangfireJobRunner).GetMethod(
+            nameof(HangfireJobRunner.RunAsync))!.GetCustomAttribute<AutomaticRetryAttribute>();
 
         Assert.Equal(0, retry!.Attempts);
     }

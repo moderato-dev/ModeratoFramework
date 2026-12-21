@@ -50,10 +50,15 @@ public sealed class DiscardedResultAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static void Report(OperationAnalysisContext context, SyntaxNode syntax, ITypeSymbol? type, ResultSymbols symbols)
+    private static void Report(
+        OperationAnalysisContext context,
+        SyntaxNode syntax,
+        ITypeSymbol? type,
+        ResultSymbols symbols)
     {
         if (symbols.IsMustUseOrTaskOfMustUse(type))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptors.DiscardedResult, syntax.GetLocation(), Display(type!)));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptors.DiscardedResult, syntax.GetLocation(), Display(type!)));
     }
 
     private static void AnalyzeLocals(OperationBlockAnalysisContext context, ResultSymbols symbols)
@@ -65,9 +70,11 @@ public sealed class DiscardedResultAnalyzer : DiagnosticAnalyzer
         {
             foreach (var operation in block.DescendantsAndSelf())
             {
-                if (operation is IVariableDeclaratorOperation declarator && symbols.IsMustUseOrTaskOfMustUse(declarator.Symbol.Type))
+                if (operation is IVariableDeclaratorOperation declarator && symbols.IsMustUseOrTaskOfMustUse(
+                    declarator.Symbol.Type))
                 {
-                    declared ??= new Dictionary<ILocalSymbol, IVariableDeclaratorOperation>(SymbolEqualityComparer.Default);
+                    declared ??= new Dictionary<ILocalSymbol, IVariableDeclaratorOperation>(
+                        SymbolEqualityComparer.Default);
                     declared[declarator.Symbol] = declarator;
                 }
                 else if (operation is ILocalReferenceOperation reference && IsRead(reference))
@@ -87,7 +94,9 @@ public sealed class DiscardedResultAnalyzer : DiagnosticAnalyzer
                 continue;
 
             var syntax = pair.Value.Syntax;
-            var location = syntax is VariableDeclaratorSyntax variable ? variable.Identifier.GetLocation() : syntax.GetLocation();
+            var location = syntax is VariableDeclaratorSyntax variable
+                ? variable.Identifier.GetLocation()
+                : syntax.GetLocation();
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.DiscardedResult, location, Display(pair.Key.Type)));
         }
     }
@@ -96,5 +105,6 @@ public sealed class DiscardedResultAnalyzer : DiagnosticAnalyzer
         !reference.IsDeclaration
         && !(reference.Parent is ISimpleAssignmentOperation assignment && assignment.Target == reference);
 
-    private static string Display(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+    private static string Display(ITypeSymbol type) =>
+        type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
 }

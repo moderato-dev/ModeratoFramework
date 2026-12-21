@@ -5,7 +5,9 @@ using Moderato.AspNetCore.OpenApi.Tests.Fixtures;
 
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
-/// <summary>OpenAPI 3.2 has a <c>query</c> operation; paging query parameters are optional with the contract's defaults.</summary>
+/// <summary>
+/// OpenAPI 3.2 has a <c>query</c> operation; paging query parameters are optional with the contract's defaults.
+/// </summary>
 public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
 {
     private WebApplication _app = null!;
@@ -22,7 +24,10 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
     [Fact]
     public async Task The_document_is_OpenAPI_3_2()
     {
-        using var json = JsonDocument.Parse(await OpenApiDocuments.GetJsonAsync(_app.Services, cancellationToken: TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await OpenApiDocuments.GetJsonAsync(
+                _app.Services,
+                cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal("3.2.0", json.RootElement.GetProperty("openapi").GetString());
     }
@@ -30,11 +35,17 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
     [Fact]
     public async Task A_QUERY_endpoint_is_a_query_operation_with_its_body()
     {
-        using var json = JsonDocument.Parse(await OpenApiDocuments.GetJsonAsync(_app.Services, cancellationToken: TestContext.Current.CancellationToken));
+        using var json = JsonDocument.Parse(
+            await OpenApiDocuments.GetJsonAsync(
+                _app.Services,
+                cancellationToken: TestContext.Current.CancellationToken));
 
-        var query = json.RootElement.GetProperty("paths").GetProperty("/api/banking/customers/eligible-for-account").GetProperty("query");
-        Assert.Equal("#/components/schemas/EligibleCustomersQuery",
-            query.GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+        var query = json.RootElement.GetProperty("paths").GetProperty(
+            "/api/banking/customers/eligible-for-account").GetProperty("query");
+        Assert.Equal(
+            "#/components/schemas/EligibleCustomersQuery",
+            query.GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty(
+                "schema").GetProperty("$ref").GetString());
     }
 
     [Theory]

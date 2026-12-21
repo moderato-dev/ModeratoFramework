@@ -28,7 +28,8 @@ public sealed class RepositoriesAndQueryable : IDisposable
             }
             """);
 
-        ModuleConventions.For(module => module.Domain(domain).Infrastructure(infrastructure)).RepositoriesDoNotExposeIQueryable();
+        ModuleConventions.For(
+            module => module.Domain(domain).Infrastructure(infrastructure)).RepositoriesDoNotExposeIQueryable();
     }
 
     [Fact]
@@ -60,7 +61,10 @@ public sealed class RepositoriesAndQueryable : IDisposable
             namespace Banking.Contracts { public sealed class AccountList { public IQueryable<int>? Items { get; set; } } }
             """);
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Domain(domain).Infrastructure(infrastructure).ApplicationContracts(contracts)).RepositoriesDoNotExposeIQueryable());
+        var message = Violations.Of(
+            () => ModuleConventions.For(
+                module => module.Domain(domain).Infrastructure(
+                    infrastructure).ApplicationContracts(contracts)).RepositoriesDoNotExposeIQueryable());
 
         Assert.Contains("ICustomerPort.All", message, StringComparison.Ordinal);
         Assert.Contains("ICustomerPort.Apply", message, StringComparison.Ordinal);
@@ -73,5 +77,6 @@ public sealed class RepositoriesAndQueryable : IDisposable
 
     [Fact]
     public void A_rule_without_the_assemblies_it_needs_is_a_configuration_error() =>
-        Assert.Throws<InvalidOperationException>(() => ModuleConventions.For(_ => { }).RepositoriesDoNotExposeIQueryable());
+        Assert.Throws<InvalidOperationException>(
+            () => ModuleConventions.For(_ => { }).RepositoriesDoNotExposeIQueryable());
 }

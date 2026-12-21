@@ -2,7 +2,9 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.Contracts.Seatings;
 
-/// <summary>The seat map of a performance: every seat with its state, and the current price of every ticket type per zone.</summary>
+/// <summary>
+/// The seat map of a performance: every seat with its state, and the current price of every ticket type per zone.
+/// </summary>
 public sealed record SeatMapResponse
 {
     /// <summary>The performance.</summary>

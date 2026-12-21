@@ -24,7 +24,10 @@ public sealed class MovingTheGeneratedFiles
 
             TargetDirectory.MoveGenerated(staging, root.Path);
 
-            Assert.Equal([existing], Directory.EnumerateFiles(root.Path).Select(Path.GetFileName).Where(n => n!.StartsWith("README", StringComparison.OrdinalIgnoreCase)));
+            Assert.Equal(
+                [existing],
+                Directory.EnumerateFiles(root.Path).Select(Path.GetFileName).Where(
+                    n => n!.StartsWith("README", StringComparison.OrdinalIgnoreCase)));
             Assert.Equal("mine", File.ReadAllText(Path.Combine(root.Path, existing)));
         }
     }
@@ -39,7 +42,9 @@ public sealed class MovingTheGeneratedFiles
 
             TargetDirectory.MoveGenerated(staging, root.Path);
 
-            Assert.Equal("bin/\nobj/\n\n# Kept from the repository\n.idea/\n", File.ReadAllText(Path.Combine(root.Path, ".gitignore")));
+            Assert.Equal(
+                "bin/\nobj/\n\n# Kept from the repository\n.idea/\n",
+                File.ReadAllText(Path.Combine(root.Path, ".gitignore")));
         }
     }
 
@@ -71,7 +76,9 @@ public sealed class MovingTheGeneratedFiles
 
             TargetDirectory.MoveGenerated(staging, root.Path);
 
-            Assert.Equal("# Kept from the repository\n* text=auto\n\n*.sh text eol=lf\n", File.ReadAllText(Path.Combine(root.Path, ".gitattributes")));
+            Assert.Equal(
+                "# Kept from the repository\n* text=auto\n\n*.sh text eol=lf\n",
+                File.ReadAllText(Path.Combine(root.Path, ".gitattributes")));
         }
     }
 
@@ -104,7 +111,9 @@ public sealed class MovingTheGeneratedFiles
 
             TargetDirectory.MoveGenerated(staging, root.Path);
 
-            Assert.Equal("bin/\nobj/\n\n# Kept from the repository\n.idea/\n", File.ReadAllText(Path.Combine(root.Path, ".gitignore")));
+            Assert.Equal(
+                "bin/\nobj/\n\n# Kept from the repository\n.idea/\n",
+                File.ReadAllText(Path.Combine(root.Path, ".gitignore")));
         }
     }
 

@@ -10,14 +10,21 @@ using Moderato.Migrations;
 namespace Moderato.Modularity.Generators.Tests;
 
 /// <summary>
-/// Runs <see cref="ReferencedModulesGenerator"/> on a host project (or <see cref="ReferencedModuleMigrationsGenerator"/> on a
-/// Migrator), the way the compiler does: the project's source plus module assemblies it references (compiled in memory from source).
+/// Runs <see cref="ReferencedModulesGenerator"/> on a host project (or
+/// <see cref="ReferencedModuleMigrationsGenerator"/> on a Migrator), the way the compiler does: the project's source
+/// plus module assemblies it references (compiled in memory from source).
 /// </summary>
 internal static class GeneratorHarness
 {
     public const string HostAssemblyName = "Shop.Host";
 
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest, DocumentationMode.Diagnose);
+
+    public static readonly MetadataReference ModularityReference = MetadataReference.CreateFromFile(
+        typeof(IModule).Assembly.Location);
+
+    public static readonly MetadataReference MigrationsReference = MetadataReference.CreateFromFile(
+        typeof(ModuleMigrations).Assembly.Location);
 
     private static readonly ImmutableArray<MetadataReference> FrameworkReferences = LoadReferences();
 
@@ -38,48 +45,66 @@ internal static class GeneratorHarness
         }
         """;
 
-    /// <summary>The usual Migrator: <c>DatabaseMigrations</c> calls <c>MigrateReferencedModules(...)</c>.</summary>
+    /// <summary>The usual Migrator: <c>DatabaseMigrations</c> calls <c>migrator.AddReferencedModules()</c>.</summary>
     public const string CallingMigrator = """
-        using Microsoft.Extensions.Logging;
         using Moderato.Migrations;
 
         namespace Shop.Migrator;
 
         public static class DatabaseMigrations
         {
-            public static void Run(System.Func<string, string> connectionString, ILoggerFactory? loggerFactory, System.Threading.CancellationToken cancellationToken) =>
-                ReferencedModuleMigrations.MigrateReferencedModules(connectionString, loggerFactory, cancellationToken);
+            public static void Configure(MigratorBuilder migrator) => migrator.AddReferencedModules();
         }
         """;
 
     public static GeneratorRun Run(string hostSource, params (string AssemblyName, string Source)[] modules) =>
         Run(new ReferencedModulesGenerator(), hostSource, modules);
 
-    public static GeneratorRun RunMigrator(string migratorSource, params (string AssemblyName, string Source)[] modules) =>
+    public static GeneratorRun RunMigrator(
+        string migratorSource,
+        params (string AssemblyName, string Source)[] modules) =>
         Run(new ReferencedModuleMigrationsGenerator(), migratorSource, modules);
 
-    private static GeneratorRun Run(IIncrementalGenerator generator, string hostSource, (string AssemblyName, string Source)[] modules)
+    private static GeneratorRun Run(
+        IIncrementalGenerator generator,
+        string hostSource,
+        (string AssemblyName, string Source)[] modules)
     {
         var compilation = CreateHost(hostSource, modules);
-        var driver = CreateDriver(generator).RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+        var driver = CreateDriver(generator).RunGeneratorsAndUpdateCompilation(
+            compilation,
+            out var output,
+            out _,
+            TestContext.Current.CancellationToken);
         return new GeneratorRun(driver, output);
     }
 
-    public static CSharpCompilation CreateHost(string hostSource, params (string AssemblyName, string Source)[] modules) =>
+    public static CSharpCompilation CreateHost(
+        string hostSource,
+        params (string AssemblyName, string Source)[] modules) =>
         CSharpCompilation.Create(
             HostAssemblyName,
             [Parse(hostSource, "AppModules.cs")],
             [.. FrameworkReferences, .. modules.Select(module => CompileModule(module.AssemblyName, module.Source))],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, warningLevel: 9999));
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable,
+                warningLevel: 9999));
 
     public static GeneratorDriver CreateDriver(IIncrementalGenerator? generator = null) =>
         CSharpGeneratorDriver.Create(
             [(generator ?? new ReferencedModulesGenerator()).AsSourceGenerator()],
             parseOptions: ParseOptions,
-            driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
+            driverOptions: new GeneratorDriverOptions(
+                IncrementalGeneratorOutputKind.None,
+                trackIncrementalGeneratorSteps: true));
 
     public static SyntaxTree Parse(string source, string path) =>
-        CSharpSyntaxTree.ParseText(source, ParseOptions, path, cancellationToken: TestContext.Current.CancellationToken);
+        CSharpSyntaxTree.ParseText(
+            source,
+            ParseOptions,
+            path,
+            cancellationToken: TestContext.Current.CancellationToken);
 
     public static PortableExecutableReference CompileModule(string assemblyName, string source)
     {
@@ -87,7 +112,9 @@ internal static class GeneratorHarness
             assemblyName,
             [Parse(source, $"{assemblyName}.cs")],
             FrameworkReferences,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
         using var image = new MemoryStream();
         var emitted = compilation.Emit(image, cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
@@ -96,20 +123,25 @@ internal static class GeneratorHarness
 
     private static ImmutableArray<MetadataReference> LoadReferences()
     {
-        // The running runtime's own assemblies (net11.0) plus IModule, AddModule, ModuleMigrations and the abstractions they use.
+        // The running runtime's own assemblies (net11.0) plus IModule, AddModule, ModuleMigrations and the abstractions
+        // they use.
         var runtimeDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
         var trustedAssemblies = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
         return
         [
             .. trustedAssemblies
-                .Where(path => string.Equals(Path.GetDirectoryName(path), runtimeDirectory, StringComparison.OrdinalIgnoreCase))
+                .Where(
+                    path => string.Equals(
+                        Path.GetDirectoryName(path),
+                        runtimeDirectory,
+                        StringComparison.OrdinalIgnoreCase))
                 .Select(path => MetadataReference.CreateFromFile(path)),
-            MetadataReference.CreateFromFile(typeof(IModule).Assembly.Location),
+            ModularityReference,
             MetadataReference.CreateFromFile(typeof(IHostApplicationBuilder).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(IServiceCollection).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(IConfiguration).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(ILoggerFactory).Assembly.Location),
-            MetadataReference.CreateFromFile(typeof(ModuleMigrations).Assembly.Location),
+            MigrationsReference,
         ];
     }
 }
@@ -139,11 +171,11 @@ internal sealed record GeneratorRun(GeneratorDriver Driver, Compilation Compilat
             .Where(line => line.StartsWith("builder.AddModule<", StringComparison.Ordinal)),
     ];
 
-    /// <summary>The statements of the generated <c>MigrateReferencedModules</c>, in order.</summary>
+    /// <summary>The <c>migrator.Add(...)</c> lines of the generated <c>AddReferencedModules</c>, in order.</summary>
     public IReadOnlyList<string> MigrateLines =>
     [
         .. Source(ReferencedModuleMigrationsGenerator.HintName).Split('\n')
             .Select(line => line.Trim())
-            .Where(line => line.StartsWith("cancellationToken.", StringComparison.Ordinal) || line.StartsWith("global::", StringComparison.Ordinal)),
+            .Where(line => line.StartsWith("migrator.Add(", StringComparison.Ordinal)),
     ];
 }

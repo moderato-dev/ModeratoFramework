@@ -7,15 +7,18 @@ using Moderato.Localization.MessageFormat;
 namespace Moderato.Localization.Generators;
 
 /// <summary>
-/// Reads a locale file (<c>…/locales/&lt;language&gt;.json</c>): a flat JSON object of ICU strings, <c>@key</c> metadata
-/// of any shape, comments and trailing commas allowed (as at runtime). Keeps positions, also through JSON escapes, so
-/// ICU errors point at the exact character. No JSON library: generators carry no runtime dependencies.
+/// Reads a locale file (<c>…/locales/&lt;language&gt;.json</c>): a flat JSON object of ICU strings, <c>@key</c>
+/// metadata of any shape, comments and trailing commas allowed (as at runtime). Keeps positions, also through JSON
+/// escapes, so ICU errors point at the exact character. No JSON library: generators carry no runtime dependencies.
 /// </summary>
 internal static class LocaleFileParser
 {
     private const int MaxDepth = 64;
 
-    /// <summary>The language tag when <paramref name="path"/> is <c>…/locales/&lt;language&gt;.json</c>; otherwise <see langword="null"/>.</summary>
+    /// <summary>
+    /// The language tag when <paramref name="path"/> is <c>…/locales/&lt;language&gt;.json</c>; otherwise
+    /// <see langword="null"/>.
+    /// </summary>
     public static string? LanguageOf(string path)
     {
         var fileStart = path.LastIndexOfAny(['/', '\\']) + 1;
@@ -28,7 +31,9 @@ internal static class LocaleFileParser
         var directoryStart = path.LastIndexOfAny(['/', '\\'], fileStart - 2) + 1;
         var directory = path.Substring(directoryStart, fileStart - 1 - directoryStart);
         var language = fileName.Substring(0, fileName.Length - ".json".Length);
-        return string.Equals(directory, "locales", StringComparison.OrdinalIgnoreCase) && IsLanguageTag(language) ? language : null;
+        return string.Equals(directory, "locales", StringComparison.OrdinalIgnoreCase) && IsLanguageTag(language)
+            ? language
+            : null;
     }
 
     public static LocaleFileModel Parse(AdditionalText file, string language, CancellationToken cancellationToken)
@@ -37,25 +42,39 @@ internal static class LocaleFileParser
         if (text is null)
         {
             var nowhere = new LocationInfo(file.Path, default, default);
-            return new LocaleFileModel(file.Path, language, EquatableArray<LocaleEntry>.Empty,
-                new EquatableArray<DiagnosticInfo>([DiagnosticInfo.Create(LocalizationDiagnostics.InvalidFile, nowhere, "the file cannot be read")]));
+            return new LocaleFileModel(
+                file.Path,
+                language,
+                EquatableArray<LocaleEntry>.Empty,
+                new EquatableArray<DiagnosticInfo>(
+                    [DiagnosticInfo.Create(LocalizationDiagnostics.InvalidFile, nowhere, "the file cannot be read")]));
         }
 
         var reader = new Reader(file.Path, text, language);
         reader.ReadFile();
-        return new LocaleFileModel(file.Path, language, new EquatableArray<LocaleEntry>(reader.Entries), new EquatableArray<DiagnosticInfo>(reader.Diagnostics));
+        return new LocaleFileModel(
+            file.Path,
+            language,
+            new EquatableArray<LocaleEntry>(reader.Entries),
+            new EquatableArray<DiagnosticInfo>(reader.Diagnostics));
     }
 
     private static bool IsLanguageTag(string value)
     {
         var parts = value.Split('-');
         return parts[0].Length is >= 2 and <= 8 && parts[0].All(IsAsciiLetter) &&
-            parts.Skip(1).All(part => part.Length is >= 1 and <= 8 && part.All(character => IsAsciiLetter(character) || character is >= '0' and <= '9'));
+            parts.Skip(1).All(
+                part => part.Length is >= 1 and <= 8 && part.All(
+                    character => IsAsciiLetter(character) || character is >= '0' and <= '9'));
     }
 
     private static bool IsAsciiLetter(char character) => character is >= 'a' and <= 'z' or >= 'A' and <= 'Z';
 
-    private sealed class Reader(string path, SourceText text, string language)
+    private sealed class Reader(
+        string path,
+        SourceText text,
+        string language
+    )
     {
         private readonly string _json = text.ToString();
         private readonly StringBuilder _builder = new();
@@ -177,16 +196,33 @@ internal static class LocaleFileParser
                     language,
                     error.Position.ToString(CultureInfo.InvariantCulture),
                     error.Reason));
-                return new LocaleEntry(key, value.Value, keyLocation, EquatableArray<PlaceholderInfo>.Empty, IsValid: false);
+                return new LocaleEntry(
+                    key,
+                    value.Value,
+                    keyLocation,
+                    EquatableArray<PlaceholderInfo>.Empty,
+                    IsValid: false);
             }
 
             var placeholders = parsed.Message!.Arguments.Select(argument => new PlaceholderInfo(
                 argument.Name,
-                LocationInfo.In(path, text, TextSpan.FromBounds(value.RawIndex(argument.Position), value.RawIndex(argument.Position + argument.Name.Length)))));
-            return new LocaleEntry(key, value.Value, keyLocation, new EquatableArray<PlaceholderInfo>(placeholders), IsValid: true);
+                LocationInfo.In(
+                    path,
+                    text,
+                    TextSpan.FromBounds(
+                        value.RawIndex(argument.Position),
+                        value.RawIndex(argument.Position + argument.Name.Length)))));
+            return new LocaleEntry(
+                key,
+                value.Value,
+                keyLocation,
+                new EquatableArray<PlaceholderInfo>(placeholders),
+                IsValid: true);
         }
 
-        /// <summary>Reads a JSON string at <c>"</c>; maps every decoded character to its position in the file.</summary>
+        /// <summary>
+        /// Reads a JSON string at <c>"</c>; maps every decoded character to its position in the file.
+        /// </summary>
         private JsonString? ReadString()
         {
             _position++;
@@ -266,7 +302,11 @@ internal static class LocaleFileParser
                 case 't':
                     return '\t';
                 case 'u' when _position + 4 <= _json.Length &&
-                    int.TryParse(_json.Substring(_position, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code):
+                    int.TryParse(
+                        _json.Substring(_position, 4),
+                        NumberStyles.AllowHexSpecifier,
+                        CultureInfo.InvariantCulture,
+                        out var code):
                     _position += 4;
                     return (char)code;
                 default:
@@ -407,8 +447,14 @@ internal static class LocaleFileParser
             Diagnostics.Add(DiagnosticInfo.Create(LocalizationDiagnostics.InvalidFile, Here(), reason));
     }
 
-    /// <summary>A decoded JSON string and, when it had escapes, the file position of each character (plus the closing quote).</summary>
-    private sealed class JsonString(string value, int contentStart, List<int>? map)
+    /// <summary>
+    /// A decoded JSON string and, when it had escapes, the file position of each character (plus the closing quote).
+    /// </summary>
+    private sealed class JsonString(
+        string value,
+        int contentStart,
+        List<int>? map
+    )
     {
         public string Value { get; } = value;
 

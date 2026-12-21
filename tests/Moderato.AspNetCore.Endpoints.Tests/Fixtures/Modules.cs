@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.StronglyTypedValues;
 using Moderato.Modularity;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.Endpoints.Tests.Fixtures;
 

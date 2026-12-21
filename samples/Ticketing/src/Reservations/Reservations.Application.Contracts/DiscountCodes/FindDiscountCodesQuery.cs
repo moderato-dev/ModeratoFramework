@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Moderato.Contracts;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Seatings;
-using Moderato.Contracts;
 
 namespace Reservations.Application.Contracts.DiscountCodes;
 

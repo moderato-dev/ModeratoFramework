@@ -9,8 +9,10 @@ using Xunit.Sdk;
 namespace Moderato.Testing.Integration.Tests;
 
 /// <summary>The helpers for the scenario table of integration tests (dotnet-testing: integration-tests.md).</summary>
-public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Program> app)
-    : IClassFixture<ModeratoWebApplicationFactory<Program>>, IDisposable
+public sealed class CheckingHttpConventions(
+    ModeratoWebApplicationFactory<Program> app
+) : IClassFixture<ModeratoWebApplicationFactory<Program>>,
+    IDisposable
 {
     private readonly HttpClient _client = app.CreateClientAs(TestUser.Default);
 
@@ -18,7 +20,10 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
 
     public void Dispose() => _client.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string uri, Func<HttpRequestMessage, HttpRequestMessage>? headers = null)
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method,
+        string uri,
+        Func<HttpRequestMessage, HttpRequestMessage>? headers = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(uri, UriKind.Relative));
         return await _client.SendAsync(headers is null ? request : headers(request), Cancellation);
@@ -59,7 +64,8 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
     {
         using var response = await SendAsync(HttpMethod.Get, "/problems/rule");
 
-        await Assert.ThrowsAnyAsync<XunitException>(() => response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.blocked"));
+        await Assert.ThrowsAnyAsync<XunitException>(
+            () => response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.blocked"));
     }
 
     [Fact]
@@ -122,7 +128,10 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
     [Fact]
     public async Task A_stale_ETag_as_If_Match_gives_412()
     {
-        using var response = await SendAsync(HttpMethod.Put, "/items/1", request => request.WithIfMatch(new EntityTagHeaderValue("\"0\"")));
+        using var response = await SendAsync(
+            HttpMethod.Put,
+            "/items/1",
+            request => request.WithIfMatch(new EntityTagHeaderValue("\"0\"")));
 
         await response.AssertProblemAsync(HttpStatusCode.PreconditionFailed);
     }
@@ -130,7 +139,10 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
     [Fact]
     public async Task The_Idempotency_Key_header_is_sent()
     {
-        using var response = await SendAsync(HttpMethod.Post, "/orders", request => request.WithIdempotencyKey("order-1"));
+        using var response = await SendAsync(
+            HttpMethod.Post,
+            "/orders",
+            request => request.WithIdempotencyKey("order-1"));
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal("\"order-1\"", await response.Content.ReadAsStringAsync(Cancellation));
@@ -139,7 +151,10 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
     [Fact]
     public async Task QUERY_sends_the_search_as_the_body_and_the_page_carries_its_metadata()
     {
-        using var response = await _client.QueryAsJsonAsync(new Uri("/customers", UriKind.Relative), new CustomerQuery { Page = 2, PageSize = 2 }, Cancellation);
+        using var response = await _client.QueryAsJsonAsync(
+            new Uri("/customers", UriKind.Relative),
+            new CustomerQuery { Page = 2, PageSize = 2 },
+            Cancellation);
 
         var page = await response.ReadPageAsync<string>(Cancellation);
 
@@ -152,9 +167,15 @@ public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Progra
     {
         using var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent("""{"items":["Monday"],"page":1,"pageSize":25,"totalItems":1,"totalPages":1}""", Encoding.UTF8, "application/json"),
+            Content = new StringContent(
+                """{"items":["Monday"],"page":1,"pageSize":25,"totalItems":1,"totalPages":1}""",
+                Encoding.UTF8,
+                "application/json"),
         };
-        var options = new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { new JsonStringEnumConverter() } };
+        var options = new JsonSerializerOptions(JsonSerializerOptions.Web)
+        {
+            Converters = { new JsonStringEnumConverter() }
+        };
 
         var page = await response.ReadPageAsync<DayOfWeek>(options, Cancellation);
 

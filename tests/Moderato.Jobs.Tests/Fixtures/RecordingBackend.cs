@@ -15,7 +15,11 @@ public sealed class RecordingBackend : IJobBackend, IRecurringJobBackend
 
     public Func<JobEnvelope, bool> IsFailingFor { get; set; } = _ => false;
 
-    public Task<string> EnqueueAsync(JobEnvelope envelope, DateTimeOffset? runAt, string? deduplicationKey, CancellationToken cancellationToken)
+    public Task<string> EnqueueAsync(
+        JobEnvelope envelope,
+        DateTimeOffset? runAt,
+        string? deduplicationKey,
+        CancellationToken cancellationToken)
     {
         if (IsFailingFor(envelope))
         {

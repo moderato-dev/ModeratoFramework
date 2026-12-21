@@ -3,42 +3,48 @@ using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency.Contract;
 
-/// <summary>A store whose claim commits with the handler's changes in one transaction (EF Core: the module's DbContext).</summary>
+/// <summary>
+/// A store whose claim commits with the handler's changes in one transaction (EF Core: the module's DbContext).
+/// </summary>
 public interface ITransactionalIdempotencyStoreFixture : IIdempotencyStoreFixture
 {
     /// <summary>
-    /// Makes a business change in the unit of work of <paramref name="store"/>, as a handler does between begin and complete:
-    /// e.g. adds a row to the same DbContext and calls <c>SaveChangesAsync</c>.
+    /// Makes a business change in the unit of work of <paramref name="store"/>, as a handler does between begin and
+    /// complete: e.g. adds a row to the same DbContext and calls <c>SaveChangesAsync</c>.
     /// </summary>
-    /// <param name="store">A store from <see cref="IIdempotencyStoreFixture.OpenStore"/>, after <c>BeginAsync</c>.</param>
+    /// <param name="store">A store from <see cref="IIdempotencyStoreFixture.OpenStore"/>, after
+    /// <c>BeginAsync</c>.</param>
     /// <param name="marker">Identifies the change.</param>
     /// <returns>A task.</returns>
     Task MakeBusinessChangeAsync(IIdempotencyStore store, string marker);
 
     /// <summary>
-    /// Whether the change is committed, seen from a new unit of work. Must not wait for the open unit of work: read committed
-    /// data only and skip what it holds (SQL Server: <c>WITH (READPAST)</c>).
+    /// Whether the change is committed, seen from a new unit of work. Must not wait for the open unit of work: read
+    /// committed data only and skip what it holds (SQL Server: <c>WITH (READPAST)</c>).
     /// </summary>
     /// <param name="marker">The change.</param>
     /// <returns>Whether it is visible.</returns>
     Task<bool> IsCommittedAsync(string marker);
 
-    /// <summary>Ends the unit of work of <paramref name="store"/> without complete or abandon: a crash, a disposed scope.</summary>
+    /// <summary>
+    /// Ends the unit of work of <paramref name="store"/> without complete or abandon: a crash, a disposed scope.
+    /// </summary>
     /// <param name="store">The store.</param>
     /// <returns>A task.</returns>
     ValueTask EndUnitOfWorkAsync(IIdempotencyStore store);
 }
 
 /// <summary>
-/// What a transactional <see cref="IIdempotencyStore"/> must do on top of <see cref="IdempotencyStoreContract"/>: the business
-/// change, the key, the request hash and the response commit together, or not at all.
+/// What a transactional <see cref="IIdempotencyStore"/> must do on top of <see cref="IdempotencyStoreContract"/>: the
+/// business change, the key, the request hash and the response commit together, or not at all.
 /// </summary>
 public abstract class TransactionalIdempotencyStoreContract : IdempotencyStoreContract
 {
     /// <summary>Creates an empty transactional store over <paramref name="time"/>.</summary>
     /// <param name="time">The clock of expiry.</param>
     /// <returns>The fixture.</returns>
-    protected abstract Task<ITransactionalIdempotencyStoreFixture> CreateTransactionalFixtureAsync(FakeTimeProvider time);
+    protected abstract Task<ITransactionalIdempotencyStoreFixture> CreateTransactionalFixtureAsync(
+        FakeTimeProvider time);
 
     /// <inheritdoc/>
     protected sealed override async Task<IIdempotencyStoreFixture> CreateFixtureAsync(FakeTimeProvider time) =>
@@ -56,7 +62,9 @@ public abstract class TransactionalIdempotencyStoreContract : IdempotencyStoreCo
         await store.CompleteAsync(key, Response(201), Token);
 
         Assert.True(await fixture.IsCommittedAsync(key.Key));
-        Assert.Equal(IdempotencyClaimStatus.Completed, (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Completed,
+            (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
     }
 
     [Fact]
@@ -85,7 +93,9 @@ public abstract class TransactionalIdempotencyStoreContract : IdempotencyStoreCo
         await store.AbandonAsync(key, Token);
 
         Assert.False(await fixture.IsCommittedAsync(key.Key));
-        Assert.Equal(IdempotencyClaimStatus.Claimed, (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Claimed,
+            (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
     }
 
     [Fact]
@@ -100,6 +110,8 @@ public abstract class TransactionalIdempotencyStoreContract : IdempotencyStoreCo
         await fixture.EndUnitOfWorkAsync(store);
 
         Assert.False(await fixture.IsCommittedAsync(key.Key));
-        Assert.Equal(IdempotencyClaimStatus.Claimed, (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Claimed,
+            (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
     }
 }

@@ -5,7 +5,9 @@ namespace Moderato.Localization.MessageFormat;
 /// <summary>Naming rules shared by the generator and the runtime.</summary>
 internal static class IcuNames
 {
-    /// <summary>Placeholder name of a property: camelCase (<c>MaxAccounts</c> → <c>maxAccounts</c>, <c>ID</c> → <c>id</c>).</summary>
+    /// <summary>
+    /// Placeholder name of a property: camelCase (<c>MaxAccounts</c> → <c>maxAccounts</c>, <c>ID</c> → <c>id</c>).
+    /// </summary>
     public static string Placeholder(string propertyName)
     {
         if (propertyName.Length == 0 || char.IsLower(propertyName[0]))

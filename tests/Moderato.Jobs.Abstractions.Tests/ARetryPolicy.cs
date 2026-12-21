@@ -47,7 +47,8 @@ public sealed class ARetryPolicy
 
     [Fact]
     public void Rejects_a_negative_delay() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => JobRetryPolicy.Default with { InitialDelay = TimeSpan.FromSeconds(-1) });
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => JobRetryPolicy.Default with { InitialDelay = TimeSpan.FromSeconds(-1) });
 
     [Fact]
     public void Rejects_a_backoff_factor_below_one() =>

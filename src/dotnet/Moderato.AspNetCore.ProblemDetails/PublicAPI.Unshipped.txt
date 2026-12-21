@@ -19,3 +19,12 @@ Moderato.AspNetCore.ProblemDetails.ProblemDetailsServiceCollectionExtensions
 Moderato.AspNetCore.ProblemDetails.ProblemMembers
 static Moderato.AspNetCore.ProblemDetails.ProblemDetailsApplicationBuilderExtensions.UseModeratoProblemDetails(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
 static Moderato.AspNetCore.ProblemDetails.ProblemDetailsServiceCollectionExtensions.AddModeratoProblemDetails(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.AspNetCore.ProblemDetails.Problems
+Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions
+static Moderato.AspNetCore.ProblemDetails.Problems.Create<TError>(TError domainError, int statusCode) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ProblemDetails.Problems.From<TError>(TError domainError) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ProblemDetails.Problems.Validation<TError>(TError domainError, string! field) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToCreated<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, string! routeName, System.Func<T, object!>! routeValues, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!
+static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToNoContent<TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<TError>>! result, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!
+static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToOk<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!
+static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToResult<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, System.Func<T, Microsoft.AspNetCore.Http.IResult!>! success, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!

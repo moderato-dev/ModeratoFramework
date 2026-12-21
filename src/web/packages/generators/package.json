@@ -1,0 +1,41 @@
+{
+  "name": "@moderato-dev/generators",
+  "version": "0.0.0-dev",
+  "description": "turbo gen generators: `moderato-feature` scaffolds a feature package (routes, queries from the app's API client, locales, tests).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": [
+    "dist",
+    "turbo"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@moderato-dev/i18n": "workspace:*"
+  },
+  "peerDependencies": {
+    "@turbo/gen": "^2.11.0",
+    "typescript": ">=6.0 <6.1"
+  },
+  "devDependencies": {
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@turbo/gen": "2.11.14",
+    "@types/node": "24.19.5",
+    "eslint": "9.39.5",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "peerDependenciesMeta": null
+}

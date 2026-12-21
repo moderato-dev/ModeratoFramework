@@ -1,7 +1,8 @@
 namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
-/// The person in the app (ADR-0036): owns the roles and 0..n logins. Other modules key on <see cref="Id"/>, never on this record.
+/// The person in the app (ADR-0036): owns the roles and 0..n logins. Other modules key on <see cref="Id"/>, never on
+/// this record.
 /// </summary>
 /// <param name="Id">The app user id.</param>
 /// <param name="DisplayName">The name shown in the app; from the first sign-in.</param>
@@ -10,6 +11,8 @@ public sealed record AppUser(AppUserId Id, string DisplayName)
     /// <summary>A disabled app user cannot sign in, and loses the session at the next role refresh.</summary>
     public bool IsEnabled { get; init; } = true;
 
-    /// <summary>The app user's roles: managed in the app (database role source) or copied from the role source at each sign-in.</summary>
+    /// <summary>
+    /// The app user's roles: managed in the app (database role source) or copied from the role source at each sign-in.
+    /// </summary>
     public IReadOnlyList<string> Roles { get; init; } = [];
 }

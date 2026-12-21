@@ -12,12 +12,15 @@ using Moderato.Messaging.InProcess;
 namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 
 /// <summary>
-/// End to end on SQL Server: the orders module commits an order and its integration event in one save; the relay sends it
-/// in-process; the shipping module's handler records a shipment in its own DbContext, deduplicated by its inbox.
+/// End to end on SQL Server: the orders module commits an order and its integration event in one save; the relay sends
+/// it in-process; the shipping module's handler records a shipment in its own DbContext, deduplicated by its inbox.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IClassFixture<OutboxDatabase>, IAsyncDisposable
+public sealed class RelayingFromOneModuleToAnother(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>,
+    IAsyncDisposable
 {
     private const string OrderPlaced = "orders.order-placed.v1";
     private const string ShippingSubscription = "shipping." + OrderPlaced;
@@ -49,7 +52,10 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
 
         Assert.Equal(1, await CountShipmentsAsync(orderId: 1));
         Assert.Equal(0, await CountAsync("SELECT COUNT(*) FROM orders.OutboxMessages"));
-        Assert.Equal(1, await CountAsync($"SELECT COUNT(*) FROM shipping.InboxMessages WHERE Subscription = '{ShippingSubscription}'"));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                $"SELECT COUNT(*) FROM shipping.InboxMessages WHERE Subscription = '{ShippingSubscription}'"));
     }
 
     [Fact]
@@ -75,7 +81,8 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         await database.Database.ResetAsync(cancellationToken: Token);
         var first = await StartAsync(batchSize: 3);
         var second = await StartAsync(batchSize: 3);
-        for (var orderId = 100; orderId < 120; orderId++) await PlaceOrderAsync(first, orderId, amount: 1m);
+        for (var orderId = 100; orderId < 120; orderId++)
+            await PlaceOrderAsync(first, orderId, amount: 1m);
 
         var leased = await Task.WhenAll(DrainAsync(first), DrainAsync(second));
 
@@ -101,12 +108,21 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         };
         _probe.HoldUntilBothArrive();
 
-        var deliveries = new[] { pump.DeliverAsync(ShippingSubscription, envelope, 1, Token), pump.DeliverAsync(ShippingSubscription, envelope, 1, Token) };
+        var deliveries = new[] {
+            pump.DeliverAsync(ShippingSubscription, envelope, 1, Token),
+            pump.DeliverAsync(ShippingSubscription, envelope, 1, Token)
+        };
         await Assert.ThrowsAsync<DbUpdateException>(() => Task.WhenAll(deliveries));
 
-        Assert.Equal([DeliveryStatus.Handled], deliveries.Where(d => d.IsCompletedSuccessfully).Select(d => d.Result.Status));
-        Assert.Equal([typeof(DbUpdateException)], deliveries.Where(d => d.IsFaulted).Select(d => d.Exception!.InnerException!.GetType()));
-        Assert.Equal(DeliveryStatus.Duplicate, (await pump.DeliverAsync(ShippingSubscription, envelope, 2, Token)).Status);
+        Assert.Equal(
+            [DeliveryStatus.Handled],
+            deliveries.Where(d => d.IsCompletedSuccessfully).Select(d => d.Result.Status));
+        Assert.Equal(
+            [typeof(DbUpdateException)],
+            deliveries.Where(d => d.IsFaulted).Select(d => d.Exception!.InnerException!.GetType()));
+        Assert.Equal(
+            DeliveryStatus.Duplicate,
+            (await pump.DeliverAsync(ShippingSubscription, envelope, 2, Token)).Status);
         Assert.Equal(1, await CountShipmentsAsync(orderId: 7));
     }
 
@@ -123,7 +139,8 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         builder.Services.AddMessaging("shipping", m => m
             .On<OrderPlacedIntegrationEvent>().HandleWith<ShipOrder>()
             .UseEntityFrameworkOutbox<ShippingDbContext>());
-        if (isCrashingOnFirstMarkSent) CrashOnFirstMarkSent(builder.Services, "orders");
+        if (isCrashingOnFirstMarkSent)
+            CrashOnFirstMarkSent(builder.Services, "orders");
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options =>
         {
             options.IsEnabled = false;
@@ -146,12 +163,14 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         await db.SaveChangesAsync(Token);
     }
 
-    private static Task<int> RelayAsync(IServiceProvider services) => services.GetRequiredService<OutboxRelay>().RelayOnceAsync(Token);
+    private static Task<int> RelayAsync(IServiceProvider services) =>
+        services.GetRequiredService<OutboxRelay>().RelayOnceAsync(Token);
 
     private static async Task<int> DrainAsync(IServiceProvider services)
     {
         var total = 0;
-        for (var leased = await RelayAsync(services); leased > 0; leased = await RelayAsync(services)) total += leased;
+        for (var leased = await RelayAsync(services); leased > 0; leased = await RelayAsync(services))
+            total += leased;
         return total;
     }
 
@@ -165,7 +184,10 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
     }
 
     private Task<int> CountShipmentsAsync(long orderId) =>
-        Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM shipping.Shipments WHERE OrderId = @id", ("@id", orderId));
+        Sql.ScalarAsync<int>(
+            database.ConnectionString,
+            "SELECT COUNT(*) FROM shipping.Shipments WHERE OrderId = @id",
+            ("@id", orderId));
 
     private Task<int> CountAsync(string query) => Sql.ScalarAsync<int>(database.ConnectionString, query);
 
@@ -176,24 +198,39 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         public bool TryCrash() => Interlocked.Exchange(ref _isCrashed, 1) == 0;
     }
 
-    private sealed class CrashingOnFirstMarkSent(IOutboxStore inner, CrashOnce crash) : IOutboxStore
+    private sealed class CrashingOnFirstMarkSent(
+        IOutboxStore inner,
+        CrashOnce crash
+    ) : IOutboxStore
     {
         public void Append(MessageEnvelope envelope) => inner.Append(envelope);
 
-        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(int maxCount, TimeSpan leaseDuration, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(
+            int maxCount,
+            TimeSpan leaseDuration,
+            CancellationToken cancellationToken) =>
             inner.LeaseBatchAsync(maxCount, leaseDuration, cancellationToken);
 
         public Task MarkSentAsync(IReadOnlyCollection<Guid> messageIds, CancellationToken cancellationToken) =>
-            crash.TryCrash() ? throw new InvalidOperationException("The relay crashed before marking the batch sent.") : inner.MarkSentAsync(messageIds, cancellationToken);
+            crash.TryCrash()
+                ? throw new InvalidOperationException("The relay crashed before marking the batch sent.")
+                : inner.MarkSentAsync(messageIds, cancellationToken);
 
-        public Task MarkFailedAsync(Guid messageId, string lastError, DateTimeOffset? retryAt, CancellationToken cancellationToken) =>
+        public Task MarkFailedAsync(
+            Guid messageId,
+            string lastError,
+            DateTimeOffset? retryAt,
+            CancellationToken cancellationToken) =>
             inner.MarkFailedAsync(messageId, lastError, retryAt, cancellationToken);
 
-        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) => inner.GetBacklogAsync(cancellationToken);
+        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
+            inner.GetBacklogAsync(cancellationToken);
     }
 }
 
-/// <summary>Counts handler runs per order; can hold two concurrent runs until both arrived (before they save).</summary>
+/// <summary>
+/// Counts handler runs per order; can hold two concurrent runs until both arrived (before they save).
+/// </summary>
 public sealed class ShippingProbe
 {
     private readonly ConcurrentDictionary<long, int> _calls = new();
@@ -204,21 +241,33 @@ public sealed class ShippingProbe
 
     public int CallsFor(long orderId) => _calls.GetValueOrDefault(orderId);
 
-    public void HoldUntilBothArrive() => _bothArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    public void HoldUntilBothArrive() =>
+        _bothArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public async Task ArriveAsync(long orderId, CancellationToken cancellationToken)
     {
         _calls.AddOrUpdate(orderId, 1, (_, count) => count + 1);
-        if (_bothArrived is not { } gate) return;
-        if (Interlocked.Increment(ref _arrived) == 2) gate.TrySetResult();
+        if (_bothArrived is not { } gate)
+            return;
+
+        if (Interlocked.Increment(ref _arrived) == 2)
+            gate.TrySetResult();
         await gate.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
     }
 }
 
-/// <summary>The shipping module's handler: one shipment per order, saved with the inbox row in one SaveChanges.</summary>
-public sealed class ShipOrder(ShippingDbContext db, ShippingProbe probe) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
+/// <summary>
+/// The shipping module's handler: one shipment per order, saved with the inbox row in one SaveChanges.
+/// </summary>
+public sealed class ShipOrder(
+    ShippingDbContext db,
+    ShippingProbe probe
+) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
 {
-    public async Task<MessageOutcome> HandleAsync(OrderPlacedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public async Task<MessageOutcome> HandleAsync(
+        OrderPlacedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         await probe.ArriveAsync(integrationEvent.OrderId, cancellationToken);
         db.Shipments.Add(new ShipmentRow { OrderId = integrationEvent.OrderId, Amount = integrationEvent.Amount });

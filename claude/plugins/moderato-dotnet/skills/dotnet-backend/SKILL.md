@@ -13,9 +13,9 @@ paths:
 
 ## Rules
 1. Modules use only each other's `Application.Contracts`; own schema, migrations, DbContext, outbox.
-2. One folder per use case in `Application` and `Api`; one class per file.
+2. One folder per aggregate, not per use case: `Events/` (Domain), `Errors/` (Domain.Shared), `EventHandlers/` + `Jobs/` (Application); mapping in `<Aggregate>Mappings.cs`; one class per file ([architecture.md](references/architecture.md#folders)).
 3. One business action changes one aggregate; aggregates are always valid.
-4. Business operations return `Result<T, TError>` / `Result<TError>`, `TError` a `union` of their errors; one explicit cast per `return`; never discard a result (MOD0101); unexpected failures throw.
+4. Business operations return `Result<T, TError>` / `Result<TError>`, `TError` a `union` of their errors; one explicit cast per `return`; never discard a result (MOD0101); unexpected failures throw. Errors bundled per aggregate: `OrderErrors.NotFound(id)`.
 5. Repositories: whole aggregates, fully materialized, never `IQueryable`, no lazy loading; `public sealed`.
 6. `CancellationToken` on and forwarded by every async method.
 7. Every list paged (25 default, 100 max), stable default sort.
@@ -24,6 +24,8 @@ paths:
 10. Handlers, subscribers and jobs are idempotent: delivery is at least once, maybe out of order.
 11. Data annotations + `/// <example>` on every contract property.
 12. Booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter logic.
+13. Null guards only at the edge (endpoints, message/job input, external clients); application and domain trust nullable reference types, no `ThrowIfNull`.
+14. Code layout: blank lines between load · act · save; a guard's statement on its own line, then a blank line; primary constructor and `Match` one argument per line, `)` on its own line; 120 columns (MOD0903); optional query filters with `WhereIf`, no `is { } x` tricks ([platform.md](references/platform.md#code-layout)).
 
 ## References
 |Need|File|
@@ -39,7 +41,7 @@ paths:
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
-|Build, packages, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
+|Build, packages, code layout, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
 |Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|
 |Example: contracts, handler, endpoint, lookup|[example-application-api.md](references/example-application-api.md)|
 |Example: GET with ETag, PUT with If-Match, PATCH|[example-http-versions.md](references/example-http-versions.md)|

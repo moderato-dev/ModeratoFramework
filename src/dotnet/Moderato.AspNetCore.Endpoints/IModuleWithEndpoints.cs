@@ -8,7 +8,9 @@ namespace Moderato.AspNetCore.Endpoints;
 /// </summary>
 public interface IModuleWithEndpoints
 {
-    /// <summary>Maps the module's endpoints: <c>app.Map&lt;OpenAccountEndpoint&gt;().Map&lt;GetAccountEndpoint&gt;()</c>.</summary>
+    /// <summary>
+    /// Maps the module's endpoints: <c>app.Map&lt;OpenAccountEndpoint&gt;().Map&lt;GetAccountEndpoint&gt;()</c>.
+    /// </summary>
     /// <param name="app">The module's route group.</param>
     void MapEndpoints(IEndpointRouteBuilder app);
 }

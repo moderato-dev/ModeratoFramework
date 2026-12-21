@@ -13,6 +13,7 @@ public static class TenantContextExtensions
         /// <summary>The tenant of this scope; an <see cref="InvalidOperationException"/> in host scope.</summary>
         public TenantId RequiredTenantId =>
             context.TenantId ?? throw new InvalidOperationException(
-                "No tenant: this code runs in host scope, but needs a tenant scope. Resolve the tenant at the edge (HTTP, message, job) first.");
+                "No tenant: this code runs in host scope, but needs a tenant scope. Resolve the tenant at the edge "
+                + "(HTTP, message, job) first.");
     }
 }

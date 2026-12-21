@@ -1,6 +1,7 @@
-using Reservations.Domain.Orders;
-using Reservations.Domain.Shared.Orders;
 using Moderato.Testing;
+using Reservations.Domain.Orders.Events;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Domain.Tests.Orders;
 
@@ -17,7 +18,9 @@ public sealed class CancellingAnOrder
 
         var cancelled = order.AssertRaised<OrderCancelled>();
         Assert.Equal((OrderState.Cancelled, CancellationReason.ByCustomer), (order.State, order.CancellationReason));
-        Assert.Equal((CancellationReason.ByCustomer, (Guid?)null, 0), (cancelled.Reason, cancelled.PaymentId, cancelled.RefundInCents));
+        Assert.Equal(
+            (CancellationReason.ByCustomer, (Guid?)null, 0),
+            (cancelled.Reason, cancelled.PaymentId, cancelled.RefundInCents));
     }
 
     [Fact]
@@ -26,7 +29,11 @@ public sealed class CancellingAnOrder
         var paymentId = Guid.NewGuid();
         var order = Stored.Paid(paymentId, seats: 2);
 
-        Assert.Equal(OrderState.Paid, order.Cancel(CancellationReason.ByCustomer, Stored.Clock()).AssertFailure().Is<OrderNotCancellableError>().State);
+        Assert.Equal(
+            OrderState.Paid,
+            order.Cancel(
+                CancellationReason.ByCustomer,
+                Stored.Clock()).AssertFailure().Is<OrderErrors.NotCancellable>().State);
         order.Cancel(CancellationReason.PerformanceCancelled, Stored.Clock()).AssertSuccess();
 
         var cancelled = order.AssertRaised<OrderCancelled>();
@@ -50,5 +57,9 @@ public sealed class CancellingAnOrder
     [InlineData(OrderState.Expired)]
     [InlineData(OrderState.Refunded)]
     public void An_expired_or_refunded_order_cannot_be_cancelled(OrderState state) =>
-        Assert.Equal(state, Stored.InState(state).Cancel(CancellationReason.PerformanceCancelled, Stored.Clock()).AssertFailure().Is<OrderNotCancellableError>().State);
+        Assert.Equal(
+            state,
+            Stored.InState(state).Cancel(
+                CancellationReason.PerformanceCancelled,
+                Stored.Clock()).AssertFailure().Is<OrderErrors.NotCancellable>().State);
 }

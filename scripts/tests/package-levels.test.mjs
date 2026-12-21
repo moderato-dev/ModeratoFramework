@@ -1,7 +1,7 @@
 // ADR-0042: a package references only lower levels. Same level: level 0 any level-0 package; level 1 own family,
 // another family's .Abstractions or a foundation (Domain, Context, Modularity, Localization); level 2 own family only;
 // level 3 own module, another module only through its .Contracts. Bundles (Layer.*) and tooling stand outside.
-// Reads the real graph: src/dotnet/*/*.csproj references to Moderato.*, src/js/packages/*/package.json @moderato-dev/* deps and peers.
+// Reads the real graph: src/dotnet/*/*.csproj references to Moderato.*, src/web/packages/*/package.json @moderato-dev/* deps and peers.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ function dotnetGraph() {
 }
 
 function jsGraph() {
-  const dir = join(root, 'src', 'js', 'packages');
+  const dir = join(root, 'src', 'web', 'packages');
   const graph = new Map();
   for (const name of readdirSync(dir)) {
     const manifest = join(dir, name, 'package.json');
@@ -45,7 +45,7 @@ const graph = new Map([...dotnetGraph(), ...jsGraph()]);
 
 test('the graph covers both ecosystems', () => {
   assert.ok(graph.has('Moderato.Results'), 'src/dotnet read');
-  assert.ok(graph.has('@moderato-dev/shell'), 'src/js/packages read');
+  assert.ok(graph.has('@moderato-dev/shell'), 'src/web/packages read');
 });
 
 describe('every framework package has a level (scripts/lib/packages.mjs)', () => {

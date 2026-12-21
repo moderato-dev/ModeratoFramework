@@ -7,10 +7,10 @@ namespace Moderato.Modularity.Generators;
 
 /// <summary>
 /// <c>builder.AddReferencedModules()</c> for a host project: emits <see cref="HintName"/> with one explicit
-/// <c>builder.AddModule&lt;T&gt;()</c> per module the project references, found at compile time (ADR-0019: no runtime scanning;
-/// ADR-0044). A module = a public, non-abstract, non-generic class implementing <c>IModule</c> with a public parameterless
-/// constructor, in a referenced assembly; framework modules (<c>IFrameworkModule</c>) are left out: they take options
-/// (<c>AddAuditModule</c>). Emits nothing in a project that does not call it.
+/// <c>builder.AddModule&lt;T&gt;()</c> per module the project references, found at compile time (ADR-0019: no runtime
+/// scanning; ADR-0044). A module = a public, non-abstract, non-generic class implementing <c>IModule</c> with a public
+/// parameterless constructor, in a referenced assembly; framework modules (<c>IFrameworkModule</c>) are left out: they
+/// take options (<c>AddAuditModule</c>). Emits nothing in a project that does not call it.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class ReferencedModulesGenerator : IIncrementalGenerator
@@ -34,17 +34,25 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
             .Collect()
             .Select(static (calls, _) => !calls.IsEmpty);
 
-        // The scan depends on the referenced assemblies only: the key compares the references by identity, so an edit in the host's
-        // own source leaves the scan (and everything after it) cached.
+        // The scan depends on the referenced assemblies only: the key compares the references by identity, so an edit
+        // in the host's own source leaves the scan (and everything after it) cached.
         var scanned = context.CompilationProvider
             .Select(static (compilation, _) => new ReferenceSet(compilation))
             .WithComparer(ReferenceSet.Comparer.Instance)
             .Select(static (references, cancellationToken) => references.Scan(FindModules, cancellationToken))
             .WithTrackingName(ScanStep);
 
+        // The Migrator has its own AddReferencedModules(): only a project that references Moderato.Modularity is a
+        // host.
+        var isHost = context.CompilationProvider.Select(
+            static (compilation, _) => compilation.GetTypeByMetadataName(ModuleInterface) is not null);
+
         var modules = isCalled
+            .Combine(isHost)
             .Combine(scanned)
-            .Select(static (input, _) => input.Left ? input.Right : (EquatableArray<string>?)null);
+            .Select(static (input, _) => input.Left.Left && input.Left.Right
+                ? input.Right
+                : (EquatableArray<string>?)null);
 
         context.RegisterSourceOutput(modules, static (output, found) =>
         {
@@ -55,14 +63,17 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
         });
     }
 
-    // builder.AddReferencedModules(), Class.AddReferencedModules(builder) and AddReferencedModules(builder) (static form).
+    // builder.AddReferencedModules(), Class.AddReferencedModules(builder) and AddReferencedModules(builder) (static
+    // form).
     private static bool IsCall(SyntaxNode node) =>
         node is InvocationExpressionSyntax
         {
-            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName } or IdentifierNameSyntax { Identifier.ValueText: MethodName },
+            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: MethodName }
+                or IdentifierNameSyntax { Identifier.ValueText: MethodName },
             ArgumentList.Arguments.Count: var arguments,
         }
-        && (arguments == 1 || (arguments == 0 && node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax }));
+        && (arguments == 1
+        || (arguments == 0 && node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax }));
 
     private static EquatableArray<string> FindModules(Compilation compilation, CancellationToken cancellationToken)
     {
@@ -96,7 +107,8 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
     }
 
     // Only assemblies that reference Moderato.Modularity can declare a module.
-    private static bool UsesModularity(IAssemblySymbol assembly) => ReferenceSet.UsesAssembly(assembly, ModularityAssembly);
+    private static bool UsesModularity(IAssemblySymbol assembly) =>
+        ReferenceSet.UsesAssembly(assembly, ModularityAssembly);
 
     private static IEnumerable<INamedTypeSymbol> Types(INamespaceSymbol @namespace)
     {
@@ -131,7 +143,8 @@ public sealed class ReferencedModulesGenerator : IIncrementalGenerator
     private static bool IsModule(INamedTypeSymbol type, INamedTypeSymbol module, INamedTypeSymbol? frameworkModule) =>
         type is { TypeKind: TypeKind.Class, IsAbstract: false, IsStatic: false }
         && IsPublicAndNonGeneric(type)
-        && type.InstanceConstructors.Any(constructor => constructor is { Parameters.Length: 0, DeclaredAccessibility: Accessibility.Public })
+        && type.InstanceConstructors.Any(
+            constructor => constructor is { Parameters.Length: 0, DeclaredAccessibility: Accessibility.Public })
         && type.AllInterfaces.Contains(module, SymbolEqualityComparer.Default)
         && (frameworkModule is null || !type.AllInterfaces.Contains(frameworkModule, SymbolEqualityComparer.Default));
 

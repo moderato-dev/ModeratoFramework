@@ -9,15 +9,58 @@
 ## Projects per module (`dotnet new moderato-module` creates them)
 |Project|Contains|Packages (Layer)|
 |-|-|-|
-|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors + unions, `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
-|`<M>.Domain`|Aggregates, value objects, domain events, ports (repository, integration)|`Layer.Domain`|
+|`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors (`<Aggregate>Errors`) + unions (`<Area>/Errors/`), `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
+|`<M>.Domain`|Aggregates, value objects, ports (repository, integration); domain events in `<Area>/Events/`|`Layer.Domain`|
 |`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
-|`<M>.Application`|Handlers, event handlers, subscribers, jobs: `<Area>/<UseCase>/`|`Layer.Application`|
+|`<M>.Application`|Handlers, read-store ports, `<Aggregate>Mappings`: `<Area>/`; event handlers and subscribers `<Area>/EventHandlers/`; jobs + args `<Area>/Jobs/`|`Layer.Application`|
 |`<M>.Infrastructure.Database`|Rows, DbContext, repositories, read stores (ports in `Application`)|`Layer.Infrastructure.EfCore`|
 |`<M>.Database.Migrations`|FluentMigrator migrations of the schema; referenced only by the app's Migrator and tests|`Migrations`|
 |`<M>.Infrastructure.<Integration>`|One adapter per outbound integration|`Moderato.Http`|
-|`<M>.Api`|One `IEndpoint` class per use case, `<Area>/<UseCase>/`|`Layer.Api`|
+|`<M>.Api`|One `IEndpoint` class per use case, `<Area>/`|`Layer.Api`|
 |`<M>.Module`|`IModule` implementation|`Layer.Module`|
+
+## Folders
+One folder per aggregate (`<Area>` = the aggregate's plural, `Orders`), never one per use case; namespace = folder. Checked by `FoldersFollowTheAggregate()` ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
+```
+Domain/Orders/                  Order.cs  OrderLine.cs  IOrderRepository.cs  ...
+Domain/Orders/Events/           OrderPlaced.cs  OrderPaid.cs  ...
+Domain.Shared/Orders/           OrderId.cs  OrderState.cs  OrderConstants.cs  ...
+Domain.Shared/Orders/Errors/    OrderErrors.cs (static class, a nested record per error)  PlaceOrderError.cs (union)  ...
+Application/Orders/             PlaceOrderHandler.cs  FindOrdersHandler.cs  IOrderReadStore.cs  OrderMappings.cs  ...
+Application/Orders/EventHandlers/  PublishOrderPlaced.cs  MarkOrderPaid.cs  ...
+Application/Orders/Jobs/        ExpireHoldJob.cs  ExpireHoldArgs.cs
+Api/Orders/                     PlaceOrderEndpoint.cs  FindOrdersEndpoint.cs  ...
+```
+- Mapping: one `public static class <Aggregate>Mappings` per aggregate in `Application/<Area>/`, hand-written (no mapper library): `ToResponse(this <Aggregate>)` (+ one per child, `ToResponse(this OrderLine)`) and the list projection `public static readonly Expression<Func<<Aggregate>, <Item>>> ToListItem`, which the read store passes to `ToPagedResultAsync` (projected in SQL).
+<!-- snippet: account-mappings -->
+```csharp
+// Banking.Application/Accounts/AccountMappings.cs — one file per aggregate: ToResponse() and the ToListItem projection the read store pages with.
+public static class AccountMappings
+{
+    public static readonly Expression<Func<Account, AccountListItem>> ToListItem = account => new AccountListItem
+    {
+        AccountId = account.Id,
+        Name = account.Name.Value,
+        Balance = account.Balance,
+        IsClosed = account.IsClosed,
+    };
+
+    public static AccountResponse ToResponse(this Account account) => new()
+    {
+        AccountId = account.Id,
+        CustomerId = account.CustomerId,
+        Name = account.Name.Value,
+        Balance = account.Balance,
+        WithdrawalLimit = account.WithdrawalLimit.Value,
+        IsClosed = account.IsClosed,
+        OpenedAt = account.OpenedAt,
+        Version = account.Version,
+    };
+
+    public static BalanceResponse ToBalance(this Account account) =>
+        new() { AccountId = account.Id, Balance = account.Balance, Version = account.Version };
+}
+```
 
 Keep projects small (cacheable builds); a change should touch few projects. Layer direction and module isolation are enforced by analyzers MOD05xx and the module's convention tests ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
 
@@ -27,7 +70,7 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
 - Host: each host's `AppModules.cs` (called from `Program.cs` as `builder.AddAppModules()`) adds its modules and adapters: `builder.AddReferencedModules()` (generated `AddModule<T>()` per referenced module) or an explicit `builder.AddModule<BankingModule>()` list for a subset (ADR-0044); `HostConventions.EverySubscriptionAndJobHasAHost` checks every subscription and job has a host; host pipeline: [api.md](api.md#host-pipeline).
 - `Install` order (copy `tests/Banking/src/Banking/Banking.Module/BankingModule.cs`): `AddStronglyTypedValues` → `AddPermissions` → policies → localization → audit policy → `Add<M>Database` → adapters → handlers (`AddScoped`) → `AddMessaging` → `AddJobs`.
 - Explicit extension methods; no runtime scanning; generated registration only at compile time through `AddReferencedModules()` (ADR-0044, #131); no mediator.
-- Names (#28): a registration on `IServiceCollection` or a host builder is `Add*` (`AddModeratoJobs`, `Add<M>Database`); `Map*`/`Use*` on the app and endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set.
+- Names (#28): a registration on `IServiceCollection` or a host builder is `Add*` (`AddModeratoJobs`, `Add<M>Database`), `Replace*` when it swaps one already registered (native `services.Replace`; `ReplaceModeratoJobsAdapter` in a test fixture); `Map*`/`Use*` on the app and endpoints stay native; on a Moderato builder `Use*` picks the one implementation (`UseHangfire`), `Add*` adds to a set.
 
 ## Handlers
 - One per use case; only coordinates: convert input, load, call domain, save. Returns `Result<TResponse, TError>`.

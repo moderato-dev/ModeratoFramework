@@ -2,20 +2,33 @@ using System.Diagnostics;
 
 namespace Moderato.Cli;
 
-/// <summary>Runs a command and returns its exit code; the seam the tests replace, so they assert commands without running them.</summary>
+/// <summary>
+/// Runs a command and returns its exit code; the seam the tests replace, so they assert commands without running them.
+/// </summary>
 internal interface IProcessRunner
 {
-    int Run(string command, IReadOnlyList<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null);
+    int Run(
+        string command,
+        IReadOnlyList<string> arguments,
+        string workingDirectory,
+        IReadOnlyDictionary<string, string>? environment = null);
 }
 
 /// <summary>Runs commands with the console of the tool, so their output streams through.</summary>
 internal sealed class ProcessRunner : IProcessRunner
 {
-    public int Run(string command, IReadOnlyList<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null)
+    public int Run(
+        string command,
+        IReadOnlyList<string> arguments,
+        string workingDirectory,
+        IReadOnlyDictionary<string, string>? environment = null)
     {
         // pnpm is a .cmd shim on Windows, which only the command processor starts.
         var shim = OperatingSystem.IsWindows() && command == "pnpm";
-        var start = new ProcessStartInfo(shim ? "cmd.exe" : command) { WorkingDirectory = workingDirectory, UseShellExecute = false };
+        var start = new ProcessStartInfo(shim
+            ? "cmd.exe"
+            : command)
+        { WorkingDirectory = workingDirectory, UseShellExecute = false };
         if (shim)
         {
             start.ArgumentList.Add("/c");
@@ -33,7 +46,11 @@ internal sealed class ProcessRunner : IProcessRunner
 }
 
 /// <summary>Executes a plan step by step; the first failing step stops it.</summary>
-internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, TextWriter error)
+internal sealed class PlanRunner(
+    IProcessRunner processes,
+    TextWriter output,
+    TextWriter error
+)
 {
     public int Run(IReadOnlyList<PlanStep> steps, string root)
     {
@@ -46,7 +63,8 @@ internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, Te
             {
                 exit = Execute(step);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException
+                or System.Text.Json.JsonException)
             {
                 error.WriteLine(e.Message);
                 exit = 1;
@@ -63,15 +81,19 @@ internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, Te
         return 0;
     }
 
-    /// <summary>How to go on: before the move nothing changed; after it the files are in place, so only the rest remains.</summary>
+    /// <summary>
+    /// How to go on: before the move nothing changed; after it the files are in place, so only the rest remains.
+    /// </summary>
     private static string RetryHint(IReadOnlyList<PlanStep> steps, int failed, string root)
     {
         var moved = steps.Select((s, i) => (s, i)).First(x => x.s is MoveGeneratedStep).i;
         var filled = steps.Select((s, i) => (s, i)).First(x => x.s is FillChoicesStep).i;
         if (failed < moved)
             return "Nothing was moved: fix the cause and run the same command again.";
+
         if (failed <= filled)
             return "The generated files are in place: fix the cause and run the same command again with --force.";
+
         var rest = steps.Skip(failed).Select(s => s.Describe(root));
         return $"The app is generated and configured; finish the first build by hand: {string.Join(" && ", rest)}";
     }
@@ -87,10 +109,14 @@ internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, Te
                 return 0;
             case WriteClaudeSettingsStep settings:
                 Directory.CreateDirectory(Path.GetDirectoryName(settings.Path)!);
-                File.WriteAllText(settings.Path, ClaudeSettings.Apply(File.Exists(settings.Path) ? File.ReadAllText(settings.Path) : "{}", settings.Version));
+                File.WriteAllText(settings.Path, ClaudeSettings.Apply(File.Exists(settings.Path)
+                    ? File.ReadAllText(settings.Path)
+                    : "{}", settings.Version));
                 return 0;
             case FillChoicesStep choices:
-                File.WriteAllText(choices.Path, ChoicesTable.Fill(File.ReadAllText(choices.Path), AppSchema.Load(), choices.Answers));
+                File.WriteAllText(
+                    choices.Path,
+                    ChoicesTable.Fill(File.ReadAllText(choices.Path), AppSchema.Load(), choices.Answers));
                 return 0;
             default:
                 throw new InvalidOperationException($"Unknown plan step {step.GetType().Name}.");

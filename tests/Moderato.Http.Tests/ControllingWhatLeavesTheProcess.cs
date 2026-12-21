@@ -15,7 +15,8 @@ public sealed class ControllingWhatLeavesTheProcess
             [ContextHeaders.Culture] = "nl-BE",
         };
 
-        public IDisposable Restore(IReadOnlyDictionary<string, string> headers, IServiceProvider scope) => throw new NotSupportedException();
+        public IDisposable Restore(IReadOnlyDictionary<string, string> headers, IServiceProvider scope) =>
+            throw new NotSupportedException();
     }
 
     [Fact]
@@ -89,7 +90,10 @@ public sealed class ControllingWhatLeavesTheProcess
         activity.AddBaggage("tenant", "acme");
         var carrier = new Dictionary<string, string>();
 
-        new TraceOnlyPropagator().Inject(activity, carrier, (target, name, value) => ((Dictionary<string, string>)target!)[name] = value);
+        new TraceOnlyPropagator().Inject(
+            activity,
+            carrier,
+            (target, name, value) => ((Dictionary<string, string>)target!)[name] = value);
 
         Assert.Contains("traceparent", carrier.Keys);
         Assert.DoesNotContain("baggage", carrier.Keys);
@@ -110,7 +114,10 @@ public sealed class ControllingWhatLeavesTheProcess
         activity.AddBaggage("tenant", "acme");
         var carrier = new Dictionary<string, string>();
 
-        DistributedContextPropagator.CreateDefaultPropagator().Inject(activity, carrier, (target, name, value) => ((Dictionary<string, string>)target!)[name] = value);
+        DistributedContextPropagator.CreateDefaultPropagator().Inject(
+            activity,
+            carrier,
+            (target, name, value) => ((Dictionary<string, string>)target!)[name] = value);
 
         Assert.Contains("baggage", carrier.Keys);
     }
@@ -132,7 +139,9 @@ public sealed class ControllingWhatLeavesTheProcess
         using var second = new HttpRequestMessage(HttpMethod.Post, new Uri("orders", UriKind.Relative));
         second.WithIdempotencyKey();
 
-        Assert.NotEqual(first.Headers.GetValues("Idempotency-Key").Single(), second.Headers.GetValues("Idempotency-Key").Single());
+        Assert.NotEqual(
+            first.Headers.GetValues("Idempotency-Key").Single(),
+            second.Headers.GetValues("Idempotency-Key").Single());
     }
 
     [Fact]

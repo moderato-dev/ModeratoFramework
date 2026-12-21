@@ -21,7 +21,7 @@
 - [moderato-engineering/security](claude/plugins/moderato-engineering/skills/security/SKILL.md): Applies the Moderato security baseline - object-level authorization, 403 vs 404, error leakage, log injection, headers, CORS, secrets, token handling, supply chain. Use when touching auth, input, errors, headers, secrets, personal data or external tokens, or when reviewing for security.
 - [moderato-engineering/upgrade](claude/plugins/moderato-engineering/skills/upgrade/SKILL.md): Upgrades a project to a newer Moderato version by applying code fixes and the upgrade guides of every version in between. Use when asked to upgrade Moderato, bump the framework version or fix breaking changes after an upgrade.
 - [moderato-engineering/write-adr](claude/plugins/moderato-engineering/skills/write-adr/SKILL.md): Writes an Architecture Decision Record in the Moderato format and updates the index. Use when a significant technical choice is made or changed, or when asked to document a decision.
-- [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Vitest with Testing Library and testApp for features, Storybook stories with jsdom axe checks, Playwright end-to-end tests in three layers with data-testid selectors. Use when writing or reviewing frontend tests or stories.
+- [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Vitest with Testing Library and testApp for features, Storybook stories with jsdom axe checks, Playwright end-to-end tests per feature in three layers, located by test id and role, never by text. Use when writing or reviewing frontend tests or stories.
 - [moderato-react/react-frontend](claude/plugins/moderato-react/skills/react-frontend/SKILL.md): Applies Moderato conventions to React and TypeScript frontends - the generated app and feature packages, shell, typed API layer, TanStack Query/Router/Form, forms and errors, UI contracts and the Tailwind adapter, i18n, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
 
 ## References
@@ -63,6 +63,7 @@
 - [Moderato.Auditing.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Abstractions.md)
 - [Moderato.Auditing.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Primitives.md)
 - [Moderato.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.md)
+- [Moderato.Authorization](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Authorization.md)
 - [Moderato.Cli](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md)
 - [Moderato.Context](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Context.md)
 - [Moderato.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Contracts.md)
@@ -72,7 +73,9 @@
 - [Moderato.EntityFrameworkCore.Idempotency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Idempotency.md)
 - [Moderato.EntityFrameworkCore.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.MultiTenancy.md)
 - [Moderato.EntityFrameworkCore.Outbox](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Outbox.md)
+- [Moderato.EntityFrameworkCore.Querying](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Querying.md)
 - [Moderato.EntityFrameworkCore.StronglyTypedValues](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.StronglyTypedValues.md)
+- [Moderato.Hosting](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Hosting.md)
 - [Moderato.Http](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Http.md)
 - [Moderato.Idempotency.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Idempotency.Abstractions.md)
 - [Moderato.Jobs.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Jobs.Abstractions.md)
@@ -128,6 +131,7 @@
 - [Shell (`@moderato-dev/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
 - [State and data](claude/plugins/moderato-react/skills/react-frontend/references/state-and-data.md)
 - [UI and styling](claude/plugins/moderato-react/skills/react-frontend/references/ui-and-styling.md)
+- [Write a UI adapter](claude/plugins/moderato-react/skills/react-frontend/references/write-a-ui-adapter.md)
 
 ## Decisions
 - [ADR-0001: Modular monolith, explicit wiring](docs/adr/0001-backend-modular-monolith-explicit-wiring.md)
@@ -178,6 +182,15 @@
 - [ADR-0046: App versions from git tags (MinVer, CalVer), version header, new version banner](docs/adr/0046-process-app-versions-from-git-tags.md)
 - [ADR-0047: App-like sessions (server-side session store, silent re-login, revocation) and the PWA app shell](docs/adr/0047-security-app-like-sessions-and-pwa.md)
 - [ADR-0048: API client generated by orval: typed fetch functions, version in the body, QUERY as queries](docs/adr/0048-frontend-api-client-generated-by-orval.md)
+- [ADR-0049: Resource-based authorization in the handler, one rule per resource](docs/adr/0049-security-resource-based-authorization-in-the-handler.md)
+- [ADR-0050: EF Core maps the aggregate directly; children are owned child tables](docs/adr/0050-backend-ef-maps-the-aggregate-directly.md)
+- [ADR-0051: Host Program.cs: one line per capability, UseModerato with a documented eject](docs/adr/0051-backend-host-program-one-line-per-capability.md)
+- [ADR-0052: Browser support from the app's browserslist, blocked explicitly](docs/adr/0052-frontend-browser-support-from-browserslist.md)
+- [ADR-0053: Form validation with a hand-written Zod 4 mini schema per form](docs/adr/0053-frontend-form-validation-with-zod-mini.md)
+- [ADR-0054: Environment banner from the host's config.json, header fallback](docs/adr/0054-frontend-environment-banner-from-host-config.md)
+- [ADR-0055: A failed save is one message above the form; uncaught server validation is logged](docs/adr/0055-frontend-server-problems-as-one-form-message.md)
+- [ADR-0056: List state in the URL: one shell hook over the Table/Pagination contracts, TanStack Table inside the adapter](docs/adr/0056-frontend-list-state-in-the-url.md)
+- [ADR-0057: Reusable modules: lockstep version, in the framework repo, extension model partly open](docs/adr/0057-framework-reusable-modules.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

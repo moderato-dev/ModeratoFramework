@@ -1,11 +1,13 @@
-using Moderato.Messaging.Abstractions;
 using Moderato.Contracts;
 using Moderato.Jobs.Abstractions;
+using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.Tests.Fixtures;
 
 /// <summary>Integration event published by sales, with the end of the order's hold.</summary>
-public sealed record OrderPlacedIntegrationEvent(OrderId OrderId, DateTimeOffset ExpiresAt) : IIntegrationEvent<OrderPlacedIntegrationEvent>
+public sealed record OrderPlacedIntegrationEvent(
+    OrderId OrderId,
+    DateTimeOffset ExpiresAt) : IIntegrationEvent<OrderPlacedIntegrationEvent>
 {
     public static string MessageType => "sales.order-placed.v1";
 }
@@ -18,7 +20,10 @@ public sealed class ExpireOrderJob : IJob<ExpireOrderArgs>
 {
     public static string Name => "orders.expire-order";
 
-    public Task<JobOutcome> ExecuteAsync(ExpireOrderArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        ExpireOrderArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -27,7 +32,10 @@ public sealed class ArchiveOrderJob : IJob<ExpireOrderArgs>
 {
     public static string Name => "archive.archive-order";
 
-    public Task<JobOutcome> ExecuteAsync(ExpireOrderArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        ExpireOrderArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -44,7 +52,11 @@ public sealed class RecordingJobScheduler : IJobScheduler
     public Task<string> EnqueueAsync<TArgs>(TArgs args, JobOptions options, CancellationToken cancellationToken)
         where TArgs : notnull => throw new NotSupportedException();
 
-    public Task<string> ScheduleAsync<TArgs>(TArgs args, DateTimeOffset runAt, JobOptions options, CancellationToken cancellationToken)
+    public Task<string> ScheduleAsync<TArgs>(
+        TArgs args,
+        DateTimeOffset runAt,
+        JobOptions options,
+        CancellationToken cancellationToken)
         where TArgs : notnull
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -52,11 +64,14 @@ public sealed class RecordingJobScheduler : IJobScheduler
         return Task.FromResult($"job-{_calls.Count}");
     }
 
-    public Task<bool> CancelAsync(string jobId, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<bool> CancelAsync(string jobId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 }
 
 /// <summary>Lists the registered job names, as <c>AddJobs</c> does.</summary>
-public sealed class FixedJobRegistry(params string[] names) : IJobRegistry
+public sealed class FixedJobRegistry(
+    params string[] names
+) : IJobRegistry
 {
     public IReadOnlyList<string> JobNames { get; } = names;
 }
@@ -64,6 +79,9 @@ public sealed class FixedJobRegistry(params string[] names) : IJobRegistry
 /// <summary>A handler of the order placed event.</summary>
 public sealed class NotifyOrderPlaced : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(OrderPlacedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
+    public Task<MessageOutcome> HandleAsync(
+        OrderPlacedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(MessageOutcome.Handled);
 }

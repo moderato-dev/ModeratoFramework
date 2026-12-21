@@ -1,6 +1,6 @@
 # Moderato.Analyzers
 
-Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`/`Was`/`Had`, `TimeProvider` (no real clock in tests), no `IQueryable` from repositories, layer and module references. Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
+Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`/`Was`/`Had`, `TimeProvider` (no real clock in tests), no `IQueryable` from repositories, layer and module references, inline endpoint handlers with explicit binding sources, code layout (primary constructors, guard clauses, `Match`). Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
 
 ## Install
 1. Nothing: `Moderato.Sdk` adds it to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
@@ -11,29 +11,37 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |-|-|-|-|
 |<a id="MOD0101"></a>MOD0101|A `[MustUse]` value (`Result<…>`, `Result.Ok()`, `Result.Fail(e)`), also of a (un)awaited `Task`/`ValueTask`, discarded: statement, `_ =`, local never read|An error must never be ignored silently|Check, `Match` or return it; tests assert on it|
 |<a id="MOD0102"></a>MOD0102|`result.Value` without a dominating success check in the method|`Value` throws on a failure|Guard clause `if (r.IsFailure) return …;`|
-|<a id="MOD0103"></a>MOD0103|Switch expression over an error union with `_`, `var`, `DomainError` (or an error kind), `{ }` or `not` arm; not when the arm only calls `problems.From(error)` / `MessageOutcome.From(error)` on the switched error or the arm's designation (maps every error by its kind)|Defeats CS8509: a new error goes unmapped|One arm per case, or override a few and `_ => problems.From(error)`|
+|<a id="MOD0103"></a>MOD0103|Switch expression over an error union with `_`, `var`, `DomainError` (or an error kind), `{ }` or `not` arm; not when the arm only calls `Problems.From(error)` / `problems.From(error)` / `MessageOutcome.From(error)` on the switched error or the arm's designation (maps every error by its kind)|Defeats CS8509: a new error goes unmapped|One arm per case, or override a few and `_ => Problems.From(error)`|
 |<a id="MOD0104"></a>MOD0104|Switch statement over an error union|Not checked for exhaustiveness|Switch expression|
 |<a id="MOD0105"></a>MOD0105|`TError` of a result is not a `DomainError`-derived type or a union of them (`DomainError` itself included)|Callers must know what to handle|Specific error or union|
 |<a id="MOD0106"></a>MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
 |<a id="MOD0107"></a>MOD0107|Domain error derives from no error kind (`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`)|A boundary maps the kind (ADR-0018)|`sealed record X(…) : RuleViolationError("area.code")`|
+|<a id="MOD0108"></a>MOD0108|`Match` on a `Result` without `success:` / `failure:` named, each on its own line, `)` on its own line|Two lambdas on one line hide which runs on success|Code fix|
 |<a id="MOD0201"></a>MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can`/`Was`/`Had` (`IsBlocked`, `isBlocked`, `_isBlocked`, `WasOnSale`)|Booleans read as a question|Rename|
 |<a id="MOD0301"></a>MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
 |<a id="MOD0302"></a>MOD0302|`TimeProvider.System` in a test project (production code not checked: the host registers it)|A real clock next to a fixture's fixed fake clock breaks once the calendar passes the fake date|The fixture's `FakeTimeProvider`; real time on purpose → suppress with a justification|
 |<a id="MOD0401"></a>MOD0401|`IQueryable` (or `DbSet<T>`, also inside `Task<…>`/`Func<…>`) in a non-private member signature of a `*Repository` type, a `<M>.Domain` interface, or a public `<M>.Application.Contracts` type|Queries stay in the database project (ADR-0003)|Return materialized results; filters as data|
+|<a id="MOD0402"></a>MOD0402|`Queryable.Skip` in a member returning `PagedResult<T>` (also `Task<…>`)|One count, one ordered page, projected in SQL|`ToPagedResultAsync(request, projection, ct)` ([Moderato.EntityFrameworkCore.Querying](Moderato.EntityFrameworkCore.Querying.md))|
+|<a id="MOD0403"></a>MOD0403|`JsonSerializer` call in a module `Infrastructure.<Adapter>` project that uses EF Core (`DbContext` resolves)|EF Core maps the aggregate and its children (ADR-0050): a hand-serialized JSON column has no constraints and skips audit, tenant and schema checks|`OwnsMany` child table; a never-queried value list: `OwnsMany(...).ToJson()` or a primitive collection|
 |<a id="MOD0501"></a>MOD0501|Module project references an outer layer of its own module|Dependencies point inwards|Move the code|
 |<a id="MOD0502"></a>MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|
 |<a id="MOD0503"></a>MOD0503|`Domain`/`Domain.Shared` references a non-BCL-only assembly|Domain never loads EF Core, ASP.NET Core, infrastructure (ADR-0012)|Move the code, or allow an approved package|
 |<a id="MOD0504"></a>MOD0504|`Domain.Shared` sees `Moderato.Domain`|ADR-0012|`Moderato.Results` + `Moderato.StronglyTypedValues` instead of `Moderato.Layer.Domain`|
 |<a id="MOD0601"></a>MOD0601|The constant `static MessageType` of an integration event (`IIntegrationEvent<TSelf>`; also explicit implementations and constant interpolated strings) is not `<module>.<kebab-name>.v<n>`; a `MessageType` inherited from a base type is not checked at build time (registration checks it)|The wire name is stored with every message and must stay stable (ADR-0019); the module prefix is checked by `Publishes<T>()` on start|Fix the name before the first publish; a published name never changes: a new type with the next version|
 |<a id="MOD0701"></a>MOD0701|A contract (type in `<M>.Application.Contracts`, or an integration event) has a non-nullable value-object property that is neither a constructor parameter nor `required`|System.Text.Json never calls the converter for an absent member: the value would stay an unvalidated `default` (ADR-0042)|Positional record parameter or `required`; optional: `EmailAddress?`|
+|<a id="MOD0801"></a>MOD0801|A `Map*` call (a `Delegate` handler) inside an `IEndpoint` with a method group or delegate variable as handler|The endpoint reads as one expression: route, binding, answer|Inline lambda: `(...) => handler.HandleAsync(...).ToOk()`|
+|<a id="MOD0802"></a>MOD0802|A parameter of that lambda without `[FromRoute]`/`[FromQuery]`/`[FromBody]`/`[FromHeader]`/`[FromForm]`/`[FromServices]`/`[FromKeyedServices]`/`[AsParameters]`; exempt: `CancellationToken`, `HttpContext`, `HttpRequest`, `HttpResponse`, `ClaimsPrincipal`, form files, `Stream`, `PipeReader`, a type with a static `BindAsync` (`IfMatchVersion`)|Inferred binding hides the source and changes when a type gains `TryParse` or a registration|Add the attribute|
+|<a id="MOD0901"></a>MOD0901|Class or struct primary constructor (records not checked) without each parameter on its own line, `)` on its own line, `) : First,` and each further base type on its own line|One dependency per line: fast to read, one line per diff|Code fix|
+|<a id="MOD0902"></a>MOD0902|A statement right after a guard clause (`if` without `else` whose statement is `return`/`throw`/`break`/`continue`/`yield break`) without a blank line|Blank lines group a method: load · act · save|Code fix|
+|<a id="MOD0903"></a>MOD0903|A line longer than `max_line_length` (`.editorconfig`; default 120, `off` turns it off); the content lines of a multi-line string are not checked|The whole line visible in a review or a side-by-side diff|No fix: wrap arguments/parameters one per line, a comment at a word|
 
-Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses CA1815 on a union; MODS0002 suppresses CA2225 on a conversion operator in a union (the widening operator, ADR-0018). No other rule fires on a union under `AnalysisLevel latest-all`.
+Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses CA1815 on a union; MODS0002 suppresses CA2225 on a conversion operator in a union (the widening operator, ADR-0018). No other rule fires on a union under `AnalysisLevel latest-all`. MODS0003 suppresses CA1034 (nested visible type) on a `DomainError` nested in a static `*Errors` class (`AccountErrors.NotFound`); other nested types keep it.
 
-Code fix MOD0301: `DateTimeOffset.UtcNow` → `time.GetUtcNow()`, `DateTimeOffset.Now` → `time.GetLocalNow()`, `DateTime.UtcNow` → `time.GetUtcNow().UtcDateTime`, using a `TimeProvider` local, parameter, primary constructor parameter, field or property in scope. `DateTime.Now`/`Today`: no fix (`Kind` would change). Batch: `dotnet format analyzers --diagnostics MOD0301`.
+Code fix MOD0301: `DateTimeOffset.UtcNow` → `time.GetUtcNow()`, `DateTimeOffset.Now` → `time.GetLocalNow()`, `DateTime.UtcNow` → `time.GetUtcNow().UtcDateTime`, using a `TimeProvider` local, parameter, primary constructor parameter, field or property in scope. `DateTime.Now`/`Today`: no fix (`Kind` would change). Batch: `dotnet format analyzers --diagnostics MOD0301`. Layout fixes (MOD0108, MOD0901, MOD0902) in batch: `dotnet format analyzers --diagnostics MOD0108 MOD0901 MOD0902`.
 
 ## Recognition
-- Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, the error kinds, `MustUseAttribute`; `IProblemFactory`, `MessageOutcome` for the MOD0103 exemption); error union = `union` whose cases all derive from `DomainError` (or are such unions).
-- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102, MOD0105 and MOD0107. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105, MOD0106, MOD0107.
+- Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, the error kinds, `MustUseAttribute`; `IProblemFactory`, `Problems`, `MessageOutcome` for the MOD0103 exemption); `IEndpoint`, the ASP.NET Core binding attributes for MOD0801/MOD0802; error union = `union` whose cases all derive from `DomainError` (or are such unions).
+- Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102, MOD0105, MOD0107, MOD0801 and MOD0802. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105, MOD0106, MOD0107.
 - Module project = assembly name `<M>.Domain.Shared`, `<M>.Domain`, `<M>.Application.Contracts`, `<M>.Application`, `<M>.Infrastructure.<Adapter>` (one segment), `<M>.Api`, `<M>.Module`; `<M>` is everything before the suffix (`Banking`, `Moderato.Modules.Audit`). `Moderato.*` framework packages, vendor assemblies (`Microsoft.*`, `System.*`, `Azure.*`, `OpenTelemetry.*`, e.g. `Microsoft.Extensions.AmbientMetadata.Application`), tests, hosts: not module projects (so a module cannot start with those prefixes), so name a host `<App>.Host`, never `*.Api`/`*.Module`.
 - Layer rules run on all references the compiler sees, transitive ones included; they are reported at build (compilation end), not while typing.
 
@@ -54,11 +62,12 @@ BCL-only for MOD0503: the `Microsoft.NETCore.App` reference pack (on net11.0 thi
 Recognised as a check of the same `r` (local, parameter, or field/property chain), anywhere in the enclosing blocks before the read:
 
 ```csharp
-if (r.IsFailure) return r.Error;          // also throw, break, continue, goto, yield break; block ending in one
+if (r.IsFailure)
+    return r.Error;          // also throw, break, continue, goto, yield break; block ending in one
 if (!r.IsSuccess || other) { …; return; } // || on a guard, && inside a branch
 if (r.IsSuccess) { use(r.Value); }        // also else of if (r.IsFailure), while (r.IsSuccess)
 var v = r.IsFailure ? 0 : r.Value;        // ternary, &&, ||, == true/false, is true, is { IsSuccess: true }
-r.Match(_ => r.Value, e => …);            // success lambda of Match (prefer its parameter)
+r.Match(success: _ => r.Value, failure: e => …); // success lambda (prefer its parameter); MOD0108 wants one argument per line
 ```
 
 Limits: a check stored in a `bool` local, an `Assert`/`Debug.Assert`, a `switch` on `IsSuccess`, top-level statements and property patterns reading `Value` are not understood (reported, or for patterns not analysed); reassigning `r` between check and read is not detected (not reported). `r?.Value` is not analysed.

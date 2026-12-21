@@ -10,10 +10,14 @@ using Moderato.AspNetCore.Endpoints;
 namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
-/// Every sign-in scheme's way to the session (ADR-0036): login → app user (known, resolved, or created by the sign-in policy),
-/// roles from the role source (copied onto the app user), permissions from the role providers; and the role refresh.
+/// Every sign-in scheme's way to the session (ADR-0036): login → app user (known, resolved, or created by the sign-in
+/// policy), roles from the role source (copied onto the app user), permissions from the role providers; and the role
+/// refresh.
 /// </summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection, authentication or System.Text.Json.")]
 internal sealed class AppUserSignIn(
     IAppUserStore store,
     IRoleSource roleSource,
@@ -21,7 +25,8 @@ internal sealed class AppUserSignIn(
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
-    TimeProvider time)
+    TimeProvider time
+)
 {
     /// <summary>
     /// The <see cref="AuthenticationProperties.Items"/> key that marks a cookie sign-in as one that went through
@@ -33,45 +38,77 @@ internal sealed class AppUserSignIn(
     /// <param name="properties">The sign-in's authentication properties.</param>
     public static void Mark(AuthenticationProperties properties) => properties.Items[SignedInItem] = "1";
 
-    /// <summary>The app user of a sign-in, or <see langword="null"/> when refused (policy, disabled app user).</summary>
+    /// <summary>
+    /// The app user of a sign-in, or <see langword="null"/> when refused (policy, disabled app user).
+    /// </summary>
     /// <param name="scheme">The sign-in scheme.</param>
     /// <param name="login">The login.</param>
     /// <param name="displayName">The name of a new app user.</param>
     /// <param name="signIn">The scheme's principal.</param>
     /// <param name="fixedRoles">Roles that bypass the role source (personas).</param>
     /// <param name="ct">The cancellation token.</param>
-    public async Task<SignedIn?> SignInAsync(string scheme, UserLoginInfo login, string displayName, ClaimsPrincipal signIn, IReadOnlyList<string>? fixedRoles, CancellationToken ct)
+    public async Task<SignedIn?> SignInAsync(
+        string scheme,
+        UserLoginInfo login,
+        string displayName,
+        ClaimsPrincipal signIn,
+        IReadOnlyList<string>? fixedRoles,
+        CancellationToken ct)
     {
-        var user = await store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
+        var user = await store.FindByLoginAsync(
+            login.LoginProvider,
+            login.ProviderKey,
+            ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
         if (user is not { IsEnabled: true })
             return null;
 
-        user = await CopyRolesAsync(user, fixedRoles ?? await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct), ct);
+        user = await CopyRolesAsync(
+            user,
+            fixedRoles ?? await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct),
+            ct);
         return new SignedIn(user, await PermissionsAsync(user.Roles, ct));
     }
 
-    /// <summary>The refreshed session principal, or <see langword="null"/> when the app user is gone or disabled (the session ends).</summary>
+    /// <summary>
+    /// The refreshed session principal, or <see langword="null"/> when the app user is gone or disabled (the session
+    /// ends).
+    /// </summary>
     /// <param name="session">The session's principal.</param>
     /// <param name="ct">The cancellation token.</param>
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
     {
         if (session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value is not { } scheme
-            || !AppUserId.TryParse(session.FindFirst(SessionClaims.Subject)?.Value, CultureInfo.InvariantCulture, out var id)
+            || !AppUserId.TryParse(
+                session.FindFirst(SessionClaims.Subject)?.Value,
+                CultureInfo.InvariantCulture,
+                out var id)
             || await store.FindByIdAsync(id, ct) is not { IsEnabled: true } user)
             return null;
 
         if (scheme != IdentityDefaults.PersonaScheme)
             user = await CopyRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, null, ct), ct);
-        return SessionClaims.ForAppUser(session, user.Id, await PermissionsAsync(user.Roles, ct), permissions.Value.ClaimType);
+        return SessionClaims.ForAppUser(
+            session,
+            user.Id,
+            await PermissionsAsync(user.Roles, ct),
+            permissions.Value.ClaimType);
     }
 
-    /// <summary>The session principal for <paramref name="signedIn"/>, from the scheme's session claims (name, session id, tenant, ...).</summary>
+    /// <summary>
+    /// The session principal for <paramref name="signedIn"/>, from the scheme's session claims (name, session id,
+    /// tenant, ...).
+    /// </summary>
     /// <param name="session">The session claims without app user and permissions.</param>
     /// <param name="signedIn">The signed-in app user.</param>
     public ClaimsPrincipal SessionFor(ClaimsPrincipal session, SignedIn signedIn) =>
         SessionClaims.ForAppUser(session, signedIn.User.Id, signedIn.Permissions, permissions.Value.ClaimType);
 
-    private async Task<AppUser?> ResolveOrCreateAsync(string scheme, UserLoginInfo login, string displayName, ClaimsPrincipal signIn, CancellationToken ct)
+    private async Task<AppUser?> ResolveOrCreateAsync(
+        string scheme,
+        UserLoginInfo login,
+        string displayName,
+        ClaimsPrincipal signIn,
+        CancellationToken ct)
     {
         if (services.GetService<IAppUserResolver>() is { } resolver
             && await resolver.ResolveAsync(login, signIn, ct) is { } resolved
@@ -83,7 +120,8 @@ internal sealed class AppUserSignIn(
             return await store.AddLoginAsync(existing.Id, login, ct) ? existing : await FindByLoginAsync(login, ct);
         }
 
-        var policy = services.GetKeyedService<ISignInPolicy>(scheme) ?? new ConfiguredSignInPolicy(options.CurrentValue.SchemeOptions(scheme));
+        var policy = services.GetKeyedService<ISignInPolicy>(scheme) ?? new ConfiguredSignInPolicy(
+            options.CurrentValue.SchemeOptions(scheme));
         var decision = await policy.DecideAsync(login, signIn, ct);
         if (!decision.IsAllowed)
             return null;
@@ -93,7 +131,8 @@ internal sealed class AppUserSignIn(
         return await store.CreateAsync(user, login, ct) ? user : await FindByLoginAsync(login, ct);
     }
 
-    private ValueTask<AppUser?> FindByLoginAsync(UserLoginInfo login, CancellationToken ct) => store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct);
+    private ValueTask<AppUser?> FindByLoginAsync(UserLoginInfo login, CancellationToken ct) =>
+        store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct);
 
     private async Task<AppUser> CopyRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
     {
@@ -118,7 +157,8 @@ internal sealed class AppUserSignIn(
         return [.. granted];
     }
 
-    private static string[] Normalize(IEnumerable<string> roles) => [.. roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+    private static string[] Normalize(IEnumerable<string> roles) =>
+        [.. roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 }
 
 /// <summary>A signed-in app user and the permissions of its roles.</summary>
@@ -131,13 +171,20 @@ internal static class SessionClaims
 {
     public const string Subject = "sub";
 
-    public static ClaimsPrincipal ForAppUser(ClaimsPrincipal session, AppUserId user, IEnumerable<string> permissions, string permissionClaimType)
+    public static ClaimsPrincipal ForAppUser(
+        ClaimsPrincipal session,
+        AppUserId user,
+        IEnumerable<string> permissions,
+        string permissionClaimType)
     {
         var identity = (ClaimsIdentity)session.Identity!;
         var claims = new List<Claim> { new(Subject, user.ToString()) };
-        claims.AddRange(identity.Claims.Where(claim => claim.Type != Subject && claim.Type != permissionClaimType).Select(claim => new Claim(claim.Type, claim.Value)));
+        claims.AddRange(
+            identity.Claims.Where(claim => claim.Type != Subject && claim.Type != permissionClaimType).Select(
+                claim => new Claim(claim.Type, claim.Value)));
         claims.AddRange(permissions.Select(permission => new Claim(permissionClaimType, permission)));
-        return new ClaimsPrincipal(new ClaimsIdentity(claims, identity.AuthenticationType, identity.NameClaimType, identity.RoleClaimType));
+        return new ClaimsPrincipal(
+            new ClaimsIdentity(claims, identity.AuthenticationType, identity.NameClaimType, identity.RoleClaimType));
     }
 
     /// <summary>Whether two session principals carry the same claims (type and value, order ignored).</summary>

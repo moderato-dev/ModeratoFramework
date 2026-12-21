@@ -4,23 +4,18 @@ The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID C
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Bff" />` in the host (opt-in, not in `Moderato.Layer.Host`: JWT-bearer-only hosts don't need the OIDC handler).
-2. `builder.AddModeratoBff()` (binds `Moderato:Bff`) and a session store: `builder.AddModeratoBffSqlServerSessionStore("Default")` ([package](Moderato.AspNetCore.Bff.SqlServer.md); the Migrator creates the table), `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()`, and `RequireBffCsrfHeader()` on the group of the module endpoints.
+2. `builder.AddModeratoBff()` (binds `Moderato:Bff`) and a session store: `builder.AddModeratoBffSqlServerSessionStore("Default")` ([package](Moderato.AspNetCore.Bff.SqlServer.md); the Migrator creates the table), `app.UseModerato()` ([Moderato.Hosting](Moderato.Hosting.md)) then adds `app.UseModeratoBff()` after `UseAuthentication()`, `app.MapModeratoBff()` and `RequireBffCsrfHeader()` on the group of the module endpoints (`ISignInPipeline`); an ejected pipeline makes those calls itself.
 3. Windows sign-in (`--auth windows`): `builder.AddModeratoBffWindowsSignIn()` after `AddModeratoBff()` adds the `windows` scheme (`AddNegotiate`: Kerberos/NTLM). Windows hosts only (IIS, HTTP.sys, Kestrel on Windows); Linux (Kerberos keytab) needs objectSid over LDAP: #166. IIS: Windows authentication on and Anonymous authentication enabled; HTTP.sys: `Authentication.AllowAnonymous = true` (`AutomaticAuthentication` is turned off: no Windows user per request, so the login endpoint challenges). `NegotiateOptions` stay ASP.NET Core's. Without `Authority` OpenID Connect is off and `windows` is the only sign-in. With `Moderato.AspNetCore.Identity` not yet: its validator stops the host (every sign-in must be an app user's).
 4. Local sign-in (`--auth local`, in-app accounts): register ASP.NET Core Identity and a store (`AddIdentityCore<TUser>().AddSignInManager()` + a store; the identity module's EF Core store: [`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)), then `builder.AddModeratoBffLocalSignIn<TUser>()` adds the `local` scheme and the sign-in form at `/bff/login/local`. Identity's options apply (password rules, lockout: 5 failures → 5 min by default, `RequireConfirmedAccount`); Identity's own cookies are never used. Without `Authority` `local` is the only sign-in. Not with `Moderato.AspNetCore.Identity` yet (#123), like `windows`. The sign-in post carries a fixed-window rate limit (10 per minute per remote IP, policy `BffDefaults.LocalSignInRateLimiterPolicy`, 429): add `app.UseRateLimiter()` before `UseModeratoBff()` (behind a proxy: `UseForwardedHeaders` first), or replace the policy under that name. A timing-equal check hashes for unknown users too; accounts with two-factor enabled are refused (`two-factor-unsupported` in the log: no second step yet). Register and password reset are the app's endpoints on Identity's `UserManager<TUser>` (`CreateAsync`, `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync`, an `IEmailSender<TUser>` for the link): no UI in the framework yet. The session does not follow a password change until it expires (no security-stamp re-validation yet: #123).
 
 ## Use
 ```csharp
-// Host (tests/Moderato.AspNetCore.Bff.Tests/BffApp.cs)
-builder.AddModeratoBff();
+// Host (templates/app/src/ModeratoApp.Host/Program.cs)
+builder.AddModeratoDefaults(HostSettings.Cultures);
+builder.AddModeratoMultiTenancy();
+builder.AddModeratoBff();            // the cookie BFF; bearer tokens instead: builder.AddModeratoBearer()
 var app = builder.Build();
-app.UseModeratoProblemDetails();     // bodiless 401/403 become Problem Details
-app.UseAuthentication();
-app.UseModeratoBff();                // X-CSRF rule: before authorization and idempotency
-app.UseModeratoCurrentUser();
-app.UseModeratoTenantResolution();
-app.UseAuthorization();
-app.MapModeratoBff();
-app.MapGroup("").RequireBffCsrfHeader().MapModules();
+app.UseModerato();                   // UseModeratoBff() after authentication, MapModeratoBff(), the module group with RequireBffCsrfHeader()
 ```
 ```json
 "Moderato": { "Bff": {

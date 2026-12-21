@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Http;
 
 namespace Moderato.AspNetCore.Idempotency.Tests;
 
-/// <summary>The handler of the create endpoint under test: counts its runs and answers what the test arranges.</summary>
+/// <summary>
+/// The handler of the create endpoint under test: counts its runs and answers what the test arranges.
+/// </summary>
 internal sealed class Accounts
 {
     private int _runs;
@@ -21,13 +23,20 @@ internal sealed class Accounts
     public static Task<IResult> Created(long customerId, OpenAccountRequest request)
     {
         var accountId = Guid.CreateVersion7();
-        return Task.FromResult<IResult>(new CreatedWithETag($"/accounts/{accountId}", new OpenAccountResponse(accountId, request.Name)));
+        return Task.FromResult<IResult>(
+            new CreatedWithETag($"/accounts/{accountId}", new OpenAccountResponse(accountId, request.Name)));
     }
 
     public static Task<IResult> Status(int status) =>
-        Task.FromResult<IResult>(TypedResults.Problem(statusCode: status, extensions: new Dictionary<string, object?> { ["code"] = $"test.{status}" }));
+        Task.FromResult<IResult>(
+            TypedResults.Problem(
+                statusCode: status,
+                extensions: new Dictionary<string, object?> { ["code"] = $"test.{status}" }));
 
-    private sealed class CreatedWithETag(string location, OpenAccountResponse response) : IResult
+    private sealed class CreatedWithETag(
+        string location,
+        OpenAccountResponse response
+    ) : IResult
     {
         public Task ExecuteAsync(HttpContext httpContext)
         {

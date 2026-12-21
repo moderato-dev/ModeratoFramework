@@ -29,19 +29,19 @@ Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; co
 (`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
 
 ## Frontend
-`src/js` is a pnpm workspace (React, Vite, Turborepo): `apps/web` and one package per feature in `features/`.
+The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
 ```bash
 dotnet build                      # writes the OpenAPI document the client is generated from
 pnpm install
-pnpm api:generate && pnpm -r run generate   # web + every feature's src/api/generated; `pnpm api:check` fails on drift
-pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
+pnpm api:generate && pnpm -r run generate   # src/web-api (one client) + message types; `pnpm api:check` fails on drift
+pnpm build                        # then dotnet run serves src/web/dist (Moderato:Frontend:Path, else wwwroot)
 pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name> <Module>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in src/web/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
 ## Sign-in
-`Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
+The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` package.
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
@@ -85,11 +85,11 @@ Switch the `moderato` source in `nuget.config` to your feed before the first com
 Demo: start the stack above, `pnpm build`, open https://localhost:7180 and pick `bob`, `carol` (buyers, `globex-live`) or `alice`
 (back office, `acme-events`). After paying at FakePsp go back to *My orders* (FakePsp has no return URL).
 
-### End-to-end tests (Playwright, `src/js/apps/e2e`)
+### End-to-end tests (Playwright, `src/e2e`)
 ```bash
 node scripts/e2e/run.mjs --affected   # E2E-fast, only the areas this change touches (after every ticket); MODERATO_TEST_SQL set
-node scripts/e2e/run.mjs              # all: @catalog, @booking, @backoffice · --grep @booking · --full: Service Bus + Hangfire
+node scripts/e2e/run.mjs              # all: @catalog, @booking, @backoffice · --grep @booking · --full: Service Bus + Hangfire (host via tools/E2eHost)
 ```
 Builds, creates `ticketing_e2e_<random>` (migrated + seeded), starts FakeOidc, FakePsp and the host, runs Chromium, drops the
-database; logs in `artifacts/e2e/`. Paths → tags: `src/js/apps/e2e/areas.json`. First time: `npx playwright install chromium`
-in `src/js/apps/e2e`.
+database; logs in `artifacts/e2e/`. Paths → tags: `src/e2e/areas.json`. First time: `npx playwright install chromium`
+in `src/e2e`.

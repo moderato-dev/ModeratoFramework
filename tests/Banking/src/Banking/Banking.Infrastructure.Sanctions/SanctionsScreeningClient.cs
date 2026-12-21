@@ -4,17 +4,12 @@ using Moderato.Http;
 
 namespace Banking.Infrastructure.Sanctions;
 
-/// <summary>
-/// The adapter: <c>POST screenings</c> with the name, answer <c>{ "isListed": bool }</c>. A screening changes nothing on the
-/// other side, so it carries an <c>Idempotency-Key</c> and is retried like a GET. Failures (timeout, open circuit, 5xx after
-/// the retries) throw: registration fails rather than skipping the screening.
-/// </summary>
-public sealed class SanctionsScreeningClient(HttpClient http) : ISanctionsScreening
+public sealed class SanctionsScreeningClient(
+    HttpClient http
+) : ISanctionsScreening
 {
-    /// <summary>The client name: <c>Moderato:Http:Clients:sanctions</c> in configuration, and in logs and metrics.</summary>
     public const string ClientName = "sanctions";
 
-    /// <inheritdoc />
     public async Task<bool> IsListedAsync(CustomerName name, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("screenings", UriKind.Relative))
@@ -31,6 +26,9 @@ public sealed class SanctionsScreeningClient(HttpClient http) : ISanctionsScreen
 
     private sealed record ScreeningRequest(string Name);
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by System.Text.Json.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by System.Text.Json.")]
     private sealed record ScreeningResponse(bool IsListed);
 }

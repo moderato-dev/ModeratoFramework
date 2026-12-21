@@ -20,12 +20,18 @@ public sealed class TellingTheStatusOfADiscountCode
     {
         var code = Stored.Code();
 
-        Assert.Equal((DiscountCodeStatus.Active, DiscountCodeStatus.Expired), (code.StatusAt(code.ValidFrom), code.StatusAt(code.ValidUntil)));
+        Assert.Equal(
+            (DiscountCodeStatus.Active, DiscountCodeStatus.Expired),
+            (code.StatusAt(code.ValidFrom), code.StatusAt(code.ValidUntil)));
     }
 
     [Fact]
     public void An_exhausted_code_past_its_validity_is_expired() =>
-        Assert.Equal(DiscountCodeStatus.Expired, Stored.Code(maxRedemptions: 1, redemptions: [new OrderId(Guid.NewGuid())]).StatusAt(Stored.Now.AddDays(30)));
+        Assert.Equal(
+            DiscountCodeStatus.Expired,
+            Stored.Code(
+                maxRedemptions: 1,
+                redemptions: [new OrderId(Guid.NewGuid())]).StatusAt(Stored.Now.AddDays(30)));
 
     [Fact]
     public void A_code_redeemed_as_often_as_allowed_is_exhausted_with_no_uses_remaining()
@@ -41,5 +47,9 @@ public sealed class TellingTheStatusOfADiscountCode
 
     [Fact]
     public void The_remaining_uses_are_the_maximum_minus_the_redemptions() =>
-        Assert.Equal(98, Stored.Code(maxRedemptions: 100, redemptions: [new OrderId(Guid.NewGuid()), new OrderId(Guid.NewGuid())]).RemainingRedemptions);
+        Assert.Equal(
+            98,
+            Stored.Code(
+                maxRedemptions: 100,
+                redemptions: [new OrderId(Guid.NewGuid()), new OrderId(Guid.NewGuid())]).RemainingRedemptions);
 }

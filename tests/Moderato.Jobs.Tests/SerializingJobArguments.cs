@@ -5,8 +5,9 @@ using Moderato.StronglyTypedValues;
 namespace Moderato.Jobs.Tests;
 
 /// <summary>
-/// Job arguments respect required constructor parameters and nullable annotations (ADR-0042): an absent value object fails
-/// the job instead of arriving as an unvalidated <c>default</c>, and a <c>null</c> in a non-nullable member fails on enqueue.
+/// Job arguments respect required constructor parameters and nullable annotations (ADR-0042): an absent value object
+/// fails the job instead of arriving as an unvalidated <c>default</c>, and a <c>null</c> in a non-nullable member fails
+/// on enqueue.
 /// </summary>
 public sealed class SerializingJobArguments
 {
@@ -18,7 +19,8 @@ public sealed class SerializingJobArguments
 
     [Fact]
     public void A_null_in_a_non_nullable_member_is_rejected_on_enqueue() =>
-        Assert.ThrowsAny<JsonException>(() => _serializer.Serialize(new RemindArgs(ReminderCode.Create("ABC").Value, null!)));
+        Assert.ThrowsAny<JsonException>(
+            () => _serializer.Serialize(new RemindArgs(ReminderCode.Create("ABC").Value, null!)));
 
     [Fact]
     public void Complete_arguments_round_trip()
@@ -38,7 +40,8 @@ public sealed record RemindArgs(ReminderCode Code, string Note);
 [ValueObject<string>]
 public readonly partial record struct ReminderCode
 {
-    private static InvalidReminderCodeError? Validate(string value) => value.Length == 3 ? null : new InvalidReminderCodeError();
+    private static InvalidReminderCodeError? Validate(string value) =>
+        value.Length == 3 ? null : new InvalidReminderCodeError();
 }
 
 /// <summary>The reminder code is not valid.</summary>

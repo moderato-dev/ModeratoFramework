@@ -1,0 +1,28 @@
+using Banking.Application.Contracts.Customers;
+using Banking.Domain.Customers;
+using Banking.Domain.Shared.Customers;
+using Banking.Domain.Shared.Customers.Errors;
+using Moderato.Results;
+
+namespace Banking.Application.Customers;
+
+public sealed class BlockCustomerHandler(
+    ICustomerRepository customers
+)
+{
+    public async Task<Result<CustomerResponse, BlockCustomerError>> HandleAsync(
+        CustomerId customerId,
+        CancellationToken cancellationToken)
+    {
+        var customer = await customers.GetAsync(customerId, cancellationToken);
+        if (customer is null)
+            return (BlockCustomerError)new CustomerErrors.NotFound(customerId);
+
+        customer.Block();
+        var saved = await customers.SaveAsync(customer, cancellationToken);
+        if (saved.IsFailure)
+            return (BlockCustomerError)saved.Error;
+
+        return customer.ToResponse();
+    }
+}

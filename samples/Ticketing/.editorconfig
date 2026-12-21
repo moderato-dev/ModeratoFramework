@@ -9,12 +9,13 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{json,yml,yaml,bicep,bicepparam,ts,tsx,css,md}]
+[*.{json,yml,yaml,bicep,bicepparam,ts,tsx,js,mjs,cjs,css,md}]
 indent_size = 2
 
 [*.{csproj,props,targets,xml}]
 indent_size = 2
 
 [*.cs]
+max_line_length = 120
 csharp_style_namespace_declarations = file_scoped
 dotnet_sort_system_directives_first = true

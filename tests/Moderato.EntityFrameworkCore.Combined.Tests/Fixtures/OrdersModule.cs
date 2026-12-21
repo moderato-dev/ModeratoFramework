@@ -6,12 +6,12 @@ using Moderato.Contracts;
 using Moderato.Domain;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.Messaging;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 
@@ -23,8 +23,57 @@ public readonly partial record struct OrderId(long Value);
 [StronglyTypedId]
 public readonly partial record struct OrderLineId(long Value);
 
+/// <summary>The basket aggregate's ID: <c>long</c> identity, known after the insert.</summary>
+[StronglyTypedId]
+public readonly partial record struct BasketId(long Value);
+
+/// <summary>An aggregate EF Core maps directly (ADR-0050): no row class; its lines are an owned child table.</summary>
+public sealed class Basket : AggregateRoot
+{
+    private readonly List<BasketLine> _lines = [];
+
+    private Basket()
+    {
+    }
+
+    public BasketId Id { get; private set; }
+
+    public string Customer { get; private set; } = string.Empty;
+
+    public IReadOnlyList<BasketLine> Lines => _lines;
+
+    public static Basket Open(string customer) => new() { Customer = customer };
+
+    public void Rename(string customer) => Customer = customer;
+
+    public void Add(string product, int quantity) => _lines.Add(new BasketLine(product, quantity));
+
+    public void ChangeQuantity(string product, int quantity) =>
+        _lines.Single(l => l.Product == product).ChangeQuantity(quantity);
+
+    public void Remove(string product) => _lines.RemoveAll(l => l.Product == product);
+}
+
+/// <summary>A line of a basket: an owned entity in its own table, loaded and saved with the basket.</summary>
+public sealed class BasketLine
+{
+    public BasketLine(string product, int quantity)
+    {
+        Product = product;
+        Quantity = quantity;
+    }
+
+    public string Product { get; private set; }
+
+    public int Quantity { get; private set; }
+
+    internal void ChangeQuantity(int quantity) => Quantity = quantity;
+}
+
 /// <summary>The order aggregate, as far as saving needs it: its loaded version.</summary>
-public sealed class Order(long version = 0) : AggregateRoot(version);
+public sealed class Order(
+    long version = 0
+) : AggregateRoot(version);
 
 /// <summary>Published when an order is placed.</summary>
 public sealed record OrderPlacedIntegrationEvent(string Customer) : IIntegrationEvent<OrderPlacedIntegrationEvent>
@@ -56,9 +105,15 @@ public sealed class OrderLineRow
     public int Quantity { get; set; }
 }
 
-/// <summary>The orders module's DbContext with every EF Core package of the framework, as an application writes it.</summary>
-public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+/// <summary>
+/// The orders module's DbContext with every EF Core package of the framework, as an application writes it.
+/// </summary>
+public sealed class OrdersDbContext(
+    DbContextOptions<OrdersDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     public const string Schema = "orders";
 
@@ -66,9 +121,12 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, I
 
     public DbSet<OrderLineRow> Lines => Set<OrderLineRow>();
 
+    public DbSet<Basket> Baskets => Set<Basket>();
+
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseStronglyTypedValues(idCatalogs);
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.UseStronglyTypedValues(idCatalogs);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -90,19 +148,45 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, I
             line.IsTenantOwned();
             line.HasAuditColumns();
         });
+        modelBuilder.Entity<Basket>(basket =>
+        {
+            basket.ToTable("Baskets");
+            basket.Property(b => b.Customer).HasMaxLength(100);
+            basket.HasVersion();
+            basket.IsTenantOwned();
+            basket.HasAuditColumns();
+            basket.OwnsMany(b => b.Lines, line =>
+            {
+                line.ToTable("BasketLines");
+                line.WithOwner().HasForeignKey("BasketId");
+                line.Property(l => l.Product).HasMaxLength(100);
+                line.IsTenantOwned();
+                line.HasAuditColumns();
+            });
+        });
     }
 }
 
-/// <summary>Where the module's registrations go relative to each other: the pitfalls an application can run into.</summary>
+/// <summary>
+/// Where the module's registrations go relative to each other: the pitfalls an application can run into.
+/// </summary>
 public enum Registration
 {
-    /// <summary>As documented: <c>AddDbContext(...UseTenantIsolation())</c>, then <c>AddMessaging(m => m.UseEntityFrameworkOutbox().UseEntityFrameworkAuditing())</c>.</summary>
+    /// <summary>
+    /// As documented: <c>AddDbContext(...UseTenantIsolation())</c>, then <c>AddMessaging(m =>
+    /// m.UseEntityFrameworkOutbox().UseEntityFrameworkAuditing())</c>.
+    /// </summary>
     DbContextFirst,
 
-    /// <summary><c>AddMessaging(...)</c> before <c>AddDbContext(...)</c>: the audit interceptor is added before the tenant guard.</summary>
+    /// <summary>
+    /// <c>AddMessaging(...)</c> before <c>AddDbContext(...)</c>: the audit interceptor is added before the tenant
+    /// guard.
+    /// </summary>
     MessagingFirst,
 
-    /// <summary><c>AddEntityFrameworkOutbox</c> on its own (not through the messaging builder), after <c>AddMessaging</c>.</summary>
+    /// <summary>
+    /// <c>AddEntityFrameworkOutbox</c> on its own (not through the messaging builder), after <c>AddMessaging</c>.
+    /// </summary>
     OutboxOutsideMessaging,
 }
 
@@ -113,7 +197,10 @@ public static class OrdersModule
 
     public const string OrderPlaced = "orders.order-placed.v1";
 
-    public static IServiceCollection AddOrdersModule(this IServiceCollection services, string connectionString, Registration registration = Registration.DbContextFirst)
+    public static IServiceCollection AddOrdersModule(
+        this IServiceCollection services,
+        string connectionString,
+        Registration registration = Registration.DbContextFirst)
     {
         services.AddStronglyTypedValues(TestsStronglyTypedValues.Catalog);
         services.AddAuditPolicy(Name, AuditLevel.Full);

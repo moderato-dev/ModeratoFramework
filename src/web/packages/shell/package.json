@@ -1,0 +1,77 @@
+{
+  "name": "@moderato-dev/shell",
+  "version": "0.0.0-dev",
+  "description": "App shell: runtime config, cookie-BFF auth, providers, router composition of lazy features, error boundaries, forms, URL state, telemetry.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./vite": {
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tanstack/react-form": "1.33.6",
+    "browserslist": "4.30.0",
+    "browserslist-to-esbuild": "2.1.1",
+    "browserslist-useragent-regexp": "5.0.1",
+    "web-vitals": "6.2.3",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "@moderato-dev/api": "workspace:*",
+    "@moderato-dev/i18n": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
+    "@tanstack/react-query": "^5.108.0",
+    "@tanstack/react-router": "^1.171.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite": "^8.0.0"
+  },
+  "devDependencies": {
+    "@moderato-dev/api": "workspace:*",
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/i18n": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "jsdom": "31.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  }
+}

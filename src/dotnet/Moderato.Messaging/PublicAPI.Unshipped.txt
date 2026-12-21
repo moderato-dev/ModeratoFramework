@@ -86,6 +86,7 @@ static Moderato.Messaging.MessageTypeName.IsValid(string? messageType) -> bool
 static Moderato.Messaging.MessagingHostApplicationBuilderExtensions.AddModeratoMessaging(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.Messaging.MessagingServiceCollectionExtensions.AddMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! module, System.Action<Moderato.Messaging.ModuleMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Messaging.MessagingServiceCollectionExtensions.AddModeratoMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Messaging.MessagingServiceCollectionExtensions.ReplaceModeratoMessagingTransport(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Messaging.ModeratoMessagingBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Moderato.Messaging.DeliveryResult
 Moderato.Messaging.DeliveryResult.DeliveryResult() -> void
 Moderato.Messaging.DeliveryResult.Equals(Moderato.Messaging.DeliveryResult other) -> bool

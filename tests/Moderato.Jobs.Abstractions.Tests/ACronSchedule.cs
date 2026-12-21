@@ -2,7 +2,8 @@ namespace Moderato.Jobs.Abstractions.Tests;
 
 public sealed class ACronSchedule
 {
-    private static DateTimeOffset Utc(string iso) => DateTimeOffset.Parse(iso, System.Globalization.CultureInfo.InvariantCulture);
+    private static DateTimeOffset Utc(string iso) =>
+        DateTimeOffset.Parse(iso, System.Globalization.CultureInfo.InvariantCulture);
 
     private static DateTimeOffset NextUtc(string cron, string after) =>
         JobSchedule.Cron(cron).GetNextOccurrence(Utc(after), TimeZoneInfo.Utc);
@@ -23,7 +24,10 @@ public sealed class ACronSchedule
     [InlineData("10-20/5 * * * *", "2026-01-01T10:16:00Z", "2026-01-01T10:20:00Z")]
     [InlineData("50/5 * * * *", "2026-01-01T10:56:00Z", "2026-01-01T11:50:00Z")]
     [InlineData("0 0 29 2 *", "2026-01-01T00:00:00Z", "2028-02-29T00:00:00Z")]
-    public void Returns_the_first_matching_minute_strictly_after_the_given_instant(string cron, string after, string expected) =>
+    public void Returns_the_first_matching_minute_strictly_after_the_given_instant(
+        string cron,
+        string after,
+        string expected) =>
         Assert.Equal(Utc(expected), NextUtc(cron, after));
 
     [Fact]
@@ -78,5 +82,6 @@ public sealed class ACronSchedule
 
     [Fact]
     public void Default_cannot_be_evaluated() =>
-        Assert.Throws<InvalidOperationException>(() => default(JobSchedule).GetNextOccurrence(Utc("2026-01-01T00:00:00Z"), TimeZoneInfo.Utc));
+        Assert.Throws<InvalidOperationException>(
+            () => default(JobSchedule).GetNextOccurrence(Utc("2026-01-01T00:00:00Z"), TimeZoneInfo.Utc));
 }

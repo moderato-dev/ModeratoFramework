@@ -1,12 +1,14 @@
 using System.Net;
+using Moderato.Contracts;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Contracts;
 
 namespace Reservations.IntegrationTests.DiscountCodes;
 
 [Trait("Category", "slow")]
-public sealed class FindDiscountCodesOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class FindDiscountCodesOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private const string Route = "/api/reservations/discount-codes";
 
@@ -18,22 +20,36 @@ public sealed class FindDiscountCodesOverHttp(ReservationsApi api) : IClassFixtu
         var alpha = await api.CreateCodeAsync($"{prefix}-ALPHA");
         var gone = await api.CreateCodeAsync($"{prefix}-GONE");
         using var marketing = api.Marketing();
-        using var deactivated = await marketing.SendAsync(HttpMethod.Post, $"/api/reservations/discount-codes/{gone.DiscountCodeId}/deactivate");
+        using var deactivated = await marketing.SendAsync(
+            HttpMethod.Post,
+            $"/api/reservations/discount-codes/{gone.DiscountCodeId}/deactivate");
 
-        using var all = await marketing.QueryAsync(Route, new FindDiscountCodesQuery { CodeStartsWith = ReservationsCalls.LowerCase(prefix) });
-        using var active = await marketing.QueryAsync(Route, new FindDiscountCodesQuery { CodeStartsWith = prefix, IsActive = true });
+        using var all = await marketing.QueryAsync(
+            Route,
+            new FindDiscountCodesQuery { CodeStartsWith = ReservationsCalls.LowerCase(prefix) });
+        using var active = await marketing.QueryAsync(
+            Route,
+            new FindDiscountCodesQuery { CodeStartsWith = prefix, IsActive = true });
 
-        Assert.Equal([alpha.Code, beta.Code, gone.Code], (await all.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(item => item.Code));
-        Assert.Equal([alpha.Code, beta.Code], (await active.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(item => item.Code));
+        Assert.Equal(
+            [alpha.Code, beta.Code, gone.Code],
+            (await all.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(item => item.Code));
+        Assert.Equal(
+            [alpha.Code, beta.Code],
+            (await active.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(item => item.Code));
     }
 
     [Fact]
     public async Task Readers_find_codes_but_never_another_tenants()
     {
-        var globexCode = await api.CreateCodeAsync(ReservationsCalls.UniqueCode("HIDDEN"), tenant: ReservationsApi.Globex);
+        var globexCode = await api.CreateCodeAsync(
+            ReservationsCalls.UniqueCode("HIDDEN"),
+            tenant: ReservationsApi.Globex);
         using var reader = api.Reader();
 
-        using var response = await reader.QueryAsync(Route, new FindDiscountCodesQuery { CodeStartsWith = globexCode.Code });
+        using var response = await reader.QueryAsync(
+            Route,
+            new FindDiscountCodesQuery { CodeStartsWith = globexCode.Code });
 
         Assert.Empty((await response.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items);
     }

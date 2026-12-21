@@ -10,7 +10,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 ## Types
 |Type|Use|
 |-|-|
-|`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case|
+|`IEndpoint`|`static abstract void Map(IEndpointRouteBuilder app)`: one class per use case; handler inline, binding explicit (MOD0801/MOD0802)|
 |`IModuleWithEndpoints`|`void MapEndpoints(IEndpointRouteBuilder app)`; implemented next to `IModule`|
 |`EndpointRouteBuilderExtensions`|`Map<TEndpoint>()` (chains), `MapQuery(pattern, handler)`, `MapModules()`|
 |`PageDefaults.WithPageDefaults()`|Missing `[AsParameters]` `PageRequest` query values get the property's initial value: initializers, and the default of any other non-nullable value type (a `bool` filter), which ASP.NET Core would otherwise require (bodiless 400) (MapModules applies it per module)|
@@ -18,6 +18,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`PermissionOptions`|`ClaimType` (default `permission`), `Permissions` (all registered, ordered)|
 |`AnyPermissionEndpointConventionBuilderExtensions`|`RequireAnyPermission(params string[])`: authenticated user with at least one of them (claim `ClaimType`); anonymous 401, none 403. Two `RequireAuthorization(p)` calls require both|
 |`NoSignInServiceCollectionExtensions.AddModeratoNoSignIn`|App without user sign-in (`--auth none`, ADR-0036): one default scheme that never signs in; challenge 401, forbid 403, both Problem Details. Without a scheme an anonymous call to a protected endpoint fails with 500. Allow-anonymous endpoints are unaffected|
+|`ISignInPipeline`|How a sign-in package plugs into `UseModerato()` ([Moderato.Hosting](Moderato.Hosting.md)): `UseAfterAuthentication(app)` (middleware right after `UseAuthentication()`), `MapEndpoints(app)` (its endpoints; returns the builder `MapModules()` mounts on). One per host; the BFF's comes with `AddModeratoBff()`|
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
 |`ModuleRoutes`|`DefaultPrefix(module)` (`/api/<kebab>`; an `IFrameworkModule` `/api/moderato/<kebab>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(module, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
 |`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|
@@ -25,27 +26,24 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 
 ## Use
 ```csharp
-// Route value is the typed ID (IParsable)
+// Inline lambda, a binding source on every parameter (MOD0801/MOD0802); route value is the typed ID (IParsable)
 public sealed class GetCustomerEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapGet("/customers/{customerId}", Handle)
+        app.MapGet("/customers/{customerId}", ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler,
+            CancellationToken cancellationToken) => handler.HandleAsync(customerId, cancellationToken).ToOk())
            .WithName("GetCustomer")
            .RequireAuthorization(BankingPermissions.AccountsRead);
-
-    private static Ok<CustomerResponse> Handle(CustomerId customerId) =>
-        TypedResults.Ok(new CustomerResponse { CustomerId = customerId, Name = "Jan Janssens" });
 }
 
 // HTTP QUERY with a JSON body: complex searches
 public sealed class EligibleCustomersEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapQuery("/customers/eligible-for-account", Handle)
+        app.MapQuery("/customers/eligible-for-account", async ([FromBody] EligibleCustomersQuery query,
+            [FromServices] EligibleCustomersHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("EligibleCustomersForAccount");
-
-    private static Ok<PagedResult<string>> Handle(EligibleCustomersQuery query) =>
-        TypedResults.Ok(PagedResult.Create<string>([query.Search ?? "all"], query, totalItems: 1));
 }
 
 // The module: the framework makes the group, the module lists its endpoints

@@ -2,36 +2,41 @@
 
 ## Result (ADR-0002, ADR-0018)
 - `Result<T, TError>` (with value) and `Result<TError>` (without); `TError` = C# 15 `union` of the operation's errors → compiler-checked exhaustive `switch`. No untyped `Result`.
-- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerNotFoundError(id);`.
-- Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms, except `_ => problems.From(error)` / `MessageOutcome.From(error)`). Check `IsFailure`, return early; `Match` for the final mapping.
+- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerErrors.NotFound(id);`.
+- Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms, except `_ => Problems.From(error)` / `MessageOutcome.From(error)`). Check `IsFailure`, return early; `Match` for the final mapping.
 - Expected failure (rule, external 404) → result. Unexpected (bug, unreachable after retries) → exception → generic 500.
 
 ## Unions: rule union and use-case union
 <!-- snippet: open-account-rule-error open-account-error -->
 ```csharp
-// Banking.Domain.Shared/Accounts/OpenAccountRuleError.cs — the aggregate's rules.
-public union OpenAccountRuleError(CustomerBlockedError, MaxAccountsReachedError);
+// Banking.Domain.Shared/Accounts/Errors/OpenAccountRuleError.cs — the aggregate's rules.
+public union OpenAccountRuleError(CustomerErrors.Blocked, AccountErrors.MaxReached);
 
-// Banking.Domain.Shared/Accounts/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
-public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError, CustomerBlockedError, MaxAccountsReachedError)
+// Banking.Domain.Shared/Accounts/Errors/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
+public union OpenAccountError(
+    AccountErrors.InvalidName,
+    CustomerErrors.NotFound,
+    CustomerErrors.Blocked,
+    AccountErrors.MaxReached)
 {
     // Widening: a new rule error fails the build here until it is added above.
     public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
     {
-        CustomerBlockedError e => e,
-        MaxAccountsReachedError e => e,
+        CustomerErrors.Blocked e => e,
+        AccountErrors.MaxReached e => e,
     };
 }
 ```
-- Handler: `if (opened.IsFailure) return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
+- Handler: `if (opened.IsFailure)` + newline + `return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
 - Union → union only through the widening operator, never an inline `switch` in a handler: after `x is { } broken` on a nullable union, CA1508 calls every inline arm "always true" (a false positive); `return (OpenAccountError)broken;` is clean.
 - Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none).
 
 ## Domain errors
+- Bundled per aggregate: `public static partial class OrderErrors { public sealed record NotFound(OrderId OrderId) : NotFoundError("orders.not-found"); }`, used as `new OrderErrors.NotFound(id)`; names are short (no aggregate prefix, no `Error` suffix) and cannot clash across aggregates. MODS0003 suppresses CA1034 on them; `FoldersFollowTheAggregate` lists an error outside an `*Errors` class. Use-case unions stay top-level (`PlaceOrderError`). `partial`: the feature template adds its placeholder error as a part (`OrderErrors.CancelOrder.cs`); move real errors into `OrderErrors.cs`.
 - `sealed record X(...) : <Kind>("<area>.<kebab-code>")`; code = translation key (`customers.blocked`); extra typed parameters (`Actual`, `Maximum`). A reason parameter is an enum.
 - Every error derives from one error kind (MOD0107). The kind says what went wrong in domain terms; the boundary decides the answer. Parameters carry domain identity (`AccountId`), never request field names.
 
-|Kind|When|`problems.From`|`MessageOutcome.From`|
+|Kind|When|`Problems.From`|`MessageOutcome.From`|
 |-|-|-|-|
 |`NotFoundError`|The object of the operation is missing, or the caller may not know it (authorization, other tenant)|404|Reject|
 |`InvalidReferenceError`|An object the input refers to is missing or hidden|422|Reject|
@@ -65,15 +70,15 @@ Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`
 403 vs 404: existence sensitive → 404; otherwise 403.
 
 ## Problem Details (RFC 9457)
-- Endpoint maps by kind: `error => problems.From(error)` (`IProblemFactory`). Override single errors in a switch, the rest by kind; the boundary names the field:
+- Endpoint answers in one expression; errors map by kind: `handler.HandleAsync(...).ToOk()` (200), `.ToCreated("GetAccount", ok => new { accountId = ok.AccountId })` (201 + `Location`), `.ToNoContent()` (204), `.ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context))` (any other success). Override single errors in the `error` argument, the rest by kind; the boundary names the field:
 ```csharp
-error => error switch
+.ToCreated("GetAccount", ok => new { accountId = ok.AccountId }, error => error switch
 {
-    InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),   // 400 on the field
-    _ => problems.From(error),
-}
+    AccountErrors.InvalidName e => Problems.Validation(e, nameof(OpenAccountRequest.Name)),   // 400 on the field
+    _ => Problems.From(error),
+})
 ```
-- Other overrides: `problems.Create(e, StatusCodes.Status422UnprocessableEntity)` (e.g. a PATCH value the domain refuses). Keep `.ProducesProblem(...)` in step with the kinds the union holds.
+- Other overrides: `Problems.Create(e, StatusCodes.Status422UnprocessableEntity)` (e.g. a PATCH value the domain refuses). Keep `.ProducesProblem(...)` in step with the kinds the union holds.
 - Business error adds `code`, `parameters`, `messageKey`, translated `detail` (`Accept-Language`), `traceId`.
 ```json
 {"type":"https://docs.example.com/errors/accounts.max-reached","status":422,

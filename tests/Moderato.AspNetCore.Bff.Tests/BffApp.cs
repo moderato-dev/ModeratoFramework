@@ -16,10 +16,11 @@ using Moderato.MultiTenancy.Abstractions;
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>
-/// The app as the template wires it: one host for API and BFF, the pipeline order of the package doc, tenants <c>acme</c> and
-/// <c>globex</c>, Keycloak-style role mapping (<c>teller</c>, <c>auditor</c>), module endpoints under a group with
-/// <see cref="BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader{TBuilder}"/>, and the fake identity provider
-/// (<see cref="FakeOidcProvider"/>) as the OIDC back channel. Time is fake, started at the real clock: ID token lifetimes are checked against the real clock.
+/// The app as the template wires it: one host for API and BFF, the pipeline order of the package doc, tenants
+/// <c>acme</c> and <c>globex</c>, Keycloak-style role mapping (<c>teller</c>, <c>auditor</c>), module endpoints under a
+/// group with <see cref="BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader{TBuilder}"/>, and the fake
+/// identity provider (<see cref="FakeOidcProvider"/>) as the OIDC back channel. Time is fake, started at the real
+/// clock: ID token lifetimes are checked against the real clock.
 /// </summary>
 internal sealed class BffApp : IAsyncDisposable
 {
@@ -31,7 +32,11 @@ internal sealed class BffApp : IAsyncDisposable
     private readonly WebApplication _app;
     private readonly HttpMessageHandler _backchannel;
 
-    private BffApp(WebApplication app, FakeOidcProvider identityProvider, HttpMessageHandler backchannel, FakeTimeProvider time)
+    private BffApp(
+        WebApplication app,
+        FakeOidcProvider identityProvider,
+        HttpMessageHandler backchannel,
+        FakeTimeProvider time)
     {
         _app = app;
         IdentityProvider = identityProvider;
@@ -45,7 +50,12 @@ internal sealed class BffApp : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<BffApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<BffOptions>? configure = null, Action<WebApplicationBuilder>? arrange = null, string environmentName = "Testing", bool hasSessionStore = true)
+    public static async Task<BffApp> StartAsync(
+        IReadOnlyDictionary<string, string?>? settings = null,
+        Action<BffOptions>? configure = null,
+        Action<WebApplicationBuilder>? arrange = null,
+        string environmentName = "Testing",
+        bool hasSessionStore = true)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
@@ -66,7 +76,8 @@ internal sealed class BffApp : IAsyncDisposable
             ["Moderato:MultiTenancy:Tenants:1:Id"] = "globex",
             ["Moderato:MultiTenancy:Tenants:1:Name"] = "Globex",
         });
-        if (settings is not null) builder.Configuration.AddInMemoryCollection(settings);
+        if (settings is not null)
+            builder.Configuration.AddInMemoryCollection(settings);
 
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddModeratoMultiTenancy(builder.Configuration);
@@ -77,7 +88,8 @@ internal sealed class BffApp : IAsyncDisposable
         builder.Services.Configure<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme, options =>
         {
             options.BackchannelHttpHandler = backchannel;
-            // IdentityModel checks token lifetimes against the real clock; this isolated test runs on the fixture's clock.
+            // IdentityModel checks token lifetimes against the real clock; this isolated test runs on the fixture's
+            // clock.
             options.TokenValidationParameters.LifetimeValidator = (notBefore, expires, _, parameters) =>
             {
                 var now = time.GetUtcNow().UtcDateTime;
@@ -88,27 +100,40 @@ internal sealed class BffApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddRateLimiter(_ => { });   // the host's UseRateLimiter needs the services; the local sign-in adds its policy
+        // the host's UseRateLimiter needs the services; the local sign-in adds its policy
+        builder.Services.AddRateLimiter(_ => { });
         builder.Services.AddModeratoTenantResolution();
-        if (hasSessionStore) builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));   // the real stores run on the real clock
+        if (hasSessionStore)
+            // the real stores run on the real clock
+            builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));
         arrange?.Invoke(builder);
 
         var app = builder.Build();
+        // as UseModerato() (Moderato.Hosting) runs it
+        var signIn = app.Services.GetRequiredService<ISignInPipeline>();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
-        app.UseRateLimiter();
-        app.UseModeratoBff();
+        signIn.UseAfterAuthentication(app);
         app.UseModeratoCurrentUser();
         app.UseModeratoTenantResolution();
         app.UseAuthorization();
 
-        app.MapModeratoBff();
-        var modules = app.MapGroup("").RequireBffCsrfHeader();
-        modules.MapGet("/accounts", (ITenantContext tenant, ICurrentUser user) => TypedResults.Ok(new AccountsResponse(tenant.TenantId?.ToString(), user.UserId)))
+        var modules = signIn.MapEndpoints(app);
+        modules.MapGet(
+            "/accounts",
+            (ITenantContext tenant, ICurrentUser user) => TypedResults.Ok(
+                new AccountsResponse(tenant.TenantId?.ToString(), user.UserId)))
             .RequireAuthorization(ReadAccounts);
         modules.MapPost("/accounts", () => TypedResults.NoContent()).RequireAuthorization(OpenAccounts);
-        modules.MapGet("/session-claims", (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(user.Claims.Select(claim => claim.Type))).RequireAuthorization().SkipTenantResolution();
-        modules.MapGet("/session-scheme", (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(user.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value)).RequireAuthorization();
+        modules.MapGet(
+            "/session-claims",
+            (
+                System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(
+                    user.Claims.Select(claim => claim.Type))).RequireAuthorization().SkipTenantResolution();
+        modules.MapGet(
+            "/session-scheme",
+            (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(
+                user.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value)).RequireAuthorization();
         modules.MapQuery("/accounts", () => TypedResults.Ok()).RequireAuthorization(ReadAccounts);
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();
         app.MapGet("/not-an-api", () => TypedResults.Ok("page")).AllowAnonymous();
@@ -117,18 +142,26 @@ internal sealed class BffApp : IAsyncDisposable
         return new BffApp(app, identityProvider, backchannel, time);
     }
 
-    /// <summary>The ticket the session store holds for the browser's cookie (the cookie itself carries only the session key).</summary>
+    /// <summary>
+    /// The ticket the session store holds for the browser's cookie (the cookie itself carries only the session key).
+    /// </summary>
     public async Task<Microsoft.AspNetCore.Authentication.AuthenticationTicket> StoredTicketAsync(Browser browser)
     {
-        var options = Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>().Get(BffDefaults.CookieScheme);
-        var stub = options.TicketDataFormat.Unprotect(Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Value)!;
+        var options = Services
+            .GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<
+                Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>()
+            .Get(BffDefaults.CookieScheme);
+        var stub = options.TicketDataFormat.Unprotect(
+            Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Value)!;
         var key = stub.Principal.FindFirst("Microsoft.AspNetCore.Authentication.Cookies-SessionId")!.Value;
         return (await options.SessionStore!.RetrieveAsync(key))!;
     }
 
     public Browser CreateBrowser() => new(_app.GetTestServer(), Time);
 
-    /// <summary>The whole sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's response.</summary>
+    /// <summary>
+    /// The whole sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's response.
+    /// </summary>
     public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user, string returnUrl = "/")
     {
         using var login = await browser.NavigateAsync("/bff/login?returnUrl=" + Uri.EscapeDataString(returnUrl));

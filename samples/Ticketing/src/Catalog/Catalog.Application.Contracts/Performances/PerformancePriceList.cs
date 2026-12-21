@@ -6,4 +6,7 @@ namespace Catalog.Application.Contracts.Performances;
 /// <param name="PerformanceId">The performance.</param>
 /// <param name="State">Its state: the prices are final from <see cref="PerformanceState.OnSale"/> on.</param>
 /// <param name="Prices">The prices (complete once on sale).</param>
-public sealed record PerformancePriceList(PerformanceId PerformanceId, PerformanceState State, IReadOnlyList<PerformancePrice> Prices);
+public sealed record PerformancePriceList(
+    PerformanceId PerformanceId,
+    PerformanceState State,
+    IReadOnlyList<PerformancePrice> Prices);

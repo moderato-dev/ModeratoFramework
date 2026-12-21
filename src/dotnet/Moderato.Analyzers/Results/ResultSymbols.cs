@@ -2,7 +2,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Analyzers.Results;
 
-/// <summary>The Moderato.Results symbols of one compilation; members are null when the package is not referenced.</summary>
+/// <summary>
+/// The Moderato.Results symbols of one compilation; members are null when the package is not referenced.
+/// </summary>
 internal sealed class ResultSymbols
 {
     private const int MaxUnionDepth = 4;
@@ -13,8 +15,12 @@ internal sealed class ResultSymbols
         ErrorOnlyResult = compilation.GetTypeByMetadataName(ResultTypeNames.ErrorOnlyResult);
         ValueResult = compilation.GetTypeByMetadataName(ResultTypeNames.ValueResult);
         DomainError = compilation.GetTypeByMetadataName(ResultTypeNames.DomainError);
-        ErrorKinds = [.. ResultTypeNames.ErrorKinds.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()];
-        ErrorKindMappers = [.. ResultTypeNames.ErrorKindMappers.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()];
+        ErrorKinds = [
+            .. ResultTypeNames.ErrorKinds.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()
+        ];
+        ErrorKindMappers = [
+            .. ResultTypeNames.ErrorKindMappers.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()
+        ];
         Task = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task`1");
         ValueTask = compilation.GetTypeByMetadataName("System.Threading.Tasks.ValueTask`1");
     }
@@ -37,11 +43,14 @@ internal sealed class ResultSymbols
 
     public static ResultSymbols Create(Compilation compilation) => new(compilation);
 
-    /// <summary>The type, its nullable form, or a <c>Task</c>/<c>ValueTask</c> of it carries <c>[MustUse]</c>.</summary>
+    /// <summary>
+    /// The type, its nullable form, or a <c>Task</c>/<c>ValueTask</c> of it carries <c>[MustUse]</c>.
+    /// </summary>
     public bool IsMustUseOrTaskOfMustUse(ITypeSymbol? type)
     {
         if (type is not INamedTypeSymbol named)
             return false;
+
         if (IsMustUse(named))
             return true;
 
@@ -67,7 +76,9 @@ internal sealed class ResultSymbols
     }
 
     public bool IsResult(ITypeSymbol? type) =>
-        type is not null && (Equal(type.OriginalDefinition, ErrorOnlyResult) || Equal(type.OriginalDefinition, ValueResult));
+        type is not null && (Equal(type.OriginalDefinition, ErrorOnlyResult) || Equal(
+            type.OriginalDefinition,
+            ValueResult));
 
     public bool IsValueResult(ITypeSymbol? type) => type is not null && Equal(type.OriginalDefinition, ValueResult);
 
@@ -86,7 +97,9 @@ internal sealed class ResultSymbols
         return false;
     }
 
-    /// <summary>Derives (directly or not) from one of the error kinds <c>NotFoundError</c>, <c>InvalidReferenceError</c>, ….</summary>
+    /// <summary>
+    /// Derives (directly or not) from one of the error kinds <c>NotFoundError</c>, <c>InvalidReferenceError</c>, ….
+    /// </summary>
     public bool DerivesFromErrorKind(ITypeSymbol type)
     {
         for (var current = type.BaseType; current is not null; current = current.BaseType)

@@ -7,7 +7,9 @@ namespace Moderato.AspNetCore.Idempotency;
 /// handler's changes are not rolled back on abandon), lost on restart. Expired records are swept on access.
 /// </summary>
 /// <param name="time">The clock of expiry.</param>
-public sealed class InMemoryIdempotencyStore(TimeProvider time) : IIdempotencyStore
+public sealed class InMemoryIdempotencyStore(
+    TimeProvider time
+) : IIdempotencyStore
 {
     private static readonly TimeSpan SweepInterval = TimeSpan.FromMinutes(1);
 
@@ -29,7 +31,10 @@ public sealed class InMemoryIdempotencyStore(TimeProvider time) : IIdempotencySt
                 return Task.FromResult(entry switch
                 {
                     { Response: null } => IdempotencyClaim.InFlight,
-                    _ when !string.Equals(entry.RequestHash, request.RequestHash, StringComparison.Ordinal) => IdempotencyClaim.KeyReused,
+                    _ when !string.Equals(
+                        entry.RequestHash,
+                        request.RequestHash,
+                        StringComparison.Ordinal) => IdempotencyClaim.KeyReused,
                     _ => IdempotencyClaim.Completed(entry.Response),
                 });
             }
@@ -48,7 +53,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider time) : IIdempotencySt
         lock (_lock)
         {
             if (!_entries.TryGetValue(key.Id, out var entry) || entry.Response is not null)
-                throw new InvalidOperationException("Only a key this store claimed and did not complete can be completed.");
+                throw new InvalidOperationException(
+                    "Only a key this store claimed and did not complete can be completed.");
 
             var copy = new IdempotentResponse(
                 response.StatusCode,
@@ -67,7 +73,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider time) : IIdempotencySt
 
         lock (_lock)
         {
-            if (_entries.TryGetValue(key.Id, out var entry) && entry.Response is null) _entries.Remove(key.Id);
+            if (_entries.TryGetValue(key.Id, out var entry) && entry.Response is null)
+                _entries.Remove(key.Id);
         }
 
         return Task.CompletedTask;
@@ -75,7 +82,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider time) : IIdempotencySt
 
     private void Sweep(DateTimeOffset now)
     {
-        if (now < _nextSweep) return;
+        if (now < _nextSweep)
+            return;
 
         _nextSweep = now + SweepInterval;
         foreach (var expired in _entries.Where(pair => pair.Value.ExpiresAt <= now).Select(pair => pair.Key).ToList())

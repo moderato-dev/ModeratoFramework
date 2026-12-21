@@ -7,18 +7,27 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests;
 
-/// <summary>Tenant column strategy against SQL Server: another tenant's rows do not exist for this scope (404).</summary>
+/// <summary>
+/// Tenant column strategy against SQL Server: another tenant's rows do not exist for this scope (404).
+/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<NotesDatabase>
+public sealed class IsolatingTenantData(
+    NotesDatabase database
+) : IClassFixture<NotesDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    private async Task<NoteRow> AddNoteAsync(TenantId tenantId, string text, long? folderId = null, params string[] comments)
+    private async Task<NoteRow> AddNoteAsync(
+        TenantId tenantId,
+        string text,
+        long? folderId = null,
+        params string[] comments)
     {
         await using var db = database.CreateContext(tenantId);
         var note = new NoteRow { Text = text, FolderId = folderId };
-        foreach (var comment in comments) note.Comments.Add(new CommentRow { Text = comment });
+        foreach (var comment in comments)
+            note.Comments.Add(new CommentRow { Text = comment });
         db.Notes.Add(note);
         await db.SaveChangesAsync(Cancellation);
         return note;
@@ -69,7 +78,9 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
         await PlantForeignCommentAsync(ours.Id);
         await using var db = database.CreateContext(Tenants.Acme);
 
-        var loaded = await db.Folders.Include(f => f.Notes).ThenInclude(n => n.Comments).SingleAsync(f => f.Id == folderId, Cancellation);
+        var loaded = await db.Folders.Include(f => f.Notes).ThenInclude(n => n.Comments).SingleAsync(
+            f => f.Id == folderId,
+            Cancellation);
 
         var note = Assert.Single(loaded.Notes);
         Assert.Equal("Ours", note.Text);
@@ -81,7 +92,9 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
     {
         await using var connection = new SqlConnection(database.Database.ConnectionString);
         await connection.OpenAsync(Cancellation);
-        await using var command = new SqlCommand("INSERT notes.Comments (NoteId, Text, TenantId) VALUES (@noteId, 'Planted', 'globex')", connection);
+        await using var command = new SqlCommand(
+            "INSERT notes.Comments (NoteId, Text, TenantId) VALUES (@noteId, 'Planted', 'globex')",
+            connection);
         command.Parameters.AddWithValue("@noteId", noteId);
         await command.ExecuteNonQueryAsync(Cancellation);
     }
@@ -92,7 +105,8 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
         var acmeNote = await AddNoteAsync(Tenants.Acme, "Scoped acme");
         var globexNote = await AddNoteAsync(Tenants.Globex, "Scoped globex");
         var services = new ServiceCollection().AddModeratoMultiTenancy();
-        services.AddDbContext<NotesDbContext>(options => options.UseSqlServer(database.Database.ConnectionString).UseTenantIsolation());
+        services.AddDbContext<NotesDbContext>(
+            options => options.UseSqlServer(database.Database.ConnectionString).UseTenantIsolation());
         await using var provider = services.BuildServiceProvider(validateScopes: true);
 
         async Task<(IReadOnlyList<long> Ids, object Model)> ReadAsync(TenantId tenantId)
@@ -100,7 +114,8 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
             await using var scope = provider.CreateAsyncScope();
             scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenantId);
             var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
-            var ids = await db.Notes.Where(n => n.Id == acmeNote.Id || n.Id == globexNote.Id).Select(n => n.Id).ToListAsync(Cancellation);
+            var ids = await db.Notes.Where(
+                n => n.Id == acmeNote.Id || n.Id == globexNote.Id).Select(n => n.Id).ToListAsync(Cancellation);
             return (ids, db.Model);
         }
 
@@ -154,7 +169,8 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
         using var maintenance = db.TenantIsolation.BypassForHostMaintenance("Test: backfill notes of every tenant");
 
         var notes = await db.Notes.Where(n => n.Id == acmeNote.Id || n.Id == globexNote.Id).ToListAsync(Cancellation);
-        foreach (var note in notes) note.Text = "Backfilled";
+        foreach (var note in notes)
+            note.Text = "Backfilled";
         var added = new NoteRow { Text = "Seeded for globex" };
         db.Notes.Add(added);
         db.Entry(added).Property(TenantOwnership.TenantIdProperty).CurrentValue = Tenants.Globex;

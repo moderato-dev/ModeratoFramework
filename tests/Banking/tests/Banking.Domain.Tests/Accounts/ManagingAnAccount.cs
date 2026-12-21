@@ -1,5 +1,7 @@
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
+using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Contracts;
 using Moderato.Testing;
 
 namespace Banking.Domain.Tests.Accounts;
@@ -22,12 +24,14 @@ public sealed class ManagingAnAccount
     [InlineData("   ", AccountNameProblem.Empty)]
     [InlineData("Savings <script>", AccountNameProblem.InvalidCharacters)]
     public void An_account_name_is_required_and_plain(string name, AccountNameProblem problem) =>
-        Assert.Equal(problem, AccountName.Create(name).AssertFailure().Is<InvalidAccountNameError>().Reason);
+        Assert.Equal(problem, AccountName.Create(name).AssertFailure().Is<AccountErrors.InvalidName>().Reason);
 
     [Fact]
     public void An_account_name_is_at_most_the_maximum_length() =>
-        Assert.Equal(AccountNameProblem.TooLong,
-            AccountName.Create(new string('a', AccountConstants.NameMaxLength + 1)).AssertFailure().Is<InvalidAccountNameError>().Reason);
+        Assert.Equal(
+            AccountNameProblem.TooLong,
+            AccountName.Create(
+                new string('a', StringLengths.Name + 1)).AssertFailure().Is<AccountErrors.InvalidName>().Reason);
 
     [Fact]
     public void The_withdrawal_limit_changes_within_its_bounds()
@@ -45,7 +49,7 @@ public sealed class ManagingAnAccount
     [InlineData(10.001)]
     public void A_withdrawal_limit_outside_its_bounds_is_refused(decimal limit) =>
         Assert.Equal(AccountConstants.MaxWithdrawalLimit,
-            WithdrawalLimit.Create(limit).AssertFailure().Is<InvalidWithdrawalLimitError>().Maximum);
+            WithdrawalLimit.Create(limit).AssertFailure().Is<AccountErrors.InvalidWithdrawalLimit>().Maximum);
 
     [Fact]
     public void A_closed_account_cannot_be_renamed_or_changed()
@@ -53,8 +57,8 @@ public sealed class ManagingAnAccount
         var account = MovingMoney.OpenAccount();
         account.Close().AssertSuccess();
 
-        account.Rename(AccountName.Create("Other").AssertSuccess()).AssertFailure().Is<AccountClosedError>();
-        account.ChangeWithdrawalLimit(WithdrawalLimit.Default).AssertFailure().Is<AccountClosedError>();
+        account.Rename(AccountName.Create("Other").AssertSuccess()).AssertFailure().Is<AccountErrors.Closed>();
+        account.ChangeWithdrawalLimit(WithdrawalLimit.Default).AssertFailure().Is<AccountErrors.Closed>();
     }
 
     [Fact]
@@ -62,7 +66,7 @@ public sealed class ManagingAnAccount
     {
         var account = MovingMoney.OpenAccount(balance: 12.5m);
 
-        var error = account.Close().AssertFailure().Is<AccountNotEmptyError>();
+        var error = account.Close().AssertFailure().Is<AccountErrors.NotEmpty>();
 
         Assert.Equal((12.5m, false), (error.Balance, account.IsClosed));
     }

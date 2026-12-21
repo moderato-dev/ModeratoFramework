@@ -15,14 +15,14 @@ Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; co
 Devcontainer: `.devcontainer/Dockerfile` builds `FROM` the Moderato base image at this app's Moderato version; add app tools below it. The image is private: `docker login ghcr.io` with a read-only token (`read:packages`) first.
 
 ## Frontend
-`src/js` is a pnpm workspace (React, Vite, Turborepo): `apps/web` and one package per feature in `features/`.
+The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
 ```bash
 dotnet build                      # writes the OpenAPI document the client is generated from
 pnpm install
-pnpm api:generate                 # src/js/apps/web/src/api/generated; `pnpm api:check` fails on drift
-pnpm build                        # then dotnet run serves src/js/apps/web/dist (Host:FrontendPath, else wwwroot)
+pnpm api:generate                 # src/web-api (@moderatoapp/api/<module>); `pnpm api:check` fails on drift
+pnpm build                        # then dotnet run serves src/web/dist (Moderato:Frontend:Path, else wwwroot)
 pnpm --filter @moderatoapp/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name> <Module>    # new feature package; register it in apps/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in src/web/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
@@ -37,9 +37,10 @@ Generated with `--auth windows` (ADR-0036).
 <!--#else -->
 Generated with `--auth local` (ADR-0036).
 <!--#endif -->
-`Host:Authentication` = `Bff` (default) or `JwtBearer` (`Authentication:Schemes:Bearer`, for a frontend hosted elsewhere).
-<!--#if (authFake || authOidc) -->
-With `JwtBearer` the Bearer settings (`Authentication:Schemes:Bearer`: authority and audience) must be set: the generated settings only configure the BFF.
+<!--#if (bearer) -->
+The API takes bearer tokens only (`--api-auth bearer`: `builder.AddModeratoBearer()` in `Program.cs`, settings `Authentication:Schemes:Bearer`: authority and audience), for a frontend hosted elsewhere. The cookie BFF instead: `builder.AddModeratoBff()` and the `Moderato.AspNetCore.Bff` package.
+<!--#else -->
+The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.cs`). Bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` packages and their lines; settings `Authentication:Schemes:Bearer` (authority and audience).
 <!--#endif -->
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
@@ -97,12 +98,12 @@ client let everything through. Adding sign-in later: regenerate with `--auth oid
 ```bash
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
-node scripts/e2e/run.mjs --affected     # Playwright flows (src/js/apps/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
+node scripts/e2e/run.mjs --affected     # Playwright flows (src/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
 
 ## Migrate
-`src/ModeratoApp.Migrator` migrates every database before the new version of the host starts, with an identity that may run DDL (the host needs data rights only). Each module has its own version table. In Development (`dotnet run --project src/ModeratoApp.Migrator`) it creates a database that is missing; elsewhere the database is the infrastructure's. Any runner that starts a process or a container runs it: a pipeline step (`dotnet ModeratoApp.Migrator.dll`) or a container job (e.g. an Azure Container Apps job) before the host's new revision. Schema changes go expand → contract: add first, drop or rename only in a later release than the code that stops using it.
+`src/ModeratoApp.Migrator` migrates every database before the new version of the host starts, with an identity that may run DDL (the host needs data rights only). Each module has its own version table. In Development (`dotnet run --project src/ModeratoApp.Migrator`) it creates a database that is missing; elsewhere the database is the infrastructure's. Any runner that starts a process or a container runs it: a pipeline step (`dotnet ModeratoApp.Migrator.dll`) or a container job (e.g. an Azure Container Apps job) before the host's new revision. Schema changes go expand → contract: add first, drop or rename only in a later release than the code that stops using it. `Program.cs` is one line (`ModeratoMigrator.RunAsync`); `DatabaseMigrations.Configure` lists the steps. Schema only: no app services, so no demo data (that is the host's `seed`, below). Connection strings (`ConnectionStrings:<Module>`, else `Default`; authentication inside the connection string; the runner's identity needs DDL rights): the `Moderato.Migrations` package doc.
 
 `dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
 
@@ -110,10 +111,13 @@ node scripts/e2e/run.mjs --affected     # Playwright flows (src/js/apps/e2e) aga
 Each host registers its own modules and adapters in its `AppModules.cs` (`Program.cs` calls `builder.AddAppModules()`).
 `builder.AddReferencedModules()` there adds every module the host references (generated at compile time: `AppModules.g.cs`);
 a host that runs a subset: copy the generated lines in place of the call and delete the others (a convention test checks that
-every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `HostSettings.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
-Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with `--worker` (`src/ModeratoApp.Worker`,
-its own `AppModules.cs`, no HTTP), set `Host:BackgroundWork=Worker`, `Host:MessagingTransport=AzureServiceBus` and `Host:JobsAdapter=Hangfire`
-in the web host, and run the worker as its own process (`dotnet run --project src/ModeratoApp.Worker`; emulator: `docker compose --profile servicebus up -d`).
+every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `WebHostOptions.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
+Adapters are chosen in code in `AppModules.cs`: Development and Testing run the in-process transport and in-memory jobs; other
+environments run the adapters picked at generation (`--messaging azureservicebus`, `--jobs hangfire`; the host references only
+those packages). A flow test on the production adapters replaces them in its fixture (`ReplaceModeratoMessagingTransport`,
+`ReplaceModeratoJobsAdapter`). Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with
+`--worker` (`src/ModeratoApp.Worker`, its own `AppModules.cs`, no HTTP; implies Azure Service Bus and Hangfire), set
+`Host:BackgroundWork=Worker` in the web host, and run the worker as its own process (`dotnet run --project src/ModeratoApp.Worker`; emulator: `docker compose --profile servicebus up -d`).
 
 ## Add
 ```bash

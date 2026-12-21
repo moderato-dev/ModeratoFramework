@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Banking.Domain.Shared.Accounts;
+using Moderato.Contracts;
 
 namespace Banking.Application.Contracts.Accounts;
 
@@ -8,6 +9,6 @@ public sealed record RenameAccountRequest
 {
     /// <summary>The new name.</summary>
     /// <example>Rainy day</example>
-    [Required, MaxLength(AccountConstants.NameMaxLength), RegularExpression(AccountConstants.NamePattern)]
+    [Required, MaxLength(StringLengths.Name), RegularExpression(AccountConstants.NamePattern)]
     public required string Name { get; init; }
 }

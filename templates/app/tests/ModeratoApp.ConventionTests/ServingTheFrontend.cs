@@ -1,15 +1,15 @@
 using System.Net;
+using Microsoft.Extensions.Configuration;
+using Moderato.Hosting;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// The host serves the built web app (<c>src/js/apps/web/dist</c>, <c>Host:FrontendPath</c>): files, and <c>index.html</c> for every GET
-/// outside <c>/api</c> and the host's own paths (a client-side route). Those paths and missing built files keep their 404.
-/// Each test points the host at its own folder.
-/// </summary>
 public sealed class ServingTheFrontend : IDisposable
 {
     private const string Index = "<!doctype html><title>the app</title>";
+
+    private static readonly string FrontendPath =
+        ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.Path));
 
     private readonly string _folder = Directory.CreateTempSubdirectory("moderato-frontend-").FullName;
 
@@ -24,7 +24,7 @@ public sealed class ServingTheFrontend : IDisposable
 
     private HttpClient Client(AppHost host, string accept)
     {
-        var client = host.WithSetting("Host:FrontendPath", _folder).CreateClient();
+        var client = host.WithSetting(FrontendPath, _folder).CreateClient();
         client.DefaultRequestHeaders.Accept.ParseAdd(accept);
         return client;
     }
@@ -35,7 +35,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "text/html");
 
-        using var response = await client.GetAsync(new Uri("/orders/42?tab=history", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/orders/42?tab=history", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
@@ -49,7 +51,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "*/*");
 
-        using var response = await client.GetAsync(new Uri("/assets/index-abc123.js", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/assets/index-abc123.js", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.Public);
@@ -64,7 +68,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, accept);
 
-        using var response = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/orders/42", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
@@ -78,7 +84,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "text/html");
 
-        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.NotEqual(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
@@ -90,7 +98,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "application/json");
 
-        using var response = await client.GetAsync(new Uri("/api/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/api/orders/42", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -106,7 +116,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "text/html");
 
-        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -115,10 +127,12 @@ public sealed class ServingTheFrontend : IDisposable
     public async Task Without_a_build_the_host_serves_the_API_only()
     {
         using var host = new AppHost();
-        using var client = host.WithSetting("Host:FrontendPath", Path.Combine(_folder, "not-built")).CreateClient();
+        using var client = host.WithSetting(FrontendPath, Path.Combine(_folder, "not-built")).CreateClient();
         client.DefaultRequestHeaders.Accept.ParseAdd("text/html");
 
-        using var response = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/orders/42", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

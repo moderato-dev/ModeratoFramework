@@ -1,14 +1,9 @@
 using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
-using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing;
+using Moderato.Hosting;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
 using Moderato.Jobs.InMemory;
@@ -17,42 +12,41 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
-using Moderato.MultiTenancy;
-using Moderato.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Platform: telemetry, health, limits, container validation; context, tenants from configuration, auditing.
-builder.AddModeratoServiceDefaults();
-builder.Services.AddModeratoMultiTenancy(builder.Configuration);
-builder.Services.AddModeratoAuditing();
+// <snippet:host-one-line-per-capability>
+builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, current user (Moderato.Hosting)
+builder.AddModeratoMultiTenancy();                     // tenants from configuration, tenant from the token
+// Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
+builder.AddModeratoBearer();
+// in the host project: the XML comment generator intercepts this call
+builder.Services.AddOpenApi("v1");
+// </snippet:host-one-line-per-capability>
 
-// HTTP edge: problems, endpoints (incl. AddAuthorization), ETags, idempotency, OpenAPI; user and tenant from the token.
-builder.Services.AddModeratoProblemDetails();
-builder.Services.AddModeratoEndpoints();
-builder.Services.AddModeratoETags();
-builder.Services.AddModeratoIdempotency();
-builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
-builder.Services.AddModeratoOpenApi();
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();   // Authentication:Schemes:Bearer
-builder.Services.AddModeratoCurrentUser();
-builder.Services.AddModeratoTenantResolution();
+// <snippet:adapters-chosen-in-code>
+// The host's own settings: options with a Section constant, validated on start; read here, before the container exists.
+builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
+var host = WebHostOptions.Read(builder.Configuration);
 
-// Messaging and jobs: the adapter is a deployment choice.
+// Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
+var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
+    "Testing") || BuildTimeDocument.IsGenerating;
 builder.AddModeratoMessaging(messaging =>
 {
-    if (string.Equals(builder.Configuration[HostSettings.MessagingTransport], "AzureServiceBus", StringComparison.OrdinalIgnoreCase))
-        messaging.UseAzureServiceBus();
-    else
+    if (isLocal)
         messaging.UseInProcess();
+    else
+        messaging.UseAzureServiceBus();
 });
 builder.AddModeratoJobs(jobs =>
 {
-    if (string.Equals(builder.Configuration[HostSettings.JobsAdapter], "Hangfire", StringComparison.OrdinalIgnoreCase))
-        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
+    if (isLocal)
+        jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
     else
-        jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = builder.Configuration.GetValue(HostSettings.IsJobsWorkerEnabled, true));
+        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
 });
+// </snippet:adapters-chosen-in-code>
 
 // Modules.
 builder.AddModule<BankingModule>();
@@ -62,25 +56,8 @@ builder.AddAuditModule(audit => audit
 
 var app = builder.Build();
 
-app.UseModeratoServiceDefaults();
-// Before the problem middleware: the culture is an AsyncLocal, so a problem written by an outer middleware (404, 401, 500)
-// is only translated when the culture was set outside it.
-app.UseRequestLocalization(localization => localization
-    .SetDefaultCulture(HostSettings.Cultures[0])
-    .AddSupportedCultures(HostSettings.Cultures)
-    .AddSupportedUICultures(HostSettings.Cultures));
-app.UseModeratoProblemDetails();
-app.UseAuthentication();
-app.UseModeratoCurrentUser();
-app.UseModeratoTenantResolution();
-app.UseAuthorization();
-app.UseModeratoIdempotency();
-
-app.MapModules();
-app.MapModeratoOpenApi();
-app.MapModeratoHealthEndpoints();
+app.UseModerato();   // the pipeline in its order; the eject: Moderato.Hosting.md, What UseModerato does
 
 await app.RunAsync();
 
-/// <summary>The entry point; public for <c>WebApplicationFactory&lt;Program&gt;</c> in the integration tests.</summary>
 public partial class Program;

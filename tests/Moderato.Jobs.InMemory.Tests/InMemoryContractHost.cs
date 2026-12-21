@@ -23,7 +23,8 @@ public sealed class InMemoryContractHost : IJobsContractHost
             o.IsWorkerEnabled = false;
             options?.Invoke(o);
         }));
-        _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        _provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     public IServiceProvider Services => _provider;
@@ -34,7 +35,9 @@ public sealed class InMemoryContractHost : IJobsContractHost
 
     public InMemoryJobs Jobs => _provider.GetRequiredService<InMemoryJobs>();
 
-    public static async Task<InMemoryContractHost> StartAsync(Action<IServiceCollection> configureServices, Action<InMemoryJobsOptions>? options = null)
+    public static async Task<InMemoryContractHost> StartAsync(
+        Action<IServiceCollection> configureServices,
+        Action<InMemoryJobsOptions>? options = null)
     {
         var host = new InMemoryContractHost(configureServices, options);
         foreach (var service in host._provider.GetServices<IHostedService>())
@@ -47,7 +50,8 @@ public sealed class InMemoryContractHost : IJobsContractHost
 
     public Task RunDueJobsAsync() => Jobs.RunDueAsync(TestContext.Current.CancellationToken);
 
-    public Task AdvanceAsync(TimeSpan duration) => Jobs.AdvanceAsync(duration, _time.Advance, TestContext.Current.CancellationToken);
+    public Task AdvanceAsync(TimeSpan duration) =>
+        Jobs.AdvanceAsync(duration, _time.Advance, TestContext.Current.CancellationToken);
 
     public Task SimulateDowntimeAsync(TimeSpan duration)
     {

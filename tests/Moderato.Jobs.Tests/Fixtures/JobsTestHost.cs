@@ -5,17 +5,17 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing;
 using Moderato.Context;
-using Moderato.MultiTenancy.Primitives;
-using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.Jobs.Tests.Fixtures;
 
 /// <summary>
-/// Module <c>shop</c> with the given jobs, the recording adapter, fake time (2026-06-01 10:00 UTC), multi-tenancy with a
-/// fake catalog, auditing, logging into a <see cref="LogRecorder"/> and jitter fixed at 0.5 (none).
+/// Module <c>shop</c> with the given jobs, the recording adapter, fake time (2026-06-01 10:00 UTC), multi-tenancy with
+/// a fake catalog, auditing, logging into a <see cref="LogRecorder"/> and jitter fixed at 0.5 (none).
 /// </summary>
 public sealed class JobsTestHost : IAsyncDisposable
 {
@@ -41,11 +41,17 @@ public sealed class JobsTestHost : IAsyncDisposable
     public IJobExecutor Executor => Provider.GetRequiredService<IJobExecutor>();
 
     public static JobsTestHost Create(
-        Action<ModuleJobsBuilder> jobs, Action<ModeratoJobsBuilder>? host = null, Action<IServiceCollection>? services = null) =>
-        new(Services(jobs, host, services).BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }));
+        Action<ModuleJobsBuilder> jobs,
+        Action<ModeratoJobsBuilder>? host = null,
+        Action<IServiceCollection>? services = null) =>
+        new(
+            Services(jobs, host, services).BuildServiceProvider(
+                new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }));
 
     public static IServiceCollection Services(
-        Action<ModuleJobsBuilder> jobs, Action<ModeratoJobsBuilder>? host = null, Action<IServiceCollection>? services = null)
+        Action<ModuleJobsBuilder> jobs,
+        Action<ModeratoJobsBuilder>? host = null,
+        Action<IServiceCollection>? services = null)
     {
         var collection = new ServiceCollection();
         collection.AddSingleton<LogRecorder>();
@@ -57,7 +63,8 @@ public sealed class JobsTestHost : IAsyncDisposable
         collection.AddSingleton<RecordingBackend>();
         collection.AddSingleton<FakeTenantCatalog>();
         collection.AddSingleton<ITenantCatalog>(provider => provider.GetRequiredService<FakeTenantCatalog>());
-        collection.TryAddEnumerable(ServiceDescriptor.Singleton<IStronglyTypedValueCatalog>(TestsStronglyTypedValues.Catalog));
+        collection.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IStronglyTypedValueCatalog>(TestsStronglyTypedValues.Catalog));
         collection.AddModeratoMultiTenancy();
         collection.AddModeratoAuditing();
         collection.AddJobs("shop", jobs);
@@ -74,7 +81,10 @@ public sealed class JobsTestHost : IAsyncDisposable
     }
 
     /// <summary>Schedules from a scope of the given tenant and user.</summary>
-    public async Task<T> InScopeAsync<T>(Func<IJobScheduler, Task<T>> schedule, string? tenant = null, string? user = null)
+    public async Task<T> InScopeAsync<T>(
+        Func<IJobScheduler, Task<T>> schedule,
+        string? tenant = null,
+        string? user = null)
     {
         await using var scope = Provider.CreateAsyncScope();
         if (tenant is not null)

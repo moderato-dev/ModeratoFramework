@@ -28,7 +28,8 @@ public sealed class MarkingTheMigrationsAssembly : IDisposable
             namespace Banking.Database.Migrations { public static class BankingMigrations { } }
             """);
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Migrations(migrations)).MigrationsAssemblyIsMarked());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Migrations(migrations)).MigrationsAssemblyIsMarked());
 
         Assert.Contains("Banking.Database.Migrations", message, StringComparison.Ordinal);
         Assert.Contains("ModuleMigrationsAssembly", message, StringComparison.Ordinal);
@@ -46,7 +47,8 @@ public sealed class MarkingTheMigrationsAssembly : IDisposable
             namespace Banking.Database.Migrations { public static class Placeholder { } }
             """);
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Migrations(migrations)).MigrationsAssemblyIsMarked());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Migrations(migrations)).MigrationsAssemblyIsMarked());
 
         Assert.Contains("Banking.Other.BankingMigrations", message, StringComparison.Ordinal);
         Assert.NotNull(other);

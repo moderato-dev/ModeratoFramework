@@ -1,6 +1,8 @@
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>The body of <c>GET /bff/schemes</c>: the sign-in schemes the shell's sign-in page offers, OpenID Connect first.</summary>
+/// <summary>
+/// The body of <c>GET /bff/schemes</c>: the sign-in schemes the shell's sign-in page offers, OpenID Connect first.
+/// </summary>
 /// <param name="Schemes">The sign-in schemes.</param>
 public sealed record BffSchemesResponse(IReadOnlyList<BffSignInScheme> Schemes);
 

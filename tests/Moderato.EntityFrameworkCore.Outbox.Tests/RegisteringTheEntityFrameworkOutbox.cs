@@ -12,8 +12,16 @@ public sealed class RegisteringTheEntityFrameworkOutbox
     {
         var services = new ServiceCollection().AddEntityFrameworkOutbox<OrdersDbContext>("orders");
 
-        Assert.Equal(ServiceLifetime.Scoped, Assert.Single(services, d => d.ServiceType == typeof(IOutboxStore) && Equals(d.ServiceKey, "orders")).Lifetime);
-        Assert.Equal(ServiceLifetime.Scoped, Assert.Single(services, d => d.ServiceType == typeof(IInboxStore) && Equals(d.ServiceKey, "orders")).Lifetime);
+        Assert.Equal(
+            ServiceLifetime.Scoped,
+            Assert.Single(
+                services,
+                d => d.ServiceType == typeof(IOutboxStore) && Equals(d.ServiceKey, "orders")).Lifetime);
+        Assert.Equal(
+            ServiceLifetime.Scoped,
+            Assert.Single(
+                services,
+                d => d.ServiceType == typeof(IInboxStore) && Equals(d.ServiceKey, "orders")).Lifetime);
     }
 
     [Fact]
@@ -21,7 +29,9 @@ public sealed class RegisteringTheEntityFrameworkOutbox
     {
         var services = new ServiceCollection();
 
-        services.AddMessaging("orders", m => m.Publishes<OrderPlacedIntegrationEvent>().UseEntityFrameworkOutbox<OrdersDbContext>());
+        services.AddMessaging(
+            "orders",
+            m => m.Publishes<OrderPlacedIntegrationEvent>().UseEntityFrameworkOutbox<OrdersDbContext>());
 
         Assert.Single(services, d => d.ServiceType == typeof(IOutboxStore) && Equals(d.ServiceKey, "orders"));
         Assert.Single(services, d => d.ServiceType == typeof(IInboxStore) && Equals(d.ServiceKey, "orders"));
@@ -32,7 +42,8 @@ public sealed class RegisteringTheEntityFrameworkOutbox
     [InlineData("order-service")]
     [InlineData("")]
     public void Rejects_a_module_name_that_is_not_camelCase(string module) =>
-        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddEntityFrameworkOutbox<OrdersDbContext>(module));
+        Assert.Throws<ArgumentException>(
+            () => new ServiceCollection().AddEntityFrameworkOutbox<OrdersDbContext>(module));
 
     [Fact]
     public void Rejects_a_second_registration_for_the_same_module()
@@ -47,9 +58,11 @@ public sealed class RegisteringTheEntityFrameworkOutbox
     {
         var services = new ServiceCollection();
         services.AddSingleton<IOutboxSignal>(new CountingOutboxSignal());
-        services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer("Server=unused;Database=unused;TrustServerCertificate=True"));
+        services.AddDbContext<OrdersDbContext>(
+            options => options.UseSqlServer("Server=unused;Database=unused;TrustServerCertificate=True"));
         services.AddEntityFrameworkOutbox<OrdersDbContext>("orders");
-        using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        using var provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using var scope = provider.CreateScope();
 
         Assert.NotNull(scope.ServiceProvider.GetRequiredKeyedService<IOutboxStore>("orders"));

@@ -7,4 +7,9 @@ namespace Moderato.Messaging.InProcess;
 /// <param name="FailedAttempts">Failed attempts so far.</param>
 /// <param name="LastError">The last error; <see langword="null"/> before the first failure.</param>
 /// <param name="RetryAt">The next attempt; <see langword="null"/> when not failed or dead-lettered.</param>
-public sealed record InMemoryOutboxEntry(MessageEnvelope Envelope, OutboxEntryState State, int FailedAttempts, string? LastError, DateTimeOffset? RetryAt);
+public sealed record InMemoryOutboxEntry(
+    MessageEnvelope Envelope,
+    OutboxEntryState State,
+    int FailedAttempts,
+    string? LastError,
+    DateTimeOffset? RetryAt);

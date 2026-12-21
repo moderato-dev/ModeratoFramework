@@ -3,7 +3,9 @@ using Xunit;
 
 namespace Moderato.Results.Tests;
 
-/// <summary>Error kinds: the boundary-free base of every specific error; a boundary maps the kind, not each error.</summary>
+/// <summary>
+/// Error kinds: the boundary-free base of every specific error; a boundary maps the kind, not each error.
+/// </summary>
 public sealed class AnErrorKind
 {
     public static TheoryData<DomainError, Type> SpecificErrors => new()

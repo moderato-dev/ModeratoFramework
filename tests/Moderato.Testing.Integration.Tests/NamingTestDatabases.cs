@@ -18,8 +18,13 @@ public sealed class NamingTestDatabases
     [InlineData("Banking.Tests.Outer+Nested", "Outer_Nested")]
     [InlineData("Generic`1", "Generic_1")]
     [InlineData("Ünïcode Class", "_n_code_Class")]
-    public void Characters_outside_letters_digits_and_underscores_become_underscores(string testClass, string expected) =>
-        Assert.StartsWith($"{TestDatabase.NamePrefix}{expected}_", TestDatabase.CreateName(testClass), StringComparison.Ordinal);
+    public void Characters_outside_letters_digits_and_underscores_become_underscores(
+        string testClass,
+        string expected) =>
+        Assert.StartsWith(
+            $"{TestDatabase.NamePrefix}{expected}_",
+            TestDatabase.CreateName(testClass),
+            StringComparison.Ordinal);
 
     [Fact]
     public void A_very_long_class_name_is_cut_to_stay_within_the_SQL_Server_limit_of_128_characters()

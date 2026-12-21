@@ -1,12 +1,14 @@
 using System.Net;
+using Moderato.Testing.Integration;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.DiscountCodes;
 
 [Trait("Category", "slow")]
-public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class CreateDiscountCodeOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private const string Route = "/api/reservations/discount-codes";
 
@@ -31,8 +33,12 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         await response.AssertStatusAsync(HttpStatusCode.Created);
         var created = await response.ReadAsync<CreateDiscountCodeResponse>();
         Assert.Equal(code, created.Code);
-        Assert.Contains(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, $"discount-code:{created.DiscountCodeId.Value}"),
-            row => row.Type == "reservations.audit-recorded.v1" && row.BodyJson.GetProperty("scopeKey").GetString() == "audit.discount-codes.created");
+        Assert.Contains(
+            await ReservationsTables.ReadOutboxAsync(
+                api.Database.ConnectionString,
+                $"discount-code:{created.DiscountCodeId.Value}"),
+            row => row.Type == "reservations.audit-recorded.v1" && row.BodyJson.GetProperty(
+                "scopeKey").GetString() == "audit.discount-codes.created");
     }
 
     [Fact]
@@ -46,7 +52,11 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         using var again = await acme.PostWithKeyAsync(Route, Request(code));
         using var elsewhere = await globex.PostWithKeyAsync(Route, Request(code));
 
-        Assert.Equal(code, (await again.AssertProblemAsync(HttpStatusCode.Conflict, "discount-codes.not-available")).GetParameter<string>("enteredCode"));
+        Assert.Equal(
+            code,
+            (await again.AssertProblemAsync(
+                HttpStatusCode.Conflict,
+                "discount-codes.not-available")).GetParameter<string>("enteredCode"));
         await elsewhere.AssertStatusAsync(HttpStatusCode.Created);
     }
 
@@ -56,8 +66,12 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         using var marketing = api.Marketing();
 
         using var malformed = await marketing.PostWithKeyAsync(Route, Request("A B"));
-        using var backwards = await marketing.PostWithKeyAsync(Route, Request(ReservationsCalls.UniqueCode("BACK")) with { ValidUntil = api.Time.GetUtcNow().AddDays(-1) });
-        using var tooMuch = await marketing.PostWithKeyAsync(Route, Request(ReservationsCalls.UniqueCode("MUCH"), percentage: 101));
+        using var backwards = await marketing.PostWithKeyAsync(
+            Route,
+            Request(ReservationsCalls.UniqueCode("BACK")) with { ValidUntil = api.Time.GetUtcNow().AddDays(-1) });
+        using var tooMuch = await marketing.PostWithKeyAsync(
+            Route,
+            Request(ReservationsCalls.UniqueCode("MUCH"), percentage: 101));
 
         await malformed.AssertValidationProblemAsync("Code");
         await backwards.AssertValidationProblemAsync("ValidUntil");
@@ -74,7 +88,9 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         using var first = await marketing.PostWithKeyAsync(Route, request, key);
         using var second = await marketing.PostWithKeyAsync(Route, request, key);
 
-        Assert.Equal((await first.ReadAsync<CreateDiscountCodeResponse>()).DiscountCodeId, (await second.ReadAsync<CreateDiscountCodeResponse>()).DiscountCodeId);
+        Assert.Equal(
+            (await first.ReadAsync<CreateDiscountCodeResponse>()).DiscountCodeId,
+            (await second.ReadAsync<CreateDiscountCodeResponse>()).DiscountCodeId);
     }
 
     [Fact]
@@ -86,6 +102,8 @@ public sealed class CreateDiscountCodeOverHttp(ReservationsApi api) : IClassFixt
         using var forbidden = await customer.PostWithKeyAsync(Route, Request(ReservationsCalls.UniqueCode("NOPE")));
         using var unauthorized = await anonymous.PostWithKeyAsync(Route, Request(ReservationsCalls.UniqueCode("NOPE")));
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

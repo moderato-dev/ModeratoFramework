@@ -22,7 +22,10 @@ namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase database) : IClassFixture<BankingDatabase>, IAsyncDisposable
+public sealed class DeliveringAuditRecordsToTheAuditModule(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>,
+    IAsyncDisposable
 {
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
     private IHost? _host;
@@ -31,7 +34,9 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase datab
 
     public async ValueTask DisposeAsync()
     {
-        if (_host is null) return;
+        if (_host is null)
+            return;
+
         await _host.StopAsync(CancellationToken.None);
         _host.Dispose();
     }
@@ -55,7 +60,15 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase datab
         await services.GetRequiredService<OutboxRelay>().RelayOnceAsync(Token);
 
         var received = Assert.Single(services.GetRequiredService<AuditModuleProbe>().Received);
-        Assert.Equal(("banking", "note", AuditAction.Created, "user-42", "acme", scopeId), (received.Record.ModuleName, received.Record.EntityType, received.Record.Action, received.Record.UserId, received.Record.TenantId, received.Record.ScopeId));
+        Assert.Equal(
+            ("banking", "note", AuditAction.Created, "user-42", "acme", scopeId),
+            (
+                received.Record.ModuleName,
+                received.Record.EntityType,
+                received.Record.Action,
+                received.Record.UserId,
+                received.Record.TenantId,
+                received.Record.ScopeId));
         Assert.Equal("user-42", received.ConsumerUserId);
     }
 
@@ -71,7 +84,8 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase datab
             .UseEntityFrameworkOutbox<BankingDbContext>()
             .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit.Entity<NoteRow>("note", note => note.Id)));
         builder.Services.AddMessaging("audit", m => m
-            .SubscribesAs<AuditRecordedIntegrationEvent, StoreAuditRecord>(AuditRecordedIntegrationEvent.MessageTypeOf("banking"))
+            .SubscribesAs<AuditRecordedIntegrationEvent, StoreAuditRecord>(
+                AuditRecordedIntegrationEvent.MessageTypeOf("banking"))
             .UseInMemoryStores());
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
         _host = builder.Build();
@@ -91,9 +105,15 @@ public sealed class AuditModuleProbe
 }
 
 /// <summary>Stands in for the central audit module's handler (built later in <c>Moderato.Modules.Audit</c>).</summary>
-public sealed class StoreAuditRecord(AuditModuleProbe probe, ICurrentUser user) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
+public sealed class StoreAuditRecord(
+    AuditModuleProbe probe,
+    ICurrentUser user
+) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
 {
-    public Task<MessageOutcome> HandleAsync(AuditRecordedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
+    public Task<MessageOutcome> HandleAsync(
+        AuditRecordedIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
     {
         probe.Add(integrationEvent.ToAuditRecord(), user.UserId);
         return Task.FromResult(MessageOutcome.Handled);

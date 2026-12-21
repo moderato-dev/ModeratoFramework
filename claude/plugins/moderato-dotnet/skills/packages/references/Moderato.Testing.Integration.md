@@ -10,7 +10,9 @@ Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resol
 ## Use
 ```csharp
 // The module's fixture: connection string name, migrations (any tool), fakes for ports
-public sealed class TestAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class TestAppApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     protected override string ConnectionStringName => TestAppSettings.ConnectionStringName;
 
@@ -22,7 +24,9 @@ public sealed class TestAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
 }
 
 // A test class: its own database, created and migrated before the first test, dropped after the last
-public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixture<TestAppApi>
+public sealed class HostingTheAppOnItsOwnDatabase(
+    TestAppApi api
+) : IClassFixture<TestAppApi>
 {
     [Fact]
     public async Task Clients_sign_in_as_test_users()
@@ -34,16 +38,12 @@ public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixtur
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
 }
-```
 
-```csharp
 // Scenario table helpers
 var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
 Assert.Equal(5, problem.GetParameter<int>("maximum"));
-
 var etag = first.AssertETag();
 using var second = await SendAsync(HttpMethod.Get, "/items/1", request => request.WithIfNoneMatch(etag));   // 304
-
 using var response = await _client.QueryAsJsonAsync(new Uri("/customers", UriKind.Relative), new CustomerQuery { Page = 2, PageSize = 2 }, Cancellation);
 var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page, PageSize, TotalItems, TotalPages
 ```
@@ -112,11 +112,11 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 |Outbound HTTP (`IHttpClientFactory` clients)|Still on the real network handler: loopback hosts go through, any other host throws `InvalidOperationException` at once (no retry on the fake clock = no hang) naming the client and how to stub it (`AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` or `ReplaceService`). Every fixture of the host needs the stub|
 |`CreateClientAs(...)`, `CreateAnonymousClient()`|Clients (also on any `WebApplicationFactory<T>`)|
 
-`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the app's Migrator code (`<App>.Migrator`, referenced by the test project):
+`ApiFixture<T>` forwards `Services`, `RelayAsync`, `Jobs`, `Time`, the client methods. `OtherConnectionStringNames` (default none): more connection string names that get the test database (the audit module's). Migrate every module the host installs through the app's Migrator steps (`<App>.Migrator`, referenced by the test project):
 ```csharp
 protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.AuditConnectionStringName];
 protected override Task MigrateAsync(string connectionString, CancellationToken ct) =>
-    DatabaseMigrations.RunAsync(MigrationConfiguration(connectionString), ct);   // + settings, e.g. { ["Host:JobsAdapter"] = "Hangfire" }
+    ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, ct);
 ```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).

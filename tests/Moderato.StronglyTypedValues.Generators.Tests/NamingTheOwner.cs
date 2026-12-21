@@ -44,8 +44,14 @@ public sealed class NamingTheOwner
 
         var catalog = run.Source("Payments.Domain.Shared.PaymentsStronglyTypedValues.g.cs");
 
-        Assert.Contains("visitor.VisitId<global::Payments.Payments.OrderId, global::System.Guid>(\"reservations\");", catalog, StringComparison.Ordinal);
-        Assert.Contains("visitor.VisitId<global::Payments.Payments.PaymentNumber, long>(null);", catalog, StringComparison.Ordinal);
+        Assert.Contains(
+            "visitor.VisitId<global::Payments.Payments.OrderId, global::System.Guid>(\"reservations\");",
+            catalog,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "visitor.VisitId<global::Payments.Payments.PaymentNumber, long>(null);",
+            catalog,
+            StringComparison.Ordinal);
     }
 
     [Theory]

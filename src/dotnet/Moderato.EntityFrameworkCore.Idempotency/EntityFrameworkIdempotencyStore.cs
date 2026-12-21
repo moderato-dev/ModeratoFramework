@@ -9,15 +9,20 @@ using Moderato.Idempotency.Abstractions;
 namespace Moderato.EntityFrameworkCore.Idempotency;
 
 /// <summary>
-/// <see cref="IIdempotencyStore"/> over a module's DbContext on SQL Server, in one transaction per request (package doc,
-/// "store contract"): <see cref="BeginAsync"/> begins it and inserts the pending row; the handler's <c>SaveChanges</c> joins
-/// it; <see cref="CompleteAsync"/> writes the response and commits; <see cref="AbandonAsync"/> rolls back. A crash or a
-/// disposed scope rolls back in the database: no pending row outlives its request.
+/// <see cref="IIdempotencyStore"/> over a module's DbContext on SQL Server, in one transaction per request (package
+/// doc, "store contract"): <see cref="BeginAsync"/> begins it and inserts the pending row; the handler's
+/// <c>SaveChanges</c> joins it; <see cref="CompleteAsync"/> writes the response and commits; <see cref="AbandonAsync"/>
+/// rolls back. A crash or a disposed scope rolls back in the database: no pending row outlives its request.
 /// </summary>
-/// <param name="db">The scope's DbContext of the module (maps the table with <see cref="IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency"/>).</param>
+/// <param name="db">The scope's DbContext of the module (maps the table with
+/// <see cref="IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency"/>).</param>
 /// <param name="time">The clock of expiry.</param>
 /// <param name="lockTimeout">How long the claim waits for another request's uncommitted claim.</param>
-internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider time, TimeSpan lockTimeout) : IIdempotencyStore
+internal sealed class EntityFrameworkIdempotencyStore(
+    DbContext db,
+    TimeProvider time,
+    TimeSpan lockTimeout
+) : IIdempotencyStore
 {
     private const int DuplicateKey = 2627;
     private const int DuplicateIndexKey = 2601;
@@ -33,18 +38,23 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
         if (db.Database.CreateExecutionStrategy().RetriesOnFailure)
         {
             throw new InvalidOperationException(
-                $"{db.GetType().Name} uses a retrying execution strategy (EnableRetryOnFailure), which does not allow the idempotency "
-                + "store's transaction. Configure the module's DbContext without it: the client's retry with the same Idempotency-Key is the retry.");
+                $"{db.GetType().Name} uses a retrying execution strategy (EnableRetryOnFailure), which does not allow "
+                + "the idempotency "
+                + "store's transaction. Configure the module's DbContext without it: the client's retry with the same "
+                    + "Idempotency-Key is the retry.");
         }
 
         if (_transaction is not null || db.Database.CurrentTransaction is not null)
         {
             throw new InvalidOperationException(
-                $"{db.GetType().Name} is already in a transaction: the idempotency store begins the request's transaction itself, once per unit of work.");
+                $"{db.GetType().Name} is already in a transaction: the idempotency store begins the request's "
+                + "transaction itself, once per unit of work.");
         }
 
         var sql = Statements.For(db);
-        var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
+        var transaction = await db.Database.BeginTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            cancellationToken).ConfigureAwait(false);
         try
         {
             var claim = await ClaimAsync(sql, request, cancellationToken).ConfigureAwait(false);
@@ -66,7 +76,10 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
     }
 
     /// <inheritdoc/>
-    public async Task CompleteAsync(IdempotencyKey key, IdempotentResponse response, CancellationToken cancellationToken)
+    public async Task CompleteAsync(
+        IdempotencyKey key,
+        IdempotentResponse response,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(response);
@@ -85,7 +98,8 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
                 .ConfigureAwait(false);
             if (updated != 1)
             {
-                throw new InvalidOperationException($"The pending idempotency record of {key.Endpoint} is gone: the claim cannot be completed.");
+                throw new InvalidOperationException(
+                    $"The pending idempotency record of {key.Endpoint} is gone: the claim cannot be completed.");
             }
 
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -107,7 +121,8 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
 
         try
         {
-            if (_transaction is not null) await _transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+            if (_transaction is not null)
+                await _transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -116,15 +131,22 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
         }
     }
 
-    private async Task<IdempotencyClaim> ClaimAsync(Statements sql, IdempotencyRequest request, CancellationToken cancellationToken)
+    private async Task<IdempotencyClaim> ClaimAsync(
+        Statements sql,
+        IdempotencyRequest request,
+        CancellationToken cancellationToken)
     {
         var id = request.Key.Id;
         var now = time.GetUtcNow();
         var milliseconds = Math.Max(1, (long)Math.Ceiling(lockTimeout.TotalMilliseconds));
-        await db.Database.ExecuteSqlRawAsync(Statements.SetLockTimeout(milliseconds), cancellationToken).ConfigureAwait(false);
+        await db.Database.ExecuteSqlRawAsync(Statements.SetLockTimeout(milliseconds), cancellationToken).ConfigureAwait(
+            false);
         try
         {
-            await db.Database.ExecuteSqlRawAsync(sql.DeleteExpired, [Parameter("@id", id), Parameter("@now", now)], cancellationToken)
+            await db.Database.ExecuteSqlRawAsync(
+                sql.DeleteExpired,
+                [Parameter("@id", id), Parameter("@now", now)],
+                cancellationToken)
                 .ConfigureAwait(false);
             try
             {
@@ -147,7 +169,8 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
         }
         catch (SqlException exception) when (exception.Number == LockRequestTimeout)
         {
-            return IdempotencyClaim.InFlight;   // another transaction's uncommitted claim (or expiry delete) of this key
+            // another transaction's uncommitted claim (or expiry delete) of this key
+            return IdempotencyClaim.InFlight;
         }
         finally
         {
@@ -155,7 +178,10 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
         }
     }
 
-    private async Task<IdempotencyClaim> ReadCommittedAsync(string id, string requestHash, CancellationToken cancellationToken)
+    private async Task<IdempotencyClaim> ReadCommittedAsync(
+        string id,
+        string requestHash,
+        CancellationToken cancellationToken)
     {
         var record = await db.Set<IdempotencyRecordRow>().AsNoTracking()
             .Where(r => r.Id == id)
@@ -163,38 +189,49 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        // Gone (deleted by retention meanwhile) or committed without a response (a handler that committed itself): retry later.
-        if (record?.StatusCode is not { } status) return IdempotencyClaim.InFlight;
-        if (!string.Equals(record.RequestHash, requestHash, StringComparison.Ordinal)) return IdempotencyClaim.KeyReused;
+        // Gone (deleted by retention meanwhile) or committed without a response (a handler that committed itself):
+        // retry later.
+        if (record?.StatusCode is not { } status)
+            return IdempotencyClaim.InFlight;
+
+        if (!string.Equals(record.RequestHash, requestHash, StringComparison.Ordinal))
+            return IdempotencyClaim.KeyReused;
 
         var headers = record.ResponseHeaders is null
             ? []
             : JsonSerializer.Deserialize<Dictionary<string, string>>(record.ResponseHeaders) ?? [];
         return IdempotencyClaim.Completed(new IdempotentResponse(
-            status, new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase), record.ResponseBody ?? []));
+            status,
+            new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase),
+            record.ResponseBody ?? []));
     }
 
     // The handler runs in this session after the claim: it must not inherit the short lock timeout.
     private async Task ResetLockTimeoutAsync()
     {
         if (db.Database.GetDbConnection().State == ConnectionState.Open)
-            await db.Database.ExecuteSqlRawAsync(Statements.ResetLockTimeout, CancellationToken.None).ConfigureAwait(false);
+            await db.Database.ExecuteSqlRawAsync(Statements.ResetLockTimeout, CancellationToken.None).ConfigureAwait(
+                false);
     }
 
     private IDbContextTransaction Claimed(IdempotencyKey key) =>
         _transaction is not null && string.Equals(_claimedId, key.Id, StringComparison.Ordinal)
             ? _transaction
-            : throw new InvalidOperationException("Only a key this store claimed and did not complete or abandon can be completed.");
+            : throw new InvalidOperationException(
+                "Only a key this store claimed and did not complete or abandon can be completed.");
 
     private async Task EndAsync()
     {
-        if (_transaction is not null) await _transaction.DisposeAsync().ConfigureAwait(false);
+        if (_transaction is not null)
+            await _transaction.DisposeAsync().ConfigureAwait(false);
         (_transaction, _claimedId) = (null, null);
     }
 
     private static SqlParameter Parameter(string name, object? value) => new(name, value ?? DBNull.Value);
 
-    /// <summary>The statements for the table as the module's model maps it (schema = the module's default schema).</summary>
+    /// <summary>
+    /// The statements for the table as the module's model maps it (schema = the module's default schema).
+    /// </summary>
     private sealed record Statements(string DeleteExpired, string InsertPending)
     {
         public const string ResetLockTimeout = "SET LOCK_TIMEOUT -1";
@@ -203,14 +240,17 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
         {
             var entity = db.Model.FindEntityType(typeof(IdempotencyRecordRow))
                 ?? throw new InvalidOperationException(
-                    $"{db.GetType().Name} does not map the idempotency records: call modelBuilder.ApplyModeratoIdempotency() in OnModelCreating.");
+                    $"{db.GetType().Name} does not map the idempotency records: call "
+                    + "modelBuilder.ApplyModeratoIdempotency() in OnModelCreating.");
             var table = $"[{entity.GetSchema() ?? "dbo"}].[{entity.GetTableName()}]";
             return new Statements(
                 $"DELETE FROM {table} WHERE [Id] = @id AND [ExpiresAt] <= @now",
-                $"INSERT INTO {table} ([Id], [TenantId], [UserId], [Endpoint], [IdempotencyKey], [RequestHash], [ExpiresAt]) "
+                $"INSERT INTO {table} ([Id], [TenantId], [UserId], [Endpoint], [IdempotencyKey], [RequestHash], "
+                + "[ExpiresAt]) "
                 + "VALUES (@id, @tenantId, @userId, @endpoint, @key, @requestHash, @expiresAt)");
         }
 
-        public static string SetLockTimeout(long milliseconds) => string.Create(CultureInfo.InvariantCulture, $"SET LOCK_TIMEOUT {milliseconds}");
+        public static string SetLockTimeout(long milliseconds) =>
+            string.Create(CultureInfo.InvariantCulture, $"SET LOCK_TIMEOUT {milliseconds}");
     }
 }

@@ -25,9 +25,12 @@ Incremental source generator: checks `DomainError` records against the project's
 
 ## Use
 ```csharp
-// Banking.Domain.Shared/Accounts/*Error.cs — code = key (passed through the error kind); parameters = properties, camelCase
-public sealed record MaxAccountsReachedError(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
-public sealed record InvalidAccountNameError(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
+// Banking.Domain.Shared/Accounts/Errors/AccountErrors.cs — code = key (passed through the error kind); parameters = properties, camelCase
+public static partial class AccountErrors
+{
+    public sealed record MaxReached(int Actual, int Maximum) : RuleViolationError("accounts.max-reached");
+    public sealed record InvalidName(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
+}
 ```
 
 ```json
@@ -42,7 +45,7 @@ public sealed record InvalidAccountNameError(AccountNameProblem Reason) : Invali
 ```csharp
 // Generated: Banking.Domain.Shared.BankingMessages
 BankingMessages.Keys.AccountsMaxReached;                  // "accounts.max-reached"
-BankingMessages.GetParameters(new MaxAccountsReachedError(6, 5)); // { ["actual"] = 6, ["maximum"] = 5 }
+BankingMessages.GetParameters(new AccountErrors.MaxReached(6, 5)); // { ["actual"] = 6, ["maximum"] = 5 }
 BankingMessages.Assembly;                                 // for AddResources
 ```
 

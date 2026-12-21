@@ -8,8 +8,9 @@ namespace Moderato.AspNetCore.OpenApi;
 public static class ModeratoOpenApiEndpointRouteBuilderExtensions
 {
     /// <summary>
-    /// Maps the document at <c>/openapi/{documentName}.json</c> (<c>MapOpenApi</c>) and the Scalar UI at <c>/scalar/{documentName}</c>.
-    /// Both are excluded from the document. Whether to serve them in production is the host's choice.
+    /// Maps the document at <c>/openapi/{documentName}.json</c> (<c>MapOpenApi</c>) and the Scalar UI at
+    /// <c>/scalar/{documentName}</c>. Both are excluded from the document. Whether to serve them in production is the
+    /// host's choice.
     /// </summary>
     /// <param name="app">The app.</param>
     /// <returns>The same app, for chaining.</returns>

@@ -10,22 +10,28 @@ using Moderato.Results;
 namespace Moderato.Testing.Architecture.Tests.Fixtures;
 
 /// <summary>
-/// Emits small assemblies in memory and loads them, so a test can show a conforming and a violating module without fixture projects.
-/// Compiled against the net11.0 reference assemblies, so their references look like a real project's (System.Runtime, not System.Private.CoreLib).
-/// Moderato.Results, Domain, Contracts and Messaging.Abstractions are the real ones.
+/// Emits small assemblies in memory and loads them, so a test can show a conforming and a violating module without
+/// fixture projects. Compiled against the net11.0 reference assemblies, so their references look like a real project's
+/// (System.Runtime, not System.Private.CoreLib). Moderato.Results, Domain, Contracts, Messaging.Abstractions and
+/// Jobs.Abstractions are the real ones.
 /// </summary>
 internal sealed class Sample : IDisposable
 {
     private static readonly Lazy<IReadOnlyList<MetadataReference>> FrameworkReferences = new(LoadFrameworkReferences);
 
     private readonly AssemblyLoadContext _context = new($"sample-{Guid.NewGuid():N}", isCollectible: true);
-    private readonly Dictionary<string, (MetadataReference Reference, Assembly Assembly)> _assemblies = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (MetadataReference Reference, Assembly Assembly)> _assemblies =
+        new(StringComparer.Ordinal);
 
-    public Sample() => _context.Resolving += (_, name) => name.Name is { } n && _assemblies.TryGetValue(n, out var found) ? found.Assembly : null;
+    public Sample() =>
+        _context.Resolving += (_, name) => name.Name is { } n && _assemblies.TryGetValue(n, out var found)
+            ? found.Assembly
+            : null;
 
     /// <summary>
-    /// Emits an assembly named <paramref name="name"/> from <paramref name="source"/>; it may use every assembly added before.
-    /// With <paramref name="directory"/>: written there as <c>name.dll</c> and loaded from that path (it has a location).
+    /// Emits an assembly named <paramref name="name"/> from <paramref name="source"/>; it may use every assembly added
+    /// before. With <paramref name="directory"/>: written there as <c>name.dll</c> and loaded from that path (it has a
+    /// location).
     /// </summary>
     public Assembly Add(string name, string source, string? directory = null)
     {
@@ -35,6 +41,7 @@ internal sealed class Sample : IDisposable
             MetadataReference.CreateFromFile(typeof(AggregateRoot).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(PagedResult).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(Moderato.Messaging.Abstractions.IOutbox).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(Moderato.Jobs.Abstractions.IJob).Assembly.Location),
         };
         references.AddRange(_assemblies.Values.Select(a => a.Reference));
 
@@ -42,12 +49,16 @@ internal sealed class Sample : IDisposable
             name,
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest))],
             references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
 
         using var image = new MemoryStream();
         var emitted = compilation.Emit(image);
         if (!emitted.Success)
-            throw new InvalidOperationException($"Sample {name} does not compile:{Environment.NewLine}{string.Join(Environment.NewLine, emitted.Diagnostics)}");
+            throw new InvalidOperationException(
+                $"Sample {name} does not "
+                + $"compile:{Environment.NewLine}{string.Join(Environment.NewLine, emitted.Diagnostics)}");
 
         var bytes = image.ToArray();
         image.Position = 0;
@@ -72,8 +83,13 @@ internal sealed class Sample : IDisposable
     private static List<MetadataReference> LoadFrameworkReferences()
     {
         var directory = FindReferenceAssemblies()
-            ?? throw new InvalidOperationException("The net11.0 reference assemblies (Microsoft.NETCore.App.Ref 11.x) were not found in the dotnet packs folder or the NuGet cache.");
-        return [.. Directory.EnumerateFiles(directory, "*.dll").Select(file => (MetadataReference)MetadataReference.CreateFromFile(file))];
+            ?? throw new InvalidOperationException(
+                "The net11.0 reference assemblies (Microsoft.NETCore.App.Ref 11.x) were not found in the dotnet packs "
+                + "folder or the NuGet cache.");
+        return [
+            .. Directory.EnumerateFiles(directory, "*.dll").Select(
+                file => (MetadataReference)MetadataReference.CreateFromFile(file))
+        ];
     }
 
     private static string? FindReferenceAssemblies()
@@ -82,7 +98,12 @@ internal sealed class Sample : IDisposable
         var packs = new[]
         {
             Path.Combine(runtime.Parent!.Parent!.Parent!.FullName, "packs", "Microsoft.NETCore.App.Ref"),
-            Path.Combine(Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages"), "microsoft.netcore.app.ref"),
+            Path.Combine(
+                Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    ".nuget",
+                    "packages"),
+                "microsoft.netcore.app.ref"),
         };
 
         return packs

@@ -5,26 +5,40 @@ using System.Xml;
 namespace Moderato.Messaging.AzureServiceBus;
 
 /// <summary>A topic: one per publishing module; publishers send every message of the module to it.</summary>
-/// <param name="Name">The Service Bus name (the module name, shortened only beyond <see cref="ServiceBusNames.MaxTopicNameLength"/>).</param>
+/// <param name="Name">The Service Bus name (the module name, shortened only beyond
+/// <see cref="ServiceBusNames.MaxTopicNameLength"/>).</param>
 /// <param name="Module">The publishing module.</param>
 public sealed record ServiceBusTopicDefinition(string Name, string Module);
 
-/// <summary>A subscription: one per consuming module and message type, with a <c>$Default</c> rule that takes only that type.</summary>
+/// <summary>
+/// A subscription: one per consuming module and message type, with a <c>$Default</c> rule that takes only that type.
+/// </summary>
 /// <param name="Topic">The topic: the module prefix of <paramref name="MessageType"/>.</param>
-/// <param name="Name">The Service Bus name: <paramref name="Subscription"/>, shortened beyond <see cref="ServiceBusNames.MaxSubscriptionNameLength"/>.</param>
-/// <param name="Subscription">The registry name <c>&lt;module&gt;.&lt;messageType&gt;</c>, given to <see cref="IMessagePump"/>.</param>
+/// <param name="Name">The Service Bus name: <paramref name="Subscription"/>, shortened beyond
+/// <see cref="ServiceBusNames.MaxSubscriptionNameLength"/>.</param>
+/// <param name="Subscription">The registry name <c>&lt;module&gt;.&lt;messageType&gt;</c>, given to
+/// <see cref="IMessagePump"/>.</param>
 /// <param name="Module">The consuming module.</param>
 /// <param name="MessageType">The wire name the rule filters on (correlation filter on <c>Subject</c>).</param>
-public sealed record ServiceBusSubscriptionDefinition(string Topic, string Name, string Subscription, string Module, string MessageType);
+public sealed record ServiceBusSubscriptionDefinition(
+    string Topic,
+    string Name,
+    string Subscription,
+    string Module,
+    string MessageType);
 
 /// <summary>
-/// The Service Bus entities a registry needs, computed without I/O: the single source for Bicep input (<see cref="ToJson"/>), the
-/// emulator (<see cref="ToEmulatorConfig"/>), opt-in provisioning and the convention test (<see cref="FindDifferences"/>).
-/// Entities are listed in ordinal name order, so the output does not depend on registration order.
+/// The Service Bus entities a registry needs, computed without I/O: the single source for Bicep input
+/// (<see cref="ToJson"/>), the emulator (<see cref="ToEmulatorConfig"/>), opt-in provisioning and the convention test
+/// (<see cref="FindDifferences"/>). Entities are listed in ordinal name order, so the output does not depend on
+/// registration order.
 /// </summary>
 public sealed class ServiceBusTopology
 {
-    /// <summary>The name of the rule on every subscription; replacing <c>$Default</c> removes the catch-all filter ARM would add.</summary>
+    /// <summary>
+    /// The name of the rule on every subscription; replacing <c>$Default</c> removes the catch-all filter ARM would
+    /// add.
+    /// </summary>
     public const string RuleName = "$Default";
 
     /// <summary>The one namespace name the emulator accepts.</summary>
@@ -40,7 +54,10 @@ public sealed class ServiceBusTopology
 
     private readonly Dictionary<string, ServiceBusSubscriptionDefinition> _bySubscription;
 
-    private ServiceBusTopology(IReadOnlyList<ServiceBusTopicDefinition> topics, IReadOnlyList<ServiceBusSubscriptionDefinition> subscriptions, ServiceBusTopologySettings settings)
+    private ServiceBusTopology(
+        IReadOnlyList<ServiceBusTopicDefinition> topics,
+        IReadOnlyList<ServiceBusSubscriptionDefinition> subscriptions,
+        ServiceBusTopologySettings settings)
     {
         Topics = topics;
         Subscriptions = subscriptions;
@@ -58,8 +75,8 @@ public sealed class ServiceBusTopology
     public ServiceBusTopologySettings Settings { get; }
 
     /// <summary>
-    /// Computes the topology: a topic per module that publishes or whose messages are subscribed to (the module prefix of the wire
-    /// name), a subscription per registry subscription.
+    /// Computes the topology: a topic per module that publishes or whose messages are subscribed to (the module prefix
+    /// of the wire name), a subscription per registry subscription.
     /// </summary>
     /// <param name="registry">The host's messaging registry.</param>
     /// <param name="settings">The entity settings.</param>
@@ -88,11 +105,16 @@ public sealed class ServiceBusTopology
             .ToList();
 
         ThrowIfColliding(topics.Select(topic => (topic.Name, topic.Module)), "Topic");
-        ThrowIfColliding(subscriptions.Select(subscription => ($"{subscription.Topic}/{subscription.Name}", subscription.Subscription)), "Subscription");
+        ThrowIfColliding(
+            subscriptions.Select(
+                subscription => ($"{subscription.Topic}/{subscription.Name}", subscription.Subscription)),
+            "Subscription");
         return new ServiceBusTopology(topics, subscriptions, settings);
     }
 
-    /// <summary>The topic a message of <paramref name="messageType"/> is sent to: the one of its module prefix.</summary>
+    /// <summary>
+    /// The topic a message of <paramref name="messageType"/> is sent to: the one of its module prefix.
+    /// </summary>
     /// <param name="messageType">The wire name.</param>
     /// <returns>The topic name.</returns>
     public static string TopicFor(string messageType)
@@ -101,21 +123,27 @@ public sealed class ServiceBusTopology
         return TopicName(ModuleOf(messageType));
     }
 
-    /// <summary>The subscription with registry name <paramref name="subscription"/>; <see langword="null"/> when there is none.</summary>
+    /// <summary>
+    /// The subscription with registry name <paramref name="subscription"/>; <see langword="null"/> when there is none.
+    /// </summary>
     /// <param name="subscription">The registry name.</param>
     /// <returns>The subscription.</returns>
-    public ServiceBusSubscriptionDefinition? FindSubscription(string subscription) => _bySubscription.GetValueOrDefault(subscription);
+    public ServiceBusSubscriptionDefinition? FindSubscription(string subscription) =>
+        _bySubscription.GetValueOrDefault(subscription);
 
     /// <summary>
-    /// The topology as JSON for Bicep (<c>loadJsonContent</c>): <c>topics[]</c> and <c>subscriptions[]</c>, each with <c>properties</c>
-    /// in ARM names (passed through as is) and a <c>rule</c>; <c>module</c>, <c>messageType</c>, <c>subscription</c> are for people and tests.
+    /// The topology as JSON for Bicep (<c>loadJsonContent</c>): <c>topics[]</c> and <c>subscriptions[]</c>, each with
+    /// <c>properties</c>
+    /// in ARM names (passed through as is) and a <c>rule</c>; <c>module</c>, <c>messageType</c>, <c>subscription</c>
+    /// are for people and tests.
     /// </summary>
     /// <returns>Indented JSON.</returns>
     public string ToJson() => ToJsonNode().ToJsonString(Indented);
 
     /// <summary>
-    /// The emulator's <c>Config.json</c> (mounted at <c>/ServiceBus_Emulator/ConfigFiles/Config.json</c>): the same entities in the preset
-    /// namespace <see cref="EmulatorNamespace"/>, capped at the emulator's limits (time to live 1 h, duplicate detection 5 min), console logging.
+    /// The emulator's <c>Config.json</c> (mounted at <c>/ServiceBus_Emulator/ConfigFiles/Config.json</c>): the same
+    /// entities in the preset namespace <see cref="EmulatorNamespace"/>, capped at the emulator's limits (time to live
+    /// 1 h, duplicate detection 5 min), console logging.
     /// </summary>
     /// <returns>Indented JSON.</returns>
     public string ToEmulatorConfig()
@@ -158,7 +186,8 @@ public sealed class ServiceBusTopology
                 ["Properties"] = new JsonObject
                 {
                     ["DefaultMessageTimeToLive"] = timeToLive,
-                    ["DuplicateDetectionHistoryTimeWindow"] = Duration(Min(Settings.DuplicateDetectionWindow, EmulatorMaxDuplicateDetectionWindow)),
+                    ["DuplicateDetectionHistoryTimeWindow"] = Duration(
+                        Min(Settings.DuplicateDetectionWindow, EmulatorMaxDuplicateDetectionWindow)),
                     ["RequiresDuplicateDetection"] = true,
                 },
                 [EmulatorSubscriptions] = subscriptions,
@@ -169,7 +198,13 @@ public sealed class ServiceBusTopology
         {
             ["UserConfig"] = new JsonObject
             {
-                ["Namespaces"] = new JsonArray(new JsonObject { ["Name"] = EmulatorNamespace, ["Queues"] = new JsonArray(), [EmulatorTopics] = topics }),
+                ["Namespaces"] = new JsonArray(
+                    new JsonObject
+                    {
+                        ["Name"] = EmulatorNamespace,
+                        ["Queues"] = new JsonArray(),
+                        [EmulatorTopics] = topics
+                    }),
                 ["Logging"] = new JsonObject { ["Type"] = "Console" },
             },
         };
@@ -177,8 +212,9 @@ public sealed class ServiceBusTopology
     }
 
     /// <summary>
-    /// Compares declared infrastructure (JSON in the shape of <see cref="ToJson"/>, e.g. the file Bicep loads) with this topology: missing
-    /// and extra topics and subscriptions, and every property and rule that differs. Extra properties in the declaration are ignored.
+    /// Compares declared infrastructure (JSON in the shape of <see cref="ToJson"/>, e.g. the file Bicep loads) with
+    /// this topology: missing and extra topics and subscriptions, and every property and rule that differs. Extra
+    /// properties in the declaration are ignored.
     /// </summary>
     /// <param name="declaredJson">The declared topology.</param>
     /// <returns>One line per difference; empty when they match.</returns>
@@ -188,7 +224,11 @@ public sealed class ServiceBusTopology
         var expected = ToJsonNode();
         var declared = JsonNode.Parse(declaredJson) ?? new JsonObject();
         var differences = new List<string>();
-        Compare("Topic", Entities(expected, "topics", topic => (string?)topic["name"]), Entities(declared, "topics", topic => (string?)topic["name"]), differences);
+        Compare(
+            "Topic",
+            Entities(expected, "topics", topic => (string?)topic["name"]),
+            Entities(declared, "topics", topic => (string?)topic["name"]),
+            differences);
         Compare(
             "Subscription",
             Entities(expected, "subscriptions", SubscriptionKey),
@@ -250,7 +290,11 @@ public sealed class ServiceBusTopology
         return new JsonObject { ["topics"] = topics, ["subscriptions"] = subscriptions };
     }
 
-    private static void Compare(string kind, Dictionary<string, JsonNode> expected, Dictionary<string, JsonNode> declared, List<string> differences)
+    private static void Compare(
+        string kind,
+        Dictionary<string, JsonNode> expected,
+        Dictionary<string, JsonNode> declared,
+        List<string> differences)
     {
         foreach (var (key, entity) in expected)
         {
@@ -266,7 +310,11 @@ public sealed class ServiceBusTopology
                 {
                     foreach (var (name, setting) in properties)
                     {
-                        AddIfDifferent($"{kind} '{key}' property {name}", setting, actual["properties"]?[name], differences);
+                        AddIfDifferent(
+                            $"{kind} '{key}' property {name}",
+                            setting,
+                            actual["properties"]?[name],
+                            differences);
                     }
                 }
                 else
@@ -276,7 +324,9 @@ public sealed class ServiceBusTopology
             }
         }
 
-        differences.AddRange(declared.Keys.Where(key => !expected.ContainsKey(key)).Select(key => $"{kind} '{key}' is declared but not in the registry."));
+        differences.AddRange(
+            declared.Keys.Where(key => !expected.ContainsKey(key)).Select(
+                key => $"{kind} '{key}' is declared but not in the registry."));
     }
 
     private static void AddIfDifferent(string what, JsonNode? expected, JsonNode? actual, List<string> differences)
@@ -301,18 +351,24 @@ public sealed class ServiceBusTopology
         return entities;
     }
 
-    private static string? SubscriptionKey(JsonNode subscription) => $"{(string?)subscription["topic"]}/{(string?)subscription["name"]}";
+    private static string? SubscriptionKey(JsonNode subscription) =>
+        $"{(string?)subscription["topic"]}/{(string?)subscription["name"]}";
 
     private static string Describe(JsonNode entity) =>
-        (string?)entity["messageType"] is { } messageType ? $"module {(string?)entity["module"]}, message type {messageType}" : $"module {(string?)entity["module"]}";
+        (string?)entity["messageType"] is { } messageType
+            ? $"module {(string?)entity["module"]}, message type {messageType}"
+            : $"module {(string?)entity["module"]}";
 
     private static void ThrowIfColliding(IEnumerable<(string Name, string Source)> names, string kind)
     {
-        var collision = names.GroupBy(name => name.Name, StringComparer.OrdinalIgnoreCase).FirstOrDefault(group => group.Count() > 1);
+        var collision =
+            names.GroupBy(name => name.Name, StringComparer.OrdinalIgnoreCase).FirstOrDefault(
+                group => group.Count() > 1);
         if (collision is not null)
         {
             throw new InvalidOperationException(
-                $"{kind}s {string.Join(" and ", collision.Select(name => $"'{name.Source}'"))} get the same Service Bus name '{collision.Key}' "
+                $"{kind}s {string.Join(" and ", collision.Select(name => $"'{name.Source}'"))} get the same Service "
+                + $"Bus name '{collision.Key}' "
                 + "(Service Bus names ignore case). Rename a module or message type.");
         }
     }

@@ -1,4 +1,5 @@
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.Messaging.MessageTypeNameAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.Messaging.MessageTypeNameAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.Messaging;
 

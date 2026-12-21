@@ -27,7 +27,10 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
            .RequireAuthorization(BankingPermissions.AccountsOpen);
 
     private static CreatedAtRoute<CustomerResponse> Handle() =>
-        TypedResults.CreatedAtRoute(new CustomerResponse { CustomerId = new CustomerId(42), Name = "Jan Janssens" }, "GetCustomer", new { customerId = new CustomerId(42) });
+        TypedResults.CreatedAtRoute(
+            new CustomerResponse { CustomerId = new CustomerId(42), Name = "Jan Janssens" },
+            "GetCustomer",
+            new { customerId = new CustomerId(42) });
 }
 
 public sealed class RenameCustomerEndpoint : IEndpoint
@@ -56,7 +59,8 @@ public sealed class ListCustomersEndpoint : IEndpoint
         app.MapGet("/customers", Handle)
            .WithName("ListCustomers");
 
-    private static Ok<EligibleCustomersQuery> Handle([AsParameters] EligibleCustomersQuery query) => TypedResults.Ok(query);
+    private static Ok<EligibleCustomersQuery> Handle([AsParameters] EligibleCustomersQuery query) =>
+        TypedResults.Ok(query);
 }
 
 public sealed class CustomerNamesEndpoint : IEndpoint

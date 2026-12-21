@@ -17,7 +17,10 @@ public sealed class RelayingTheOutbox : IDisposable
 
     public void Dispose() => _providers.ForEach(provider => provider.Dispose());
 
-    private OutboxRelay Relay(Action<OutboxRelayOptions>? configure = null, RecordingTransport? transport = null, IOutboxStore? store = null)
+    private OutboxRelay Relay(
+        Action<OutboxRelayOptions>? configure = null,
+        RecordingTransport? transport = null,
+        IOutboxStore? store = null)
     {
         var services = MessagingTestHost.Services(_time, _script);
         services.AddMessaging("orders", m =>
@@ -149,7 +152,10 @@ public sealed class RelayingTheOutbox : IDisposable
         await relay.RelayOnceAsync(Token);
 
         Assert.All(messages, message =>
-            Assert.InRange(Entry(message).RetryAt!.Value - MessagingTestHost.Start, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)));
+            Assert.InRange(
+                Entry(message).RetryAt!.Value - MessagingTestHost.Start,
+                TimeSpan.FromSeconds(5),
+                TimeSpan.FromSeconds(10)));
     }
 
     [Fact]
@@ -279,13 +285,18 @@ public sealed class RelayingTheOutbox : IDisposable
     }
 
     /// <summary>Loses the "sent" update once, as if the process died right after the transport confirmed.</summary>
-    private sealed class CrashingOutboxStore(IOutboxStore inner) : IOutboxStore
+    private sealed class CrashingOutboxStore(
+        IOutboxStore inner
+    ) : IOutboxStore
     {
         private int _isCrashed;
 
         public void Append(MessageEnvelope envelope) => inner.Append(envelope);
 
-        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(int maxCount, TimeSpan leaseDuration, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(
+            int maxCount,
+            TimeSpan leaseDuration,
+            CancellationToken cancellationToken) =>
             inner.LeaseBatchAsync(maxCount, leaseDuration, cancellationToken);
 
         public Task MarkSentAsync(IReadOnlyCollection<Guid> messageIds, CancellationToken cancellationToken) =>
@@ -293,9 +304,14 @@ public sealed class RelayingTheOutbox : IDisposable
                 ? throw new InvalidOperationException("Process died.")
                 : inner.MarkSentAsync(messageIds, cancellationToken);
 
-        public Task MarkFailedAsync(Guid messageId, string lastError, DateTimeOffset? retryAt, CancellationToken cancellationToken) =>
+        public Task MarkFailedAsync(
+            Guid messageId,
+            string lastError,
+            DateTimeOffset? retryAt,
+            CancellationToken cancellationToken) =>
             inner.MarkFailedAsync(messageId, lastError, retryAt, cancellationToken);
 
-        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) => inner.GetBacklogAsync(cancellationToken);
+        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
+            inner.GetBacklogAsync(cancellationToken);
     }
 }
