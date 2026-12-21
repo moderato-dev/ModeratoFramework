@@ -87,6 +87,18 @@ public sealed class DocumentingContracts : IAsyncLifetime
     }
 
     [Fact]
+    public void A_description_does_not_depend_on_how_the_source_wraps_its_lines() =>
+        Assert.Equal(
+            "The name the customer gives the account.",
+            _document.Component("OpenAccountRequest").Property("name").Description);
+
+    [Fact]
+    public void A_paragraph_continues_the_text_as_markdown_renders_a_single_line_break() =>
+        Assert.Equal(
+            "A customer who can open an account. Paged by the query.",
+            _document.Component("CustomerLookupItem").Description);
+
+    [Fact]
     public void Data_annotations_become_constraints()
     {
         var name = _document.Component("OpenAccountRequest").Property("name");

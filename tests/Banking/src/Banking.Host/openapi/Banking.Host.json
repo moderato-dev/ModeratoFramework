@@ -1353,7 +1353,7 @@
             "description": "The field changes (keys, typed old and new values); empty below level `Full`."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the\nclient), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -1482,7 +1482,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's\nrecords are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then\nstore order)."
+        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -1554,7 +1554,7 @@
             "description": "The value as invariant text."
           }
         },
-        "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips\nexactly."
+        "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
       },
       "BalanceResponse": {
         "required": [

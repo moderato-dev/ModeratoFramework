@@ -6,7 +6,8 @@ namespace Moderato.AspNetCore.OpenApi.Tests.Fixtures;
 /// <summary>Opens an account for a customer.</summary>
 public sealed record OpenAccountRequest
 {
-    /// <summary>The name the customer gives the account.</summary>
+    /// <summary>The name the customer gives
+    /// the account.</summary>
     /// <example>Holiday savings</example>
     [Required, MaxLength(50), RegularExpression("^[A-Za-z ]+$")]
     public required string Name { get; init; }
@@ -36,12 +37,20 @@ public sealed record OpenAccountResponse
 
 public sealed record EligibleCustomersQuery : PageRequest
 {
-    /// <summary>Part of the customer name.</summary>
+    /// <summary>
+    /// Part of the customer
+    /// name.
+    /// </summary>
     /// <example>jans</example>
     [MaxLength(100)]
     public string? Search { get; init; }
 }
 
+/// <summary>
+/// A customer who can open an
+/// account.
+/// <para>Paged by the query.</para>
+/// </summary>
 public sealed record CustomerLookupItem
 {
     /// <example>42</example>
