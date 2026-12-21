@@ -11,8 +11,8 @@ Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resol
 ```csharp
 // The module's fixture: connection string name, migrations (any tool), fakes for ports
 public sealed class TestAppApi(
-    TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer
-)
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     protected override string ConnectionStringName => TestAppSettings.ConnectionStringName;
 
@@ -38,16 +38,12 @@ public sealed class HostingTheAppOnItsOwnDatabase(
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
 }
-```
 
-```csharp
 // Scenario table helpers
 var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
 Assert.Equal(5, problem.GetParameter<int>("maximum"));
-
 var etag = first.AssertETag();
 using var second = await SendAsync(HttpMethod.Get, "/items/1", request => request.WithIfNoneMatch(etag));   // 304
-
 using var response = await _client.QueryAsJsonAsync(new Uri("/customers", UriKind.Relative), new CustomerQuery { Page = 2, PageSize = 2 }, Cancellation);
 var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page, PageSize, TotalItems, TotalPages
 ```

@@ -10,8 +10,8 @@ EF Core value converters for every strongly typed value of the registered catalo
 ```csharp
 public sealed class ShopDbContext(
     DbContextOptions<ShopDbContext> options,
-    IEnumerable<IStronglyTypedValueCatalog> catalogs) : DbContext(options
-)
+    IEnumerable<IStronglyTypedValueCatalog> catalogs
+) : DbContext(options)
 {
     public DbSet<Customer> Customers => Set<Customer>();
 

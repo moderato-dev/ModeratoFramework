@@ -14,8 +14,8 @@ namespace ModeratoApp.FlowTests.Fixtures;
 /// non-loopback host fails at once): <c>factory.ReplaceService&lt;IPort&gt;(...)</c> or <c>AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)</c>.
 /// </summary>
 public sealed class ModeratoAppApi(
-    TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer
-)
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     /// <summary>The tenant the flows act in: the first of <c>Moderato:MultiTenancy:Tenants</c> (the <c>tenants</c> template parameter). Never a constant in a test.</summary>
     public string Tenant => ConfiguredTenants.First(Services.GetRequiredService<IConfiguration>());

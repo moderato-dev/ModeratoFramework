@@ -17,8 +17,8 @@ namespace ModeratoModule.IntegrationTests.Fixtures;
 /// production rules: no exception details, idempotency stores required), with the relay and the job worker off (tests run them).
 /// </summary>
 public sealed class ModeratoModuleApi(
-    TestSqlServer sqlServer) : ModuleFixture<ModeratoModuleModule>(sqlServer
-)
+    TestSqlServer sqlServer
+) : ModuleFixture<ModeratoModuleModule>(sqlServer)
 {
     /// <summary>The tenant the tests act in: the only tenant of this module host, set in <see cref="ConfigureHost"/>; it need not be a tenant of the app.</summary>
     public const string Tenant = "test-tenant";
