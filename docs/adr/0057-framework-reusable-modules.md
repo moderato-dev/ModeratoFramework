@@ -16,6 +16,12 @@ Proposed · framework · 2026-12-21
   - **Storage**: the extra columns are real columns on the module's table, added by an app migration that only ALTERs (expand rule of ADR-0005). The app's migrations plug into the module's migration bundle and run right after the module's. A side table (`.UseExtensionTable(schema)`, entity splitting, same database only) is opt-in later.
   - **Tenancy per module**: option `Tenancy(Multi|Single)`. `TenantId` is a shadow property, never on the entity; column and query filter exist only in multi mode and only on tenant-owned entities. The schema has two shapes; a later switch needs a backfill migration. The convention test runs both modes.
   - **Dynamic forms**: fields and validation from a Zod schema (TanStack Form field definitions); position (screen, wizard step, group, order) from a separate layout schema. Extra fields show in the UI only through these two schemas, never automatically.
+  - **One extension bundle per edge** (owner, 2026-12-21; edges of ADR-0044), each registered by its own options call, found by the host generator when referenced:
+    - Core/domain (every host): `AppTenant`, factory, validators, event handlers; `AddTenantsModule(o => o.UseEntity<AppTenant>())`.
+    - Web (web host only): `AppTenantDto`, mapper, endpoint changes; `MapTenantsModule(o => o.UseDto<AppTenantDto>(...))`. The DTO is not a core option.
+    - Migrations (Migrator only, no DbContext): the app's ALTER scripts, found by assembly attribute like module migrations.
+    - MCP and other edges: later; a new `IModuleWith<Edge>` package (ADR-0044) when the first case exists.
+    - A coverage test checks that the hosts agree (a web host with the derived DTO has the derived entity in its core). Small apps may keep all bundles in one project with the same calls.
 - **Wanted, not yet designed**: UI slot overrides.
 - **Per-tenant custom fields**: not in v1; JSON column plus Zod schema, a later ADR.
 
