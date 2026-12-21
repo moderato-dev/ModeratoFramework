@@ -1,15 +1,14 @@
-import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
-  applyServerErrors,
   bindField,
   errorSummaryOf,
   fieldConstraints,
+  FormProblem,
   schemaValidation,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
-  Alert,
   Button,
   Card,
   EmptyState,
@@ -24,7 +23,7 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
@@ -117,7 +116,6 @@ export function HallsPage() {
 function CreateHall() {
   const { t } = useTranslation('backoffice');
   const create = useApiMutation(createHallMutation(), { invalidates: [catalogQueries.all()] });
-  const [failure, setFailure] = useState<string | undefined>();
   const schema = useMemo(() => createHallSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -127,21 +125,16 @@ function CreateHall() {
       seatsPerRow: null as number | null,
     },
     ...schemaValidation(schema),
-    onSubmit: async ({ value, formApi }) => {
-      setFailure(undefined);
+    onSubmit: ({ value, formApi }) => {
       const hall = schema.parse(value);
-      try {
-        await create.mutateAsync({
-          name: hall.name,
-          zones: [zoneOf(hall.zone, hall.rows, hall.seatsPerRow)],
-        });
-        formApi.reset();
-      } catch (error) {
-        const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) {
-          setFailure(problemText(error, t('halls.failed')));
-        }
-      }
+      create.mutate(
+        { name: hall.name, zones: [zoneOf(hall.zone, hall.rows, hall.seatsPerRow)] },
+        {
+          onSuccess: () => {
+            formApi.reset();
+          },
+        },
+      );
     },
   });
   return (
@@ -156,11 +149,7 @@ function CreateHall() {
         }
       >
         <Stack gap="md">
-          {failure ? (
-            <Alert tone="danger" live="assertive">
-              {failure}
-            </Alert>
-          ) : null}
+          <FormProblem error={create.error} />
           <form.Field name="name">
             {(field) => (
               <TextField

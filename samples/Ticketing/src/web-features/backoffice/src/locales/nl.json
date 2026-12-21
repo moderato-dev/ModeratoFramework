@@ -1,6 +1,5 @@
 {
   "halls.title": "Zalen",
-  "halls.failed": "De zaal kon niet worden toegevoegd.",
   "halls.description": "Zalen en hun zitplaatsen.",
   "halls.column.name": "Naam",
   "halls.column.capacity": "Plaatsen",
@@ -47,12 +46,10 @@
   "performance.cancel.body": "Vastgehouden plaatsen komen vrij en onbetaalde bestellingen worden geannuleerd.",
   "performance.cancel.confirm": "Ja, annuleren",
   "performance.cancel.keep": "Voorstelling behouden",
-  "performance.failed": "Dat is niet gelukt.",
   "prices.title": "Prijslijst",
   "prices.cell": "{zone} · {type}",
   "prices.save": "Prijslijst opslaan",
   "prices.readOnly": "De prijslijst kan enkel worden gewijzigd zolang de voorstelling een concept is.",
-  "prices.stale": "De voorstelling is gewijzigd sinds je ze opende. Laad de pagina opnieuw en probeer het nog eens.",
   "state.Draft": "Concept",
   "state.OnSale": "In de verkoop",
   "state.Cancelled": "Geannuleerd",
@@ -62,7 +59,6 @@
   "ticketType.Senior": "Senior",
   "ticketType.Student": "Student",
   "codes.title": "Kortingscodes",
-  "codes.failed": "De kortingscode kon niet worden aangemaakt.",
   "codes.description": "Codes die kopers bij het afrekenen kunnen ingeven.",
   "codes.column.code": "Code",
   "codes.column.percentage": "Korting",
@@ -107,6 +103,5 @@
   "refund.reasonRequired": "Geef een reden in.",
   "refund.submit": "Betaling terugbetalen",
   "refund.keep": "Betaling behouden",
-  "refund.failed": "De terugbetaling kon niet worden aangevraagd.",
   "form.tooLong": "Gebruik maximaal {max} tekens."
 }

@@ -41,9 +41,8 @@ export {
   type EnvironmentWatch,
 } from './environment.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
-export { ErrorBoundary, ProblemView } from './errors.js';
+export { ErrorBoundary, FormProblem, ProblemView } from './errors.js';
 export {
-  applyServerErrors,
   bindCheckbox,
   bindField,
   canSave,
@@ -105,6 +104,7 @@ export {
   newTraceparent,
   problemLogger,
   reportWebVitals,
+  validationMismatchLogger,
   withTraceparent,
   type TelemetryEvent,
   type TelemetrySink,

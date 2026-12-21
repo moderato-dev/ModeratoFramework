@@ -9,6 +9,8 @@ export const en = {
   'error.forbidden': 'You do not have access to this.',
   'error.notFound': 'This item does not exist (anymore).',
   'error.unexpected': 'An unexpected error occurred.',
+  'error.invalid': 'Some of the data was not accepted. Check the form and try again.',
+  'error.conflict': 'This changed since you opened it. Reload the page and try again.',
   'unsavedChanges.title': 'Leave without saving?',
   'unsavedChanges.body': 'Your changes will be lost.',
   'unsavedChanges.stay': 'Stay',

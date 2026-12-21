@@ -12,6 +12,7 @@
 |All texts translated|Analyzer (backend), CI check (frontend)|
 |Edit forms guard unsaved changes (`<UnsavedChangesGuard form={form} />`)|Review|
 |Forms validate with one Zod mini schema per form (`schemaValidation`), messages from `t`; `isRequired`/`maxLength` from `fieldConstraints`, no length literals in JSX|Review|
+|A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|

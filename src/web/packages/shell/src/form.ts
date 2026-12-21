@@ -1,4 +1,3 @@
-import { isApiProblem } from '@moderato-dev/api';
 import type { ErrorSummaryItem } from '@moderato-dev/ui-contracts';
 import {
   revalidateLogic,
@@ -12,8 +11,8 @@ import type { $ZodType } from 'zod/v4/core';
 /**
  * Glue between TanStack Form, Zod and the UI contracts. One Zod 4 mini (`zod/mini`) schema per form, written by hand
  * (a form model is not the API body); its messages come from the feature's `t`. Forms use `noValidate`: native
- * attributes (`required`, `maxLength`) stay for assistive technology, the messages come from the schema and the
- * server, shown inline and in the error summary.
+ * attributes (`required`, `maxLength`) stay for assistive technology, the messages come from the schema, shown inline
+ * and in the error summary. A failed save is one message above the form: `FormProblem` (errors.tsx).
  */
 
 /** When `schemaValidation` checks before the first submit: on leaving a field (default) or on submit only. */
@@ -71,7 +70,7 @@ function maxLengthOf(schema: $ZodType): number | undefined {
   return def.innerType ? maxLengthOf(def.innerType) : undefined;
 }
 
-// A field's errors: strings (server, custom validators) or Standard Schema issues, possibly in arrays.
+// A field's errors: strings (custom validators) or Standard Schema issues, possibly in arrays.
 function messageOf(error: unknown): string | undefined {
   if (typeof error === 'string') {
     return error === '' ? undefined : error;
@@ -104,20 +103,12 @@ export function fieldError(field: AnyFieldApi): string | undefined {
   return isShown(field.form, meta) ? firstMessage(meta.errors) : undefined;
 }
 
-function clearServerError(field: AnyFieldApi): void {
-  if (field.state.meta.errorMap.onServer === undefined) {
-    return;
-  }
-  field.setMeta((meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }));
-}
-
 /** Props for a value field contract (`TextField`, `Select`, `NumberField`, `DateField`, …). */
 export function bindField<T>(field: AnyFieldApi) {
   return {
     name: field.name as string,
     value: field.state.value as T,
     onChange: (value: T) => {
-      clearServerError(field);
       field.handleChange(value);
     },
     onBlur: () => {
@@ -149,28 +140,4 @@ export function errorSummaryOf(form: AnyFormApi): ErrorSummaryItem[] {
 export function canSave(form: AnyFormApi): boolean {
   const state = form.state as { isDefaultValue: boolean; isSubmitting: boolean };
   return !state.isDefaultValue && !state.isSubmitting;
-}
-
-/**
- * Puts a 400's field errors on the matching fields on screen (shown until the user edits that field).
- * Returns the messages that match no field on screen, for an alert or a toast.
- */
-export function applyServerErrors(form: AnyFormApi, error: unknown): string[] {
-  if (!isApiProblem(error) || error.kind !== 'validation') {
-    return [];
-  }
-  const onScreen = new Set(Object.keys(form.state.fieldMeta as object));
-  const unmatched: string[] = [];
-  for (const [name, message] of Object.entries(error.fieldErrors)) {
-    if (!onScreen.has(name)) {
-      unmatched.push(message);
-      continue;
-    }
-    form.setFieldMeta(name, (meta) => ({
-      ...meta,
-      isTouched: true,
-      errorMap: { ...meta.errorMap, onServer: message },
-    }));
-  }
-  return unmatched;
 }

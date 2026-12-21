@@ -8,7 +8,14 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
-import { StrictMode, useCallback, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  StrictMode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 import { configureApi } from './api.js';
 import { watchColorScheme } from './color-scheme.js';
@@ -38,6 +45,7 @@ import {
 import {
   createTelemetrySink,
   errorLogger,
+  validationMismatchLogger,
   problemLogger,
   reportWebVitals,
   withTraceparent,
@@ -143,6 +151,15 @@ export function ShellProvider({
     [config, auth, telemetry, session, i18n, language, messages?.shell],
   );
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
+  // Every failed save (TanStack Query's mutation cache): a validation problem the form's schema let through is logged.
+  useEffect(() => {
+    const logMismatch = validationMismatchLogger(telemetry);
+    return queryClient.getMutationCache().subscribe((event) => {
+      if (event.type === 'updated' && event.action.type === 'error') {
+        logMismatch(event.action.error);
+      }
+    });
+  }, [queryClient, telemetry]);
   const framed = (
     <>
       <EnvironmentBanner watch={environment} options={environmentBanner} />

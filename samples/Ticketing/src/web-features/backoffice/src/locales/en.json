@@ -1,6 +1,5 @@
 {
   "halls.title": "Halls",
-  "halls.failed": "The hall could not be added.",
   "@halls.title": "Back office page: the halls of the organiser.",
   "halls.description": "Halls and their seating.",
   "halls.column.name": "Name",
@@ -48,12 +47,10 @@
   "performance.cancel.body": "Held seats are released and unpaid orders are cancelled.",
   "performance.cancel.confirm": "Yes, cancel it",
   "performance.cancel.keep": "Keep performance",
-  "performance.failed": "That did not work.",
   "prices.title": "Price list",
   "prices.cell": "{zone} · {type}",
   "prices.save": "Save price list",
   "prices.readOnly": "The price list can only be changed while the performance is a draft.",
-  "prices.stale": "The performance changed since you opened it. Reload the page and try again.",
   "state.Draft": "Draft",
   "state.OnSale": "On sale",
   "state.Cancelled": "Cancelled",
@@ -63,7 +60,6 @@
   "ticketType.Senior": "Senior",
   "ticketType.Student": "Student",
   "codes.title": "Discount codes",
-  "codes.failed": "The discount code could not be created.",
   "codes.description": "Codes buyers can enter at checkout.",
   "codes.column.code": "Code",
   "codes.column.percentage": "Discount",
@@ -108,6 +104,5 @@
   "refund.reasonRequired": "Enter a reason.",
   "refund.submit": "Refund payment",
   "refund.keep": "Keep payment",
-  "refund.failed": "The refund could not be requested.",
   "form.tooLong": "Use at most {max} characters."
 }

@@ -14,6 +14,10 @@ export interface ShellMessages {
     forbidden: string;
     notFound: string;
     unexpected: string;
+    /** A validation problem the form's schema did not catch (client and server disagree). */
+    invalid: string;
+    /** A concurrency conflict (`concurrency.*`): changed meanwhile, reload. */
+    conflict: string;
   };
   unsavedChanges: { title: string; body: string; stay: string; leave: string };
   pageNotFound: { title: string; body: string; home: string };
@@ -47,6 +51,8 @@ export function toShellMessages(text: ShellText): ShellMessages {
         'forbidden',
         'notFound',
         'unexpected',
+        'invalid',
+        'conflict',
       ]),
       reference: (traceId) => text('error.reference', { traceId }),
     },
@@ -72,7 +78,7 @@ export type FormatMessageKey = (
   parameters?: Record<string, unknown>,
 ) => string | undefined;
 
-/** The user-facing text of an error. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
+/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
 export function describeError(
   error: unknown,
   messages: ShellMessages,
@@ -88,8 +94,15 @@ export function describeError(
       return messages.error.server;
     case 'forbidden':
       return messages.error.forbidden;
-    case 'business':
     case 'validation':
+      return (
+        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
+        messages.error.invalid
+      );
+    case 'business':
+      if (error.isConcurrencyConflict) {
+        return messages.error.conflict;
+      }
       if (error.isNotFound) {
         return messages.error.notFound;
       }

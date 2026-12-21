@@ -1,15 +1,14 @@
-import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
-  applyServerErrors,
   bindField,
   errorSummaryOf,
   fieldConstraints,
+  FormProblem,
   schemaValidation,
   useRouteSearch,
 } from '@moderato-dev/shell';
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -26,7 +25,7 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import type * as Model from '@ticketing/api/model';
 import {
@@ -141,7 +140,6 @@ function CreateCode() {
   const create = useApiMutation(createDiscountCodeMutation(), {
     invalidates: [reservationsQueries.all()],
   });
-  const [failure, setFailure] = useState<string | undefined>();
   const schema = useMemo(() => createCodeSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -152,22 +150,20 @@ function CreateCode() {
       maxRedemptions: null as number | null,
     },
     ...schemaValidation(schema),
-    onSubmit: async ({ value, formApi }) => {
-      setFailure(undefined);
+    onSubmit: ({ value, formApi }) => {
       const valid = schema.parse(value);
-      try {
-        await create.mutateAsync({
+      create.mutate(
+        {
           ...valid,
           validFrom: new Date(`${valid.validFrom}T00:00`).toISOString(),
           validUntil: new Date(`${valid.validUntil}T23:59`).toISOString(),
-        });
-        formApi.reset();
-      } catch (error) {
-        const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) {
-          setFailure(problemText(error, t('codes.failed')));
-        }
-      }
+        },
+        {
+          onSuccess: () => {
+            formApi.reset();
+          },
+        },
+      );
     },
   });
   return (
@@ -182,11 +178,7 @@ function CreateCode() {
         }
       >
         <Stack gap="md">
-          {failure ? (
-            <Alert tone="danger" live="assertive">
-              {failure}
-            </Alert>
-          ) : null}
+          <FormProblem error={create.error} />
           <form.Field name="code">
             {(field) => (
               <TextField

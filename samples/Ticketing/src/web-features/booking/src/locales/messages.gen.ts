@@ -134,8 +134,6 @@ export interface BookingMessages {
   'code.applied': { code: string | number | boolean | null; percentage: string | number | boolean | null };
   /** Remove code */
   'code.remove': NoParameters;
-  /** The code could not be applied. */
-  'code.failed': NoParameters;
   /** Your details */
   'buyer.title': NoParameters;
   /** Name */
@@ -152,8 +150,6 @@ export interface BookingMessages {
   'buyer.submit': NoParameters;
   /** There is a problem */
   'buyer.problems': NoParameters;
-  /** Checkout failed. */
-  'buyer.failed': NoParameters;
   /** My orders */
   'orders.title': NoParameters;
   /** Your orders and their status. */

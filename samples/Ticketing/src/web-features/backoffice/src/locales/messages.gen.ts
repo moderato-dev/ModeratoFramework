@@ -4,8 +4,6 @@ import type { NoParameters } from '@moderato-dev/i18n';
 export interface BackofficeMessages {
   /** Halls */
   'halls.title': NoParameters;
-  /** The hall could not be added. */
-  'halls.failed': NoParameters;
   /** Halls and their seating. */
   'halls.description': NoParameters;
   /** Name */
@@ -98,8 +96,6 @@ export interface BackofficeMessages {
   'performance.cancel.confirm': NoParameters;
   /** Keep performance */
   'performance.cancel.keep': NoParameters;
-  /** That did not work. */
-  'performance.failed': NoParameters;
   /** Price list */
   'prices.title': NoParameters;
   /** {zone} · {type} */
@@ -108,8 +104,6 @@ export interface BackofficeMessages {
   'prices.save': NoParameters;
   /** The price list can only be changed while the performance is a draft. */
   'prices.readOnly': NoParameters;
-  /** The performance changed since you opened it. Reload the page and try again. */
-  'prices.stale': NoParameters;
   /** Draft */
   'state.Draft': NoParameters;
   /** On sale */
@@ -128,8 +122,6 @@ export interface BackofficeMessages {
   'ticketType.Student': NoParameters;
   /** Discount codes */
   'codes.title': NoParameters;
-  /** The discount code could not be created. */
-  'codes.failed': NoParameters;
   /** Codes buyers can enter at checkout. */
   'codes.description': NoParameters;
   /** Code */
@@ -218,8 +210,6 @@ export interface BackofficeMessages {
   'refund.submit': NoParameters;
   /** Keep payment */
   'refund.keep': NoParameters;
-  /** The refund could not be requested. */
-  'refund.failed': NoParameters;
   /** Use at most {max} characters. */
   'form.tooLong': { max: string | number | boolean | null };
 }

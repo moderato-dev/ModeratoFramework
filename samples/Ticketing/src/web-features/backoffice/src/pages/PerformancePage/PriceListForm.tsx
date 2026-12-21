@@ -1,12 +1,6 @@
-import {
-  ifMatch,
-  isApiProblem,
-  isBusinessProblem,
-  problemText,
-  useApiMutation,
-} from '@moderato-dev/api';
+import { ifMatch, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { canSave, UnsavedChangesGuard } from '@moderato-dev/shell';
+import { canSave, FormProblem, UnsavedChangesGuard } from '@moderato-dev/shell';
 import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalog';
@@ -21,11 +15,9 @@ type Performance = Model.PerformanceResponse;
 export function PriceListForm({
   performance,
   zones,
-  onFailure,
 }: {
   performance: Performance;
   zones: string[];
-  onFailure: (message: string | undefined) => void;
 }) {
   const { t } = useTranslation('backoffice');
   const cells = zones.flatMap((zone) => ticketTypes.map((type) => ({ zone, type })));
@@ -42,29 +34,30 @@ export function PriceListForm({
         return price ? price.priceInCents / 100 : null;
       }),
     },
-    onSubmit: async ({ value, formApi }) => {
-      onFailure(undefined);
+    onSubmit: ({ value, formApi }) => {
       const prices = cells.flatMap(({ zone, type }, i) => {
         const euros = value.prices[i];
         return euros === null || euros === undefined
           ? []
           : [{ zone, ticketType: type, priceInCents: Math.round(euros * 100) }];
       });
-      try {
-        await save.mutateAsync({ prices });
-        formApi.reset(value);
-      } catch (error) {
-        if (isApiProblem(error) && (error.status === 412 || error.status === 428)) {
-          onFailure(t('prices.stale'));
-        } else if (isBusinessProblem(error)) {
-          onFailure(problemText(error, t('performance.failed')));
-        }
-      }
+      save.mutate(
+        { prices },
+        {
+          onSuccess: () => {
+            formApi.reset(value);
+          },
+        },
+      );
     },
   });
   return (
     <Card title={t('prices.title')} headingLevel={2}>
-      <Form aria-label={t('prices.title')} onSubmit={() => void form.handleSubmit()}>
+      <Form
+        aria-label={t('prices.title')}
+        onSubmit={() => void form.handleSubmit()}
+        summary={<FormProblem error={save.error} />}
+      >
         <Stack gap="md">
           <form.Field name="prices">
             {(field) => (

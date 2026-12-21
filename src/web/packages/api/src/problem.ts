@@ -1,5 +1,5 @@
 /**
- * - `validation`: 400 with field `errors` (map them onto the form fields).
+ * - `validation`: 400 with field `errors`: the form's schema missed them (the shell shows a generic message and logs a mismatch).
  * - `unauthorized` / `forbidden`: 401 / 403 (the shell redirects to login / shows no access).
  * - `business`: any other 4xx: translated `detail`, `code`, `messageKey`, `parameters` (404, 409, 412, 422…).
  * - `server`: 5xx or a body that is not Problem Details: generic message + `traceId` only.
@@ -111,11 +111,3 @@ export class ApiProblem extends Error {
 }
 
 export const isApiProblem = (error: unknown): error is ApiProblem => error instanceof ApiProblem;
-
-/** The backend's translated `detail`, or `fallback` for a problem without one (server, network) or any other error. */
-export const problemText = (error: unknown, fallback: string): string =>
-  isApiProblem(error) && error.detail ? error.detail : fallback;
-
-/** Anything but field validation: show it as a message (`Alert`), not at a field. */
-export const isBusinessProblem = (error: unknown): boolean =>
-  !isApiProblem(error) || error.kind !== 'validation';

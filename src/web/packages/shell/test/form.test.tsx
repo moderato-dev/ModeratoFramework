@@ -1,4 +1,3 @@
-import { ApiProblem } from '@moderato-dev/api';
 import {
   Button,
   ErrorSummary,
@@ -8,13 +7,11 @@ import {
   type UiComponents,
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
-import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
 import {
-  applyServerErrors,
   bindField,
   canSave,
   errorSummaryOf,
@@ -35,23 +32,12 @@ const renameSchema = z.object({
   iban: z.string().check(z.regex(ibanPattern, 'Enter a Belgian IBAN.')),
 });
 
-function useRenameForm(save: Save, onUnmatched: (messages: string[]) => void) {
-  return useForm({
+function RenameForm({ save }: { save: Save }) {
+  const form = useForm({
     defaultValues: { name: 'Daily', iban: 'BE68' },
     ...schemaValidation(renameSchema),
-    onSubmit: async ({ value, formApi }) => {
-      try {
-        await save(value);
-      } catch (error) {
-        onUnmatched(applyServerErrors(formApi, error));
-      }
-    },
+    onSubmit: ({ value }) => save(value),
   });
-}
-
-function RenameForm({ save }: { save: Save }) {
-  const [general, setGeneral] = useState<string[]>([]);
-  const form = useRenameForm(save, setGeneral);
   return (
     <form.Subscribe selector={(s) => s}>
       {() => (
@@ -78,9 +64,6 @@ function RenameForm({ save }: { save: Save }) {
           <form.Field name="iban">
             {(field) => <TextField label="IBAN" {...bindField<string>(field)} />}
           </form.Field>
-          {general.map((message) => (
-            <p key={message}>{message}</p>
-          ))}
           <Button type="submit" isDisabled={!canSave(form)}>
             Save
           </Button>
@@ -121,40 +104,5 @@ describe('Form helpers', () => {
     expect(screen.queryByText('Enter a name.')).not.toBeInTheDocument();
     await userEvent.tab();
     expect(screen.getAllByText('Enter a name.').length).toBeGreaterThan(0);
-  });
-
-  it('map a 400 onto its fields and the summary, until the field is edited', async () => {
-    const save = vi.fn(() => {
-      return Promise.reject(
-        ApiProblem.from(400, {
-          status: 400,
-          title: 'Invalid',
-          errors: { Iban: ['The IBAN is not valid.'], General: ['Try later.'] },
-        }),
-      );
-    });
-    renderForm(save);
-    await userEvent.type(screen.getByLabelText('IBAN'), '9');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('link', { name: 'The IBAN is not valid.' })).toBeInTheDocument();
-    expect(screen.getByLabelText('IBAN')).toHaveAttribute('aria-invalid', 'true');
-    await userEvent.type(screen.getByLabelText('IBAN'), '0');
-    expect(screen.getByLabelText('IBAN')).not.toHaveAttribute('aria-invalid');
-  });
-
-  it('return the server messages that match no field on screen', async () => {
-    const save = vi.fn(() =>
-      Promise.reject(
-        ApiProblem.from(400, {
-          status: 400,
-          title: 'Invalid',
-          errors: { General: ['Try later.'] },
-        }),
-      ),
-    );
-    renderForm(save);
-    await userEvent.type(screen.getByLabelText('IBAN'), '9');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Try later.')).toBeInTheDocument();
   });
 });
