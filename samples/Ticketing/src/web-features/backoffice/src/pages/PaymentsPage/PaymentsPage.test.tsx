@@ -12,12 +12,28 @@ describe('Payments', () => {
     expect(await within(dialog).findByText('Enter a reason.')).toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Buyer asked');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Refund payment' }));
-    await waitFor(() => { expect(host.calls.find((c) => c.path.endsWith('/refund'))?.body).toEqual({ reason: 'Buyer asked' }); });
-    expect(host.calls.find((c) => c.path.endsWith('/refund'))?.headers.get('Idempotency-Key')).toBeTruthy();
+    await waitFor(() => {
+      expect(host.calls.find((c) => c.path.endsWith('/refund'))?.body).toEqual({
+        reason: 'Buyer asked',
+      });
+    });
+    expect(
+      host.calls.find((c) => c.path.endsWith('/refund'))?.headers.get('Idempotency-Key'),
+    ).toBeTruthy();
   });
 
   it('offers no refund for a payment that did not succeed', async () => {
-    const payments = [{ paymentId, orderId: hallId, customerId: 'u1', state: 'Failed', amountInCents: 9000, currency: 'EUR', startedAt: soon }];
+    const payments = [
+      {
+        paymentId,
+        orderId: hallId,
+        customerId: 'u1',
+        state: 'Failed',
+        amountInCents: 9000,
+        currency: 'EUR',
+        startedAt: soon,
+      },
+    ];
     await renderAt('/backoffice/payments', fakeHost({ payments }));
     await screen.findByText('Failed');
     expect(screen.queryByRole('button', { name: 'Refund' })).not.toBeInTheDocument();

@@ -3,7 +3,6 @@ import { browserslistToEsbuild, moderatoBrowserSupport } from '@moderato-dev/she
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-/** The .NET host (launchSettings.json): sign-in (/bff) and the API (/api, every module is mounted under it) are proxied to it in development. */
 const proxy = {
   target: 'https://localhost:7180',
   secure: false, // the development certificate

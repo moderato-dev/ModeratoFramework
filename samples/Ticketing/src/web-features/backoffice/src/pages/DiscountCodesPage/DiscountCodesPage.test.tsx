@@ -9,7 +9,11 @@ describe('Discount codes', () => {
     expect(await screen.findByRole('rowheader', { name: 'WELCOME10' })).toBeInTheDocument();
     expect(screen.getByRole('gridcell', { name: '3 / 100' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Deactivate WELCOME10' }));
-    await waitFor(() => { expect(host.calls.some((c) => c.path === '/api/reservations/discount-codes/dc1/deactivate')).toBe(true); });
+    await waitFor(() => {
+      expect(
+        host.calls.some((c) => c.path === '/api/reservations/discount-codes/dc1/deactivate'),
+      ).toBe(true);
+    });
   });
 
   it('refuses a code with unusual characters inline', async () => {
@@ -17,6 +21,8 @@ describe('Discount codes', () => {
     await userEvent.type(await screen.findByLabelText(/^Code/), 'no spaces!');
     await userEvent.click(screen.getByRole('button', { name: 'Create code' }));
     const code = await screen.findByLabelText(/^Code/);
-    await waitFor(() => { expect(code).toHaveAttribute('aria-invalid', 'true'); });
+    await waitFor(() => {
+      expect(code).toHaveAttribute('aria-invalid', 'true');
+    });
   });
 });

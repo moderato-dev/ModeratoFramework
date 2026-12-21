@@ -7,7 +7,11 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { getPerformanceQuery } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
-import { getSeatMapQuery, placeOrderMutation, reservationsQueries } from '@ticketing/api/reservations';
+import {
+  getSeatMapQuery,
+  placeOrderMutation,
+  reservationsQueries,
+} from '@ticketing/api/reservations';
 import { seatMapRefreshInterval } from '../../lib/constants.js';
 import { orderRoute, seatPickerRoute as route } from '../../routes.js';
 import { SeatMapSection } from './SeatMapSection.js';
@@ -16,7 +20,6 @@ import { TicketTypesSection } from './TicketTypesSection.js';
 type TicketType = Model.ReservationsTicketType;
 type Seat = Model.SeatMapSeat;
 
-/** The most seats one order may hold. */
 const maxSeats = 8;
 
 export function SeatPickerPage() {
@@ -25,13 +28,18 @@ export function SeatPickerPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: performance } = useSuspenseQuery(getPerformanceQuery(performanceId));
-  const { data: seatMap } = useSuspenseQuery({ ...getSeatMapQuery(performanceId), refetchInterval: seatMapRefreshInterval });
+  const { data: seatMap } = useSuspenseQuery({
+    ...getSeatMapQuery(performanceId),
+    refetchInterval: seatMapRefreshInterval,
+  });
   const [selection, setSelection] = useState<Record<string, TicketType>>({});
   const [problem, setProblem] = useState<{ conflict: boolean; detail: string } | undefined>();
   const hold = useApiMutation(placeOrderMutation());
 
-  const price = (zone: string, type: TicketType) => seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;
-  const typesOf = (zone: string) => seatMap.prices.filter((p) => p.zone === zone).map((p) => p.ticketType);
+  const price = (zone: string, type: TicketType) =>
+    seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;
+  const typesOf = (zone: string) =>
+    seatMap.prices.filter((p) => p.zone === zone).map((p) => p.ticketType);
   // A seat that is no longer free (after a refresh) drops out of the selection.
   const chosen = seatMap.seats.filter((s) => s.state === 'Free' && s.seat in selection);
   const atMax = chosen.length >= maxSeats;
@@ -39,7 +47,9 @@ export function SeatPickerPage() {
   const toggle = (seat: Seat, isSelected: boolean) => {
     setProblem(undefined);
     setSelection((current) => {
-      const rest = Object.fromEntries(Object.entries(current).filter(([label]) => label !== seat.seat));
+      const rest = Object.fromEntries(
+        Object.entries(current).filter(([label]) => label !== seat.seat),
+      );
       return isSelected ? { ...rest, [seat.seat]: typesOf(seat.zone)[0] ?? 'Adult' } : rest;
     });
   };
@@ -55,7 +65,9 @@ export function SeatPickerPage() {
     } catch (error) {
       const conflict = isApiProblem(error) && error.status === 409;
       setProblem({ conflict, detail: problemText(error, '') });
-      if (conflict) await queryClient.invalidateQueries({ queryKey: reservationsQueries.key('getSeatMap') });
+      if (conflict) {
+        await queryClient.invalidateQueries({ queryKey: reservationsQueries.key('getSeatMap') });
+      }
     }
   };
 
@@ -64,14 +76,23 @@ export function SeatPickerPage() {
       <PageHeader
         title={performance.title}
         description={t('picker.description', { max: maxSeats })}
-        breadcrumbs={[{ label: performance.title, to: `/catalog/${performanceId}` }, { label: t('picker.seatMap') }]}
+        breadcrumbs={[
+          { label: performance.title, to: `/catalog/${performanceId}` },
+          { label: t('picker.seatMap') },
+        ]}
       />
       <Stack direction="row" align="center">
-        <Badge tone="info">{t('picker.priceLevel', { level: t(`priceLevel.${seatMap.priceLevel}`) })}</Badge>
+        <Badge tone="info">
+          {t('picker.priceLevel', { level: t(`priceLevel.${seatMap.priceLevel}`) })}
+        </Badge>
         {atMax ? <Text tone="warning">{t('picker.max', { max: maxSeats })}</Text> : null}
       </Stack>
       {problem ? (
-        <Alert tone="danger" live="assertive" testId={problem.conflict ? 'seats-taken' : 'hold-failed'}>
+        <Alert
+          tone="danger"
+          live="assertive"
+          testId={problem.conflict ? 'seats-taken' : 'hold-failed'}
+        >
           {problem.conflict ? t('picker.conflict') : null} {problem.detail}
         </Alert>
       ) : null}
@@ -84,11 +105,18 @@ export function SeatPickerPage() {
               selection={selection}
               typesOf={typesOf}
               price={price}
-              onChange={(seat, type) => { setSelection((current) => ({ ...current, [seat.seat]: type })); }}
+              onChange={(seat, type) => {
+                setSelection((current) => ({ ...current, [seat.seat]: type }));
+              }}
             />
           ) : null}
           <Stack direction="row">
-            <Button type="submit" isDisabled={chosen.length === 0} isPending={hold.isPending} testId="hold-seats">
+            <Button
+              type="submit"
+              isDisabled={chosen.length === 0}
+              isPending={hold.isPending}
+              testId="hold-seats"
+            >
               {t('picker.hold')}
             </Button>
           </Stack>

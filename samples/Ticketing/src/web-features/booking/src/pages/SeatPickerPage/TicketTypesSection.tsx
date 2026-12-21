@@ -14,7 +14,6 @@ interface Props {
   onChange: (seat: Seat, type: TicketType) => void;
 }
 
-/** A ticket type per chosen seat, with its price, and the total. */
 export function TicketTypesSection({ chosen, selection, typesOf, price, onChange }: Props) {
   const { t } = useTranslation('booking');
   const { money } = useFormat();
@@ -33,7 +32,9 @@ export function TicketTypesSection({ chosen, selection, typesOf, price, onChange
               value: type,
               label: `${t(`ticketType.${type}`)} · ${money(price(seat.zone, type), currency)}`,
             }))}
-            onChange={(type) => { onChange(seat, (type ?? 'Adult') as TicketType); }}
+            onChange={(type) => {
+              onChange(seat, (type ?? 'Adult') as TicketType);
+            }}
           />
         ))}
         <Text weight="bold">{t('picker.total', { amount: money(total, currency) })}</Text>

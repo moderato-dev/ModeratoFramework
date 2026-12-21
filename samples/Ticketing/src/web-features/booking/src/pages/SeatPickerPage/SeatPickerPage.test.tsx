@@ -9,7 +9,9 @@ describe('Choosing seats', () => {
 
   it('shows the seats of each zone, with held and sold seats not selectable', async () => {
     await renderAt(path, newState());
-    expect(await screen.findByRole('heading', { level: 1, name: 'Spring Gala' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Spring Gala' }),
+    ).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 2, name: 'Stalls' })).toBeInTheDocument();
     expect(await seatBox('A1')).toBeEnabled();
     expect(await screen.findByRole('checkbox', { name: 'A3 (held)' })).toBeDisabled();
@@ -31,7 +33,9 @@ describe('Choosing seats', () => {
 
   it('allows at most 8 seats', async () => {
     await renderAt(path, newState({ seatMap: seatMapOf({}, 10) }));
-    for (let i = 1; i <= 8; i++) await userEvent.click(await seatBox(`A${String(i)}`));
+    for (let i = 1; i <= 8; i++) {
+      await userEvent.click(await seatBox(`A${String(i)}`));
+    }
     expect(await screen.findByText('You can hold at most 8 seats.')).toBeInTheDocument();
     expect(await seatBox('A9')).toBeDisabled();
   });
@@ -40,8 +44,12 @@ describe('Choosing seats', () => {
     const { backend, router } = await renderAt(path, newState());
     await userEvent.click(await seatBox('A1'));
     await userEvent.click(screen.getByRole('button', { name: 'Hold seats' }));
-    await waitFor(() => { expect(router.state.location.pathname).toBe(`/booking/orders/${orderId}`); });
-    const post = backend.recorded.find((r) => r.method === 'POST' && r.path === '/api/reservations/orders');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/booking/orders/${orderId}`);
+    });
+    const post = backend.recorded.find(
+      (r) => r.method === 'POST' && r.path === '/api/reservations/orders',
+    );
     expect(post?.body).toEqual({ performanceId, seats: [{ seat: 'A1', ticketType: 'Adult' }] });
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
@@ -57,7 +65,15 @@ describe('Choosing seats', () => {
     state.intercept = (request) => {
       if (request.method === 'POST') {
         state.seatMap = seatMapOf({ A1: 'Held' });
-        return Response.json({ status: 409, title: 'Conflict', detail: 'Seat A1 is no longer available.', code: 'seats.unavailable' }, { status: 409, headers: { 'Content-Type': 'application/problem+json' } });
+        return Response.json(
+          {
+            status: 409,
+            title: 'Conflict',
+            detail: 'Seat A1 is no longer available.',
+            code: 'seats.unavailable',
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        );
       }
       return undefined;
     };
@@ -68,7 +84,9 @@ describe('Choosing seats', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-testid', 'seats-taken');
     expect(alert).toHaveTextContent('Seat A1 is no longer available.');
-    await waitFor(() => { expect(screen.getByRole('checkbox', { name: 'A1 (held)' })).toBeDisabled(); });
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox', { name: 'A1 (held)' })).toBeDisabled();
+    });
     expect(screen.getByRole('checkbox', { name: 'A2' })).toBeChecked();
     expect(screen.queryByTestId('ticket-type-A1')).not.toBeInTheDocument();
   });

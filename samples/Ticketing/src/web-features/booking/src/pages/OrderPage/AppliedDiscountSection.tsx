@@ -9,14 +9,22 @@ interface Props {
   discount: NonNullable<Model.OrderResponse['discount']>;
 }
 
-/** The applied discount code, with a button to remove it. */
 export function AppliedDiscountSection({ orderId, discount }: Props) {
   const { t } = useTranslation('booking');
-  const remove = useApiMutation(removeDiscountCodeMutation(orderId), { invalidates: [getOrderQuery(orderId).queryKey] });
+  const remove = useApiMutation(removeDiscountCodeMutation(orderId), {
+    invalidates: [getOrderQuery(orderId).queryKey],
+  });
   return (
     <Stack direction="row" align="center">
-      <Text>{t('code.applied', { code: discount.code ?? '', percentage: discount.percentage })}</Text>
-      <Button size="sm" variant="secondary" isPending={remove.isPending} onPress={() => void remove.mutateAsync({})}>
+      <Text>
+        {t('code.applied', { code: discount.code ?? '', percentage: discount.percentage })}
+      </Text>
+      <Button
+        size="sm"
+        variant="secondary"
+        isPending={remove.isPending}
+        onPress={() => void remove.mutateAsync({})}
+      >
         {t('code.remove')}
       </Button>
     </Stack>

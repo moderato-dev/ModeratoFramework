@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** The halls of the back office (backoffice, HallsPage): the list and the form that adds one. */
 export class HallsPage {
   readonly name: Locator;
   readonly zone: Locator;
@@ -18,7 +17,7 @@ export class HallsPage {
     this.halls = page.getByRole('grid');
   }
 
-  /** A hall in the list, by its name (data, not a translated text). */
+  // A hall in the list, by its name (data, not a translated text).
   hall(name: string): Locator {
     return this.halls.getByRole('rowheader', { name });
   }

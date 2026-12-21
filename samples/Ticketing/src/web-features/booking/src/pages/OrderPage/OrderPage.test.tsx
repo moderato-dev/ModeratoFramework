@@ -10,7 +10,9 @@ describe('An order', () => {
   it('breaks the price down: seats, demand price level, discount and total', async () => {
     const discount = { kind: 'Code', code: 'WELCOME10', percentage: 10, amountInCents: 900 };
     await renderAt(path, newState({ order: orderOf({ discount, totalInCents: 8100 }) }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your order' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your order' }),
+    ).toBeInTheDocument();
     expect(await screen.findByText('High')).toBeInTheDocument();
     const prices = screen.getByTestId('order-prices');
     expect(prices).toHaveTextContent('Subtotal');
@@ -23,20 +25,31 @@ describe('An order', () => {
     const { backend } = await renderAt(path, state);
     await userEvent.type(await screen.findByLabelText(/Discount code/), 'WELCOME10');
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    await waitFor(() => { expect(backend.recorded.some((r) => r.path === `/api/reservations/orders/${orderId}/discount-code`)).toBe(true); });
+    await waitFor(() => {
+      expect(
+        backend.recorded.some(
+          (r) => r.path === `/api/reservations/orders/${orderId}/discount-code`,
+        ),
+      ).toBe(true);
+    });
   });
 
   it('shows a refused discount code inline at the field', async () => {
     const state = newState();
     state.intercept = (request) =>
       request.method === 'POST' && request.url.endsWith('/discount-code')
-        ? Response.json({ status: 422, title: 'Unprocessable', detail: 'This code has expired.' }, { status: 422, headers: { 'Content-Type': 'application/problem+json' } })
+        ? Response.json(
+            { status: 422, title: 'Unprocessable', detail: 'This code has expired.' },
+            { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+          )
         : undefined;
     await renderAt(path, state);
     await userEvent.type(await screen.findByLabelText(/Discount code/), 'OLD10');
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
     const field = await screen.findByLabelText(/Discount code/);
-    await waitFor(() => { expect(field).toHaveAttribute('aria-invalid', 'true'); });
+    await waitFor(() => {
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+    });
     expect(field).toHaveAccessibleDescription(/This code has expired./);
   });
 
@@ -55,10 +68,27 @@ describe('An order', () => {
     const state = newState();
     const { backend } = await renderAt(path, state);
     await userEvent.click(await screen.findByRole('button', { name: 'Continue to payment' }));
-    await waitFor(() => { expect(backend.recorded.find((r) => r.path.endsWith('/checkout'))?.body).toEqual({ buyerEmail: 'bob@globex.example', buyerName: 'Bob' }); });
+    await waitFor(() => {
+      expect(backend.recorded.find((r) => r.path.endsWith('/checkout'))?.body).toEqual({
+        buyerEmail: 'bob@globex.example',
+        buyerName: 'Bob',
+      });
+    });
     expect(await screen.findByText('Preparing your payment…')).toBeInTheDocument();
-    state.payment = { paymentId: 'p1', orderId, state: 'Pending', amountInCents: 9000, currency: 'EUR', redirectUrl: 'http://psp.test/sessions/s1', isRefundRequested: false, startedAt: new Date().toISOString(), version: 1 };
-    expect(await screen.findByRole('link', { name: 'Pay at the payment provider' }, { timeout: 5000 })).toHaveAttribute('href', 'http://psp.test/sessions/s1');
+    state.payment = {
+      paymentId: 'p1',
+      orderId,
+      state: 'Pending',
+      amountInCents: 9000,
+      currency: 'EUR',
+      redirectUrl: 'http://psp.test/sessions/s1',
+      isRefundRequested: false,
+      startedAt: new Date().toISOString(),
+      version: 1,
+    };
+    expect(
+      await screen.findByRole('link', { name: 'Pay at the payment provider' }, { timeout: 5000 }),
+    ).toHaveAttribute('href', 'http://psp.test/sessions/s1');
   });
 
   it.each([
@@ -75,6 +105,8 @@ describe('An order', () => {
     const { backend } = await renderAt(path, newState());
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel order' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Yes, cancel' }));
-    await waitFor(() => { expect(backend.recorded.some((r) => r.path.endsWith('/cancel'))).toBe(true); });
+    await waitFor(() => {
+      expect(backend.recorded.some((r) => r.path.endsWith('/cancel'))).toBe(true);
+    });
   });
 });

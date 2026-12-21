@@ -1,7 +1,26 @@
 import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
-import { applyServerErrors, bindField, rules, usePermission, useRouteSearch } from '@moderato-dev/shell';
-import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Table, TextField, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
+import {
+  applyServerErrors,
+  bindField,
+  rules,
+  usePermission,
+  useRouteSearch,
+} from '@moderato-dev/shell';
+import {
+  Alert,
+  Badge,
+  Button,
+  Dialog,
+  EmptyState,
+  Form,
+  PageHeader,
+  Stack,
+  Table,
+  TextField,
+  type TableColumn,
+  type Tone,
+} from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,7 +31,13 @@ import { Pager } from '../../components/Pager.js';
 import { paymentsRoute as route } from '../../routes.js';
 
 type Item = Model.PaymentListItem;
-const stateTone: Record<Item['state'], Tone> = { Pending: 'warning', Succeeded: 'success', Failed: 'danger', Cancelled: 'neutral', Refunded: 'info' };
+const stateTone: Record<Item['state'], Tone> = {
+  Pending: 'warning',
+  Succeeded: 'success',
+  Failed: 'danger',
+  Cancelled: 'neutral',
+  Refunded: 'info',
+};
 
 export function PaymentsPage() {
   const { t } = useTranslation('backoffice');
@@ -20,18 +45,41 @@ export function PaymentsPage() {
   const { page } = useRouteSearch(route);
   const canRefund = usePermission('payments.refund');
   const [refunding, setRefunding] = useState<Item | undefined>();
-  const { data, isPending } = useQuery({ ...findPayments(page), placeholderData: keepPreviousData });
+  const { data, isPending } = useQuery({
+    ...findPayments(page),
+    placeholderData: keepPreviousData,
+  });
   const columns: TableColumn<Item>[] = [
     { id: 'order', header: t('payments.column.order'), isRowHeader: true, cell: (p) => p.orderId },
-    { id: 'amount', header: t('payments.column.amount'), align: 'end', cell: (p) => money(p.amountInCents, p.currency) },
-    { id: 'state', header: t('payments.column.state'), cell: (p) => <Badge tone={stateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge> },
-    { id: 'started', header: t('payments.column.started'), cell: (p) => t('payments.started', { when: new Date(p.startedAt) }) },
+    {
+      id: 'amount',
+      header: t('payments.column.amount'),
+      align: 'end',
+      cell: (p) => money(p.amountInCents, p.currency),
+    },
+    {
+      id: 'state',
+      header: t('payments.column.state'),
+      cell: (p) => <Badge tone={stateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge>,
+    },
+    {
+      id: 'started',
+      header: t('payments.column.started'),
+      cell: (p) => t('payments.started', { when: new Date(p.startedAt) }),
+    },
     {
       id: 'actions',
       header: '',
       cell: (p) =>
         canRefund && p.state === 'Succeeded' ? (
-          <Button size="sm" variant="secondary" onPress={() => { setRefunding(p); }} testId={`refund-${p.paymentId}`}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onPress={() => {
+              setRefunding(p);
+            }}
+            testId={`refund-${p.paymentId}`}
+          >
             {t('refund.open')}
           </Button>
         ) : null,
@@ -40,27 +88,50 @@ export function PaymentsPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('payments.title')} description={t('payments.description')} />
-      <Table caption={t('payments.title')} columns={columns} rows={data?.items ?? []} getRowId={(p) => p.paymentId} isLoading={isPending} emptyState={<EmptyState title={t('payments.empty')} />} />
+      <Table
+        caption={t('payments.title')}
+        columns={columns}
+        rows={data?.items ?? []}
+        getRowId={(p) => p.paymentId}
+        isLoading={isPending}
+        emptyState={<EmptyState title={t('payments.empty')} />}
+      />
       <Pager data={data} to={route.fullPath} />
-      {refunding ? <RefundDialog payment={refunding} onClose={() => { setRefunding(undefined); }} /> : null}
+      {refunding ? (
+        <RefundDialog
+          payment={refunding}
+          onClose={() => {
+            setRefunding(undefined);
+          }}
+        />
+      ) : null}
     </Stack>
   );
 }
 
 function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
   const { t } = useTranslation('backoffice');
-  const refund = useApiMutation((v: { paymentId: string; body: Model.RefundPaymentRequest }, init) => refundPayment(v.paymentId, v.body, init), { invalidates: [paymentsQueries.all()] });
+  const refund = useApiMutation(
+    (v: { paymentId: string; body: Model.RefundPaymentRequest }, init) =>
+      refundPayment(v.paymentId, v.body, init),
+    { invalidates: [paymentsQueries.all()] },
+  );
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { reason: '' },
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await refund.mutateAsync({ paymentId: payment.paymentId, body: { reason: value.reason.trim() } });
+        await refund.mutateAsync({
+          paymentId: payment.paymentId,
+          body: { reason: value.reason.trim() },
+        });
         onClose();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) setFailure(problemText(error, t('refund.failed')));
+        if (unmatched.length > 0 || isBusinessProblem(error)) {
+          setFailure(problemText(error, t('refund.failed')));
+        }
       }
     },
   });
@@ -68,7 +139,9 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
     <Dialog
       isOpen
       onOpenChange={(isOpen) => {
-        if (!isOpen) onClose();
+        if (!isOpen) {
+          onClose();
+        }
       }}
       title={t('refund.title')}
       role="alertdialog"
@@ -77,7 +150,12 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
           <Button variant="secondary" onPress={onClose}>
             {t('refund.keep')}
           </Button>
-          <Button variant="danger" isPending={refund.isPending} onPress={() => void form.handleSubmit()} testId="confirm-refund">
+          <Button
+            variant="danger"
+            isPending={refund.isPending}
+            onPress={() => void form.handleSubmit()}
+            testId="confirm-refund"
+          >
             {t('refund.submit')}
           </Button>
         </>
@@ -85,9 +163,27 @@ function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void
     >
       <Form aria-label={t('refund.title')} onSubmit={() => void form.handleSubmit()}>
         <Stack gap="md">
-          {failure ? <Alert tone="danger" live="assertive">{failure}</Alert> : null}
-          <form.Field name="reason" validators={{ onSubmit: rules.required(t('refund.reasonRequired')), onBlur: rules.required(t('refund.reasonRequired')) }}>
-            {(field) => <TextField {...bindField<string>(field)} label={t('refund.reason')} isRequired maxLength={200} testId="refund-reason" />}
+          {failure ? (
+            <Alert tone="danger" live="assertive">
+              {failure}
+            </Alert>
+          ) : null}
+          <form.Field
+            name="reason"
+            validators={{
+              onSubmit: rules.required(t('refund.reasonRequired')),
+              onBlur: rules.required(t('refund.reasonRequired')),
+            }}
+          >
+            {(field) => (
+              <TextField
+                {...bindField<string>(field)}
+                label={t('refund.reason')}
+                isRequired
+                maxLength={200}
+                testId="refund-reason"
+              />
+            )}
           </form.Field>
         </Stack>
       </Form>

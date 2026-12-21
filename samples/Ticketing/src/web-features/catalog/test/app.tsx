@@ -1,5 +1,4 @@
 import { maxPageSize } from '@moderato-dev/api';
-/** The feature in a test app, with a fake backend: shared by the page tests. */
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
 import { tailwindComponents } from '@moderato-dev/ui-tailwind';
@@ -17,15 +16,30 @@ export const performance = (id: string, title: string, state: string) => ({
   state,
 });
 export const onSale = performance('0197a3a0-0000-7000-8000-0000000000a1', 'Spring Gala', 'OnSale');
-export const draft = performance('0197a3a0-0000-7000-8000-0000000000a2', 'Secret Rehearsal', 'Draft');
-export const cancelled = performance('0197a3a0-0000-7000-8000-0000000000a3', 'Rained Out', 'Cancelled');
+export const draft = performance(
+  '0197a3a0-0000-7000-8000-0000000000a2',
+  'Secret Rehearsal',
+  'Draft',
+);
+export const cancelled = performance(
+  '0197a3a0-0000-7000-8000-0000000000a3',
+  'Rained Out',
+  'Cancelled',
+);
 
-/** A fake backend: the performance lookup (QUERY) and one performance with its price list. */
 export function backend(request: Request): Promise<Response> {
   const { pathname: path } = new URL(request.url);
   if (request.method === 'QUERY' && path === '/api/catalog/performances') {
     const items = [onSale, draft, cancelled];
-    return Promise.resolve(Response.json({ items, page: 1, pageSize: maxPageSize, totalItems: items.length, totalPages: 1 }));
+    return Promise.resolve(
+      Response.json({
+        items,
+        page: 1,
+        pageSize: maxPageSize,
+        totalItems: items.length,
+        totalPages: 1,
+      }),
+    );
   }
   if (path === `/api/catalog/performances/${onSale.performanceId}`) {
     const prices = [
@@ -33,14 +47,27 @@ export function backend(request: Request): Promise<Response> {
       { zone: 'Stalls', ticketType: 'Student', priceInCents: 3000 },
       { zone: 'Balcony', ticketType: 'Adult', priceInCents: 3500 },
     ];
-    return Promise.resolve(Response.json({ ...onSale, prices, version: 2 }, { headers: { ETag: '"2"' } }));
+    return Promise.resolve(
+      Response.json({ ...onSale, prices, version: 2 }, { headers: { ETag: '"2"' } }),
+    );
   }
   return Promise.resolve(Response.json({ status: 404, title: 'Not Found' }, { status: 404 }));
 }
 
-export async function renderAt(path: string, permissions: string[] = ['catalog.read', 'reservations.orders.place'], language = 'en') {
+export async function renderAt(
+  path: string,
+  permissions: string[] = ['catalog.read', 'reservations.orders.place'],
+  language = 'en',
+) {
   const i18n = await createI18n({ language, namespaces: [catalogMessages] });
-  const app = testApp({ features: [catalogFeature], components: tailwindComponents, fetch: backend, path, i18n, user: { permissions } });
+  const app = testApp({
+    features: [catalogFeature],
+    components: tailwindComponents,
+    fetch: backend,
+    path,
+    i18n,
+    user: { permissions },
+  });
   render(app.element);
   return app;
 }

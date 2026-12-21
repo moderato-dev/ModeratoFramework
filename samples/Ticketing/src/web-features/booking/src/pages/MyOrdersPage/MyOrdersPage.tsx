@@ -1,6 +1,15 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { useAuth, useRouteSearch } from '@moderato-dev/shell';
-import { Badge, EmptyState, Link, PageHeader, Pagination, Stack, Table, type TableColumn } from '@moderato-dev/ui-contracts';
+import {
+  Badge,
+  EmptyState,
+  Link,
+  PageHeader,
+  Pagination,
+  Stack,
+  Table,
+  type TableColumn,
+} from '@moderato-dev/ui-contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { findMyOrders } from '../../queries.js';
@@ -18,7 +27,10 @@ export function MyOrdersPage() {
   const { page } = useRouteSearch(route);
   const navigate = useNavigate();
   // The list endpoint answers for the whole tenant: the buyer asks for their own customer id.
-  const { data, isPending } = useQuery({ ...findMyOrders(user.id, page), placeholderData: keepPreviousData });
+  const { data, isPending } = useQuery({
+    ...findMyOrders(user.id, page),
+    placeholderData: keepPreviousData,
+  });
   const columns: TableColumn<Item>[] = [
     {
       id: 'order',
@@ -30,8 +42,16 @@ export function MyOrdersPage() {
         </Link>
       ),
     },
-    { id: 'placed', header: t('orders.column.placed'), cell: (o) => t('orders.placed', { when: new Date(o.placedAt) }) },
-    { id: 'state', header: t('orders.column.state'), cell: (o) => <Badge tone={orderStateTone[o.state]}>{t(`state.${o.state}`)}</Badge> },
+    {
+      id: 'placed',
+      header: t('orders.column.placed'),
+      cell: (o) => t('orders.placed', { when: new Date(o.placedAt) }),
+    },
+    {
+      id: 'state',
+      header: t('orders.column.state'),
+      cell: (o) => <Badge tone={orderStateTone[o.state]}>{t(`state.${o.state}`)}</Badge>,
+    },
   ];
   return (
     <Stack gap="lg">
@@ -42,7 +62,9 @@ export function MyOrdersPage() {
         rows={data?.items ?? []}
         getRowId={(o) => o.orderId}
         isLoading={isPending}
-        emptyState={<EmptyState title={t('orders.empty.title')} description={t('orders.empty.description')} />}
+        emptyState={
+          <EmptyState title={t('orders.empty.title')} description={t('orders.empty.description')} />
+        }
       />
       {data && data.totalPages !== undefined && data.totalPages > 1 ? (
         <Pagination

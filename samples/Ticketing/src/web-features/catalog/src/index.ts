@@ -3,7 +3,6 @@ import { catalogDetailRoute, catalogListRoute } from './routes.js';
 
 export { catalogMessages } from './i18n.js';
 
-/** Public list of the performances on sale and their price lists. */
 export const catalogFeature = defineFeature({
   id: 'catalog',
   routes: [catalogListRoute, catalogDetailRoute],

@@ -17,7 +17,8 @@ import { OrderPriceSection } from './OrderPriceSection.js';
 import { OrderStatusAlert } from './OrderStatusAlert.js';
 import { PaymentStatus } from './PaymentStatus.js';
 
-const awaitingPayment = (order: Model.OrderResponse | undefined) => order?.state === 'AwaitingPayment';
+const awaitingPayment = (order: Model.OrderResponse | undefined) =>
+  order?.state === 'AwaitingPayment';
 
 export function OrderPage() {
   const { t } = useTranslation('booking');

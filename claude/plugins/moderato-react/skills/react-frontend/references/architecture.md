@@ -25,7 +25,7 @@ src/e2e/        Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (
 src/web-api/    @<app>/api: the API client, generated (below)
 src/web-features/<name>/   one package per feature (generated)
 ```
-- Root scripts: `build lint typecheck test size` (turbo), `gen:feature`, `api:generate`, `api:check`.
+- Root scripts: `build lint typecheck test size` (turbo), `format` · `format:check` (Prettier), `gen:feature` (output formatted with the app's Prettier), `api:generate`, `api:check`.
 - `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `src/web-api/src`, once per app; its `build` runs the check and the turbo `build` task lists the host document as an input, so a changed document re-runs it. Run `dotnet build` before the first `pnpm build`.
 - Flow: `dotnet build` → OpenAPI document → `pnpm api:generate` → `src/web-api` → `import … from '@<app>/api/<module>'`. After generating (module = the operation tag, kebab-case folder; `linguist-generated`):
 ```

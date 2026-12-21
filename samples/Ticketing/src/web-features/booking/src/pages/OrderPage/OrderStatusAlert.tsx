@@ -2,7 +2,6 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { Alert } from '@moderato-dev/ui-contracts';
 import type * as Model from '@ticketing/api/model';
 
-/** What the order's state means for the buyer: hold time, paid, cancelled… */
 export function OrderStatusAlert({ order }: { order: Model.OrderResponse }) {
   const { t } = useTranslation('booking');
   switch (order.state) {
@@ -21,7 +20,11 @@ export function OrderStatusAlert({ order }: { order: Model.OrderResponse }) {
         </Alert>
       );
     case 'AwaitingPayment':
-      return <Alert tone="info" title={t('status.AwaitingPayment.title')}>{null}</Alert>;
+      return (
+        <Alert tone="info" title={t('status.AwaitingPayment.title')}>
+          {null}
+        </Alert>
+      );
     case 'Pending':
       return (
         <Alert tone="info" title={t('order.holdTitle')}>

@@ -19,14 +19,33 @@ describe('The performances on sale', () => {
     const i18n = await createI18n({ language: 'en', namespaces: [catalogMessages] });
     const empty = (request: Request) =>
       request.method === 'QUERY'
-        ? Promise.resolve(Response.json({ items: [draft], page: 1, pageSize: maxPageSize, totalItems: 1, totalPages: 1 }))
+        ? Promise.resolve(
+            Response.json({
+              items: [draft],
+              page: 1,
+              pageSize: maxPageSize,
+              totalItems: 1,
+              totalPages: 1,
+            }),
+          )
         : backend(request);
-    render(testApp({ features: [catalogFeature], components: tailwindComponents, fetch: empty, path: '/catalog', i18n, user: { permissions: ['catalog.read'] } }).element);
+    render(
+      testApp({
+        features: [catalogFeature],
+        components: tailwindComponents,
+        fetch: empty,
+        path: '/catalog',
+        i18n,
+        user: { permissions: ['catalog.read'] },
+      }).element,
+    );
     expect(await screen.findByText('Nothing on sale right now')).toBeInTheDocument();
   });
 
   it('speaks Dutch', async () => {
     await renderAt('/catalog', ['catalog.read'], 'nl');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Voorstellingen' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Voorstellingen' }),
+    ).toBeInTheDocument();
   });
 });

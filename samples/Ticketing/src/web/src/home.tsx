@@ -19,5 +19,4 @@ function Home() {
 
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home });
 
-/** The start page. */
 export const homeFeature = defineFeature({ id: 'home', routes: [homeRoute] });

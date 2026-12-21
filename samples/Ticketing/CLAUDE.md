@@ -38,6 +38,7 @@ SQL_PORT=14333 docker compose up -d   # Docker host: SQL Server on another host 
 dotnet new moderato-module -n <Module> --app Ticketing
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
 pnpm install && pnpm api:generate && pnpm -r run generate   # API client (src/web-api) + message types: after `dotnet build` wrote src/Ticketing.Host/openapi/Ticketing.Host.json
+pnpm format | format:check                 # Prettier (printWidth 100) over src/web*, src/e2e
 pnpm build | lint | typecheck | test | size      # turbo over src/web, src/web-api, src/e2e, src/web-features; `pnpm api:check` fails on a drifted API client
 pnpm gen:feature --args <name> <Module>  # frontend feature package in src/web-features; then register it in src/web/src/features.ts
 pnpm --filter @ticketing/web dev   # Vite dev server; proxies /bff and the API to https://localhost:7180

@@ -8,10 +8,11 @@ interface Paged {
   totalPages?: number;
 }
 
-/** Offset paging with the page in the URL; renders nothing for a single page. */
 export function Pager({ data, to }: { data: Paged | undefined; to: string }) {
   const navigate = useNavigate();
-  if (!data?.totalPages || data.totalPages <= 1) return null;
+  if (!data?.totalPages || data.totalPages <= 1) {
+    return null;
+  }
   return (
     <Pagination
       page={data.page}
