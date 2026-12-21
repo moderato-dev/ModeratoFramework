@@ -14,6 +14,7 @@ No code without a ticket; every PR links one.
 |`hotfix/<year>.<n>`|live tag `v<year>.<n>.0`|tag `v<year>.<n>.<patch>`, then cascade|
 
 - Hooks block commits on `develop`, `main`, `hotfix/*` and enforce Conventional Commits (`feat(accounts): …`).
+- Never force-push a shared branch: a rebased branch is pushed under a new name (`<branch>-rebased`).
 
 ## Release and deploy (ADR-0046)
 - Version = git tag `v<year>.<n>.<patch>` (CalVer), computed by MinVer; never a version file or `-p:Version=`. Release = tag a `develop` commit: `git tag v2026.3.0 && git push origin v2026.3.0`.

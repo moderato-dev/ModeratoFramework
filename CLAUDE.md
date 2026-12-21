@@ -25,6 +25,9 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|
 |Skill or plugin|`llms.txt` (`build-llms-txt`)|docs-check|
+|New convention test or rule|every module: Banking, each Ticketing module, the module template|convention tests|
+|A type other packages use|tests of every package that uses it|their tests|
+|Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
 
 ## Workflow
 - Backlog: GitHub Issues. Milestones `M1` → `M4` → `Later`; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the lowest open milestone: `gh issue list --milestone "M2 Sync and docs"`.
@@ -57,6 +60,7 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 ```
 
 ## Rules
+- Before coding: read `.claude/workflows/review-lessons.md` (findings reviews keep raising); get it right first, not at review.
 - TDD always: failing test first. Class + test names read as a specification.
 - Follow the plugins' conventions; this repo eats its own cooking.
 - One version for everything: `version.json` + `node scripts/sync-version.mjs`; committed it stays `0.0.0-dev`, only `release.yml` makes a version (ADR-0038).
