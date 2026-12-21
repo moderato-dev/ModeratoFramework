@@ -21,8 +21,7 @@ import {
   configureApi,
   createAppRouter,
   createShellQueryClient,
-  defineSearch,
-  searchParam,
+  listSearch,
   useRouteParams,
   useRouteSearch,
   defineFeature,
@@ -88,10 +87,12 @@ const components = {
   ToastProvider: ({ children }: { children: ReactNode }) => children,
 } as unknown as UiComponents;
 
+const searchSchema = listSearch();
+
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'search/$kind',
-  validateSearch: defineSearch({ page: searchParam.integer({ default: 1, min: 1 }) }),
+  validateSearch: searchSchema,
   component: SearchPage,
 });
 

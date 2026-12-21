@@ -32,6 +32,7 @@ export default defineConfig({
         /^react-dom(\/|$)/,
         /^react-aria-components(\/|$)/,
         /^@internationalized\//,
+        /^@tanstack\//,
         /^@moderato-dev\//,
       ],
     },

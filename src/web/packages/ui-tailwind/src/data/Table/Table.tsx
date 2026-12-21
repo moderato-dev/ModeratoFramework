@@ -14,6 +14,7 @@ import {
 import styles from '../data.module.css';
 import { Spinner } from '../../feedback/Spinner/Spinner.js';
 import { cx } from '../../shared/shared.js';
+import { sortDescriptorOf, useTableEngine } from './table-engine.js';
 
 function SelectionBox() {
   return (
@@ -29,7 +30,8 @@ function SelectionBox() {
 
 /**
  * React Aria Table: grid keyboard navigation, `aria-sort`, row selection with checkboxes, row actions.
- * Sorting and paging are controlled (server-side; state in the URL).
+ * Sorting and paging are controlled (server-side; state in the URL). The state runs through TanStack Table
+ * (ADR-0056); its types stay inside the adapter.
  */
 export function Table<T>({
   caption,
@@ -47,7 +49,10 @@ export function Table<T>({
   testId,
 }: TableProps<T>): ReactElement {
   const { messages } = useUiEnvironment();
-  const items = rows.map((row) => ({ id: getRowId(row), row }));
+  const table = useTableEngine(columns, rows, getRowId, sort, onSortChange);
+  const items = table.getRowModel().rows;
+  const headers = table.getHeaderGroups()[0]?.headers ?? [];
+  const byId = new Map(columns.map((column) => [column.id, column]));
   const onSelection = (keys: Selection): void => {
     onSelectionChange?.(
       keys === 'all' ? new Set(items.map((i) => i.id)) : new Set([...keys].map(String)),
@@ -63,11 +68,11 @@ export function Table<T>({
       {...(selectionMode === 'none' ? {} : { selectionBehavior: 'toggle' as const })}
       {...(selectedIds ? { selectedKeys: new Set(selectedIds) } : {})}
       {...(onSelectionChange ? { onSelectionChange: onSelection } : {})}
-      {...(sort ? { sortDescriptor: { column: sort.column, direction: sort.direction } } : {})}
+      {...sortDescriptorOf(table.state.sorting)}
       {...(onSortChange
         ? {
             onSortChange: (d) => {
-              onSortChange({ column: String(d.column), direction: d.direction });
+              table.setSorting([{ id: String(d.column), desc: d.direction === 'descending' }]);
             },
           }
         : {})}
@@ -85,20 +90,20 @@ export function Table<T>({
             <SelectionBox />
           </Column>
         ) : null}
-        {columns.map((column) => (
+        {headers.map((header) => (
           <Column
-            key={column.id}
-            id={column.id}
-            isRowHeader={column.isRowHeader ?? false}
-            allowsSorting={column.isSortable ?? false}
+            key={header.id}
+            id={header.id}
+            isRowHeader={byId.get(header.id)?.isRowHeader ?? false}
+            allowsSorting={header.column.getCanSort()}
             className={cx(
               styles['table__column'],
-              column.align === 'end' && styles['table__column--end'],
+              byId.get(header.id)?.align === 'end' && styles['table__column--end'],
             )}
           >
             {({ allowsSorting, sortDirection }) => (
               <>
-                {column.header}
+                <table.FlexRender header={header} />
                 {allowsSorting && sortDirection ? (
                   <span className={styles['table__sort']} aria-hidden="true">
                     {sortDirection === 'ascending' ? '▲' : '▼'}
@@ -127,15 +132,15 @@ export function Table<T>({
                 <SelectionBox />
               </Cell>
             ) : null}
-            {columns.map((column) => (
+            {item.getAllCells().map((cell) => (
               <Cell
-                key={column.id}
+                key={cell.id}
                 className={cx(
                   styles['table__cell'],
-                  column.align === 'end' && styles['table__cell--end'],
+                  byId.get(cell.column.id)?.align === 'end' && styles['table__cell--end'],
                 )}
               >
-                {column.cell(item.row)}
+                <table.FlexRender cell={cell} />
               </Cell>
             ))}
           </Row>
