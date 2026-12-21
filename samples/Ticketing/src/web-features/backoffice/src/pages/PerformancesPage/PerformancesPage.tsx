@@ -6,7 +6,7 @@ import {
   fieldConstraints,
   FormProblem,
   schemaValidation,
-  useRouteSearch,
+  useListSearch,
 } from '@moderato-dev/shell';
 import {
   Badge,
@@ -18,6 +18,7 @@ import {
   Form,
   Link,
   PageHeader,
+  Pagination,
   Select,
   Stack,
   Table,
@@ -33,7 +34,6 @@ import { catalogQueries, schedulePerformanceMutation } from '@ticketing/api/cata
 import type * as Model from '@ticketing/api/model';
 import { allHalls, findPerformances } from '../../queries.js';
 import { performanceStateTone } from '../../lib/performanceStateTone.js';
-import { Pager } from '../../components/Pager.js';
 import { performanceRoute, performancesRoute as route } from '../../routes.js';
 
 type Item = Model.PerformanceListItem;
@@ -78,11 +78,12 @@ const schedulePerformanceSchema = (t: Translation<'backoffice'>['t']) => {
 
 export function PerformancesPage() {
   const { t } = useTranslation('backoffice');
-  const { page } = useRouteSearch(route);
+  const list = useListSearch(route);
   const { data, isPending } = useQuery({
-    ...findPerformances(page),
+    ...findPerformances(list.query),
     placeholderData: keepPreviousData,
   });
+  const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     {
       id: 'title',
@@ -105,6 +106,7 @@ export function PerformancesPage() {
     <Stack gap="lg">
       <PageHeader title={t('performances.title')} description={t('performances.description')} />
       <Table
+        {...list.table}
         caption={t('performances.title')}
         columns={columns}
         rows={data?.items ?? []}
@@ -112,7 +114,7 @@ export function PerformancesPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('performances.empty')} />}
       />
-      <Pager data={data} to={route.fullPath} />
+      {pages ? <Pagination {...pages} /> : null}
       <SchedulePerformance />
     </Stack>
   );

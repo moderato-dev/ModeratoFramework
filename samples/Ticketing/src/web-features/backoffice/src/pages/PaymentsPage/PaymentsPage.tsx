@@ -6,7 +6,7 @@ import {
   FormProblem,
   schemaValidation,
   usePermission,
-  useRouteSearch,
+  useListSearch,
 } from '@moderato-dev/shell';
 import {
   Badge,
@@ -15,6 +15,7 @@ import {
   EmptyState,
   Form,
   PageHeader,
+  Pagination,
   Stack,
   Table,
   TextField,
@@ -28,7 +29,6 @@ import { z } from 'zod/mini';
 import type * as Model from '@ticketing/api/model';
 import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
 import { findPayments } from '../../queries.js';
-import { Pager } from '../../components/Pager.js';
 import { paymentsRoute as route } from '../../routes.js';
 
 type Item = Model.PaymentListItem;
@@ -43,13 +43,14 @@ const stateTone: Record<Item['state'], Tone> = {
 export function PaymentsPage() {
   const { t } = useTranslation('backoffice');
   const { money } = useFormat();
-  const { page } = useRouteSearch(route);
+  const list = useListSearch(route);
   const canRefund = usePermission('payments.refund');
   const [refunding, setRefunding] = useState<Item | undefined>();
   const { data, isPending } = useQuery({
-    ...findPayments(page),
+    ...findPayments(list.query),
     placeholderData: keepPreviousData,
   });
+  const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     { id: 'order', header: t('payments.column.order'), isRowHeader: true, cell: (p) => p.orderId },
     {
@@ -90,6 +91,7 @@ export function PaymentsPage() {
     <Stack gap="lg">
       <PageHeader title={t('payments.title')} description={t('payments.description')} />
       <Table
+        {...list.table}
         caption={t('payments.title')}
         columns={columns}
         rows={data?.items ?? []}
@@ -97,7 +99,7 @@ export function PaymentsPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('payments.empty')} />}
       />
-      <Pager data={data} to={route.fullPath} />
+      {pages ? <Pagination {...pages} /> : null}
       {refunding ? (
         <RefundDialog
           payment={refunding}

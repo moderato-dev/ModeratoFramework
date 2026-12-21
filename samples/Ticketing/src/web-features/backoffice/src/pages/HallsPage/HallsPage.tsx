@@ -6,7 +6,7 @@ import {
   fieldConstraints,
   FormProblem,
   schemaValidation,
-  useRouteSearch,
+  useListSearch,
 } from '@moderato-dev/shell';
 import {
   Button,
@@ -16,6 +16,7 @@ import {
   Form,
   NumberField,
   PageHeader,
+  Pagination,
   Stack,
   Table,
   TextField,
@@ -28,7 +29,6 @@ import { z } from 'zod/mini';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
 import { listHalls } from '../../queries.js';
-import { Pager } from '../../components/Pager.js';
 import { hallsRoute as route } from '../../routes.js';
 
 type Hall = Model.HallListItem;
@@ -85,8 +85,12 @@ const createHallSchema = (t: Translation<'backoffice'>['t']) => {
 
 export function HallsPage() {
   const { t } = useTranslation('backoffice');
-  const { page } = useRouteSearch(route);
-  const { data, isPending } = useQuery({ ...listHalls(page), placeholderData: keepPreviousData });
+  const list = useListSearch(route);
+  const { data, isPending } = useQuery({
+    ...listHalls(list.query),
+    placeholderData: keepPreviousData,
+  });
+  const pages = list.pagination(data);
   const columns: TableColumn<Hall>[] = [
     { id: 'name', header: t('halls.column.name'), isRowHeader: true, cell: (h) => h.name },
     {
@@ -100,6 +104,7 @@ export function HallsPage() {
     <Stack gap="lg">
       <PageHeader title={t('halls.title')} description={t('halls.description')} />
       <Table
+        {...list.table}
         caption={t('halls.title')}
         columns={columns}
         rows={data?.items ?? []}
@@ -107,7 +112,7 @@ export function HallsPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('halls.empty')} />}
       />
-      <Pager data={data} to={route.fullPath} />
+      {pages ? <Pagination {...pages} /> : null}
       <CreateHall />
     </Stack>
   );
