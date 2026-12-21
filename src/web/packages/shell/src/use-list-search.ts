@@ -1,0 +1,110 @@
+import { paginationOf, type PagedResult } from '@moderato-dev/api';
+import type { PaginationProps, SortDirection, TableSort } from '@moderato-dev/ui-contracts';
+import { useNavigate, useSearch, type AnyRoute } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
+
+/** The base fields every list search has. */
+export interface ListQuery {
+  page: number;
+  pageSize: number;
+  q: string;
+  sort?: string;
+  direction?: SortDirection;
+}
+
+/** A `PagedResult`; `totalPages` may be optional in a generated client. */
+type PageOf = Pick<PagedResult<unknown>, 'page' | 'pageSize' | 'totalItems'> & {
+  totalPages?: number | undefined;
+};
+
+export interface ListSearch<S extends ListQuery> {
+  /** The validated URL state for the query function: `listHalls(list.query)`. */
+  query: S;
+  /** `query` with the filter values the user is still typing: bind inputs to it. */
+  filters: S;
+  /** Spread on `<Table>`: controlled sort; a new sort goes back to page 1. Empty for a list without sort. */
+  table: { sort?: TableSort; onSortChange?: (sort: TableSort) => void };
+  /** `Pagination` props from a `PagedResult`, or `null` while loading or for a single page. */
+  pagination: (data: PageOf | undefined) => PaginationProps | null;
+  /** Changes filters and goes back to page 1: debounced (typing) and replacing the history entry. */
+  setFilters: (patch: Partial<Omit<S, 'page' | 'pageSize' | 'sort' | 'direction'>>) => void;
+}
+
+// Sortable when the route's schema is `listSearch(sortColumns, …)`: a passed-through `?sort=` is not enough.
+const isSortable = (route: AnyRoute): boolean => {
+  const schema = route.options.validateSearch as { shape?: Record<string, unknown> } | undefined;
+  return schema?.shape !== undefined && 'sort' in schema.shape;
+};
+
+export interface UseListSearchOptions {
+  /** Delay before typed filters reach the URL. Default 300 ms. */
+  debounceMs?: number;
+}
+
+/**
+ * The state of a list page in the URL (ADR-0056): page and sort changes push a history entry
+ * (back works), filters replace it while typing. Writes keep every other search param.
+ */
+export function useListSearch<R extends AnyRoute>(
+  route: R,
+  { debounceMs = 300 }: UseListSearchOptions = {},
+): ListSearch<R['types']['fullSearchSchema'] & ListQuery> {
+  type S = R['types']['fullSearchSchema'] & ListQuery;
+  const query = useSearch({ from: route.id as never }) as S;
+  const navigate = useNavigate();
+  const [pending, setPending] = useState<Partial<S>>({});
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const write = (patch: Record<string, unknown>, replace: boolean): Promise<void> =>
+    navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({ ...prev, ...patch }),
+      replace,
+    } as never);
+
+  const setFilters: ListSearch<S>['setFilters'] = (patch) => {
+    const next = { ...pending, ...patch } as Partial<S>;
+    setPending(next);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      void write({ ...next, page: 1 }, true).then(() => {
+        setPending((current) => (current === next ? {} : current));
+      });
+    }, debounceMs);
+  };
+
+  const { sort, direction = 'ascending' } = query as ListQuery;
+  const table: ListSearch<S>['table'] =
+    !isSortable(route) || sort === undefined
+      ? {}
+      : {
+          sort: { column: sort, direction },
+          onSortChange: (next) => {
+            void write({ sort: next.column, direction: next.direction, page: 1 }, false);
+          },
+        };
+
+  return {
+    query,
+    filters: { ...query, ...pending },
+    table,
+    pagination: (data) =>
+      data && (data.totalPages ?? 0) > 1
+        ? {
+            ...paginationOf({ ...data, totalPages: data.totalPages ?? 0 }, (next) => {
+              void write({ page: next }, false);
+            }),
+            onPageSizeChange: (size) => {
+              void write({ pageSize: size, page: 1 }, false);
+            },
+          }
+        : null,
+    setFilters,
+  };
+}

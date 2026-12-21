@@ -1,5 +1,5 @@
-import { defaultPageSize } from '@moderato-dev/api';
+import type { ListQuery } from '@moderato-dev/shell';
 import { findOrdersQuery } from '@ticketing/api/reservations';
 
-export const findMyOrders = (customerId: string, page: number) =>
-  findOrdersQuery({ customerId, page, pageSize: defaultPageSize });
+export const findMyOrders = (customerId: string, { page, pageSize }: ListQuery) =>
+  findOrdersQuery({ customerId, page, pageSize });

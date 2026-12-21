@@ -83,13 +83,17 @@ export {
   type ShellRouterContext,
 } from './routing.js';
 export {
-  defineSearch,
+  listDefaults,
   listSearch,
-  searchParam,
-  stripDefaults,
-  type SearchOf,
-  type SearchParam,
-} from './search.js';
+  type ListSearchOptions,
+  type SortedListSearchOptions,
+} from './list-search.js';
+export {
+  useListSearch,
+  type ListQuery,
+  type ListSearch,
+  type UseListSearchOptions,
+} from './use-list-search.js';
 export {
   appVersionHeader,
   createAppVersionWatch,

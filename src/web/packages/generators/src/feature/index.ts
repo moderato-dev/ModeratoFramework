@@ -11,7 +11,7 @@ import {
   vitestConfig,
   testSetup,
 } from './package-files.js';
-import { queriesModule, searchModule, i18nModule, routesModule, indexModule } from './sources.js';
+import { queriesModule, i18nModule, routesModule, indexModule } from './sources.js';
 
 export type { FeatureOptions, FeatureTemplate } from './options.js';
 
@@ -43,7 +43,6 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
       'test/setup.ts': testSetup,
       ...localeFiles,
       'src/queries.ts': queriesModule(n, apiModule),
-      'src/search.ts': searchModule(n),
       'src/i18n.ts': i18nModule(n, languages),
       [`src/pages/${n.pascal}ListPage/${n.pascal}ListPage.tsx`]: listPage(n),
       [`src/pages/${n.pascal}ListPage/${n.pascal}ListPage.test.tsx`]: pageTest(n, options.module),

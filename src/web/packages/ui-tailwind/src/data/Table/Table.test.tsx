@@ -49,6 +49,49 @@ describe('Table', () => {
     expect(onSortChange).toHaveBeenCalledWith({ column: 'name', direction: 'descending' });
   });
 
+  it('sorts on the server: keeps the row order and shows a descending sort', () => {
+    renderUi(
+      <Table
+        caption="Accounts"
+        columns={columns}
+        rows={rows}
+        getRowId={(a) => a.id}
+        sort={{ column: 'name', direction: 'descending' }}
+        onSortChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+    expect(screen.getAllByRole('rowheader').map((c) => c.textContent)).toEqual([
+      'Daily',
+      'Savings',
+    ]);
+  });
+
+  it('asks for an ascending sort on a column not sorted yet, and ignores a column that cannot sort', async () => {
+    const onSortChange = vi.fn();
+    renderUi(
+      <Table
+        caption="Accounts"
+        columns={[
+          ...columns.slice(0, 1),
+          { ...columns[1]!, id: 'type', header: 'Type' },
+          { id: 'opened', header: 'Opened', cell: () => '2026', isSortable: true },
+        ]}
+        rows={rows}
+        getRowId={(a) => a.id}
+        sort={{ column: 'name', direction: 'ascending' }}
+        onSortChange={onSortChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('columnheader', { name: 'Type' }));
+    expect(onSortChange).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('columnheader', { name: 'Opened' }));
+    expect(onSortChange).toHaveBeenCalledWith({ column: 'opened', direction: 'ascending' });
+  });
+
   it('reports a row action', async () => {
     const onRowAction = vi.fn();
     renderUi(

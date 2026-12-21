@@ -6,7 +6,7 @@ import {
   fieldConstraints,
   FormProblem,
   schemaValidation,
-  useRouteSearch,
+  useListSearch,
 } from '@moderato-dev/shell';
 import {
   Badge,
@@ -18,6 +18,7 @@ import {
   Form,
   NumberField,
   PageHeader,
+  Pagination,
   Stack,
   Table,
   TextField,
@@ -34,7 +35,6 @@ import {
   reservationsQueries,
 } from '@ticketing/api/reservations';
 import { findDiscountCodes } from '../../queries.js';
-import { Pager } from '../../components/Pager.js';
 import { discountCodesRoute as route } from '../../routes.js';
 
 type Item = Model.DiscountCodeListItem;
@@ -67,15 +67,16 @@ const createCodeSchema = (t: Translation<'backoffice'>['t']) => {
 
 export function DiscountCodesPage() {
   const { t } = useTranslation('backoffice');
-  const { page } = useRouteSearch(route);
+  const list = useListSearch(route);
   const { data, isPending } = useQuery({
-    ...findDiscountCodes(page),
+    ...findDiscountCodes(list.query),
     placeholderData: keepPreviousData,
   });
   const deactivate = useApiMutation(
     (v: { discountCodeId: string }, init) => deactivateDiscountCode(v.discountCodeId, init),
     { invalidates: [reservationsQueries.all()] },
   );
+  const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     { id: 'code', header: t('codes.column.code'), isRowHeader: true, cell: (c) => c.code },
     {
@@ -122,6 +123,7 @@ export function DiscountCodesPage() {
     <Stack gap="lg">
       <PageHeader title={t('codes.title')} description={t('codes.description')} />
       <Table
+        {...list.table}
         caption={t('codes.title')}
         columns={columns}
         rows={data?.items ?? []}
@@ -129,7 +131,7 @@ export function DiscountCodesPage() {
         isLoading={isPending}
         emptyState={<EmptyState title={t('codes.empty')} />}
       />
-      <Pager data={data} to={route.fullPath} />
+      {pages ? <Pagination {...pages} /> : null}
       <CreateCode />
     </Stack>
   );

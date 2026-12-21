@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderAt } from '../../../test/app.js';
@@ -16,6 +16,8 @@ describe('Demo', () => {
     render(element);
     await userEvent.type(await screen.findByRole('searchbox', { name: 'Search' }), 'gra');
     expect(await screen.findByText('1 item')).toBeInTheDocument();
-    expect(router.state.location.search).toMatchObject({ q: 'gra', page: 1 });
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ q: 'gra' });
+    });
   });
 });

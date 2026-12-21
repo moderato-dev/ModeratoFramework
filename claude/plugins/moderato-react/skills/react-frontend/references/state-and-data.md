@@ -3,7 +3,7 @@
 |State|Where|
 |-|-|
 |Server data|TanStack Query, through `@moderato-dev/api`|
-|Filters, sort, paging, tab|URL: typed search params (`listSearch`, `defineSearch`)|
+|Filters, sort, paging, tab|URL: `listSearch` route schema + `useListSearch(route)` (shell); a tab: own Zod mini `validateSearch`|
 |Other|Local component state|
 |Global store|Only if truly needed|
 
@@ -28,11 +28,11 @@ export const setPriceListMutation = (performanceId: string, request?: ApiRequest
 ```
 A feature composes them only where it adds something (`src/web/features/demo/src/api/index.ts`):
 ```ts
-export const listDemo = (search: DemoSearch) =>
+export const listDemo = (search: ListQuery) =>   // ListQuery from the shell
   listDemoQuery({ page: search.page, pageSize: search.pageSize, ...(search.q ? { search: search.q } : {}) });
 ```
 ```ts
-const { data } = useQuery({ ...listDemo(search), placeholderData: keepPreviousData });   // DemoListPage
+const { data } = useQuery({ ...listDemo(list.query), placeholderData: keepPreviousData });   // DemoListPage: list = useListSearch(route)
 const { data } = useSuspenseQuery(getDemo(id));                                            // DemoDetailPage
 ```
 - Spread to override (`{ ...listDemo(s), staleTime: 30_000 }`); route loaders prefetch with `queryClient.query({ ...opts, staleTime: 'static' })`.
@@ -43,6 +43,6 @@ await save.mutateAsync({ prices });   // no body: cancel.mutateAsync({}) (ApiNoB
 ```
   The path parameter differs per row (a list action): pass a function, `useApiMutation((v: { id: string }, init) => deactivateDiscountCode(v.id, init))`.
   `setData: (data, variables) => queryKey` stores the returned data under a key.
-- Tables use offset paging with the page in the URL; page size `defaultPageSize` (25) or `maxPageSize` (100) from `@moderato-dev/api`, never a literal.
+- Tables use offset paging, server-side sort and filters, all in the URL through `useListSearch` (never a hand-written `navigate({ search })` or a `Pager` per feature); page size `defaultPageSize` (25) or `maxPageSize` (100) from `@moderato-dev/api`, never a literal.
 - Polling: `refetchInterval: pollWhile((order) => order?.state === 'AwaitingPayment', orderPollInterval)` (`@moderato-dev/api`) stops when the state moves on; every interval is a named constant in the feature's `lib/constants.ts`.
 - Performance: lazy routes per page, size budget failing CI (`size-budget.json`, `pnpm size`), Core Web Vitals to telemetry.
