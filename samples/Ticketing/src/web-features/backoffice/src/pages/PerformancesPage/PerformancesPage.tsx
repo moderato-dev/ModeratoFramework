@@ -1,7 +1,7 @@
-import { useApiMutation } from '@moderato-dev/api';
+import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { applyServerErrors, bindField, errorSummaryOf, rules, useRouteSearch } from '@moderato-dev/shell';
-import { Alert, Badge, Button, Card, DateField, EmptyState, ErrorSummary, Form, Link, PageHeader, Select, Stack, Table, TextField, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
+import { Alert, Badge, Button, Card, DateField, EmptyState, ErrorSummary, Form, Link, PageHeader, Select, Stack, Table, TextField, type TableColumn } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -9,12 +9,11 @@ import { useState } from 'react';
 import { catalogQueries, schedulePerformanceMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
 import { allHalls, findPerformances } from '../../queries.js';
-import { isBusinessProblem, problemText } from '../../lib/format.js';
+import { performanceStateTone } from '../../lib/performanceStateTone.js';
 import { Pager } from '../../components/Pager.js';
 import { performanceRoute, performancesRoute as route } from '../../routes.js';
 
 type Item = Model.PerformanceListItem;
-export const stateTone: Record<Item['state'], Tone> = { Draft: 'neutral', OnSale: 'success', Cancelled: 'warning', Completed: 'info' };
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function PerformancesPage() {
@@ -24,7 +23,7 @@ export function PerformancesPage() {
   const columns: TableColumn<Item>[] = [
     { id: 'title', header: t('performances.column.title'), isRowHeader: true, cell: (p) => <Link to={`/backoffice/performances/${p.performanceId}`}>{p.title}</Link> },
     { id: 'starts', header: t('performances.column.starts'), cell: (p) => t('performance.starts', { when: new Date(p.startsAt) }) },
-    { id: 'state', header: t('performances.column.state'), cell: (p) => <Badge tone={stateTone[p.state]}>{t(`state.${p.state}`)}</Badge> },
+    { id: 'state', header: t('performances.column.state'), cell: (p) => <Badge tone={performanceStateTone[p.state]}>{t(`state.${p.state}`)}</Badge> },
   ];
   return (
     <Stack gap="lg">

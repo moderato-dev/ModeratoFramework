@@ -1,5 +1,5 @@
-import { useApiMutation } from '@moderato-dev/api';
-import { useTranslation } from '@moderato-dev/i18n';
+import { isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { applyServerErrors, bindField, rules, usePermission, useRouteSearch } from '@moderato-dev/shell';
 import { Alert, Badge, Button, Dialog, EmptyState, Form, PageHeader, Stack, Table, TextField, type TableColumn, type Tone } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
@@ -8,7 +8,6 @@ import { useState } from 'react';
 import type * as Model from '@ticketing/api/model';
 import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
 import { findPayments } from '../../queries.js';
-import { formatMoney, isBusinessProblem, problemText } from '../../lib/format.js';
 import { Pager } from '../../components/Pager.js';
 import { paymentsRoute as route } from '../../routes.js';
 
@@ -16,14 +15,15 @@ type Item = Model.PaymentListItem;
 const stateTone: Record<Item['state'], Tone> = { Pending: 'warning', Succeeded: 'success', Failed: 'danger', Cancelled: 'neutral', Refunded: 'info' };
 
 export function PaymentsPage() {
-  const { t, language } = useTranslation('backoffice');
+  const { t } = useTranslation('backoffice');
+  const { money } = useFormat();
   const { page } = useRouteSearch(route);
   const canRefund = usePermission('payments.refund');
   const [refunding, setRefunding] = useState<Item | undefined>();
   const { data, isPending } = useQuery({ ...findPayments(page), placeholderData: keepPreviousData });
   const columns: TableColumn<Item>[] = [
     { id: 'order', header: t('payments.column.order'), isRowHeader: true, cell: (p) => p.orderId },
-    { id: 'amount', header: t('payments.column.amount'), align: 'end', cell: (p) => formatMoney(language, p.amountInCents, p.currency) },
+    { id: 'amount', header: t('payments.column.amount'), align: 'end', cell: (p) => money(p.amountInCents, p.currency) },
     { id: 'state', header: t('payments.column.state'), cell: (p) => <Badge tone={stateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge> },
     { id: 'started', header: t('payments.column.started'), cell: (p) => t('payments.started', { when: new Date(p.startedAt) }) },
     {

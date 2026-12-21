@@ -1,3 +1,4 @@
+import { maxPageSize } from '@moderato-dev/api';
 /** The feature in a test app, with a fake backend: shared by the page tests. */
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
@@ -24,7 +25,7 @@ export function backend(request: Request): Promise<Response> {
   const { pathname: path } = new URL(request.url);
   if (request.method === 'QUERY' && path === '/api/catalog/performances') {
     const items = [onSale, draft, cancelled];
-    return Promise.resolve(Response.json({ items, page: 1, pageSize: 100, totalItems: items.length, totalPages: 1 }));
+    return Promise.resolve(Response.json({ items, page: 1, pageSize: maxPageSize, totalItems: items.length, totalPages: 1 }));
   }
   if (path === `/api/catalog/performances/${onSale.performanceId}`) {
     const prices = [

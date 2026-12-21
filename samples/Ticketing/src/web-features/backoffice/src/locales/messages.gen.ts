@@ -4,6 +4,8 @@ import type { NoParameters } from '@moderato-dev/i18n';
 export interface BackofficeMessages {
   /** Halls */
   'halls.title': NoParameters;
+  /** The hall could not be added. */
+  'halls.failed': NoParameters;
   /** Halls and their seating. */
   'halls.description': NoParameters;
   /** Name */
@@ -126,6 +128,8 @@ export interface BackofficeMessages {
   'ticketType.Student': NoParameters;
   /** Discount codes */
   'codes.title': NoParameters;
+  /** The discount code could not be created. */
+  'codes.failed': NoParameters;
   /** Codes buyers can enter at checkout. */
   'codes.description': NoParameters;
   /** Code */

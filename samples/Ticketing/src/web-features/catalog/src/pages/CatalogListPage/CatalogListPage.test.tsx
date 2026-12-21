@@ -1,3 +1,4 @@
+import { maxPageSize } from '@moderato-dev/api';
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
 import { tailwindComponents } from '@moderato-dev/ui-tailwind';
@@ -18,7 +19,7 @@ describe('The performances on sale', () => {
     const i18n = await createI18n({ language: 'en', namespaces: [catalogMessages] });
     const empty = (request: Request) =>
       request.method === 'QUERY'
-        ? Promise.resolve(Response.json({ items: [draft], page: 1, pageSize: 100, totalItems: 1, totalPages: 1 }))
+        ? Promise.resolve(Response.json({ items: [draft], page: 1, pageSize: maxPageSize, totalItems: 1, totalPages: 1 }))
         : backend(request);
     render(testApp({ features: [catalogFeature], components: tailwindComponents, fetch: empty, path: '/catalog', i18n, user: { permissions: ['catalog.read'] } }).element);
     expect(await screen.findByText('Nothing on sale right now')).toBeInTheDocument();

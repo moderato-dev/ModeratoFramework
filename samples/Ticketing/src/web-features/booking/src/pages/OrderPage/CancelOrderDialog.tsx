@@ -1,0 +1,37 @@
+import { useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { Button, Dialog, Stack } from '@moderato-dev/ui-contracts';
+import { useState } from 'react';
+import { cancelOrderMutation, getOrderQuery } from '@ticketing/api/reservations';
+
+/** The cancel button and the dialog that confirms it. */
+export function CancelOrderDialog({ orderId }: { orderId: string }) {
+  const { t } = useTranslation('booking');
+  const [isOpen, setOpen] = useState(false);
+  const cancel = useApiMutation(cancelOrderMutation(orderId), { invalidates: [getOrderQuery(orderId).queryKey] });
+  const actions = (
+    <>
+      <Button variant="secondary" onPress={() => { setOpen(false); }}>
+        {t('order.cancel.keep')}
+      </Button>
+      <Button
+        variant="danger"
+        isPending={cancel.isPending}
+        onPress={() => void cancel.mutateAsync({}).then(() => { setOpen(false); })}
+      >
+        {t('order.cancel.confirm')}
+      </Button>
+    </>
+  );
+
+  return (
+    <Stack direction="row">
+      <Button variant="ghost" onPress={() => { setOpen(true); }} testId="cancel-order">
+        {t('order.cancel')}
+      </Button>
+      <Dialog isOpen={isOpen} onOpenChange={setOpen} title={t('order.cancel.title')} role="alertdialog" actions={actions}>
+        {t('order.cancel.body')}
+      </Dialog>
+    </Stack>
+  );
+}

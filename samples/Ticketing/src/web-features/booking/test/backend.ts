@@ -1,3 +1,4 @@
+import { defaultPageSize } from '@moderato-dev/api';
 /** A small stateful fake of the host's reservations and payments API; requests are recorded for assertions. */
 export interface Recorded {
   method: string;
@@ -72,7 +73,7 @@ export function createBackend(state: FakeState) {
     if (request.method === 'GET' && path === `/api/reservations/performances/${performanceId}/seat-map`) return Response.json(state.seatMap);
     if (request.method === 'POST' && path === '/api/reservations/orders') return Response.json({ orderId, totalInCents: 9000, expiresAt: state.order.expiresAt }, { status: 201 });
     if (request.method === 'GET' && path === `/api/reservations/orders/${orderId}`) return Response.json(state.order);
-    if (request.method === 'QUERY' && path === '/api/reservations/orders') return Response.json({ items: state.orders, page: 1, pageSize: 25, totalItems: state.orders.length, totalPages: 1 });
+    if (request.method === 'QUERY' && path === '/api/reservations/orders') return Response.json({ items: state.orders, page: 1, pageSize: defaultPageSize, totalItems: state.orders.length, totalPages: 1 });
     if (request.method === 'POST' && path === `/api/reservations/orders/${orderId}/checkout`) {
       state.order = orderOf({ state: 'AwaitingPayment' });
       return new Response(null, { status: 204 });

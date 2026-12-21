@@ -1,0 +1,24 @@
+import { useApiMutation } from '@moderato-dev/api';
+import { useTranslation } from '@moderato-dev/i18n';
+import { Button, Stack, Text } from '@moderato-dev/ui-contracts';
+import type * as Model from '@ticketing/api/model';
+import { getOrderQuery, removeDiscountCodeMutation } from '@ticketing/api/reservations';
+
+interface Props {
+  orderId: string;
+  discount: NonNullable<Model.OrderResponse['discount']>;
+}
+
+/** The applied discount code, with a button to remove it. */
+export function AppliedDiscountSection({ orderId, discount }: Props) {
+  const { t } = useTranslation('booking');
+  const remove = useApiMutation(removeDiscountCodeMutation(orderId), { invalidates: [getOrderQuery(orderId).queryKey] });
+  return (
+    <Stack direction="row" align="center">
+      <Text>{t('code.applied', { code: discount.code ?? '', percentage: discount.percentage })}</Text>
+      <Button size="sm" variant="secondary" isPending={remove.isPending} onPress={() => void remove.mutateAsync({})}>
+        {t('code.remove')}
+      </Button>
+    </Stack>
+  );
+}
