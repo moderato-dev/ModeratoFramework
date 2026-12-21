@@ -12,10 +12,10 @@ describe('An order', () => {
     await renderAt(path, newState({ order: orderOf({ discount, totalInCents: 8100 }) }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Your order' })).toBeInTheDocument();
     expect(await screen.findByText('High')).toBeInTheDocument();
-    expect(screen.getByText('Subtotal')).toBeInTheDocument();
-    expect(screen.getByText('−€9.00')).toBeInTheDocument();
-    expect(screen.getByText('€81.00')).toBeInTheDocument();
-    expect(screen.getByText('Discount (WELCOME10)')).toBeInTheDocument();
+    const prices = screen.getByTestId('order-prices');
+    expect(prices).toHaveTextContent('Subtotal');
+    expect(prices).toHaveTextContent('Discount (WELCOME10)−€9.00');
+    expect(prices).toHaveTextContent('€81.00');
   });
 
   it('applies a discount code', async () => {

@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { selectTags } from '../../templates/app/scripts/e2e/affected-tags.mjs';
 
 const areas = {
-  all: ['src/Ticketing.Host/', 'src/web/packages/', 'src/e2e/tests/support/', 'pnpm-lock.yaml'],
+  all: ['src/Ticketing.Host/', 'src/web/packages/', 'src/e2e/tests/shared/', 'pnpm-lock.yaml'],
   areas: {
     '@catalog': ['src/Catalog/', 'src/web-features/catalog/'],
-    '@booking': ['src/Catalog/', 'src/Reservations/', 'src/web-features/booking/', 'src/e2e/tests/booking.spec.ts'],
+    '@booking': ['src/Catalog/', 'src/Reservations/', 'src/web-features/booking/', 'src/e2e/tests/booking/'],
     '@backoffice': ['src/web-features/backoffice/'],
   },
 };
@@ -19,8 +19,8 @@ describe('selectTags', () => {
   test('a changed frontend feature selects its own area', () =>
     assert.deepEqual(selectTags(['src/web-features/backoffice/src/halls.tsx'], areas), ['@backoffice']));
 
-  test('a changed spec file selects its area', () =>
-    assert.deepEqual(selectTags(['src/e2e/tests/booking.spec.ts'], areas), ['@booking']));
+  test('a changed file in the end-to-end folder of a feature selects its area', () =>
+    assert.deepEqual(selectTags(['src/e2e/tests/booking/pages/OrderPage.ts'], areas), ['@booking']));
 
   test('a change everything depends on selects every area', () =>
     assert.deepEqual(selectTags(['src/Ticketing.Host/Program.cs'], areas), ['@catalog', '@booking', '@backoffice']));
@@ -47,10 +47,10 @@ describe('the areas.json of the app template', () => {
   const template = JSON.parse(readFileSync(new URL('../../templates/app/src/e2e/areas.json', import.meta.url), 'utf8'));
 
   test('a change to the home flow selects the @app area', () =>
-    assert.deepEqual(selectTags(['src/e2e/tests/home.spec.ts'], template), ['@app']));
+    assert.deepEqual(selectTags(['src/e2e/tests/home/home.spec.ts'], template), ['@app']));
 
   test('a change the host depends on selects every area', () =>
-    assert.deepEqual(selectTags(['src/ModeratoApp.Host/Program.cs'], template), ['@app']));
+    assert.deepEqual(selectTags(['src/ModeratoApp.Host/Program.cs'], template), ['@app', '@browser']));
 
   test('a change to docs selects nothing', () => assert.deepEqual(selectTags(['README.md'], template), []));
 });

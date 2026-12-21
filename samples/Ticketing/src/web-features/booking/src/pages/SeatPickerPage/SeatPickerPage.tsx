@@ -80,7 +80,7 @@ export function SeatPickerPage() {
         {atMax ? <Text tone="warning">{t('picker.max', { max: maxSeats })}</Text> : null}
       </Stack>
       {problem ? (
-        <Alert tone="danger" live="assertive">
+        <Alert tone="danger" live="assertive" testId={problem.conflict ? 'seats-taken' : 'hold-failed'}>
           {problem.conflict ? t('picker.conflict') : null} {problem.detail}
         </Alert>
       ) : null}
@@ -130,7 +130,7 @@ export function SeatPickerPage() {
             </Card>
           ) : null}
           <Stack direction="row">
-            <Button type="submit" isDisabled={chosen.length === 0} isPending={hold.isPending}>
+            <Button type="submit" isDisabled={chosen.length === 0} isPending={hold.isPending} testId="hold-seats">
               {t('picker.hold')}
             </Button>
           </Stack>

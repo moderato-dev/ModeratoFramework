@@ -21,7 +21,7 @@ package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.t
 src/web/       index.html vite.config.ts size-budget.json public/config.json
   src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts locales/{en,nl}.json
   test/ setup.ts (MSW, tests only) app.test.tsx
-src/e2e/        Playwright flows: areas.json, tests/ (frontend-testing)
+src/e2e/        Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
 src/web-api/    @<app>/api: the API client, generated (below)
 src/web-features/<name>/   one package per feature (generated)
 ```
@@ -42,13 +42,14 @@ src/web-api/src/
 ## New feature
 ```bash
 pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/web-features/customer-notes
+                                               # + src/e2e/tests/customer-notes/ (spec, actions, pages/) and its areas.json entry
 ```
 The feature imports its queries from `@<app>/api/<Module in kebab-case>`: it builds once the host document holds the module's operations (`dotnet build`, then `pnpm api:generate`).
 Then by hand (the generator prints them):
 1. `package.json` of `src/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `src/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
 3. The starter page calls `list<Name>Query` (what `dotnet new moderato-feature --kind query` emits); rewrite the pages against the real operations, `pnpm --filter @<app>/features-customer-notes generate` after a locale change (message types); permission `customer-notes.read` guards the navigation entry.
-4. Make the generated tests pass for the real pages, translate `nl`.
+4. Make the generated tests pass for the real pages (unit and end-to-end: a page object per page, `testId` on actions and state), translate `nl`.
 
 ## Feature layout (generated; `src/web/packages/generators/src/feature/`)
 ```

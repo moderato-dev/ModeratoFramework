@@ -173,3 +173,12 @@ describe('Rendering a feature', () => {
     }
   });
 });
+
+describe('The tests of a generated feature', () => {
+  it('locate by role or test id, never by text', () => {
+    const files = featureTemplate(options).files;
+    const test = files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']!;
+    expect(test).not.toMatch(/ByText\(/);
+    expect(files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain('testId="item-count"');
+  });
+});

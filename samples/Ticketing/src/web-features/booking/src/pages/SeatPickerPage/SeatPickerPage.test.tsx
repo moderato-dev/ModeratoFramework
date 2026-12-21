@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { orderId, performanceId, seatMapOf } from '../../../test/backend.js';
@@ -66,8 +66,8 @@ describe('Choosing seats', () => {
     await userEvent.click(await seatBox('A2'));
     await userEvent.click(screen.getByRole('button', { name: 'Hold seats' }));
     const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText(/taken by someone else/)).toBeInTheDocument();
-    expect(within(alert).getByText(/Seat A1 is no longer available\./)).toBeInTheDocument();
+    expect(alert).toHaveAttribute('data-testid', 'seats-taken');
+    expect(alert).toHaveTextContent('Seat A1 is no longer available.');
     await waitFor(() => { expect(screen.getByRole('checkbox', { name: 'A1 (held)' })).toBeDisabled(); });
     expect(screen.getByRole('checkbox', { name: 'A2' })).toBeChecked();
     expect(screen.queryByTestId('ticket-type-A1')).not.toBeInTheDocument();

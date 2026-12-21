@@ -25,7 +25,7 @@ export function ${n.pascal}ListPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('title')} description={t('description')} />
-      {data ? <Text tone="muted">{t('count', { count: data.totalItems })}</Text> : null}
+      {data ? <Text tone="muted" testId="item-count">{t('count', { count: data.totalItems })}</Text> : null}
       <Table
         caption={t('title')}
         columns={columns}
@@ -80,8 +80,8 @@ describe('${n.title}', () => {
   it('lists the items with their count', async () => {
     render((await renderAt('/${n.kebab}')).element);
     expect(await screen.findByRole('heading', { level: 1, name: '${n.title}' })).toBeInTheDocument();
-    expect(await screen.findByText('2 items')).toBeInTheDocument();
-    expect(screen.getByText('Grace')).toBeInTheDocument();
+    expect(await screen.findByTestId('item-count')).toHaveTextContent('2');
+    expect(screen.getByRole('rowheader', { name: 'Grace' })).toBeInTheDocument();
   });
 });
 `;

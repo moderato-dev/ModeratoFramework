@@ -2,12 +2,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { PlopTypes } from '@turbo/gen';
 import { wireFeatureIntoAreasFile } from './areas.js';
+import { writeFeatureE2e } from './e2e.js';
 import { writeFeature } from './generate.js';
 import { featureNames, validateFeatureName } from './names.js';
 
 export { featureTemplate, type FeatureOptions, type FeatureTemplate } from './feature/index.js';
 export { areasPath, wireFeatureIntoAreas, wireFeatureIntoAreasFile } from './areas.js';
 export { renderFeature, writeFeature } from './generate.js';
+export { e2eTestsPath, featureE2e, writeFeatureE2e } from './e2e.js';
 export { featureNames, validateFeatureName, type FeatureNames } from './names.js';
 
 interface Answers {
@@ -82,11 +84,11 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
           existsSync,
         );
         const { camel, kebab } = featureNames(a.name);
+        const wroteE2e = writeFeatureE2e(appRoot, { name: a.name });
         const wiredAreas = wireFeatureIntoAreasFile(appRoot, { kebab, directory: a.directory });
-        const area = wiredAreas
-          ? ` Area @${kebab} added to the end-to-end areas.json (add the module's folder, write tests/${kebab}/${kebab}.spec.ts).`
-          : '';
-        return `Created ${root}.${area} Next: add "${a.scope}/features-${kebab}": "workspace:*" to the app's package.json, register ${camel}Feature and ${camel}Messages in the app (features.ts), pnpm install; it calls ${a.scope}/api/<module>: after dotnet build, pnpm api:generate.`;
+        const e2e = wroteE2e ? ` End-to-end flows in src/e2e/tests/${kebab}/ (spec, actions, pages/).` : '';
+        const area = wiredAreas ? ` Area @${kebab} added to the end-to-end areas.json (add the module's folder).` : '';
+        return `Created ${root}.${e2e}${area} Next: add "${a.scope}/features-${kebab}": "workspace:*" to the app's package.json, register ${camel}Feature and ${camel}Messages in the app (features.ts), pnpm install; it calls ${a.scope}/api/<module>: after dotnet build, pnpm api:generate.`;
       },
     ],
   });

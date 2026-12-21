@@ -90,8 +90,8 @@ describe('the Playwright scaffold of the app template (#58)', () => {
 
   test('the home flow carries the tag of the area the template lists', () => {
     const areas = JSON.parse(file('src/e2e/areas.json'));
-    assert.deepEqual(Object.keys(areas.areas), ['@app']);
-    assert.match(file('src/e2e/tests/home.spec.ts'), /tag: '@app'/);
+    assert.deepEqual(Object.keys(areas.areas), ['@app', '@browser']);
+    assert.match(file('src/e2e/tests/home/home.spec.ts'), /tag: '@app'/);
   });
 
   test('the E2E package runs its flows with the script e2e, not test, so pnpm test needs no running stack', () => {
