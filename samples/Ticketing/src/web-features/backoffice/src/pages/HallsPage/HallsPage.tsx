@@ -5,9 +5,9 @@ import { Alert, Button, Card, EmptyState, ErrorSummary, Form, NumberField, PageH
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { backofficeQueries, listHalls } from '../../api/index.js';
-import { createHall } from '../../api/generated/index.js';
-import type * as Model from '../../api/generated/model/index.js';
+import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
+import type * as Model from '@ticketing/api/model';
+import { listHalls } from '../../queries.js';
 import { isBusinessProblem, problemText } from '../../lib/format.js';
 import { Pager } from '../../components/Pager.js';
 import { hallsRoute as route } from '../../routes.js';
@@ -43,14 +43,14 @@ export function HallsPage() {
 
 function CreateHall() {
   const { t } = useTranslation('backoffice');
-  const create = useApiMutation((v: { body: Parameters<typeof createHall>[0] }, init) => createHall(v.body, init), { invalidates: [backofficeQueries.all()] });
+  const create = useApiMutation(createHallMutation(), { invalidates: [catalogQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { name: '', zone: '', rows: null as number | null, seatsPerRow: null as number | null },
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined);
       try {
-        await create.mutateAsync({ body: { name: value.name.trim(), zones: [zoneOf(value.zone.trim(), value.rows ?? 0, value.seatsPerRow ?? 0)] } });
+        await create.mutateAsync({ name: value.name.trim(), zones: [zoneOf(value.zone.trim(), value.rows ?? 0, value.seatsPerRow ?? 0)] });
         formApi.reset();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);

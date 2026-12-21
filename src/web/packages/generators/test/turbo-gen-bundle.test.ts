@@ -16,7 +16,7 @@ describe('The generators as `turbo gen` loads them (bundled into CommonJS, so im
     rmSync(directory, { recursive: true, force: true });
   });
 
-  it('render a feature, orval included', async () => {
+  it('render a feature', async () => {
     // The same bundling @turbo/gen does with the generator config (its own esbuild).
     const { build } = createRequire(require.resolve('@turbo/gen/package.json'))('esbuild') as {
       build: (options: Record<string, unknown>) => Promise<unknown>;
@@ -26,8 +26,7 @@ describe('The generators as `turbo gen` loads them (bundled into CommonJS, so im
     const bundled = require(outfile) as { renderFeature: typeof renderFeature };
     const options = { name: 'products', scope: '@acme', app: 'Acme', module: 'Catalog', moderatoVersion: '0.1.0' };
     const feature = await bundled.renderFeature(options);
-    // orval stays outside the bundle: it is loaded natively from the app.
-    expect(readFileSync(outfile, 'utf8')).not.toContain('typedoc/package.json');
-    expect(Object.keys(feature.files)).toContain('src/api/generated/index.ts');
+    expect(Object.keys(feature.files)).toContain('src/queries.ts');
+    expect(readFileSync(outfile, 'utf8')).not.toContain('orval');
   }, 60_000);
 });

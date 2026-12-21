@@ -6,9 +6,9 @@ import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { allHalls, backofficeQueries, findPerformances } from '../../api/index.js';
-import { schedulePerformance } from '../../api/generated/index.js';
-import type * as Model from '../../api/generated/model/index.js';
+import { catalogQueries, schedulePerformanceMutation } from '@ticketing/api/catalog';
+import type * as Model from '@ticketing/api/model';
+import { allHalls, findPerformances } from '../../queries.js';
 import { isBusinessProblem, problemText } from '../../lib/format.js';
 import { Pager } from '../../components/Pager.js';
 import { performanceRoute, performancesRoute as route } from '../../routes.js';
@@ -40,7 +40,7 @@ function SchedulePerformance() {
   const { t } = useTranslation('backoffice');
   const navigate = useNavigate();
   const { data: halls } = useQuery(allHalls);
-  const schedule = useApiMutation((v: { body: Parameters<typeof schedulePerformance>[0] }, init) => schedulePerformance(v.body, init), { invalidates: [backofficeQueries.all()] });
+  const schedule = useApiMutation(schedulePerformanceMutation(), { invalidates: [catalogQueries.all()] });
   const [failure, setFailure] = useState<string | undefined>();
   const form = useForm({
     defaultValues: { hallId: null as string | null, title: '', date: null as string | null, startTime: '', endTime: '' },
@@ -49,7 +49,7 @@ function SchedulePerformance() {
       // Local date and time of the browser's zone, sent as an instant.
       const at = (time: string) => new Date(`${value.date ?? ''}T${time}`).toISOString();
       try {
-        const created = await schedule.mutateAsync({ body: { hallId: value.hallId ?? '', title: value.title.trim(), startsAt: at(value.startTime), endsAt: at(value.endTime) } });
+        const created = await schedule.mutateAsync({ hallId: value.hallId ?? '', title: value.title.trim(), startsAt: at(value.startTime), endsAt: at(value.endTime) });
         await navigate({ to: performanceRoute.fullPath, params: { performanceId: created.performanceId } });
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);

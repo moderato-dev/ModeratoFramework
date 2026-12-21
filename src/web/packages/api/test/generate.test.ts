@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,24 +38,107 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
   it('is deterministic', async () => {
     expect(await generateClient(document)).toEqual(files);
   });
+});
 
-  it('--tags keeps only those modules operations', async () => {
-    const paths = document.paths as Record<string, Record<string, { tags?: string[] }>>;
-    const other = {
-      ...document,
-      paths: {
-        ...paths,
-        '/other/things': {
-          get: { operationId: 'ListThings', tags: ['Other'], responses: { '200': { description: 'ok' } } },
+describe('one client per app: a folder per module with query and mutation options (#284)', () => {
+  /** The fixture (tag Banking) plus a second module: a GET and a DELETE without a body. */
+  const twoModules = {
+    ...document,
+    paths: {
+      ...(document.paths as Record<string, unknown>),
+      '/customer-notes/{noteId}': {
+        get: {
+          operationId: 'GetNote',
+          tags: ['CustomerNotes'],
+          parameters: [{ name: 'noteId', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } } },
+        },
+        delete: {
+          operationId: 'RemoveNote',
+          tags: ['CustomerNotes'],
+          parameters: [{ name: 'noteId', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '204': { description: 'gone' } },
         },
       },
-    };
-    const all = await generateClient(other);
-    expect(all['other/other.ts']).toContain('listThings');
-    const only = await generateClient(other, { tags: ['Banking'] });
-    expect(Object.keys(only).some((p) => p.startsWith('other/'))).toBe(false);
-    expect(only['banking/banking.ts']).toContain('listAccounts');
+    },
+  };
+  let files: GeneratedFiles = {};
+  beforeAll(async () => {
+    files = await generateClient(twoModules);
+  }, 60_000);
+
+  it('writes a folder per module: its functions, its query and mutation options and an index', () => {
+    for (const module of ['banking', 'customer-notes'])
+      for (const file of [`${module}.ts`, 'queries.ts', 'index.ts']) expect(files[`${module}/${file}`]).toBeDefined();
+    expect(files['customer-notes/index.ts']).toBe(
+      "export * from './customer-notes.js';\nexport * from './queries.js';\n",
+    );
   });
+
+  it('shares one model folder between the modules', () => {
+    expect(files['model/index.ts']).toBeDefined();
+    expect(Object.keys(files).filter((p) => p.includes('/model/'))).toEqual([]);
+  });
+
+  it('emits query options per GET and QUERY operation, keyed in one scope per module', () => {
+    const queries = files['banking/queries.ts'] ?? '';
+    expect(queries).toContain("export const bankingQueries = queryScope('banking');");
+    expect(queries).toContain(
+      "export const getAccountQuery = (accountId: string) =>\n  bankingQueries.queryOptions('getAccount', (init) => getAccount(accountId, init), [accountId]);",
+    );
+    expect(queries).toContain('export const listAccountsQuery = (params?: ListAccountsParams) =>');
+    expect(queries).toContain(
+      'export const eligibleCustomersForAccountQuery = (eligibleCustomersQuery: EligibleCustomersQuery) =>',
+    );
+    expect(files['customer-notes/queries.ts']).toContain(
+      "export const customerNotesQueries = queryScope('customer-notes');",
+    );
+  });
+
+  it('emits mutation options: path parameters bound when the hook is made, the body as the variables', () => {
+    expect(files['banking/queries.ts']).toContain(
+      "export const renameAccountMutation = (accountId: string, request?: ApiRequestInit) =>\n  bankingQueries.mutationOptions('renameAccount', (renameAccountRequest: RenameAccountRequest, init) =>\n    renameAccount(accountId, renameAccountRequest, { ...request, ...init }),\n  );",
+    );
+    expect(files['customer-notes/queries.ts']).toContain(
+      "customerNotesQueries.mutationOptions('removeNote', (_: ApiNoBody, init) =>\n    removeNote(noteId, { ...request, ...init }),",
+    );
+  });
+
+  it('compiles under NodeNext with the strict library settings', () => {
+    const root = fileURLToPath(new URL('../', import.meta.url));
+    const work = mkdtempSync(join(root, '.tmp-'));
+    try {
+      const all: GeneratedFiles = {
+        ...files,
+        'fetch.ts':
+          "import type { ApiRequestInit } from '@moderato-dev/api';\nexport const apiFetch = <T>(url: string, init?: ApiRequestInit): Promise<T> => Promise.resolve([url, init] as T);\n",
+      };
+      writeClient(join(work, 'src'), all);
+      const program = ts.createProgram(
+        Object.keys(all).map((p) => join(work, 'src', p)),
+        {
+          strict: true,
+          noUnusedLocals: true,
+          noUnusedParameters: true,
+          noUncheckedIndexedAccess: true,
+          verbatimModuleSyntax: true,
+          noEmit: true,
+          skipLibCheck: true,
+          lib: ['lib.es2023.d.ts', 'lib.dom.d.ts'],
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.NodeNext,
+          moduleResolution: ts.ModuleResolutionKind.NodeNext,
+          paths: { '@moderato-dev/api': [join(root, 'src/index.ts')] },
+        },
+      );
+      const errors = ts
+        .getPreEmitDiagnostics(program)
+        .map((d) => `${d.file?.fileName ?? ''}: ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`);
+      expect(errors).toEqual([]);
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
 
 describe('an app without modules yet (#202)', () => {
@@ -104,66 +187,7 @@ describe('the generated functions call apiFetch with the request init', () => {
   });
 });
 
-describe('a feature generated for a module', () => {
-  it('prunes the models no kept operation uses', async () => {
-    const withOther = {
-      ...document,
-      components: {
-        ...(document.components as Record<string, unknown>),
-        schemas: {
-          ...(document.components as { schemas: object }).schemas,
-          Unrelated: { type: 'object', properties: {} },
-        },
-      },
-    };
-    const files = await generateClient(withOther, { tags: ['Banking'] });
-    expect(Object.keys(files).some((p) => /unrelated/i.test(p))).toBe(false);
-    expect(Object.keys(files).some((p) => p.startsWith('model/'))).toBe(true);
-  });
-
-  const setup = (extra: string[] = []) => {
-    const work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
-    cpSync(join(fixtures, 'openapi.json'), join(work, 'openapi.json'));
-    for (const file of extra) {
-      mkdirSync(join(work, 'src/api/generated'), { recursive: true });
-      writeFileSync(join(work, 'src/api/generated', file), '// moderato-api:starter\n');
-      writeFileSync(join(work, 'src/api/generated/fetch.ts'), 'x\n');
-    }
-    return work;
-  };
-  const args = (work: string) => [
-    '--cwd',
-    work,
-    '--input',
-    'openapi.json',
-    '--tags',
-    'Nope',
-    '--output',
-    'src/api/generated',
-  ];
-  let work = '';
-  afterEach(() => {
-    rmSync(work, { recursive: true, force: true });
-    vi.restoreAllMocks();
-  });
-
-  it('generate refuses a tag no operation carries and leaves the folder alone', async () => {
-    work = setup(['index.ts']);
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(await main(['generate', ...args(work)])).toBe(1);
-    expect(error.mock.calls.flat().join('\n')).toContain('no operation tagged Nope');
-    expect(readFileSync(join(work, 'src/api/generated/index.ts'), 'utf8')).toContain('starter');
-  });
-
-  it('check passes with a warning while the folder holds the starter client', async () => {
-    work = setup(['index.ts']);
-    vi.stubEnv('CI', '');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    expect(await main(['check', ...args(work)])).toBe(0);
-    expect(warn.mock.calls.flat().join('\n')).toContain('no operation tagged Nope');
-    vi.unstubAllEnvs();
-  });
-
+describe('filtering the document by module tag', () => {
   it('prunes models reached through a discriminator mapping or a percent-encoded reference', () => {
     const doc = {
       openapi: '3.2.0',
@@ -195,22 +219,6 @@ describe('a feature generated for a module', () => {
     expect(Object.keys(kept).sort()).toEqual(['Base', 'Derived', 'Odd Name']);
   });
 
-  it('check fails in CI even while the folder holds the starter, so a misspelled module is found', async () => {
-    work = setup(['index.ts']);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.stubEnv('CI', 'true');
-    expect(await main(['check', ...args(work)])).toBe(1);
-    vi.unstubAllEnvs();
-  });
-
-  it.each(['false', '0', 'FALSE', ''])('check only warns when CI is %j', async (value) => {
-    work = setup(['index.ts']);
-    vi.stubEnv('CI', value);
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    expect(await main(['check', ...args(work)])).toBe(0);
-    vi.unstubAllEnvs();
-  });
-
   it('keeps a model reached through a reference into its properties', () => {
     const doc = {
       openapi: '3.2.0',
@@ -235,12 +243,6 @@ describe('a feature generated for a module', () => {
     };
     const kept = (filterByTags(doc, ['M']).components as { schemas: object }).schemas;
     expect(Object.keys(kept)).toEqual(['Foo']);
-  });
-
-  it('check fails for an empty filter when the folder is not the starter', async () => {
-    work = setup();
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(await main(['check', ...args(work)])).toBe(1);
   });
 });
 

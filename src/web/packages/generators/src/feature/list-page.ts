@@ -1,5 +1,4 @@
-import type { FeatureNames } from '../names.js';
-import { kebabOf } from './openapi.js';
+import { kebabOf, type FeatureNames } from '../names.js';
 
 export function listPage(n: FeatureNames) {
   return `import { useTranslation } from '@moderato-dev/i18n';
@@ -7,7 +6,7 @@ import { PageHeader, Pagination, Stack, Table, Text, EmptyState, type TableColum
 import { useRouteSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { list${n.pascal} } from '../../api/index.js';
+import { list${n.pascal} } from '../../queries.js';
 import { ${n.camel}ListRoute as route } from '../../routes.js';
 
 interface Item {

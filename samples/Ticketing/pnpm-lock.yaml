@@ -21,7 +21,7 @@ importers:
     devDependencies:
       '@moderato-dev/generators':
         specifier: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7))(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@turbo/gen':
         specifier: 2.11.14
         version: 2.11.14(@types/node@24.19.5)
@@ -73,6 +73,9 @@ importers:
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ticketing/api':
+        specifier: workspace:*
+        version: link:../web-api
       '@ticketing/features-backoffice':
         specifier: workspace:*
         version: link:../web-features/backoffice
@@ -131,9 +134,6 @@ importers:
       msw:
         specifier: 3.0.10
         version: 3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      orval:
-        specifier: 8.54.0
-        version: 8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -144,7 +144,53 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.1.0)(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  src/web-api:
+    devDependencies:
+      '@moderato-dev/api':
+        specifier: file:../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7))(react@19.3.1)
+      '@moderato-dev/i18n':
+        specifier: file:../../../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@moderato-dev/shell':
+        specifier: file:../../../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7))(react@19.3.1))(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts':
+        specifier: file:../../../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)
+      '@tanstack/react-query':
+        specifier: 5.108.7
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-router':
+        specifier: 1.171.0
+        version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      orval:
+        specifier: 8.54.0
+        version: 8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
   src/web-features/backoffice:
+    dependencies:
+      '@ticketing/api':
+        specifier: workspace:*
+        version: link:../../web-api
     devDependencies:
       '@moderato-dev/api':
         specifier: file:../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -200,9 +246,6 @@ importers:
       jsdom:
         specifier: 31.1.0
         version: 31.1.0
-      orval:
-        specifier: 8.54.0
-        version: 8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -217,6 +260,10 @@ importers:
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.1.0)(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   src/web-features/booking:
+    dependencies:
+      '@ticketing/api':
+        specifier: workspace:*
+        version: link:../../web-api
     devDependencies:
       '@moderato-dev/api':
         specifier: file:../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -272,9 +319,6 @@ importers:
       jsdom:
         specifier: 31.1.0
         version: 31.1.0
-      orval:
-        specifier: 8.54.0
-        version: 8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -289,6 +333,10 @@ importers:
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.1.0)(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   src/web-features/catalog:
+    dependencies:
+      '@ticketing/api':
+        specifier: workspace:*
+        version: link:../../web-api
     devDependencies:
       '@moderato-dev/api':
         specifier: file:../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -341,9 +389,6 @@ importers:
       jsdom:
         specifier: 31.1.0
         version: 31.1.0
-      orval:
-        specifier: 8.54.0
-        version: 8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -891,7 +936,6 @@ packages:
     version: 0.0.0-dev
     peerDependencies:
       '@turbo/gen': ^2.11.0
-      orval: 8.54.0
       typescript: '>=6.0 <6.1'
 
   '@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz':
@@ -909,9 +953,9 @@ packages:
     resolution: {integrity: sha512-a/ycKabKln+moIVLG1Z6IkDnBuO4va6d1s5P7q9yxEA0Rav5qPoGJ+OdKJYOGq2ofntUUF6F0SajIM12/NWUSw==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
-      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
-      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/api': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-6/.npm-local/moderato-dev-api-0.0.0-dev.tgz
+      '@moderato-dev/i18n': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-6/.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-6/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       '@tanstack/react-query': ^5.108.0
       '@tanstack/react-router': ^1.171.0
       react: ^19.0.0
@@ -936,7 +980,7 @@ packages:
     resolution: {integrity: sha512-1QH6FEEgsFSwv77BeNM9+ET7cYa/U7n8O7OX+mxKezBNcouJYV2i+wMmAQXkB7OS7PIKJGeg5zQ0NbBU+uBzMg==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-6/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       react: ^19.0.0
       react-dom: ^19.0.0
 
@@ -3749,15 +3793,12 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7))(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz(@turbo/gen@2.11.14(@types/node@24.19.5))(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7))(react@19.3.1)
       '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@turbo/gen': 2.11.14(@types/node@24.19.5)
-      orval: 8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(zod@4.6.7)
       typescript: 6.0.3
     transitivePeerDependencies:
-      - '@tanstack/react-query'
       - '@types/react'
       - react
       - vite

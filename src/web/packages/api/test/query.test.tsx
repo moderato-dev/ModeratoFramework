@@ -143,6 +143,22 @@ describe('useApiMutation', () => {
     expect(keys[3]).not.toBe(keys[0]);
   });
 
+  it('runs mutation options of the scope: the variables are the body, the request init is passed on', async () => {
+    const { accounts, openAccount, wrapper, calls, queryClient } = setup({
+      'POST /api/accounts': { status: 201, body: account },
+    });
+    const open = accounts.mutationOptions('openAccount', (body: { name: string }, init) => openAccount(body, init));
+    expect(open.mutationKey).toEqual(['accounts', 'openAccount']);
+    const detail = accounts.key('detail');
+    queryClient.setQueryData(detail, account);
+    const { result } = renderHook(() => useApiMutation(open, { invalidates: [accounts.all()] }), { wrapper });
+
+    await act(() => result.current.mutateAsync({ name: 'Holiday' }));
+
+    expect(calls[0]?.headers.get('Idempotency-Key')).toBeTruthy();
+    expect(queryClient.getQueryState(detail)?.isInvalidated).toBe(true);
+  });
+
   it('stores the returned data under a key', async () => {
     const { accounts, openAccount, wrapper, queryClient } = setup({
       'POST /api/accounts': { status: 201, body: account },

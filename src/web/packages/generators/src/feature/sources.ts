@@ -1,15 +1,11 @@
 import type { FeatureNames } from '../names.js';
 
-export function apiModule(n: FeatureNames) {
-  return `import { queryScope } from '@moderato-dev/api';
-import type { ${n.pascal}Search } from '../search.js';
-import { list${n.pascal} as list${n.pascal}Request } from './generated/index.js';
+export function queriesModule(n: FeatureNames, apiModule: string) {
+  return `import { list${n.pascal}Query } from '${apiModule}';
+import type { ${n.pascal}Search } from './search.js';
 
-/** Query keys start with '${n.kebab}': invalidate \`${n.camel}Queries.all()\` after a change. */
-export const ${n.camel}Queries = queryScope('${n.kebab}');
-
-export const list${n.pascal} = ({ page, pageSize }: ${n.pascal}Search) =>
-  ${n.camel}Queries.queryOptions('list', (init) => list${n.pascal}Request({ Page: page, PageSize: pageSize }, init), [page, pageSize]);
+/** The list page's query: the URL state as the operation's parameters. Query and mutation options come from the app's API client. */
+export const list${n.pascal} = ({ page, pageSize }: ${n.pascal}Search) => list${n.pascal}Query({ Page: page, PageSize: pageSize });
 `;
 }
 
@@ -42,7 +38,7 @@ ${loaders}
 export function routesModule(n: FeatureNames) {
   return `import { rootRoute } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent } from '@tanstack/react-router';
-import { list${n.pascal} } from './api/index.js';
+import { list${n.pascal} } from './queries.js';
 import { validate${n.pascal}Search } from './search.js';
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */
@@ -62,7 +58,6 @@ export function indexModule(n: FeatureNames, permission: string) {
 import { ${n.camel}ListRoute } from './routes.js';
 
 export { ${n.camel}Messages } from './i18n.js';
-export { ${n.camel}Queries } from './api/index.js';
 
 /** Mount in the app: \`rootRoute.addChildren(routesOf([${n.camel}Feature, …]))\`. */
 export const ${n.camel}Feature = defineFeature({

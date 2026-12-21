@@ -1,13 +1,11 @@
-import { featureNames } from '../names.js';
+import { featureNames, kebabOf } from '../names.js';
 import { listPage, pageTest } from './list-page.js';
 import { locales } from './locales.js';
-import { openApi } from './openapi.js';
 import type { FeatureOptions, FeatureTemplate } from './options.js';
 import { json, packageJson, tsconfig, tsconfigBuild, eslintConfig, vitestConfig, testSetup } from './package-files.js';
-import { apiModule, searchModule, i18nModule, routesModule, indexModule } from './sources.js';
+import { queriesModule, searchModule, i18nModule, routesModule, indexModule } from './sources.js';
 
 export type { FeatureOptions, FeatureTemplate } from './options.js';
-export { hostDocument } from './package-files.js';
 
 /** The files of a new feature package, without the generated sources. */
 export function featureTemplate(options: FeatureOptions): FeatureTemplate {
@@ -16,6 +14,7 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
   const languages = options.languages ?? ['en', 'nl'];
   const available = locales(n);
   const base = languages[0] ?? 'en';
+  const apiModule = `${options.scope}/api/${kebabOf(options.module)}`;
   const starter = (language: string) => available[language] ?? available[base] ?? available.en ?? {};
   const localeFiles = Object.fromEntries(
     languages.map((language) => [`src/locales/${language}.json`, json(starter(language))]),
@@ -24,8 +23,7 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
     directory: n.kebab,
     packageName: `${options.scope}/features-${n.kebab}`,
     namespace: n.kebab,
-    starterOpenApi: openApi(n, options.module),
-    tag: options.module,
+    apiModule,
     baseLocalePath: `src/locales/${base}.json`,
     files: {
       'package.json': packageJson(n, options),
@@ -35,7 +33,7 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
       'vitest.config.ts': vitestConfig,
       'test/setup.ts': testSetup,
       ...localeFiles,
-      'src/api/index.ts': apiModule(n),
+      'src/queries.ts': queriesModule(n, apiModule),
       'src/search.ts': searchModule(n),
       'src/i18n.ts': i18nModule(n, languages),
       [`src/pages/${n.pascal}ListPage/${n.pascal}ListPage.tsx`]: listPage(n),

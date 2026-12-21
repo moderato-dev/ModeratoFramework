@@ -14,13 +14,15 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input ../../Ticketing.Host/openapi/Ticketing.Host.json --tags Catalog --output src/api/generated && moderato-i18n generate",
-    "build": "moderato-api check --input ../../Ticketing.Host/openapi/Ticketing.Host.json --tags Catalog --output src/api/generated && moderato-i18n check && tsc -p tsconfig.build.json",
+    "generate": "moderato-i18n generate",
+    "build": "moderato-i18n check && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --sources src",
     "test": "vitest run"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@ticketing/api": "workspace:*"
+  },
   "peerDependencies": {
     "@moderato-dev/api": "0.0.0-dev",
     "@moderato-dev/i18n": "0.0.0-dev",
@@ -48,7 +50,6 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "jsdom": "31.1.0",
-    "orval": "8.54.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
