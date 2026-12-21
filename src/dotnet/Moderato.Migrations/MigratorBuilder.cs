@@ -30,7 +30,9 @@ public sealed class MigratorBuilder
         Add(connectionStringName, BffSessionStoreMigrations.MigrateUp);
 }
 
-public sealed class MigratorStep(string connectionStringName, Func<string, ILoggerFactory?, CancellationToken, Task> migrate)
+public sealed class MigratorStep(
+    string connectionStringName,
+    Func<string, ILoggerFactory?, CancellationToken, Task> migrate)
 {
     public string ConnectionStringName { get; } = connectionStringName;
 
