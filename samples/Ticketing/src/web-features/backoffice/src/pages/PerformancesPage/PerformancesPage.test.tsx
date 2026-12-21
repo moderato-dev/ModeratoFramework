@@ -7,7 +7,7 @@ describe('Performances', () => {
   it('lists the performances with their state', async () => {
     await renderAt('/backoffice/performances');
     expect(await screen.findByRole('link', { name: 'Spring Gala' })).toHaveAttribute('href', `/backoffice/performances/${performanceId}`);
-    expect(screen.getByText('Draft')).toBeInTheDocument();
+    expect(screen.getByRole('gridcell', { name: 'Draft' })).toBeInTheDocument();
   });
 
   it('asks for the hall and the date before it schedules a performance', async () => {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { orderId, orderOf } from '../../../test/backend.js';
@@ -12,10 +12,11 @@ describe('An order', () => {
     await renderAt(path, newState({ order: orderOf({ discount, totalInCents: 8100 }) }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Your order' })).toBeInTheDocument();
     expect(await screen.findByText('High')).toBeInTheDocument();
-    expect(screen.getByText('Subtotal')).toBeInTheDocument();
-    expect(screen.getByText('−€9.00')).toBeInTheDocument();
-    expect(screen.getByText('€81.00')).toBeInTheDocument();
-    expect(screen.getByText('Discount (WELCOME10)')).toBeInTheDocument();
+    const prices = screen.getByTestId('order-prices');
+    expect(within(prices).getByRole('term', { name: 'Subtotal' })).toBeInTheDocument();
+    expect(within(prices).getByRole('term', { name: 'Discount (WELCOME10)' })).toBeInTheDocument();
+    expect(prices).toHaveTextContent('−€9.00');
+    expect(prices).toHaveTextContent('€81.00');
   });
 
   it('applies a discount code', async () => {

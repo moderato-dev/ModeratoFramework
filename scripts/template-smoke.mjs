@@ -315,7 +315,9 @@ try {
   pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'typecheck']);
   const flows = pnpm(['--filter', `@${APP.toLowerCase()}/e2e`, 'exec', 'playwright', 'test', '--list']);
   if (!/home\.spec\.ts.*start page/.test(flows)) throw new Error(`playwright test --list does not list the home flow:\n${flows}`);
-  console.log('   e2e: @app/e2e typechecks and lists the home flow');
+  // pnpm gen:feature wrote the feature's end-to-end folder: spec, actions, a page object per page (#286).
+  if (!flows.includes(`${FRONTEND_FEATURE}/${FRONTEND_FEATURE}.spec.ts`)) throw new Error(`playwright test --list does not list the flow of ${FRONTEND_FEATURE}:\n${flows}`);
+  console.log('   e2e: @app/e2e typechecks and lists the home flow and the generated feature flow');
   buildHasNoWarnings('app + module + features, built frontend present', ['--no-restore']);
   passes('conventions with the built frontend present', [built, '--project', join('tests', `${APP}.ConventionTests`)], APP_TESTS + 10);   // + module conventions: 10
 

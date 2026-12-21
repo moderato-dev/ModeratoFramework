@@ -58,10 +58,11 @@ export function OrderPage() {
   ];
   return (
     <Stack gap="lg">
-      <PageHeader title={t('order.title')} actions={<Badge tone={stateTone[order.state]}>{t(`state.${order.state}`)}</Badge>} />
+      <PageHeader title={t('order.title')} actions={<Badge tone={stateTone[order.state]} testId={`order-status-${order.state}`}>{t(`state.${order.state}`)}</Badge>} />
       <StatusMessage order={order} />
       <Table caption={t('order.seats')} columns={columns} rows={order.lines} getRowId={(l) => l.seat} />
       <DescriptionList
+        testId="order-prices"
         items={[
           { term: t('order.priceLevel'), description: t(`priceLevel.${order.priceLevel}`) },
           { term: t('order.subtotal'), description: money(order.subtotalInCents) },

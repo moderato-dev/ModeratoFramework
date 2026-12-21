@@ -23,7 +23,7 @@ export function CatalogDetailPage() {
         actions={
           data.state === 'OnSale' ? (
             <Authorized permission="reservations.orders.place">
-              <Link to={`/booking/performances/${data.performanceId}`} variant="standalone">
+              <Link to={`/booking/performances/${data.performanceId}`} variant="standalone" testId="choose-seats">
                 {t('chooseSeats')}
               </Link>
             </Authorized>
