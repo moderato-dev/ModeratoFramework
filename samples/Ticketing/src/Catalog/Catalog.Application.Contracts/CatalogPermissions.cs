@@ -17,5 +17,10 @@ public static class CatalogPermissions
     public const string Read = "catalog.read";
 
     /// <summary>Every permission of the module, for <c>AddPermissions</c>: add each new constant here.</summary>
-    public static IReadOnlyList<string> All { get; } = [HallsManage, PerformancesManage, Read];
+    public static IReadOnlyList<string> All { get; } =
+        [
+            HallsManage,
+            PerformancesManage,
+            Read
+        ];
 }

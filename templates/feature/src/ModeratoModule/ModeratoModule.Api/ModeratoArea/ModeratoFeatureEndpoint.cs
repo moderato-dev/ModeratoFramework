@@ -10,7 +10,7 @@
 //     MapEndpoints:  app.Map<ModeratoFeatureEndpoint>();            (plus the two usings)
 //#if (requiresPermission)
 //   Permissions (ModeratoModule.Application.Contracts): add ModeratoFeaturePermissions.Required to
-// ModeratoModulePermissions.All.
+// ModeratoModulePermissions.All, one entry per line.
 //#endif
 //#if (isCommand)
 //   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json):

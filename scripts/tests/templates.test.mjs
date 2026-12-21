@@ -13,7 +13,17 @@ describe('wireFeatureIntoModule', () => {
     assert.match(wired.module, /Handlers: one AddScoped per use case\.\n        services.AddScoped<AddProductHandler>\(\);/);
     assert.match(wired.module, /app.Map<AddProductEndpoint>\(\);/);
     assert.match(wired.module, /^using Catalog.Api.Products;\nusing Catalog.Application.Products;\n/);
-    assert.match(wired.permissions, /= \[AddProductPermissions.Required\];/);
+    assert.match(wired.permissions, /All \{ get; \} =\n        \[\n            AddProductPermissions.Required\n        \];/);
+  });
+  test('lists one permission per line, so a long list stays under the line limit (MOD0903)', () => {
+    const first = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, files);
+    const second = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts' }, { ...files, ...first });
+    assert.match(second.permissions, /\[\n            AddProductPermissions.Required,\n            ListProductsPermissions.Required\n        \];/);
+  });
+  test('accepts the template shape, an empty list over two lines', () => {
+    const permissions = 'public static IReadOnlyList<string> All { get; } =\n        [\n        ];';
+    const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'AddProduct' }, { ...files, permissions });
+    assert.match(wired.permissions, /=\n        \[\n            AddProductPermissions.Required\n        \];/);
   });
   test('an anonymous use case (--allow-anonymous) registers handler and endpoint and leaves the permissions alone', () => {
     const wired = wireFeatureIntoModule({ module: 'Catalog', area: 'Products', feature: 'ListProducts', allowAnonymous: true }, files);

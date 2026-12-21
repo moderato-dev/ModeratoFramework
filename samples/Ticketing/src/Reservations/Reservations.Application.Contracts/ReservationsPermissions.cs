@@ -22,5 +22,11 @@ public static class ReservationsPermissions
     public const string Read = "reservations.read";
 
     /// <summary>Every permission of the module, for <c>AddPermissions</c>: add each new constant here.</summary>
-    public static IReadOnlyList<string> All { get; } = [OrdersPlace, OrdersManage, DiscountsManage, Read];
+    public static IReadOnlyList<string> All { get; } =
+        [
+            OrdersPlace,
+            OrdersManage,
+            DiscountsManage,
+            Read
+        ];
 }
