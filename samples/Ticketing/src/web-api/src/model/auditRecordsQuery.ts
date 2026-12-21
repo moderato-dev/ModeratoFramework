@@ -6,8 +6,7 @@
  */
 
 /**
- * The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records
- * are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order).
+ * The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order).
  */
 export interface AuditRecordsQuery {
   /**

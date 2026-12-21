@@ -8,8 +8,7 @@ import type { AuditRecordItemScopeParameters } from './auditRecordItemScopeParam
 import type { AuditWireFieldChange } from './auditWireFieldChange.js';
 
 /**
- * One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the
- * user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
+ * One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
  */
 export interface AuditRecordItem {
   /** The record ID (unique; the idempotency key of the delivery). */
