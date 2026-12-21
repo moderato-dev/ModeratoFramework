@@ -65,7 +65,15 @@ async function appFormatter(directory: string): Promise<Formatter> {
   } catch {
     return (_, content) => Promise.resolve(content);
   }
-  const prettier = (await import(pathToFileURL(entry).href)) as Prettier;
+  // Bundled into CommonJS, the import yields the CommonJS module under `default`.
+  const loaded = (await import(pathToFileURL(entry).href)) as Partial<Prettier> & {
+    default?: Prettier;
+  };
+  const prettier =
+    typeof loaded.resolveConfig === 'function' ? (loaded as Prettier) : loaded.default;
+  if (!prettier) {
+    return (_, content) => Promise.resolve(content);
+  }
   return async (file, content) => {
     if (!formattable.test(file) || file.endsWith('.gen.ts')) {
       return content;
