@@ -14,7 +14,10 @@ internal static class TestHost
 {
     public static readonly string[] Cultures = ["en", "nl"];
 
-    public static async Task<WebApplication> StartAsync(Action<WebApplicationBuilder> capabilities, Action<WebApplication>? beforeAuthentication = null)
+    public static async Task<WebApplication> StartAsync(
+        Action<WebApplicationBuilder> capabilities,
+        Action<WebApplication>? beforeAuthentication = null,
+        IReadOnlyDictionary<string, string?>? settings = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
@@ -23,6 +26,8 @@ internal static class TestHost
             ["Moderato:MultiTenancy:Tenants:0:Id"] = "acme",
             ["Moderato:MultiTenancy:Tenants:0:Name"] = "Acme",
         });
+        if (settings is not null)
+            builder.Configuration.AddInMemoryCollection(settings);
         builder.AddModeratoDefaults(Cultures);
         capabilities(builder);
         builder.Services.AddOpenApi("v1");

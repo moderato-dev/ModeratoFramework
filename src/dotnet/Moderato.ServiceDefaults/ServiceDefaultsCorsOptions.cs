@@ -13,8 +13,8 @@ public sealed class ServiceDefaultsCorsOptions
     public string[] AllowedHeaders { get; set; } =
         ["Content-Type", "Authorization", "Accept-Language", "If-Match", "If-None-Match", "Idempotency-Key", "traceparent", "tracestate"];
 
-    /// <summary>Response headers a browser may read.</summary>
-    public string[] ExposedHeaders { get; set; } = ["ETag", "Location", "Retry-After", "Idempotent-Replayed", ModeratoAppVersion.HeaderName];
+    /// <summary>Response headers a browser may read; <c>Moderato-Environment</c> is the host's environment (Moderato.Hosting, ADR-0054).</summary>
+    public string[] ExposedHeaders { get; set; } = ["ETag", "Location", "Retry-After", "Idempotent-Replayed", ModeratoAppVersion.HeaderName, "Moderato-Environment"];
 
     /// <summary>Methods a browser may use, including <c>QUERY</c>.</summary>
     public string[] AllowedMethods { get; set; } = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", HttpMethods.Query];

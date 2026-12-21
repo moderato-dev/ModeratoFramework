@@ -27,6 +27,8 @@ export const en = {
   'newVersion.title': 'A new version is available',
   'newVersion.body': 'Save your work, then refresh to use it.',
   'newVersion.refresh': 'Refresh',
+  /** The environment banner (ADR-0054); its title is the label (`ACC`). */
+  'environment.body': 'Environment: {name}',
   /** The build-time unsupported browser page (`moderatoBrowserSupport`), followed by the supported browsers. */
   'unsupported.title': 'This browser is not supported',
   'unsupported.body': 'Use a recent version of one of these browsers:',

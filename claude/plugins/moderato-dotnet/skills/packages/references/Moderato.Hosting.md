@@ -12,12 +12,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddModeratoDefaults(HostSettings.Cultures);   // languages.json: the first is the base language
 builder.AddModeratoMultiTenancy();                     // tenants from Moderato:MultiTenancy:Tenants, tenant per request
 builder.AddModeratoBff();                              // or builder.AddModeratoBearer(); without sign-in: builder.Services.AddModeratoNoSignIn()
+builder.AddModeratoFrontend();                         // the built web app, its /config.json and the environment (Moderato:Frontend)
 builder.Services.AddOpenApi("v1");                     // in the host project: the XML comment generator intercepts this call
 builder.AddAppModules();
 
 var app = builder.Build();
-var frontend = FrontendHosting.Locate(app.Configuration, app.Environment);   // the template's built web app
-app.UseModerato(beforeAuthentication: frontend is null ? null : web => web.UseFrontend(frontend));
+app.UseModerato();
 await app.RunAsync();
 ```
 Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Moderato.AspNetCore.Bff` package; its session store line goes with it).
@@ -29,23 +29,38 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 |Cookie BFF|`builder.AddModeratoBff()` (+ `AddModeratoBffWindowsSignIn()`, `AddModeratoBffLocalSignIn<TUser>()`, a session store)|`Moderato.AspNetCore.Bff`|
 |Bearer tokens|`builder.AddModeratoBearer()` (`Authentication:Schemes:Bearer`)|`Moderato.Hosting`|
 |No sign-in|`builder.Services.AddModeratoNoSignIn()`|`Moderato.AspNetCore.Endpoints`|
+|Web app|`builder.AddModeratoFrontend()`: the build, `/config.json`, `Moderato-Environment` header (below)|`Moderato.Hosting`|
+
+## Frontend (ADR-0028, ADR-0054)
+`AddModeratoFrontend()` binds `ModeratoFrontendOptions` (`Moderato:Frontend`, validated on start); `UseModerato` then calls `UseModeratoFrontend()`:
+- Every response: header `Moderato-Environment: <Environment>` (CORS exposes it), for a web app hosted apart.
+- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`; `GET /config.json` = the built `config.json` + `environment` (no-cache). No build: API only.
+
+|Key|Default|In `config.json` `environment`|
+|-|-|-|
+|`Path`|`wwwroot`, else `../web/dist`|-|
+|`Environment`|`IHostEnvironment.EnvironmentName`|`name`|
+|`EnvironmentLabel`|shell's label for the name (`ACC`)|`label`|
+|`EnvironmentTone`|shell's tone (`Info`/`Success`/`Warning`/`Danger`)|`tone`|
+|`IsEnvironmentBannerShown`|shell's rule: all but `Production`|`isBannerShown`|
 
 ## What UseModerato does
 The eject: put these calls in place of the `UseModerato` line, in this order, and change what you need. A test keeps this list equal to the code.
 1. `app.UseModeratoServiceDefaults()`
 2. `app.UseRequestLocalization()`: the cultures of `AddModeratoDefaults`; before Problem Details, so outer 404/401/500 problems are translated
 3. `app.UseModeratoProblemDetails()`
-4. `beforeAuthentication(app)`, e.g. the built frontend
-5. `app.UseAuthentication()`
-6. With `AddModeratoBff()`: `app.UseRateLimiter()` (local sign-in only), `app.UseModeratoBff()`
-7. `app.UseModeratoCurrentUser()`
-8. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
-9. `app.UseAuthorization()`
-10. `app.UseModeratoIdempotency()`
-11. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
-12. `.MapModules()` on the app, or on that group
-13. `app.MapModeratoOpenApi()`
-14. `app.MapModeratoHealthEndpoints()`
+4. With `AddModeratoFrontend()`: `app.UseModeratoFrontend()`
+5. `beforeAuthentication(app)`
+6. `app.UseAuthentication()`
+7. With `AddModeratoBff()`: `app.UseRateLimiter()` (local sign-in only), `app.UseModeratoBff()`
+8. `app.UseModeratoCurrentUser()`
+9. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
+10. `app.UseAuthorization()`
+11. `app.UseModeratoIdempotency()`
+12. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
+13. `.MapModules()` on the app, or on that group
+14. `app.MapModeratoOpenApi()`
+15. `app.MapModeratoHealthEndpoints()`
 
 ## Rules
 - A sign-in package plugs into `UseModerato` through `ISignInPipeline` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md)): middleware after authentication, its endpoints, the module group. One per host.

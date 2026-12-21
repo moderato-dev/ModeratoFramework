@@ -21,6 +21,13 @@ import { defaultShellMessages, type ShellMessages } from './messages.js';
 import { followDocumentLanguage, shellMessagesOf } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
+import { EnvironmentBanner } from './environment-banner.js';
+import {
+  createEnvironmentWatch,
+  withEnvironment,
+  type EnvironmentBannerOptions,
+  type EnvironmentWatch,
+} from './environment.js';
 import { NewVersionBanner } from './version-banner.js';
 import {
   createAppVersionWatch,
@@ -55,6 +62,10 @@ export interface ShellProviderProps {
   versionWatch?: AppVersionWatch;
   /** The banner's refresh action. Default: reload the page. A PWA activates its waiting service worker, then reloads. */
   refreshApp?: () => void;
+  /** The environment: `startApp` passes the one its API client reports to; default: the one of `config.environment`. */
+  environmentWatch?: EnvironmentWatch;
+  /** The app's environment banner rule (hidden environments, labels, tones); `false` switches the banner off. Default: all but `Production`. */
+  environmentBanner?: EnvironmentBannerOptions | false;
   /** Knows when the session is gone (shows the session-expired dialog). `startApp` passes the one its API client reports 401s to; default: one made here. */
   sessionWatch?: SessionWatch;
   children: ReactNode;
@@ -71,6 +82,7 @@ const mergeShell = (
   pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
   newVersion: { ...base.newVersion, ...overrides?.newVersion },
+  environment: { ...base.environment, ...overrides?.environment },
   sessionExpired: { ...base.sessionExpired, ...overrides?.sessionExpired },
 });
 
@@ -103,8 +115,14 @@ export function ShellProvider({
   versionWatch,
   refreshApp = reloadPage,
   sessionWatch,
+  environmentWatch,
+  environmentBanner,
   children,
 }: ShellProviderProps) {
+  const environment = useMemo(
+    () => environmentWatch ?? createEnvironmentWatch(config.environment),
+    [environmentWatch, config.environment],
+  );
   const session = useMemo(
     () => sessionWatch ?? createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl }),
     [sessionWatch, auth, config.bffBaseUrl],
@@ -127,6 +145,7 @@ export function ShellProvider({
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
   const framed = (
     <>
+      <EnvironmentBanner watch={environment} options={environmentBanner} />
       {versionWatch && <NewVersionBanner watch={versionWatch} refreshApp={refreshApp} />}
       <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
     </>
@@ -153,7 +172,7 @@ export function ShellProvider({
 
 export interface StartAppOptions extends Pick<
   ShellProviderProps,
-  'components' | 'i18n' | 'messages' | 'layout' | 'loading' | 'refreshApp'
+  'components' | 'i18n' | 'messages' | 'layout' | 'loading' | 'refreshApp' | 'environmentBanner'
 > {
   /** The app's router (`createAppRouter(routeTree, queryClient)`), registered for type-safe links. */
   router: AnyRouter;
@@ -175,7 +194,7 @@ export interface StartAppOptions extends Pick<
 
 /**
  * Boots an app: applies and watches the remembered colour scheme, keeps `<html lang>` on the i18n language, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
- * 401 → session-expired dialog, problem logging, app version check), reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
+ * 401 → session-expired dialog, problem logging, app version check, environment header), shows the environment banner, reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
  */
 export async function startApp({
   router,
@@ -196,11 +215,15 @@ export async function startApp({
   const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
   const versionWatch = createAppVersionWatch(appVersion);
   const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl });
+  const environmentWatch = createEnvironmentWatch(config.environment);
   configureApi({
     baseUrl: config.apiBaseUrl,
-    fetch: withAppVersion(
-      versionWatch,
-      withTraceparent((request) => fetch(request)),
+    fetch: withEnvironment(
+      environmentWatch,
+      withAppVersion(
+        versionWatch,
+        withTraceparent((request) => fetch(request)),
+      ),
     ),
     onProblem: (problem) => {
       logProblem(problem);
@@ -224,6 +247,7 @@ export async function startApp({
         navigate={(to) => void router.navigate({ to })}
         versionWatch={versionWatch}
         sessionWatch={sessionWatch}
+        environmentWatch={environmentWatch}
         {...rest}
       >
         <RouterProvider router={router} />

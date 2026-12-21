@@ -1,11 +1,11 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
-using ModeratoApp.Host;
+using Moderato.Hosting;
 
 namespace ModeratoApp.ConventionTests;
 
 /// <summary>
-/// The host serves the built web app (<c>src/web/dist</c>, <c>Host:FrontendPath</c>): files, and <c>index.html</c> for every GET
+/// The host serves the built web app (<c>src/web/dist</c>, <c>Moderato:Frontend:Path</c>): files, and <c>index.html</c> for every GET
 /// outside <c>/api</c> and the host's own paths (a client-side route). Those paths and missing built files keep their 404.
 /// Each test points the host at its own folder.
 /// </summary>
@@ -13,7 +13,7 @@ public sealed class ServingTheFrontend : IDisposable
 {
     private const string Index = "<!doctype html><title>the app</title>";
 
-    private static readonly string FrontendPath = ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.FrontendPath));
+    private static readonly string FrontendPath = ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.Path));
 
     private readonly string _folder = Directory.CreateTempSubdirectory("moderato-frontend-").FullName;
 
