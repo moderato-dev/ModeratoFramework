@@ -5,15 +5,15 @@ using Microsoft.Extensions.Configuration;
 namespace Moderato.Hosting.Tests;
 
 /// <summary>
-/// <c>AddModeratoFrontend()</c>: the host serves the built web app (<c>Moderato:Frontend:Path</c>), its <c>/config.json</c> with the
-/// environment from configuration (ADR-0054), and names the environment in the <c>Moderato-Environment</c> header of every response,
-/// for a web app hosted apart.
+/// <c>AddModeratoFrontend()</c>: the host serves the built web app (<c>Moderato:Frontend:Path</c>), its
+/// <c>/config.json</c> with the environment from configuration (ADR-0054), and names the environment in the
+/// <c>Moderato-Environment</c> header of every response, for a web app hosted apart.
 /// </summary>
 public sealed class ServingTheFrontend : IDisposable
 {
     private const string Index = "<!doctype html><title>the app</title>";
 
-    private static readonly string PathKey = ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.Path));
+    private static readonly string PathKey = Key(nameof(ModeratoFrontendOptions.Path));
 
     private readonly string _folder = Directory.CreateTempSubdirectory("moderato-frontend-").FullName;
 
@@ -25,6 +25,11 @@ public sealed class ServingTheFrontend : IDisposable
     }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private static string Key(string option) => ConfigurationPath.Combine(ModeratoFrontendOptions.Section, option);
+
+    private static Task<HttpResponseMessage> GetAsync(HttpClient client, string path) =>
+        client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
 
     private Task<Microsoft.AspNetCore.Builder.WebApplication> StartAsync(Dictionary<string, string?>? settings = null)
     {
@@ -40,11 +45,12 @@ public sealed class ServingTheFrontend : IDisposable
 
     private static async Task<JsonObject> ConfigOf(Microsoft.AspNetCore.Builder.WebApplication app)
     {
-        using var response = await app.Client().GetAsync(new Uri("/config.json", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await GetAsync(app.Client(), "/config.json");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
         Assert.True(response.Headers.CacheControl?.NoCache);
-        return JsonNode.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))!.AsObject();
+        var json = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        return JsonNode.Parse(json)!.AsObject();
     }
 
     [Fact]
@@ -63,10 +69,10 @@ public sealed class ServingTheFrontend : IDisposable
     {
         await using var app = await StartAsync(new()
         {
-            [ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.Environment))] = "Acceptance",
-            [ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.EnvironmentLabel))] = "ACC",
-            [ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.EnvironmentTone))] = "danger",
-            [ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.IsEnvironmentBannerShown))] = "false",
+            [Key(nameof(ModeratoFrontendOptions.Environment))] = "Acceptance",
+            [Key(nameof(ModeratoFrontendOptions.EnvironmentLabel))] = "ACC",
+            [Key(nameof(ModeratoFrontendOptions.EnvironmentTone))] = "danger",
+            [Key(nameof(ModeratoFrontendOptions.IsEnvironmentBannerShown))] = "false",
         });
 
         var config = await ConfigOf(app);
@@ -81,7 +87,7 @@ public sealed class ServingTheFrontend : IDisposable
     {
         var start = () => StartAsync(new()
         {
-            [ConfigurationPath.Combine(ModeratoFrontendOptions.Section, nameof(ModeratoFrontendOptions.EnvironmentTone))] = "pink",
+            [Key(nameof(ModeratoFrontendOptions.EnvironmentTone))] = "pink",
         });
 
         await Assert.ThrowsAnyAsync<InvalidOperationException>(start);
@@ -92,9 +98,10 @@ public sealed class ServingTheFrontend : IDisposable
     {
         await using var app = await StartAsync();
 
-        using var response = await app.Client().GetAsync(new Uri("/api/shop/culture", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await GetAsync(app.Client(), "/api/shop/culture");
 
-        Assert.Equal("Testing", Assert.Single(response.Headers.GetValues(ModeratoFrontendExtensions.EnvironmentHeaderName)));
+        var environment = response.Headers.GetValues(ModeratoFrontendExtensions.EnvironmentHeaderName);
+        Assert.Equal("Testing", Assert.Single(environment));
     }
 
     [Fact]
@@ -103,8 +110,8 @@ public sealed class ServingTheFrontend : IDisposable
         await using var app = await StartAsync();
         using var client = app.Client();
 
-        using var route = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
-        using var api = await client.GetAsync(new Uri("/api/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var route = await GetAsync(client, "/orders/42");
+        using var api = await GetAsync(client, "/api/orders/42");
 
         Assert.Equal(Index, await route.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(HttpStatusCode.NotFound, api.StatusCode);
@@ -116,7 +123,7 @@ public sealed class ServingTheFrontend : IDisposable
         await using var app = await StartAsync(new() { [PathKey] = Path.Combine(_folder, "not-built") });
         using var client = app.Client();
 
-        using var route = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var route = await GetAsync(client, "/orders/42");
 
         Assert.Equal(HttpStatusCode.NotFound, route.StatusCode);
         Assert.True(route.Headers.Contains(ModeratoFrontendExtensions.EnvironmentHeaderName));

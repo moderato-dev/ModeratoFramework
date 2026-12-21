@@ -12,8 +12,10 @@ builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy();
 builder.AddModeratoBff();   // Moderato:Bff: OIDC code flow + PKCE, session cookie for the API on this host
-builder.AddModeratoFrontend();   // Moderato:Frontend: the built web app, its /config.json with the environment (banner), Moderato-Environment header
-builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
+// Moderato:Frontend: the built web app, its /config.json with the environment (banner), Moderato-Environment header
+builder.AddModeratoFrontend();
+// the native XML comment generator needs this call in the host project (descriptions, examples)
+builder.Services.AddOpenApi("v1");
 // Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).
 builder.Services.Configure<OpenApiOptions>("v1", options =>
 {

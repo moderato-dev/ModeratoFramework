@@ -10,20 +10,28 @@ using Microsoft.Extensions.Options;
 namespace Moderato.Hosting;
 
 /// <summary>
-/// The built web app on the host (ADR-0028, ADR-0054): <see cref="AddModeratoFrontend"/>, then <c>UseModerato()</c> calls
-/// <see cref="UseModeratoFrontend"/>.
+/// The built web app on the host (ADR-0028, ADR-0054): <see cref="AddModeratoFrontend"/>, then <c>UseModerato()</c>
+/// calls <see cref="UseModeratoFrontend"/>.
 /// </summary>
 public static class ModeratoFrontendExtensions
 {
-    /// <summary>The response header with the environment name; the shell reads it when <c>config.json</c> names none (a web app hosted apart).</summary>
+    /// <summary>
+    /// The response header with the environment name; the shell reads it when <c>config.json</c> names none (a web app
+    /// hosted apart).
+    /// </summary>
     public const string EnvironmentHeaderName = "Moderato-Environment";
 
-    /// <summary>The API (every module is mounted under <c>/api</c>, ADR-0044), the built files and the host's own paths: never the app.</summary>
-    private static readonly string[] NotTheApp = ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
+    /// <summary>
+    /// The API (every module is mounted under <c>/api</c>, ADR-0044), the built files and the host's own paths: never
+    /// the app.
+    /// </summary>
+    private static readonly string[] NotTheApp =
+        ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
 
     /// <summary>
-    /// Registers <see cref="ModeratoFrontendOptions"/> (section <c>Moderato:Frontend</c>; the environment defaults to the host's), so
-    /// <c>UseModerato()</c> serves the built web app, its <c>/config.json</c> and the <see cref="EnvironmentHeaderName"/> header.
+    /// Registers <see cref="ModeratoFrontendOptions"/> (section <c>Moderato:Frontend</c>; the environment defaults to
+    /// the host's), so <c>UseModerato()</c> serves the built web app, its <c>/config.json</c> and the
+    /// <see cref="EnvironmentHeaderName"/> header.
     /// </summary>
     /// <param name="builder">The host builder.</param>
     /// <returns>The same builder.</returns>
@@ -44,9 +52,10 @@ public static class ModeratoFrontendExtensions
     }
 
     /// <summary>
-    /// The <see cref="EnvironmentHeaderName"/> header on every response; with a build: <c>/config.json</c> (the built file plus
-    /// <c>environment</c>), the built files (hashed assets cached for good) and <c>index.html</c> for a GET or HEAD that matched no endpoint
-    /// and is outside <c>/api</c>, <c>/assets</c> and the host's paths. <c>UseModerato()</c> calls it after Problem Details.
+    /// The <see cref="EnvironmentHeaderName"/> header on every response; with a build: <c>/config.json</c> (the built
+    /// file plus <c>environment</c>), the built files (hashed assets cached for good) and <c>index.html</c> for a GET
+    /// or HEAD that matched no endpoint and is outside <c>/api</c>, <c>/assets</c> and the host's paths.
+    /// <c>UseModerato()</c> calls it after Problem Details.
     /// </summary>
     /// <param name="app">The app.</param>
     /// <returns>The same app.</returns>
@@ -124,9 +133,10 @@ public static class ModeratoFrontendExtensions
 
     private static string? Locate(string? configured, IHostEnvironment environment)
     {
+        var root = environment.ContentRootPath;
         string[] candidates = string.IsNullOrWhiteSpace(configured)
-            ? [Path.Combine(environment.ContentRootPath, "wwwroot"), Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "web", "dist"))]
-            : [Path.GetFullPath(configured, environment.ContentRootPath)];
+            ? [Path.Combine(root, "wwwroot"), Path.GetFullPath(Path.Combine(root, "..", "web", "dist"))]
+            : [Path.GetFullPath(configured, root)];
         return candidates.FirstOrDefault(folder => File.Exists(Path.Combine(folder, "index.html")));
     }
 
@@ -134,6 +144,9 @@ public static class ModeratoFrontendExtensions
         (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
         && !NotTheApp.Any(path => request.Path.StartsWithSegments(path, StringComparison.OrdinalIgnoreCase));
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the container.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the container.")]
     private sealed class FrontendMarker;
 }

@@ -58,8 +58,10 @@ builder.AddModeratoBearer();
 // (ADR-0036).
 builder.Services.AddModeratoNoSignIn();
 #endif
-builder.AddModeratoFrontend();   // Moderato:Frontend: the built web app, its /config.json with the environment (banner), Moderato-Environment header
-builder.Services.AddOpenApi("v1"); // the native XML comment generator needs this call in the host project (descriptions, examples)
+// Moderato:Frontend: the built web app, its /config.json with the environment (banner), Moderato-Environment header
+builder.AddModeratoFrontend();
+// the native XML comment generator needs this call in the host project (descriptions, examples)
+builder.Services.AddOpenApi("v1");
 
 // The modules this host runs and their messaging and job adapters: AppModules.cs.
 builder.AddAppModules();
