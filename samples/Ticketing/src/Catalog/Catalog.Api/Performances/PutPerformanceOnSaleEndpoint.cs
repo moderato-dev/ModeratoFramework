@@ -11,12 +11,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>POST /api/catalog/performances/{performanceId}/put-on-sale</c>: a draft with a complete price list goes on sale.
-/// </summary>
 public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/performances/{performanceId}/put-on-sale",
             (

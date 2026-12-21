@@ -12,12 +12,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>GET|HEAD /api/catalog/performances/{performanceId}</c>: the performance with its prices; ETag = version.
-/// </summary>
 public sealed class GetPerformanceEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/performances/{performanceId}",
             (

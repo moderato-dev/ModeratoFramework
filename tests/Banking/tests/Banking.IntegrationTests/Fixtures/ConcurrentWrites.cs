@@ -11,7 +11,6 @@ namespace Banking.IntegrationTests.Fixtures;
 
 // <snippet:concurrent-writes>
 // app fixture code: the next save of a named account first saves a concurrent change in another scope; deterministic.
-/// <summary>Accounts that get one concurrent change saved between the next use case's load and its save.</summary>
 public sealed class ConcurrentWrites
 {
     private readonly ConcurrentDictionary<AccountId, bool> _accounts = new();
@@ -21,10 +20,6 @@ public sealed class ConcurrentWrites
     internal bool TryTake(AccountId accountId) => _accounts.TryRemove(accountId, out _);
 }
 
-/// <summary>
-/// Decorates the real repository: when <see cref="ConcurrentWrites"/> names the account, another scope deposits one
-/// cent and saves first, so this save is stale. Deterministic: no timing, no parallel requests.
-/// </summary>
 internal sealed class InterleavingAccountRepository(
     IAccountRepository inner,
     IServiceScopeFactory scopes,

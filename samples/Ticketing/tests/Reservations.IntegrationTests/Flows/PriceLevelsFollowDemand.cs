@@ -6,10 +6,6 @@ using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Flows;
 
-/// <summary>
-/// Every 5 minutes, per tenant, the price level follows occupancy: new holds pay the new prices, existing orders keep
-/// theirs.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class PriceLevelsFollowDemand(
     ReservationsApi api

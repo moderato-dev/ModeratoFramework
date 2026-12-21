@@ -9,10 +9,6 @@ using Moderato.Results;
 
 namespace Catalog.IntegrationTests.Fixtures;
 
-/// <summary>
-/// The real repository, except that a save registered in <see cref="ConcurrentWrites"/> first lets "someone else"
-/// retitle and save the same performance in another scope: deterministic, no timing, no parallel requests.
-/// </summary>
 public sealed class InterleavingPerformanceRepository(
     PerformanceRepository inner,
     ConcurrentWrites writes,

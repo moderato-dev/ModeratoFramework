@@ -6,9 +6,6 @@ using Moderato.Messaging;
 
 namespace Catalog.IntegrationTests.Flows;
 
-/// <summary>
-/// Put on sale → outbox → relay → a subscriber in another module, in-process (the shape of a Service Bus delivery).
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class PuttingAPerformanceOnSaleReachesSubscribers(
     CatalogApi api

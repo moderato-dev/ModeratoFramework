@@ -2,9 +2,6 @@ using System.Text.Json;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// The worker resolves the same tenants as the web host: two lists in two appsettings.json files must not drift.
-/// </summary>
 public sealed class ServingTheSameTenantsInTheWorker
 {
     [Fact]

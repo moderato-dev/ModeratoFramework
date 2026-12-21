@@ -10,12 +10,6 @@ using Ticketing.Host;
 
 namespace E2eHost;
 
-/// <summary>
-/// Ticketing.Host in Development (the fake identity provider and PSP stay allowed) with the production adapters in
-/// place of the in-process ones it chooses there: Azure Service Bus and Hangfire on the real clock. Settings come from
-/// the environment, as for dotnet run.
-/// </summary>
-/// <param name="serviceBusConnectionString">The emulator's connection string.</param>
 internal sealed class ProductionAdapterHost(
     string serviceBusConnectionString
 ) : WebApplicationFactory<Program>

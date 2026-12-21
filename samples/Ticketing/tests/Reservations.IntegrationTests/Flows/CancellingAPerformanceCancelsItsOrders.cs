@@ -5,9 +5,6 @@ using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Flows;
 
-/// <summary>
-/// Catalog cancels a performance → Reservations closes its sales and cancels every open order, one job per order.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class CancellingAPerformanceCancelsItsOrders(
     ReservationsApi api

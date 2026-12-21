@@ -7,7 +7,6 @@ namespace Banking.Domain.Shared.Customers;
 
 // <snippet:customer-name>
 // generated value object: Create normalizes and validates into a Result, From skips the check (storage).
-/// <summary>A customer's name: trimmed, at most <see cref="StringLengths.Name"/> characters.</summary>
 [ValueObject<string>]
 public readonly partial record struct CustomerName
 {

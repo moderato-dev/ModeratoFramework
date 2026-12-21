@@ -13,12 +13,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>POST /api/catalog/performances</c> with <c>Idempotency-Key</c>: schedules a draft performance in a hall.
-/// </summary>
 public sealed class SchedulePerformanceEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/performances",
             (

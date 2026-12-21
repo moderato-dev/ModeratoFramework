@@ -6,19 +6,11 @@ using Payments.Domain.Shared.Payments.Errors;
 
 namespace Payments.Application.Payments.EventHandlers;
 
-/// <summary>
-/// A payment started → its session at the PSP (idempotency key: the payment's ID, so a retry finds the same session).
-/// Idempotent: a payment that already has a session, or is no longer pending (cancelled before the session opened), is
-/// left alone. A PSP failure throws: the delivery is retried with backoff.
-/// </summary>
-/// <param name="payments">The payments.</param>
-/// <param name="provider">The PSP.</param>
 public sealed class OpenPaymentSession(
     IPaymentRepository payments,
     IPaymentProvider provider
 ) : IIntegrationEventHandler<PaymentStartedIntegrationEvent>
 {
-    /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(
         PaymentStartedIntegrationEvent integrationEvent,
         MessageContext context,

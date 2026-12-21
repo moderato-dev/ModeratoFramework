@@ -9,14 +9,8 @@ using Reservations.Application.Orders;
 
 namespace Reservations.Api.Orders;
 
-/// <summary>
-/// <c>QUERY /api/reservations/orders</c> (JSON body): a page of orders by performance, state, customer and placing
-/// time. The back office and readers see the tenant's orders; a customer only their own (the customer filter is theirs
-/// whatever the body says).
-/// </summary>
 public sealed class FindOrdersEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapQuery("/orders",
             async (

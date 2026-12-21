@@ -5,11 +5,6 @@ using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Fixtures;
 
-/// <summary>
-/// Reads the audit trail of an entity from the module's outbox: the module publishes one audit-recorded message per
-/// record (the audit module that stores them is not installed in a module host; its storage is tested in the app's
-/// FlowTests). Read before <c>RelayAsync</c>: the relay deletes what it sends.
-/// </summary>
 internal static class BankingDatabase
 {
     public sealed record AuditRow(

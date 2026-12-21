@@ -4,9 +4,6 @@ using Moderato.Testing.Architecture;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// The HTTP API's rules, checked on the mapped endpoints and the OpenAPI document of the running host.
-/// </summary>
 public sealed class FollowingTheApiConventions(
     AppHost host
 ) : IClassFixture<AppHost>

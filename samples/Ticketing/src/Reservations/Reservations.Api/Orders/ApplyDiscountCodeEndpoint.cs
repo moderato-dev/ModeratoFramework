@@ -12,13 +12,8 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Api.Orders;
 
-/// <summary>
-/// <c>POST /api/reservations/orders/{orderId}/discount-code</c>: applies a discount code to a pending order (the best
-/// single discount wins).
-/// </summary>
 public sealed class ApplyDiscountCodeEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/orders/{orderId}/discount-code",
             async (

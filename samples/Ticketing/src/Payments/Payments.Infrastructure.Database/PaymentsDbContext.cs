@@ -14,10 +14,6 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Infrastructure.Database;
 
-/// <summary>
-/// The module's DbContext: schema <c>payments</c>, typed IDs, tenant isolation, the framework's outbox, inbox and
-/// idempotency tables, and the payments. The tables are created by the migrations, never by EF Core.
-/// </summary>
 public sealed class PaymentsDbContext(
     DbContextOptions<PaymentsDbContext> options,
     ITenantContext tenantContext,
@@ -25,19 +21,16 @@ public sealed class PaymentsDbContext(
 ) : DbContext(options),
     ITenantIsolatedDbContext
 {
-    /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     internal DbSet<Payment> Payments => Set<Payment>();
 
-    /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.UseStronglyTypedValues(catalogs);
         configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
     }
 
-    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(PaymentsNames.Schema);

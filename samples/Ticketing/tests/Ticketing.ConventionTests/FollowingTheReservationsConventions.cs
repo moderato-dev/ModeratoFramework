@@ -4,9 +4,6 @@ using Moderato.Testing.Architecture;
 
 namespace Ticketing.ConventionTests;
 
-/// <summary>
-/// The Reservations module's architecture rules (architecture.md), checked on the compiled assemblies.
-/// </summary>
 public sealed class FollowingTheReservationsConventions
 {
     private static readonly ModuleConventions Conventions = ModuleConventions.For(module => module

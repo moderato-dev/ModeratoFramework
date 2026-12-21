@@ -14,10 +14,6 @@ using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
 
 namespace Payments.IntegrationTests.Fixtures;
 
-/// <summary>
-/// The calls tests build on: messages as a transport delivers them, the webhook as the PSP posts it, HTTP as a client
-/// sends it.
-/// </summary>
 public static class PaymentsCalls
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -45,10 +41,6 @@ public static class PaymentsCalls
             PaymentsJson.Options,
             Cancellation) ?? throw new InvalidOperationException("Empty body.");
 
-    /// <summary>
-    /// Delivers <paramref name="integrationEvent"/> to Payments' subscription of <paramref name="type"/>, as the
-    /// transport would (inbox, tenant scope).
-    /// </summary>
     public static Task<DeliveryResult> DeliverAsync<TEvent>(
         this PaymentsApi api,
         string type,
@@ -75,10 +67,6 @@ public static class PaymentsCalls
             Cancellation);
     }
 
-    /// <summary>
-    /// An order awaiting payment in Reservations (scripted) and its checkout delivered to Payments, then the relay run:
-    /// the payment is pending with its session open at the PSP.
-    /// </summary>
     public static async Task<Payment> CheckedOutAsync(
         this PaymentsApi api,
         int amountInCents = 5000,
@@ -115,7 +103,6 @@ public static class PaymentsCalls
             "No payment was started.");
     }
 
-    /// <summary>The order's payment as stored, read in <paramref name="tenant"/>.</summary>
     public static async Task<Payment?> PaymentForOrderAsync(
         this PaymentsApi api,
         OrderId orderId,
@@ -127,7 +114,6 @@ public static class PaymentsCalls
             Cancellation);
     }
 
-    /// <summary>The payment as stored now.</summary>
     public static async Task<Payment> ReloadAsync(
         this PaymentsApi api,
         Payment payment,
@@ -138,9 +124,6 @@ public static class PaymentsCalls
             ?? throw new InvalidOperationException($"Payment {payment.Id} is gone.");
     }
 
-    /// <summary>
-    /// Posts a notification to the webhook as the PSP does (raw body, signature header), anonymously.
-    /// </summary>
     public static async Task<HttpResponseMessage> NotifyAsync(
         this PaymentsApi api,
         SignedNotification notification,
@@ -157,9 +140,6 @@ public static class PaymentsCalls
         return await client.SendAsync(request, Cancellation);
     }
 
-    /// <summary>
-    /// A notification signed now with the host's secret, in <paramref name="tenant"/>'s merchant account.
-    /// </summary>
     public static SignedNotification NotificationFor(
         this PaymentsApi api,
         Payment payment,

@@ -5,10 +5,8 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Application.Orders.EventHandlers;
 
-/// <summary>Domain event → <see cref="OrderCancelledIntegrationEvent"/> in the outbox (partition: the order).</summary>
 public sealed class PublishOrderCancelled : IDomainEventHandler<OrderCancelled>
 {
-    /// <inheritdoc />
     public ValueTask HandleAsync(OrderCancelled domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
         outbox.Publish(new OrderCancelledIntegrationEvent(

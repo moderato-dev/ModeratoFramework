@@ -4,17 +4,11 @@ using FluentMigrator;
 
 namespace Catalog.Database.Migrations;
 
-/// <summary>
-/// EF Core maps the aggregates directly (ADR-0050): a hall's seats and a performance's prices move from JSON columns to
-/// owned child tables (tenant column, audit columns), copied in layout order. Expand only: the JSON columns become
-/// nullable and stay until a later release drops them.
-/// </summary>
 [Migration(2026_12_20_0001, "catalog: hall seats and performance prices as child tables")]
 public sealed class MoveSeatsAndPricesToChildTables : Migration
 {
     private const string SchemaName = CatalogNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("HallSeats").InSchema(SchemaName)
@@ -70,7 +64,6 @@ public sealed class MoveSeatsAndPricesToChildTables : Migration
         Alter.Column("Prices").OnTable("Performances").InSchema(SchemaName).AsString(int.MaxValue).Nullable();
     }
 
-    /// <inheritdoc />
     public override void Down() =>
         throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

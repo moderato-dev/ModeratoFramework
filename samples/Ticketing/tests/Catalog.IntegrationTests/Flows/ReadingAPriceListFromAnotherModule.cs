@@ -7,9 +7,6 @@ using Moderato.Testing;
 
 namespace Catalog.IntegrationTests.Flows;
 
-/// <summary>
-/// <see cref="ICatalogPerformances"/>, the synchronous contract another module (Sales) calls in its own scope.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class ReadingAPriceListFromAnotherModule(
     CatalogApi api

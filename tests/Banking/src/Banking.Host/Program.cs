@@ -60,5 +60,4 @@ app.UseModerato();   // the pipeline in its order; the eject: Moderato.Hosting.m
 
 await app.RunAsync();
 
-/// <summary>The entry point; public for <c>WebApplicationFactory&lt;Program&gt;</c> in the integration tests.</summary>
 public partial class Program;

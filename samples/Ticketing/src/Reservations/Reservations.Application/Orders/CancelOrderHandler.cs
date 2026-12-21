@@ -8,14 +8,6 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>
-/// CancelOrder: by its owner (<see cref="CancellationReason.ByCustomer"/>) or the back office; the seats are released
-/// from the event.
-/// </summary>
-/// <param name="orders">The orders.</param>
-/// <param name="time">The clock.</param>
-/// <param name="user">The current user.</param>
-/// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
 public sealed class CancelOrderHandler(
     IOrderRepository orders,
     TimeProvider time,
@@ -23,10 +15,6 @@ public sealed class CancelOrderHandler(
     IAuthorizationService authorization
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="orderId">The order.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>Success, or why it cannot be cancelled.</returns>
     public async Task<Result<CancelOrderError>> HandleAsync(OrderId orderId, CancellationToken cancellationToken)
     {
         var order = await orders.GetAsync(orderId, cancellationToken);

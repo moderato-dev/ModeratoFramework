@@ -13,13 +13,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers;
 
-/// <summary>
-/// <c>POST /api/banking/customers/{customerId}/block</c>: blocks a customer (no new accounts). Repeating it changes
-/// nothing.
-/// </summary>
 public sealed class BlockCustomerEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/customers/{customerId}/block",
             ([FromRoute] CustomerId customerId, [FromServices] BlockCustomerHandler handler, HttpContext context,

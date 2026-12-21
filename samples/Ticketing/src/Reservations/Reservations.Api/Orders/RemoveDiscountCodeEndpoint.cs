@@ -11,12 +11,8 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Api.Orders;
 
-/// <summary>
-/// <c>DELETE /api/reservations/orders/{orderId}/discount-code</c>: removes the code from a pending order (idempotent).
-/// </summary>
 public sealed class RemoveDiscountCodeEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapDelete("/orders/{orderId}/discount-code",
             async (

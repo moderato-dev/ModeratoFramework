@@ -16,27 +16,19 @@ using Moderato.Modules.Audit;
 
 namespace ModeratoApp.Host;
 
-/// <summary>
-/// The modules this host runs and the adapters of their messages and jobs (ADR-0044). Each host has its own
-/// <c>AppModules.cs</c>; <c>Program.cs</c> only calls <see cref="AddAppModules"/>.
-/// </summary>
 public static class AppModules
 {
     private static readonly string BackgroundWorkKey = ConfigurationPath.Combine(
         WebHostOptions.Section,
         nameof(WebHostOptions.BackgroundWork));
 
-    /// <summary>Adds the messaging transport, the job adapter and the modules.</summary>
-    /// <param name="builder">The host builder.</param>
-    /// <returns>The same builder.</returns>
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
     {
         var host = WebHostOptions.Read(builder.Configuration);
         var hasWorker = host.BackgroundWork == BackgroundWork.Worker;
 #if (hangfire || serviceBus)
-        // Development, Testing and the build-time OpenAPI run go without cloud services; a test that needs the
-        // production adapters replaces them in its fixture (ReplaceModeratoJobsAdapter,
-        // ReplaceModeratoMessagingTransport).
+        // No cloud services in Development, Testing and the build-time OpenAPI run; a test that needs the production
+        // adapters swaps them in its fixture (ReplaceModeratoJobsAdapter, ReplaceModeratoMessagingTransport).
         var isLocal = builder.Environment.IsDevelopment()
             || builder.Environment.IsEnvironment("Testing")
             || BuildTimeDocument.IsGenerating;
@@ -84,9 +76,8 @@ public static class AppModules
 #endif
         });
 
-        // Every module this project references (src/*/*.Module), generated at compile time: AppModules.g.cs. A subset:
-        // replace the call with the generated lines and delete the ones this host does not run (the convention tests
-        // check every subscription and job still has a host).
+        // Generated: every referenced module (AppModules.g.cs). A subset: paste the generated lines and delete the ones
+        // this host does not run (the convention tests check every subscription and job still has a host).
         builder.AddReferencedModules();
 
         // The audit module records the changes of the app's modules; it refuses to run without one.

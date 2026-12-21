@@ -9,10 +9,6 @@ using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary>
-/// Reservations' <c>order-checkout-requested</c> → a pending payment, verified against the order, with its session
-/// opened at the PSP.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class StartingAPaymentAtCheckout(
     PaymentsApi api

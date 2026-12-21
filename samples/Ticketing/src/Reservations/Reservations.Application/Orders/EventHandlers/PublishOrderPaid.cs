@@ -4,10 +4,8 @@ using Reservations.Domain.Orders.Events;
 
 namespace Reservations.Application.Orders.EventHandlers;
 
-/// <summary>Domain event → <see cref="OrderPaidIntegrationEvent"/> in the outbox (partition: the order).</summary>
 public sealed class PublishOrderPaid : IDomainEventHandler<OrderPaid>
 {
-    /// <inheritdoc />
     public ValueTask HandleAsync(OrderPaid domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
         outbox.Publish(new OrderPaidIntegrationEvent(

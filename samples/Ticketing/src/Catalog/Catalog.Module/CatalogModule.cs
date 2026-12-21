@@ -24,23 +24,12 @@ using Moderato.StronglyTypedValues;
 
 namespace Catalog.Module;
 
-/// <summary>
-/// The Catalog module: halls and performances. Host: <c>builder.AddModule&lt;CatalogModule&gt;()</c>.
-/// </summary>
 public sealed class CatalogModule : IModule, IModuleWithEndpoints
 {
-    /// <summary>
-    /// The daily run of <see cref="CompletePastPerformancesJob"/>: 04:00 in the organisers' time zone.
-    /// </summary>
     private const string CompletePastPerformancesCron = "0 4 * * *";
-
-    /// <summary>The organisers' time zone (IANA).</summary>
     private const string TimeZone = "Europe/Brussels";
-
-    /// <inheritdoc />
     public string Name => CatalogNames.Module;
 
-    /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
         services.AddStronglyTypedValues(CatalogStronglyTypedValues.Catalog);
@@ -81,7 +70,6 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
                 JobSchedule.Cron(CompletePastPerformancesCron), TimeZone, RecurringScope.PerTenant));
     }
 
-    /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<CreateHallEndpoint>()
         .Map<GetHallEndpoint>()

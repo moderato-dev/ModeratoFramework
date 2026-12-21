@@ -6,11 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace FakePsp;
 
-/// <summary>
-/// Sends the signed notification: header <c>FakePsp-Signature: t=&lt;unix&gt;,v1=&lt;hex HMAC-SHA256(secret,
-/// "t.body")&gt;</c>, once more after <see cref="FakePspSettings.RetryDelay"/> when the app does not answer 2xx (same
-/// event ID: the app deduplicates).
-/// </summary>
 public sealed partial class Webhooks(
     HttpClient http,
     IOptions<FakePspSettings> settings,

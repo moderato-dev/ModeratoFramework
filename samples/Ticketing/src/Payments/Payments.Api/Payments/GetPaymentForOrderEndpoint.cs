@@ -11,13 +11,8 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Api.Payments;
 
-/// <summary>
-/// <c>GET|HEAD /api/payments/orders/{orderId}/payment</c>: the order's payment (state, the PSP's page to pay on) for
-/// the order's customer or the back office (<c>payments.read</c>); others: 404. ETag = version.
-/// </summary>
 public sealed class GetPaymentForOrderEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/orders/{orderId}/payment",
             async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler,

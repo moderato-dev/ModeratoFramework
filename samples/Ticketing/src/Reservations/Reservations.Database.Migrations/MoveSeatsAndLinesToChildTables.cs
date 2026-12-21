@@ -4,18 +4,11 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Database.Migrations;
 
-/// <summary>
-/// EF Core maps the aggregates directly (ADR-0050): a seating's seats and an order's lines move from JSON columns to
-/// owned child tables (tenant column, audit columns), copied in their stored order. Rejected payments and redemptions
-/// stay JSON arrays of IDs (EF Core primitive collections, same format). Expand only: the JSON and count columns no
-/// longer mapped become nullable and stay until a later release drops them.
-/// </summary>
 [Migration(2026_12_20_0001, "reservations: seating seats and order lines as child tables")]
 public sealed class MoveSeatsAndLinesToChildTables : Migration
 {
     private const string SchemaName = ReservationsNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("SeatingSeats").InSchema(SchemaName)
@@ -78,7 +71,6 @@ public sealed class MoveSeatsAndLinesToChildTables : Migration
         Alter.Column("SubtotalInCents").OnTable("Orders").InSchema(SchemaName).AsInt32().Nullable();
     }
 
-    /// <inheritdoc />
     public override void Down() =>
         throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

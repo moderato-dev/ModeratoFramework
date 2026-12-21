@@ -3,11 +3,6 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Domain.Tests.Seatings;
 
-/// <summary>
-/// The demand pricing table. Occupancy = sold + held seats / all seats. Peak: ≥ 85 %, or ≥ 70 % within 48 h. High: ≥ 60
-/// %, or ≥ 40 % within 48 h. Low: under 20 % and more than 14 days out. Normal otherwise. Factor: Low 0.90, Normal
-/// 1.00, High 1.15, Peak 1.30; unit price rounded to whole cents, half away from zero.
-/// </summary>
 public sealed class PricingByDemand
 {
     [Theory]

@@ -13,16 +13,8 @@ using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.Performanc
 
 namespace Ticketing.Host.Seeding;
 
-/// <summary>
-/// <c>dotnet Ticketing.Host.dll seed</c>: demo data for a local run, after the Migrator (<c>dotnet run --project
-/// src/Ticketing.Migrator</c>). Per configured tenant: hall "Main Hall" (Stalls 3×10, Balcony 2×9, Boxes 2×6: 60
-/// seats), "Swan Lake" and "The Nutcracker" priced and put on sale, and the discount codes WELCOME10 (every
-/// performance) and PREMIERE25 (Swan Lake). Through the modules' own use cases, in the tenant's scope; the outbox is
-/// relayed here so Reservations opens the seatings. A tenant that already has WELCOME10 is left as it is.
-/// </summary>
 public static partial class DemoData
 {
-    /// <summary>The command-line verb.</summary>
     public const string Command = "seed";
 
     private const string WelcomeCode = "WELCOME10";
@@ -34,10 +26,6 @@ public static partial class DemoData
         ("Boxes", ["F", "G"], 6, 6500),
     ];
 
-    /// <summary>Seeds every configured tenant that is not seeded yet.</summary>
-    /// <param name="services">The built host's services (nothing needs to run: the relay is called here).</param>
-    /// <param name="cancellationToken">Cancels the run.</param>
-    /// <returns>A task that completes when every tenant is seeded.</returns>
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(services);

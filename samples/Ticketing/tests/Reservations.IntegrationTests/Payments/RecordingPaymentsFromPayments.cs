@@ -11,11 +11,6 @@ using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Payments;
 
-/// <summary>
-/// The handlers Payments' events will be subscribed to (<see cref="MarkOrderPaid"/>,
-/// <see cref="CancelOrderAfterFailedPayment"/>), called as their subscribers will: in the order's tenant, on the real
-/// database, with the relay run by hand.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class RecordingPaymentsFromPayments(
     ReservationsApi api

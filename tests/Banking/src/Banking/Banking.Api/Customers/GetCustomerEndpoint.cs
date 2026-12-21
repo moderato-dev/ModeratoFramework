@@ -12,12 +12,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers;
 
-/// <summary>
-/// <c>GET</c>/<c>HEAD /api/banking/customers/{customerId}</c>: the customer, with its version as <c>ETag</c>.
-/// </summary>
 public sealed class GetCustomerEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/customers/{customerId}",
             ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler, HttpContext context,

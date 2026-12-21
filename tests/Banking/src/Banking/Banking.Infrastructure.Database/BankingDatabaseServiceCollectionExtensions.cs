@@ -13,18 +13,9 @@ using Moderato.EntityFrameworkCore.MultiTenancy;
 
 namespace Banking.Infrastructure.Database;
 
-/// <summary>Registers the module's database: explicit, no scanning.</summary>
 public static class BankingDatabaseServiceCollectionExtensions
 {
     // <snippet:add-banking-database>
-    /// <summary>
-    /// Adds <see cref="BankingDbContext"/> on connection string <see cref="BankingNames.ConnectionStringName"/> with
-    /// tenant isolation, the repositories, the read stores and the module's idempotency store (committed with the use
-    /// case). The outbox and auditing are added through the module's messaging builder.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="configuration">The configuration with the connection string.</param>
-    /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddBankingDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);

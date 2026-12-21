@@ -9,22 +9,16 @@ using Moderato.Results;
 
 namespace Catalog.Infrastructure.Database.Halls;
 
-/// <summary>Halls in <c>catalog.Halls</c>, whole aggregates, version-guarded.</summary>
-/// <param name="db">The module's DbContext.</param>
-/// <param name="outbox">The module's outbox.</param>
-/// <param name="dispatcher">Domain events → integration events.</param>
 public sealed class HallRepository(
     CatalogDbContext db,
     [FromKeyedServices(CatalogNames.Module)] IOutbox outbox,
     IDomainEventDispatcher dispatcher
 ) : IHallRepository
 {
-    /// <inheritdoc />
     public Task<Hall?> GetAsync(HallId hallId, CancellationToken cancellationToken) =>
         // tracked: SaveAsync saves what changed
         db.Halls.SingleOrDefaultAsync(h => h.Id == hallId, cancellationToken);
 
-    /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Hall hall, CancellationToken cancellationToken)
     {
         await dispatcher.DispatchAsync(hall.DequeueEvents(), outbox, cancellationToken);

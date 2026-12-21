@@ -7,9 +7,6 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary>
-/// <c>QUERY /api/payments</c>: the back office's paged list, newest first, filtered by state, order and customer.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class FindPaymentsOverHttp(
     PaymentsApi api

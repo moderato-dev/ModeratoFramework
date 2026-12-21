@@ -12,15 +12,8 @@ using Payments.Domain.Payments;
 
 namespace Payments.Api.Payments;
 
-/// <summary>
-/// <c>POST /api/payments/webhooks/fake-psp</c>: the PSP's notification (webhook). Anonymous and without a tenant from
-/// the request: the raw body must carry a valid, fresh HMAC signature (else 401, no detail); the tenant is the signed
-/// merchant account. Applied once per event ID. Every authentic notification is acknowledged with 200, also one about
-/// an unknown payment (logged), so the PSP stops retrying; a concurrent change is 409 (the PSP retries).
-/// </summary>
 public sealed partial class ReceiveFakePspNotificationEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/webhooks/fake-psp",
             async (

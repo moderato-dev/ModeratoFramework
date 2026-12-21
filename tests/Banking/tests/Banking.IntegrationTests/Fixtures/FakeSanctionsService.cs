@@ -3,11 +3,6 @@ using System.Text.Json;
 
 namespace Banking.IntegrationTests.Fixtures;
 
-/// <summary>
-/// The sanctions screening service, faked at the HTTP level: the real adapter (<c>Banking.Infrastructure.Sanctions</c>)
-/// and the Moderato HTTP pipeline run. Names containing <see cref="ListedMarker"/> are listed; <see cref="IsDown"/>
-/// makes it fail.
-/// </summary>
 public sealed class FakeSanctionsService : HttpMessageHandler
 {
     public const string ListedMarker = "Sanctioned";

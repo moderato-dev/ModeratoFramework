@@ -6,12 +6,6 @@ using Payments.Domain.Shared.Payments.Errors;
 
 namespace Payments.Domain.Payments;
 
-/// <summary>
-/// The payment of one order: the amount fixed at checkout, paid at the PSP in a session. Pending → Succeeded | Failed |
-/// Cancelled; Succeeded → Refunded. The PSP's word on money wins: a success reported after a cancellation (the buyer
-/// paid while it was being cancelled) still succeeds, and the order then rejects it for a refund. Every transition is
-/// idempotent: a repeated one changes nothing and raises nothing; a notification is applied once per PSP event ID.
-/// </summary>
 public sealed class Payment : AggregateRoot
 {
     private List<string> _providerEvents = [];
@@ -60,64 +54,38 @@ public sealed class Payment : AggregateRoot
         _providerEvents = [.. providerEvents];
     }
 
-    /// <summary>The ID (also the PSP's idempotency key).</summary>
     public PaymentId Id { get; private set; }
 
-    /// <summary>The order paid for.</summary>
     public OrderId OrderId { get; private set; }
 
-    /// <summary>The order's customer (user ID): they may see the payment.</summary>
     public string CustomerId { get; private set; }
 
-    /// <summary>The amount, in cents of <see cref="Currency"/>.</summary>
     public int AmountInCents { get; private set; }
 
-    /// <summary>ISO 4217.</summary>
     public string Currency { get; private set; }
 
-    /// <summary>Where the payment is.</summary>
     public PaymentState State { get; private set; }
 
-    /// <summary>When it was started (checkout), UTC.</summary>
     public DateTimeOffset StartedAt { get; private set; }
 
-    /// <summary>The PSP's reference of the session, once opened.</summary>
     public string? ProviderReference { get; private set; }
 
-    /// <summary>The PSP's payment page, once the session is open.</summary>
     public Uri? RedirectUrl { get; private set; }
 
-    /// <summary>The PSP's reason, when it failed.</summary>
     public string? FailureReason { get; private set; }
 
-    /// <summary>When it succeeded, failed or was cancelled, UTC.</summary>
     public DateTimeOffset? CompletedAt { get; private set; }
 
-    /// <summary>Whether a refund was asked for (the PSP pays it back next).</summary>
     public bool IsRefundRequested { get; private set; }
 
-    /// <summary>Why it is refunded.</summary>
     public string? RefundReason { get; private set; }
 
-    /// <summary>The PSP's reference of the refund.</summary>
     public string? RefundReference { get; private set; }
 
-    /// <summary>When it was refunded, UTC.</summary>
     public DateTimeOffset? RefundedAt { get; private set; }
 
-    /// <summary>The PSP notifications applied (their event IDs).</summary>
     public IReadOnlyList<string> ProviderEvents => _providerEvents;
 
-    /// <summary>
-    /// A pending payment for an order awaiting payment; raises <see cref="PaymentStarted"/> (the session is opened from
-    /// it).
-    /// </summary>
-    /// <param name="orderId">The order.</param>
-    /// <param name="customerId">The order's customer.</param>
-    /// <param name="amountInCents">The amount, positive.</param>
-    /// <param name="currency">ISO 4217.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>The payment.</returns>
     public static Payment Start(
         OrderId orderId,
         string customerId,
@@ -150,25 +118,6 @@ public sealed class Payment : AggregateRoot
         return payment;
     }
 
-    /// <summary>Rebuilds a stored payment without checks.</summary>
-    /// <param name="id">ID.</param>
-    /// <param name="orderId">Order.</param>
-    /// <param name="customerId">Customer.</param>
-    /// <param name="amountInCents">Amount.</param>
-    /// <param name="currency">Currency.</param>
-    /// <param name="state">State.</param>
-    /// <param name="startedAt">Started.</param>
-    /// <param name="providerReference">Session reference.</param>
-    /// <param name="redirectUrl">Payment page.</param>
-    /// <param name="failureReason">Failure reason.</param>
-    /// <param name="completedAt">Completed.</param>
-    /// <param name="isRefundRequested">Refund asked.</param>
-    /// <param name="refundReason">Refund reason.</param>
-    /// <param name="refundReference">Refund reference.</param>
-    /// <param name="refundedAt">Refunded.</param>
-    /// <param name="providerEvents">Applied notifications.</param>
-    /// <param name="version">Stored version.</param>
-    /// <returns>The payment.</returns>
     public static Payment FromStorage(
         PaymentId id,
         OrderId orderId,
@@ -206,9 +155,6 @@ public sealed class Payment : AggregateRoot
             providerEvents,
             version);
 
-    /// <summary>Records the PSP's session; only while pending and once.</summary>
-    /// <param name="session">The session.</param>
-    /// <returns>Whether it was recorded now.</returns>
     public bool AttachSession(PaymentSession session)
     {
         if (State != PaymentState.Pending || ProviderReference is not null)
@@ -219,13 +165,6 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>
-    /// The PSP reports the money received: Succeeded (from Pending, or Cancelled: the PSP's word wins); raises
-    /// <see cref="PaymentSucceeded"/>.
-    /// </summary>
-    /// <param name="providerEventId">The notification's event ID.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Whether anything changed (a repeated notification or a payment past success: no).</returns>
     public bool Succeed(string providerEventId, TimeProvider time)
     {
         if (!Applies(providerEventId) || State is not (PaymentState.Pending or PaymentState.Cancelled))
@@ -237,13 +176,6 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>
-    /// The PSP reports the payment failed: Failed (from Pending only); raises <see cref="PaymentFailed"/>.
-    /// </summary>
-    /// <param name="providerEventId">The notification's event ID.</param>
-    /// <param name="reason">The PSP's reason.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Whether anything changed.</returns>
     public bool Fail(string providerEventId, string reason, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
@@ -259,9 +191,6 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>The session was cancelled at the PSP (or never opened): Cancelled, from Pending only.</summary>
-    /// <param name="time">The clock.</param>
-    /// <returns>Whether anything changed.</returns>
     public bool Cancel(TimeProvider time)
     {
         if (State != PaymentState.Pending)
@@ -272,12 +201,6 @@ public sealed class Payment : AggregateRoot
         return true;
     }
 
-    /// <summary>
-    /// Asks for the whole amount back; raises <see cref="RefundRequested"/> once. Asking again, or after the refund, is
-    /// accepted.
-    /// </summary>
-    /// <param name="reason">Why.</param>
-    /// <returns>Success, or <see cref="PaymentErrors.NotRefundable"/> when it never succeeded.</returns>
     public Result<PaymentErrors.NotRefundable> RequestRefund(string reason)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
@@ -295,10 +218,6 @@ public sealed class Payment : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>The PSP paid the refund: Refunded; raises <see cref="PaymentRefunded"/> once.</summary>
-    /// <param name="refundReference">The PSP's reference of the refund.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Whether anything changed.</returns>
     public bool CompleteRefund(string refundReference, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(refundReference);

@@ -13,13 +13,8 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Api.Orders;
 
-/// <summary>
-/// <c>POST /api/reservations/orders/{orderId}/checkout</c>: fixes the amount and asks Payments to start a payment
-/// (idempotent for the same buyer).
-/// </summary>
 public sealed class RequestCheckoutEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/orders/{orderId}/checkout",
             async (

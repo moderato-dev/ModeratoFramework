@@ -12,12 +12,8 @@ using Moderato.Contracts;
 
 namespace Banking.Api.Accounts;
 
-/// <summary>
-/// <c>GET /api/banking/customers/{customerId}/accounts?page=1&amp;pageSize=25</c>: a page of the customer's accounts.
-/// </summary>
 public sealed class CustomerAccountsEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/customers/{customerId}/accounts",
             (

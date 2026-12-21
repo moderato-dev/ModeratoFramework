@@ -13,13 +13,8 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Api.Payments;
 
-/// <summary>
-/// <c>POST /api/payments/{paymentId}/refund</c> with <c>Idempotency-Key</c>: asks for the full refund of a succeeded
-/// payment (back office); 202: the PSP pays it back asynchronously, the payment then reads <c>Refunded</c>.
-/// </summary>
 public sealed class RefundPaymentEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/{paymentId}/refund",
             (

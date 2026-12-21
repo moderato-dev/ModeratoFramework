@@ -14,12 +14,8 @@ using Reservations.Domain.Shared.DiscountCodes.Errors;
 
 namespace Reservations.Api.DiscountCodes;
 
-/// <summary>
-/// <c>POST /api/reservations/discount-codes</c> with <c>Idempotency-Key</c>: creates a discount code.
-/// </summary>
 public sealed class CreateDiscountCodeEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/discount-codes",
             (

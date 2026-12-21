@@ -4,11 +4,6 @@ using Moderato.Results;
 
 namespace Catalog.Domain.Halls;
 
-/// <summary>
-/// The seating of a hall: zones → rows → seats. Always valid: at least one seat, no empty zone or row, no blank or too
-/// long label, zone names and seat labels unique within the hall (case-insensitive), at most
-/// <see cref="HallConstants.MaxCapacity"/> seats.
-/// </summary>
 public sealed class HallLayout
 {
     private HallLayout(IReadOnlyList<Zone> zones)
@@ -22,21 +17,14 @@ public sealed class HallLayout
         ZoneNames = [.. zones.Select(zone => zone.Name)];
     }
 
-    /// <summary>The zones, in order.</summary>
     public IReadOnlyList<Zone> Zones { get; }
 
-    /// <summary>Every seat with its zone and row, in order.</summary>
     public IReadOnlyList<SeatInZone> Seats { get; }
 
-    /// <summary>The zone names, in order.</summary>
     public IReadOnlyList<string> ZoneNames { get; }
 
-    /// <summary>The number of seats.</summary>
     public int Capacity => Seats.Count;
 
-    /// <summary>Checks a layout at the edge; labels are trimmed.</summary>
-    /// <param name="zones">The zones.</param>
-    /// <returns>The layout, or the first rule it breaks.</returns>
     public static Result<HallLayout, HallLayoutError> Create(IReadOnlyList<Zone> zones)
     {
         if (zones.Count == 0)
@@ -92,17 +80,8 @@ public sealed class HallLayout
         return new HallLayout(trimmed);
     }
 
-    /// <summary>Rebuilds a stored layout without checks.</summary>
-    /// <param name="zones">The stored zones.</param>
-    /// <returns>The layout.</returns>
     public static HallLayout FromStorage(IReadOnlyList<Zone> zones) => new(zones);
 
-    /// <summary>
-    /// Rebuilds a stored layout from its seats in layout order (a new zone or row starts where the name changes),
-    /// without checks.
-    /// </summary>
-    /// <param name="seats">The stored seats, in layout order.</param>
-    /// <returns>The layout.</returns>
     public static HallLayout FromSeats(IEnumerable<SeatInZone> seats)
     {
         var zones = new List<(string Name, List<(string Label, List<string> Seats)> Rows)>();
@@ -123,9 +102,6 @@ public sealed class HallLayout
             ]);
     }
 
-    /// <summary>Whether the hall has a zone of exactly this name.</summary>
-    /// <param name="zoneName">The zone name.</param>
-    /// <returns><see langword="true"/> when it has.</returns>
     public bool HasZone(string zoneName) => ZoneNames.Contains(zoneName, StringComparer.Ordinal);
 
     private static HallErrors.InvalidLayout? Check(string label, int maxLength) =>

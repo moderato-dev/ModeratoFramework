@@ -10,22 +10,14 @@ using Moderato.Modules.Audit;
 
 namespace Ticketing.Host;
 
-/// <summary>
-/// The modules this host runs and the adapters of their messages and jobs (ADR-0044); <c>Program.cs</c> only calls
-/// <see cref="AddAppModules"/>.
-/// </summary>
 public static class AppModules
 {
-    /// <summary>Adds the messaging transport, the job adapter and the modules.</summary>
-    /// <param name="builder">The host builder.</param>
-    /// <returns>The same builder.</returns>
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
     {
         var host = WebHostOptions.Read(builder.Configuration);
 
-        // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services; a
-        // test that needs the production adapters replaces them in its fixture (ReplaceModeratoJobsAdapter,
-        // ReplaceModeratoMessagingTransport).
+        // No cloud services in Development, Testing and the build-time OpenAPI run; a test that needs the production
+        // adapters swaps them in its fixture (ReplaceModeratoJobsAdapter, ReplaceModeratoMessagingTransport).
         var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
             "Testing") || BuildTimeDocument.IsGenerating;
         builder.AddModeratoMessaging(messaging =>

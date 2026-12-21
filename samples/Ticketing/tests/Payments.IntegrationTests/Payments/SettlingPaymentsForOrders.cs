@@ -11,10 +11,6 @@ using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary>
-/// Reservations' expired, cancelled and payment-rejected orders → the pending payment is cancelled at the PSP, a paid
-/// one refunded.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class SettlingPaymentsForOrders(
     PaymentsApi api

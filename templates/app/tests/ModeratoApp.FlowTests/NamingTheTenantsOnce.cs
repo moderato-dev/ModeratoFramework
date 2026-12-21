@@ -4,9 +4,6 @@ using ModeratoApp.FlowTests.Fixtures;
 
 namespace ModeratoApp.FlowTests;
 
-/// <summary>
-/// The tenant names live in the settings (the <c>tenants</c> template parameter); a flow never spells one.
-/// </summary>
 public sealed class NamingTheTenantsOnce
 {
     private static readonly IConfiguration Settings = new ConfigurationBuilder()

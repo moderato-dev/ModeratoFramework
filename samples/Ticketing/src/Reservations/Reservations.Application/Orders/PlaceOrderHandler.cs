@@ -10,18 +10,6 @@ using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>
-/// PlaceOrder: hold the seats on the performance's seating (the contended aggregate: a concurrent hold is a 409), then
-/// create the order for them. Two aggregates by design: the order is new (it cannot conflict), the seating is saved
-/// first, both in the request's idempotency transaction; and should the order be lost anyway, its hold lapses by itself
-/// after 15 minutes. The base prices come from Catalog (which must have the performance on sale) at the seating's
-/// current price level.
-/// </summary>
-/// <param name="seatings">The seatings.</param>
-/// <param name="orders">The orders.</param>
-/// <param name="priceLists">Catalog's price lists.</param>
-/// <param name="user">The signed-in customer.</param>
-/// <param name="time">The clock.</param>
 public sealed class PlaceOrderHandler(
     ISeatingRepository seatings,
     IOrderRepository orders,
@@ -30,10 +18,6 @@ public sealed class PlaceOrderHandler(
     TimeProvider time
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="request">The request.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The new order, or why the seats were not held.</returns>
     public async Task<Result<PlaceOrderResponse, PlaceOrderError>> HandleAsync(
         PlaceOrderRequest request,
         CancellationToken cancellationToken)

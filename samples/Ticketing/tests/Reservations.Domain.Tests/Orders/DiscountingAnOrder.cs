@@ -3,11 +3,6 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Domain.Tests.Orders;
 
-/// <summary>
-/// The group discount (≥ 4 tickets: 10 %) or the discount code, whichever is larger (a tie goes to the group discount);
-/// never both. The amount is rounded to whole cents half away from zero; the total never drops below 50 % of the
-/// subtotal.
-/// </summary>
 public sealed class DiscountingAnOrder
 {
     [Fact]

@@ -5,16 +5,10 @@ using Reservations.Domain.Shared.DiscountCodes.Errors;
 
 namespace Reservations.Application.DiscountCodes;
 
-/// <summary>DeactivateDiscountCode: no new orders can apply it; orders that hold it keep it. Idempotent.</summary>
-/// <param name="discountCodes">The discount codes.</param>
 public sealed class DeactivateDiscountCodeHandler(
     IDiscountCodeRepository discountCodes
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="discountCodeId">The code.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>Success, or not found / a conflict.</returns>
     public async Task<Result<DeactivateDiscountCodeError>> HandleAsync(
         DiscountCodeId discountCodeId,
         CancellationToken cancellationToken)

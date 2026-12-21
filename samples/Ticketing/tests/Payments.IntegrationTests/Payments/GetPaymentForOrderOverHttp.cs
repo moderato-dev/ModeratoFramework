@@ -6,10 +6,6 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary>
-/// <c>GET|HEAD /api/payments/orders/{orderId}/payment</c>: the buyer finds where to pay; the back office every payment;
-/// others nothing.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class GetPaymentForOrderOverHttp(
     PaymentsApi api

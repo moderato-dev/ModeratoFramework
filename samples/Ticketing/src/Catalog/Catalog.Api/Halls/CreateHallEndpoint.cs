@@ -13,10 +13,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Halls;
 
-/// <summary><c>POST /api/catalog/halls</c>: creates a hall with its layout.</summary>
 public sealed class CreateHallEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/halls",
             (

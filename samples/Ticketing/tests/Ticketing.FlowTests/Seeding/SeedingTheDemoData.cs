@@ -12,11 +12,6 @@ using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.Performanc
 
 namespace Ticketing.FlowTests.Seeding;
 
-/// <summary>
-/// <c>dotnet run --project src/Ticketing.Host -- seed</c>: demo data for a local run through the modules' own use
-/// cases, per tenant a hall of three zones (60 seats), two performances on sale and discount codes; a second run
-/// changes nothing.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class SeedingTheDemoData(
     TicketingApi api

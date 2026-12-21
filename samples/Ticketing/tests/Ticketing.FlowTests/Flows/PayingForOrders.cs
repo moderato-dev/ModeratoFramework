@@ -7,11 +7,6 @@ using Ticketing.FlowTests.Fixtures;
 
 namespace Ticketing.FlowTests.Flows;
 
-/// <summary>
-/// From the seat to the money: put on sale → hold → checkout → payment at the PSP → webhook → order paid or cancelled;
-/// a hold that lapses while paying; a late success; repeated webhooks and messages. Run per transport by the derived
-/// classes.
-/// </summary>
 public abstract class PayingForOrders<TApi>(
     TApi api
 ) where TApi : TicketingApi
@@ -136,9 +131,6 @@ public sealed class PayingForOrdersInProcess(
 ) : PayingForOrders<TicketingApi>(api),
     IClassFixture<TicketingApi>;
 
-/// <summary>
-/// The same flows on Azure Service Bus (emulator) and Hangfire: opt-in, see <see cref="ServiceBusTicketingApi"/>.
-/// </summary>
 [Trait("Category", "slow")]
 [Trait("Category", "servicebus")]
 [Collection(OneServiceBusNamespace.Name)]

@@ -6,12 +6,8 @@ using Payments.Domain.Payments;
 
 namespace Payments.Application.Payments;
 
-/// <summary>
-/// A payment is read by the order's customer or the back office (<c>payments.read</c>); anyone else: not found.
-/// </summary>
 public sealed class PaymentAuthorizationHandler : AuthorizationHandler<OperationAuthorizationRequirement, Payment>
 {
-    /// <inheritdoc />
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Payment resource)
     {

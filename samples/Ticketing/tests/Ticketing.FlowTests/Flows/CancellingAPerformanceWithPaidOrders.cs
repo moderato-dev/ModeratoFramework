@@ -5,10 +5,6 @@ using OrderId = Reservations.Domain.Shared.Orders.OrderId;
 
 namespace Ticketing.FlowTests.Flows;
 
-/// <summary>
-/// Catalog cancels a performance with paid orders → Reservations cancels each order → Payments refunds each payment in
-/// full.
-/// </summary>
 public abstract class CancellingAPerformanceWithPaidOrders<TApi>(
     TApi api
 ) where TApi : TicketingApi
@@ -58,9 +54,6 @@ public sealed class CancellingAPerformanceWithPaidOrdersInProcess(
 ) : CancellingAPerformanceWithPaidOrders<TicketingApi>(api),
     IClassFixture<TicketingApi>;
 
-/// <summary>
-/// The same flow on Azure Service Bus (emulator) and Hangfire: opt-in, see <see cref="ServiceBusTicketingApi"/>.
-/// </summary>
 [Trait("Category", "slow")]
 [Trait("Category", "servicebus")]
 [Collection(OneServiceBusNamespace.Name)]

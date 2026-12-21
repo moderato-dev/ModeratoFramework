@@ -18,11 +18,6 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Infrastructure.Database;
 
-/// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>reservations</c>, typed IDs, tenant
-/// isolation, the framework's outbox, inbox and idempotency tables, and the seatings, orders and discount codes. The
-/// tables are created by the migrations, never by EF Core.
-/// </summary>
 public sealed class ReservationsDbContext(
     DbContextOptions<ReservationsDbContext> options,
     ITenantContext tenantContext,
@@ -30,7 +25,6 @@ public sealed class ReservationsDbContext(
 ) : DbContext(options),
     ITenantIsolatedDbContext
 {
-    /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     internal DbSet<Seating> Seatings => Set<Seating>();
@@ -39,14 +33,12 @@ public sealed class ReservationsDbContext(
 
     internal DbSet<DiscountCode> DiscountCodes => Set<DiscountCode>();
 
-    /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.UseStronglyTypedValues(catalogs);
         configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
     }
 
-    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(ReservationsNames.Schema);

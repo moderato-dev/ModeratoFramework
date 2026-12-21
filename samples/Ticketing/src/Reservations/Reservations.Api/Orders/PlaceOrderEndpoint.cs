@@ -13,13 +13,8 @@ using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Api.Orders;
 
-/// <summary>
-/// <c>POST /api/reservations/orders</c> with <c>Idempotency-Key</c>: holds seats for 15 minutes in a new order at
-/// today's prices.
-/// </summary>
 public sealed class PlaceOrderEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/orders",
             (

@@ -4,10 +4,6 @@ using ModeratoApp.FlowTests.Fixtures;
 
 namespace ModeratoApp.FlowTests;
 
-/// <summary>
-/// The placeholder flow: replace it with the first real one (a use case in one module, the relay, the reaction in
-/// another module), named after what the user achieves ("Paying for an order").
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class RunningTheHostAsAWhole(
     ModeratoAppApi api

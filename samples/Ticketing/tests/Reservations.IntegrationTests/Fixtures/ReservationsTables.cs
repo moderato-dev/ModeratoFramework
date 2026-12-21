@@ -4,7 +4,6 @@ using Microsoft.Data.SqlClient;
 
 namespace Reservations.IntegrationTests.Fixtures;
 
-/// <summary>A row of <c>reservations.OutboxMessages</c> (pending: the relay is off until a test runs it).</summary>
 public sealed record OutboxRow(
     Guid MessageId,
     string Type,
@@ -23,9 +22,6 @@ public sealed record OutboxRow(
             StringComparer.OrdinalIgnoreCase);
 }
 
-/// <summary>
-/// Reads the module's tables directly, for what HTTP does not show (outbox, audit records waiting in it).
-/// </summary>
 public static class ReservationsTables
 {
     public static async Task<IReadOnlyList<OutboxRow>> ReadOutboxAsync(

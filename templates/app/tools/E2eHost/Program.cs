@@ -3,13 +3,8 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace E2eHost;
 
-/// <summary>The entry point; not top-level statements, whose generated <c>Program</c> would hide the host's.</summary>
 internal static class Entry
 {
-    /// <summary>
-    /// Serves the host on its production adapters until SIGINT or SIGTERM (<c>scripts/e2e/run.mjs --full</c> stops it).
-    /// </summary>
-    /// <returns>0 when stopped, 2 when a setting is missing.</returns>
     public static async Task<int> Main()
     {
 #if (serviceBus)

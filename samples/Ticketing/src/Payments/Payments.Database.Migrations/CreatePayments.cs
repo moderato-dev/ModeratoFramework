@@ -5,16 +5,11 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Database.Migrations;
 
-/// <summary>
-/// Payments: one per order (unique per tenant), tenant column first in every index, audit columns,
-/// application-incremented version.
-/// </summary>
 [Migration(2026_12_11_0002, "payments: payments")]
 public sealed class CreatePayments : Migration
 {
     private const string SchemaName = PaymentsNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("Payments").InSchema(SchemaName)
@@ -48,7 +43,6 @@ public sealed class CreatePayments : Migration
             .OnColumn("TenantId").Ascending().OnColumn("State").Ascending().OnColumn("StartedAt").Descending();
     }
 
-    /// <inheritdoc />
     public override void Down() =>
         throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

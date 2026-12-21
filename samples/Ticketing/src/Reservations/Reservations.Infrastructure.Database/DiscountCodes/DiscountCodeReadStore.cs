@@ -6,15 +6,10 @@ using Reservations.Application.DiscountCodes;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;
 
-/// <summary>
-/// Discount code lookups straight from <c>reservations.DiscountCodes</c> (tenant-filtered by the DbContext).
-/// </summary>
-/// <param name="db">The module's DbContext.</param>
 public sealed class DiscountCodeReadStore(
     ReservationsDbContext db
 ) : IDiscountCodeReadStore
 {
-    /// <inheritdoc />
     public Task<PagedResult<DiscountCodeListItem>> FindAsync(
         FindDiscountCodesQuery query,
         CancellationToken cancellationToken)

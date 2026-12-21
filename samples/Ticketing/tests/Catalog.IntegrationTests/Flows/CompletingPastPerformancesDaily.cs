@@ -6,9 +6,6 @@ using Moderato.Jobs.Abstractions;
 
 namespace Catalog.IntegrationTests.Flows;
 
-/// <summary>
-/// The daily job, per tenant, on fake time: what ended on sale is completed and subscribers hear of it.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class CompletingPastPerformancesDaily(
     CatalogApi api

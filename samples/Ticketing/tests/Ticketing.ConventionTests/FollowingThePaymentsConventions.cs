@@ -4,7 +4,6 @@ using Moderato.Testing.Architecture;
 
 namespace Ticketing.ConventionTests;
 
-/// <summary>The Payments module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
 public sealed class FollowingThePaymentsConventions
 {
     private static readonly ModuleConventions Conventions = ModuleConventions.For(module => module

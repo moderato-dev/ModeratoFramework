@@ -10,7 +10,6 @@ using Moderato.Testing.Architecture;
 namespace Banking.ConventionTests;
 
 // <snippet:module-conventions>
-/// <summary>The module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
 public sealed class FollowingTheModuleConventions
 {
     private static readonly ModuleConventions Banking = ModuleConventions.For(module => module

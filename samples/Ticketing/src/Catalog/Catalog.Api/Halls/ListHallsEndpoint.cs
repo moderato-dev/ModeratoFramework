@@ -9,10 +9,8 @@ using Moderato.AspNetCore.Endpoints;
 
 namespace Catalog.Api.Halls;
 
-/// <summary><c>GET /api/catalog/halls?search=&amp;page=1&amp;pageSize=25</c>: a page of halls by name.</summary>
 public sealed class ListHallsEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/halls",
             async (

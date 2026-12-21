@@ -5,12 +5,6 @@ using Moderato.Messaging.AzureServiceBus;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// <c>compose/servicebus-emulator.json</c> (the emulator's topics and subscriptions) is the topology of the modules'
-/// messaging registry: a module that publishes or subscribes to a new message type must regenerate it. Regenerate (path
-/// relative to the app root): <c>MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project
-/// tests/ModeratoApp.ConventionTests</c>
-/// </summary>
 public sealed class ProvisioningTheServiceBusEmulator(
     AppHost host
 ) : IClassFixture<AppHost>

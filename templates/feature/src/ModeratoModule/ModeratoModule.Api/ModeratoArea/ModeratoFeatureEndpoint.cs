@@ -33,13 +33,8 @@ using Moderato.Contracts;
 namespace ModeratoModule.Api.ModeratoArea;
 
 //#if (isCommand)
-/// <summary>
-/// <c>POST /api/moderato-module/moderato-area</c>: ModeratoFeature (the resource route; an action on one resource is
-/// <c>POST /moderato-area/{id}/moderato-feature</c>).
-/// </summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/moderato-area",
             (
@@ -60,10 +55,8 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }
 //#else
-/// <summary><c>GET /api/moderato-module/moderato-area?page=1&amp;pageSize=25</c>: a page of ModeratoFeature.</summary>
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/moderato-area",
             async (
