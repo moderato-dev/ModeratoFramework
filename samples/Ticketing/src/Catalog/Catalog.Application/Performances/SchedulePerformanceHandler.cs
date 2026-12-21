@@ -7,24 +7,12 @@ using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
-/// <summary>
-/// SchedulePerformance: title and times at the edge, the hall, the hall's schedule around the times; the domain
-/// decides. Race: two performances scheduled at once into the same free slot can both pass (separate aggregates, no
-/// hall-wide lock); accepted and documented (reliability.md, "business limit without a hard invariant").
-/// </summary>
-/// <param name="halls">The halls.</param>
-/// <param name="performances">The performances.</param>
-/// <param name="time">The clock.</param>
 public sealed class SchedulePerformanceHandler(
     IHallRepository halls,
     IPerformanceRepository performances,
     TimeProvider time
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="request">The request.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The new performance's ID, or why it was refused.</returns>
     public async Task<Result<SchedulePerformanceResponse, SchedulePerformanceError>> HandleAsync(
         SchedulePerformanceRequest request, CancellationToken cancellationToken)
     {

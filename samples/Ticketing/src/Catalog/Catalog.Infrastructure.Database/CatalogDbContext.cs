@@ -15,11 +15,6 @@ using Moderato.StronglyTypedValues;
 
 namespace Catalog.Infrastructure.Database;
 
-/// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>catalog</c>, typed IDs, tenant isolation,
-/// the framework's outbox, inbox and idempotency tables, and the halls and performances. The tables are created by the
-/// migrations, never by EF Core.
-/// </summary>
 public sealed class CatalogDbContext(
     DbContextOptions<CatalogDbContext> options,
     ITenantContext tenantContext,
@@ -27,21 +22,18 @@ public sealed class CatalogDbContext(
 ) : DbContext(options),
     ITenantIsolatedDbContext
 {
-    /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     internal DbSet<Hall> Halls => Set<Hall>();
 
     internal DbSet<Performance> Performances => Set<Performance>();
 
-    /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.UseStronglyTypedValues(catalogs);
         configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
     }
 
-    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(CatalogNames.Schema);

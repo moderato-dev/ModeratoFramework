@@ -3,10 +3,6 @@ using Moderato.AspNetCore.OpenApi;
 
 namespace Ticketing.ConventionTests;
 
-/// <summary>
-/// The generated client (orval) is one function per <c>operationId</c> and refuses a document whose operations share an
-/// <c>operationId</c>; GET and HEAD of one route do.
-/// </summary>
 public sealed class GeneratingATypedClientFromTheOpenApiDocument(
     AppHost host
 ) : IClassFixture<AppHost>

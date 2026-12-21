@@ -15,14 +15,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>PATCH /api/catalog/performances/{performanceId}</c> (<c>application/json-patch+json</c>, <c>test</c> +
-/// <c>replace</c> only): changes the title (draft or on sale) and the times (draft). The version read with the patch
-/// model guards the save.
-/// </summary>
 public sealed class ChangePerformanceEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPatch("/performances/{performanceId}",
             async (

@@ -6,15 +6,10 @@ using Moderato.EntityFrameworkCore.Querying;
 
 namespace Catalog.Infrastructure.Database.Performances;
 
-/// <summary>
-/// Lookups of performances straight from <c>catalog.Performances</c> (tenant-filtered by the DbContext).
-/// </summary>
-/// <param name="db">The module's DbContext.</param>
 public sealed class PerformanceReadStore(
     CatalogDbContext db
 ) : IPerformanceReadStore
 {
-    /// <inheritdoc />
     public Task<PagedResult<PerformanceListItem>> FindAsync(
         FindPerformancesQuery query,
         CancellationToken cancellationToken)

@@ -10,25 +10,16 @@ using Moderato.Results;
 
 namespace Catalog.Infrastructure.Database.Performances;
 
-/// <summary>
-/// Performances in <c>catalog.Performances</c>, whole aggregates, version-guarded; their events go to the outbox in the
-/// same save.
-/// </summary>
-/// <param name="db">The module's DbContext.</param>
-/// <param name="outbox">The module's outbox.</param>
-/// <param name="dispatcher">Domain events → integration events.</param>
 public sealed class PerformanceRepository(
     CatalogDbContext db,
     [FromKeyedServices(CatalogNames.Module)] IOutbox outbox,
     IDomainEventDispatcher dispatcher
 ) : IPerformanceRepository
 {
-    /// <inheritdoc />
     public Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken) =>
         // tracked: SaveAsync saves what changed
         db.Performances.SingleOrDefaultAsync(p => p.Id == performanceId, cancellationToken);
 
-    /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(
         Performance performance,
         CancellationToken cancellationToken)
@@ -37,7 +28,6 @@ public sealed class PerformanceRepository(
         return await db.SaveAggregateAsync(performance, cancellationToken);
     }
 
-    /// <inheritdoc />
     public async Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(
         HallId hallId,
         PerformanceTimes times,
@@ -52,14 +42,12 @@ public sealed class PerformanceRepository(
         return [.. rows.Select(p => new ScheduledSlot(p.Id, PerformanceTimes.FromStorage(p.Start, p.End)))];
     }
 
-    /// <inheritdoc />
     public Task<int> CountUpcomingInHallAsync(HallId hallId, DateTimeOffset now, CancellationToken cancellationToken) =>
         db.Performances.CountAsync(
             p => p.HallId == hallId && (p.State == PerformanceState.Draft || p.State == PerformanceState.OnSale)
                 && p.Times.End > now,
             cancellationToken);
 
-    /// <inheritdoc />
     public async Task<IReadOnlyList<PerformanceId>> ListEndedOnSaleAsync(
         DateTimeOffset now,
         int maximum,

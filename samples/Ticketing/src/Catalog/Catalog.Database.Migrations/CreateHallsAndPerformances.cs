@@ -4,15 +4,11 @@ using Moderato.Contracts;
 
 namespace Catalog.Database.Migrations;
 
-/// <summary>
-/// Halls and performances: tenant column first in every index, audit columns, application-incremented versions.
-/// </summary>
 [Migration(2026_12_11_0001, "catalog: halls, performances")]
 public sealed class CreateHallsAndPerformances : Migration
 {
     private const string SchemaName = CatalogNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("Halls").InSchema(SchemaName)
@@ -51,7 +47,6 @@ public sealed class CreateHallsAndPerformances : Migration
             .OnColumn("TenantId").Ascending().OnColumn("State").Ascending().OnColumn("EndsAt").Ascending();
     }
 
-    /// <inheritdoc />
     public override void Down() =>
         throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

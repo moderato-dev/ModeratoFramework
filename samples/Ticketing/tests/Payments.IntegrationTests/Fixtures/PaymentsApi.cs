@@ -15,33 +15,18 @@ using Ticketing.Migrator;
 
 namespace Payments.IntegrationTests.Fixtures;
 
-/// <summary>
-/// The host on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules),
-/// with the relay and the job worker off (tests run them), the real FakePsp adapter over an in-memory PSP
-/// (<see cref="FakePspServer"/>), and Reservations' <see cref="IPayableOrders"/> scripted per test.
-/// </summary>
 public sealed class PaymentsApi(
     TestSqlServer sqlServer
 ) : ApiFixture<Program>(sqlServer)
 {
-    /// <summary>The tenant the tests act in (the host's configuration lists it).</summary>
     public const string Acme = "acme-events";
-
-    /// <summary>The other tenant: its data must not exist for <see cref="Acme"/> (404).</summary>
     public const string Globex = "globex-live";
-
-    /// <summary>The secret the PSP signs notifications with (configured for this host only).</summary>
     public const string WebhookSecret = "payments-tests-webhook-secret";
 
     protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
-
-    /// <summary>The PSP behind the adapter.</summary>
     public FakePspServer Psp { get; } = new();
-
-    /// <summary>Reservations' orders as Payments reads them.</summary>
     public ScriptedPayableOrders Orders => Factory.Services.GetRequiredService<ScriptedPayableOrders>();
 
-    /// <summary>A scope of <paramref name="tenant"/>, as a subscriber would run.</summary>
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
         var scope = Factory.Services.CreateAsyncScope();
@@ -49,9 +34,6 @@ public sealed class PaymentsApi(
         return scope;
     }
 
-    /// <summary>
-    /// Every database of the host, as the deploy step (Ticketing.Migrator) does (the host installs every module).
-    /// </summary>
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
         [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
@@ -85,18 +67,11 @@ public sealed class PaymentsApi(
             services.AddScoped<IPayableOrders>(provider => provider.GetRequiredService<ScriptedPayableOrders>());
         });
 
-    /// <summary>
-    /// A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.
-    /// </summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 
-    /// <summary>
-    /// A customer of <paramref name="tenant"/> (no Payments permission: their own orders' payments only).
-    /// </summary>
     public HttpClient Customer(string userId = "customer-1", string tenant = Acme) => Client(tenant, userId);
 
-    /// <summary>The back office of <paramref name="tenant"/>: reads and refunds every payment.</summary>
     public HttpClient BackOffice(string tenant = Acme) =>
         Client(tenant, $"office@{tenant}", [.. PaymentsPermissions.All]);
 }

@@ -5,7 +5,6 @@ using Moderato.Testing.Architecture;
 
 namespace Ticketing.ConventionTests;
 
-/// <summary>The messaging rules (messaging.md), checked on the running host's registry of all modules.</summary>
 public sealed class FollowingTheMessagingConventions(
     AppHost host
 ) : IClassFixture<AppHost>

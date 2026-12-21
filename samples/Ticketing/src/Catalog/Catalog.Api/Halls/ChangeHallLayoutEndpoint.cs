@@ -13,10 +13,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Halls;
 
-/// <summary><c>PUT /api/catalog/halls/{hallId}/layout</c> with <c>If-Match</c>: replaces the hall's seating.</summary>
 public sealed class ChangeHallLayoutEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPut("/halls/{hallId}/layout",
             (

@@ -6,10 +6,6 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary>
-/// The webhook <c>POST /api/payments/webhooks/fake-psp</c>: anonymous, authenticated by the HMAC signature of the raw
-/// body, in the tenant of the signed merchant account, applied once per event ID.
-/// </summary>
 [Trait("Category", "slow")]
 public sealed class ReceivingPspNotifications(
     PaymentsApi api

@@ -22,16 +22,10 @@ using Reservations.Application.Contracts.Orders;
 
 namespace Payments.Module;
 
-/// <summary>
-/// The Payments module: one payment per order, paid at the PSP (FakePsp adapter), with its webhook, refunds and the
-/// back office. Host: <c>builder.AddModule&lt;PaymentsModule&gt;()</c>.
-/// </summary>
 public sealed class PaymentsModule : IModule, IModuleWithEndpoints
 {
-    /// <inheritdoc />
     public string Name => PaymentsNames.Module;
 
-    /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
         services.AddStronglyTypedValues(PaymentsStronglyTypedValues.Catalog);
@@ -72,7 +66,6 @@ public sealed class PaymentsModule : IModule, IModuleWithEndpoints
             .UsePaymentsDatabase());
     }
 
-    /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<GetPaymentForOrderEndpoint>()
         .Map<FindPaymentsEndpoint>()

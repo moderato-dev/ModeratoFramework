@@ -45,6 +45,7 @@ public static partial class AccountErrors
 
     public sealed record WithdrawalLimitExceeded(decimal Limit, decimal Requested)
         : RuleViolationError("accounts.withdrawal-limit-exceeded");
+
     public sealed record InvalidName(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");
     public sealed record InvalidAmount(AmountProblem Reason) : InvalidError("accounts.amount-invalid");
     public sealed record InvalidWithdrawalLimit(decimal Maximum) : InvalidError("accounts.withdrawal-limit-invalid");

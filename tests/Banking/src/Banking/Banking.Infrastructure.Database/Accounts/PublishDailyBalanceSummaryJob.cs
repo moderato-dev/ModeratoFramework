@@ -7,28 +7,16 @@ using Moderato.Messaging.Abstractions;
 
 namespace Banking.Infrastructure.Database.Accounts;
 
-/// <summary>
-/// Arguments of <see cref="PublishDailyBalanceSummaryJob"/>: none, the tenant comes from the job's context.
-/// </summary>
 public sealed record PublishDailyBalanceSummaryArgs;
 
-/// <summary>
-/// Recurring per tenant: publishes the tenant's totals through the outbox. A
-/// database job (a query and an outbox row, no aggregate), so it lives here; a rerun the same day publishes the same
-/// summary again, which consumers upsert by date.
-/// </summary>
 public sealed class PublishDailyBalanceSummaryJob(
     BankingDbContext db,
     [FromKeyedServices(BankingNames.Module)] IOutbox outbox
 ) : IJob<PublishDailyBalanceSummaryArgs>
 {
-    /// <summary>The job name and recurring ID.</summary>
     public static string Name => "banking.publish-daily-balance-summary";
-
-    /// <summary>The time zone of the schedule and of the summary's date.</summary>
     public const string TimeZone = "Europe/Brussels";
 
-    /// <inheritdoc />
     public async Task<JobOutcome> ExecuteAsync(
         PublishDailyBalanceSummaryArgs args,
         JobContext context,

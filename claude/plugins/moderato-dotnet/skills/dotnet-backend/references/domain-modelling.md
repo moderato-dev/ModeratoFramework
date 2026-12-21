@@ -25,7 +25,7 @@
 - Register once in `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)`. OpenAPI and EF Core read the catalog (no per-ID code); JSON (API, messages, job arguments) uses the generated `[JsonConverter]`, routes and query strings the generated `IParsable`.
 - An ID has no validation (`From`, parsing and JSON accept every value); a value with rules is a value object.
 - Typed IDs everywhere in code: routes (`CustomerId customerId`), contracts (`required AccountId AccountId`), aggregates. On the wire they are primitives (`42`, `"0193…"`).
-- Default `long` identity (`CustomerId`); a `Guid` when the ID is needed before the insert (`AccountId.New(time)`); say why in the XML comment.
+- Default `long` identity (`CustomerId`); a `Guid` when the ID is needed before the insert (`AccountId.New(time)`).
 - A `Guid` ID states its kind: `[StronglyTypedId(GuidKind.SqlServerSequential)]` for a SQL Server key (v7 is out of insert order there), `GuidKind.V7` when it is ordered elsewhere, `GuidKind.V4` when it must not reveal its time. The generator adds `New`.
 - An ID you store but do not own (another module's order ID, a PSP reference): own type in your `Domain.Shared` naming the owner, `[StronglyTypedId(Owner = "reservations")]` (module name as a literal, or `"psp"`): no `New`, no `GuidKind`, never an identity column. Convert at the module edge (`OrderId.From(e.OrderId.Value)`); the owner's type never enters your `Domain`. No foreign key across modules: react to the owner's integration event (`OrderCancelled`) or accept a dangling reference shown as "unknown" (ADR-0043).
 - IDs are guessable → authorize every object access (404 if the caller may not know it exists).

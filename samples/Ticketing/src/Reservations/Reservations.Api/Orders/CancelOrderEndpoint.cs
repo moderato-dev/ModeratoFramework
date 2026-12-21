@@ -11,12 +11,8 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Api.Orders;
 
-/// <summary>
-/// <c>POST /api/reservations/orders/{orderId}/cancel</c>: cancels an unpaid order and releases its seats (idempotent).
-/// </summary>
 public sealed class CancelOrderEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/orders/{orderId}/cancel",
             async (

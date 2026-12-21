@@ -5,18 +5,11 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.Seatings.EventHandlers;
 
-/// <summary>
-/// Catalog put a performance on sale: open its seating (every seat free). Idempotent: a redelivery finds the seating
-/// (keyed by the performance) and is done; a concurrent first delivery loses the insert and retries into that case.
-/// </summary>
-/// <param name="seatings">The seatings.</param>
-/// <param name="time">The clock.</param>
 public sealed class OpenSeatingForPerformance(
     ISeatingRepository seatings,
     TimeProvider time
 ) : IIntegrationEventHandler<PerformancePutOnSaleIntegrationEvent>
 {
-    /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(
         PerformancePutOnSaleIntegrationEvent integrationEvent,
         MessageContext context,

@@ -11,13 +11,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>POST /api/catalog/performances/{performanceId}/cancel</c>: cancels a draft or a performance on sale until it
-/// starts.
-/// </summary>
 public sealed class CancelPerformanceEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/performances/{performanceId}/cancel",
             (

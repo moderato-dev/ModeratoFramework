@@ -4,7 +4,6 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Domain.Tests;
 
-/// <summary>Stored payments to build on: one factory per state.</summary>
 internal static class StoredPayments
 {
     public static readonly DateTimeOffset Now = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);

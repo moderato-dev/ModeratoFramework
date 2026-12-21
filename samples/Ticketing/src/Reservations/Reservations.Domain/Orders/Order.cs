@@ -9,11 +9,6 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Domain.Orders;
 
-/// <summary>
-/// A customer's order: created by holding seats, its prices fixed at the hold. Pending → AwaitingPayment (checkout) →
-/// Paid; final: Cancelled, Expired, Refunded. A discount code may change only while pending; the best single discount
-/// wins. Transitions that events may repeat (cancel, expire, payment) are idempotent.
-/// </summary>
 public sealed class Order : AggregateRoot
 {
     private readonly List<OrderLine> _lines = [];
@@ -63,78 +58,44 @@ public sealed class Order : AggregateRoot
         TotalInCents = CalculateTotal();
     }
 
-    /// <summary>The order's ID.</summary>
     public OrderId Id { get; private set; }
 
-    /// <summary>The performance.</summary>
     public PerformanceId PerformanceId { get; private set; }
 
-    /// <summary>The user who placed it (its owner).</summary>
     public string CustomerId { get; private set; }
 
-    /// <summary>One line per seat, priced at the hold.</summary>
     public IReadOnlyList<OrderLine> Lines => _lines;
 
-    /// <summary>The number of tickets (one per line).</summary>
     public int TicketCount { get; private set; }
 
-    /// <summary>The price level the lines were priced at.</summary>
     public PriceLevel PriceLevel { get; private set; }
 
-    /// <summary>Where the order is.</summary>
     public OrderState State { get; private set; }
 
-    /// <summary>When the seats were held.</summary>
     public DateTimeOffset PlacedAt { get; private set; }
 
-    /// <summary>When the hold lapses; an unpaid order expires then.</summary>
     public DateTimeOffset ExpiresAt { get; private set; }
 
-    /// <summary>The discount code entered, if any (the discount itself is <see cref="Discount"/>).</summary>
     public AppliedDiscountCode? DiscountCode { get; private set; }
 
-    /// <summary>Who pays, from checkout on.</summary>
     public Buyer? Buyer { get; private set; }
 
-    /// <summary>The payment that paid it.</summary>
     public Guid? PaymentId { get; private set; }
 
-    /// <summary>When it was paid.</summary>
     public DateTimeOffset? PaidAt { get; private set; }
 
-    /// <summary>Why it was cancelled.</summary>
     public CancellationReason? CancellationReason { get; private set; }
 
-    /// <summary>When it was cancelled or expired.</summary>
     public DateTimeOffset? ClosedAt { get; private set; }
 
-    /// <summary>
-    /// Payments that were not accepted (refunded by Payments); remembered so a redelivery is not rejected twice.
-    /// </summary>
     public IReadOnlyList<Guid> RejectedPayments => _rejectedPayments;
-
-    /// <summary>The undiscounted total.</summary>
     public int SubtotalInCents => _lines.Sum(line => line.UnitPriceInCents);
-
-    /// <summary>The best single discount, or <see langword="null"/>.</summary>
     public OrderDiscount? Discount => DiscountPolicy.Best(_lines.Count, SubtotalInCents, DiscountCode);
 
-    /// <summary>What the buyer pays.</summary>
     public int TotalInCents { get; private set; }
 
-    /// <summary>Whether nothing changes any more (cancelled, expired, refunded).</summary>
     public bool IsFinal => State is OrderState.Cancelled or OrderState.Expired or OrderState.Refunded;
 
-    /// <summary>
-    /// A new pending order for the seats just held; raises <see cref="OrderPlaced"/> (its hold expiry is scheduled from
-    /// it).
-    /// </summary>
-    /// <param name="id">The ID the seats were held for.</param>
-    /// <param name="performanceId">The performance.</param>
-    /// <param name="customerId">The user placing it.</param>
-    /// <param name="held">The held seats, priced.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>The order.</returns>
     public static Order Place(
         OrderId id,
         PerformanceId performanceId,
@@ -167,24 +128,6 @@ public sealed class Order : AggregateRoot
         return order;
     }
 
-    /// <summary>Rebuilds a stored order without checks.</summary>
-    /// <param name="id">ID.</param>
-    /// <param name="performanceId">Performance.</param>
-    /// <param name="customerId">Owner.</param>
-    /// <param name="lines">Lines.</param>
-    /// <param name="priceLevel">Level.</param>
-    /// <param name="state">State.</param>
-    /// <param name="placedAt">Placed.</param>
-    /// <param name="expiresAt">Expiry.</param>
-    /// <param name="discountCode">Code.</param>
-    /// <param name="buyer">Buyer.</param>
-    /// <param name="paymentId">Payment.</param>
-    /// <param name="paidAt">Paid.</param>
-    /// <param name="cancellationReason">Cancel reason.</param>
-    /// <param name="closedAt">Closed.</param>
-    /// <param name="rejectedPayments">Rejected payments.</param>
-    /// <param name="version">Stored version.</param>
-    /// <returns>The order.</returns>
     public static Order FromStorage(
         OrderId id,
         PerformanceId performanceId,
@@ -220,12 +163,6 @@ public sealed class Order : AggregateRoot
             rejectedPayments,
             version);
 
-    /// <summary>
-    /// Enters a discount code: only while pending and held; the code must apply to this performance now.
-    /// </summary>
-    /// <param name="discountCode">The code.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<ApplyDiscountCodeRuleError> ApplyDiscountCode(DiscountCode discountCode, TimeProvider time)
     {
         var now = time.GetUtcNow();
@@ -244,10 +181,6 @@ public sealed class Order : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Removes the discount code (the group discount stays automatic): only while pending. Idempotent.
-    /// </summary>
-    /// <returns>Success, or why it stays.</returns>
     public Result<OrderErrors.NotPending> RemoveDiscountCode()
     {
         if (State != OrderState.Pending)
@@ -258,13 +191,6 @@ public sealed class Order : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Fixes the amount and asks to pay: pending and still held; raises <see cref="OrderCheckoutRequested"/>. The same
-    /// buyer again while awaiting payment is accepted without a new event.
-    /// </summary>
-    /// <param name="buyer">Who pays.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<CheckoutRuleError> RequestCheckout(Buyer buyer, TimeProvider time)
     {
         if (State == OrderState.AwaitingPayment && buyer == Buyer)
@@ -282,14 +208,6 @@ public sealed class Order : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Cancels a pending order or one awaiting payment; a paid order only when its performance is cancelled (Payments
-    /// refunds). Raises <see cref="OrderCancelled"/> (its seats are released from it). Cancelling a cancelled order is
-    /// accepted, without an event.
-    /// </summary>
-    /// <param name="reason">Why.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or why it cannot be cancelled.</returns>
     public Result<OrderErrors.NotCancellable> Cancel(CancellationReason reason, TimeProvider time)
     {
         if (State == OrderState.Cancelled)
@@ -310,12 +228,6 @@ public sealed class Order : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Expires an unpaid order whose hold has lapsed; raises <see cref="OrderExpired"/>. Anything else: nothing
-    /// (idempotent).
-    /// </summary>
-    /// <param name="time">The clock.</param>
-    /// <returns>Whether it expired now.</returns>
     public bool Expire(TimeProvider time)
     {
         var now = time.GetUtcNow();
@@ -328,16 +240,6 @@ public sealed class Order : AggregateRoot
         return true;
     }
 
-    /// <summary>
-    /// Records a successful payment. Awaiting payment, in time and for the total: paid (raises <see cref="OrderPaid"/>
-    /// and, when a discount code is the discount, <see cref="DiscountCodeUsed"/>). Otherwise rejected (raises
-    /// <see cref="OrderPaymentRejected"/> so Payments refunds; a lapsed hold expires the order first). The same payment
-    /// again: <see cref="PaymentOutcome.Duplicate"/>.
-    /// </summary>
-    /// <param name="paymentId">The payment.</param>
-    /// <param name="amountInCents">The amount paid.</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>What happened.</returns>
     public PaymentOutcome RecordPayment(Guid paymentId, int amountInCents, TimeProvider time)
     {
         if ((State == OrderState.Paid && PaymentId == paymentId) || _rejectedPayments.Contains(paymentId))
@@ -381,13 +283,6 @@ public sealed class Order : AggregateRoot
         return PaymentOutcome.Paid;
     }
 
-    /// <summary>
-    /// Records a failed payment: an order awaiting payment is cancelled
-    /// (<see cref="Shared.Orders.CancellationReason.PaymentFailed"/>), or expires when its hold has lapsed meanwhile;
-    /// its seats are released. Anything else: nothing (idempotent).
-    /// </summary>
-    /// <param name="time">The clock.</param>
-    /// <returns>Whether the order changed.</returns>
     public bool RecordPaymentFailure(TimeProvider time)
     {
         if (State != OrderState.AwaitingPayment)

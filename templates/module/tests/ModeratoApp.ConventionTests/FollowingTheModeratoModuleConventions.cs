@@ -5,9 +5,6 @@ using ModeratoModule.Domain.Shared;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// The ModeratoModule module's architecture rules (architecture.md), checked on the compiled assemblies.
-/// </summary>
 public sealed class FollowingTheModeratoModuleConventions
 {
     private static readonly ModuleConventions Conventions = ModuleConventions.For(module => module
@@ -62,11 +59,6 @@ public sealed class FollowingTheModeratoModuleConventions
     public void Every_domain_error_is_translated_in_every_app_language() =>
         Conventions.DomainErrorsAreTranslated(AppLanguages().ToDictionary(language => language, KeysOf));
 
-    /// <summary>
-    /// The languages of languages.json (the app root, copied next to the host's assembly). A missing locale file is
-    /// TranslatingIntoTheAppLanguages's finding (with the command that writes it), so only the present files are
-    /// compared here.
-    /// </summary>
     private static IEnumerable<string> AppLanguages()
     {
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "languages.json"));

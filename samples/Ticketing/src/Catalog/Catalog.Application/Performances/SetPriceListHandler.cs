@@ -7,22 +7,11 @@ using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
-/// <summary>
-/// SetPriceList: the version the caller saw, the price list at the edge, the hall's zones; then save.
-/// </summary>
-/// <param name="performances">The performances.</param>
-/// <param name="halls">The halls (zones of the performance's hall).</param>
 public sealed class SetPriceListHandler(
     IPerformanceRepository performances,
     IHallRepository halls
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="performanceId">The performance.</param>
-    /// <param name="request">The prices.</param>
-    /// <param name="expectedVersion">The version from <c>If-Match</c>.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The changed performance, or why it was refused.</returns>
     public async Task<Result<PerformanceResponse, SetPriceListError>> HandleAsync(
         PerformanceId performanceId,
         SetPriceListRequest request,

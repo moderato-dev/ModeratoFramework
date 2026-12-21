@@ -3,16 +3,10 @@ using Moderato.Contracts;
 
 namespace Catalog.Application.Halls;
 
-/// <summary>ListHalls: a page of halls by name, then ID.</summary>
-/// <param name="readStore">The halls' read side.</param>
 public sealed class ListHallsHandler(
     IHallReadStore readStore
 )
 {
-    /// <summary>Reads a page.</summary>
-    /// <param name="query">Filter and paging.</param>
-    /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The page.</returns>
     public Task<PagedResult<HallListItem>> HandleAsync(ListHallsQuery query, CancellationToken cancellationToken)
     {
         return readStore.ListAsync(query, cancellationToken);

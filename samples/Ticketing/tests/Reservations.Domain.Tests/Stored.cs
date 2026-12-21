@@ -9,9 +9,6 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Domain.Tests;
 
-/// <summary>
-/// Stored aggregates to build on, valid by default; "now" is 2026-12-11 09:00 UTC and the performance starts in 7 days.
-/// </summary>
 internal static class Stored
 {
     public static readonly DateTimeOffset Now = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
@@ -28,7 +25,6 @@ internal static class Stored
 
     public static FakeTimeProvider Clock() => new(Now);
 
-    /// <summary>Stalls A1–A3, B1–B3; Balcony C1, C2.</summary>
     public static IReadOnlyList<Seat> SmallHall() =>
     [
         Seat.Free("A1", "A", "Stalls"), Seat.Free("A2", "A", "Stalls"), Seat.Free("A3", "A", "Stalls"),
@@ -36,11 +32,9 @@ internal static class Stored
         Seat.Free("C1", "C", "Balcony"), Seat.Free("C2", "C", "Balcony"),
     ];
 
-    /// <summary>One zone of <paramref name="count"/> seats S1…Sn.</summary>
     public static IReadOnlyList<Seat> HallOf(int count) =>
         [.. Enumerable.Range(1, count).Select(n => Seat.Free($"S{n}", "R", "Stalls"))];
 
-    /// <summary>Adult 2500, Child 1200, Senior 1800, Student 1500 in the Stalls; 500 less on the Balcony.</summary>
     public static BasePrices Prices() => BasePrices.From(
         from zone in Zones
         from type in Enum.GetValues<TicketType>()
@@ -63,9 +57,6 @@ internal static class Stored
     public static IReadOnlyList<SeatRequest> Adults(params string[] seats) =>
         [.. seats.Select(seat => new SeatRequest(seat, TicketType.Adult))];
 
-    /// <summary>
-    /// A pending order of <paramref name="seats"/> adult Stalls seats at 2500, held until 15 minutes after now.
-    /// </summary>
     public static Order Pending(int seats = 2, AppliedDiscountCode? code = null) =>
         StoredOrder(OrderState.Pending, Lines(seats), code, buyer: null, paymentId: null);
 

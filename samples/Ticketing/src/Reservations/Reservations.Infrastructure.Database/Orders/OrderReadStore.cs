@@ -6,13 +6,10 @@ using Reservations.Application.Orders;
 
 namespace Reservations.Infrastructure.Database.Orders;
 
-/// <summary>Order lookups straight from <c>reservations.Orders</c> (tenant-filtered by the DbContext).</summary>
-/// <param name="db">The module's DbContext.</param>
 public sealed class OrderReadStore(
     ReservationsDbContext db
 ) : IOrderReadStore
 {
-    /// <inheritdoc />
     public Task<PagedResult<OrderListItem>> FindAsync(FindOrdersQuery query, CancellationToken cancellationToken)
     {
         return db.Orders.AsNoTracking()

@@ -32,15 +32,10 @@ namespace Banking.Module;
 
 // <snippet:banking-module>
 // explicit; host: builder.AddModule<BankingModule>().
-/// <summary>
-/// The Banking module: customers and their accounts. Host: <c>builder.AddModule&lt;BankingModule&gt;()</c>.
-/// </summary>
 public sealed class BankingModule : IModule, IModuleWithEndpoints
 {
-    /// <inheritdoc />
     public string Name => BankingNames.Module;
 
-    /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
         // generated ID catalog: route values, JSON, EF Core, messages
@@ -95,7 +90,6 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         // </snippet-hide:banking-module>
     }
 
-    /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<RegisterCustomerEndpoint>()
         // <snippet-hide> one per use case

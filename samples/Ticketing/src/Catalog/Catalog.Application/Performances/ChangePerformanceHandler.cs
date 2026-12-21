@@ -6,21 +6,11 @@ using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
-/// <summary>
-/// ChangePerformance (JSON Patch): the endpoint applies the patch to <see cref="GetPatchModelAsync"/>; this applies the
-/// patched title and times through the domain. The version read with the patch model guards the save (409).
-/// </summary>
-/// <param name="performances">The performances.</param>
-/// <param name="time">The clock.</param>
 public sealed class ChangePerformanceHandler(
     IPerformanceRepository performances,
     TimeProvider time
 )
 {
-    /// <summary>The current patchable values.</summary>
-    /// <param name="performanceId">The performance.</param>
-    /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The values and their version, or not found.</returns>
     public async Task<Result<PerformancePatchModel, PerformanceErrors.NotFound>> GetPatchModelAsync(
         PerformanceId performanceId, CancellationToken cancellationToken)
     {
@@ -37,12 +27,6 @@ public sealed class ChangePerformanceHandler(
             performance.Version);
     }
 
-    /// <summary>Applies the patched values.</summary>
-    /// <param name="performanceId">The performance.</param>
-    /// <param name="patched">The patched values.</param>
-    /// <param name="readVersion">The version the patch model was read at.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The changed performance, or why it was refused.</returns>
     public async Task<Result<PerformanceResponse, ChangePerformanceError>> HandleAsync(
         PerformanceId performanceId, PerformancePatch patched, long readVersion, CancellationToken cancellationToken)
     {

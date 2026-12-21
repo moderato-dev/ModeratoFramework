@@ -6,16 +6,11 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Database.Migrations;
 
-/// <summary>
-/// Seatings, orders and discount codes: tenant column first in every index, audit columns, application-incremented
-/// versions.
-/// </summary>
 [Migration(2026_12_11_0002, "reservations: seatings, orders, discount codes")]
 public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
 {
     private const string SchemaName = ReservationsNames.Schema;
 
-    /// <inheritdoc />
     public override void Up()
     {
         Create.Table("Seatings").InSchema(SchemaName)
@@ -95,7 +90,6 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
             .OnColumn("TenantId").Ascending().OnColumn("Code").Ascending().WithOptions().Unique();
     }
 
-    /// <inheritdoc />
     public override void Down() =>
         throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

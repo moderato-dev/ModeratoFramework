@@ -4,9 +4,6 @@ using Microsoft.Data.SqlClient;
 
 namespace Payments.IntegrationTests.Fixtures;
 
-/// <summary>
-/// A row of <c>payments.OutboxMessages</c> (pending: the relay deletes what it sent, so read before relaying).
-/// </summary>
 public sealed record OutboxRow(Guid MessageId, string Type, string Body, string Headers, string? PartitionKey)
 {
     public JsonElement BodyJson => JsonElement.Parse(Body);
@@ -18,7 +15,6 @@ public sealed record OutboxRow(Guid MessageId, string Type, string Body, string 
             StringComparer.OrdinalIgnoreCase);
 }
 
-/// <summary>Reads the module's tables directly, for what HTTP does not show (the outbox).</summary>
 public static class PaymentsTables
 {
     public static async Task<IReadOnlyList<OutboxRow>> ReadOutboxAsync(

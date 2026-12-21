@@ -7,11 +7,6 @@ using Moderato.Modularity;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// The app has no user sign-in (<c>--auth none</c>, ADR-0036): no authentication scheme, so an endpoint that requires
-/// authorization fails for everyone. The app's module endpoints allow anonymous access (<c>moderato-feature
-/// --allow-anonymous</c>); framework modules (audit) keep their permissions: they answer 401 without sign-in.
-/// </summary>
 public sealed class ServingWithoutSignIn(
     AppHost host
 ) : IClassFixture<AppHost>

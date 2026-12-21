@@ -6,13 +6,10 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>Reservations' implementation of <see cref="IPayableOrders"/> for Payments: read-only.</summary>
-/// <param name="orders">The orders.</param>
 public sealed class PayableOrders(
     IOrderRepository orders
 ) : IPayableOrders
 {
-    /// <inheritdoc />
     public async Task<Result<PayableOrder, OrderErrors.NotFound>> GetAsync(
         OrderId orderId,
         CancellationToken cancellationToken)

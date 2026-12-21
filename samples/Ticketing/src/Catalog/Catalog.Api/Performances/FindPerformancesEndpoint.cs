@@ -9,12 +9,8 @@ using Moderato.AspNetCore.Endpoints;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>QUERY /api/catalog/performances</c> (JSON body): a page of performances by hall, state and start range.
-/// </summary>
 public sealed class FindPerformancesEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapQuery("/performances",
             async (

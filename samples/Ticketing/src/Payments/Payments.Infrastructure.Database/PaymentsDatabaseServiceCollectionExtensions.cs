@@ -10,17 +10,8 @@ using Payments.Infrastructure.Database.Payments;
 
 namespace Payments.Infrastructure.Database;
 
-/// <summary>Registers the module's database: explicit, no scanning.</summary>
 public static class PaymentsDatabaseServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds <see cref="PaymentsDbContext"/> on connection string <see cref="PaymentsNames.ConnectionStringName"/>
-    /// (else <c>Default</c>) with tenant isolation and the module's idempotency store (committed with the use case),
-    /// the repository and the read store. The outbox and auditing are added through the module's messaging builder.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="configuration">The configuration with the connection string.</param>
-    /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddPaymentsDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);

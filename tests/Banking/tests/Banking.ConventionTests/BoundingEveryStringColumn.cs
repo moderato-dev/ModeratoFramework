@@ -1,14 +1,9 @@
 using Banking.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Contracts;
 
 namespace Banking.ConventionTests;
 
-/// <summary>
-/// A string column without a length would be <c>nvarchar(max)</c>: the DbContext gives every string
-/// <see cref="StringLengths.Default"/>, a mapping overrides it, and only an explicit column type stays unbounded.
-/// </summary>
 public sealed class BoundingEveryStringColumn(
     BankingHost host
 ) : IClassFixture<BankingHost>

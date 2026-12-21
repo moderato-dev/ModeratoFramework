@@ -5,18 +5,11 @@ using Moderato.Results;
 
 namespace Catalog.Application.Halls;
 
-/// <summary>CreateHall: checks the name and layout at the edge, creates the hall, saves it.</summary>
-/// <param name="halls">The halls.</param>
-/// <param name="time">The clock.</param>
 public sealed class CreateHallHandler(
     IHallRepository halls,
     TimeProvider time
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="request">The request.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The new hall's ID, or why it was refused.</returns>
     public async Task<Result<CreateHallResponse, CreateHallError>> HandleAsync(
         CreateHallRequest request,
         CancellationToken cancellationToken)

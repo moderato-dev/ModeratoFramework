@@ -9,9 +9,6 @@ using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Fixtures;
 
-/// <summary>
-/// The requests the tests repeat, each with a new <c>Idempotency-Key</c> where the endpoint requires one.
-/// </summary>
 internal static class BankingRequests
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -27,7 +24,6 @@ internal static class BankingRequests
             body,
             request => request.WithIdempotencyKey(idempotencyKey ?? Guid.NewGuid().ToString()));
 
-    /// <summary>Sends one request; <paramref name="configure"/> adds headers (If-Match, If-None-Match).</summary>
     public static async Task<HttpResponseMessage> SendAsync(
         this HttpClient client,
         HttpMethod method,
@@ -45,7 +41,6 @@ internal static class BankingRequests
         return await client.SendAsync(request, Cancellation);
     }
 
-    /// <summary>A JSON Patch document, <c>application/json-patch+json</c>.</summary>
     public static async Task<HttpResponseMessage> PatchAsync(this HttpClient client, string uri, string operations)
     {
         using var request = new HttpRequestMessage(HttpMethod.Patch, new Uri(uri, UriKind.Relative))

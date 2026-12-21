@@ -6,16 +6,11 @@ using Moderato.Results;
 
 namespace Banking.Application.Customers;
 
-/// <summary>Registers a customer after the sanctions screening.</summary>
 public sealed class RegisterCustomerHandler(
     ICustomerRepository customers,
     ISanctionsScreening screening
 )
 {
-    /// <summary>Registers the customer.</summary>
-    /// <param name="request">The request.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The new customer's ID, or why it cannot be registered.</returns>
     public async Task<Result<RegisterCustomerResponse, RegisterCustomerError>> HandleAsync(
         RegisterCustomerRequest request, CancellationToken cancellationToken)
     {

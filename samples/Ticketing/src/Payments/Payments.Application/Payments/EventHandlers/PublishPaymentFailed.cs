@@ -4,10 +4,8 @@ using Payments.Domain.Payments.Events;
 
 namespace Payments.Application.Payments.EventHandlers;
 
-/// <summary>Domain event → <see cref="PaymentFailedIntegrationEvent"/> in the outbox (partition: the order).</summary>
 public sealed class PublishPaymentFailed : IDomainEventHandler<PaymentFailed>
 {
-    /// <inheritdoc />
     public ValueTask HandleAsync(PaymentFailed domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
         outbox.Publish(

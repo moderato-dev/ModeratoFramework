@@ -13,10 +13,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers;
 
-/// <summary><c>POST /api/banking/customers</c>: registers a customer after the sanctions screening.</summary>
 public sealed class RegisterCustomerEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/customers",
             ([FromBody] RegisterCustomerRequest request, [FromServices] RegisterCustomerHandler handler,

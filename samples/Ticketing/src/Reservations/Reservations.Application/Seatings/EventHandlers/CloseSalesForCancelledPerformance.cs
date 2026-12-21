@@ -9,22 +9,12 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.Seatings.EventHandlers;
 
-/// <summary>
-/// Catalog cancelled a performance: the seating takes no more holds, and every order that is not final is cancelled one
-/// by one by <see cref="CancelOrderJob"/> (enqueued first, deduplicated per order: the scheduler is not transactional,
-/// and the jobs are idempotent). A draft never had a seating: nothing to do. A performance on sale whose put-on-sale
-/// has not arrived yet (out of order): thrown, so the delivery is retried later.
-/// </summary>
-/// <param name="seatings">The seatings.</param>
-/// <param name="orders">The orders.</param>
-/// <param name="jobs">The job scheduler.</param>
 public sealed class CloseSalesForCancelledPerformance(
     ISeatingRepository seatings,
     IOrderRepository orders,
     IJobScheduler jobs
 ) : IIntegrationEventHandler<PerformanceCancelledIntegrationEvent>
 {
-    /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(
         PerformanceCancelledIntegrationEvent integrationEvent,
         MessageContext context,

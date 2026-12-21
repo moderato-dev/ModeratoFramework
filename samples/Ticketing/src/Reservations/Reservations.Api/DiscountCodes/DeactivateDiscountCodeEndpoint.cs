@@ -11,13 +11,8 @@ using Reservations.Domain.Shared.DiscountCodes;
 
 namespace Reservations.Api.DiscountCodes;
 
-/// <summary>
-/// <c>POST /api/reservations/discount-codes/{discountCodeId}/deactivate</c>: no new order can apply the code
-/// (idempotent).
-/// </summary>
 public sealed class DeactivateDiscountCodeEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/discount-codes/{discountCodeId}/deactivate",
             (

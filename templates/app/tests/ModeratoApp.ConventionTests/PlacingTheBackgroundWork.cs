@@ -11,13 +11,6 @@ using ModeratoApp.Host;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// The adapters are chosen in code (<c>AppModules.cs</c>): in-process in Development and Testing, the app's production
-/// adapters elsewhere. <see cref="WebHostOptions.BackgroundWork"/>: subscriptions and jobs run in the web host
-/// (default) or in the worker host; a worker needs the adapters that cross processes. Each host registers its own
-/// modules (AppModules.cs), so every subscription and job must still have a host that runs it (ADR-0044). Built only;
-/// nothing connects.
-/// </summary>
 public sealed class PlacingTheBackgroundWork
 {
     private const string Unused = "Server=unused;Database=unused;Integrated Security=true;TrustServerCertificate=true";
@@ -97,10 +90,6 @@ public sealed class PlacingTheBackgroundWork
         Assert.Contains(BackgroundWorkKey, failure.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>
-    /// With the in-process adapters this proves the wiring only (the host receives and processes its own work), not
-    /// cross-process coverage: that needs out-of-process adapters and a second host.
-    /// </summary>
     [Fact]
     public void Every_subscription_and_job_has_a_host_with_the_default_settings()
     {

@@ -3,7 +3,8 @@
 
 const xmlDoc = /^\s*\/\/\//;
 const lineComment = /^\s*\/\/(?!\/)/;
-const templateDirective = /^\s*\/\/#/;
+// Template directives (`//#if`) and snippet markers (`// <snippet:x>`) are structure, not comments.
+const templateDirective = /^\s*\/\/(#|\s*<\/?snippet)/;
 const wireUp = /^\s*\/\/ Wire-up, then delete this comment/;
 
 /** Generated C#: not written by hand, so not checked. */

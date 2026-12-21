@@ -13,7 +13,6 @@ using CatalogTicketType = Catalog.Domain.Shared.Performances.TicketType;
 
 namespace Reservations.IntegrationTests.Fixtures;
 
-/// <summary>The calls tests build on: each sends what a client would and asserts it succeeded.</summary>
 public static class ReservationsCalls
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -52,11 +51,6 @@ public static class ReservationsCalls
             ReservationsJson.Options,
             Cancellation) ?? throw new InvalidOperationException("Empty body.");
 
-    /// <summary>
-    /// Through Catalog: a new hall (one zone "Stalls", <paramref name="seats"/> seats S1…Sn in row S), a performance
-    /// starting <paramref name="startsIn"/> from now with Adult 2500 / Child 1200 / Senior 1800 / Student 1500, put on
-    /// sale, and the relay run: Reservations opened its seating.
-    /// </summary>
     public static async Task<PerformanceId> OnSaleAsync(
         this ReservationsApi api,
         int seats = 8,
@@ -75,7 +69,6 @@ public static class ReservationsCalls
         return new PerformanceId(performanceId.Value);
     }
 
-    /// <summary>Through Catalog: a performance priced but still a draft (Reservations has no seating for it).</summary>
     public static async Task<PerformanceId> DraftAsync(this ReservationsApi api, string tenant = ReservationsApi.Acme)
     {
         using var programmer = api.Programmer(tenant);
@@ -127,7 +120,6 @@ public static class ReservationsCalls
         return performanceId;
     }
 
-    /// <summary>Catalog cancels the performance.</summary>
     public static async Task CancelPerformanceAsync(
         this ReservationsApi api,
         PerformanceId performanceId,
@@ -152,7 +144,6 @@ public static class ReservationsCalls
         params string[] seats) =>
         customer.PostWithKeyAsync("/api/reservations/orders", Seats(performanceId, seats));
 
-    /// <summary>Holds <paramref name="seats"/> (adult tickets) and returns the new order.</summary>
     public static async Task<PlaceOrderResponse> PlaceAsync(
         this HttpClient customer,
         PerformanceId performanceId,
@@ -192,7 +183,6 @@ public static class ReservationsCalls
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
-    /// <summary>Creates a discount code (valid from yesterday for 30 days) and returns it.</summary>
     public static async Task<CreateDiscountCodeResponse> CreateCodeAsync(
         this ReservationsApi api,
         string code,
@@ -223,10 +213,8 @@ public static class ReservationsCalls
             $"/api/reservations/orders/{orderId}/discount-code",
             new ApplyDiscountCodeRequest { Code = code });
 
-    /// <summary>The text in lower case, as a customer might type it.</summary>
     public static string LowerCase(string text) => new([.. text.Select(char.ToLowerInvariant)]);
 
-    /// <summary>A code unique within the test class's database.</summary>
     public static string UniqueCode(string prefix) =>
         $"{prefix}-{Guid.NewGuid():N}"[..Math.Min(prefix.Length + 9, 32)].ToUpperInvariant();
 }

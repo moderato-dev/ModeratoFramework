@@ -6,15 +6,10 @@ using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
-/// <summary>Closes an empty account.</summary>
 public sealed class CloseAccountHandler(
     IAccountRepository accounts
 )
 {
-    /// <summary>Closes the account.</summary>
-    /// <param name="accountId">The account.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The closed account, or why it failed.</returns>
     public async Task<Result<AccountResponse, CloseAccountError>> HandleAsync(
         AccountId accountId,
         CancellationToken cancellationToken)

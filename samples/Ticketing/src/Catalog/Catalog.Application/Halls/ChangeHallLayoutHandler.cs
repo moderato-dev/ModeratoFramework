@@ -7,24 +7,12 @@ using Moderato.Results;
 
 namespace Catalog.Application.Halls;
 
-/// <summary>
-/// ChangeHallLayout: the version the caller saw, the new layout, the hall's upcoming performances; then save.
-/// </summary>
-/// <param name="halls">The halls.</param>
-/// <param name="performances">The performances (to count the hall's upcoming ones).</param>
-/// <param name="time">The clock.</param>
 public sealed class ChangeHallLayoutHandler(
     IHallRepository halls,
     IPerformanceRepository performances,
     TimeProvider time
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="hallId">The hall.</param>
-    /// <param name="request">The new layout.</param>
-    /// <param name="expectedVersion">The version from <c>If-Match</c>.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The changed hall, or why it was refused.</returns>
     public async Task<Result<HallResponse, ChangeHallLayoutError>> HandleAsync(
         HallId hallId, ChangeHallLayoutRequest request, long expectedVersion, CancellationToken cancellationToken)
     {

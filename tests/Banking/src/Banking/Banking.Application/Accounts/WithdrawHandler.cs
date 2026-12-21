@@ -6,16 +6,10 @@ using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
-/// <summary>Withdraws money. Idempotent by the endpoint's <c>Idempotency-Key</c>, committed with the balance.</summary>
 public sealed class WithdrawHandler(
     IAccountRepository accounts
 )
 {
-    /// <summary>Withdraws.</summary>
-    /// <param name="accountId">The account.</param>
-    /// <param name="request">The amount.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The new balance, or why it failed.</returns>
     public async Task<Result<BalanceResponse, WithdrawError>> HandleAsync(
         AccountId accountId, MoneyRequest request, CancellationToken cancellationToken)
     {

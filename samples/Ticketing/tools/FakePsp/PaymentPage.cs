@@ -3,7 +3,6 @@ using System.Net;
 
 namespace FakePsp;
 
-/// <summary>The buyer's page of a session: what to pay, and Pay/Decline while it is open.</summary>
 public static class PaymentPage
 {
     public static string Render(CheckoutSession session)

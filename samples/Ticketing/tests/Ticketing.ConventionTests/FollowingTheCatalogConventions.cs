@@ -4,7 +4,6 @@ using Moderato.Testing.Architecture;
 
 namespace Ticketing.ConventionTests;
 
-/// <summary>The Catalog module's architecture rules (architecture.md), checked on the compiled assemblies.</summary>
 public sealed class FollowingTheCatalogConventions
 {
     private static readonly ModuleConventions Conventions = ModuleConventions.For(module => module

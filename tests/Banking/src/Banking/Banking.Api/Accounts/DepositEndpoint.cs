@@ -14,12 +14,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Accounts;
 
-/// <summary>
-/// <c>POST /api/banking/accounts/{accountId}/deposits</c>: deposits money. Idempotent with an <c>Idempotency-Key</c>.
-/// </summary>
 public sealed class DepositEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/accounts/{accountId}/deposits",
             ([FromRoute] AccountId accountId, [FromBody] MoneyRequest request, [FromServices] DepositHandler handler,

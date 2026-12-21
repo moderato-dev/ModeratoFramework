@@ -9,16 +9,12 @@ using Moderato.Testing.Integration;
 
 namespace Catalog.IntegrationTests.Fixtures;
 
-/// <summary>The calls tests build on: each sends what a client would and asserts it succeeded.</summary>
 public static class CatalogCalls
 {
     private static readonly string[] SmallHallZones = ["Stalls", "Balcony"];
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    /// <summary>
-    /// Two zones, eight seats: Stalls (rows A and B, three seats each) and Balcony (row C, two seats).
-    /// </summary>
     public static IReadOnlyList<ZoneLayout> SmallHall() =>
     [
         new() {
@@ -31,7 +27,6 @@ public static class CatalogCalls
         new() { Name = "Balcony", Rows = [new() { Label = "C", Seats = ["C1", "C2"] }] },
     ];
 
-    /// <summary>One zone of <paramref name="seats"/> seats in rows of 20.</summary>
     public static IReadOnlyList<ZoneLayout> HallOf(int seats) =>
     [
         new()
@@ -45,7 +40,6 @@ public static class CatalogCalls
         },
     ];
 
-    /// <summary>A price for every zone of <see cref="SmallHall"/> and every ticket type.</summary>
     public static IReadOnlyList<TicketPrice> CompletePrices() =>
         [.. from zone in SmallHallZones
             from type in Enum.GetValues<TicketType>()
@@ -138,9 +132,6 @@ public static class CatalogCalls
             new SetPriceListRequest { Prices = prices },
             request => request.WithIfMatch(new EntityTagHeaderValue($"\"{version}\"")));
 
-    /// <summary>
-    /// A draft in a new small hall with a complete price list, starting <paramref name="startsIn"/> from now.
-    /// </summary>
     public static async Task<(HallId HallId, PerformanceId PerformanceId)> ReadyToSellAsync(
         this HttpClient client, DateTimeOffset now, TimeSpan? startsIn = null)
     {

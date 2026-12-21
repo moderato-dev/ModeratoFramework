@@ -5,12 +5,8 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Application.Orders.EventHandlers;
 
-/// <summary>
-/// Domain event → <see cref="OrderPaymentRejectedIntegrationEvent"/> in the outbox (partition: the order).
-/// </summary>
 public sealed class PublishOrderPaymentRejected : IDomainEventHandler<OrderPaymentRejected>
 {
-    /// <inheritdoc />
     public ValueTask HandleAsync(OrderPaymentRejected domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
         outbox.Publish(new OrderPaymentRejectedIntegrationEvent(

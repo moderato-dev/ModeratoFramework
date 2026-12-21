@@ -8,20 +8,12 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>RemoveDiscountCode: the order drops its code (the group discount stays automatic).</summary>
-/// <param name="orders">The orders.</param>
-/// <param name="user">The current user.</param>
-/// <param name="authorization">Decides with <see cref="OrderAuthorizationHandler"/>.</param>
 public sealed class RemoveDiscountCodeHandler(
     IOrderRepository orders,
     ICurrentUser user,
     IAuthorizationService authorization
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="orderId">The order.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>Success, or why the code stays.</returns>
     public async Task<Result<RemoveDiscountCodeError>> HandleAsync(OrderId orderId, CancellationToken cancellationToken)
     {
         var order = await orders.GetAsync(orderId, cancellationToken);

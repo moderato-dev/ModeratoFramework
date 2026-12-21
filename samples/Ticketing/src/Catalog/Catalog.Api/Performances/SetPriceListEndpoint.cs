@@ -14,12 +14,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary>
-/// <c>PUT /api/catalog/performances/{performanceId}/price-list</c> with <c>If-Match</c>: replaces a draft's price list.
-/// </summary>
 public sealed class SetPriceListEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPut("/performances/{performanceId}/price-list",
             ([FromRoute] PerformanceId performanceId, [FromBody] SetPriceListRequest request, IfMatchVersion expected,

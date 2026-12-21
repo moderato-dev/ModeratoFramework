@@ -8,17 +8,6 @@ using Payments.Domain.Shared.Payments;
 
 namespace Payments.Infrastructure.FakePsp;
 
-/// <summary>
-/// <see cref="IPaymentProvider"/> over the FakePsp's HTTP API: sessions (<c>POST sessions</c>, idempotency key =
-/// payment ID), cancellation (<c>POST sessions/{id}/cancel</c>, 409 = completed), refunds (<c>POST
-/// sessions/{id}/refunds</c>, key <c>refund-&lt;payment ID&gt;</c>) and the signed notifications. The tenant is the
-/// session's merchant account. The HTTP pipeline (timeouts, retries of keyed POSTs, circuit breaker) comes from
-/// <c>AddModeratoHttpClient</c>.
-/// </summary>
-/// <param name="http">The client (<c>Moderato:Http:Clients:fake-psp</c>).</param>
-/// <param name="tenant">The tenant the call runs in: the merchant account.</param>
-/// <param name="options">The webhook secret and tolerance.</param>
-/// <param name="time">The clock (signature age).</param>
 public sealed class FakePspClient(
     HttpClient http,
     ITenantContext tenant,
@@ -26,15 +15,11 @@ public sealed class FakePspClient(
     TimeProvider time
 ) : IPaymentProvider
 {
-    /// <summary>The name of the client: its settings live under <c>Moderato:Http:Clients:fake-psp</c>.</summary>
     public const string ClientName = "fake-psp";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
-    /// <inheritdoc />
     public string SignatureHeader => FakePspWebhookSignature.Header;
 
-    /// <inheritdoc />
     public async Task<PaymentSession> OpenSessionAsync(Payment payment, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(payment);
@@ -55,7 +40,6 @@ public sealed class FakePspClient(
         return new PaymentSession(session.Id, session.Url);
     }
 
-    /// <inheritdoc />
     public async Task<SessionCancellation> CancelSessionAsync(Payment payment, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(payment);
@@ -75,7 +59,6 @@ public sealed class FakePspClient(
         return SessionCancellation.Cancelled;
     }
 
-    /// <inheritdoc />
     public async Task<string> RefundAsync(Payment payment, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(payment);
@@ -93,7 +76,6 @@ public sealed class FakePspClient(
         return refund.Id;
     }
 
-    /// <inheritdoc />
     public ProviderNotification? ReadNotification(string body, string? signature)
     {
         ArgumentNullException.ThrowIfNull(body);

@@ -7,17 +7,11 @@ using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Application.Seatings.EventHandlers;
 
-/// <summary>
-/// An order was cancelled or expired: free the seats it holds (sold seats stay sold). Idempotent; an unknown seating is
-/// rejected.
-/// </summary>
-/// <param name="seatings">The seatings.</param>
 public sealed class ReleaseOrderSeats(
     ISeatingRepository seatings
 ) : IIntegrationEventHandler<OrderCancelledIntegrationEvent>,
     IIntegrationEventHandler<OrderExpiredIntegrationEvent>
 {
-    /// <inheritdoc />
     public Task<MessageOutcome> HandleAsync(
         OrderCancelledIntegrationEvent integrationEvent,
         MessageContext context,
@@ -27,7 +21,6 @@ public sealed class ReleaseOrderSeats(
             integrationEvent.OrderId,
             cancellationToken);
 
-    /// <inheritdoc />
     public Task<MessageOutcome> HandleAsync(
         OrderExpiredIntegrationEvent integrationEvent,
         MessageContext context,

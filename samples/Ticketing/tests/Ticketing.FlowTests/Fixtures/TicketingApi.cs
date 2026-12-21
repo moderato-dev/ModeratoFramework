@@ -16,12 +16,6 @@ using Ticketing.Migrator;
 
 namespace Ticketing.FlowTests.Fixtures;
 
-/// <summary>
-/// The whole host (Catalog, Reservations, Payments, audit) on its own migrated database, in environment <c>Testing</c>,
-/// with the PSP in memory behind the real FakePsp adapter. This fixture: in-process transport and in-memory jobs, relay
-/// and worker off, so <see cref="SettleAsync"/> runs them by hand on the fake clock. <c>ServiceBusTicketingApi</c> runs
-/// the same flows on the Azure Service Bus emulator and Hangfire.
-/// </summary>
 public class TicketingApi(
     TestSqlServer sqlServer
 ) : ApiFixture<Program>(sqlServer)
@@ -35,14 +29,8 @@ public class TicketingApi(
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
 
     protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
-
-    /// <summary>The PSP behind the adapter.</summary>
     public FakePspServer Psp { get; } = new();
 
-    /// <summary>
-    /// Runs the asynchronous part until <paramref name="isDone"/> holds: relay and due jobs, round after round
-    /// (in-process, deterministic); fails when nothing moves any more and it still does not hold.
-    /// </summary>
     public virtual async Task SettleAsync(Func<Task<bool>> isDone, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(isDone);
@@ -60,16 +48,11 @@ public class TicketingApi(
         Assert.Fail("The flow settled without reaching the expected state.");
     }
 
-    /// <summary>
-    /// Lets <paramref name="duration"/> pass on the fake clock, running the jobs that fall due on the way.
-    /// </summary>
     public virtual Task PassAsync(TimeSpan duration, CancellationToken cancellationToken) =>
         Factory.Services.GetRequiredService<InMemoryJobs>().AdvanceAsync(duration, Time.Advance, cancellationToken);
 
-    /// <summary>How long a transport-backed fixture waits for a flow to settle.</summary>
     protected static TimeSpan SettleTimeout => Patience;
 
-    /// <summary>Every database of the host, as the deploy step (Ticketing.Migrator) does.</summary>
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
         [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
@@ -105,9 +88,6 @@ public class TicketingApi(
         ConfigureTransport(factory);
     }
 
-    /// <summary>
-    /// The transport and jobs adapter (default: in-process and in-memory, what the host runs in Testing).
-    /// </summary>
     protected virtual void ConfigureTransport(ModeratoWebApplicationFactory<Program> factory)
     {
     }
@@ -115,15 +95,12 @@ public class TicketingApi(
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 
-    /// <summary>A buyer: holds seats and pays for their own orders.</summary>
     public HttpClient Customer(string userId, string tenant = Acme) =>
         Client(tenant, userId, ReservationsPermissions.OrdersPlace);
 
-    /// <summary>Catalog's programmer: halls and performances.</summary>
     public HttpClient Programmer(string tenant = Acme) =>
         Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
 
-    /// <summary>The back office: orders, discount codes and payments.</summary>
     public HttpClient BackOffice(string tenant = Acme) =>
         Client(
             tenant,

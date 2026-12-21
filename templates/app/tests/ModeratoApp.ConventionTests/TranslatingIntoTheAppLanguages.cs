@@ -6,14 +6,6 @@ using System.Text.RegularExpressions;
 
 namespace ModeratoApp.ConventionTests;
 
-/// <summary>
-/// <c>languages.json</c> (the app root) is the only list of the app's languages: every <c>locales</c> folder under
-/// <c>src</c> (each module's Domain.Shared, the web app, each feature package) holds one <c>&lt;language&gt;.json</c>
-/// per language, and a feature's <c>src/i18n.ts</c> loads each of them. A language added to languages.json, or a new
-/// module, is written from the base language's file, to be translated (path relative to the app root):
-/// <c>MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests</c>
-/// The write mode also removes the files of a language that is no longer listed.
-/// </summary>
 public sealed partial class TranslatingIntoTheAppLanguages
 {
     private const string WriteCommand = "MODERATO_WRITE_LOCALES=1 dotnet test --project "
@@ -64,10 +56,6 @@ public sealed partial class TranslatingIntoTheAppLanguages
             + $"then translate:\n{string.Join('\n', problems)}");
     }
 
-    /// <summary>
-    /// A feature's <c>i18n.ts</c> lists one loader line per language (the web app's uses import.meta.glob: nothing to
-    /// list).
-    /// </summary>
     private static IEnumerable<string> SyncLoaders(
         string root,
         string folder,
@@ -127,10 +115,6 @@ public sealed partial class TranslatingIntoTheAppLanguages
                 IsLanguage)
         ];
 
-    /// <summary>
-    /// A language file is named by a language tag the platform knows: api.json or faq.json are not languages, and are
-    /// never touched.
-    /// </summary>
     private static bool IsLanguage(string name)
     {
         if (!LanguageTag().IsMatch(name))
@@ -147,10 +131,6 @@ public sealed partial class TranslatingIntoTheAppLanguages
         }
     }
 
-    /// <summary>
-    /// A new language's file: the base file without its <c>@</c> metadata keys (those belong in the base language
-    /// only).
-    /// </summary>
     private static void WriteFromBase(string baseFile, string file)
     {
         var json = JsonNode.Parse(File.ReadAllText(baseFile))!;

@@ -23,6 +23,8 @@ describe('commentViolations', () => {
     assert.deepEqual(commentViolations('a.cs', 'x\n// a\n// b\n// c\ny'), ['a.cs:2 comment of 3 lines (max 2)']));
   test('template directives split comments', () =>
     assert.deepEqual(commentViolations('a.cs', '// a\n// b\n//#if (x)\n// c'), []));
+  test('snippet markers split comments', () =>
+    assert.deepEqual(commentViolations('a.cs', '// <snippet:x>\n// a\n// b\n// </snippet:x>'), []));
   test('generated code is not checked', () =>
     assert.deepEqual(commentViolations('a.g.cs', '/// <summary>A.</summary>\n// a\n// b\n// c'), []));
 });

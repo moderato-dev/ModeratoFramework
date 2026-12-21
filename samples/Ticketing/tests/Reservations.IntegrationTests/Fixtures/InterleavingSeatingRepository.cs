@@ -9,10 +9,6 @@ using Reservations.Infrastructure.Database.Seatings;
 
 namespace Reservations.IntegrationTests.Fixtures;
 
-/// <summary>
-/// The real repository, except that a save registered in <see cref="ConcurrentHolds"/> first lets "another buyer" hold
-/// the seat in another scope and save it: two buyers, one seat, deterministic (no timing, no parallel requests).
-/// </summary>
 public sealed class InterleavingSeatingRepository(
     SeatingRepository inner,
     ConcurrentHolds holds,

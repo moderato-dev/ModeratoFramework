@@ -6,6 +6,7 @@
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
 - [ ] Null guards (`ThrowIfNull`) only at the edge (endpoints, message/job input, external clients); none in application or domain code.
 - [ ] Frontend: one folder per page (`src/pages/<Page>/`: page + its parts + its test), one component per file named by its UI kind (`…Page · …Form · …Dialog · …Table · …Alert · …Section`), `components/` for parts of > 1 page; no local copies of package helpers (`formatMoney`); a failed save = `<FormProblem error={save.error} />` above the form, no `try`/`catch` or message `useState` per form (ADR-0055), no literal intervals or page sizes; UI packages one folder per component in a family folder, no atomic levels (contract + stories in `ui-contracts`, implementation + test in the adapter).
+- [ ] Comments: none by default; a `//` only for a constraint, invariant, workaround (+ issue) or surprise, ≤ 2 lines; XML docs only on `*.Application.Contracts` (+ the `Domain.Shared` enums it exposes).
 - [ ] Frontend style: `pnpm format:check` and lint clean (`curly`, no `max-lines` warning); component blocks hooks · derived · handlers · return; comments only for a constraint, invariant or workaround; JSDoc only on package public API.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
 - [ ] Read stores: optional filters with `WhereIf`, stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).

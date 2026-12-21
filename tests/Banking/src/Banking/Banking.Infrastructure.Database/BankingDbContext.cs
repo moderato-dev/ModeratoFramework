@@ -16,11 +16,6 @@ using Moderato.StronglyTypedValues;
 namespace Banking.Infrastructure.Database;
 
 // <snippet:banking-db-context>
-/// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>banking</c>, typed IDs, one version per
-/// aggregate, tenant-owned tables, audit columns, and the framework's outbox, inbox and idempotency tables. The tables
-/// are created by the migrations, never by EF Core.
-/// </summary>
 public sealed class BankingDbContext(
     DbContextOptions<BankingDbContext> options,
     ITenantContext tenantContext,
@@ -29,24 +24,18 @@ public sealed class BankingDbContext(
     ITenantIsolatedDbContext
 {
     // <snippet-hide> DbSets
-    /// <summary>Customers.</summary>
     internal DbSet<Customer> Customers => Set<Customer>();
-
-    /// <summary>Accounts.</summary>
     internal DbSet<Account> Accounts => Set<Account>();
     // </snippet-hide>
 
-    /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
-    /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.UseStronglyTypedValues(idCatalogs);
         configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
     }
 
-    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(BankingNames.Schema);

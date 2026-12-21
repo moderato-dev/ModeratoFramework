@@ -4,12 +4,8 @@ using Moderato.Messaging.Abstractions;
 
 namespace Catalog.Application.Performances.EventHandlers;
 
-/// <summary>
-/// Domain event → <see cref="PerformanceCancelledIntegrationEvent"/> in the outbox (partition: the performance).
-/// </summary>
 public sealed class PublishPerformanceCancelled : IDomainEventHandler<PerformanceCancelled>
 {
-    /// <inheritdoc />
     public ValueTask HandleAsync(PerformanceCancelled domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
         outbox.Publish(new PerformanceCancelledIntegrationEvent(

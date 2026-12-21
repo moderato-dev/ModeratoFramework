@@ -5,18 +5,11 @@ using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
-/// <summary>CancelPerformance: the domain decides and raises the event; save (event → outbox, same commit).</summary>
-/// <param name="performances">The performances.</param>
-/// <param name="time">The clock.</param>
 public sealed class CancelPerformanceHandler(
     IPerformanceRepository performances,
     TimeProvider time
 )
 {
-    /// <summary>Runs the use case.</summary>
-    /// <param name="performanceId">The performance.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>Success, or why it was refused.</returns>
     public async Task<Result<CancelPerformanceError>> HandleAsync(
         PerformanceId performanceId,
         CancellationToken cancellationToken)

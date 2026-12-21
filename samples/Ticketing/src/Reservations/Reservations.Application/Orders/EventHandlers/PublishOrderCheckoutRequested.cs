@@ -4,12 +4,8 @@ using Reservations.Domain.Orders.Events;
 
 namespace Reservations.Application.Orders.EventHandlers;
 
-/// <summary>
-/// Domain event → <see cref="OrderCheckoutRequestedIntegrationEvent"/> in the outbox (partition: the order).
-/// </summary>
 public sealed class PublishOrderCheckoutRequested : IDomainEventHandler<OrderCheckoutRequested>
 {
-    /// <inheritdoc />
     public ValueTask HandleAsync(
         OrderCheckoutRequested domainEvent,
         IOutbox outbox,

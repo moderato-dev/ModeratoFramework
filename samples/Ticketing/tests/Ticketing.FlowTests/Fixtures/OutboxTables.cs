@@ -6,7 +6,6 @@ using Moderato.Messaging;
 
 namespace Ticketing.FlowTests.Fixtures;
 
-/// <summary>A pending outbox row (the relay deletes what it sent: read before relaying).</summary>
 public sealed record OutboxRow(
     Guid MessageId,
     string Type,
@@ -16,7 +15,6 @@ public sealed record OutboxRow(
     string Headers,
     string? PartitionKey)
 {
-    /// <summary>The row as the transport hands it to a subscriber.</summary>
     public MessageEnvelope ToEnvelope() => new()
     {
         MessageId = MessageId,
@@ -31,7 +29,6 @@ public sealed record OutboxRow(
     };
 }
 
-/// <summary>Reads a module's outbox directly and delivers a row again, as a transport redelivering it would.</summary>
 public static class OutboxTables
 {
     public static async Task<IReadOnlyList<OutboxRow>> ReadAsync(
@@ -66,10 +63,6 @@ public static class OutboxTables
         return rows;
     }
 
-    /// <summary>
-    /// Delivers the row to <paramref name="subscription"/> (<c>&lt;module&gt;.&lt;type&gt;</c>) through the message
-    /// pump.
-    /// </summary>
     public static Task<DeliveryResult> DeliverAsync(
         this TicketingApi api,
         string subscription,

@@ -12,13 +12,8 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Api.Seatings;
 
-/// <summary>
-/// <c>GET|HEAD /api/reservations/performances/{performanceId}/seat-map</c>: every seat's state and the current prices;
-/// ETag = the seating's version (a hold that lapsed shows as free before its release changes the version).
-/// </summary>
 public sealed class GetSeatMapEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/performances/{performanceId}/seat-map",
             (

@@ -5,20 +5,12 @@ using Moderato.Jobs.Abstractions;
 namespace Banking.Application.Accounts.Jobs;
 
 // <snippet:pay-welcome-bonus-job>
-/// <summary>
-/// Pays the bonus into the customer's first account, a week after it opened. Runs at least once, so idempotent through
-/// <see cref="Account.IsWelcomeBonusPaid"/>; a concurrency conflict returns a retry, a missing account a rejection.
-/// </summary>
 public sealed class PayWelcomeBonusJob(
     IAccountRepository accounts
 ) : IJob<PayWelcomeBonusArgs>
 {
-    /// <summary>
-    /// The job name: <c>&lt;module&gt;.&lt;kebab-name&gt;</c>, stored with every pending job: never rename.
-    /// </summary>
     public static string Name => "banking.pay-welcome-bonus";
 
-    /// <inheritdoc />
     public async Task<JobOutcome> ExecuteAsync(
         PayWelcomeBonusArgs args,
         JobContext context,

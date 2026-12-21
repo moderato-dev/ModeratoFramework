@@ -8,11 +8,6 @@ using Moderato.Results;
 
 namespace Catalog.Domain.Performances;
 
-/// <summary>
-/// A performance in a hall: title, times and a price list per zone × ticket type. Draft → OnSale → Completed, or
-/// Cancelled before it starts. Only a draft changes times or prices; it goes on sale with a complete price list before
-/// it starts.
-/// </summary>
 public sealed class Performance : AggregateRoot
 {
     private readonly List<Price> _prices = [];
@@ -42,36 +37,19 @@ public sealed class Performance : AggregateRoot
         State = state;
     }
 
-    /// <summary>The performance's ID.</summary>
     public PerformanceId Id { get; private set; }
 
-    /// <summary>Its hall.</summary>
     public HallId HallId { get; private set; }
 
-    /// <summary>Its title.</summary>
     public PerformanceTitle Title { get; private set; }
 
-    /// <summary>When it takes place.</summary>
     public PerformanceTimes Times { get; private set; }
 
-    /// <summary>Its prices.</summary>
     public PriceList PriceList => _priceList ??= PriceList.FromStorage([.. _prices]);
-
-    /// <summary>The prices of <see cref="PriceList"/>: its stored shape (one row per zone and ticket type).</summary>
     public IReadOnlyList<Price> Prices => _prices;
 
-    /// <summary>Where it is in its life.</summary>
     public PerformanceState State { get; private set; }
 
-    /// <summary>
-    /// Schedules a draft in a hall: in the future, clear of the hall's other performances by the turnaround.
-    /// </summary>
-    /// <param name="hall">The hall.</param>
-    /// <param name="title">The title.</param>
-    /// <param name="times">The times.</param>
-    /// <param name="hallSchedule">The hall's other performances around these times (drafts and on sale).</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>The new draft, or the rule it breaks.</returns>
     public static Result<Performance, SchedulePerformanceRuleError> Schedule(
         Hall hall,
         PerformanceTitle title,
@@ -89,15 +67,6 @@ public sealed class Performance : AggregateRoot
         return new Performance(id, hall.Id, title, times, PriceList.Empty, PerformanceState.Draft, version: 0);
     }
 
-    /// <summary>Rebuilds a stored performance without checks.</summary>
-    /// <param name="id">ID.</param>
-    /// <param name="hallId">Hall.</param>
-    /// <param name="title">Title.</param>
-    /// <param name="times">Times.</param>
-    /// <param name="priceList">Prices.</param>
-    /// <param name="state">State.</param>
-    /// <param name="version">Stored version.</param>
-    /// <returns>The performance.</returns>
     public static Performance FromStorage(
         PerformanceId id,
         HallId hallId,
@@ -108,13 +77,6 @@ public sealed class Performance : AggregateRoot
         long version) =>
         new(id, hallId, title, times, priceList, state, version);
 
-    /// <summary>
-    /// Replaces the price list of a draft (it may be incomplete until it goes on sale); every zone must be one of the
-    /// hall's.
-    /// </summary>
-    /// <param name="priceList">The prices.</param>
-    /// <param name="hall">The performance's hall.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<SetPriceListRuleError> SetPriceList(PriceList priceList, Hall hall)
     {
         EnsureOwnHall(hall);
@@ -128,13 +90,6 @@ public sealed class Performance : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Puts a draft on sale: the price list covers every zone × ticket type and it has not started; raises
-    /// <see cref="PerformancePutOnSale"/>.
-    /// </summary>
-    /// <param name="hall">The performance's hall (its seats travel with the event).</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<PutPerformanceOnSaleRuleError> PutOnSale(Hall hall, TimeProvider time)
     {
         EnsureOwnHall(hall);
@@ -155,11 +110,6 @@ public sealed class Performance : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Cancels a draft or a performance on sale until it starts; raises <see cref="PerformanceCancelled"/>.
-    /// </summary>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<CancelPerformanceRuleError> Cancel(TimeProvider time)
     {
         if (IsClosed)
@@ -175,9 +125,6 @@ public sealed class Performance : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>Completes a performance on sale once it has ended; raises <see cref="PerformanceCompleted"/>.</summary>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<CompletePerformanceRuleError> Complete(TimeProvider time)
     {
         if (State != PerformanceState.OnSale)
@@ -192,9 +139,6 @@ public sealed class Performance : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>Changes the title, also while on sale; not once cancelled or completed.</summary>
-    /// <param name="title">The new title.</param>
-    /// <returns>Success, or why the title stays.</returns>
     public Result<PerformanceErrors.Closed> Retitle(PerformanceTitle title)
     {
         if (IsClosed)
@@ -204,14 +148,6 @@ public sealed class Performance : AggregateRoot
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Moves a draft to other times: in the future and clear of the hall's other performances by the turnaround.
-    /// </summary>
-    /// <param name="times">The new times.</param>
-    /// <param name="hallSchedule">The hall's performances around the new times (this one may be among them: it is
-    /// ignored).</param>
-    /// <param name="time">The clock.</param>
-    /// <returns>Success, or the rule it breaks.</returns>
     public Result<ReschedulePerformanceRuleError> Reschedule(
         PerformanceTimes times,
         IReadOnlyCollection<ScheduledSlot> hallSchedule,

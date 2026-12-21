@@ -33,23 +33,12 @@ using Reservations.Infrastructure.Database;
 
 namespace Reservations.Module;
 
-/// <summary>
-/// The Reservations module: seatings, orders and discount codes. Host:
-/// <c>builder.AddModule&lt;ReservationsModule&gt;()</c>. Payments' succeeded and failed payments mark the order paid or
-/// cancel it (see the module README).
-/// </summary>
 public sealed class ReservationsModule : IModule, IModuleWithEndpoints
 {
-    /// <summary>The organisers' time zone (IANA).</summary>
     private const string TimeZone = "Europe/Brussels";
-
-    /// <summary>How often price levels follow demand.</summary>
     private static readonly TimeSpan PriceLevelInterval = TimeSpan.FromMinutes(5);
-
-    /// <inheritdoc />
     public string Name => ReservationsNames.Module;
 
-    /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
         services.AddStronglyTypedValues(ReservationsStronglyTypedValues.Catalog);
@@ -124,7 +113,6 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
                 JobSchedule.Every(PriceLevelInterval), TimeZone, RecurringScope.PerTenant));
     }
 
-    /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<GetSeatMapEndpoint>()
         .Map<PlaceOrderEndpoint>()

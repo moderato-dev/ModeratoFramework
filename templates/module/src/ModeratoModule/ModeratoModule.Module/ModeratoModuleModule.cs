@@ -16,13 +16,10 @@ using ModeratoModule.Infrastructure.ModeratoIntegration;
 
 namespace ModeratoModule.Module;
 
-/// <summary>The ModeratoModule module. Host: <c>builder.AddModule&lt;ModeratoModuleModule&gt;()</c>.</summary>
 public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
 {
-    /// <inheritdoc />
     public string Name => ModeratoModuleNames.Module;
 
-    /// <inheritdoc />
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
         // services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog);   // once the module has a
@@ -46,7 +43,6 @@ public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
             .UseModeratoModuleDatabase());
     }
 
-    /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);

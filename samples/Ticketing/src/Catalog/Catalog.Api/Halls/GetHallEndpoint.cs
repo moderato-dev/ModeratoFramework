@@ -12,10 +12,8 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Halls;
 
-/// <summary><c>GET|HEAD /api/catalog/halls/{hallId}</c>: the hall with its layout; ETag = version.</summary>
 public sealed class GetHallEndpoint : IEndpoint
 {
-    /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/halls/{hallId}",
             (

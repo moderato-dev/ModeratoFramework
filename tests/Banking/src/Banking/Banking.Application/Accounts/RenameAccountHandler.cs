@@ -6,18 +6,10 @@ using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
-/// <summary>Renames an account the client last read at <c>expectedVersion</c> (<c>If-Match</c>).</summary>
 public sealed class RenameAccountHandler(
     IAccountRepository accounts
 )
 {
-    /// <summary>Renames the account.</summary>
-    /// <param name="accountId">The account.</param>
-    /// <param name="request">The request.</param>
-    /// <param name="expectedVersion">The version from <c>If-Match</c>.</param>
-    /// <param name="cancellationToken">Cancels the use case.</param>
-    /// <returns>The renamed account, or why it failed: a stale <paramref name="expectedVersion"/> is 412, a save
-    /// conflict 409.</returns>
     public async Task<Result<AccountResponse, RenameAccountError>> HandleAsync(
         AccountId accountId, RenameAccountRequest request, long expectedVersion, CancellationToken cancellationToken)
     {

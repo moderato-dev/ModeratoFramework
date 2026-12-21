@@ -19,7 +19,6 @@ using CatalogTicketType = Catalog.Domain.Shared.Performances.TicketType;
 
 namespace Ticketing.FlowTests.Fixtures;
 
-/// <summary>What the actors do over HTTP: the programmer, the buyer, the back office, and the PSP's webhook.</summary>
 public static class TicketingCalls
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -51,10 +50,6 @@ public static class TicketingCalls
             TicketingJson.Options,
             Cancellation) ?? throw new InvalidOperationException("Empty body.");
 
-    /// <summary>
-    /// The programmer's part: a hall (zone "Stalls", seats S1…Sn), a performance next week priced Adult 2500 (other
-    /// types 1500), put on sale; settled until Reservations sells it.
-    /// </summary>
     public static async Task<PerformanceId> OnSaleAsync(
         this TicketingApi api,
         int seats = 8,
@@ -114,7 +109,6 @@ public static class TicketingCalls
         return reservationsId;
     }
 
-    /// <summary>The programmer cancels the performance.</summary>
     public static async Task CancelPerformanceAsync(
         this TicketingApi api,
         PerformanceId performanceId,
@@ -127,7 +121,6 @@ public static class TicketingCalls
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
-    /// <summary>A discount code of <paramref name="percentage"/> % for the performance, valid now.</summary>
     public static async Task<string> DiscountCodeAsync(
         this TicketingApi api,
         PerformanceId performanceId,
@@ -150,7 +143,6 @@ public static class TicketingCalls
         return code;
     }
 
-    /// <summary>How often the code was redeemed (paid orders).</summary>
     public static async Task<int> RedemptionsAsync(this TicketingApi api, string code)
     {
         using var office = api.BackOffice();
@@ -161,7 +153,6 @@ public static class TicketingCalls
         return Assert.Single((await response.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items).Redemptions;
     }
 
-    /// <summary>The buyer holds adult seats.</summary>
     public static async Task<OrderId> HoldAsync(
         this HttpClient buyer,
         PerformanceId performanceId,
@@ -185,7 +176,6 @@ public static class TicketingCalls
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
-    /// <summary>The buyer checks out, then the flow settles until Payments has the PSP page ready for them.</summary>
     public static async Task<PaymentResponse> CheckOutAsync(this TicketingApi api, HttpClient buyer, OrderId orderId)
     {
         using var response = await buyer.SendAsync(HttpMethod.Post, $"/api/reservations/orders/{orderId}/checkout",
@@ -214,19 +204,12 @@ public static class TicketingCalls
         return (await response.ReadAsync<SeatMapResponse>()).Seats.Single(s => s.Seat == seat).State;
     }
 
-    /// <summary>
-    /// The order's payment as its buyer (or the back office) sees it, or <see langword="null"/> before it exists.
-    /// </summary>
     public static async Task<PaymentResponse?> FindPaymentAsync(this HttpClient client, OrderId orderId)
     {
         using var response = await client.SendAsync(HttpMethod.Get, $"/api/payments/orders/{orderId}/payment");
         return response.StatusCode == HttpStatusCode.NotFound ? null : await response.ReadAsync<PaymentResponse>();
     }
 
-    /// <summary>
-    /// The PSP posts its signed notification about the payment's session (as the FakePsp does after "Pay" or
-    /// "Decline").
-    /// </summary>
     public static async Task<HttpResponseMessage> PspNotifiesAsync(
         this TicketingApi api,
         PaymentResponse payment,
