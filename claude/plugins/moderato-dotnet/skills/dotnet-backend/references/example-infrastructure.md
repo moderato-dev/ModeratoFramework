@@ -136,4 +136,4 @@ public sealed class CreateBankingTables : Migration
     public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }
 ```
-`BankingMigrations.MigrateUp(connectionString)` (`ModuleMigrations.MigrateUp` with the module's schema) runs it; `Banking.Migrator` calls it (generated `MigrateReferencedModules`, found by `[assembly: ModuleMigrationsAssembly]`) before the host starts, the integration tests through the same code (never at app start).
+`BankingMigrations.MigrateUp(connectionString)` (`ModuleMigrations.MigrateUp` with the module's schema) runs it; `Banking.Migrator` calls it (generated `migrator.AddReferencedModules()`, found by `[assembly: ModuleMigrationsAssembly]`) before the host starts, the integration tests through the same code (never at app start).

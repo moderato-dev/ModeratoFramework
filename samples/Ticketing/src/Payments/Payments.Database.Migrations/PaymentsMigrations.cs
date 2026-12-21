@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Moderato.Migrations;
 using Payments.Domain.Shared;
 
-// The Migrator's generated MigrateReferencedModules(...) finds the module by this marker (ADR-0005).
+// The Migrator's generated migrator.AddReferencedModules() finds the module by this marker (ADR-0005).
 [assembly: ModuleMigrationsAssembly(typeof(Payments.Database.Migrations.PaymentsMigrations), PaymentsNames.ConnectionStringName)]
 
 namespace Payments.Database.Migrations;
