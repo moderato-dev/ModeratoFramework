@@ -1,6 +1,6 @@
-# ADR-0057: Reusable modules: lockstep version, in the framework repo, extension model partly open
+# ADR-0057: Reusable modules: lockstep version, in the framework repo, extension by inheritance
 
-Proposed · framework · 2026-12-21
+Accepted · framework · 2026-12-21
 
 ## Context
 - #101: modules (Banking-style bounded contexts) reused across apps. Owner input 2026-12-17: versioning and location decided; extension model deliberately kept open.
@@ -20,6 +20,7 @@ Proposed · framework · 2026-12-21
   - **One extension bundle per edge** (owner, 2026-12-21; edges of ADR-0044), each registered by its own options call, found by the host generator when referenced:
     - Core/domain (every host): `AppTenant`, factory, validators, event handlers; `AddTenantsModule(o => o.UseEntity<AppTenant>())`.
     - Web (web host only): `AppTenantDto`, mapper, endpoint changes; `MapTenantsModule(o => o.UseDto<AppTenantDto>(...))`. The DTO is not a core option.
+      Spike #382: the module's endpoint handlers are generic over the DTO (`Map<TDto>(...) where TDto : TenantDto`, returning `Ok<TDto>`); `UseDto<T>` closes the call, so OpenAPI and the generated TypeScript carry the derived DTO (the schema is named `AppTenantDto`). A handler declared with the base DTO leaves the document without the derived fields and loses them in lists. Zod is not generated (ADR-0053): the app writes the `.extend` by hand.
     - Migrations (Migrator only, no DbContext): the app's ALTER scripts, found by assembly attribute like module migrations.
     - MCP and other edges: later; a new `IModuleWith<Edge>` package (ADR-0044) when the first case exists.
     - A coverage test checks that the hosts agree (a web host with the derived DTO has the derived entity in its core). Small apps may keep all bundles in one project with the same calls.
@@ -27,7 +28,8 @@ Proposed · framework · 2026-12-21
 - **Per-tenant custom fields**: not in v1; JSON column plus Zod schema, a later ADR.
 
 ## Open
-- Spike: do the derived DTO and its fields reach OpenAPI and the generated Zod types without custom generator work?
+- Derived request bodies (create/update DTOs) through the generic endpoint convention: untested.
+- Generated TypeScript no longer has `TenantDto` when an app derives it (`AppTenantDto` replaces it).
 - ADR-0005 amendment: app extension migrations in the module's bundle and version table (ordering of ids, fresh-database run, FluentMigrator class or embedded SQL).
 - Database per tenant (Azure SQL elastic pools and tenant catalog): not decided; own decision issue. Per module: `ConnectionStrings:<Module>`, else `Default` (as the Migrator today), as module options.
 - UI slot overrides: slot contract, how an app replaces one.
