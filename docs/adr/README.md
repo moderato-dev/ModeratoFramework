@@ -60,3 +60,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0053](0053-frontend-form-validation-with-zod-mini.md)|Form validation with a hand-written Zod 4 mini schema per form|frontend|Proposed|
 |[0054](0054-frontend-environment-banner-from-host-config.md)|Environment banner from the host's config.json, `Moderato-Environment` header fallback; frontend hosting in Moderato.Hosting|frontend|Proposed|
 |[0055](0055-frontend-server-problems-as-one-form-message.md)|A failed save is one message above the form; uncaught server validation is logged|frontend|Proposed|
+|[0056](0056-frontend-list-state-in-the-url.md)|List state in the URL: shell `useListSearch` over the contracts, TanStack Table inside the adapter|frontend|Accepted|
