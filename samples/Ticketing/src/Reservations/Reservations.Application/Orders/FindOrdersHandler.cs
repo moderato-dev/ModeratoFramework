@@ -17,8 +17,6 @@ public sealed class FindOrdersHandler(
     /// <returns>The page.</returns>
     public Task<PagedResult<OrderListItem>> HandleAsync(FindOrdersQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         var allowed = OrderAuthorizationHandler.CanReadEveryOrder(user.Principal) ? query : query with { CustomerId = user.UserId };
         return readStore.FindAsync(allowed, cancellationToken);
     }

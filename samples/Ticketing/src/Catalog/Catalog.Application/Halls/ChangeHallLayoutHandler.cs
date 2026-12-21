@@ -22,9 +22,8 @@ public sealed class ChangeHallLayoutHandler(IHallRepository halls, IPerformanceR
     public async Task<Result<HallResponse, ChangeHallLayoutError>> HandleAsync(
         HallId hallId, ChangeHallLayoutRequest request, long expectedVersion, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var hall = await halls.GetAsync(hallId, cancellationToken);
-        if (hall is null) return (ChangeHallLayoutError)new HallNotFoundError(hallId);
+        if (hall is null) return (ChangeHallLayoutError)new HallErrors.NotFound(hallId);
         if (hall.Version != expectedVersion) return (ChangeHallLayoutError)new StaleVersionError(expectedVersion, hall.Version);
 
         var layout = HallLayout.Create(request.Zones.ToZones());

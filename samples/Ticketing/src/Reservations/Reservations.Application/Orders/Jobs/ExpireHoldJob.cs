@@ -21,7 +21,7 @@ public sealed class ExpireHoldJob(IOrderRepository orders, TimeProvider time) : 
         ArgumentNullException.ThrowIfNull(args);
         var order = await orders.GetAsync(args.OrderId, cancellationToken);
         if (order is null)
-            return JobOutcome.From(new OrderNotFoundError(args.OrderId));
+            return JobOutcome.From(new OrderErrors.NotFound(args.OrderId));
         if (!order.Expire(time))
             return JobOutcome.Succeeded;
         var saved = await orders.SaveAsync(order, cancellationToken);

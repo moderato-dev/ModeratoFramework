@@ -13,7 +13,6 @@ public sealed class PerformanceReadStore(CatalogDbContext db) : IPerformanceRead
     /// <inheritdoc />
     public Task<PagedResult<PerformanceListItem>> FindAsync(FindPerformancesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return db.Performances.AsNoTracking()
             .WhereIf(query.HallId is not null, p => p.HallId == query.HallId)
             .WhereIf(query.State is not null, p => p.State == query.State)

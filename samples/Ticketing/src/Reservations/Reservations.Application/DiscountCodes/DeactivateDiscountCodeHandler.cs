@@ -16,7 +16,7 @@ public sealed class DeactivateDiscountCodeHandler(IDiscountCodeRepository discou
     public async Task<Result<DeactivateDiscountCodeError>> HandleAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken)
     {
         var discountCode = await discountCodes.GetAsync(discountCodeId, cancellationToken);
-        if (discountCode is null) return (DeactivateDiscountCodeError)new DiscountCodeNotFoundError(discountCodeId);
+        if (discountCode is null) return (DeactivateDiscountCodeError)new DiscountCodeErrors.NotFound(discountCodeId);
         if (!discountCode.IsActive) return Result.Ok();
         discountCode.Deactivate();
         var saved = await discountCodes.SaveAsync(discountCode, cancellationToken);

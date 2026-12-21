@@ -10,8 +10,6 @@ public sealed class PublishDiscountCodeUsed : IDomainEventHandler<DiscountCodeUs
     /// <inheritdoc />
     public ValueTask HandleAsync(DiscountCodeUsed domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(new DiscountCodeUsedIntegrationEvent(domainEvent.DiscountCodeId, domainEvent.OrderId), domainEvent.DiscountCodeId.ToString());
         return ValueTask.CompletedTask;
     }

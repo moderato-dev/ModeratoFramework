@@ -18,7 +18,7 @@ public sealed class SellOrderSeats(ISeatingRepository seatings, TimeProvider tim
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var seating = await seatings.GetAsync(integrationEvent.PerformanceId, cancellationToken);
-        if (seating is null) return MessageOutcome.From(new SeatingNotFoundError(integrationEvent.PerformanceId));
+        if (seating is null) return MessageOutcome.From(new SeatingErrors.NotFound(integrationEvent.PerformanceId));
         var sold = seating.Sell(integrationEvent.OrderId, integrationEvent.Seats, time);
         if (sold.IsFailure) return MessageOutcome.From(sold.Error);
         var saved = await seatings.SaveAsync(seating, cancellationToken);

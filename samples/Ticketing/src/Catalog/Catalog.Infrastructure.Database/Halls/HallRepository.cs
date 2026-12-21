@@ -23,7 +23,6 @@ public sealed class HallRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Hall hall, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(hall);
         await dispatcher.DispatchAsync(hall.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(hall, cancellationToken);
     }

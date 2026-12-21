@@ -66,10 +66,8 @@ public sealed class Performance : AggregateRoot
     public static Result<Performance, SchedulePerformanceRuleError> Schedule(
         Hall hall, PerformanceTitle title, PerformanceTimes times, IReadOnlyCollection<ScheduledSlot> hallSchedule, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(hall);
-        ArgumentNullException.ThrowIfNull(time);
         var id = PerformanceId.New(time);
-        if (StartsInThePast(times, time)) return (SchedulePerformanceRuleError)new PerformanceStartNotInFutureError();
+        if (StartsInThePast(times, time)) return (SchedulePerformanceRuleError)new PerformanceErrors.StartNotInFuture();
         if (FirstClash(id, times, hallSchedule) is { } clash) return (SchedulePerformanceRuleError)Overlaps(clash);
         return new Performance(id, hall.Id, title, times, PriceList.Empty, PerformanceState.Draft, version: 0);
     }
@@ -93,10 +91,9 @@ public sealed class Performance : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<SetPriceListRuleError> SetPriceList(PriceList priceList, Hall hall)
     {
-        ArgumentNullException.ThrowIfNull(priceList);
         EnsureOwnHall(hall);
-        if (State != PerformanceState.Draft) return (SetPriceListRuleError)new PerformanceNotDraftError(State);
-        if (priceList.FirstUnknownZone(hall.Layout) is { } unknown) return (SetPriceListRuleError)new UnknownZoneError(unknown);
+        if (State != PerformanceState.Draft) return (SetPriceListRuleError)new PerformanceErrors.NotDraft(State);
+        if (priceList.FirstUnknownZone(hall.Layout) is { } unknown) return (SetPriceListRuleError)new PerformanceErrors.UnknownZone(unknown);
         Use(priceList);
         return Result.Ok();
     }
@@ -108,11 +105,10 @@ public sealed class Performance : AggregateRoot
     public Result<PutPerformanceOnSaleRuleError> PutOnSale(Hall hall, TimeProvider time)
     {
         EnsureOwnHall(hall);
-        ArgumentNullException.ThrowIfNull(time);
-        if (State != PerformanceState.Draft) return (PutPerformanceOnSaleRuleError)new PerformanceNotDraftError(State);
-        if (Times.Start <= time.GetUtcNow()) return (PutPerformanceOnSaleRuleError)new PerformanceStartNotInFutureError();
+        if (State != PerformanceState.Draft) return (PutPerformanceOnSaleRuleError)new PerformanceErrors.NotDraft(State);
+        if (Times.Start <= time.GetUtcNow()) return (PutPerformanceOnSaleRuleError)new PerformanceErrors.StartNotInFuture();
         var missing = PriceList.MissingFor(hall.Layout);
-        if (missing > 0) return (PutPerformanceOnSaleRuleError)new PriceListIncompleteError(missing, PriceList.RequiredFor(hall.Layout));
+        if (missing > 0) return (PutPerformanceOnSaleRuleError)new PerformanceErrors.PriceListIncomplete(missing, PriceList.RequiredFor(hall.Layout));
 
         State = PerformanceState.OnSale;
         Raise(new PerformancePutOnSale(Id, HallId, Title, Times, hall.Layout.Seats, PriceList));
@@ -124,10 +120,9 @@ public sealed class Performance : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<CancelPerformanceRuleError> Cancel(TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(time);
-        if (IsClosed) return (CancelPerformanceRuleError)new PerformanceClosedError(State);
+        if (IsClosed) return (CancelPerformanceRuleError)new PerformanceErrors.Closed(State);
         var now = time.GetUtcNow();
-        if (Times.Start <= now) return (CancelPerformanceRuleError)new PerformanceStartNotInFutureError();
+        if (Times.Start <= now) return (CancelPerformanceRuleError)new PerformanceErrors.StartNotInFuture();
 
         var wasOnSale = State == PerformanceState.OnSale;
         State = PerformanceState.Cancelled;
@@ -140,10 +135,9 @@ public sealed class Performance : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<CompletePerformanceRuleError> Complete(TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(time);
-        if (State != PerformanceState.OnSale) return (CompletePerformanceRuleError)new PerformanceNotOnSaleError(State);
+        if (State != PerformanceState.OnSale) return (CompletePerformanceRuleError)new PerformanceErrors.NotOnSale(State);
         var now = time.GetUtcNow();
-        if (now < Times.End) return (CompletePerformanceRuleError)new PerformanceNotEndedError();
+        if (now < Times.End) return (CompletePerformanceRuleError)new PerformanceErrors.NotEnded();
 
         State = PerformanceState.Completed;
         Raise(new PerformanceCompleted(Id, HallId, now));
@@ -153,10 +147,9 @@ public sealed class Performance : AggregateRoot
     /// <summary>Changes the title, also while on sale; not once cancelled or completed.</summary>
     /// <param name="title">The new title.</param>
     /// <returns>Success, or why the title stays.</returns>
-    public Result<PerformanceClosedError> Retitle(PerformanceTitle title)
+    public Result<PerformanceErrors.Closed> Retitle(PerformanceTitle title)
     {
-        ArgumentNullException.ThrowIfNull(title);
-        if (IsClosed) return new PerformanceClosedError(State);
+        if (IsClosed) return new PerformanceErrors.Closed(State);
         Title = title;
         return Result.Ok();
     }
@@ -168,9 +161,8 @@ public sealed class Performance : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<ReschedulePerformanceRuleError> Reschedule(PerformanceTimes times, IReadOnlyCollection<ScheduledSlot> hallSchedule, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(times);
-        if (State != PerformanceState.Draft) return (ReschedulePerformanceRuleError)new PerformanceNotDraftError(State);
-        if (StartsInThePast(times, time)) return (ReschedulePerformanceRuleError)new PerformanceStartNotInFutureError();
+        if (State != PerformanceState.Draft) return (ReschedulePerformanceRuleError)new PerformanceErrors.NotDraft(State);
+        if (StartsInThePast(times, time)) return (ReschedulePerformanceRuleError)new PerformanceErrors.StartNotInFuture();
         if (FirstClash(Id, times, hallSchedule) is { } clash) return (ReschedulePerformanceRuleError)Overlaps(clash);
         Times = times;
         return Result.Ok();
@@ -180,22 +172,18 @@ public sealed class Performance : AggregateRoot
 
     private static bool StartsInThePast(PerformanceTimes times, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(times);
-        ArgumentNullException.ThrowIfNull(time);
         return times.Start <= time.GetUtcNow();
     }
 
     private static ScheduledSlot? FirstClash(PerformanceId id, PerformanceTimes times, IReadOnlyCollection<ScheduledSlot> hallSchedule)
     {
-        ArgumentNullException.ThrowIfNull(hallSchedule);
         return hallSchedule.FirstOrDefault(slot => slot.PerformanceId != id && times.ClashesWith(slot.Times));
     }
 
-    private static PerformanceOverlapsError Overlaps(ScheduledSlot clash) => new(clash.PerformanceId, PerformanceConstants.TurnaroundMinutes);
+    private static PerformanceErrors.Overlaps Overlaps(ScheduledSlot clash) => new(clash.PerformanceId, PerformanceConstants.TurnaroundMinutes);
 
     private void EnsureOwnHall(Hall hall)
     {
-        ArgumentNullException.ThrowIfNull(hall);
         if (hall.Id != HallId) throw new ArgumentException($"Performance {Id} is in hall {HallId}, not in hall {hall.Id}.", nameof(hall));
     }
 

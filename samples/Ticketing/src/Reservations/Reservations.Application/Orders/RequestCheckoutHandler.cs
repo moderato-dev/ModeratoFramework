@@ -27,12 +27,11 @@ public sealed class RequestCheckoutHandler(
     /// <returns>Success, or why checkout was refused.</returns>
     public async Task<Result<RequestCheckoutError>> HandleAsync(OrderId orderId, RequestCheckoutRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var buyer = Buyer.Create(request.BuyerEmail, request.BuyerName);
         if (buyer.IsFailure) return (RequestCheckoutError)buyer.Error;
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
-            return (RequestCheckoutError)new OrderNotFoundError(orderId);
+            return (RequestCheckoutError)new OrderErrors.NotFound(orderId);
 
         var wasAwaitingPayment = order.State == OrderState.AwaitingPayment;
         var requested = order.RequestCheckout(buyer.Value, time);

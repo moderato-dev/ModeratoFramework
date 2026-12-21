@@ -12,7 +12,6 @@ public sealed class DiscountCodeRedemptionReadStore(ReservationsDbContext db) : 
     /// <inheritdoc />
     public async Task<IReadOnlyList<DiscountCodeRedemption>> FindAsync(IReadOnlyCollection<OrderId> orderIds, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(orderIds);
         if (orderIds.Count == 0)
             return [];
         var ids = orderIds.ToList();

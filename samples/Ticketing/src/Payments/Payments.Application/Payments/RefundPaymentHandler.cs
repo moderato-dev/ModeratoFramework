@@ -18,9 +18,8 @@ public sealed class RefundPaymentHandler(IPaymentRepository payments)
     /// <returns>The payment (also when asked before), or why not.</returns>
     public async Task<Result<PaymentResponse, RefundPaymentError>> HandleAsync(PaymentId paymentId, RefundPaymentRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var payment = await payments.GetAsync(paymentId, cancellationToken);
-        if (payment is null) return (RefundPaymentError)new PaymentNotFoundError();
+        if (payment is null) return (RefundPaymentError)new PaymentErrors.NotFound();
         var requested = payment.RequestRefund(request.Reason);
         if (requested.IsFailure) return (RefundPaymentError)requested.Error;
         var saved = await payments.SaveAsync(payment, cancellationToken);

@@ -82,17 +82,16 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <param name="performanceId">The only performance, or <see langword="null"/>.</param>
     /// <param name="time">The clock (the ID).</param>
     /// <returns>The code, or what is wrong.</returns>
-    public static Result<DiscountCode, InvalidDiscountCodeError> Create(
+    public static Result<DiscountCode, DiscountCodeErrors.Invalid> Create(
         string? code, int percentage, DateTimeOffset validFrom, DateTimeOffset validUntil, int maxRedemptions, PerformanceId? performanceId, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(time);
         var normalized = code?.Trim().ToUpperInvariant() ?? string.Empty;
-        if (!CodeRegex().IsMatch(normalized)) return new InvalidDiscountCodeError(DiscountCodeDefinitionProblem.CodeInvalid);
+        if (!CodeRegex().IsMatch(normalized)) return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.CodeInvalid);
         if (percentage is < DiscountCodeConstants.MinPercentage or > DiscountCodeConstants.MaxPercentage)
-            return new InvalidDiscountCodeError(DiscountCodeDefinitionProblem.PercentageOutOfRange);
-        if (validUntil <= validFrom) return new InvalidDiscountCodeError(DiscountCodeDefinitionProblem.ValidityInvalid);
+            return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.PercentageOutOfRange);
+        if (validUntil <= validFrom) return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.ValidityInvalid);
         if (maxRedemptions is < 1 or > DiscountCodeConstants.MaxRedemptionsLimit)
-            return new InvalidDiscountCodeError(DiscountCodeDefinitionProblem.MaxRedemptionsOutOfRange);
+            return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.MaxRedemptionsOutOfRange);
         return new DiscountCode(DiscountCodeId.New(time), normalized, percentage, validFrom, validUntil, maxRedemptions, performanceId,
             isActive: true, redemptions: [], version: 0);
     }
@@ -121,13 +120,13 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <param name="performanceId">The order's performance.</param>
     /// <param name="now">Now.</param>
     /// <returns>Success, or why not.</returns>
-    public Result<DiscountCodeNotApplicableError> CheckApplicableTo(PerformanceId performanceId, DateTimeOffset now)
+    public Result<DiscountCodeErrors.NotApplicable> CheckApplicableTo(PerformanceId performanceId, DateTimeOffset now)
     {
-        if (!IsActive) return new DiscountCodeNotApplicableError(DiscountCodeProblem.Inactive);
-        if (now < ValidFrom) return new DiscountCodeNotApplicableError(DiscountCodeProblem.NotYetValid);
-        if (now >= ValidUntil) return new DiscountCodeNotApplicableError(DiscountCodeProblem.Expired);
-        if (RedemptionCount >= MaxRedemptions) return new DiscountCodeNotApplicableError(DiscountCodeProblem.Exhausted);
-        if (PerformanceId is { } only && only != performanceId) return new DiscountCodeNotApplicableError(DiscountCodeProblem.OtherPerformance);
+        if (!IsActive) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Inactive);
+        if (now < ValidFrom) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.NotYetValid);
+        if (now >= ValidUntil) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Expired);
+        if (RedemptionCount >= MaxRedemptions) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Exhausted);
+        if (PerformanceId is { } only && only != performanceId) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.OtherPerformance);
         return Result.Ok();
     }
 

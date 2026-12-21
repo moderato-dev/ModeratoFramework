@@ -19,7 +19,6 @@ public static class PaymentMappings
 
     public static PaymentResponse ToResponse(this Payment payment)
     {
-        ArgumentNullException.ThrowIfNull(payment);
         return new PaymentResponse
         {
             PaymentId = payment.Id,

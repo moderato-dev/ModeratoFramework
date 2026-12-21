@@ -10,8 +10,6 @@ public sealed class PublishPerformancePutOnSale : IDomainEventHandler<Performanc
     /// <inheritdoc />
     public ValueTask HandleAsync(PerformancePutOnSale domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(new PerformancePutOnSaleIntegrationEvent(
             domainEvent.PerformanceId,
             domainEvent.HallId,

@@ -42,14 +42,14 @@ public sealed class CancellingAPerformance
         var performance = OnSale();
         _time.SetUtcNow(Tomorrow().Start);
 
-        performance.Cancel(_time).AssertFailure().Is<PerformanceStartNotInFutureError>();
+        performance.Cancel(_time).AssertFailure().Is<PerformanceErrors.StartNotInFuture>();
         Assert.Equal(PerformanceState.OnSale, performance.State);
     }
 
     [Fact]
     public void A_cancelled_or_completed_performance_cannot_be_cancelled()
     {
-        Assert.Equal(PerformanceState.Cancelled, Cancelled().Cancel(_time).AssertFailure().Is<PerformanceClosedError>().State);
-        Assert.Equal(PerformanceState.Completed, Completed().Cancel(_time).AssertFailure().Is<PerformanceClosedError>().State);
+        Assert.Equal(PerformanceState.Cancelled, Cancelled().Cancel(_time).AssertFailure().Is<PerformanceErrors.Closed>().State);
+        Assert.Equal(PerformanceState.Completed, Completed().Cancel(_time).AssertFailure().Is<PerformanceErrors.Closed>().State);
     }
 }

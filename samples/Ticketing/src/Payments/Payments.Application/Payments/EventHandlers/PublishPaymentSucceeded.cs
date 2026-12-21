@@ -10,8 +10,6 @@ public sealed class PublishPaymentSucceeded : IDomainEventHandler<PaymentSucceed
     /// <inheritdoc />
     public ValueTask HandleAsync(PaymentSucceeded domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(new PaymentSucceededIntegrationEvent(domainEvent.OrderId, domainEvent.PaymentId, domainEvent.AmountInCents, domainEvent.Currency, domainEvent.SucceededAt), domainEvent.OrderId.ToString());
         return ValueTask.CompletedTask;
     }

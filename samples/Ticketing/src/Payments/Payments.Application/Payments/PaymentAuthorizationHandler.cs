@@ -13,10 +13,6 @@ public sealed class PaymentAuthorizationHandler : AuthorizationHandler<Operation
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Payment resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(requirement);
-        ArgumentNullException.ThrowIfNull(resource);
-
         var isAllowed = requirement == PaymentOperations.Read
             && (context.User.HasPermission(PaymentsPermissions.Read)
                 || string.Equals(context.User.FindUserId(), resource.CustomerId, StringComparison.Ordinal));

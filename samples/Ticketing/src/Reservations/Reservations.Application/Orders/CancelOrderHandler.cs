@@ -27,7 +27,7 @@ public sealed class CancelOrderHandler(
     {
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
-            return (CancelOrderError)new OrderNotFoundError(orderId);
+            return (CancelOrderError)new OrderErrors.NotFound(orderId);
 
         if (order.State == OrderState.Cancelled) return Result.Ok();   // already: nothing changes
         var isOwner = string.Equals(order.CustomerId, user.UserId, StringComparison.Ordinal);

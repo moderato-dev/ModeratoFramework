@@ -27,7 +27,6 @@ public sealed class DiscountCodeRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(DiscountCode discountCode, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(discountCode);
         await dispatcher.DispatchAsync(discountCode.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(discountCode, cancellationToken);
     }

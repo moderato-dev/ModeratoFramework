@@ -16,11 +16,11 @@ public sealed class GetDiscountCodeHandler(IDiscountCodeRepository discountCodes
     /// <param name="discountCodeId">The code.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The code, or not found (also another tenant's).</returns>
-    public async Task<Result<DiscountCodeResponse, DiscountCodeNotFoundError>> HandleAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken)
+    public async Task<Result<DiscountCodeResponse, DiscountCodeErrors.NotFound>> HandleAsync(DiscountCodeId discountCodeId, CancellationToken cancellationToken)
     {
         var code = await discountCodes.GetAsync(discountCodeId, cancellationToken);
         if (code is null)
-            return new DiscountCodeNotFoundError(discountCodeId);
+            return new DiscountCodeErrors.NotFound(discountCodeId);
         var redeemedBy = await redemptions.FindAsync(code.Redemptions, cancellationToken);
 
         return code.ToResponse(time.GetUtcNow(), redeemedBy);

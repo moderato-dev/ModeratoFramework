@@ -13,7 +13,6 @@ public sealed class PaymentReadStore(PaymentsDbContext db) : IPaymentReadStore
     /// <inheritdoc />
     public Task<PagedResult<PaymentListItem>> FindAsync(FindPaymentsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return db.Payments.AsNoTracking()
             .WhereIf(query.State is not null, p => p.State == query.State)
             .WhereIf(query.OrderId is not null, p => p.OrderId == query.OrderId)

@@ -21,7 +21,7 @@ public sealed class RefundAtProvider(IPaymentRepository payments, IPaymentProvid
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var payment = await payments.GetAsync(integrationEvent.PaymentId, cancellationToken);
-        if (payment is null) return MessageOutcome.From(new PaymentNotFoundError());
+        if (payment is null) return MessageOutcome.From(new PaymentErrors.NotFound());
         if (payment.State != PaymentState.Succeeded || !payment.IsRefundRequested) return MessageOutcome.Handled;
 
         var reference = await provider.RefundAsync(payment, cancellationToken);

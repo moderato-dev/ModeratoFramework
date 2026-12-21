@@ -27,7 +27,7 @@ public sealed class CancellingAnOrder
         var paymentId = Guid.NewGuid();
         var order = Stored.Paid(paymentId, seats: 2);
 
-        Assert.Equal(OrderState.Paid, order.Cancel(CancellationReason.ByCustomer, Stored.Clock()).AssertFailure().Is<OrderNotCancellableError>().State);
+        Assert.Equal(OrderState.Paid, order.Cancel(CancellationReason.ByCustomer, Stored.Clock()).AssertFailure().Is<OrderErrors.NotCancellable>().State);
         order.Cancel(CancellationReason.PerformanceCancelled, Stored.Clock()).AssertSuccess();
 
         var cancelled = order.AssertRaised<OrderCancelled>();
@@ -51,5 +51,5 @@ public sealed class CancellingAnOrder
     [InlineData(OrderState.Expired)]
     [InlineData(OrderState.Refunded)]
     public void An_expired_or_refunded_order_cannot_be_cancelled(OrderState state) =>
-        Assert.Equal(state, Stored.InState(state).Cancel(CancellationReason.PerformanceCancelled, Stored.Clock()).AssertFailure().Is<OrderNotCancellableError>().State);
+        Assert.Equal(state, Stored.InState(state).Cancel(CancellationReason.PerformanceCancelled, Stored.Clock()).AssertFailure().Is<OrderErrors.NotCancellable>().State);
 }

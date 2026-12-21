@@ -25,7 +25,7 @@ public sealed class PlaceOrderEndpoint : IEndpoint
                     ok => new { orderId = ok.OrderId },
                     error => error switch
                     {
-                        DuplicateSeatsError e => Problems.Validation(e, nameof(PlaceOrderRequest.Seats)),
+                        SeatingErrors.DuplicateSeats e => Problems.Validation(e, nameof(PlaceOrderRequest.Seats)),
                         _ => Problems.From(error),
                     }))
            .WithName("PlaceOrder")

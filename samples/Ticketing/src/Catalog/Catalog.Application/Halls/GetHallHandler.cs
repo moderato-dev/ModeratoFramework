@@ -14,10 +14,10 @@ public sealed class GetHallHandler(IHallRepository halls)
     /// <param name="hallId">The hall.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The hall, or not found (also for another tenant's hall).</returns>
-    public async Task<Result<HallResponse, HallNotFoundError>> HandleAsync(HallId hallId, CancellationToken cancellationToken)
+    public async Task<Result<HallResponse, HallErrors.NotFound>> HandleAsync(HallId hallId, CancellationToken cancellationToken)
     {
         var hall = await halls.GetAsync(hallId, cancellationToken);
-        if (hall is null) return new HallNotFoundError(hallId);
+        if (hall is null) return new HallErrors.NotFound(hallId);
         return hall.ToResponse();
     }
 }

@@ -19,13 +19,12 @@ public sealed class PriceList
     /// <summary>Checks a price list at the edge.</summary>
     /// <param name="prices">The prices.</param>
     /// <returns>The price list, or the first zone × ticket type named twice.</returns>
-    public static Result<PriceList, DuplicatePriceError> Create(IEnumerable<Price> prices)
+    public static Result<PriceList, PerformanceErrors.DuplicatePrice> Create(IEnumerable<Price> prices)
     {
-        ArgumentNullException.ThrowIfNull(prices);
         var list = prices.ToList();
         var seen = new HashSet<(string, TicketType)>();
         foreach (var price in list)
-            if (!seen.Add((price.ZoneName, price.TicketType))) return new DuplicatePriceError(price.ZoneName, price.TicketType);
+            if (!seen.Add((price.ZoneName, price.TicketType))) return new PerformanceErrors.DuplicatePrice(price.ZoneName, price.TicketType);
         return new PriceList(list);
     }
 
@@ -39,7 +38,6 @@ public sealed class PriceList
     /// <returns>The zone name, or <see langword="null"/>.</returns>
     public string? FirstUnknownZone(HallLayout layout)
     {
-        ArgumentNullException.ThrowIfNull(layout);
         return Prices.Select(price => price.ZoneName).FirstOrDefault(zone => !layout.HasZone(zone));
     }
 
@@ -48,7 +46,6 @@ public sealed class PriceList
     /// <returns>The number missing.</returns>
     public int MissingFor(HallLayout layout)
     {
-        ArgumentNullException.ThrowIfNull(layout);
         return layout.ZoneNames.Sum(zone => Enum.GetValues<TicketType>().Count(type =>
             !Prices.Any(price => price.ZoneName == zone && price.TicketType == type)));
     }

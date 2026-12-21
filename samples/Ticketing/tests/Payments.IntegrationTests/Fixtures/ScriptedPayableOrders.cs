@@ -16,12 +16,12 @@ public sealed class ScriptedPayableOrders : IPayableOrders
         lock (_lock) _orders[order.OrderId] = order;
     }
 
-    public Task<Result<PayableOrder, OrderNotFoundError>> GetAsync(OrderId orderId, CancellationToken cancellationToken)
+    public Task<Result<PayableOrder, OrderErrors.NotFound>> GetAsync(OrderId orderId, CancellationToken cancellationToken)
     {
         lock (_lock)
         {
-            return Task.FromResult<Result<PayableOrder, OrderNotFoundError>>(
-                _orders.TryGetValue(orderId, out var order) ? order : new OrderNotFoundError(orderId));
+            return Task.FromResult<Result<PayableOrder, OrderErrors.NotFound>>(
+                _orders.TryGetValue(orderId, out var order) ? order : new OrderErrors.NotFound(orderId));
         }
     }
 }

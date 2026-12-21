@@ -10,8 +10,6 @@ public sealed class PublishPerformanceCancelled : IDomainEventHandler<Performanc
     /// <inheritdoc />
     public ValueTask HandleAsync(PerformanceCancelled domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(new PerformanceCancelledIntegrationEvent(
             domainEvent.PerformanceId, domainEvent.HallId, domainEvent.CancelledAt, domainEvent.IsCancelledWhileOnSale), domainEvent.PerformanceId.ToString());
         return ValueTask.CompletedTask;

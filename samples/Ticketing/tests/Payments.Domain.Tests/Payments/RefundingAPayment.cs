@@ -32,7 +32,7 @@ public sealed class RefundingAPayment
             _ => StoredPayments.Cancelled(),
         };
 
-        var error = payment.RequestRefund("Because").AssertFailure().Is<PaymentNotRefundableError>();
+        var error = payment.RequestRefund("Because").AssertFailure().Is<PaymentErrors.NotRefundable>();
 
         Assert.Equal(state, error.State);
         payment.AssertNoEventsRaised();

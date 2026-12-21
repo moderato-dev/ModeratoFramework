@@ -13,6 +13,6 @@ public interface ICatalogPerformances
     /// <summary>The performance's price list and state.</summary>
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The price list, or <see cref="PerformanceNotFoundError"/>.</returns>
-    Task<Result<PerformancePriceList, PerformanceNotFoundError>> GetPriceListAsync(PerformanceId performanceId, CancellationToken cancellationToken);
+    /// <returns>The price list, or <see cref="PerformanceErrors.NotFound"/>.</returns>
+    Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(PerformanceId performanceId, CancellationToken cancellationToken);
 }

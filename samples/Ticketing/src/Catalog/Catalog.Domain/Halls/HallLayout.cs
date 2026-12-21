@@ -34,7 +34,6 @@ public sealed class HallLayout
     /// <returns>The layout, or the first rule it breaks.</returns>
     public static Result<HallLayout, HallLayoutError> Create(IReadOnlyList<Zone> zones)
     {
-        ArgumentNullException.ThrowIfNull(zones);
         if (zones.Count == 0) return (HallLayoutError)Invalid(HallLayoutProblem.NoSeats, string.Empty);
 
         var trimmed = new List<Zone>(zones.Count);
@@ -70,7 +69,7 @@ public sealed class HallLayout
         }
 
         if (seatLabels.Count > HallConstants.MaxCapacity)
-            return (HallLayoutError)new HallCapacityExceededError(seatLabels.Count, HallConstants.MaxCapacity);
+            return (HallLayoutError)new HallErrors.CapacityExceeded(seatLabels.Count, HallConstants.MaxCapacity);
         return new HallLayout(trimmed);
     }
 
@@ -84,7 +83,6 @@ public sealed class HallLayout
     /// <returns>The layout.</returns>
     public static HallLayout FromSeats(IEnumerable<SeatInZone> seats)
     {
-        ArgumentNullException.ThrowIfNull(seats);
         var zones = new List<(string Name, List<(string Label, List<string> Seats)> Rows)>();
         foreach (var seat in seats)
         {
@@ -104,10 +102,10 @@ public sealed class HallLayout
     /// <returns><see langword="true"/> when it has.</returns>
     public bool HasZone(string zoneName) => ZoneNames.Contains(zoneName, StringComparer.Ordinal);
 
-    private static InvalidHallLayoutError? Check(string label, int maxLength) =>
+    private static HallErrors.InvalidLayout? Check(string label, int maxLength) =>
         label.Length == 0 ? Invalid(HallLayoutProblem.BlankLabel, label)
         : label.Length > maxLength ? Invalid(HallLayoutProblem.LabelTooLong, label)
         : null;
 
-    private static InvalidHallLayoutError Invalid(HallLayoutProblem problem, string subject) => new(problem, subject);
+    private static HallErrors.InvalidLayout Invalid(HallLayoutProblem problem, string subject) => new(problem, subject);
 }

@@ -11,11 +11,11 @@ namespace Catalog.Application.Performances;
 public sealed class CatalogPerformances(IPerformanceRepository performances) : ICatalogPerformances
 {
     /// <inheritdoc />
-    public async Task<Result<PerformancePriceList, PerformanceNotFoundError>> GetPriceListAsync(
+    public async Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(
         PerformanceId performanceId, CancellationToken cancellationToken)
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null) return new PerformanceNotFoundError(performanceId);
+        if (performance is null) return new PerformanceErrors.NotFound(performanceId);
         return new PerformancePriceList(performance.Id, performance.State, performance.PriceList.ToContract());
     }
 }

@@ -10,8 +10,6 @@ public sealed class PublishOrderCheckoutRequested : IDomainEventHandler<OrderChe
     /// <inheritdoc />
     public ValueTask HandleAsync(OrderCheckoutRequested domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(domainEvent);
-        ArgumentNullException.ThrowIfNull(outbox);
         outbox.Publish(new OrderCheckoutRequestedIntegrationEvent(domainEvent.OrderId, domainEvent.PerformanceId, domainEvent.AmountInCents,
             domainEvent.Currency, domainEvent.Buyer.Email, domainEvent.Buyer.Name, domainEvent.ExpiresAt), domainEvent.OrderId.ToString());
         return ValueTask.CompletedTask;

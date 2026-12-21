@@ -106,7 +106,6 @@ public sealed class Payment : AggregateRoot
         ArgumentException.ThrowIfNullOrWhiteSpace(customerId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amountInCents);
         ArgumentException.ThrowIfNullOrWhiteSpace(currency);
-        ArgumentNullException.ThrowIfNull(time);
         var payment = new Payment(PaymentId.New(time), orderId, customerId, amountInCents, currency, PaymentState.Pending, time.GetUtcNow(),
             providerReference: null, redirectUrl: null, failureReason: null, completedAt: null, isRefundRequested: false, refundReason: null,
             refundReference: null, refundedAt: null, providerEvents: [], version: 0);
@@ -145,7 +144,6 @@ public sealed class Payment : AggregateRoot
     /// <returns>Whether it was recorded now.</returns>
     public bool AttachSession(PaymentSession session)
     {
-        ArgumentNullException.ThrowIfNull(session);
         if (State != PaymentState.Pending || ProviderReference is not null) return false;
         ProviderReference = session.Reference;
         RedirectUrl = session.RedirectUrl;
@@ -158,7 +156,6 @@ public sealed class Payment : AggregateRoot
     /// <returns>Whether anything changed (a repeated notification or a payment past success: no).</returns>
     public bool Succeed(string providerEventId, TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(time);
         if (!Applies(providerEventId) || State is not (PaymentState.Pending or PaymentState.Cancelled)) return false;
         State = PaymentState.Succeeded;
         CompletedAt = time.GetUtcNow();
@@ -174,7 +171,6 @@ public sealed class Payment : AggregateRoot
     public bool Fail(string providerEventId, string reason, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
-        ArgumentNullException.ThrowIfNull(time);
         if (!Applies(providerEventId) || State != PaymentState.Pending) return false;
         State = PaymentState.Failed;
         FailureReason = reason.Length > PaymentConstants.ReasonMaxLength ? reason[..PaymentConstants.ReasonMaxLength] : reason;
@@ -188,7 +184,6 @@ public sealed class Payment : AggregateRoot
     /// <returns>Whether anything changed.</returns>
     public bool Cancel(TimeProvider time)
     {
-        ArgumentNullException.ThrowIfNull(time);
         if (State != PaymentState.Pending) return false;
         State = PaymentState.Cancelled;
         CompletedAt = time.GetUtcNow();
@@ -197,12 +192,12 @@ public sealed class Payment : AggregateRoot
 
     /// <summary>Asks for the whole amount back; raises <see cref="RefundRequested"/> once. Asking again, or after the refund, is accepted.</summary>
     /// <param name="reason">Why.</param>
-    /// <returns>Success, or <see cref="PaymentNotRefundableError"/> when it never succeeded.</returns>
-    public Result<PaymentNotRefundableError> RequestRefund(string reason)
+    /// <returns>Success, or <see cref="PaymentErrors.NotRefundable"/> when it never succeeded.</returns>
+    public Result<PaymentErrors.NotRefundable> RequestRefund(string reason)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
         if (State == PaymentState.Refunded || (State == PaymentState.Succeeded && IsRefundRequested)) return Result.Ok();
-        if (State != PaymentState.Succeeded) return new PaymentNotRefundableError(State);
+        if (State != PaymentState.Succeeded) return new PaymentErrors.NotRefundable(State);
         IsRefundRequested = true;
         RefundReason = reason.Length > PaymentConstants.ReasonMaxLength ? reason[..PaymentConstants.ReasonMaxLength] : reason;
         Raise(new RefundRequested(Id, OrderId, RefundReason));
@@ -216,7 +211,6 @@ public sealed class Payment : AggregateRoot
     public bool CompleteRefund(string refundReference, TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(refundReference);
-        ArgumentNullException.ThrowIfNull(time);
         if (State != PaymentState.Succeeded || !IsRefundRequested) return false;
         State = PaymentState.Refunded;
         RefundReference = refundReference;

@@ -1,4 +1,4 @@
 namespace Catalog.Domain.Shared.Performances.Errors;
 
 /// <summary>The rules of completing a performance.</summary>
-public union CompletePerformanceRuleError(PerformanceNotOnSaleError, PerformanceNotEndedError);
+public union CompletePerformanceRuleError(PerformanceErrors.NotOnSale, PerformanceErrors.NotEnded);

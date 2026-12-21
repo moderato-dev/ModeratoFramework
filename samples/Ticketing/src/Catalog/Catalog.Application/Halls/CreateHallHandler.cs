@@ -16,7 +16,6 @@ public sealed class CreateHallHandler(IHallRepository halls, TimeProvider time)
     /// <returns>The new hall's ID, or why it was refused.</returns>
     public async Task<Result<CreateHallResponse, CreateHallError>> HandleAsync(CreateHallRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         var name = HallName.Create(request.Name);
         if (name.IsFailure) return (CreateHallError)name.Error;
         var layout = HallLayout.Create(request.Zones.ToZones());
