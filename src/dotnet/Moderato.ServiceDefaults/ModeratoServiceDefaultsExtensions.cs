@@ -207,9 +207,13 @@ public static class ModeratoServiceDefaultsExtensions
                     context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
                 return LimitProblems.WriteAsync(context.HttpContext, StatusCodes.Status429TooManyRequests);
             };
+            // Only endpoints count: a request that matches none (the built frontend's files, its client-side routes) is cheap, and one
+            // page load fetches many of them before sign-in, on the IP's budget (#304).
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 context.Request.Path.StartsWithSegments(HealthPathPrefix[0], StringComparison.OrdinalIgnoreCase)
                     ? RateLimitPartition.GetNoLimiter("health")
+                    : context.GetEndpoint() is null
+                    ? RateLimitPartition.GetNoLimiter("no-endpoint")
                     : RateLimitPartition.GetFixedWindowLimiter("all:" + Caller(context), _ => FixedWindow(limits.PermitLimit, limits.Window)));
             options.AddPolicy(ModeratoPolicies.StrictRateLimit, context =>
                 RateLimitPartition.GetFixedWindowLimiter("strict:" + Caller(context), _ => FixedWindow(limits.StrictPermitLimit, limits.StrictWindow)));
