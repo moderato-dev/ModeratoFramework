@@ -16,6 +16,7 @@
     "pnpm-lock.yaml"
   ],
   "areas": {
-    "@app": ["src/e2e/tests/home.spec.ts"]
+    "@app": ["src/e2e/tests/home.spec.ts"],
+    "@browser": ["src/e2e/tests/browser-support.spec.ts"]
   }
 }

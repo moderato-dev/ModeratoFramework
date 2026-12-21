@@ -185,6 +185,7 @@
 - [ADR-0049: Resource-based authorization in the handler, one rule per resource](docs/adr/0049-security-resource-based-authorization-in-the-handler.md)
 - [ADR-0050: EF Core maps the aggregate directly; children are owned child tables](docs/adr/0050-backend-ef-maps-the-aggregate-directly.md)
 - [ADR-0051: Host Program.cs: one line per capability, UseModerato with a documented eject](docs/adr/0051-backend-host-program-one-line-per-capability.md)
+- [ADR-0052: Browser support from the app's browserslist, blocked explicitly](docs/adr/0052-frontend-browser-support-from-browserslist.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

@@ -18,6 +18,7 @@
   "areas": {
     "@catalog": ["src/Catalog/", "src/web-features/catalog/", "src/e2e/tests/catalog.spec.ts"],
     "@booking": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/web-features/catalog/", "src/web-features/booking/", "src/e2e/tests/booking.spec.ts"],
-    "@backoffice": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/web-features/backoffice/", "src/e2e/tests/backoffice.spec.ts"]
+    "@backoffice": ["src/Catalog/", "src/Reservations/", "src/Payments/", "src/web-features/backoffice/", "src/e2e/tests/backoffice.spec.ts"],
+    "@browser": ["src/e2e/tests/browser-support.spec.ts"]
   }
 }

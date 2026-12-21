@@ -42,13 +42,27 @@ export function resolveLocaleProject(options: LocaleProjectOptions = {}): Locale
   };
 }
 
-/** The `base` of the nearest `languages.json` at or above `dir` (`{ "base": "en", "extra": ["nl"] }`). */
-export function appBaseLanguage(dir: string): string | undefined {
+interface LanguagesFile {
+  base?: string;
+  extra?: string[];
+}
+
+/** The nearest `languages.json` at or above `dir` (`{ "base": "en", "extra": ["nl"] }`). */
+function languagesFile(dir: string): LanguagesFile | undefined {
   for (let current = dir; ; current = dirname(current)) {
     const file = join(current, 'languages.json');
-    if (existsSync(file)) return (JSON.parse(readFileSync(file, 'utf8')) as { base?: string }).base;
+    if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')) as LanguagesFile;
     if (dirname(current) === current) return undefined;
   }
+}
+
+/** The `base` of the nearest `languages.json` at or above `dir`. */
+export const appBaseLanguage = (dir: string): string | undefined => languagesFile(dir)?.base;
+
+/** The app's languages from the nearest `languages.json` at or above `dir`: the base first; `['en']` without one. */
+export function appLanguages(dir: string): string[] {
+  const file = languagesFile(dir);
+  return [file?.base ?? 'en', ...(file?.extra ?? [])];
 }
 
 /** The generated text for a project, normalized to LF. */
