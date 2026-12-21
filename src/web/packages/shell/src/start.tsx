@@ -1,6 +1,11 @@
 import type { I18n } from '@moderato-dev/i18n';
 import { I18nProvider } from '@moderato-dev/i18n';
-import { UiProvider, type DeepPartial, type UiComponents, type UiMessages } from '@moderato-dev/ui-contracts';
+import {
+  UiProvider,
+  type DeepPartial,
+  type UiComponents,
+  type UiMessages,
+} from '@moderato-dev/ui-contracts';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 import { StrictMode, useCallback, useMemo, useSyncExternalStore, type ReactNode } from 'react';
@@ -17,7 +22,12 @@ import { followDocumentLanguage, shellMessagesOf } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
 import { NewVersionBanner } from './version-banner.js';
-import { createAppVersionWatch, reloadPage, withAppVersion, type AppVersionWatch } from './version.js';
+import {
+  createAppVersionWatch,
+  reloadPage,
+  withAppVersion,
+  type AppVersionWatch,
+} from './version.js';
 import {
   createTelemetrySink,
   errorLogger,
@@ -50,7 +60,10 @@ export interface ShellProviderProps {
   children: ReactNode;
 }
 
-const mergeShell = (base: ShellMessages, overrides: DeepPartial<ShellMessages> | undefined): ShellMessages => ({
+const mergeShell = (
+  base: ShellMessages,
+  overrides: DeepPartial<ShellMessages> | undefined,
+): ShellMessages => ({
   ...base,
   ...overrides,
   error: { ...base.error, ...overrides?.error },
@@ -104,7 +117,10 @@ export function ShellProvider({
       telemetry,
       session,
       // The shell namespace in the current language (`language` re-runs this on a change), else English.
-      messages: mergeShell(i18n && language ? shellMessagesOf(i18n) : defaultShellMessages, messages?.shell),
+      messages: mergeShell(
+        i18n && language ? shellMessagesOf(i18n) : defaultShellMessages,
+        messages?.shell,
+      ),
     }),
     [config, auth, telemetry, session, i18n, language, messages?.shell],
   );
@@ -117,7 +133,11 @@ export function ShellProvider({
   );
   const content = (
     <ShellContext value={shell}>
-      <UiProvider components={components} navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
+      <UiProvider
+        components={components}
+        navigate={navigate}
+        {...(messages?.ui ? { messages: messages.ui } : {})}
+      >
         <ErrorBoundary onError={onError}>
           <QueryClientProvider client={queryClient}>
             <components.ToastProvider>
@@ -167,7 +187,9 @@ export async function startApp({
   ...rest
 }: StartAppOptions): Promise<void> {
   watchColorScheme();
-  if (rest.i18n) followDocumentLanguage(rest.i18n);
+  if (rest.i18n) {
+    followDocumentLanguage(rest.i18n);
+  }
   const config = await loadRuntimeConfig(configUrl);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
   const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
@@ -182,12 +204,16 @@ export async function startApp({
     ),
     onProblem: (problem) => {
       logProblem(problem);
-      if (problem.kind === 'unauthorized') sessionWatch.expire();
+      if (problem.kind === 'unauthorized') {
+        sessionWatch.expire();
+      }
     },
   });
   reportWebVitals(telemetry);
   const root = container ?? document.getElementById('root');
-  if (!root) throw new Error('startApp needs a container element (default #root).');
+  if (!root) {
+    throw new Error('startApp needs a container element (default #root).');
+  }
   createRoot(root).render(
     <StrictMode>
       <ShellProvider

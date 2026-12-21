@@ -1,4 +1,8 @@
-export { generateMessageTypes, namespaceFromPackageName, type GenerateOptions } from './generate.js';
+export {
+  generateMessageTypes,
+  namespaceFromPackageName,
+  type GenerateOptions,
+} from './generate.js';
 export {
   appLanguages,
   isUpToDate,
@@ -8,4 +12,9 @@ export {
   type LocaleProject,
   type LocaleProjectOptions,
 } from './project.js';
-export { validateLocales, type LocaleIssue, type ValidateOptions, type ValidationResult } from './validate.js';
+export {
+  validateLocales,
+  type LocaleIssue,
+  type ValidateOptions,
+  type ValidationResult,
+} from './validate.js';

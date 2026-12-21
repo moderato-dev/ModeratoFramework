@@ -10,6 +10,8 @@ describe('Card', () => {
         € 10
       </Card>,
     );
-    expect(screen.getByRole('region', { name: 'Balance' })).toContainElement(screen.getByRole('heading', { level: 3 }));
+    expect(screen.getByRole('region', { name: 'Balance' })).toContainElement(
+      screen.getByRole('heading', { level: 3 }),
+    );
   });
 });

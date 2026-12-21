@@ -25,7 +25,13 @@ const money = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }
 const columns: TableColumn<Account>[] = [
   { id: 'name', header: 'Name', cell: (a) => a.name, isRowHeader: true, isSortable: true },
   { id: 'iban', header: 'IBAN', cell: (a) => a.iban },
-  { id: 'balance', header: 'Balance', cell: (a) => money.format(a.balance), align: 'end', isSortable: true },
+  {
+    id: 'balance',
+    header: 'Balance',
+    cell: (a) => money.format(a.balance),
+    align: 'end',
+    isSortable: true,
+  },
   {
     id: 'status',
     header: 'Status',
@@ -58,7 +64,9 @@ function SortableTable({ selection }: { selection?: boolean }) {
 export const Sortable: Story = { render: () => <SortableTable /> };
 export const WithSelection: Story = { render: () => <SortableTable selection /> };
 export const Loading: Story = {
-  render: () => <Table caption="Accounts" columns={columns} rows={[]} getRowId={(a) => a.id} isLoading />,
+  render: () => (
+    <Table caption="Accounts" columns={columns} rows={[]} getRowId={(a) => a.id} isLoading />
+  ),
 };
 export const Empty: Story = {
   render: () => (

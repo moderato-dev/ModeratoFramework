@@ -1,5 +1,11 @@
 import type { NumberFieldProps } from '@moderato-dev/ui-contracts';
-import { FieldError, Input, Label, NumberField as AriaNumberField, Text as AriaText } from 'react-aria-components';
+import {
+  FieldError,
+  Input,
+  Label,
+  NumberField as AriaNumberField,
+  Text as AriaText,
+} from 'react-aria-components';
 import { fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
 
 /** React Aria NumberField: locale-aware parsing and formatting (`1.234,5` in nl), increment keys. */

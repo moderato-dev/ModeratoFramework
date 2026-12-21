@@ -36,8 +36,20 @@ export const TextFieldStates: Story = {
           />
         )}
       </Controlled>
-      <TextField name="disabled" label="Disabled" value="Locked" onChange={() => undefined} isDisabled />
-      <TextField name="readonly" label="Read-only" value="BE68 5390 0754 7034" onChange={() => undefined} isReadOnly />
+      <TextField
+        name="disabled"
+        label="Disabled"
+        value="Locked"
+        onChange={() => undefined}
+        isDisabled
+      />
+      <TextField
+        name="readonly"
+        label="Read-only"
+        value="BE68 5390 0754 7034"
+        onChange={() => undefined}
+        isReadOnly
+      />
       <Controlled initial="">
         {(v, set) => <TextField name="notes" label="Notes" rows={4} value={v} onChange={set} />}
       </Controlled>

@@ -9,13 +9,21 @@ export const demoListRoute = createRoute({
   path: 'demo',
   validateSearch: validateDemoSearch,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
+  loader: ({ context, deps }) =>
+    context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
+  component: lazyRouteComponent(
+    () => import('./pages/DemoListPage/DemoListPage.js'),
+    'DemoListPage',
+  ),
 });
 
 export const demoDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo/$id',
-  loader: ({ context, params }) => context.queryClient.query({ ...getDemo(params.id), staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/DemoDetailPage/DemoDetailPage.js'), 'DemoDetailPage'),
+  loader: ({ context, params }) =>
+    context.queryClient.query({ ...getDemo(params.id), staleTime: 'static' }),
+  component: lazyRouteComponent(
+    () => import('./pages/DemoDetailPage/DemoDetailPage.js'),
+    'DemoDetailPage',
+  ),
 });

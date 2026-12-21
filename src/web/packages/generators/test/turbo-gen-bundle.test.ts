@@ -22,9 +22,22 @@ describe('The generators as `turbo gen` loads them (bundled into CommonJS, so im
       build: (options: Record<string, unknown>) => Promise<unknown>;
     };
     const outfile = join(directory, 'generators.cjs');
-    await build({ entryPoints: [entry], outfile, bundle: true, format: 'cjs', platform: 'node', logLevel: 'silent' });
+    await build({
+      entryPoints: [entry],
+      outfile,
+      bundle: true,
+      format: 'cjs',
+      platform: 'node',
+      logLevel: 'silent',
+    });
     const bundled = require(outfile) as { renderFeature: typeof renderFeature };
-    const options = { name: 'products', scope: '@acme', app: 'Acme', module: 'Catalog', moderatoVersion: '0.1.0' };
+    const options = {
+      name: 'products',
+      scope: '@acme',
+      app: 'Acme',
+      module: 'Catalog',
+      moderatoVersion: '0.1.0',
+    };
     const feature = await bundled.renderFeature(options);
     expect(Object.keys(feature.files)).toContain('src/queries.ts');
     expect(readFileSync(outfile, 'utf8')).not.toContain('orval');

@@ -18,9 +18,15 @@ export function Dialog({
   const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (isOpen && !dialog.open) dialog.showModal();
-    if (!isOpen && dialog.open) dialog.close();
+    if (!dialog) {
+      return;
+    }
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+    }
+    if (!isOpen && dialog.open) {
+      dialog.close();
+    }
   }, [isOpen]);
   return (
     // A backdrop click is a pointer convenience; Escape (the cancel event) is its keyboard equivalent.
@@ -34,13 +40,19 @@ export function Dialog({
       data-testid={testId}
       onCancel={(event) => {
         event.preventDefault();
-        if (isDismissable) onOpenChange(false);
+        if (isDismissable) {
+          onOpenChange(false);
+        }
       }}
       onClose={() => {
-        if (isOpen) onOpenChange(false);
+        if (isOpen) {
+          onOpenChange(false);
+        }
       }}
       onClick={(event) => {
-        if (isDismissable && event.target === ref.current) onOpenChange(false);
+        if (isDismissable && event.target === ref.current) {
+          onOpenChange(false);
+        }
       }}
     >
       {isOpen ? (

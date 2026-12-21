@@ -5,7 +5,9 @@ import { afterEach } from 'vitest';
 afterEach(cleanup);
 
 // jsdom has no layout: give the methods components call a harmless implementation.
-if (typeof Element !== 'undefined') Element.prototype.scrollIntoView = function scrollIntoView() {};
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollIntoView = function scrollIntoView() {};
+}
 
 // jsdom implements <dialog> without the modal API: open/close it and fire `close` like a browser.
 if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogElement.prototype)) {
@@ -14,7 +16,9 @@ if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogEleme
       this.setAttribute('open', '');
     },
     close(this: HTMLDialogElement) {
-      if (!this.hasAttribute('open')) return;
+      if (!this.hasAttribute('open')) {
+        return;
+      }
       this.removeAttribute('open');
       this.dispatchEvent(new Event('close'));
     },

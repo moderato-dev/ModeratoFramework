@@ -4,7 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generateMessageTypes, namespaceFromPackageName, validateLocales } from '../src/node/index.js';
+import {
+  generateMessageTypes,
+  namespaceFromPackageName,
+  validateLocales,
+} from '../src/node/index.js';
 import { main } from '../src/node/cli.js';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
@@ -15,7 +19,10 @@ describe('generating message types from the base language', () => {
   const output = generateMessageTypes({
     namespace: 'accounts',
     source: 'en.json',
-    messages: JSON.parse(readFileSync(join(valid, 'src/locales/en.json'), 'utf8')) as Record<string, unknown>,
+    messages: JSON.parse(readFileSync(join(valid, 'src/locales/en.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >,
   });
 
   it('emits one typed entry per key, without metadata entries', () => {
@@ -35,7 +42,9 @@ describe('generating message types from the base language', () => {
   });
 
   it('types select parameters with their keys for completion', () => {
-    expect(output).toContain("'accounts.status': { status: 'open' | 'closed' | (string & {}) | null };");
+    expect(output).toContain(
+      "'accounts.status': { status: 'open' | 'closed' | (string & {}) | null };",
+    );
   });
 
   it('documents each key with its base text and description', () => {
@@ -57,9 +66,9 @@ describe('generating message types from the base language', () => {
   });
 
   it('rejects an invalid base message, naming key and position', () => {
-    expect(() => generateMessageTypes({ namespace: 'x', source: 'en.json', messages: { k: 'Hi {name' } })).toThrow(
-      /en\.json: 'k' at 3: EXPECT_ARGUMENT_CLOSING_BRACE/,
-    );
+    expect(() =>
+      generateMessageTypes({ namespace: 'x', source: 'en.json', messages: { k: 'Hi {name' } }),
+    ).toThrow(/en\.json: 'k' at 3: EXPECT_ARGUMENT_CLOSING_BRACE/);
   });
 
   it('derives the namespace from the package name', () => {
@@ -81,7 +90,9 @@ describe('validating other languages against the base', () => {
       expect.arrayContaining([
         "nl.json: missing key 'accounts.greeting'",
         "nl.json: extra key 'accounts.extra' (not in en.json)",
-        expect.stringMatching(/^nl\.json: 'accounts\.count' is not valid ICU at \d+: MISSING_OTHER_CLAUSE/),
+        expect.stringMatching(
+          /^nl\.json: 'accounts\.count' is not valid ICU at \d+: MISSING_OTHER_CLAUSE/,
+        ),
         "nl.json: metadata '@accounts.title' belongs in en.json only",
         "fr.json: 'accounts.greeting' has placeholders {nom}; en.json has {name}",
         expect.stringMatching(/^de\.json: not valid JSON/),
@@ -127,7 +138,10 @@ describe('validating other languages against the base', () => {
         join(dir, 'en.json'),
         JSON.stringify({ 'state.open': 'Open', 'state.closed': 'Closed', 'other.key': 'Other' }),
       );
-      writeFileSync(join(dir, 'Uses.tsx'), 'export const label = (s: string) => t(`state.${s}`);\n');
+      writeFileSync(
+        join(dir, 'Uses.tsx'),
+        'export const label = (s: string) => t(`state.${s}`);\n',
+      );
       const { warnings } = validateLocales({ dir, baseLanguage: 'en', sources: dir });
       expect(warnings.map((w) => w.message)).toEqual(["unused key 'other.key'"]);
     } finally {
@@ -139,7 +153,9 @@ describe('validating other languages against the base', () => {
 describe('the moderato-i18n CLI', () => {
   let work = '';
   afterEach(() => {
-    if (work) rmSync(work, { recursive: true, force: true });
+    if (work) {
+      rmSync(work, { recursive: true, force: true });
+    }
   });
   const copyValid = (): string => {
     work = mkdtempSync(join(tmpdir(), 'moderato-i18n-'));
@@ -151,7 +167,9 @@ describe('the moderato-i18n CLI', () => {
     const dir = copyValid();
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     expect(main(['generate', '--cwd', dir])).toBe(0);
-    expect(readFileSync(join(dir, 'src/locales/messages.gen.ts'), 'utf8')).toContain('accounts: AccountsMessages;');
+    expect(readFileSync(join(dir, 'src/locales/messages.gen.ts'), 'utf8')).toContain(
+      'accounts: AccountsMessages;',
+    );
   });
 
   it('check fails when the generated file is out of date, and passes after generate', () => {
@@ -161,7 +179,10 @@ describe('the moderato-i18n CLI', () => {
     expect(main(['check', '--cwd', dir])).toBe(1);
     main(['generate', '--cwd', dir]);
     expect(main(['check', '--cwd', dir])).toBe(0);
-    writeFileSync(join(dir, 'src/locales/en.json'), JSON.stringify({ 'accounts.title': 'Changed {x}' }));
+    writeFileSync(
+      join(dir, 'src/locales/en.json'),
+      JSON.stringify({ 'accounts.title': 'Changed {x}' }),
+    );
     expect(main(['check', '--cwd', dir])).toBe(1);
   });
 
@@ -176,10 +197,15 @@ describe('the moderato-i18n CLI', () => {
     const dir = join(work, 'src/web-features/accounts');
     cpSync(valid, dir, { recursive: true });
     writeFileSync(join(work, 'languages.json'), JSON.stringify({ base: 'nl', extra: ['en'] }));
-    writeFileSync(join(dir, 'src/locales/nl.json'), JSON.stringify({ 'accounts.title': 'Rekeningen' }));
+    writeFileSync(
+      join(dir, 'src/locales/nl.json'),
+      JSON.stringify({ 'accounts.title': 'Rekeningen' }),
+    );
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     expect(main(['generate', '--cwd', dir])).toBe(0);
-    expect(readFileSync(join(dir, 'src/locales/messages.gen.ts'), 'utf8')).toContain('from nl.json');
+    expect(readFileSync(join(dir, 'src/locales/messages.gen.ts'), 'utf8')).toContain(
+      'from nl.json',
+    );
   });
 
   it('prints usage for an unknown command', () => {

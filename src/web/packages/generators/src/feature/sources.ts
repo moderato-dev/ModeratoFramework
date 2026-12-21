@@ -22,7 +22,8 @@ export type ${n.pascal}Search = SearchOf<typeof ${n.camel}SearchSchema>;
 export function i18nModule(n: FeatureNames, languages: readonly string[]) {
   const loaders = languages
     .map(
-      (l) => `  ${/^[a-z]+$/.test(l) ? l : `'${l}'`}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`,
+      (l) =>
+        `  ${/^[a-z]+$/.test(l) ? l : `'${l}'`}: () => import('./locales/${l}.json', { with: { type: 'json' } }),`,
     )
     .join('\n');
   return `import { defineNamespace } from '@moderato-dev/i18n';

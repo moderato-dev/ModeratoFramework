@@ -13,7 +13,14 @@ describe('Select', () => {
   it('offers a placeholder while nothing is chosen and reports the choice', async () => {
     const onChange = vi.fn();
     renderUi(
-      <Select name="kind" label="Type" placeholder="Choose" options={options} value={null} onChange={onChange} />,
+      <Select
+        name="kind"
+        label="Type"
+        placeholder="Choose"
+        options={options}
+        value={null}
+        onChange={onChange}
+      />,
     );
     const select = screen.getByRole('combobox', { name: 'Type' });
     expect(select).toHaveDisplayValue('Choose');

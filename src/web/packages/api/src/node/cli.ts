@@ -17,9 +17,14 @@ function ensureGitattributes(cwd: string, output: string): void {
   const line = `${relative(cwd, output).replace(/\\/g, '/')}/** linguist-generated`;
   const file = join(cwd, '.gitattributes');
   const current = existsSync(file) ? readFileSync(file, 'utf8') : '';
-  if (current.split(/\r?\n/).includes(line)) return;
-  if (current === '') writeFileSync(file, `${line}\n`);
-  else appendFileSync(file, `${current.endsWith('\n') ? '' : '\n'}${line}\n`);
+  if (current.split(/\r?\n/).includes(line)) {
+    return;
+  }
+  if (current === '') {
+    writeFileSync(file, `${line}\n`);
+  } else {
+    appendFileSync(file, `${current.endsWith('\n') ? '' : '\n'}${line}\n`);
+  }
 }
 
 /** Returns the exit code. */
@@ -56,13 +61,17 @@ export async function main(argv: string[]): Promise<number> {
     const changed = changedFiles(output, files);
     const shown = relative(cwd, output).replace(/\\/g, '/');
     if (command === 'check') {
-      if (!changed.length) return 0;
+      if (!changed.length) {
+        return 0;
+      }
       console.error(
         `${shown} is out of date with ${relative(cwd, input)} (${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ', ...' : ''}). Run: moderato-api generate`,
       );
       return 1;
     }
-    if (changed.length) writeClient(output, files);
+    if (changed.length) {
+      writeClient(output, files);
+    }
     ensureGitattributes(cwd, output);
     console.log(`${shown} ${changed.length ? 'written' : 'up to date'}`);
     return 0;

@@ -43,8 +43,12 @@ const notJson = Symbol('notJson');
 /** The parsed JSON body, `undefined` when empty, `notJson` when the content type is not JSON or the text does not parse. A 2xx that is not JSON is a server problem: apiFetch is for JSON APIs only (a file or text download uses fetch). */
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
-  if (!text) return undefined;
-  if (response.ok && !(response.headers.get('content-type') ?? '').includes('json')) return notJson;
+  if (!text) {
+    return undefined;
+  }
+  if (response.ok && !(response.headers.get('content-type') ?? '').includes('json')) {
+    return notJson;
+  }
   try {
     return JSON.parse(text) as unknown;
   } catch {
@@ -60,10 +64,16 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     const { idempotencyKey, headers: extra, ...rest } = init;
     const method = (rest.method ?? 'GET').toUpperCase();
     const headers = new Headers(extra);
-    if (csrf) headers.set(csrf.header, csrf.value);
-    if (typeof rest.body === 'string' && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+    if (csrf) {
+      headers.set(csrf.header, csrf.value);
+    }
+    if (typeof rest.body === 'string' && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
     const key = idempotencyKey ?? (method === 'POST' ? crypto.randomUUID() : undefined);
-    if (key && !headers.has('Idempotency-Key')) headers.set('Idempotency-Key', key);
+    if (key && !headers.has('Idempotency-Key')) {
+      headers.set('Idempotency-Key', key);
+    }
     const info = { method, path: url };
     let response: Response;
     try {
@@ -76,7 +86,9 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
         }),
       );
     } catch (e) {
-      if (isAbort(e)) throw e;
+      if (isAbort(e)) {
+        throw e;
+      }
       const problem = ApiProblem.network(e);
       options.onProblem?.(problem, info);
       throw problem;

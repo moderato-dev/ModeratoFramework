@@ -30,7 +30,9 @@ export function resolveLocaleProject(options: LocaleProjectOptions = {}): Locale
   let namespace = options.namespace;
   if (!namespace) {
     const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) as { name?: string };
-    if (!pkg.name) throw new Error(`No --namespace and no name in ${join(cwd, 'package.json')}`);
+    if (!pkg.name) {
+      throw new Error(`No --namespace and no name in ${join(cwd, 'package.json')}`);
+    }
     namespace = namespaceFromPackageName(pkg.name);
   }
   return {
@@ -51,8 +53,12 @@ interface LanguagesFile {
 function languagesFile(dir: string): LanguagesFile | undefined {
   for (let current = dir; ; current = dirname(current)) {
     const file = join(current, 'languages.json');
-    if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')) as LanguagesFile;
-    if (dirname(current) === current) return undefined;
+    if (existsSync(file)) {
+      return JSON.parse(readFileSync(file, 'utf8')) as LanguagesFile;
+    }
+    if (dirname(current) === current) {
+      return undefined;
+    }
   }
 }
 
@@ -68,17 +74,25 @@ export function appLanguages(dir: string): string[] {
 /** The generated text for a project, normalized to LF. */
 export function renderMessageTypes(project: LocaleProject): string {
   const messages = JSON.parse(readFileSync(project.baseFile, 'utf8')) as Record<string, unknown>;
-  return generateMessageTypes({ namespace: project.namespace, source: `${project.baseLanguage}.json`, messages });
+  return generateMessageTypes({
+    namespace: project.namespace,
+    source: `${project.baseLanguage}.json`,
+    messages,
+  });
 }
 
 /** Writes the generated file when its content changed; returns whether it did. */
 export function writeMessageTypes(project: LocaleProject): boolean {
   const text = renderMessageTypes(project);
-  if (isUpToDate(project, text)) return false;
+  if (isUpToDate(project, text)) {
+    return false;
+  }
   writeFileSync(project.out, text);
   return true;
 }
 
 export function isUpToDate(project: LocaleProject, text = renderMessageTypes(project)): boolean {
-  return existsSync(project.out) && readFileSync(project.out, 'utf8').replace(/\r\n/g, '\n') === text;
+  return (
+    existsSync(project.out) && readFileSync(project.out, 'utf8').replace(/\r\n/g, '\n') === text
+  );
 }

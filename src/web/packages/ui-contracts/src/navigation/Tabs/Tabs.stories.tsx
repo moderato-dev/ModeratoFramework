@@ -13,7 +13,12 @@ export const TabsStory: Story = {
       tabs={[
         { id: 'overview', label: 'Overview', content: <Text>Balance and recent activity.</Text> },
         { id: 'statements', label: 'Statements', content: <Text>Monthly statements.</Text> },
-        { id: 'audit', label: 'Audit trail', content: <Text>Not available.</Text>, isDisabled: true },
+        {
+          id: 'audit',
+          label: 'Audit trail',
+          content: <Text>Not available.</Text>,
+          isDisabled: true,
+        },
       ]}
     />
   ),

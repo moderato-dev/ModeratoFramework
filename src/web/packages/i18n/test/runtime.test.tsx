@@ -70,7 +70,9 @@ describe('createI18n', () => {
       language: 'nl',
       namespaces: [demo],
       overlay: (language) =>
-        Promise.resolve(language === 'nl' ? { demo: { 'demo.title': 'Mijn rekeningen' } } : undefined),
+        Promise.resolve(
+          language === 'nl' ? { demo: { 'demo.title': 'Mijn rekeningen' } } : undefined,
+        ),
     });
     expect(getTranslator(i18n, 'demo')('demo.title')).toBe('Mijn rekeningen');
   });
@@ -97,7 +99,9 @@ describe('icuFormat', () => {
   }
 
   it('rejects a language that is not a BCP 47 locale instead of showing every message unformatted', () => {
-    expect(() => formatIn('en_US', '{n, number}', { n: 1 })).toThrow("'en_US' is not a BCP 47 locale");
+    expect(() => formatIn('en_US', '{n, number}', { n: 1 })).toThrow(
+      "'en_US' is not a BCP 47 locale",
+    );
   });
 
   it('formats in a valid BCP 47 locale', () => {
@@ -108,7 +112,9 @@ describe('icuFormat', () => {
 describe('useTranslation', () => {
   it('gives a typed translator for the namespace and the current language', async () => {
     const i18n = await createI18n({ language: 'en', namespaces: [demo] });
-    const wrapper = ({ children }: { children: ReactNode }) => <I18nProvider i18n={i18n}>{children}</I18nProvider>;
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nProvider i18n={i18n}>{children}</I18nProvider>
+    );
     const { result } = renderHook(() => useTranslation('demo'), { wrapper });
 
     expect(result.current.t('demo.count', { count: 3 })).toBe('3 accounts');
@@ -136,7 +142,8 @@ describe('formatMessageKey', () => {
     }),
   });
   const billing = defineNamespace('billing', { en: () => ({ 'orders.shared': 'from billing' }) });
-  const make = (namespaces: ReturnType<typeof defineNamespace>[]) => createI18n({ language: 'en-US', namespaces });
+  const make = (namespaces: ReturnType<typeof defineNamespace>[]) =>
+    createI18n({ language: 'en-US', namespaces });
 
   it('formats an ISO date string parameter for a date argument', async () => {
     const i18n = await make([orders]);
@@ -146,15 +153,20 @@ describe('formatMessageKey', () => {
   describe('west of UTC', () => {
     const zone = process.env.TZ;
     afterEach(() => {
-      if (zone === undefined) delete process.env.TZ;
-      else process.env.TZ = zone;
+      if (zone === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = zone;
+      }
     });
 
     it('formats a date-only ISO string as that calendar day, not the day before', async () => {
       process.env.TZ = 'America/Los_Angeles';
       // A locale no other test formats with: the Intl formatters are memoized with the time zone they were created in.
       const i18n = await createI18n({ language: 'en-GB', namespaces: [orders] });
-      expect(formatMessageKey(i18n, 'orders.late', { when: '2026-12-17' })).toBe('Due on 17/12/2026.');
+      expect(formatMessageKey(i18n, 'orders.late', { when: '2026-12-17' })).toBe(
+        'Due on 17/12/2026.',
+      );
     });
   });
 
@@ -163,7 +175,9 @@ describe('formatMessageKey', () => {
       en: () => ({ 'nested.when': '{kind, select, a {Due on {when, date}.} other {none}}' }),
     });
     const i18n = await make([nested]);
-    expect(formatMessageKey(i18n, 'nested.when', { kind: 'a', when: '2026-03-04' })).toBe('Due on 3/4/2026.');
+    expect(formatMessageKey(i18n, 'nested.when', { kind: 'a', when: '2026-03-04' })).toBe(
+      'Due on 3/4/2026.',
+    );
   });
 
   it('returns undefined when an argument is missing, so the caller falls back to the detail', async () => {
@@ -185,7 +199,9 @@ describe('formatMessageKey', () => {
 describe('useFormat', () => {
   async function formatIn(language: string) {
     const i18n = await createI18n({ language, namespaces: [demo] });
-    const wrapper = ({ children }: { children: ReactNode }) => <I18nProvider i18n={i18n}>{children}</I18nProvider>;
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nProvider i18n={i18n}>{children}</I18nProvider>
+    );
     return renderHook(() => useFormat(), { wrapper }).result.current;
   }
 

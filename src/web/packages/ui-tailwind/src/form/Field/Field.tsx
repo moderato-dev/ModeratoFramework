@@ -2,7 +2,15 @@ import type { FieldProps } from '@moderato-dev/ui-contracts';
 import { FieldHelp, fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
 
 /** Label, help and error wiring for a custom control (render prop receives the ARIA attributes). */
-export function Field({ name, label, description, error, isRequired, children, testId }: FieldProps) {
+export function Field({
+  name,
+  label,
+  description,
+  error,
+  isRequired,
+  children,
+  testId,
+}: FieldProps) {
   const ids = useFieldIds(name, description, error);
   return (
     <div className={f.field} data-testid={testId}>

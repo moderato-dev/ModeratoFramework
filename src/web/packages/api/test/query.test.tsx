@@ -2,7 +2,13 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { createApiFetch, queryScope, useApiMutation, type ApiProblem, type ApiRequestInit } from '../src/index.js';
+import {
+  createApiFetch,
+  queryScope,
+  useApiMutation,
+  type ApiProblem,
+  type ApiRequestInit,
+} from '../src/index.js';
 import { fakeFetch } from './fake-fetch.js';
 
 const account = { accountId: 'a1', name: 'Checking', balance: 10, version: 7 };
@@ -11,9 +17,14 @@ const account = { accountId: 'a1', name: 'Checking', balance: 10, version: 7 };
 function setup(routes: Parameters<typeof fakeFetch>[0]) {
   const { fetch, calls } = fakeFetch(routes);
   const apiFetch = createApiFetch({ baseUrl: 'https://app.test/api', fetch });
-  const getAccount = (id: string, init?: ApiRequestInit) => apiFetch<typeof account>(`/accounts/${id}`, init);
+  const getAccount = (id: string, init?: ApiRequestInit) =>
+    apiFetch<typeof account>(`/accounts/${id}`, init);
   const findAccounts = (body: { search: string }, init?: ApiRequestInit) =>
-    apiFetch<string[]>('/accounts/search', { ...init, method: 'QUERY', body: JSON.stringify(body) });
+    apiFetch<string[]>('/accounts/search', {
+      ...init,
+      method: 'QUERY',
+      body: JSON.stringify(body),
+    });
   const openAccount = (body: { name: string }, init?: ApiRequestInit) =>
     apiFetch<typeof account>('/accounts', { ...init, method: 'POST', body: JSON.stringify(body) });
   const accounts = queryScope('accounts');
@@ -29,12 +40,13 @@ describe('queryScope', () => {
     const { accounts, getAccount } = setup({});
     expect(accounts.all()).toEqual(['accounts']);
     expect(accounts.key('list')).toEqual(['accounts', 'list']);
-    expect(accounts.queryOptions('detail', (init) => getAccount('a1', init), ['a1']).queryKey).toEqual([
+    expect(
+      accounts.queryOptions('detail', (init) => getAccount('a1', init), ['a1']).queryKey,
+    ).toEqual(['accounts', 'detail', 'a1']);
+    expect(accounts.queryOptions('list', () => Promise.resolve([]), []).queryKey).toEqual([
       'accounts',
-      'detail',
-      'a1',
+      'list',
     ]);
-    expect(accounts.queryOptions('list', () => Promise.resolve([]), []).queryKey).toEqual(['accounts', 'list']);
   });
 
   it('passes the signal in the request init', async () => {
@@ -77,7 +89,10 @@ describe('queryScope', () => {
       'QUERY /api/accounts/search': { body: ['Jan'] },
     });
     const { result } = renderHook(
-      () => useQuery(accounts.queryOptions('search', (init) => findAccounts({ search: 'Jan' }, init), ['Jan'])),
+      () =>
+        useQuery(
+          accounts.queryOptions('search', (init) => findAccounts({ search: 'Jan' }, init), ['Jan']),
+        ),
       { wrapper },
     );
     await waitFor(() => {
@@ -90,9 +105,12 @@ describe('queryScope', () => {
     const { accounts, getAccount, wrapper } = setup({
       'GET /api/accounts/a1': { status: 404, body: { status: 404, code: 'accounts.not-found' } },
     });
-    const { result } = renderHook(() => useQuery(accounts.queryOptions('detail', (i) => getAccount('a1', i), ['a1'])), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useQuery(accounts.queryOptions('detail', (i) => getAccount('a1', i), ['a1'])),
+      {
+        wrapper,
+      },
+    );
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
@@ -109,7 +127,10 @@ describe('useApiMutation', () => {
     const detail = accounts.queryOptions('detail', (init) => getAccount('a1', init), ['a1']);
     await queryClient.query(detail);
     const { result } = renderHook(
-      () => useApiMutation((v: { name: string }, init) => openAccount(v, init), { invalidates: [accounts.all()] }),
+      () =>
+        useApiMutation((v: { name: string }, init) => openAccount(v, init), {
+          invalidates: [accounts.all()],
+        }),
       { wrapper },
     );
 
@@ -127,7 +148,11 @@ describe('useApiMutation', () => {
       ],
     });
     const { result } = renderHook(
-      () => useApiMutation((v: { name: string }, init) => openAccount(v, init), { retry: 1, retryDelay: 0 }),
+      () =>
+        useApiMutation((v: { name: string }, init) => openAccount(v, init), {
+          retry: 1,
+          retryDelay: 0,
+        }),
       { wrapper },
     );
     const variables = { name: 'Holiday' };
@@ -147,11 +172,15 @@ describe('useApiMutation', () => {
     const { accounts, openAccount, wrapper, calls, queryClient } = setup({
       'POST /api/accounts': { status: 201, body: account },
     });
-    const open = accounts.mutationOptions('openAccount', (body: { name: string }, init) => openAccount(body, init));
+    const open = accounts.mutationOptions('openAccount', (body: { name: string }, init) =>
+      openAccount(body, init),
+    );
     expect(open.mutationKey).toEqual(['accounts', 'openAccount']);
     const detail = accounts.key('detail');
     queryClient.setQueryData(detail, account);
-    const { result } = renderHook(() => useApiMutation(open, { invalidates: [accounts.all()] }), { wrapper });
+    const { result } = renderHook(() => useApiMutation(open, { invalidates: [accounts.all()] }), {
+      wrapper,
+    });
 
     await act(() => result.current.mutateAsync({ name: 'Holiday' }));
 
@@ -165,7 +194,8 @@ describe('useApiMutation', () => {
     });
     const key = accounts.key('detail', 'a1');
     const { result } = renderHook(
-      () => useApiMutation((v: { name: string }, init) => openAccount(v, init), { setData: () => key }),
+      () =>
+        useApiMutation((v: { name: string }, init) => openAccount(v, init), { setData: () => key }),
       { wrapper },
     );
     await act(() => result.current.mutateAsync({ name: 'x' }));

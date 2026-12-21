@@ -10,11 +10,14 @@ const barrel = readFileSync(`${src}/index.ts`, 'utf8');
 const folderOf = (name: string) => globSync(`*/${name}/${name}.contract.ts`, { cwd: src });
 
 describe('Every contract', () => {
-  it.each(contractNames)('%s has its own folder with the contract, exported by the barrel', (name) => {
-    const [file] = folderOf(name);
-    expect(file).toBeDefined();
-    expect(barrel).toContain(`export * from './${file!.replace(/\.ts$/, '.js')}';`);
-  });
+  it.each(contractNames)(
+    '%s has its own folder with the contract, exported by the barrel',
+    (name) => {
+      const [file] = folderOf(name);
+      expect(file).toBeDefined();
+      expect(barrel).toContain(`export * from './${file!.replace(/\.ts$/, '.js')}';`);
+    },
+  );
 });
 
 describe('contractStories()', () => {

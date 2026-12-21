@@ -23,14 +23,20 @@ function storedColorScheme(): ColorScheme {
  */
 export function applyColorScheme(colorScheme: ColorScheme = storedColorScheme()): void {
   const root = document.documentElement;
-  if (colorScheme === 'system') delete root.dataset.colorScheme;
-  else root.dataset.colorScheme = colorScheme;
+  if (colorScheme === 'system') {
+    delete root.dataset.colorScheme;
+  } else {
+    root.dataset.colorScheme = colorScheme;
+  }
 }
 
 function setColorScheme(colorScheme: ColorScheme): void {
   try {
-    if (colorScheme === 'system') localStorage.removeItem(storageKey);
-    else localStorage.setItem(storageKey, colorScheme);
+    if (colorScheme === 'system') {
+      localStorage.removeItem(storageKey);
+    } else {
+      localStorage.setItem(storageKey, colorScheme);
+    }
   } catch {
     // Storage blocked: the pick lasts for this page only.
   }
@@ -45,7 +51,9 @@ function setColorScheme(colorScheme: ColorScheme): void {
 export function watchColorScheme(): () => void {
   applyColorScheme();
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== storageKey && e.key !== null) return;
+    if (e.key !== storageKey && e.key !== null) {
+      return;
+    }
     applyColorScheme();
     window.dispatchEvent(new Event(changeEvent));
   };
@@ -63,7 +71,10 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /** The user's colour scheme, remembered per browser; in sync across tabs while `watchColorScheme` runs. */
-export function useColorScheme(): { colorScheme: ColorScheme; setColorScheme: (colorScheme: ColorScheme) => void } {
+export function useColorScheme(): {
+  colorScheme: ColorScheme;
+  setColorScheme: (colorScheme: ColorScheme) => void;
+} {
   const colorScheme = useSyncExternalStore(subscribe, storedColorScheme, () => 'system' as const);
   return { colorScheme, setColorScheme };
 }

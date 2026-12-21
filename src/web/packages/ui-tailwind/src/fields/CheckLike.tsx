@@ -20,7 +20,9 @@ export function CheckLike({ role, props }: { role?: 'switch'; props: CheckboxPro
   const ids = useFieldIds(name, description, error);
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (ref.current) ref.current.indeterminate = Boolean(isIndeterminate);
+    if (ref.current) {
+      ref.current.indeterminate = Boolean(isIndeterminate);
+    }
   }, [isIndeterminate]);
   return (
     <div className={styles.check}>

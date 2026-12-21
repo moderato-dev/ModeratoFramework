@@ -1,11 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * End-to-end flows against the real running app: the host (https://localhost:7180, serves src/web/dist) and, with sign-in, the fake
- * identity provider (:5290). `node scripts/e2e/run.mjs` starts them. One worker: the flows share one database.
- */
 export default defineConfig({
   testDir: './tests',
+  // The flows share one database.
   workers: 1,
   fullyParallel: false,
   timeout: 90_000,

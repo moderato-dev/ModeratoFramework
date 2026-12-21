@@ -13,7 +13,10 @@ const tester = new RuleTester({
 
 tester.run('no-ui-plumbing', noUiPlumbing, {
   valid: [
-    { name: 'contract components', code: 'const v = <Stack><Button onPress={save}>{t("save")}</Button></Stack>;' },
+    {
+      name: 'contract components',
+      code: 'const v = <Stack><Button onPress={save}>{t("save")}</Button></Stack>;',
+    },
     { name: 'fragments', code: 'const v = <><Badge tone="info">x</Badge></>;' },
     { name: 'member expressions', code: 'const v = <Form.Field name="x" />;' },
     { name: 'a testId', code: 'const v = <Card testId="account-card" />;' },

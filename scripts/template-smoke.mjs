@@ -300,7 +300,7 @@ try {
   write(['src', 'web', 'package.json'], wiredWeb.packageJson);
   write(['src', 'web', 'src', 'features.ts'], wiredWeb.features);
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
-  for (const script of ['build', 'lint', 'typecheck', 'test', 'size']) {
+  for (const script of ['format:check', 'build', 'lint', 'typecheck', 'test', 'size']) {
     const at = performance.now();
     try { pnpm([script]); }
     catch (error) {

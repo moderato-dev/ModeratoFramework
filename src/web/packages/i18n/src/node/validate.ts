@@ -27,7 +27,9 @@ type Messages = Record<string, unknown>;
 function readMessages(path: string): Messages | Error {
   try {
     const data: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    if (typeof data !== 'object' || data === null || Array.isArray(data)) return new Error('not a JSON object');
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+      return new Error('not a JSON object');
+    }
     return data as Messages;
   } catch (e) {
     return e instanceof Error ? e : new Error(String(e));
@@ -35,10 +37,16 @@ function readMessages(path: string): Messages | Error {
 }
 
 /** Placeholder names of each valid message; collects ICU errors. */
-function placeholders(file: string, messages: Messages, errors: LocaleIssue[]): Map<string, string[]> {
+function placeholders(
+  file: string,
+  messages: Messages,
+  errors: LocaleIssue[],
+): Map<string, string[]> {
   const result = new Map<string, string[]>();
   for (const [key, value] of Object.entries(messages)) {
-    if (key.startsWith('@')) continue;
+    if (key.startsWith('@')) {
+      continue;
+    }
     if (typeof value !== 'string') {
       errors.push({ file, key, message: `'${key}' is not a string` });
       continue;
@@ -60,8 +68,12 @@ function placeholders(file: string, messages: Messages, errors: LocaleIssue[]): 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return name === 'node_modules' || name === 'dist' ? [] : sourceFiles(path);
-    return ['.ts', '.tsx', '.js', '.jsx'].includes(extname(name)) && !name.endsWith('.gen.ts') ? [path] : [];
+    if (statSync(path).isDirectory()) {
+      return name === 'node_modules' || name === 'dist' ? [] : sourceFiles(path);
+    }
+    return ['.ts', '.tsx', '.js', '.jsx'].includes(extname(name)) && !name.endsWith('.gen.ts')
+      ? [path]
+      : [];
   });
 }
 
@@ -71,12 +83,15 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
   const warnings: LocaleIssue[] = [];
   const baseFile = `${baseLanguage}.json`;
   const base = readMessages(join(dir, baseFile));
-  if (base instanceof Error)
+  if (base instanceof Error) {
     return { errors: [{ file: baseFile, message: `not valid JSON: ${base.message}` }], warnings };
+  }
   const basePlaceholders = placeholders(baseFile, base, errors);
-  for (const key of Object.keys(base).filter((k) => k.startsWith('@')))
-    if (!Object.hasOwn(base, key.slice(1)))
+  for (const key of Object.keys(base).filter((k) => k.startsWith('@'))) {
+    if (!Object.hasOwn(base, key.slice(1))) {
       errors.push({ file: baseFile, key, message: `metadata '${key}' has no message` });
+    }
+  }
 
   const files = readdirSync(dir)
     .filter((f) => f.endsWith('.json') && f !== baseFile)
@@ -88,17 +103,23 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
       continue;
     }
     const own = placeholders(file, messages, errors);
-    for (const key of basePlaceholders.keys())
-      if (!Object.hasOwn(messages, key)) errors.push({ file, key, message: `missing key '${key}'` });
+    for (const key of basePlaceholders.keys()) {
+      if (!Object.hasOwn(messages, key)) {
+        errors.push({ file, key, message: `missing key '${key}'` });
+      }
+    }
     for (const key of Object.keys(messages)) {
-      if (key.startsWith('@')) errors.push({ file, key, message: `metadata '${key}' belongs in ${baseFile} only` });
-      else if (!Object.hasOwn(base, key))
+      if (key.startsWith('@')) {
+        errors.push({ file, key, message: `metadata '${key}' belongs in ${baseFile} only` });
+      } else if (!Object.hasOwn(base, key)) {
         errors.push({ file, key, message: `extra key '${key}' (not in ${baseFile})` });
+      }
     }
     for (const [key, names] of own) {
       const expected = basePlaceholders.get(key);
       if (expected && expected.join() !== names.join()) {
-        const show = (list: string[]): string => (list.length ? list.map((n) => `{${n}}`).join(', ') : 'none');
+        const show = (list: string[]): string =>
+          list.length ? list.map((n) => `{${n}}`).join(', ') : 'none';
         errors.push({
           file,
           key,
@@ -115,10 +136,13 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
     // t(`state.${s}`): a t() call with a dotted template-literal prefix marks every key starting with it as used.
     const prefixes = [...text.matchAll(/\bt\(\s*`([\w.-]*\.)\$\{/g)].map((m) => m[1] ?? '');
     for (const key of basePlaceholders.keys()) {
-      if (prefixes.some((prefix) => key.startsWith(prefix))) continue;
+      if (prefixes.some((prefix) => key.startsWith(prefix))) {
+        continue;
+      }
       const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      if (!new RegExp(`['"\`]${escaped}['"\`]`).test(text))
+      if (!new RegExp(`['"\`]${escaped}['"\`]`).test(text)) {
         warnings.push({ file: baseFile, key, message: `unused key '${key}'` });
+      }
     }
   }
   return { errors, warnings };

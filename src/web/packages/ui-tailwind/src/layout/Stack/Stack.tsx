@@ -2,7 +2,15 @@ import type { StackProps } from '@moderato-dev/ui-contracts';
 import styles from '../layout.module.css';
 import { cx } from '../../shared/shared.js';
 
-export function Stack({ children, direction = 'column', gap = 'md', align, justify, wrap, testId }: StackProps) {
+export function Stack({
+  children,
+  direction = 'column',
+  gap = 'md',
+  align,
+  justify,
+  wrap,
+  testId,
+}: StackProps) {
   return (
     <div
       className={cx(

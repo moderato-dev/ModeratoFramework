@@ -35,10 +35,14 @@ export const defaultUiMessages: UiMessages = {
   breadcrumbs: { label: 'Breadcrumbs' },
 };
 
-export type DeepPartial<T> = { [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : DeepPartial<T[K]> };
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : DeepPartial<T[K]>;
+};
 
 export function mergeMessages(overrides: DeepPartial<UiMessages> | undefined): UiMessages {
-  if (!overrides) return defaultUiMessages;
+  if (!overrides) {
+    return defaultUiMessages;
+  }
   const merged: Record<string, unknown> = {};
   for (const [group, defaults] of Object.entries(defaultUiMessages)) {
     merged[group] = { ...defaults, ...(overrides as Record<string, object | undefined>)[group] };

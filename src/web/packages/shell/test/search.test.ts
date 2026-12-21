@@ -6,7 +6,9 @@ describe('URL search state', () => {
   const validate = defineSearch(schema);
 
   it('reads typed values from the URL', () => {
-    expect(validate({ page: '3', pageSize: 50, q: ' ada ', sort: 'balance', direction: 'descending' })).toEqual({
+    expect(
+      validate({ page: '3', pageSize: 50, q: ' ada ', sort: 'balance', direction: 'descending' }),
+    ).toEqual({
       page: 3,
       pageSize: 50,
       q: 'ada',
@@ -39,6 +41,8 @@ describe('URL search state', () => {
   });
 
   it('rejects non-integers', () => {
-    expect(defineSearch({ page: searchParam.integer({ default: 1 }) })({ page: '2.5' })).toEqual({ page: 1 });
+    expect(defineSearch({ page: searchParam.integer({ default: 1 }) })({ page: '2.5' })).toEqual({
+      page: 1,
+    });
   });
 });

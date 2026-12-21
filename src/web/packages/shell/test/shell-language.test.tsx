@@ -3,7 +3,12 @@ import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { act, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { createShellQueryClient, parseRuntimeConfig, ShellProvider, useShell } from '../src/index.js';
+import {
+  createShellQueryClient,
+  parseRuntimeConfig,
+  ShellProvider,
+  useShell,
+} from '../src/index.js';
 import { defaultShellMessages } from '../src/messages.js';
 import { followDocumentLanguage, shellMessagesOf } from '../src/shell-i18n.js';
 import { testComponents } from './ui.js';

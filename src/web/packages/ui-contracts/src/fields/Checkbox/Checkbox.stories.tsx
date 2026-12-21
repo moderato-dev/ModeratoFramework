@@ -10,7 +10,9 @@ export const CheckboxAndSwitch: Story = {
   render: () => (
     <Stack gap="lg">
       <Controlled initial={false}>
-        {(v, set) => <Checkbox name="terms" label="I accept the terms" isSelected={v} onChange={set} />}
+        {(v, set) => (
+          <Checkbox name="terms" label="I accept the terms" isSelected={v} onChange={set} />
+        )}
       </Controlled>
       <Controlled initial={false}>
         {(v, set) => (
@@ -24,7 +26,13 @@ export const CheckboxAndSwitch: Story = {
           />
         )}
       </Controlled>
-      <Checkbox name="mixed" label="Some accounts" isSelected={false} isIndeterminate onChange={() => undefined} />
+      <Checkbox
+        name="mixed"
+        label="Some accounts"
+        isSelected={false}
+        isIndeterminate
+        onChange={() => undefined}
+      />
       <Checkbox name="disabled" label="Disabled" isSelected onChange={() => undefined} isDisabled />
       <Controlled initial={true}>
         {(v, set) => (

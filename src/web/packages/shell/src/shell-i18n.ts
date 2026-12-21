@@ -8,8 +8,9 @@ export const shellNamespace = 'shell';
 /** Adds the shell's texts (every language it has) to the app's i18n; the app lists no shell keys. */
 export function addShellNamespace(i18n: I18n): void {
   for (const [language, messages] of Object.entries(shellLocales)) {
-    if (!i18n.hasResourceBundle(language, shellNamespace))
+    if (!i18n.hasResourceBundle(language, shellNamespace)) {
       i18n.addResourceBundle(language, shellNamespace, messages, true, false);
+    }
   }
 }
 
@@ -18,14 +19,15 @@ export function shellMessagesOf(i18n: I18n): ShellMessages {
   addShellNamespace(i18n);
   const t = i18n.getFixedT(null, shellNamespace);
   return toShellMessages((key: ShellKey, values) =>
-    i18n.exists(key, { ns: shellNamespace })
-      ? (t(key, { values } as never) as unknown as string)
-      : englishText(key, values),
+    i18n.exists(key, { ns: shellNamespace }) ? t(key, { values }) : englishText(key, values),
   );
 }
 
 /** Keeps `<html lang>` on the app's language (WCAG 3.1.1), also after `changeLanguage`. Returns the unsubscribe. */
-export function followDocumentLanguage(i18n: I18n, root: HTMLElement = document.documentElement): () => void {
+export function followDocumentLanguage(
+  i18n: I18n,
+  root: HTMLElement = document.documentElement,
+): () => void {
   const apply = (language: string) => {
     root.lang = language;
   };

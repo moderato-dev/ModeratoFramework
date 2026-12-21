@@ -1,4 +1,9 @@
-import { ToastContext, useUiEnvironment, type ToastApi, type ToastOptions } from '@moderato-dev/ui-contracts';
+import {
+  ToastContext,
+  useUiEnvironment,
+  type ToastApi,
+  type ToastOptions,
+} from '@moderato-dev/ui-contracts';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   Button as AriaButton,
@@ -35,16 +40,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={api}>
       {children}
-      <ToastRegion queue={queue} className={styles['toast-region']} aria-label={messages.toast.region}>
+      <ToastRegion
+        queue={queue}
+        className={styles['toast-region']}
+        aria-label={messages.toast.region}
+      >
         {({ toast }) => (
-          <AriaToast toast={toast} className={cx(styles.toast, styles[`alert--${toast.content.tone}`])}>
+          <AriaToast
+            toast={toast}
+            className={cx(styles.toast, styles[`alert--${toast.content.tone}`])}
+          >
             <ToastContent className={styles['toast__content']}>
               <AriaText slot="title" className={styles['toast__title']}>
                 {toast.content.title}
               </AriaText>
-              {toast.content.description ? <AriaText slot="description">{toast.content.description}</AriaText> : null}
+              {toast.content.description ? (
+                <AriaText slot="description">{toast.content.description}</AriaText>
+              ) : null}
             </ToastContent>
-            <AriaButton slot="close" className={styles['toast__close']} aria-label={messages.toast.dismiss}>
+            <AriaButton
+              slot="close"
+              className={styles['toast__close']}
+              aria-label={messages.toast.dismiss}
+            >
               <span aria-hidden="true">×</span>
             </AriaButton>
           </AriaToast>

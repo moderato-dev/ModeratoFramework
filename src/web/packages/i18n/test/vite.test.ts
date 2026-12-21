@@ -18,7 +18,10 @@ describe('the Vite plugin', () => {
   function project(): string {
     work = mkdtempSync(join(tmpdir(), 'moderato-i18n-vite-'));
     cpSync(valid, work, { recursive: true });
-    writeFileSync(join(work, 'index.ts'), "import en from './src/locales/en.json';\nexport default en;\n");
+    writeFileSync(
+      join(work, 'index.ts'),
+      "import en from './src/locales/en.json';\nexport default en;\n",
+    );
     return work;
   }
 

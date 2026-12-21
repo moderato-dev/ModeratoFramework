@@ -12,8 +12,12 @@ function RenameForm({ initialErrors }: { initialErrors: Record<string, string> }
   const [errors, setErrors] = useState(initialErrors);
   const validate = () => {
     const next: Record<string, string> = {};
-    if (!name) next['name'] = 'Enter an account name.';
-    if (!iban) next['iban'] = 'Enter an IBAN.';
+    if (!name) {
+      next['name'] = 'Enter an account name.';
+    }
+    if (!iban) {
+      next['iban'] = 'Enter an IBAN.';
+    }
     setErrors(next);
   };
   return (
@@ -28,8 +32,22 @@ function RenameForm({ initialErrors }: { initialErrors: Record<string, string> }
         />
       }
     >
-      <TextField name="name" label="Account name" value={name} onChange={setName} isRequired error={errors['name']} />
-      <TextField name="iban" label="IBAN" value={iban} onChange={setIban} isRequired error={errors['iban']} />
+      <TextField
+        name="name"
+        label="Account name"
+        value={name}
+        onChange={setName}
+        isRequired
+        error={errors['name']}
+      />
+      <TextField
+        name="iban"
+        label="IBAN"
+        value={iban}
+        onChange={setIban}
+        isRequired
+        error={errors['iban']}
+      />
       <Stack direction="row">
         <Button type="submit" variant="primary">
           Open account
@@ -41,5 +59,7 @@ function RenameForm({ initialErrors }: { initialErrors: Record<string, string> }
 
 export const Empty: Story = { render: () => <RenameForm initialErrors={{}} /> };
 export const WithErrors: Story = {
-  render: () => <RenameForm initialErrors={{ name: 'Enter an account name.', iban: 'Enter an IBAN.' }} />,
+  render: () => (
+    <RenameForm initialErrors={{ name: 'Enter an account name.', iban: 'Enter an IBAN.' }} />
+  ),
 };

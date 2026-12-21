@@ -14,12 +14,16 @@ describe('The Tailwind adapter', () => {
   });
 
   describe('design tokens', () => {
-    const theme = withoutComments(readFileSync(new URL('./styles/theme.css', import.meta.url), 'utf8'));
+    const theme = withoutComments(
+      readFileSync(new URL('./styles/theme.css', import.meta.url), 'utf8'),
+    );
 
     it('give every colour a light and a dark value', () => {
       const colours = [...theme.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
       expect(colours.length).toBeGreaterThan(0);
-      for (const value of colours) expect(value).toMatch(/^light-dark\(/);
+      for (const value of colours) {
+        expect(value).toMatch(/^light-dark\(/);
+      }
     });
 
     it('follow the system colour scheme unless the shell picked light or dark', () => {
@@ -44,8 +48,9 @@ describe('The Tailwind adapter', () => {
 
     it('names its classes with BEM', () => {
       const classes = [...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]);
-      for (const name of classes)
+      for (const name of classes) {
         expect(name).toMatch(/^[a-z]+(-[a-z]+)*(__[a-z]+(-[a-z]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$/);
+      }
     });
   });
 });

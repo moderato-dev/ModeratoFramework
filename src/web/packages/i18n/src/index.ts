@@ -20,5 +20,10 @@ export {
   type Format,
   type Translation,
 } from './react.js';
-export { formatIcu, type FormatOptions, type MessageValue, type MessageValues } from './icu/formatter.js';
+export {
+  formatIcu,
+  type FormatOptions,
+  type MessageValue,
+  type MessageValues,
+} from './icu/formatter.js';
 export type { i18n as I18n } from 'i18next';

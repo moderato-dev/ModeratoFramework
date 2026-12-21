@@ -37,7 +37,13 @@ function PaginationDemo({
   );
 }
 
-export const FirstPage: Story = { render: () => <PaginationDemo initialPage={1} totalItems={480} withPageSize /> };
-export const MiddlePage: Story = { render: () => <PaginationDemo initialPage={8} totalItems={480} /> };
-export const SinglePage: Story = { render: () => <PaginationDemo initialPage={1} totalItems={7} /> };
+export const FirstPage: Story = {
+  render: () => <PaginationDemo initialPage={1} totalItems={480} withPageSize />,
+};
+export const MiddlePage: Story = {
+  render: () => <PaginationDemo initialPage={8} totalItems={480} />,
+};
+export const SinglePage: Story = {
+  render: () => <PaginationDemo initialPage={1} totalItems={7} />,
+};
 export const NoResults: Story = { render: () => <PaginationDemo initialPage={1} totalItems={0} /> };

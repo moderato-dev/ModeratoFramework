@@ -7,7 +7,9 @@ import { renderUi } from '../../testing/render.js';
 
 describe('Pagination', () => {
   it('is a labelled navigation that marks the current page', () => {
-    renderUi(<Pagination page={3} pageSize={25} totalItems={480} totalPages={20} onPageChange={vi.fn()} />);
+    renderUi(
+      <Pagination page={3} pageSize={25} totalItems={480} totalPages={20} onPageChange={vi.fn()} />,
+    );
     const nav = screen.getByRole('navigation', { name: 'Pagination' });
     expect(nav).toHaveTextContent('51–75 of 480');
     expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page');
@@ -15,7 +17,15 @@ describe('Pagination', () => {
 
   it('goes to the next page and cannot go before the first', async () => {
     const onPageChange = vi.fn();
-    renderUi(<Pagination page={1} pageSize={25} totalItems={480} totalPages={20} onPageChange={onPageChange} />);
+    renderUi(
+      <Pagination
+        page={1}
+        pageSize={25}
+        totalItems={480}
+        totalPages={20}
+        onPageChange={onPageChange}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
     expect(onPageChange).toHaveBeenCalledWith(2);

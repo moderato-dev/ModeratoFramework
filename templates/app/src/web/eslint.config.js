@@ -1,3 +1,7 @@
 import { moderato } from '@moderato-dev/eslint-config';
 
-export default moderato({ tsconfigRootDir: import.meta.dirname, role: 'app', ignores: ['dist/**'] });
+export default moderato({
+  tsconfigRootDir: import.meta.dirname,
+  role: 'app',
+  ignores: ['dist/**'],
+});

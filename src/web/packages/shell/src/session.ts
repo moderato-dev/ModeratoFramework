@@ -45,7 +45,8 @@ export interface SessionWatch {
 const defaultChannel = (): SessionChannel | undefined =>
   typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(sessionChannelName);
 
-const defaultIsStandaloneIos = (): boolean => (navigator as Navigator & { standalone?: boolean }).standalone === true;
+const defaultIsStandaloneIos = (): boolean =>
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function createSessionWatch({
   auth,
@@ -59,32 +60,45 @@ export function createSessionWatch({
   let expired = false;
   let channel: SessionChannel | undefined;
   const set = (value: boolean) => {
-    if (expired === value) return;
+    if (expired === value) {
+      return;
+    }
     expired = value;
-    for (const listener of listeners) listener();
+    for (const listener of listeners) {
+      listener();
+    }
   };
   const signedIn = () => {
     set(false);
-    for (const listener of signedInListeners) listener();
+    for (const listener of signedInListeners) {
+      listener();
+    }
   };
   // A newer check supersedes an older one still in flight, so a stale answer cannot undo a sign-in.
   let latestCheck = 0;
   let reloadUser = false;
   const check = async () => {
-    if (!auth) return;
+    if (!auth) {
+      return;
+    }
     const id = ++latestCheck;
     try {
       const user = await auth.loadUser();
-      if (id !== latestCheck) return;
-      if (user === null) set(true);
-      else if (expired || reloadUser) {
+      if (id !== latestCheck) {
+        return;
+      }
+      if (user === null) {
+        set(true);
+      } else if (expired || reloadUser) {
         reloadUser = false;
         signedIn();
       }
     } catch {
       // Network error or a failing server: offline is not signed out, and the next check tries again.
       // The signed-in message this check was for is not carried over to a later, unrelated check.
-      if (id === latestCheck) reloadUser = false;
+      if (id === latestCheck) {
+        reloadUser = false;
+      }
     }
   };
   return {
@@ -98,23 +112,36 @@ export function createSessionWatch({
       return () => signedInListeners.delete(listener);
     },
     expire() {
-      if (!auth) return;
+      if (!auth) {
+        return;
+      }
       latestCheck++;
       set(true);
     },
     check,
     signIn() {
-      if (!auth) return;
-      if (isStandaloneIos()) auth.login();
-      else open(`${bffBaseUrl.replace(/\/$/, '')}/bff/login?returnUrl=${encodeURIComponent('/bff/signed-in')}`);
+      if (!auth) {
+        return;
+      }
+      if (isStandaloneIos()) {
+        auth.login();
+      } else {
+        open(
+          `${bffBaseUrl.replace(/\/$/, '')}/bff/login?returnUrl=${encodeURIComponent('/bff/signed-in')}`,
+        );
+      }
     },
     announceSignOut() {
       channel?.postMessage('signed-out');
     },
     start() {
-      if (!auth) return () => undefined;
+      if (!auth) {
+        return () => undefined;
+      }
       const onVisible = () => {
-        if (document.visibilityState === 'visible') void check();
+        if (document.visibilityState === 'visible') {
+          void check();
+        }
       };
       const onOnline = () => void check();
       document.addEventListener('visibilitychange', onVisible);

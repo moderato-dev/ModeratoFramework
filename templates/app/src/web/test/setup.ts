@@ -9,15 +9,18 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
-configure({ asyncUtilTimeout: 4000 });   // the first lazy route of a run can take longer than the default second
+configure({ asyncUtilTimeout: 4000 }); // the first lazy route of a run can take longer than the default second
 
 //#if (signIn)
-const user: BffUserResponse = { sub: 'user-1', name: 'Test User', permissions: [], logoutUrl: '/bff/logout?sid=test' };
+const user: BffUserResponse = {
+  sub: 'user-1',
+  name: 'Test User',
+  permissions: [],
+  logoutUrl: '/bff/logout?sid=test',
+};
 
-/** The BFF as the host answers it (contract of @moderato-dev/shell); MSW is for tests only, development talks to the host. */
 export const server = setupServer(http.get('*/bff/user', () => HttpResponse.json(user)));
 //#else
-/** The host's API for tests (no sign-in: no BFF); MSW is for tests only, development talks to the host. Add handlers per test. */
 export const server = setupServer();
 //#endif
 

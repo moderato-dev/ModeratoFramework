@@ -23,13 +23,18 @@ const browserNames: Readonly<Record<string, string>> = {
 };
 
 const escapeHtml = (text: string) =>
-  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+  text.replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c,
+  );
 
 const compareVersions = (a: string, b: string) => {
   const [x, y] = [a.split('.').map(Number), b.split('.').map(Number)];
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
     const d = (x[i] ?? 0) - (y[i] ?? 0);
-    if (d !== 0) return d;
+    if (d !== 0) {
+      return d;
+    }
   }
   return 0;
 };
@@ -41,7 +46,9 @@ export function supportedBrowsers(query: string | readonly string[], path: strin
     const [id = '', range = ''] = entry.split(' ');
     const version = range.split('-')[0] ?? range;
     const known = oldest.get(id);
-    if (!known || compareVersions(version, known) < 0) oldest.set(id, version);
+    if (!known || compareVersions(version, known) < 0) {
+      oldest.set(id, version);
+    }
   }
   return [...oldest].map(([id, version]) => `${browserNames[id] ?? id} ${version}+`);
 }
@@ -89,7 +96,8 @@ export function moderatoBrowserSupport(options: BrowserSupportOptions = {}): Plu
     name: 'moderato-browser-support',
     configResolved(config) {
       base = config.base;
-      const query = options.browsers ?? browserslist.loadConfig({ path: config.root }) ?? 'defaults';
+      const query =
+        options.browsers ?? browserslist.loadConfig({ path: config.root }) ?? 'defaults';
       const browsers = typeof query === 'string' ? [query] : [...query];
       const unsupportedUrl = `${base}unsupported.html`;
       files = new Map([
@@ -101,7 +109,10 @@ export function moderatoBrowserSupport(options: BrowserSupportOptions = {}): Plu
           ),
         ],
         ['unsupported.js', `location.replace('${unsupportedUrl}');\n`],
-        ['unsupported.html', unsupportedPage(appLanguages(config.root), supportedBrowsers(browsers, config.root))],
+        [
+          'unsupported.html',
+          unsupportedPage(appLanguages(config.root), supportedBrowsers(browsers, config.root)),
+        ],
       ]);
     },
     configureServer(server) {
@@ -118,10 +129,16 @@ export function moderatoBrowserSupport(options: BrowserSupportOptions = {}): Plu
     },
     transformIndexHtml: () => [
       { tag: 'script', attrs: { src: `${base}browser-check.js` }, injectTo: 'head-prepend' },
-      { tag: 'script', attrs: { nomodule: true, src: `${base}unsupported.js` }, injectTo: 'head-prepend' },
+      {
+        tag: 'script',
+        attrs: { nomodule: true, src: `${base}unsupported.js` },
+        injectTo: 'head-prepend',
+      },
     ],
     generateBundle() {
-      for (const [fileName, source] of files) this.emitFile({ type: 'asset', fileName, source });
+      for (const [fileName, source] of files) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
     },
   };
 }

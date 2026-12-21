@@ -11,7 +11,10 @@ export function DemoDetailPage() {
   const { data } = useSuspenseQuery(getDemo(id));
   return (
     <Stack gap="lg">
-      <PageHeader title={data.name} breadcrumbs={[{ label: t('title'), to: '/demo' }, { label: data.name }]} />
+      <PageHeader
+        title={data.name}
+        breadcrumbs={[{ label: t('title'), to: '/demo' }, { label: data.name }]}
+      />
       <DescriptionList items={[{ term: t('column.name'), description: data.name }]} />
     </Stack>
   );

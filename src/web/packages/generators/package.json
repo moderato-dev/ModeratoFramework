@@ -33,6 +33,7 @@
     "@turbo/gen": "2.11.14",
     "@types/node": "24.19.5",
     "eslint": "9.39.5",
+    "prettier": "3.10.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },

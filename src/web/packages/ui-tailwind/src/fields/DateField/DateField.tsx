@@ -20,7 +20,9 @@ import styles from '../fields.module.css';
 import { fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
 
 const toDate = (value: string | null | undefined): CalendarDate | null => {
-  if (!value) return null;
+  if (!value) {
+    return null;
+  }
   try {
     return parseDate(value);
   } catch {
@@ -95,7 +97,9 @@ export function DateField({
                 ›
               </AriaButton>
             </header>
-            <CalendarGrid>{(date) => <CalendarCell date={date} className={styles['calendar__cell']} />}</CalendarGrid>
+            <CalendarGrid>
+              {(date) => <CalendarCell date={date} className={styles['calendar__cell']} />}
+            </CalendarGrid>
           </Calendar>
         </AriaDialog>
       </AriaPopover>

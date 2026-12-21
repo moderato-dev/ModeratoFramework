@@ -53,7 +53,9 @@ function channelPair(): [SessionChannel, SessionChannel] {
   const listeners: [Set<Listener>, Set<Listener>] = [new Set(), new Set()];
   const make = (own: 0 | 1): SessionChannel => ({
     postMessage: (message: SessionMessage) => {
-      for (const listener of listeners[own === 0 ? 1 : 0]) listener({ data: message } as MessageEvent<unknown>);
+      for (const listener of listeners[own === 0 ? 1 : 0]) {
+        listener({ data: message } as MessageEvent<unknown>);
+      }
     },
     addEventListener: (_, listener) => void listeners[own].add(listener),
     close: () => {
@@ -83,7 +85,11 @@ function Editor() {
 }
 
 /** `responses`: what `/bff/user` answers per call; the last one repeats. */
-function setup(responses: (() => Response | Promise<Response>)[], channel?: SessionChannel, standalone = false) {
+function setup(
+  responses: (() => Response | Promise<Response>)[],
+  channel?: SessionChannel,
+  standalone = false,
+) {
   const fetch = vi.fn(() => (responses.length > 1 ? responses.shift()! : responses[0]!)());
   const assign = vi.fn();
   const open = vi.fn();
@@ -93,7 +99,12 @@ function setup(responses: (() => Response | Promise<Response>)[], channel?: Sess
     assign,
     currentLocation: () => '/notes?x=1',
   });
-  const watch = createSessionWatch({ auth, createChannel: () => channel, open, isStandaloneIos: () => standalone });
+  const watch = createSessionWatch({
+    auth,
+    createChannel: () => channel,
+    open,
+    isStandaloneIos: () => standalone,
+  });
   render(
     <ShellProvider
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
@@ -121,7 +132,9 @@ describe('The session-expired dialog', () => {
 
     backInTheTab();
 
-    expect(await screen.findByRole('alertdialog', { name: 'You have been signed out' })).toBeTruthy();
+    expect(
+      await screen.findByRole('alertdialog', { name: 'You have been signed out' }),
+    ).toBeTruthy();
     expect(screen.getByLabelText('Note')).toHaveValue('draft');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(open).toHaveBeenCalledWith('/bff/login?returnUrl=%2Fbff%2Fsigned-in');
@@ -205,7 +218,10 @@ describe('The session-expired dialog', () => {
   });
 
   it('treats a network error as offline, not signed out', async () => {
-    const { fetch } = setup([() => json(user), () => Promise.reject(new TypeError('Failed to fetch'))]);
+    const { fetch } = setup([
+      () => json(user),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+    ]);
     await screen.findByLabelText('Note');
 
     backInTheTab();
@@ -248,7 +264,10 @@ describe('The session-expired dialog', () => {
     const [mine, other] = channelPair();
     let answer: (response: Response) => void = () => undefined;
     const fetch = vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)));
-    const watch = createSessionWatch({ auth: createBffAuth({ bffBaseUrl: '', fetch }), createChannel: () => mine });
+    const watch = createSessionWatch({
+      auth: createBffAuth({ bffBaseUrl: '', fetch }),
+      createChannel: () => mine,
+    });
     const stop = watch.start();
 
     const pending = watch.check();
@@ -262,9 +281,15 @@ describe('The session-expired dialog', () => {
 
   it('a later check does not reload the user after a signed-in message whose check failed on the network', async () => {
     const [mine, other] = channelPair();
-    const responses = [() => Promise.reject(new TypeError('Failed to fetch')), () => Promise.resolve(json(user))];
+    const responses = [
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      () => Promise.resolve(json(user)),
+    ];
     const fetch = vi.fn(() => responses.shift()?.() ?? Promise.resolve(json(user)));
-    const watch = createSessionWatch({ auth: createBffAuth({ bffBaseUrl: '', fetch }), createChannel: () => mine });
+    const watch = createSessionWatch({
+      auth: createBffAuth({ bffBaseUrl: '', fetch }),
+      createChannel: () => mine,
+    });
     const reloaded = vi.fn();
     watch.onSignedIn(reloaded);
     const stop = watch.start();
@@ -294,8 +319,12 @@ describe('startApp', () => {
       'fetch',
       vi.fn((input: Request | string) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (url.endsWith('/config.json')) return Promise.resolve(Response.json({ apiBaseUrl: 'https://api.example' }));
-        if (url.endsWith('/bff/user')) return Promise.resolve(json(user));
+        if (url.endsWith('/config.json')) {
+          return Promise.resolve(Response.json({ apiBaseUrl: 'https://api.example' }));
+        }
+        if (url.endsWith('/bff/user')) {
+          return Promise.resolve(json(user));
+        }
         return Promise.resolve(
           Response.json(
             { status: 401, title: 'Unauthorized' },
@@ -306,7 +335,9 @@ describe('startApp', () => {
     );
     const queryClient = createShellQueryClient();
     const router = createAppRouter(
-      rootRoute.addChildren([createRoute({ getParentRoute: () => rootRoute, path: '/', component: Editor })]),
+      rootRoute.addChildren([
+        createRoute({ getParentRoute: () => rootRoute, path: '/', component: Editor }),
+      ]),
       queryClient,
       { history: createMemoryHistory({ initialEntries: ['/'] }) },
     );
@@ -316,7 +347,9 @@ describe('startApp', () => {
 
     await appFetch('/ping').catch(() => undefined);
 
-    expect(await screen.findByRole('alertdialog', { name: 'You have been signed out' })).toBeTruthy();
+    expect(
+      await screen.findByRole('alertdialog', { name: 'You have been signed out' }),
+    ).toBeTruthy();
     vi.unstubAllGlobals();
   });
 });

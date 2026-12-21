@@ -16,7 +16,9 @@ export const RadioGroupStates: Story = {
   render: () => (
     <Stack gap="lg">
       <Controlled<string | null> initial="current">
-        {(v, set) => <RadioGroup name="type" label="Account type" options={options} value={v} onChange={set} />}
+        {(v, set) => (
+          <RadioGroup name="type" label="Account type" options={options} value={v} onChange={set} />
+        )}
       </Controlled>
       <Controlled<string | null> initial={null}>
         {(v, set) => (

@@ -24,7 +24,9 @@ export function parameterTypes(message: MessageFormatElement[]): Map<string, Par
   const visit = (elements: MessageFormatElement[]): void => {
     for (const element of elements) {
       const kind = kindOf[element.type];
-      if (!kind || !('value' in element) || typeof element.value !== 'string') continue;
+      if (!kind || !('value' in element) || typeof element.value !== 'string') {
+        continue;
+      }
       let info = result.get(element.value);
       if (!info) {
         info = { name: element.value, kinds: new Set(), selectKeys: [] };
@@ -33,8 +35,9 @@ export function parameterTypes(message: MessageFormatElement[]): Map<string, Par
       info.kinds.add(kind);
       if (element.type === TYPE.select || element.type === TYPE.plural) {
         for (const [key, option] of Object.entries(element.options)) {
-          if (element.type === TYPE.select && key !== 'other' && !info.selectKeys.includes(key))
+          if (element.type === TYPE.select && key !== 'other' && !info.selectKeys.includes(key)) {
             info.selectKeys.push(key);
+          }
           visit(option.value);
         }
       }

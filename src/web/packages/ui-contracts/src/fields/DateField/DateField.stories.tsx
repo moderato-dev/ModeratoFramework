@@ -25,7 +25,13 @@ export const DateFieldStates: Story = {
           />
         )}
       </Controlled>
-      <DateField name="disabled" label="Disabled" value="2026-01-01" onChange={() => undefined} isDisabled />
+      <DateField
+        name="disabled"
+        label="Disabled"
+        value="2026-01-01"
+        onChange={() => undefined}
+        isDisabled
+      />
     </Stack>
   ),
 };

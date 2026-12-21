@@ -30,7 +30,9 @@ export function UnsavedChangesGuard({ form, when }: UnsavedChangesGuardProps) {
     <Dialog
       isOpen={blocker.status === 'blocked'}
       onOpenChange={(open) => {
-        if (!open) blocker.reset?.();
+        if (!open) {
+          blocker.reset?.();
+        }
       }}
       role="alertdialog"
       title={text.title}

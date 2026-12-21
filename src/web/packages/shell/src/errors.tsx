@@ -10,7 +10,8 @@ export function ProblemView({ error, onRetry }: { error: unknown; onRetry?: () =
   const { messages } = useShell();
   const formatKey = useMessageKeyFormatter();
   const traceId = isApiProblem(error) ? error.traceId : undefined;
-  const canRetry = onRetry && (!isApiProblem(error) || error.kind === 'network' || error.kind === 'server');
+  const canRetry =
+    onRetry && (!isApiProblem(error) || error.kind === 'network' || error.kind === 'server');
   return (
     <Alert
       tone="danger"
@@ -51,7 +52,9 @@ export class ErrorBoundary extends Component<BoundaryProps, { error: unknown; ha
   };
 
   override render() {
-    if (!this.state.hasError) return this.props.children;
+    if (!this.state.hasError) {
+      return this.props.children;
+    }
     return this.props.fallback ? (
       this.props.fallback(this.state.error, this.reset)
     ) : (

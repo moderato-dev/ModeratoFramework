@@ -10,7 +10,9 @@ import { useContract, useContractComponent } from './provider.js';
 type NonGeneric = Exclude<ContractName, 'Table'>;
 type AnyProps = Record<string, unknown>;
 
-function contract<K extends NonGeneric>(name: K): (props: ComponentProps<UiComponents[K]>) => ReactNode {
+function contract<K extends NonGeneric>(
+  name: K,
+): (props: ComponentProps<UiComponents[K]>) => ReactNode {
   const Contract = (props: ComponentProps<UiComponents[K]>) =>
     createElement(useContractComponent(name), props as AnyProps);
   Contract.displayName = name;

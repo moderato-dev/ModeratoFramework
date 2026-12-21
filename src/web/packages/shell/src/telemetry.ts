@@ -2,7 +2,14 @@ import { isApiProblem, type ApiProblem } from '@moderato-dev/api';
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
 
 export type TelemetryEvent =
-  | { kind: 'web-vital'; name: Metric['name']; value: number; rating: Metric['rating']; id: string; page: string }
+  | {
+      kind: 'web-vital';
+      name: Metric['name'];
+      value: number;
+      rating: Metric['rating'];
+      id: string;
+      page: string;
+    }
   | {
       kind: 'problem';
       status: number;
@@ -20,8 +27,15 @@ const page = () => (typeof location === 'undefined' ? '' : location.pathname);
 
 export function createTelemetrySink(endpoint: string | undefined): TelemetrySink {
   return (event) => {
-    if (endpoint && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      navigator.sendBeacon(endpoint, new Blob([JSON.stringify(event)], { type: 'application/json' }));
+    if (
+      endpoint &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.sendBeacon === 'function'
+    ) {
+      navigator.sendBeacon(
+        endpoint,
+        new Blob([JSON.stringify(event)], { type: 'application/json' }),
+      );
       return;
     }
     const log = event.kind === 'web-vital' ? console.debug : console.warn;
@@ -34,9 +48,14 @@ export function createTelemetrySink(endpoint: string | undefined): TelemetrySink
  * backend's `traceId` so a support request finds the server trace. `sessionEnds: false` (an app without sign-in): a 401
  * is no ended session, so it is logged too.
  */
-export function problemLogger(sink: TelemetrySink, { sessionEnds = true } = {}): (problem: ApiProblem) => void {
+export function problemLogger(
+  sink: TelemetrySink,
+  { sessionEnds = true } = {},
+): (problem: ApiProblem) => void {
   return (problem) => {
-    if (problem.kind === 'network' || (sessionEnds && problem.status === 401)) return;
+    if (problem.kind === 'network' || (sessionEnds && problem.status === 401)) {
+      return;
+    }
     sink({
       kind: 'problem',
       status: problem.status,
@@ -51,8 +70,14 @@ export function problemLogger(sink: TelemetrySink, { sessionEnds = true } = {}):
 /** Reports an unexpected error caught by an error boundary (API problems are logged where they occur). */
 export function errorLogger(sink: TelemetrySink): (error: unknown) => void {
   return (error) => {
-    if (isApiProblem(error)) return;
-    sink({ kind: 'error', message: error instanceof Error ? error.message : String(error), page: page() });
+    if (isApiProblem(error)) {
+      return;
+    }
+    sink({
+      kind: 'error',
+      message: error instanceof Error ? error.message : String(error),
+      page: page(),
+    });
   };
 }
 
@@ -87,7 +112,9 @@ export const newTraceparent = (): string => `00-${hex(16)}-${hex(8)}-01`;
 export function withTraceparent(fetchImpl: typeof fetch): typeof fetch {
   return (input, init) => {
     const request = new Request(input, init);
-    if (!request.headers.has('traceparent')) request.headers.set('traceparent', newTraceparent());
+    if (!request.headers.has('traceparent')) {
+      request.headers.set('traceparent', newTraceparent());
+    }
     return fetchImpl(request);
   };
 }

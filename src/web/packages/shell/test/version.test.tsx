@@ -10,7 +10,15 @@ import { testComponents } from './ui.js';
 const components = {
   ...testComponents,
   Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  Alert: ({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) => (
+  Alert: ({
+    title,
+    children,
+    actions,
+  }: {
+    title?: string;
+    children: ReactNode;
+    actions?: ReactNode;
+  }) => (
     <div role="status">
       <strong>{title}</strong>
       {children}

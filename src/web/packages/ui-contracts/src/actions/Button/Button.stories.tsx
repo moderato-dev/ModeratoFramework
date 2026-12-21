@@ -17,4 +17,6 @@ export const Ghost: Story = { args: { variant: 'ghost', children: 'Cancel' } };
 export const Small: Story = { args: { size: 'sm' } };
 export const Disabled: Story = { args: { variant: 'primary', isDisabled: true } };
 export const Pending: Story = { args: { variant: 'primary', isPending: true } };
-export const IconOnly: Story = { args: { 'aria-label': 'Close', children: <span aria-hidden="true">×</span> } };
+export const IconOnly: Story = {
+  args: { 'aria-label': 'Close', children: <span aria-hidden="true">×</span> },
+};

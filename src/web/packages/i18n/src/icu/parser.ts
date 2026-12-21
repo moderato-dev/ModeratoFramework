@@ -13,7 +13,10 @@ export function parseIcu(pattern: string): ParseResult {
   } catch (e) {
     const location = (e as { location?: { start: { offset: number } } }).location;
     return {
-      error: { position: location?.start.offset ?? 0, reason: e instanceof Error ? e.message : String(e) },
+      error: {
+        position: location?.start.offset ?? 0,
+        reason: e instanceof Error ? e.message : String(e),
+      },
     };
   }
 }

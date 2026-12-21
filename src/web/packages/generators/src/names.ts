@@ -20,7 +20,9 @@ export function validateFeatureName(input: string): true | string {
 
 export function featureNames(input: string): FeatureNames {
   const kebab = input.trim().replace(/^features-/, '');
-  if (validateFeatureName(kebab) !== true) throw new Error(`Invalid feature name "${input}".`);
+  if (validateFeatureName(kebab) !== true) {
+    throw new Error(`Invalid feature name "${input}".`);
+  }
   const words = kebab.split('-');
   const pascal = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
   const title = words.join(' ');
@@ -33,4 +35,5 @@ export function featureNames(input: string): FeatureNames {
 }
 
 /** `CustomerNotes` → `customer-notes`: the module's URL segment and its folder in the API client. */
-export const kebabOf = (pascal: string) => pascal.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '-').toLowerCase();
+export const kebabOf = (pascal: string) =>
+  pascal.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '-').toLowerCase();

@@ -20,7 +20,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), copyTheme()],
   css: { modules: { generateScopedName: 'mdr-[local]-[hash:base64:5]' } },
   build: {
-    lib: { entry: here('./src/index.ts'), formats: ['es'], fileName: 'index', cssFileName: 'styles' },
+    lib: {
+      entry: here('./src/index.ts'),
+      formats: ['es'],
+      fileName: 'index',
+      cssFileName: 'styles',
+    },
     rolldownOptions: {
       external: [
         /^react(\/|$)/,

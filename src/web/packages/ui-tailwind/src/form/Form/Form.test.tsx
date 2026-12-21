@@ -16,7 +16,14 @@ function OpenAccount({ onSubmit }: { onSubmit: () => void }) {
       }}
       summary={<ErrorSummary title="There is a problem" errors={errors} />}
     >
-      <TextField name="name" label="Account name" value="" onChange={vi.fn()} isRequired error={errors[0]?.message} />
+      <TextField
+        name="name"
+        label="Account name"
+        value=""
+        onChange={vi.fn()}
+        isRequired
+        error={errors[0]?.message}
+      />
       <Button type="submit">Open</Button>
     </Form>
   );

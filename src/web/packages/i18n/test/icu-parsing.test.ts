@@ -6,7 +6,10 @@ import { parameterTypes, parseIcu } from '../src/icu/index.js';
 // Invalid patterns shared with the backend (Moderato.Localization.Tests, FormattingTheSharedCases).
 const shared = JSON.parse(
   readFileSync(
-    new URL('../../../../../tests/Shared/LocalizationContract/icu-formatting.json', import.meta.url),
+    new URL(
+      '../../../../../tests/Shared/LocalizationContract/icu-formatting.json',
+      import.meta.url,
+    ),
     'utf8',
   ),
 ) as { invalid: string[] };
@@ -19,19 +22,31 @@ describe('parsing an ICU message', () => {
     ['{d, date} {d, date, short} {t, time, full}', ['d', 't']],
     ['{count, plural, =0 {none} one {# item} other {# items of {owner}}}', ['count', 'owner']],
     ['{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}', ['place']],
-    ['{reason, select, empty {Required.} tooLong {Too long.} other {Invalid {name}.}}', ['reason', 'name']],
+    [
+      '{reason, select, empty {Required.} tooLong {Too long.} other {Invalid {name}.}}',
+      ['reason', 'name'],
+    ],
     ['{count, plural, offset:1 one {you} other {you and # others}}', ['count']],
     ["It''s '{literal}' text", []],
-  ])('a valid message lists its placeholders in order of appearance: %s', (pattern, placeholders) => {
-    const result = parseIcu(pattern);
-    expect(result.error).toBeUndefined();
-    expect([...parameterTypes(result.message ?? []).keys()]).toEqual(placeholders);
-  });
+  ])(
+    'a valid message lists its placeholders in order of appearance: %s',
+    (pattern, placeholders) => {
+      const result = parseIcu(pattern);
+      expect(result.error).toBeUndefined();
+      expect([...parameterTypes(result.message ?? []).keys()]).toEqual(placeholders);
+    },
+  );
 
   it('records how each placeholder is used and the select keys', () => {
-    const result = parseIcu('{s, select, a {{n, number}} b {{d, date}} other {{n, plural, other {#}}}}');
+    const result = parseIcu(
+      '{s, select, a {{n, number}} b {{d, date}} other {{n, plural, other {#}}}}',
+    );
     const types = parameterTypes(result.message ?? []);
-    expect(types.get('s')).toEqual({ name: 's', kinds: new Set(['select']), selectKeys: ['a', 'b'] });
+    expect(types.get('s')).toEqual({
+      name: 's',
+      kinds: new Set(['select']),
+      selectKeys: ['a', 'b'],
+    });
     expect(types.get('n')?.kinds).toEqual(new Set(['number', 'plural']));
     expect(types.get('d')?.kinds).toEqual(new Set(['date']));
   });

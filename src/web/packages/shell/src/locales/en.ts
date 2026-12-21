@@ -21,7 +21,8 @@ export const en = {
   'colorScheme.light': 'Light',
   'colorScheme.dark': 'Dark',
   'sessionExpired.title': 'You have been signed out',
-  'sessionExpired.body': 'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
+  'sessionExpired.body':
+    'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
   'sessionExpired.signIn': 'Sign in',
   'newVersion.title': 'A new version is available',
   'newVersion.body': 'Save your work, then refresh to use it.',

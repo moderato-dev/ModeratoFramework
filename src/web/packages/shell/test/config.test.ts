@@ -11,7 +11,9 @@ describe('Runtime config', () => {
   });
 
   it('keeps app-specific settings and trims a trailing slash from the BFF url', () => {
-    expect(parseRuntimeConfig({ apiBaseUrl: '/api', bffBaseUrl: 'https://app.example/', support: 'x' })).toMatchObject({
+    expect(
+      parseRuntimeConfig({ apiBaseUrl: '/api', bffBaseUrl: 'https://app.example/', support: 'x' }),
+    ).toMatchObject({
       bffBaseUrl: 'https://app.example',
       support: 'x',
     });
@@ -29,8 +31,13 @@ describe('Runtime config', () => {
 
   it('is loaded without the HTTP cache', async () => {
     const fetch = vi.fn(() => Promise.resolve(Response.json({ apiBaseUrl: '/api' })));
-    await expect(loadRuntimeConfig('/config.json', fetch)).resolves.toMatchObject({ apiBaseUrl: '/api' });
-    expect(fetch).toHaveBeenCalledWith('/config.json', expect.objectContaining({ cache: 'no-store' }));
+    await expect(loadRuntimeConfig('/config.json', fetch)).resolves.toMatchObject({
+      apiBaseUrl: '/api',
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      '/config.json',
+      expect.objectContaining({ cache: 'no-store' }),
+    );
   });
 
   it('fails clearly when config.json is missing', async () => {

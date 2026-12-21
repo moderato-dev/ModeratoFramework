@@ -6,7 +6,9 @@ const internetExplorer = 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:1
 function cspViolations(page: Page): string[] {
   const violations: string[] = [];
   page.on('console', (message) => {
-    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+    if (/Content Security Policy/i.test(message.text())) {
+      violations.push(message.text());
+    }
   });
   return violations;
 }
@@ -25,13 +27,17 @@ test.describe('Browser support', { tag: '@browser' }, () => {
   test.describe('an unsupported browser', () => {
     test.use({ userAgent: internetExplorer });
 
-    test('goes to the page that lists the supported browsers, without a CSP violation', async ({ page }) => {
+    test('goes to the page that lists the supported browsers, without a CSP violation', async ({
+      page,
+    }) => {
       const violations = cspViolations(page);
 
       await page.goto('/');
 
       await expect(page).toHaveURL(/\/unsupported\.html$/);
-      await expect(page.getByRole('heading', { name: 'This browser is not supported' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'This browser is not supported' }),
+      ).toBeVisible();
       await expect(page.getByRole('listitem').first()).toBeVisible();
       expect(violations).toEqual([]);
     });

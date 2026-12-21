@@ -23,10 +23,23 @@ export const NumberFieldStates: Story = {
       </Controlled>
       <Controlled<number | null> initial={null}>
         {(v, set) => (
-          <NumberField name="limit" label="Daily limit" value={v} onChange={set} isRequired error="Enter a limit." />
+          <NumberField
+            name="limit"
+            label="Daily limit"
+            value={v}
+            onChange={set}
+            isRequired
+            error="Enter a limit."
+          />
         )}
       </Controlled>
-      <NumberField name="disabled" label="Disabled" value={3} onChange={() => undefined} isDisabled />
+      <NumberField
+        name="disabled"
+        label="Disabled"
+        value={3}
+        onChange={() => undefined}
+        isDisabled
+      />
     </Stack>
   ),
 };

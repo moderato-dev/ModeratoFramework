@@ -21,17 +21,30 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** Validates the raw JSON and applies defaults; the message names every problem at once. */
 export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
-  if (!isRecord(raw)) throw new RuntimeConfigError('config.json must contain a JSON object.');
+  if (!isRecord(raw)) {
+    throw new RuntimeConfigError('config.json must contain a JSON object.');
+  }
   const problems: string[] = [];
   const { apiBaseUrl, bffBaseUrl = '', idleTimeoutMinutes = 0, telemetryEndpoint } = raw;
-  if (typeof apiBaseUrl !== 'string' || apiBaseUrl === '') problems.push('apiBaseUrl must be a non-empty string');
-  if (typeof bffBaseUrl !== 'string') problems.push('bffBaseUrl must be a string');
-  if (typeof idleTimeoutMinutes !== 'number' || !Number.isFinite(idleTimeoutMinutes) || idleTimeoutMinutes < 0) {
+  if (typeof apiBaseUrl !== 'string' || apiBaseUrl === '') {
+    problems.push('apiBaseUrl must be a non-empty string');
+  }
+  if (typeof bffBaseUrl !== 'string') {
+    problems.push('bffBaseUrl must be a string');
+  }
+  if (
+    typeof idleTimeoutMinutes !== 'number' ||
+    !Number.isFinite(idleTimeoutMinutes) ||
+    idleTimeoutMinutes < 0
+  ) {
     problems.push('idleTimeoutMinutes must be a number ≥ 0');
   }
-  if (telemetryEndpoint !== undefined && typeof telemetryEndpoint !== 'string')
+  if (telemetryEndpoint !== undefined && typeof telemetryEndpoint !== 'string') {
     problems.push('telemetryEndpoint must be a string');
-  if (problems.length > 0) throw new RuntimeConfigError(`Invalid config.json: ${problems.join('; ')}.`);
+  }
+  if (problems.length > 0) {
+    throw new RuntimeConfigError(`Invalid config.json: ${problems.join('; ')}.`);
+  }
   return {
     ...raw,
     apiBaseUrl: apiBaseUrl as string,
@@ -41,8 +54,16 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
 }
 
 /** Fetches `/config.json` without caching, so a redeployed config applies on the next load. */
-export async function loadRuntimeConfig(url = '/config.json', fetchImpl: typeof fetch = fetch): Promise<RuntimeConfig> {
-  const response = await fetchImpl(url, { cache: 'no-store', headers: { accept: 'application/json' } });
-  if (!response.ok) throw new RuntimeConfigError(`Could not load ${url}: HTTP ${String(response.status)}.`);
+export async function loadRuntimeConfig(
+  url = '/config.json',
+  fetchImpl: typeof fetch = fetch,
+): Promise<RuntimeConfig> {
+  const response = await fetchImpl(url, {
+    cache: 'no-store',
+    headers: { accept: 'application/json' },
+  });
+  if (!response.ok) {
+    throw new RuntimeConfigError(`Could not load ${url}: HTTP ${String(response.status)}.`);
+  }
   return parseRuntimeConfig(await response.json());
 }
