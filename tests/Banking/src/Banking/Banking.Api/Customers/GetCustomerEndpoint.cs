@@ -12,7 +12,9 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Customers;
 
-/// <summary><c>GET</c>/<c>HEAD /api/banking/customers/{customerId}</c>: the customer, with its version as <c>ETag</c>.</summary>
+/// <summary>
+/// <c>GET</c>/<c>HEAD /api/banking/customers/{customerId}</c>: the customer, with its version as <c>ETag</c>.
+/// </summary>
 public sealed class GetCustomerEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -20,7 +22,8 @@ public sealed class GetCustomerEndpoint : IEndpoint
         app.MapGetAndHead("/customers/{customerId}",
             ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+                handler.HandleAsync(customerId, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetCustomer")
            .WithSummary("Reads a customer.")
            .RequireAuthorization(BankingPermissions.CustomersRead)

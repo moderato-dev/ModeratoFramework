@@ -13,5 +13,11 @@ namespace Reservations.Domain.Orders.Events;
 /// <param name="Seats">The seats sold.</param>
 /// <param name="PaidAt">When.</param>
 public sealed record OrderPaid(
-    OrderId OrderId, PerformanceId PerformanceId, Guid PaymentId, int AmountInCents, string Currency, IReadOnlyList<string> Seats, DateTimeOffset PaidAt)
+    OrderId OrderId,
+    PerformanceId PerformanceId,
+    Guid PaymentId,
+    int AmountInCents,
+    string Currency,
+    IReadOnlyList<string> Seats,
+    DateTimeOffset PaidAt)
     : IDomainEvent;

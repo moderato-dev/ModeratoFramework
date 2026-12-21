@@ -6,8 +6,13 @@ using MvcProblemDetails = Microsoft.AspNetCore.Mvc.ProblemDetails;
 
 namespace Moderato.AspNetCore.ProblemDetails;
 
-/// <summary>Builds the problems; ASP.NET Core writes them (<c>IProblemDetailsService</c> adds <c>traceId</c>).</summary>
-internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<ModeratoProblemDetailsOptions> options) : IProblemFactory
+/// <summary>
+/// Builds the problems; ASP.NET Core writes them (<c>IProblemDetailsService</c> adds <c>traceId</c>).
+/// </summary>
+internal sealed class ProblemFactory(
+    DomainErrorLocalizer localizer,
+    IOptions<ModeratoProblemDetailsOptions> options
+) : IProblemFactory
 {
     public IResult From<TError>(TError domainError)
         where TError : notnull
@@ -55,17 +60,19 @@ internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<Mo
         InvalidError => StatusCodes.Status400BadRequest,
         ConcurrencyError => StatusCodes.Status409Conflict,
         _ => throw new ArgumentException(
-            $"{error.GetType().Name} derives from no error kind (NotFoundError, InvalidReferenceError, StateConflictError, RuleViolationError, InvalidError, ConcurrencyError): MOD0107.",
+            $"{error.GetType().Name} derives from no error kind (NotFoundError, InvalidReferenceError, "
+            + "StateConflictError, RuleViolationError, InvalidError, ConcurrencyError): MOD0107.",
             nameof(error)),
     };
 
     private string? TypeOf(DomainError error) =>
         options.Value.ErrorTypeBaseUri is { } baseUri ? ProblemTypes.Of(baseUri, error.Code) : null;
 
-    internal static Dictionary<string, object?> Extensions(LocalizedDomainError localized) => new(StringComparer.Ordinal)
-    {
-        [ProblemMembers.Code] = localized.Code,
-        [ProblemMembers.MessageKey] = localized.MessageKey,
-        [ProblemMembers.Parameters] = localized.Parameters,
-    };
+    internal static Dictionary<string, object?> Extensions(LocalizedDomainError localized) =>
+        new(StringComparer.Ordinal)
+        {
+            [ProblemMembers.Code] = localized.Code,
+            [ProblemMembers.MessageKey] = localized.MessageKey,
+            [ProblemMembers.Parameters] = localized.Parameters,
+        };
 }

@@ -9,4 +9,9 @@ namespace Payments.Domain.Payments.Events;
 /// <param name="AmountInCents">The amount refunded.</param>
 /// <param name="Currency">ISO 4217.</param>
 /// <param name="RefundedAt">When, UTC.</param>
-public sealed record PaymentRefunded(PaymentId PaymentId, OrderId OrderId, int AmountInCents, string Currency, DateTimeOffset RefundedAt) : IDomainEvent;
+public sealed record PaymentRefunded(
+    PaymentId PaymentId,
+    OrderId OrderId,
+    int AmountInCents,
+    string Currency,
+    DateTimeOffset RefundedAt) : IDomainEvent;

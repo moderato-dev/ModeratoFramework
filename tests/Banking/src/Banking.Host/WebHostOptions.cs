@@ -1,14 +1,18 @@
 namespace Banking.Host;
 
-/// <summary>The host's own settings (section <see cref="Section"/>), validated on start. The adapters' settings live in their own sections.</summary>
+/// <summary>
+/// The host's own settings (section <see cref="Section"/>), validated on start. The adapters' settings live in their
+/// own sections.
+/// </summary>
 public sealed class WebHostOptions
 {
     /// <summary>The configuration section.</summary>
     public const string Section = "Host";
 
     /// <summary>
-    /// In-memory jobs only: <see langword="false"/> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
-    /// <c>UseInMemory</c> options are code-only, unlike the relay's <c>IsEnabled</c>.
+    /// In-memory jobs only: <see langword="false"/> stops the background worker, so tests run due jobs themselves
+    /// (<c>InMemoryJobs.AdvanceAsync</c>). <c>UseInMemory</c> options are code-only, unlike the relay's
+    /// <c>IsEnabled</c>.
     /// </summary>
     public bool IsJobsWorkerEnabled { get; set; } = true;
 

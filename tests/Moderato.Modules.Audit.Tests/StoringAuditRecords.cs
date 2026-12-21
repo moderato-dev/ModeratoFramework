@@ -4,12 +4,16 @@ using Moderato.Modules.Audit.Tests.Fixtures;
 namespace Moderato.Modules.Audit.Tests;
 
 /// <summary>
-/// The audit module receives records at least once, from the relay in host scope; the pump restores the tenant of the message.
-/// Each record is stored exactly once, with the tenant it carries; a record that does not fit its message is dead-lettered.
+/// The audit module receives records at least once, from the relay in host scope; the pump restores the tenant of the
+/// message. Each record is stored exactly once, with the tenant it carries; a record that does not fit its message is
+/// dead-lettered.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StoringAuditRecords(AuditDatabase database) : IClassFixture<AuditDatabase>, IAsyncLifetime
+public sealed class StoringAuditRecords(
+    AuditDatabase database
+) : IClassFixture<AuditDatabase>,
+    IAsyncLifetime
 {
     private AuditApp _app = null!;
 
@@ -128,5 +132,7 @@ public sealed class StoringAuditRecords(AuditDatabase database) : IClassFixture<
         database.ScalarAsync<int>("SELECT COUNT(*) FROM audit.AuditRecords WHERE RecordId = @id", ("@id", recordId));
 
     private async Task<string?> TenantOfAsync(Guid recordId) =>
-        await database.ScalarAsync<object>("SELECT TenantId FROM audit.AuditRecords WHERE RecordId = @id", ("@id", recordId)) as string;
+        await database.ScalarAsync<object>(
+            "SELECT TenantId FROM audit.AuditRecords WHERE RecordId = @id",
+            ("@id", recordId)) as string;
 }

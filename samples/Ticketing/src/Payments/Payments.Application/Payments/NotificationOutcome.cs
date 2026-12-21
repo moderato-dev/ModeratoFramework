@@ -1,6 +1,8 @@
 namespace Payments.Application.Payments;
 
-/// <summary>What a PSP notification did. Every outcome is acknowledged to the PSP (200): retrying would not change it.</summary>
+/// <summary>
+/// What a PSP notification did. Every outcome is acknowledged to the PSP (200): retrying would not change it.
+/// </summary>
 public enum NotificationOutcome
 {
     /// <summary>Applied: the payment changed (succeeded or failed).</summary>

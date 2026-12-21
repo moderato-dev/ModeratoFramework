@@ -32,7 +32,11 @@ public sealed class TheAuditRecordedIntegrationEvent
         EntityId = "17",
         Action = AuditAction.Changed,
         EventKey = "audit.events.account-renamed",
-        Changes = [new AuditFieldChange("name", "Savings", "Holiday savings"), new AuditFieldChange("closedOn", null, new DateOnly(2026, 12, 10)), AuditFieldChange.ValueExcluded("iban")],
+        Changes = [
+            new AuditFieldChange("name", "Savings", "Holiday savings"),
+            new AuditFieldChange("closedOn", null, new DateOnly(2026, 12, 10)),
+            AuditFieldChange.ValueExcluded("iban")
+        ],
     };
 
     [Fact]
@@ -40,10 +44,14 @@ public sealed class TheAuditRecordedIntegrationEvent
     {
         var json = JsonSerializer.Serialize(AuditRecordedIntegrationEvent.From(Record), JsonSerializerOptions.Web);
 
-        var back = JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>(json, JsonSerializerOptions.Web)!.ToAuditRecord();
+        var back = JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>(
+            json,
+            JsonSerializerOptions.Web)!.ToAuditRecord();
 
         Assert.Equal(Record with { ScopeParameters = back.ScopeParameters, Changes = back.Changes }, back);
-        Assert.Equal(Record.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal), back.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal));
+        Assert.Equal(
+            Record.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal),
+            back.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal));
         Assert.Equal(Record.Changes, back.Changes);
     }
 
@@ -54,25 +62,47 @@ public sealed class TheAuditRecordedIntegrationEvent
 
         Assert.Equal(
             [
-                ("amount", "number", "12.50"), ("at", "timestamp", "2026-12-10T09:00:00.0000000+01:00"), ("count", "wholeNumber", "7"),
-                ("id", "identifier", Record.ScopeParameters["id"].Value.ToString()!), ("isClosed", "flag", "false"), ("on", "date", "2026-12-10"),
+                ("amount", "number", "12.50"),
+                ("at", "timestamp", "2026-12-10T09:00:00.0000000+01:00"),
+                ("count", "wholeNumber", "7"),
+                ("id", "identifier", Record.ScopeParameters["id"].Value.ToString()!),
+                ("isClosed", "flag", "false"),
+                ("on", "date", "2026-12-10"),
                 ("text", "text", "Holiday savings"),
             ],
-            message.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => (p.Key, p.Value.Kind, p.Value.Value)));
+            message.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal).Select(
+                p => (p.Key, p.Value.Kind, p.Value.Value)));
     }
 
     [Fact]
     public void Writes_the_documented_JSON_names()
     {
-        using var json = JsonDocument.Parse(JsonSerializer.Serialize(AuditRecordedIntegrationEvent.From(Record), JsonSerializerOptions.Web));
+        using var json = JsonDocument.Parse(
+            JsonSerializer.Serialize(AuditRecordedIntegrationEvent.From(Record), JsonSerializerOptions.Web));
 
         Assert.Equal(
-            ["recordId", "scopeId", "parentScopeId", "scopeKey", "scopeParameters", "traceId", "userId", "tenantId", "occurredAt", "module",
-             "entityType", "entityId", "action", "eventKey", "changes"],
+            [
+                "recordId",
+                "scopeId",
+                "parentScopeId",
+                "scopeKey",
+                "scopeParameters",
+                "traceId",
+                "userId",
+                "tenantId",
+                "occurredAt",
+                "module",
+                "entityType",
+                "entityId",
+                "action",
+                "eventKey",
+                "changes"],
             json.RootElement.EnumerateObject().Select(p => p.Name));
         Assert.Equal("changed", json.RootElement.GetProperty("action").GetString());
         var excluded = json.RootElement.GetProperty("changes")[2];
-        Assert.Equal("""{"field":"iban","oldValue":null,"newValue":null,"isValueExcluded":true}""", excluded.GetRawText());
+        Assert.Equal(
+            """{"field":"iban","oldValue":null,"newValue":null,"isValueExcluded":true}""",
+            excluded.GetRawText());
     }
 
     [Fact]

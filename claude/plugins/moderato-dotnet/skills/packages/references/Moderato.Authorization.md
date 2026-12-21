@@ -16,8 +16,9 @@ public static class AccountOperations
 }
 
 // Banking.Application/Accounts/AccountAuthorizationHandler.cs — One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler (scoped).
-public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
-    : AuthorizationHandler<OperationAuthorizationRequirement, Account>
+public sealed class AccountAuthorizationHandler(
+    ICustomerRepository customers
+) : AuthorizationHandler<OperationAuthorizationRequirement, Account>
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Account resource)
@@ -31,16 +32,22 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
 
     private async Task<bool> IsHolderAsync(AuthorizationHandlerContext context, Account account) =>
         context.User.FindUserId() is { } userId
-        && string.Equals((await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId, userId, StringComparison.Ordinal);
+        && string.Equals(
+            (await customers.GetAsync(account.CustomerId, CancellationToken.None))?.OnlineBankingUserId,
+            userId,
+            StringComparison.Ordinal);
 }
 
 // Banking.Application/Accounts/GetAccountHandler.cs — The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
-    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
+    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(
+        AccountId accountId,
+        CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null || !await authorization.CanAsync(user.Principal, account, AccountOperations.Read))

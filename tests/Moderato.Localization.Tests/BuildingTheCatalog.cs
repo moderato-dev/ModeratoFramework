@@ -47,7 +47,11 @@ public sealed class BuildingTheCatalog
     {
         var catalog = Load(
             Framework("Moderato.Localization", "en", """{ "concurrency.conflict": "Framework text." }"""),
-            new LocaleSource("overlay/en.json", "en", Open("""{ "concurrency.conflict": "App text." }"""), LocaleSourceKind.Overlay));
+            new LocaleSource(
+                "overlay/en.json",
+                "en",
+                Open("""{ "concurrency.conflict": "App text." }"""),
+                LocaleSourceKind.Overlay));
 
         Assert.Equal("App text.", catalog.Find("concurrency.conflict", CultureInfo.GetCultureInfo("en"))!.Pattern);
     }
@@ -55,7 +59,9 @@ public sealed class BuildingTheCatalog
     [Fact]
     public void Language_tags_are_case_insensitive()
     {
-        var catalog = Load(Module("Banking", "en", """{ "a": "base" }"""), Module("Banking", "NL-be", """{ "a": "Vlaams" }"""));
+        var catalog = Load(
+            Module("Banking", "en", """{ "a": "base" }"""),
+            Module("Banking", "NL-be", """{ "a": "Vlaams" }"""));
 
         Assert.Equal("Vlaams", catalog.Find("a", CultureInfo.GetCultureInfo("nl-BE"))!.Pattern);
     }

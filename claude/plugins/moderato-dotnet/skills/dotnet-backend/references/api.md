@@ -14,8 +14,10 @@
 // Banking.Host/Program.cs
 builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, current user (Moderato.Hosting)
 builder.AddModeratoMultiTenancy();                     // tenants from configuration, tenant from the token
-builder.AddModeratoBearer();                           // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
-builder.Services.AddOpenApi("v1");                     // in the host project: the XML comment generator intercepts this call
+// Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
+builder.AddModeratoBearer();
+// in the host project: the XML comment generator intercepts this call
+builder.Services.AddOpenApi("v1");
 ```
 - Capabilities: `AddModeratoMultiTenancy()`; sign-in: `AddModeratoBff()` (cookie BFF, `Moderato.AspNetCore.Bff`, [security skill](../../../../moderato-engineering/skills/security/SKILL.md)) or `AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`; switch = change that line (+ package). Then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`).
 - `UseModerato()` builds the pipeline in its order for what was registered; never hand-write it. To change the order, eject: the exact list and the reasons are in [Moderato.Hosting](../../packages/references/Moderato.Hosting.md), What UseModerato does.

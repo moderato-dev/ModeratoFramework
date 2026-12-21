@@ -53,6 +53,13 @@ describe('Moderato.Sdk', () => {
     assert.ok(globalConfigs(['-p:ModeratoStrictAnalysis=true']).includes('Moderato.Strict'));
   });
 
+  // Layout (#213): `if (x)` and its statement never share a line; built-in IDE2001, enforced in the build.
+  test('puts an embedded statement on its own line', () => {
+    const config = sdkFile('Moderato.globalconfig');
+    assert.match(config, /^csharp_style_allow_embedded_statements_on_same_line_experimental = false:warning$/m);
+    assert.match(config, /^dotnet_diagnostic\.IDE2001\.severity = warning$/m);
+  });
+
   // Dispose analysis is noise in tests (fixtures and hosts own disposal) and costs the most analyzer time there.
   test('turns CA2000 off in test projects only', () => {
     assert.match(sdkFile('Moderato.Tests.globalconfig'), /^dotnet_diagnostic\.CA2000\.severity = none$/m);

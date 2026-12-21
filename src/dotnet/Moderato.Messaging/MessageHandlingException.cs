@@ -1,8 +1,8 @@
 namespace Moderato.Messaging;
 
 /// <summary>
-/// A delivery that did not succeed and must be retried by the transport (redelivery with backoff), e.g. a handler that kept returning
-/// <c>MessageOutcome.Retry</c>. Transports treat it like any other exception.
+/// A delivery that did not succeed and must be retried by the transport (redelivery with backoff), e.g. a handler that
+/// kept returning <c>MessageOutcome.Retry</c>. Transports treat it like any other exception.
 /// </summary>
 public sealed class MessageHandlingException : Exception
 {

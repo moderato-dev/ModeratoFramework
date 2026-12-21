@@ -7,12 +7,14 @@ using Moderato.Testing;
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 
 /// <summary>
-/// EF Core maps the aggregate itself, its children are an owned child table (ADR-0050): the version, the audit columns and the
-/// tenant column work on the root table and on the child table alike.
+/// EF Core maps the aggregate itself, its children are an owned child table (ADR-0050): the version, the audit columns
+/// and the tenant column work on the root table and on the child table alike.
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClassFixture<OrdersDatabase>
+public sealed class MappingTheAggregateDirectly(
+    OrdersDatabase database
+) : IClassFixture<OrdersDatabase>
 {
     private static readonly DateTimeOffset Opened = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
@@ -50,7 +52,8 @@ public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClas
             await RootAsync<DateTimeOffset>("CreatedAt", basketId), await RootAsync<string>("CreatedBy", basketId),
             await RootAsync<DateTimeOffset>("ChangedAt", basketId), await RootAsync<string>("ChangedBy", basketId)));
         Assert.Equal(2, await LinesAsync(
-            "CreatedAt = @opened AND CreatedBy = 'user-42' AND ChangedAt = @opened AND ChangedBy = 'user-42'", basketId));
+            "CreatedAt = @opened AND CreatedBy = 'user-42' AND ChangedAt = @opened AND ChangedBy = 'user-42'",
+            basketId));
     }
 
     [Fact]
@@ -65,7 +68,8 @@ public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClas
         saved.Result.AssertSuccess();
         Assert.Equal((2L, 2L), (saved.Version, await RootAsync<long>("Version", basketId)));
         Assert.Equal(1, await LinesAsync(
-            "Product = 'Product 1' AND Quantity = 5 AND CreatedAt = @opened AND CreatedBy = 'user-42' AND ChangedAt > @opened AND ChangedBy = 'user-7'",
+            "Product = 'Product 1' AND Quantity = 5 AND CreatedAt = @opened AND CreatedBy = 'user-42' AND ChangedAt > "
+            + "@opened AND ChangedBy = 'user-7'",
             basketId));
         Assert.Equal(1, await LinesAsync("Product = 'Product 2' AND ChangedAt = @opened", basketId));
     }
@@ -111,7 +115,9 @@ public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClas
         await using var app = await OrdersApp.StartAsync(database.ConnectionString);
         var (basketId, _) = await OpenAsync(app, "Radia", lines: 1);
 
-        var found = await app.InTenantAsync("globex", (db, _) => db.Baskets.SingleOrDefaultAsync(b => b.Id == basketId, Token));
+        var found = await app.InTenantAsync(
+            "globex",
+            (db, _) => db.Baskets.SingleOrDefaultAsync(b => b.Id == basketId, Token));
 
         Assert.Null(found);
     }
@@ -120,7 +126,8 @@ public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClas
         app.InTenantAsync("acme", async (db, _) =>
         {
             var basket = Basket.Open(customer);
-            for (var i = 1; i <= lines; i++) basket.Add($"Product {i}", i);
+            for (var i = 1; i <= lines; i++)
+                basket.Add($"Product {i}", i);
             (await db.SaveAggregateAsync(basket, Token)).AssertSuccess();
             return (basket.Id, basket.Version);
         });
@@ -139,5 +146,7 @@ public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClas
 
     private Task<int> LinesAsync(string where, BasketId basketId) =>
         database.ScalarAsync<int>(
-            $"SELECT COUNT(*) FROM orders.BasketLines WHERE BasketId = @id AND {where}", ("@id", basketId.Value), ("@opened", Opened));
+            $"SELECT COUNT(*) FROM orders.BasketLines WHERE BasketId = @id AND {where}",
+            ("@id", basketId.Value),
+            ("@opened", Opened));
 }

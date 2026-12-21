@@ -7,7 +7,9 @@ namespace Moderato.Migrations.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class CreatingAMissingDatabase(TestSqlServer sqlServer)
+public sealed class CreatingAMissingDatabase(
+    TestSqlServer sqlServer
+)
 {
     private const string DropSql = """
         DECLARE @sql nvarchar(max) = N'DROP DATABASE ' + QUOTENAME(@name);
@@ -18,16 +20,32 @@ public sealed class CreatingAMissingDatabase(TestSqlServer sqlServer)
     public async Task Local_development_creates_a_database_that_does_not_exist_yet_before_it_migrates()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var name = $"{TestDatabase.NamePrefix}missing_{Guid.NewGuid():N}";   // the prefix: stale-database cleanup removes a leftover
-        var connectionString = new SqlConnectionStringBuilder(sqlServer.ConnectionString) { InitialCatalog = name }.ConnectionString;
+        // the prefix: stale-database cleanup removes a leftover
+        var name = $"{TestDatabase.NamePrefix}missing_{Guid.NewGuid():N}";
+        var connectionString = new SqlConnectionStringBuilder(
+            sqlServer.ConnectionString)
+        { InitialCatalog = name }.ConnectionString;
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Default"] = connectionString, ["ConnectionStrings:Bus"] = "Endpoint=sb://localhost" })
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:Default"] = connectionString,
+                    ["ConnectionStrings:Bus"] = "Endpoint=sb://localhost"
+                })
             .Build();
         try
         {
-            await ModeratoMigrator.MigrateAsync(configuration, migrator => migrator.AddBffSessions(), cancellationToken, isCreatingMissingDatabases: true);
+            await ModeratoMigrator.MigrateAsync(
+                configuration,
+                migrator => migrator.AddBffSessions(),
+                cancellationToken,
+                isCreatingMissingDatabases: true);
 
-            Assert.Equal(1, await Sql.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = 'bff' AND name = 'VersionInfo'"));
+            Assert.Equal(
+                1,
+                await Sql.ScalarAsync<int>(
+                    connectionString,
+                    "SELECT COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = 'bff' AND name = 'VersionInfo'"));
         }
         finally
         {
@@ -44,12 +62,19 @@ public sealed class CreatingAMissingDatabase(TestSqlServer sqlServer)
     public async Task A_deployed_run_leaves_a_missing_database_to_the_infrastructure()
     {
         var name = $"{TestDatabase.NamePrefix}missing_{Guid.NewGuid():N}";
-        var connectionString = new SqlConnectionStringBuilder(sqlServer.ConnectionString) { InitialCatalog = name, ConnectTimeout = 5 }.ConnectionString;
+        var connectionString = new SqlConnectionStringBuilder(sqlServer.ConnectionString)
+        {
+            InitialCatalog = name,
+            ConnectTimeout = 5
+        }.ConnectionString;
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Default"] = connectionString })
             .Build();
 
         await Assert.ThrowsAnyAsync<Exception>(() =>
-            ModeratoMigrator.MigrateAsync(configuration, migrator => migrator.AddBffSessions(), TestContext.Current.CancellationToken));
+            ModeratoMigrator.MigrateAsync(
+                configuration,
+                migrator => migrator.AddBffSessions(),
+                TestContext.Current.CancellationToken));
     }
 }

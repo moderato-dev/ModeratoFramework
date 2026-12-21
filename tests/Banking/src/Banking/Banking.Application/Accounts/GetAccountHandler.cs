@@ -18,13 +18,17 @@ namespace Banking.Application.Accounts;
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     /// <summary>Reads the account.</summary>
     /// <param name="accountId">The ID.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The account, or <see cref="AccountErrors.NotFound"/> (none, another tenant's, or not the user's).</returns>
-    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
+    /// <returns>The account, or <see cref="AccountErrors.NotFound"/> (none, another tenant's, or not the
+    /// user's).</returns>
+    public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(
+        AccountId accountId,
+        CancellationToken cancellationToken)
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null || !await authorization.CanAsync(user.Principal, account, AccountOperations.Read))

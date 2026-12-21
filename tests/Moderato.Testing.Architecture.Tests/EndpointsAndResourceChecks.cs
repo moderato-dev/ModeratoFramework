@@ -5,7 +5,8 @@ namespace Moderato.Testing.Architecture.Tests;
 
 public sealed class EndpointsAndResourceChecks : IDisposable
 {
-    // Stand-ins with the real full names: the rule matches by name, so the sample needs no ASP.NET Core or Moderato.Context.
+    // Stand-ins with the real full names: the rule matches by name, so the sample needs no ASP.NET Core or
+    // Moderato.Context.
     private const string Services = """
         namespace Microsoft.AspNetCore.Authorization { public interface IAuthorizationService { } }
         namespace Moderato.Context { public interface ICurrentUser { } }
@@ -62,7 +63,8 @@ public sealed class EndpointsAndResourceChecks : IDisposable
             }
             """);
 
-        var message = Violations.Of(() => ModuleConventions.For(module => module.Api(api)).EndpointsLeaveResourceChecksToHandlers());
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Api(api)).EndpointsLeaveResourceChecksToHandlers());
 
         Assert.Contains("GetAccountEndpoint.HandleAsync", message, StringComparison.Ordinal);
         Assert.Contains("CloseAccountEndpoint", message, StringComparison.Ordinal);
@@ -72,5 +74,6 @@ public sealed class EndpointsAndResourceChecks : IDisposable
 
     [Fact]
     public void A_rule_without_the_api_assembly_is_a_configuration_error() =>
-        Assert.Throws<InvalidOperationException>(() => ModuleConventions.For(_ => { }).EndpointsLeaveResourceChecksToHandlers());
+        Assert.Throws<InvalidOperationException>(
+            () => ModuleConventions.For(_ => { }).EndpointsLeaveResourceChecksToHandlers());
 }

@@ -11,7 +11,9 @@ namespace Moderato.EntityFrameworkCore.Concurrency.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class SavingAVersionedAggregate(CrmDatabase database) : IClassFixture<CrmDatabase>
+public sealed class SavingAVersionedAggregate(
+    CrmDatabase database
+) : IClassFixture<CrmDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -27,7 +29,8 @@ public sealed class SavingAVersionedAggregate(CrmDatabase database) : IClassFixt
         return await new CustomerRepository(db).GetAsync(customerId, Cancellation);
     }
 
-    private async Task<Customer> GetAsync(long customerId) => await FindAsync(customerId) ?? throw new InvalidOperationException("Not found.");
+    private async Task<Customer> GetAsync(long customerId) =>
+        await FindAsync(customerId) ?? throw new InvalidOperationException("Not found.");
 
     private async Task<Result<ConcurrencyConflictError>> SaveAsync(Customer customer)
     {
@@ -139,7 +142,9 @@ public sealed class SavingAVersionedAggregate(CrmDatabase database) : IClassFixt
         var customer = row.ToDomain();
         await using (var deleter = database.CreateContext())
         {
-            (await new CustomerRepository(deleter).DeleteAsync(await GetAsync(customerId), Cancellation)).AssertSuccess();
+            (await new CustomerRepository(deleter).DeleteAsync(
+                await GetAsync(customerId),
+                Cancellation)).AssertSuccess();
         }
 
         row.Name = "Edsger Dijkstra";

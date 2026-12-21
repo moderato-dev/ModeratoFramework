@@ -8,8 +8,11 @@ namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests.Fixtures;
 /// A module's DbContext with tenant-owned rows (notes, comments) and a global one (folders). It gets the scope's
 /// <see cref="ITenantContext"/> from DI and exposes it to the query filter through <see cref="TenantIsolation"/>.
 /// </summary>
-public sealed class NotesDbContext(DbContextOptions<NotesDbContext> options, ITenantContext tenantContext)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class NotesDbContext(
+    DbContextOptions<NotesDbContext> options,
+    ITenantContext tenantContext
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
@@ -19,7 +22,9 @@ public sealed class NotesDbContext(DbContextOptions<NotesDbContext> options, ITe
 
     public DbSet<CommentRow> Comments => Set<CommentRow>();
 
-    public static NotesDbContext Create(TenantId? tenantId, string connectionString = "Server=unused;Database=unused") =>
+    public static NotesDbContext Create(
+        TenantId? tenantId,
+        string connectionString = "Server=unused;Database=unused") =>
         new(Options(connectionString), new FixedTenantContext(tenantId));
 
     public static DbContextOptions<NotesDbContext> Options(string connectionString) =>

@@ -5,7 +5,10 @@ namespace Catalog.Domain.Performances;
 /// <summary>The price of one ticket type in one zone, in euro cents.</summary>
 public sealed record Price
 {
-    /// <summary>A price; never negative, at most <see cref="PerformanceConstants.MaxPriceInCents"/> (the edge checks it: a violation is a bug).</summary>
+    /// <summary>
+    /// A price; never negative, at most <see cref="PerformanceConstants.MaxPriceInCents"/> (the edge checks it: a
+    /// violation is a bug).
+    /// </summary>
     /// <param name="zoneName">The zone.</param>
     /// <param name="ticketType">The ticket type.</param>
     /// <param name="amountInCents">The amount in euro cents.</param>

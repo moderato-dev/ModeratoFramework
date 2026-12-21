@@ -12,14 +12,20 @@ What application code sees of background jobs: `IJob<TArgs>`, `JobOutcome`, `IJo
 public sealed record SendReceiptArgs(OrderId OrderId);
 
 // One job per arguments type; at-least-once, so idempotent: running it twice has the effect of running it once
-public sealed class SendReceiptJob(IReceiptSender sender) : IJob<SendReceiptArgs>
+public sealed class SendReceiptJob(
+    IReceiptSender sender
+) : IJob<SendReceiptArgs>
 {
     public static string Name => "shop.send-receipt";   // <module>.<kebab-name>; AddJob<SendReceiptJob>() reads it
 
     public async Task<JobOutcome> ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken)
     {
         var sent = await sender.SendOnceAsync(args.OrderId, cancellationToken);   // throw → retried with backoff
-        return sent.Match(() => JobOutcome.Succeeded, JobOutcome.From);          // ConcurrencyError → retry; other kinds → dead
+
+        return sent.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From   // ConcurrencyError → retry; other kinds → dead
+        );
     }
 }
 

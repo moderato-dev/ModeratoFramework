@@ -34,7 +34,8 @@ public sealed class RunningTheMigrator
     [Fact]
     public void A_missing_connection_string_names_both_the_database_and_Default()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => ModeratoMigrator.ConnectionString(Configuration(), "Catalog"));
+        var error = Assert.Throws<InvalidOperationException>(
+            () => ModeratoMigrator.ConnectionString(Configuration(), "Catalog"));
 
         Assert.Contains("'Catalog'", error.Message, StringComparison.Ordinal);
         Assert.Contains("'Default'", error.Message, StringComparison.Ordinal);
@@ -102,6 +103,8 @@ public sealed class RunningTheMigrator
     private static IConfiguration Configuration(params (string Name, string Value)[] connectionStrings) =>
         new ConfigurationBuilder()
             .AddInMemoryCollection(connectionStrings.Select(entry =>
-                new KeyValuePair<string, string?>($"{ModeratoMigrator.ConnectionStringsSection}:{entry.Name}", entry.Value)))
+                new KeyValuePair<string, string?>(
+                    $"{ModeratoMigrator.ConnectionStringsSection}:{entry.Name}",
+                    entry.Value)))
             .Build();
 }

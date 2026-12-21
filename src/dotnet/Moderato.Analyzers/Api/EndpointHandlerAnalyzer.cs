@@ -68,7 +68,9 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> attributes, ImmutableArray<INamedTypeSymbol> selfBound)
     {
         var invocation = (IInvocationOperation)context.Operation;
-        if (!invocation.TargetMethod.Name.StartsWith("Map", StringComparison.Ordinal) || !IsInEndpoint(context.ContainingSymbol, endpoint))
+        if (!invocation.TargetMethod.Name.StartsWith("Map", StringComparison.Ordinal) || !IsInEndpoint(
+            context.ContainingSymbol,
+            endpoint))
             return;
 
         foreach (var argument in invocation.Arguments)
@@ -87,14 +89,19 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
                     if (!HasBindingSource(parameter, attributes) && !IsSelfBound(parameter.Type, selfBound))
                     {
                         context.ReportDiagnostic(Diagnostic.Create(
-                            Descriptors.ImplicitBindingSource, parameter.Locations.FirstOrDefault() ?? argument.Syntax.GetLocation(), parameter.Name));
+                            Descriptors.ImplicitBindingSource,
+                            parameter.Locations.FirstOrDefault() ?? argument.Syntax.GetLocation(),
+                            parameter.Name));
                     }
                 }
             }
             else
             {
                 context.ReportDiagnostic(Diagnostic.Create(
-                    Descriptors.EndpointHandlerNotInline, argument.Value.Syntax.GetLocation(), argument.Value.Syntax.ToString(), invocation.TargetMethod.Name));
+                    Descriptors.EndpointHandlerNotInline,
+                    argument.Value.Syntax.GetLocation(),
+                    argument.Value.Syntax.ToString(),
+                    invocation.TargetMethod.Name));
             }
         }
     }
@@ -111,7 +118,8 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
     }
 
     private static bool HasBindingSource(IParameterSymbol parameter, ImmutableArray<INamedTypeSymbol> attributes) =>
-        parameter.GetAttributes().Any(attribute => attributes.Any(item => SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, item)));
+        parameter.GetAttributes().Any(
+            attribute => attributes.Any(item => SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, item)));
 
     private static bool IsSelfBound(ITypeSymbol type, ImmutableArray<INamedTypeSymbol> selfBound)
     {

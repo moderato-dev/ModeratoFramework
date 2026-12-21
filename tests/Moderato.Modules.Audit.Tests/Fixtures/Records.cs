@@ -6,8 +6,15 @@ namespace Moderato.Modules.Audit.Tests.Fixtures;
 internal static class Records
 {
     public static AuditRecordedIntegrationEvent Note(
-        TimeProvider time, string? tenantId = "acme", string entityId = "1", string? userId = "user-42", string action = "created",
-        Guid? scopeId = null, DateTimeOffset? occurredAt = null, string module = NotesModule.ModuleName, string? traceId = null) => new()
+        TimeProvider time,
+        string? tenantId = "acme",
+        string entityId = "1",
+        string? userId = "user-42",
+        string action = "created",
+        Guid? scopeId = null,
+        DateTimeOffset? occurredAt = null,
+        string module = NotesModule.ModuleName,
+        string? traceId = null) => new()
         {
             RecordId = Guid.CreateVersion7(time.GetUtcNow()),
             ScopeId = scopeId ?? Guid.CreateVersion7(time.GetUtcNow()),
@@ -21,6 +28,8 @@ internal static class Records
             EntityType = "note",
             EntityId = entityId,
             Action = action,
-            Changes = [new AuditWireFieldChange("text", null, new AuditWireValue("text", "Hello"), IsValueExcluded: false)],
+            Changes = [
+                new AuditWireFieldChange("text", null, new AuditWireValue("text", "Hello"), IsValueExcluded: false)
+            ],
         };
 }

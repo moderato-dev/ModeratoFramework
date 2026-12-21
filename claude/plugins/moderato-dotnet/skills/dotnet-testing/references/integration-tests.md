@@ -22,7 +22,11 @@ public sealed class ConcurrentWrites
 }
 
 internal sealed class InterleavingAccountRepository(
-    IAccountRepository inner, IServiceScopeFactory scopes, ITenantContext tenant, ConcurrentWrites writes) : IAccountRepository
+    IAccountRepository inner,
+    IServiceScopeFactory scopes,
+    ITenantContext tenant,
+    ConcurrentWrites writes
+) : IAccountRepository
 {
     // … GetAsync and CountOpenAsync forward to inner
 
@@ -33,7 +37,8 @@ internal sealed class InterleavingAccountRepository(
             await using var scope = scopes.CreateAsyncScope();
             scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant.TenantId!.Value);
             var other = scope.ServiceProvider.GetRequiredService<IAccountRepository>();
-            var concurrent = await other.GetAsync(account.Id, cancellationToken) ?? throw new InvalidOperationException("No account to change.");
+            var concurrent = await other.GetAsync(account.Id, cancellationToken) ?? throw new InvalidOperationException(
+                "No account to change.");
             concurrent.Deposit(Amount.Create(0.01m).AssertSuccess()).AssertSuccess();
             (await other.SaveAsync(concurrent, cancellationToken)).AssertSuccess();
         }
@@ -46,10 +51,16 @@ internal sealed class InterleavingAccountRepository(
 protected override void ConfigureHost(ModuleHostBuilder builder) => builder
     .WithTenants(Acme, Globex)
     .WithCultures("en", "nl")
-    .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, SanctionsScreeningClient.ClientName, nameof(ModeratoHttpClientOptions.BaseAddress)), "https://sanctions.example.com/v1/")
+    .WithSetting(
+        ConfigurationPath.Combine(
+            ModeratoHttpClientOptions.SectionName,
+            SanctionsScreeningClient.ClientName,
+            nameof(ModeratoHttpClientOptions.BaseAddress)),
+        "https://sanctions.example.com/v1/")
     .ConfigureServices(services =>
     {
-        services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Sanctions);
+        services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(
+            () => Sanctions);
         services.AddSingleton(ConcurrentWrites);
         services.RemoveAll<IAccountRepository>();
         services.AddScoped<AccountRepository>();

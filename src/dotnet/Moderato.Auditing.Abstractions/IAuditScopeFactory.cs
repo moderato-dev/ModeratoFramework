@@ -12,6 +12,7 @@ public interface IAuditScopeFactory
     /// <param name="key">The business action key; starts with <c>audit.</c> (<c>audit.accounts.opened</c>).</param>
     /// <param name="parameters">The typed parameters of the key, or <see langword="null"/>.</param>
     /// <returns>The scope; dispose it to end it.</returns>
-    /// <exception cref="ArgumentException"><paramref name="key"/> does not start with <c>audit.</c>, or a parameter name is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="key"/> does not start with <c>audit.</c>, or a parameter
+    /// name is empty.</exception>
     IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null);
 }

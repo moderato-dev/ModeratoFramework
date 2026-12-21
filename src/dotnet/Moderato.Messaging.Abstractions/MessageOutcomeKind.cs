@@ -9,7 +9,10 @@ public enum MessageOutcomeKind
     /// <summary>Done: the inbox records the message.</summary>
     Handled,
 
-    /// <summary>A retryable business outcome (concurrency conflict): run the handler again in a fresh scope, a bounded number of times.</summary>
+    /// <summary>
+    /// A retryable business outcome (concurrency conflict): run the handler again in a fresh scope, a bounded number of
+    /// times.
+    /// </summary>
     Retry,
 
     /// <summary>Can never succeed: not retried, dead-lettered with the error.</summary>

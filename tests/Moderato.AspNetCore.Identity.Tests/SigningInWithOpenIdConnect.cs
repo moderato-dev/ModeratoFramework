@@ -6,7 +6,10 @@ using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity.Tests;
 
-/// <summary>An OpenID Connect sign-in becomes a login of an app user (ADR-0036): sign-in policy, resolver, role source, role map.</summary>
+/// <summary>
+/// An OpenID Connect sign-in becomes a login of an app user (ADR-0036): sign-in policy, resolver, role source, role
+/// map.
+/// </summary>
 public sealed class SigningInWithOpenIdConnect
 {
     private const string Scheme = BffDefaults.OpenIdConnectScheme;
@@ -14,16 +17,22 @@ public sealed class SigningInWithOpenIdConnect
     [Fact]
     public async Task Under_Open_an_unknown_login_creates_an_app_user_with_the_default_roles()
     {
-        await using var app = await IdentityApp.StartAsync(settings: With(IdentityApp.OpenSignIn, ($"Moderato:Identity:Schemes:{Scheme}:DefaultRoles:0", "auditor")));
+        await using var app = await IdentityApp.StartAsync(
+            settings: With(IdentityApp.OpenSignIn, ($"Moderato:Identity:Schemes:{Scheme}:DefaultRoles:0", "auditor")));
         using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("s-1", "Jan Janssens"));
 
         var user = await SigningInAsAPersona.UserAsync(browser);
 
-        var appUser = await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "s-1", TestContext.Current.CancellationToken);
+        var appUser = await app.Users.FindByLoginAsync(
+            IdentityApp.OidcLoginProvider(app),
+            "s-1",
+            TestContext.Current.CancellationToken);
         Assert.NotNull(appUser);
         Assert.Equal("Jan Janssens", appUser.DisplayName);
         Assert.Equal(["auditor"], appUser.Roles);
-        Assert.Equal([IdentityApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.Equal(
+            [IdentityApp.ReadAccounts],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
     [Fact]
@@ -35,7 +44,11 @@ public sealed class SigningInWithOpenIdConnect
         using var callback = await app.SignInAsync(browser, new FakeOidcUser("s-2", "Stranger"));
 
         await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
-        Assert.Null(await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "s-2", TestContext.Current.CancellationToken));
+        Assert.Null(
+            await app.Users.FindByLoginAsync(
+                IdentityApp.OidcLoginProvider(app),
+                "s-2",
+                TestContext.Current.CancellationToken));
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
     }
 
@@ -49,7 +62,9 @@ public sealed class SigningInWithOpenIdConnect
         var user = await SigningInAsAPersona.UserAsync(browser);
 
         Assert.Equal(known.Id.ToString(), user.GetProperty("sub").GetString());
-        Assert.Equal([IdentityApp.OpenAccounts, IdentityApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.Equal(
+            [IdentityApp.OpenAccounts, IdentityApp.ReadAccounts],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
     [Fact]
@@ -68,9 +83,14 @@ public sealed class SigningInWithOpenIdConnect
     public async Task An_Entra_ID_login_is_keyed_on_the_object_id_not_the_pairwise_subject()
     {
         await using var app = await IdentityApp.StartAsync(settings: IdentityApp.OpenSignIn);
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("pairwise-sub", "Entra User") { Claims = new JsonObject { ["oid"] = "object-id-1" } });
+        using var browser = await app.SignedInBrowserAsync(
+            new FakeOidcUser("pairwise-sub", "Entra User") { Claims = new JsonObject { ["oid"] = "object-id-1" } });
 
-        Assert.NotNull(await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "object-id-1", TestContext.Current.CancellationToken));
+        Assert.NotNull(
+            await app.Users.FindByLoginAsync(
+                IdentityApp.OidcLoginProvider(app),
+                "object-id-1",
+                TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -79,28 +99,41 @@ public sealed class SigningInWithOpenIdConnect
         await using var app = await IdentityApp.StartAsync(i => i.UseAppUserResolver<StudentNumberResolver>());
         var student = await AddUserAsync(app, "other-login", roles: ["auditor"]);
         StudentNumberResolver.Students["S-42"] = student.Id;
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("s-5", "Student") { Claims = new JsonObject { ["student_number"] = "S-42" } });
+        using var browser = await app.SignedInBrowserAsync(
+            new FakeOidcUser("s-5", "Student") { Claims = new JsonObject { ["student_number"] = "S-42" } });
 
         var user = await SigningInAsAPersona.UserAsync(browser);
 
         Assert.Equal(student.Id.ToString(), user.GetProperty("sub").GetString());
         var logins = await app.Users.GetLoginsAsync(student.Id, TestContext.Current.CancellationToken);
-        Assert.Contains(logins, login => login.ProviderKey == "s-5" && login.LoginProvider == IdentityApp.OidcLoginProvider(app));
+        Assert.Contains(
+            logins,
+            login => login.ProviderKey == "s-5" && login.LoginProvider == IdentityApp.OidcLoginProvider(app));
     }
 
     [Fact]
     public async Task A_resolved_app_user_that_is_disabled_is_refused_and_does_not_get_the_login()
     {
-        await using var app = await IdentityApp.StartAsync(i => i.UseAppUserResolver<StudentNumberResolver>(), IdentityApp.OpenSignIn);
+        await using var app = await IdentityApp.StartAsync(
+            i => i.UseAppUserResolver<StudentNumberResolver>(),
+            IdentityApp.OpenSignIn);
         var student = await AddUserAsync(app, "other-login-2", isEnabled: false);
         StudentNumberResolver.Students["S-43"] = student.Id;
         using var browser = app.CreateBrowser();
 
-        using var callback = await app.SignInAsync(browser, new FakeOidcUser("s-9", "Disabled student") { Claims = new JsonObject { ["student_number"] = "S-43" } });
+        using var callback = await app.SignInAsync(
+            browser,
+            new FakeOidcUser("s-9", "Disabled student") { Claims = new JsonObject { ["student_number"] = "S-43" } });
 
         await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
-        Assert.DoesNotContain(await app.Users.GetLoginsAsync(student.Id, TestContext.Current.CancellationToken), login => login.ProviderKey == "s-9");
-        Assert.Null(await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "s-9", TestContext.Current.CancellationToken));
+        Assert.DoesNotContain(
+            await app.Users.GetLoginsAsync(student.Id, TestContext.Current.CancellationToken),
+            login => login.ProviderKey == "s-9");
+        Assert.Null(
+            await app.Users.FindByLoginAsync(
+                IdentityApp.OidcLoginProvider(app),
+                "s-9",
+                TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -122,19 +155,25 @@ public sealed class SigningInWithOpenIdConnect
     }
 
     [Fact]
-    public async Task With_the_claims_role_source_mapped_identity_provider_roles_are_copied_onto_the_app_user_and_unmapped_ones_grant_nothing()
+    public async Task With_the_claims_role_source_mapped_provider_roles_go_onto_the_app_user_unmapped_ones_grant_none()
     {
         await using var app = await IdentityApp.StartAsync(settings: With(IdentityApp.OpenSignIn,
             ("Moderato:Identity:RoleSource:Kind", "Claims"),
             ("Moderato:Identity:RoleSource:Schemes:0", Scheme),
             ("Moderato:Identity:RoleMap:bank-teller:0", "teller")));
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("s-6", "Teller") { Roles = ["bank-teller", "admin"] });
+        using var browser = await app.SignedInBrowserAsync(
+            new FakeOidcUser("s-6", "Teller") { Roles = ["bank-teller", "admin"] });
 
         var user = await SigningInAsAPersona.UserAsync(browser);
 
-        var appUser = await app.Users.FindByLoginAsync(IdentityApp.OidcLoginProvider(app), "s-6", TestContext.Current.CancellationToken);
+        var appUser = await app.Users.FindByLoginAsync(
+            IdentityApp.OidcLoginProvider(app),
+            "s-6",
+            TestContext.Current.CancellationToken);
         Assert.Equal(["teller"], appUser!.Roles);
-        Assert.Equal([IdentityApp.OpenAccounts, IdentityApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.Equal(
+            [IdentityApp.OpenAccounts, IdentityApp.ReadAccounts],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
     [Fact]
@@ -144,7 +183,8 @@ public sealed class SigningInWithOpenIdConnect
             ("Moderato:Identity:RoleSource:Kind", "Claims"),
             ("Moderato:Identity:RoleSource:Schemes:0", "another-scheme"),
             ("Moderato:Identity:RoleMap:bank-teller:0", "teller")));
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("s-7", "Teller") { Roles = ["bank-teller"] });
+        using var browser = await app.SignedInBrowserAsync(
+            new FakeOidcUser("s-7", "Teller") { Roles = ["bank-teller"] });
 
         var user = await SigningInAsAPersona.UserAsync(browser);
 
@@ -160,29 +200,48 @@ public sealed class SigningInWithOpenIdConnect
 
         var user = await SigningInAsAPersona.UserAsync(browser);
 
-        Assert.Equal([IdentityApp.OpenAccounts, IdentityApp.ReadAccounts], user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
+        Assert.Equal(
+            [IdentityApp.OpenAccounts, IdentityApp.ReadAccounts],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
-    internal static async Task<AppUser> AddUserAsync(IdentityApp app, string providerKey, IReadOnlyList<string>? roles = null, bool isEnabled = true)
+    internal static async Task<AppUser> AddUserAsync(
+        IdentityApp app,
+        string providerKey,
+        IReadOnlyList<string>? roles = null,
+        bool isEnabled = true)
     {
         var user = new AppUser(AppUserId.New(app.Time), providerKey) { Roles = roles ?? [], IsEnabled = isEnabled };
-        Assert.True(await app.Users.CreateAsync(user, new UserLoginInfo(IdentityApp.OidcLoginProvider(app), providerKey, null), TestContext.Current.CancellationToken));
+        Assert.True(
+            await app.Users.CreateAsync(
+                user,
+                new UserLoginInfo(IdentityApp.OidcLoginProvider(app), providerKey, null),
+                TestContext.Current.CancellationToken));
         return user;
     }
 
-    internal static Dictionary<string, string?> With(IReadOnlyDictionary<string, string?> settings, params (string Key, string Value)[] more)
+    internal static Dictionary<string, string?> With(
+        IReadOnlyDictionary<string, string?> settings,
+        params (string Key, string Value)[] more)
     {
         var all = new Dictionary<string, string?>(settings);
-        foreach (var (key, value) in more) all[key] = value;
+        foreach (var (key, value) in more)
+            all[key] = value;
         return all;
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the DI container.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the DI container.")]
     private sealed class StudentNumberResolver : IAppUserResolver
     {
         public static readonly Dictionary<string, AppUserId> Students = [];
 
         public ValueTask<AppUserId?> ResolveAsync(UserLoginInfo login, ClaimsPrincipal signIn, CancellationToken ct) =>
-            ValueTask.FromResult(signIn.FindFirst("student_number")?.Value is { } number && Students.TryGetValue(number, out var id) ? id : (AppUserId?)null);
+            ValueTask.FromResult(
+                signIn.FindFirst("student_number")?.Value is { } number && Students.TryGetValue(number, out var id)
+                    ? id
+                    : (AppUserId?)null);
     }
 }

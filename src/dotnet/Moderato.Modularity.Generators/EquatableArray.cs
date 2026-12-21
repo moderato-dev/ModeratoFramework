@@ -2,7 +2,9 @@ using System.Collections;
 
 namespace Moderato.Modularity.Generators;
 
-/// <summary>Immutable array with value equality, so pipeline models compare by content and the generator stays cached.</summary>
+/// <summary>
+/// Immutable array with value equality, so pipeline models compare by content and the generator stays cached.
+/// </summary>
 /// <typeparam name="T">The element type.</typeparam>
 internal readonly struct EquatableArray<T> : IEquatable<EquatableArray<T>>, IReadOnlyList<T>
     where T : IEquatable<T>

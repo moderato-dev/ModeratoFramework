@@ -3,7 +3,9 @@ using Moderato.EntityFrameworkCore.Outbox;
 
 namespace Moderato.Modules.Audit;
 
-/// <summary>One stored audit record: the wire record, with the scope parameters and field changes as JSON (wire form).</summary>
+/// <summary>
+/// One stored audit record: the wire record, with the scope parameters and field changes as JSON (wire form).
+/// </summary>
 internal sealed class AuditRecordRow
 {
     public long Sequence { get; set; }
@@ -41,10 +43,12 @@ internal sealed class AuditRecordRow
 
 /// <summary>
 /// The audit module's own DbContext: schema <c>audit</c>, its records and its inbox. Not tenant-isolated by
-/// <c>Moderato.EntityFrameworkCore.MultiTenancy</c>: it stores host-scope records (no tenant) next to tenant records, so the
-/// tenant is a nullable column and every search filters on it explicitly (<see cref="AuditRecordSearch"/>).
+/// <c>Moderato.EntityFrameworkCore.MultiTenancy</c>: it stores host-scope records (no tenant) next to tenant records,
+/// so the tenant is a nullable column and every search filters on it explicitly (<see cref="AuditRecordSearch"/>).
 /// </summary>
-internal sealed class AuditDbContext(DbContextOptions<AuditDbContext> options) : DbContext(options)
+internal sealed class AuditDbContext(
+    DbContextOptions<AuditDbContext> options
+) : DbContext(options)
 {
     public DbSet<AuditRecordRow> Records => Set<AuditRecordRow>();
 

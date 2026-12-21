@@ -7,8 +7,8 @@ using Moderato.Context;
 namespace Moderato.Authorization.Tests;
 
 /// <summary>
-/// A handler checks <c>ICurrentUser.Principal</c>: the request's principal over HTTP, the restored user in a message or job
-/// (both restore the context headers in a new scope). The owner rule gives the same answer on every edge.
+/// A handler checks <c>ICurrentUser.Principal</c>: the request's principal over HTTP, the restored user in a message or
+/// job (both restore the context headers in a new scope). The owner rule gives the same answer on every edge.
 /// </summary>
 public sealed class AuthorizingAlikeOverEveryEdge : IDisposable
 {
@@ -29,12 +29,15 @@ public sealed class AuthorizingAlikeOverEveryEdge : IDisposable
         var document = new Document("alice");
 
         using var request = _provider.CreateScope();
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, caller)], "Cookies"));
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, caller)], "Cookies"));
         request.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(caller, principal);
         var headers = request.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
 
         using var restored = _provider.CreateScope();
-        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, restored.ServiceProvider);
+        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+            headers,
+            restored.ServiceProvider);
 
         Assert.Equal(isAllowed, await CanReadAsync(request.ServiceProvider, document));
         Assert.Equal(isAllowed, await CanReadAsync(restored.ServiceProvider, document));
@@ -54,7 +57,9 @@ public sealed class AuthorizingAlikeOverEveryEdge : IDisposable
         var headers = request.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
 
         using var restored = _provider.CreateScope();
-        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, restored.ServiceProvider);
+        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+            headers,
+            restored.ServiceProvider);
 
         Assert.Equal(isAllowed, await CanReadAsync(request.ServiceProvider, document));
         Assert.Equal(isAllowed, await CanReadAsync(restored.ServiceProvider, document));
@@ -67,12 +72,18 @@ public sealed class AuthorizingAlikeOverEveryEdge : IDisposable
 
         using var request = _provider.CreateScope();
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, "staff-1"), new Claim(ModeratoClaimTypes.Permission, DocumentAuthorizationHandler.ReadEvery)], "Cookies"));
+            [
+                new Claim(ClaimTypes.NameIdentifier, "staff-1"),
+                new Claim(ModeratoClaimTypes.Permission, DocumentAuthorizationHandler.ReadEvery)
+            ],
+            "Cookies"));
         request.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set("staff-1", principal);
         var headers = request.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
 
         using var restored = _provider.CreateScope();
-        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(headers, restored.ServiceProvider);
+        using var context = restored.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+            headers,
+            restored.ServiceProvider);
 
         Assert.True(await CanReadAsync(request.ServiceProvider, document));
         Assert.False(await CanReadAsync(restored.ServiceProvider, document));

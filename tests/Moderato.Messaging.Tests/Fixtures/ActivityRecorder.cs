@@ -3,7 +3,9 @@ using System.Diagnostics;
 
 namespace Moderato.Messaging.Tests.Fixtures;
 
-/// <summary>Records the stopped activities of the messaging source. Listeners are global: filter on your own trace ID.</summary>
+/// <summary>
+/// Records the stopped activities of the messaging source. Listeners are global: filter on your own trace ID.
+/// </summary>
 public sealed class ActivityRecorder : IDisposable
 {
     private readonly ConcurrentQueue<Activity> _stopped = new();

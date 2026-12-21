@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.ProblemDetails.Tests;
 
-/// <summary>An exception is a bug or an outage: the client gets a generic 500 with a trace id, never the message.</summary>
+/// <summary>
+/// An exception is a bug or an outage: the client gets a generic 500 with a trace id, never the message.
+/// </summary>
 public sealed class HandlingUnexpectedErrors
 {
     private const string Secret = "connection string with password=hunter2";
@@ -19,12 +21,17 @@ public sealed class HandlingUnexpectedErrors
         await using var app = await StartAsync("Production");
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
         Assert.False(string.IsNullOrEmpty(problem.GetTraceId()));
-        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(["type", "title", "status", "traceId"], body.RootElement.EnumerateObject().Select(member => member.Name));
+        using var body = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            ["type", "title", "status", "traceId"],
+            body.RootElement.EnumerateObject().Select(member => member.Name));
     }
 
     [Fact]
@@ -33,9 +40,14 @@ public sealed class HandlingUnexpectedErrors
         await using var app = await StartAsync("Staging");
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
-        Assert.DoesNotContain("hunter2", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "hunter2",
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -44,7 +56,9 @@ public sealed class HandlingUnexpectedErrors
         await using var app = await StartAsync("Development");
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/boom", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/boom", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
         var exception = Assert.IsType<JsonElement>(problem.Extensions["exception"]);
@@ -58,7 +72,9 @@ public sealed class HandlingUnexpectedErrors
         await using var app = await StartAsync("Production");
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/bad-request", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/bad-request", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest);
     }
@@ -68,7 +84,11 @@ public sealed class HandlingUnexpectedErrors
             app =>
             {
                 app.MapGet("/boom", IResult () => throw new InvalidOperationException(Secret));
-                app.MapGet("/bad-request", IResult () => throw new BadHttpRequestException("Unreadable header", StatusCodes.Status400BadRequest));
+                app.MapGet(
+                    "/bad-request",
+                    IResult () => throw new BadHttpRequestException(
+                        "Unreadable header",
+                        StatusCodes.Status400BadRequest));
             },
             environment);
 }

@@ -87,9 +87,14 @@ public sealed class ReportingMisuse
     }
 
     [Theory]
-    [InlineData("public static partial class Outer { [Moderato.StronglyTypedValues.StronglyTypedId] public readonly partial record struct CustomerId(long Value); }")]
-    [InlineData("[Moderato.StronglyTypedValues.StronglyTypedId] public readonly partial record struct CustomerId<T>(long Value);")]
-    [InlineData("[Moderato.StronglyTypedValues.StronglyTypedId] file readonly partial record struct CustomerId(long Value);")]
+    [InlineData(
+        "public static partial class Outer { [Moderato.StronglyTypedValues.StronglyTypedId] public readonly partial "
+        + "record struct CustomerId(long Value); }")]
+    [InlineData(
+        "[Moderato.StronglyTypedValues.StronglyTypedId] public readonly partial record struct CustomerId<T>(long "
+        + "Value);")]
+    [InlineData(
+        "[Moderato.StronglyTypedValues.StronglyTypedId] file readonly partial record struct CustomerId(long Value);")]
     public void MODID005_id_that_is_nested_generic_or_file_local(string declaration)
     {
         var run = GeneratorHarness.Run(declaration);
@@ -135,7 +140,10 @@ public sealed class ReportingMisuse
         var span = diagnostic.Location.GetLineSpan();
         Assert.Equal("Source0.cs", span.Path);
         Assert.Equal(1, span.StartLinePosition.Line);
-        Assert.Equal("CustomerId", run.Compilation.SyntaxTrees.First().GetText(TestContext.Current.CancellationToken).ToString(diagnostic.Location.SourceSpan));
+        Assert.Equal(
+            "CustomerId",
+            run.Compilation.SyntaxTrees.First().GetText(TestContext.Current.CancellationToken).ToString(
+                diagnostic.Location.SourceSpan));
     }
 
     private static void AssertSingle(GeneratorRun run, string id, string typeName)
@@ -143,7 +151,10 @@ public sealed class ReportingMisuse
         var diagnostic = Assert.Single(run.GeneratorDiagnostics);
         Assert.Equal(id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
-        Assert.Contains(typeName, diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains(
+            typeName,
+            diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
         Assert.Empty(run.HintNames);
     }
 }

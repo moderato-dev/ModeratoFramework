@@ -7,11 +7,13 @@ namespace Moderato.MultiTenancy.Tests;
 
 public sealed class PropagatingTheTenant : IDisposable
 {
-    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoMultiTenancy().BuildServiceProvider(validateScopes: true);
+    private readonly ServiceProvider _provider = new ServiceCollection().AddModeratoMultiTenancy().BuildServiceProvider(
+        validateScopes: true);
 
     public void Dispose() => _provider.Dispose();
 
-    private static IContextPropagator PropagatorOf(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IContextPropagator>();
+    private static IContextPropagator PropagatorOf(IServiceScope scope) =>
+        scope.ServiceProvider.GetRequiredService<IContextPropagator>();
 
     [Fact]
     public void Captures_the_tenant_of_the_scope()

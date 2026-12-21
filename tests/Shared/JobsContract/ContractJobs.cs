@@ -22,7 +22,10 @@ public sealed record TenantTickArgs;
 public sealed record ContractOrderGoneError(string Key) : NotFoundError("contract.order-gone");
 
 /// <summary>Records what a contract job saw, then runs <see cref="ContractProbe.Script"/>.</summary>
-public sealed class ProbeJob(ContractProbe probe, IServiceProvider scope) : IJob<ProbeArgs>
+public sealed class ProbeJob(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IJob<ProbeArgs>
 {
     public static string Name => "contract.probe";
 
@@ -35,11 +38,17 @@ public sealed class ProbeJob(ContractProbe probe, IServiceProvider scope) : IJob
     }
 }
 
-public sealed class HostTickJob(ContractProbe probe, IServiceProvider scope) : IJob<HostTickArgs>
+public sealed class HostTickJob(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IJob<HostTickArgs>
 {
     public static string Name => "contract.host-tick";
 
-    public async Task<JobOutcome> ExecuteAsync(HostTickArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        HostTickArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         var run = probe.Record(key: null, context, scope);
         await probe.Script(run, cancellationToken);
@@ -47,11 +56,17 @@ public sealed class HostTickJob(ContractProbe probe, IServiceProvider scope) : I
     }
 }
 
-public sealed class TenantTickJob(ContractProbe probe, IServiceProvider scope) : IJob<TenantTickArgs>
+public sealed class TenantTickJob(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IJob<TenantTickArgs>
 {
     public static string Name => "contract.tenant-tick";
 
-    public async Task<JobOutcome> ExecuteAsync(TenantTickArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        TenantTickArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         var run = probe.Record(key: null, context, scope);
         await probe.Script(run, cancellationToken);
@@ -59,7 +74,9 @@ public sealed class TenantTickJob(ContractProbe probe, IServiceProvider scope) :
     }
 }
 
-/// <summary>What the contract jobs saw, the idempotent effects they had, and what they do (succeed unless scripted).</summary>
+/// <summary>
+/// What the contract jobs saw, the idempotent effects they had, and what they do (succeed unless scripted).
+/// </summary>
 public sealed class ContractProbe
 {
     private readonly List<ContractRun> _runs = [];
@@ -140,7 +157,10 @@ public sealed record ContractRun(
 /// <summary>A tenant catalog the tests change while the host runs.</summary>
 public sealed class ContractTenants : ITenantCatalog
 {
-    private readonly Collection<TenantInfo> _tenants = [new(TenantId.From("acme"), "Acme"), new(TenantId.From("globex"), "Globex")];
+    private readonly Collection<TenantInfo> _tenants = [
+        new(TenantId.From("acme"), "Acme"),
+        new(TenantId.From("globex"), "Globex")
+    ];
 
     public void Add(string tenantId)
     {
@@ -154,7 +174,8 @@ public sealed class ContractTenants : ITenantCatalog
     {
         lock (_tenants)
         {
-            return Task.FromResult<IReadOnlyList<TenantInfo>>([.. _tenants.OrderBy(t => t.Id.Value, StringComparer.Ordinal)]);
+            return Task.FromResult<IReadOnlyList<TenantInfo>>(
+                [.. _tenants.OrderBy(t => t.Id.Value, StringComparer.Ordinal)]);
         }
     }
 

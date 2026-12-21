@@ -15,13 +15,17 @@ public sealed class ApplyingADiscountCode
 
         order.ApplyDiscountCode(Stored.Code(percentage: 20), Stored.Clock()).AssertSuccess();
 
-        Assert.Equal(("SPRING20", DiscountKind.Code, 4000), (order.DiscountCode!.Code, order.Discount!.Kind, order.TotalInCents));
+        Assert.Equal(
+            ("SPRING20", DiscountKind.Code, 4000),
+            (order.DiscountCode!.Code, order.Discount!.Kind, order.TotalInCents));
     }
 
     [Fact]
     public void A_code_that_does_not_apply_says_why()
     {
-        var error = Stored.Pending().ApplyDiscountCode(Stored.Code(isActive: false), Stored.Clock()).AssertFailure().Is<DiscountCodeErrors.NotApplicable>();
+        var error = Stored.Pending().ApplyDiscountCode(
+            Stored.Code(isActive: false),
+            Stored.Clock()).AssertFailure().Is<DiscountCodeErrors.NotApplicable>();
 
         Assert.Equal(DiscountCodeProblem.Inactive, error.Reason);
     }
@@ -31,8 +35,12 @@ public sealed class ApplyingADiscountCode
     {
         var order = Stored.AwaitingPayment();
 
-        Assert.Equal(OrderState.AwaitingPayment, order.ApplyDiscountCode(Stored.Code(), Stored.Clock()).AssertFailure().Is<OrderErrors.NotPending>().State);
-        Assert.Equal(OrderState.AwaitingPayment, order.RemoveDiscountCode().AssertFailure().Is<OrderErrors.NotPending>().State);
+        Assert.Equal(
+            OrderState.AwaitingPayment,
+            order.ApplyDiscountCode(Stored.Code(), Stored.Clock()).AssertFailure().Is<OrderErrors.NotPending>().State);
+        Assert.Equal(
+            OrderState.AwaitingPayment,
+            order.RemoveDiscountCode().AssertFailure().Is<OrderErrors.NotPending>().State);
     }
 
     [Fact]
@@ -41,7 +49,9 @@ public sealed class ApplyingADiscountCode
         var clock = Stored.Clock();
         clock.Advance(TimeSpan.FromMinutes(15));
 
-        var error = Stored.Pending().ApplyDiscountCode(Stored.Code(), clock).AssertFailure().Is<OrderErrors.HoldExpired>();
+        var error = Stored.Pending().ApplyDiscountCode(
+            Stored.Code(),
+            clock).AssertFailure().Is<OrderErrors.HoldExpired>();
 
         Assert.Equal(Stored.Now.AddMinutes(15), error.ExpiredAt);
     }

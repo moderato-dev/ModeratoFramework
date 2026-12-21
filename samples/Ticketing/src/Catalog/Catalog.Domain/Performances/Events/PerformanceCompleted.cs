@@ -8,4 +8,7 @@ namespace Catalog.Domain.Performances.Events;
 /// <param name="PerformanceId">The performance.</param>
 /// <param name="HallId">Its hall.</param>
 /// <param name="CompletedAt">When it was marked completed.</param>
-public sealed record PerformanceCompleted(PerformanceId PerformanceId, HallId HallId, DateTimeOffset CompletedAt) : IDomainEvent;
+public sealed record PerformanceCompleted(
+    PerformanceId PerformanceId,
+    HallId HallId,
+    DateTimeOffset CompletedAt) : IDomainEvent;

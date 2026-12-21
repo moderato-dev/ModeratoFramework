@@ -4,10 +4,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Moderato.StronglyTypedValues.Generators;
 
 /// <summary>
-/// Per <c>[StronglyTypedId]</c> type: <c>IId&lt;TSelf, TValue&gt;</c> with <c>IParsable</c>/<c>ISpanParsable</c>, an invariant
-/// <c>ToString()</c> and a <c>[JsonConverter]</c>. Per <c>[ValueObject&lt;TValue&gt;]</c> type: <c>IValueObject&lt;TSelf, TValue&gt;</c>
-/// with <c>Create</c>, <c>TryCreate</c>, <c>From</c>, parsing and a validating <c>[JsonConverter]</c>. Per assembly with at least one
-/// valid type: one catalog (<see cref="CatalogName"/>). Emits nothing in assemblies without them.
+/// Per <c>[StronglyTypedId]</c> type: <c>IId&lt;TSelf, TValue&gt;</c> with <c>IParsable</c>/<c>ISpanParsable</c>, an
+/// invariant <c>ToString()</c> and a <c>[JsonConverter]</c>. Per <c>[ValueObject&lt;TValue&gt;]</c> type:
+/// <c>IValueObject&lt;TSelf, TValue&gt;</c>
+/// with <c>Create</c>, <c>TryCreate</c>, <c>From</c>, parsing and a validating <c>[JsonConverter]</c>. Per assembly
+/// with at least one valid type: one catalog (<see cref="CatalogName"/>). Emits nothing in assemblies without them.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class StronglyTypedValueGenerator : IIncrementalGenerator
@@ -19,7 +20,10 @@ public sealed class StronglyTypedValueGenerator : IIncrementalGenerator
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var candidates = context.SyntaxProvider
-            .ForAttributeWithMetadataName(StronglyTypedIdAttribute, static (node, _) => node is TypeDeclarationSyntax, IdParser.Parse)
+            .ForAttributeWithMetadataName(
+                StronglyTypedIdAttribute,
+                static (node, _) => node is TypeDeclarationSyntax,
+                IdParser.Parse)
             .WithTrackingName(TrackingNames.Ids);
 
         context.RegisterSourceOutput(candidates, static (output, candidate) =>
@@ -36,7 +40,10 @@ public sealed class StronglyTypedValueGenerator : IIncrementalGenerator
         });
 
         var valueObjects = context.SyntaxProvider
-            .ForAttributeWithMetadataName(ValueObjectAttribute, static (node, _) => node is TypeDeclarationSyntax, ValueObjectParser.Parse)
+            .ForAttributeWithMetadataName(
+                ValueObjectAttribute,
+                static (node, _) => node is TypeDeclarationSyntax,
+                ValueObjectParser.Parse)
             .WithTrackingName(TrackingNames.ValueObjects);
 
         context.RegisterSourceOutput(valueObjects, static (output, candidate) =>
@@ -54,13 +61,24 @@ public sealed class StronglyTypedValueGenerator : IIncrementalGenerator
 
         var idEntries = candidates
             .Where(static candidate => candidate.Id is not null)
-            .Select(static (candidate, _) => new CatalogEntry(candidate.Id!.FullyQualifiedName, candidate.Id.Kind, candidate.Id.Owner, IsValueObject: false))
+            .Select(
+                static (candidate, _) => new CatalogEntry(
+                    candidate.Id!.FullyQualifiedName,
+                    candidate.Id.Kind,
+                    candidate.Id.Owner,
+                    IsValueObject: false))
             .Collect();
         var valueObjectEntries = valueObjects
             .Where(static candidate => candidate.ValueObject is not null)
-            .Select(static (candidate, _) => new CatalogEntry(candidate.ValueObject!.FullyQualifiedName, candidate.ValueObject.Kind, Owner: null, IsValueObject: true))
+            .Select(
+                static (candidate, _) => new CatalogEntry(
+                    candidate.ValueObject!.FullyQualifiedName,
+                    candidate.ValueObject.Kind,
+                    Owner: null,
+                    IsValueObject: true))
             .Collect();
-        var assemblyName = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName ?? "StronglyTypedValues");
+        var assemblyName = context.CompilationProvider.Select(
+            static (compilation, _) => compilation.AssemblyName ?? "StronglyTypedValues");
         var catalog = idEntries
             .Combine(valueObjectEntries)
             .Combine(assemblyName)

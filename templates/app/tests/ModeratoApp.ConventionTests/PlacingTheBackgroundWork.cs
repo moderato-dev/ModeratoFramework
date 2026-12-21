@@ -12,19 +12,25 @@ using ModeratoApp.Host;
 namespace ModeratoApp.ConventionTests;
 
 /// <summary>
-/// The adapters are chosen in code (<c>AppModules.cs</c>): in-process in Development and Testing, the app's production adapters
-/// elsewhere. <see cref="WebHostOptions.BackgroundWork"/>: subscriptions and jobs run in the web host (default) or in the worker host;
-/// a worker needs the adapters that cross processes. Each host registers its own modules (AppModules.cs), so every subscription
-/// and job must still have a host that runs it (ADR-0044). Built only; nothing connects.
+/// The adapters are chosen in code (<c>AppModules.cs</c>): in-process in Development and Testing, the app's production
+/// adapters elsewhere. <see cref="WebHostOptions.BackgroundWork"/>: subscriptions and jobs run in the web host
+/// (default) or in the worker host; a worker needs the adapters that cross processes. Each host registers its own
+/// modules (AppModules.cs), so every subscription and job must still have a host that runs it (ADR-0044). Built only;
+/// nothing connects.
 /// </summary>
 public sealed class PlacingTheBackgroundWork
 {
     private const string Unused = "Server=unused;Database=unused;Integrated Security=true;TrustServerCertificate=true";
-    private static readonly string BackgroundWorkKey = ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.BackgroundWork));
+    private static readonly string BackgroundWorkKey = ConfigurationPath.Combine(
+        WebHostOptions.Section,
+        nameof(WebHostOptions.BackgroundWork));
 #if (serviceBus)
     private const string ServiceBusConnectionStringName = "servicebus";
-    private static readonly string ServiceBusConnectionStringNameKey = ConfigurationPath.Combine(AzureServiceBusOptions.SectionName, nameof(AzureServiceBusOptions.ConnectionStringName));
-    private const string ServiceBus = "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;";
+    private static readonly string ServiceBusConnectionStringNameKey = ConfigurationPath.Combine(
+        AzureServiceBusOptions.SectionName,
+        nameof(AzureServiceBusOptions.ConnectionStringName));
+    private const string ServiceBus = "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;"
+        + "SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;";
 #endif
 
     [Theory]
@@ -65,7 +71,8 @@ public sealed class PlacingTheBackgroundWork
     [Fact]
     public void A_web_host_with_a_worker_does_not_start_in_Testing()
     {
-        var failure = Assert.Throws<InvalidOperationException>(() => Web("Testing", new() { [BackgroundWorkKey] = nameof(BackgroundWork.Worker) }));
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => Web("Testing", new() { [BackgroundWorkKey] = nameof(BackgroundWork.Worker) }));
 
         Assert.Contains("Azure Service Bus", failure.Message, StringComparison.Ordinal);
     }
@@ -74,7 +81,8 @@ public sealed class PlacingTheBackgroundWork
     [Fact]
     public void A_web_host_with_a_worker_but_the_in_process_adapters_does_not_start()
     {
-        var failure = Assert.Throws<InvalidOperationException>(() => Web("Production", ProductionSettings((BackgroundWorkKey, nameof(BackgroundWork.Worker)))));
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => Web("Production", ProductionSettings((BackgroundWorkKey, nameof(BackgroundWork.Worker)))));
 
         Assert.Contains("Azure Service Bus", failure.Message, StringComparison.Ordinal);
     }
@@ -83,7 +91,8 @@ public sealed class PlacingTheBackgroundWork
     [Fact]
     public void A_web_host_with_an_unknown_background_work_does_not_start()
     {
-        var failure = Assert.Throws<InvalidOperationException>(() => Web("Testing", new() { [BackgroundWorkKey] = "Elsewhere" }));
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => Web("Testing", new() { [BackgroundWorkKey] = "Elsewhere" }));
 
         Assert.Contains(BackgroundWorkKey, failure.Message, StringComparison.Ordinal);
     }
@@ -152,7 +161,8 @@ public sealed class PlacingTheBackgroundWork
     // The web host's modules and adapters, as its Program.cs adds them (AppModules.cs), on an empty builder.
     private static IHost Web(string environment, Dictionary<string, string?> settings)
     {
-        var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = environment });
+        var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(
+            new HostApplicationBuilderSettings { EnvironmentName = environment });
         builder.Configuration.AddInMemoryCollection(settings);
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -163,11 +173,16 @@ public sealed class PlacingTheBackgroundWork
         return builder.Build();
     }
 
-    private static string ConnectionString(string name) => ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, name);
+    private static string ConnectionString(string name) =>
+        ConfigurationPath.Combine(HostSettings.ConnectionStringsSection, name);
 
     private static (bool Messages, bool Jobs) CrossesProcesses(IHost host) =>
-        (host.Services.GetRequiredService<MessageReceiving>().IsCrossProcess, host.Services.GetRequiredService<JobProcessing>().IsCrossProcess);
+        (
+            host.Services.GetRequiredService<MessageReceiving>().IsCrossProcess,
+            host.Services.GetRequiredService<JobProcessing>().IsCrossProcess);
 
     private static (bool IsReceiving, bool IsProcessing) Runs(IHost host) =>
-        (host.Services.GetRequiredService<MessageReceiving>().IsEnabled, host.Services.GetRequiredService<JobProcessing>().IsEnabled);
+        (
+            host.Services.GetRequiredService<MessageReceiving>().IsEnabled,
+            host.Services.GetRequiredService<JobProcessing>().IsEnabled);
 }

@@ -29,7 +29,11 @@ internal static class MessagingActivities
         var parent = default(ActivityContext);
         if (Activity.Current is null
             && envelope.Headers.TryGetValue(ContextHeaders.TraceParent, out var traceParent)
-            && ActivityContext.TryParse(traceParent, envelope.Headers.GetValueOrDefault(ContextHeaders.TraceState), isRemote: true, out var remote))
+            && ActivityContext.TryParse(
+                traceParent,
+                envelope.Headers.GetValueOrDefault(ContextHeaders.TraceState),
+                isRemote: true,
+                out var remote))
         {
             parent = remote;
         }

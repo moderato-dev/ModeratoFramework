@@ -4,7 +4,9 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>Help rendered from the schema: the option descriptions of `new --help` and the topics of `moderato help`.</summary>
+/// <summary>
+/// Help rendered from the schema: the option descriptions of `new --help` and the topics of `moderato help`.
+/// </summary>
 internal static class HelpText
 {
     public static string Option(SchemaProperty property)
@@ -20,7 +22,9 @@ internal static class HelpText
     public static string Topic(SchemaProperty property)
     {
         var text = new StringBuilder();
-        text.AppendLine(CultureInfo.InvariantCulture, $"{property.Flag ?? $"<{property.Name}> (argument)"}    \"{property.Name}\" in a --from file");
+        text.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"{property.Flag ?? $"<{property.Name}> (argument)"}    \"{property.Name}\" in a --from file");
         text.AppendLine(property.Description);
         text.AppendLine(CultureInfo.InvariantCulture, $"Type: {property.Type}");
         if (property.Pattern is not null)
@@ -33,7 +37,9 @@ internal static class HelpText
         }
 
         text.AppendLine(property.Default is null ? "Default: none (required)" : $"Default: {Show(property.Default)}");
-        text.AppendLine(CultureInfo.InvariantCulture, $"Ask: {property.Ask ?? "never: the default fits unless the user names a value"}");
+        text.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"Ask: {property.Ask ?? "never: the default fits unless the user names a value"}");
         if (property.TemplateParameter is not null)
             text.AppendLine(CultureInfo.InvariantCulture, $"Passed on: dotnet new moderato-app {property.Flag}");
         return text.ToString();
@@ -42,9 +48,12 @@ internal static class HelpText
     public static string Topics(AppSchema schema)
     {
         var text = new StringBuilder();
-        text.AppendLine("Parameters of `moderato new` (moderato help <topic>; all of them as JSON Schema: moderato schema):");
+        text.AppendLine(
+            "Parameters of `moderato new` (moderato help <topic>; all of them as JSON Schema: moderato schema):");
         foreach (var property in schema.Properties.Where(p => !p.IsSchemaKeyword))
-            text.AppendLine(CultureInfo.InvariantCulture, $"  {property.Flag ?? property.Name,-22}{FirstSentence(property.Description)}");
+            text.AppendLine(
+                CultureInfo.InvariantCulture,
+                $"  {property.Flag ?? property.Name,-22}{FirstSentence(property.Description)}");
         text.AppendLine();
         text.AppendLine("Commands: new <App> (start an app; moderato new --help), schema, help [topic].");
         return text.ToString();
@@ -56,5 +65,6 @@ internal static class HelpText
         _ => value.ToJsonString(),
     };
 
-    private static string FirstSentence(string text) => text.IndexOf(". ", StringComparison.Ordinal) is var end and > 0 ? text[..(end + 1)] : text;
+    private static string FirstSentence(string text) =>
+        text.IndexOf(". ", StringComparison.Ordinal) is var end and > 0 ? text[..(end + 1)] : text;
 }

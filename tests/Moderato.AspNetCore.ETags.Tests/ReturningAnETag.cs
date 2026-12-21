@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.ETags.Tests;
 
-/// <summary>Reads: <c>ETag</c> from the aggregate version, <c>HEAD</c> = headers only, <c>If-None-Match</c> → 304.</summary>
+/// <summary>
+/// Reads: <c>ETag</c> from the aggregate version, <c>HEAD</c> = headers only, <c>If-None-Match</c> → 304.
+/// </summary>
 public sealed class ReturningAnETag : IAsyncLifetime
 {
     private const string Uri = "/accounts/1";
@@ -33,7 +35,9 @@ public sealed class ReturningAnETag : IAsyncLifetime
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal(Current, response.AssertETag());
-        Assert.Equal("{\"id\":1,\"version\":7}", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            "{\"id\":1,\"version\":7}",
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -59,7 +63,10 @@ public sealed class ReturningAnETag : IAsyncLifetime
     [Fact]
     public async Task Compares_If_None_Match_weakly()
     {
-        using var response = await _app.SendAsync(HttpMethod.Get, Uri, request => request.WithIfNoneMatch(new EntityTagHeaderValue("\"7\"", isWeak: true)));
+        using var response = await _app.SendAsync(
+            HttpMethod.Get,
+            Uri,
+            request => request.WithIfNoneMatch(new EntityTagHeaderValue("\"7\"", isWeak: true)));
 
         await response.AssertStatusAsync(HttpStatusCode.NotModified);
     }
@@ -67,7 +74,10 @@ public sealed class ReturningAnETag : IAsyncLifetime
     [Fact]
     public async Task Answers_304_for_If_None_Match_any()
     {
-        using var response = await _app.SendAsync(HttpMethod.Get, Uri, request => request.WithIfNoneMatch(EntityTagHeaderValue.Any));
+        using var response = await _app.SendAsync(
+            HttpMethod.Get,
+            Uri,
+            request => request.WithIfNoneMatch(EntityTagHeaderValue.Any));
 
         await response.AssertStatusAsync(HttpStatusCode.NotModified);
     }
@@ -75,7 +85,10 @@ public sealed class ReturningAnETag : IAsyncLifetime
     [Fact]
     public async Task Answers_200_with_the_body_when_the_version_changed()
     {
-        using var response = await _app.SendAsync(HttpMethod.Get, Uri, request => request.WithIfNoneMatch(new EntityTagHeaderValue("\"6\"")));
+        using var response = await _app.SendAsync(
+            HttpMethod.Get,
+            Uri,
+            request => request.WithIfNoneMatch(new EntityTagHeaderValue("\"6\"")));
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.NotEmpty(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
@@ -120,10 +133,13 @@ public sealed class ReturningAnETag : IAsyncLifetime
     [Fact]
     public async Task Documents_the_304_response_in_the_endpoint_metadata()
     {
-        var endpoint = Assert.Single(_app.Endpoints.OfType<RouteEndpoint>(), e => e.RoutePattern.RawText == "/accounts/{accountId:long}"
+        var endpoint = Assert.Single(_app.Endpoints
+            .OfType<RouteEndpoint>(), e => e.RoutePattern.RawText == "/accounts/{accountId:long}"
             && e.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods.Contains(HttpMethods.Get) == true);
 
-        Assert.Contains(endpoint.Metadata.OfType<IProducesResponseTypeMetadata>(), m => m.StatusCode == StatusCodes.Status304NotModified);
+        Assert.Contains(
+            endpoint.Metadata.OfType<IProducesResponseTypeMetadata>(),
+            m => m.StatusCode == StatusCodes.Status304NotModified);
         Assert.NotNull(endpoint.Metadata.GetMetadata<ETagMetadata>());
     }
 

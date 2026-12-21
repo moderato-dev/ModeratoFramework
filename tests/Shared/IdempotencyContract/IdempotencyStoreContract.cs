@@ -50,7 +50,9 @@ public abstract class IdempotencyStoreContract
     {
         await using var fixture = await CreateFixtureAsync(Time);
         var key = NewKey();
-        Assert.Equal(IdempotencyClaimStatus.Claimed, (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Claimed,
+            (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
 
         var second = await fixture.OpenStore().BeginAsync(Request(key), Token);
 
@@ -99,7 +101,9 @@ public abstract class IdempotencyStoreContract
 
         await store.AbandonAsync(key, Token);
 
-        Assert.Equal(IdempotencyClaimStatus.Claimed, (await fixture.OpenStore().BeginAsync(Request(key, "other-body"), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Claimed,
+            (await fixture.OpenStore().BeginAsync(Request(key, "other-body"), Token)).Status);
     }
 
     [Fact]
@@ -111,7 +115,9 @@ public abstract class IdempotencyStoreContract
 
         Time.Advance(Retention - TimeSpan.FromSeconds(1));
 
-        Assert.Equal(IdempotencyClaimStatus.Completed, (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Completed,
+            (await fixture.OpenStore().BeginAsync(Request(key), Token)).Status);
     }
 
     [Fact]
@@ -123,7 +129,9 @@ public abstract class IdempotencyStoreContract
 
         Time.Advance(Retention);
 
-        Assert.Equal(IdempotencyClaimStatus.Claimed, (await fixture.OpenStore().BeginAsync(Request(key, "other-body"), Token)).Status);
+        Assert.Equal(
+            IdempotencyClaimStatus.Claimed,
+            (await fixture.OpenStore().BeginAsync(Request(key, "other-body"), Token)).Status);
     }
 
     [Theory]
@@ -133,13 +141,19 @@ public abstract class IdempotencyStoreContract
     [InlineData("acme", null, "POST /accounts", "key-1")]
     [InlineData("acme", "user-1", "POST /customers", "key-1")]
     [InlineData("acme", "user-1", "POST /accounts", "key-2")]
-    public async Task Keeps_tenants_users_endpoints_and_keys_apart(string? tenantId, string? userId, string endpoint, string key)
+    public async Task Keeps_tenants_users_endpoints_and_keys_apart(
+        string? tenantId,
+        string? userId,
+        string endpoint,
+        string key)
     {
         await using var fixture = await CreateFixtureAsync(Time);
         var suffix = Guid.CreateVersion7().ToString("N");
         await CompleteAsync(fixture, new IdempotencyKey("acme", "user-1", "POST /accounts", "key-1" + suffix));
 
-        var claim = await fixture.OpenStore().BeginAsync(Request(new IdempotencyKey(tenantId, userId, endpoint, key + suffix)), Token);
+        var claim = await fixture.OpenStore().BeginAsync(
+            Request(new IdempotencyKey(tenantId, userId, endpoint, key + suffix)),
+            Token);
 
         Assert.Equal(IdempotencyClaimStatus.Claimed, claim.Status);
     }
@@ -151,16 +165,20 @@ public abstract class IdempotencyStoreContract
         var key = NewKey();
         var stores = Enumerable.Range(0, 8).Select(_ => fixture.OpenStore()).ToList();
 
-        var claims = await Task.WhenAll(stores.Select(store => Task.Run(() => store.BeginAsync(Request(key), Token), Token)));
+        var claims = await Task.WhenAll(
+            stores.Select(store => Task.Run(() => store.BeginAsync(Request(key), Token), Token)));
 
         Assert.Single(claims, claim => claim.Status == IdempotencyClaimStatus.Claimed);
         Assert.All(claims.Where(claim => claim.Status != IdempotencyClaimStatus.Claimed),
             claim => Assert.Equal(IdempotencyClaimStatus.InFlight, claim.Status));
     }
 
-    /// <summary>A unique key in the scope of tenant <c>acme</c>, user <c>user-1</c>, endpoint <c>POST /accounts</c>.</summary>
+    /// <summary>
+    /// A unique key in the scope of tenant <c>acme</c>, user <c>user-1</c>, endpoint <c>POST /accounts</c>.
+    /// </summary>
     /// <returns>The key.</returns>
-    protected static IdempotencyKey NewKey() => new("acme", "user-1", "POST /accounts", Guid.CreateVersion7().ToString());
+    protected static IdempotencyKey NewKey() =>
+        new("acme", "user-1", "POST /accounts", Guid.CreateVersion7().ToString());
 
     /// <summary>A request with this key, expiring after the default retention from now.</summary>
     /// <param name="key">The key.</param>

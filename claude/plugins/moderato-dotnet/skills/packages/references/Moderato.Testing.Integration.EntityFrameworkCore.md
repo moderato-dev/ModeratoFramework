@@ -11,7 +11,9 @@ The schema-vs-model test (ADR-0005) for a module with a DbContext: the migration
 ```csharp
 // Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the module's own migrations (MigrateUp) migrated.
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<BankingApi>
+public sealed class MatchingTheSchemaToTheModel(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_BankingDbContext_model() =>

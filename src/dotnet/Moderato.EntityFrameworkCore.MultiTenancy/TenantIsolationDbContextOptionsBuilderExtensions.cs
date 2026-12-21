@@ -9,9 +9,10 @@ namespace Moderato.EntityFrameworkCore.MultiTenancy;
 public static class TenantIsolationDbContextOptionsBuilderExtensions
 {
     /// <summary>
-    /// Turns on tenant isolation for the rows marked <see cref="TenantOwnership.IsTenantOwned"/>: the tenant query filter,
-    /// the save guard that stamps and checks the tenant, and the refusal of <c>IgnoreQueryFilters()</c> past the tenant
-    /// filter. The DbContext implements <see cref="ITenantIsolatedDbContext"/>. Call it in the module's <c>AddXDatabase</c>.
+    /// Turns on tenant isolation for the rows marked <see cref="TenantOwnership.IsTenantOwned"/>: the tenant query
+    /// filter, the save guard that stamps and checks the tenant, and the refusal of <c>IgnoreQueryFilters()</c> past
+    /// the tenant filter. The DbContext implements <see cref="ITenantIsolatedDbContext"/>. Call it in the module's
+    /// <c>AddXDatabase</c>.
     /// </summary>
     /// <param name="optionsBuilder">The DbContext options.</param>
     /// <returns>The same builder, for chaining.</returns>
@@ -21,7 +22,8 @@ public static class TenantIsolationDbContextOptionsBuilderExtensions
 
         if (optionsBuilder.Options.FindExtension<TenantIsolationOptionsExtension>() is null)
         {
-            ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(new TenantIsolationOptionsExtension());
+            ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(
+                new TenantIsolationOptionsExtension());
             optionsBuilder.AddInterceptors(TenantWriteGuard.Instance, IgnoreQueryFiltersGuard.Instance);
         }
 
@@ -30,7 +32,8 @@ public static class TenantIsolationDbContextOptionsBuilderExtensions
 
     /// <inheritdoc cref="UseTenantIsolation(DbContextOptionsBuilder)"/>
     /// <typeparam name="TContext">The DbContext type.</typeparam>
-    public static DbContextOptionsBuilder<TContext> UseTenantIsolation<TContext>(this DbContextOptionsBuilder<TContext> optionsBuilder)
+    public static DbContextOptionsBuilder<TContext> UseTenantIsolation<TContext>(
+        this DbContextOptionsBuilder<TContext> optionsBuilder)
         where TContext : DbContext =>
         (DbContextOptionsBuilder<TContext>)UseTenantIsolation((DbContextOptionsBuilder)optionsBuilder);
 
@@ -45,7 +48,9 @@ public static class TenantIsolationDbContextOptionsBuilderExtensions
         {
         }
 
-        private sealed class ExtensionInfo(IDbContextOptionsExtension extension) : DbContextOptionsExtensionInfo(extension)
+        private sealed class ExtensionInfo(
+            IDbContextOptionsExtension extension
+        ) : DbContextOptionsExtensionInfo(extension)
         {
             public override bool IsDatabaseProvider => false;
 
@@ -53,9 +58,11 @@ public static class TenantIsolationDbContextOptionsBuilderExtensions
 
             public override int GetServiceProviderHashCode() => 0;
 
-            public override bool ShouldUseSameServiceProvider(DbContextOptionsExtensionInfo other) => other is ExtensionInfo;
+            public override bool ShouldUseSameServiceProvider(DbContextOptionsExtensionInfo other) =>
+                other is ExtensionInfo;
 
-            public override void PopulateDebugInfo(IDictionary<string, string> debugInfo) => debugInfo["Moderato:TenantIsolation"] = "1";
+            public override void PopulateDebugInfo(IDictionary<string, string> debugInfo) =>
+                debugInfo["Moderato:TenantIsolation"] = "1";
         }
     }
 }

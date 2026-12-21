@@ -7,7 +7,10 @@ using Moderato.Results;
 namespace Banking.Application.Customers;
 
 /// <summary>Registers a customer after the sanctions screening.</summary>
-public sealed class RegisterCustomerHandler(ICustomerRepository customers, ISanctionsScreening screening)
+public sealed class RegisterCustomerHandler(
+    ICustomerRepository customers,
+    ISanctionsScreening screening
+)
 {
     /// <summary>Registers the customer.</summary>
     /// <param name="request">The request.</param>
@@ -17,7 +20,8 @@ public sealed class RegisterCustomerHandler(ICustomerRepository customers, ISanc
         RegisterCustomerRequest request, CancellationToken cancellationToken)
     {
         var name = CustomerName.Create(request.Name);
-        if (name.IsFailure) return (RegisterCustomerError)name.Error;
+        if (name.IsFailure)
+            return (RegisterCustomerError)name.Error;
 
         if (await screening.IsListedAsync(name.Value, cancellationToken))
             return (RegisterCustomerError)new CustomerErrors.Sanctioned();

@@ -7,8 +7,9 @@ using Moderato.ServiceDefaults;
 namespace ModeratoApp.Worker;
 
 /// <summary>
-/// The worker host: the subscriptions (Service Bus) and jobs (Hangfire) of the modules in its AppModules.cs, no HTTP. A namespaced
-/// entry point: the convention tests reference this project next to the web host and its global <c>Program</c>.
+/// The worker host: the subscriptions (Service Bus) and jobs (Hangfire) of the modules in its AppModules.cs, no HTTP. A
+/// namespaced entry point: the convention tests reference this project next to the web host and its global
+/// <c>Program</c>.
 /// </summary>
 public static class Program
 {
@@ -30,14 +31,16 @@ public static class Program
         builder.AddModeratoServiceDefaults();
         builder.Services.AddModeratoMultiTenancy(builder.Configuration);
         builder.Services.AddModeratoAuditing();
-        builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = BaseLanguage());   // languages.json
+        // languages.json
+        builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = BaseLanguage());
         builder.AddAppModules();
         return builder;
     }
 
     private static string BaseLanguage()
     {
-        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "languages.json")));
+        using var document = JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "languages.json")));
         return document.RootElement.GetProperty("base").GetString()!;
     }
 }

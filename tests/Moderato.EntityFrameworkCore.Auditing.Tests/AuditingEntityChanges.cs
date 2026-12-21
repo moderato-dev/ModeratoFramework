@@ -11,7 +11,10 @@ namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixture<BankingDatabase>, IAsyncLifetime
+public sealed class AuditingEntityChanges(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>,
+    IAsyncLifetime
 {
     private const string Iban = "BE71096123456769";
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
@@ -27,7 +30,8 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
 
     public async ValueTask DisposeAsync()
     {
-        if (_services is not null) await _services.DisposeAsync();
+        if (_services is not null)
+            await _services.DisposeAsync();
     }
 
     [Fact]
@@ -39,7 +43,13 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
         Assert.Equal(("banking", "customer", id.ToString(System.Globalization.CultureInfo.InvariantCulture), "created"),
             (record.Module, record.EntityType, record.EntityId, record.Action));
         Assert.Equal(
-            ["creditLimit: number 2500.00", "iban: excluded", "isVip: flag true", "name: text Ada", "status: text Active"],
+            [
+                "creditLimit: number 2500.00",
+                "iban: excluded",
+                "isVip: flag true",
+                "name: text Ada",
+                "status: text Active"
+            ],
             record.Changes.Select(Describe).Order(StringComparer.Ordinal));
     }
 
@@ -86,7 +96,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
         await ChangeCustomerAsync(id, customer => customer.Address = new Address("Main street 1", "Ghent"));
 
         var record = (await database.ReadAuditTrailAsync())[^1];
-        Assert.Equal(["addressCity: text Ghent", "addressStreet: excluded"], record.Changes.Select(Describe).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["addressCity: text Ghent", "addressStreet: excluded"],
+            record.Changes.Select(Describe).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("Main street 1", await database.ReadOutboxTextAsync(), StringComparison.Ordinal);
     }
 
@@ -98,7 +110,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
 
         await ChangeCustomerAsync(id, customer => customer.Address = customer.Address! with { City = "Bruges" });
 
-        Assert.Contains("addressCity: text Ghent -> text Bruges", (await database.ReadAuditTrailAsync())[^1].Changes.Select(Describe));
+        Assert.Contains(
+            "addressCity: text Ghent -> text Bruges",
+            (await database.ReadAuditTrailAsync())[^1].Changes.Select(Describe));
     }
 
     [Fact]
@@ -147,7 +161,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
         await db.SaveChangesAsync(Token);
 
         var record = Assert.Single(await database.ReadAuditTrailAsync());
-        Assert.Equal(("note", noteId.ToString("D"), "created", "user-7", Now), (record.EntityType, record.EntityId, record.Action, record.UserId, record.OccurredAt));
+        Assert.Equal(
+            ("note", noteId.ToString("D"), "created", "user-7", Now),
+            (record.EntityType, record.EntityId, record.Action, record.UserId, record.OccurredAt));
         Assert.Empty(record.Changes);
     }
 
@@ -188,15 +204,19 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Token));
 
         Assert.Empty(await database.ReadAuditTrailAsync());
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
     }
 
     [Fact]
     public async Task Records_nothing_for_a_save_a_later_interceptor_refuses_and_leaves_the_next_save_alone()
     {
-        // EF Core does not report a throw in SavingChanges as a failed save; the transaction begun for the identity insert must not linger.
+        // EF Core does not report a throw in SavingChanges as a failed save; the transaction begun for the identity
+        // insert must not linger.
         await using var services = database.CreateServices(_time, configure: s =>
-            s.ConfigureDbContext<BankingDbContext>(options => options.AddInterceptors(new RefuseCustomersNamed("Refused"))));
+            s.ConfigureDbContext<BankingDbContext>(
+                options => options.AddInterceptors(new RefuseCustomersNamed("Refused"))));
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
         var refused = NewCustomer();
@@ -210,7 +230,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
 
         Assert.Null(db.Database.CurrentTransaction);
         Assert.Equal(["note"], (await database.ReadAuditTrailAsync()).Select(r => r.EntityType));
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
     }
 
     [Fact]
@@ -228,7 +250,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
         }
 
         Assert.Empty(await database.ReadAuditTrailAsync());
-        Assert.Equal(0, await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
+        Assert.Equal(
+            0,
+            await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
     }
 
     [Fact]
@@ -245,12 +269,16 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     {
         var scopes = Services.GetRequiredService<IAuditScopeFactory>();
         using var parent = scopes.Begin("audit.customers.onboarded");
-        using var action = scopes.Begin("audit.customers.registered", new Dictionary<string, AuditValue> { ["customerName"] = "Ada" });
+        using var action = scopes.Begin(
+            "audit.customers.registered",
+            new Dictionary<string, AuditValue> { ["customerName"] = "Ada" });
 
         await CreateCustomerAsync();
 
         var record = Assert.Single(await database.ReadAuditTrailAsync());
-        Assert.Equal((action.Id.Value, parent.Id.Value, "audit.customers.registered"), (record.ScopeId, record.ParentScopeId, record.ScopeKey));
+        Assert.Equal(
+            (action.Id.Value, parent.Id.Value, "audit.customers.registered"),
+            (record.ScopeId, record.ParentScopeId, record.ScopeKey));
         Assert.Equal(new AuditWireValue("text", "Ada"), record.ScopeParameters["customerName"]);
     }
 
@@ -286,7 +314,8 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     private AsyncServiceScope OpenScope(string? userId = null)
     {
         var scope = Services.CreateAsyncScope();
-        if (userId is not null) scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
+        if (userId is not null)
+            scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         return scope;
     }
 
@@ -319,7 +348,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     }
 
     private static async Task<List<string>> ReadUncommittedAuditTrailAsync(BankingDbContext db) =>
-        await db.Database.SqlQueryRaw<string>("SELECT Type AS Value FROM banking.OutboxMessages WHERE Type = 'banking.audit-recorded.v1'").ToListAsync(Token);
+        await db.Database.SqlQueryRaw<string>(
+            "SELECT Type AS Value FROM banking.OutboxMessages WHERE Type = 'banking.audit-recorded.v1'").ToListAsync(
+                Token);
 
     private static string Describe(AuditWireFieldChange change) => change.IsValueExcluded
         ? $"{change.Field}: excluded"
@@ -329,11 +360,18 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
 
     private static string Describe(AuditWireValue? value) => value is null ? "-" : $"{value.Kind} {value.Value}";
 
-    /// <summary>Another package's guard after the audit interceptor (as the tenant write guard can be): refuses in SavingChanges.</summary>
-    private sealed class RefuseCustomersNamed(string name) : SaveChangesInterceptor
+    /// <summary>
+    /// Another package's guard after the audit interceptor (as the tenant write guard can be): refuses in
+    /// SavingChanges.
+    /// </summary>
+    private sealed class RefuseCustomersNamed(
+        string name
+    ) : SaveChangesInterceptor
     {
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
-            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default) =>
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default) =>
             eventData.Context!.ChangeTracker.Entries<CustomerRow>().Any(e => e.Entity.Name == name)
                 ? throw new InvalidOperationException($"Customers named '{name}' are refused.")
                 : ValueTask.FromResult(result);

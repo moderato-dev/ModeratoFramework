@@ -9,8 +9,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.Idempotency.Tests;
 
 /// <summary>
-/// Create endpoints with <c>.RequireIdempotencyKey()</c> (ADR-0021): same key and request ⇒ the stored response, the handler
-/// runs once; same key, other request ⇒ 422; still in flight ⇒ 409; scoped per tenant, user and endpoint; kept 24 h.
+/// Create endpoints with <c>.RequireIdempotencyKey()</c> (ADR-0021): same key and request ⇒ the stored response, the
+/// handler runs once; same key, other request ⇒ 422; still in flight ⇒ 409; scoped per tenant, user and endpoint; kept
+/// 24 h.
 /// </summary>
 public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
 {
@@ -20,9 +21,13 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
 
     public async ValueTask InitializeAsync() => _app = await TestApp.StartAsync(app =>
     {
-        app.MapPost("/customers/{customerId:long}/accounts", (long customerId, OpenAccountRequest request) => _accounts.OpenAsync(customerId, request))
+        app.MapPost(
+            "/customers/{customerId:long}/accounts",
+            (long customerId, OpenAccountRequest request) => _accounts.OpenAsync(customerId, request))
             .RequireIdempotencyKey();
-        app.MapPost("/customers/{customerId:long}/cards", (long customerId, OpenAccountRequest request) => _accounts.OpenAsync(customerId, request))
+        app.MapPost(
+            "/customers/{customerId:long}/cards",
+            (long customerId, OpenAccountRequest request) => _accounts.OpenAsync(customerId, request))
             .RequireIdempotencyKey();
         app.MapPost("/notes", (OpenAccountRequest request) => _accounts.OpenAsync(0, request));
     });
@@ -97,9 +102,14 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
     public async Task Sends_the_key_twice_with_the_testing_helper()
     {
         using var client = _app.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Uri, UriKind.Relative)) { Content = JsonContent.Create(new OpenAccountRequest("Savings")) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Uri, UriKind.Relative))
+        {
+            Content = JsonContent.Create(new OpenAccountRequest("Savings"))
+        };
 
-        using var first = await client.SendAsync(request.WithIdempotencyKey(new string('k', 255)), TestContext.Current.CancellationToken);
+        using var first = await client.SendAsync(
+            request.WithIdempotencyKey(new string('k', 255)),
+            TestContext.Current.CancellationToken);
 
         await first.AssertCreatedAsync();
     }
@@ -266,7 +276,9 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
     [Fact]
     public async Task Documents_the_header_and_its_problems_in_the_endpoint_metadata()
     {
-        var endpoint = Assert.Single(_app.Endpoints.OfType<RouteEndpoint>(), e => e.RoutePattern.RawText == "/customers/{customerId:long}/accounts");
+        var endpoint = Assert.Single(
+            _app.Endpoints.OfType<RouteEndpoint>(),
+            e => e.RoutePattern.RawText == "/customers/{customerId:long}/accounts");
 
         var header = endpoint.Metadata.GetRequiredMetadata<IdempotencyKeyMetadata>();
         Assert.Equal("Idempotency-Key", header.HeaderName);
@@ -282,10 +294,18 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
         return await PostAsync(client, Uri, "key-1");
     }
 
-    private static Task<HttpResponseMessage> PostAsync(HttpClient client, string uri, string? key, string name = "Savings")
+    private static Task<HttpResponseMessage> PostAsync(
+        HttpClient client,
+        string uri,
+        string? key,
+        string name = "Savings")
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative)) { Content = JsonContent.Create(new OpenAccountRequest(name)) };
-        if (key is not null) request.Headers.TryAddWithoutValidation(IdempotencyHeaders.Key, key);
+        var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative))
+        {
+            Content = JsonContent.Create(new OpenAccountRequest(name))
+        };
+        if (key is not null)
+            request.Headers.TryAddWithoutValidation(IdempotencyHeaders.Key, key);
         return SendAsync(client, request);
     }
 
@@ -297,5 +317,6 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
         }
     }
 
-    private static Task<string> BodyAsync(HttpResponseMessage response) => response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+    private static Task<string> BodyAsync(HttpResponseMessage response) =>
+        response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 }

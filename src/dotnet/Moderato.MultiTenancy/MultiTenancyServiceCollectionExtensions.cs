@@ -13,10 +13,10 @@ namespace Moderato.MultiTenancy;
 public static class MultiTenancyServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds the scoped <see cref="ITenantContext"/> (<see cref="TenantContextAccessor"/>) and the tenant carrier, after the
-    /// context propagation (<see cref="ContextServiceCollectionExtensions.AddModeratoContext"/>), and the strongly typed value catalog
-    /// with <see cref="TenantId"/> (OpenAPI schema, EF Core converter). No tenant catalog: use the overload
-    /// with configuration, or register the <see cref="ITenantCatalog"/> of a tenant management module.
+    /// Adds the scoped <see cref="ITenantContext"/> (<see cref="TenantContextAccessor"/>) and the tenant carrier, after
+    /// the context propagation (<see cref="ContextServiceCollectionExtensions.AddModeratoContext"/>), and the strongly
+    /// typed value catalog with <see cref="TenantId"/> (OpenAPI schema, EF Core converter). No tenant catalog: use the
+    /// overload with configuration, or register the <see cref="ITenantCatalog"/> of a tenant management module.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -28,17 +28,20 @@ public static class MultiTenancyServiceCollectionExtensions
         services.AddStronglyTypedValues(MultiTenancyStronglyTypedValues.Catalog);
         services.TryAddScoped<TenantContextAccessor>();
         services.TryAddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantContextAccessor>());
-        return services.AddContextCarrier(provider => new TenantContextCarrier(provider.GetRequiredService<ITenantContext>()));
+        return services.AddContextCarrier(
+            provider => new TenantContextCarrier(provider.GetRequiredService<ITenantContext>()));
     }
 
     /// <summary>
-    /// Adds multi-tenancy with the tenants from configuration section <see cref="MultiTenancyOptions.SectionName"/> as the
-    /// <see cref="ITenantCatalog"/>, validated on start.
+    /// Adds multi-tenancy with the tenants from configuration section <see cref="MultiTenancyOptions.SectionName"/> as
+    /// the <see cref="ITenantCatalog"/>, validated on start.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The root configuration.</param>
     /// <returns>The same services, for chaining.</returns>
-    public static IServiceCollection AddModeratoMultiTenancy(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddModeratoMultiTenancy(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
@@ -46,7 +49,8 @@ public static class MultiTenancyServiceCollectionExtensions
         services.AddOptions<MultiTenancyOptions>()
             .Configure(options => Bind(configuration.GetSection(MultiTenancyOptions.SectionName), options))
             .ValidateOnStart();
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<MultiTenancyOptions>>(new MultiTenancyOptionsValidator()));
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<MultiTenancyOptions>>(new MultiTenancyOptionsValidator()));
         services.TryAddSingleton<ITenantCatalog>(provider =>
             new ConfigurationTenantCatalog(provider.GetRequiredService<IOptions<MultiTenancyOptions>>().Value));
         return services;

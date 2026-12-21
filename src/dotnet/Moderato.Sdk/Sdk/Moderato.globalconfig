@@ -6,6 +6,10 @@ csharp_style_namespace_declarations = file_scoped:warning
 dotnet_diagnostic.IDE0161.severity = warning
 dotnet_diagnostic.IDE0005.severity = warning
 
+# Layout: an embedded statement on its own line (`if (x)` newline `return y;`). Other layout rules: MOD0108, MOD0901, MOD0902, MOD0903.
+csharp_style_allow_embedded_statements_on_same_line_experimental = false:warning
+dotnet_diagnostic.IDE2001.severity = warning
+
 # Async: forward tokens; no ConfigureAwait in ASP.NET Core apps
 dotnet_diagnostic.CA2016.severity = error
 dotnet_diagnostic.CA2007.severity = none

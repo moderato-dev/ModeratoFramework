@@ -2,7 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace Moderato.Jobs;
 
-/// <summary>The rule for job names and recurring job IDs: <c>&lt;module&gt;.&lt;kebab-case name&gt;</c> (<c>reservations.expire-hold</c>).</summary>
+/// <summary>
+/// The rule for job names and recurring job IDs: <c>&lt;module&gt;.&lt;kebab-case name&gt;</c>
+/// (<c>reservations.expire-hold</c>).
+/// </summary>
 internal static partial class JobNames
 {
     public const string Pattern = @"^[a-z][a-zA-Z0-9]*\.[a-z0-9]+(?:-[a-z0-9]+)*$";
@@ -13,7 +16,8 @@ internal static partial class JobNames
         if (!PatternRegex().IsMatch(name))
         {
             throw new ArgumentException(
-                $"'{name}' is not '<module>.<kebab-case-name>' (reservations.expire-hold): pattern {Pattern}.", paramName);
+                $"'{name}' is not '<module>.<kebab-case-name>' (reservations.expire-hold): pattern {Pattern}.",
+                paramName);
         }
     }
 
@@ -22,7 +26,9 @@ internal static partial class JobNames
         EnsureValid(name, paramName);
         if (!string.Equals(ModuleOf(name), moduleName, StringComparison.Ordinal))
         {
-            throw new ArgumentException($"'{name}' must start with the name of its module: '{moduleName}.'.", paramName);
+            throw new ArgumentException(
+                $"'{name}' must start with the name of its module: '{moduleName}.'.",
+                paramName);
         }
     }
 

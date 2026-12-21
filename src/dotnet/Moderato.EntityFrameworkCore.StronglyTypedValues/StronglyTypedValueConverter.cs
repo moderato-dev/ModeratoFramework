@@ -5,8 +5,8 @@ using Moderato.StronglyTypedValues;
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues;
 
 /// <summary>
-/// Stores a strongly typed value as its underlying value: <c>x.Value</c> to the column, <c>TSelf.From(value)</c> back (no
-/// validation: stored data was valid when written). Registered for every type of the catalogs by
+/// Stores a strongly typed value as its underlying value: <c>x.Value</c> to the column, <c>TSelf.From(value)</c> back
+/// (no validation: stored data was valid when written). Registered for every type of the catalogs by
 /// <see cref="StronglyTypedValueModelConfigurationBuilderExtensions.UseStronglyTypedValues"/>.
 /// </summary>
 /// <typeparam name="TSelf">The strongly typed value.</typeparam>

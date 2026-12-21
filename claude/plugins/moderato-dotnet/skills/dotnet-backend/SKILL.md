@@ -25,6 +25,7 @@ paths:
 11. Data annotations + `/// <example>` on every contract property.
 12. Booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter logic.
 13. Null guards only at the edge (endpoints, message/job input, external clients); application and domain trust nullable reference types, no `ThrowIfNull`.
+14. Code layout: blank lines between load · act · save; a guard's statement on its own line, then a blank line; primary constructor and `Match` one argument per line, `)` on its own line; 120 columns (MOD0903); optional query filters with `WhereIf`, no `is { } x` tricks ([platform.md](references/platform.md#code-layout)).
 
 ## References
 |Need|File|
@@ -40,7 +41,7 @@ paths:
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
-|Build, packages, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
+|Build, packages, code layout, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
 |Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|
 |Example: contracts, handler, endpoint, lookup|[example-application-api.md](references/example-application-api.md)|
 |Example: GET with ETag, PUT with If-Match, PATCH|[example-http-versions.md](references/example-http-versions.md)|

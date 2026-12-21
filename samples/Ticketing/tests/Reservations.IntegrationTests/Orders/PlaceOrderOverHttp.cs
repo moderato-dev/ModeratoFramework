@@ -8,7 +8,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class PlaceOrderOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private const string Route = "/api/reservations/orders";
 
@@ -23,7 +25,8 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
 
         await response.AssertStatusAsync(HttpStatusCode.Created);
         var placed = await response.ReadAsync<PlaceOrderResponse>();
-        Assert.Equal($"/api/reservations/orders/{placed.OrderId}", response.Headers.Location?.AbsolutePath);   // CreatedAtRoute writes an absolute URI
+        // CreatedAtRoute writes an absolute URI
+        Assert.Equal($"/api/reservations/orders/{placed.OrderId}", response.Headers.Location?.AbsolutePath);
         Assert.Equal((5000, now.AddMinutes(15)), (placed.TotalInCents, placed.ExpiresAt));
         var order = await customer.GetOrderAsync(placed.OrderId);
         Assert.Equal((OrderState.Pending, 2, PriceLevel.Normal), (order.State, order.Lines.Count, order.PriceLevel));
@@ -38,7 +41,8 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
 
         var placed = await customer.PlaceAsync(performanceId, "S1");
 
-        var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
+        var row = Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, placed.OrderId.ToString()),
             message => message.Type == OrderPlacedIntegrationEvent.MessageType);
         Assert.Equal(ReservationsApi.Acme, row.HeaderValues["tenant-id"]);
         Assert.Contains(row.HeaderValues.Keys, key => key.Contains("trace", StringComparison.OrdinalIgnoreCase));
@@ -54,10 +58,14 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
 
         var placed = await customer.PlaceAsync(performanceId, "S1", "S2", "S3");
 
-        var record = (await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, $"order:{placed.OrderId.Value}"))
+        var record = (await ReservationsTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            $"order:{placed.OrderId.Value}"))
             .Where(row => row.Type == "reservations.audit-recorded.v1").Select(row => row.BodyJson)
             .Single(body => body.GetProperty("scopeKey").GetString() == "audit.orders.placed");
-        Assert.Equal(("created", "auditee"), (record.GetProperty("action").GetString(), record.GetProperty("userId").GetString()));
+        Assert.Equal(
+            ("created", "auditee"),
+            (record.GetProperty("action").GetString(), record.GetProperty("userId").GetString()));
     }
 
     [Fact]
@@ -80,13 +88,16 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
     {
         var performanceId = await api.OnSaleAsync();
         using var buyer = api.Customer("late-buyer");
-        api.ConcurrentHolds.Before(performanceId, "S4");   // the other buyer's hold commits between this request's load and save
+        // the other buyer's hold commits between this request's load and save
+        api.ConcurrentHolds.Before(performanceId, "S4");
 
         using var response = await buyer.HoldAsync(performanceId, "S4");
 
         await response.AssertProblemAsync(HttpStatusCode.Conflict, "concurrency.conflict");
         using var backOffice = api.BackOffice();
-        using var orders = await backOffice.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId, CustomerId = "late-buyer" });
+        using var orders = await backOffice.QueryAsync(
+            Route,
+            new FindOrdersQuery { PerformanceId = performanceId, CustomerId = "late-buyer" });
         Assert.Empty((await orders.ReadAsync<Moderato.Contracts.PagedResult<OrderListItem>>()).Items);
         Assert.Equal(SeatState.Held, (await buyer.GetSeatMapAsync(performanceId)).StateOf("S4"));
     }
@@ -100,14 +111,32 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         using var customer = api.Customer();
         customer.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl");
 
-        using var tooMany = await customer.HoldAsync(performanceId, "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9");
+        using var tooMany = await customer.HoldAsync(
+            performanceId,
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9");
         using var unknown = await customer.HoldAsync(performanceId, "S1", "Z9");
         using var closed = await customer.HoldAsync(cancelled, "S1");
 
-        var tooManyProblem = await tooMany.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.too-many-seats");
-        Assert.Equal((9, 8), (tooManyProblem.GetParameter<int>("requested"), tooManyProblem.GetParameter<int>("maximum")));
+        var tooManyProblem = await tooMany.AssertProblemAsync(
+            HttpStatusCode.UnprocessableEntity,
+            "seatings.too-many-seats");
+        Assert.Equal(
+            (9, 8),
+            (tooManyProblem.GetParameter<int>("requested"), tooManyProblem.GetParameter<int>("maximum")));
         Assert.Equal("Een bestelling houdt hoogstens 8 stoelen vast; je vroeg er 9.", tooManyProblem.Detail);
-        Assert.Equal("Z9", (await unknown.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.unknown-seats")).GetParameter<string>("seats"));
+        Assert.Equal(
+            "Z9",
+            (await unknown.AssertProblemAsync(
+                HttpStatusCode.UnprocessableEntity,
+                "seatings.unknown-seats")).GetParameter<string>("seats"));
         await closed.AssertProblemAsync(HttpStatusCode.Conflict, "seatings.sales-closed");
     }
 
@@ -117,7 +146,9 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         var performanceId = await api.OnSaleAsync();
         using var customer = api.Customer();
 
-        using var none = await customer.PostWithKeyAsync(Route, new PlaceOrderRequest { PerformanceId = performanceId, Seats = [] });
+        using var none = await customer.PostWithKeyAsync(
+            Route,
+            new PlaceOrderRequest { PerformanceId = performanceId, Seats = [] });
         using var twice = await customer.HoldAsync(performanceId, "S1", "S1");
 
         Assert.Contains("Seats", (await none.AssertValidationProblemAsync("Seats")).Errors.Keys);
@@ -150,8 +181,11 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
 
         await first.AssertStatusAsync(HttpStatusCode.Created);
         await second.AssertStatusAsync(HttpStatusCode.Created);
-        Assert.Equal((await first.ReadAsync<PlaceOrderResponse>()).OrderId, (await second.ReadAsync<PlaceOrderResponse>()).OrderId);
-        Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString), row => row.Type == OrderPlacedIntegrationEvent.MessageType
+        Assert.Equal(
+            (await first.ReadAsync<PlaceOrderResponse>()).OrderId,
+            (await second.ReadAsync<PlaceOrderResponse>()).OrderId);
+        Assert.Single(await ReservationsTables.ReadOutboxAsync(
+            api.Database.ConnectionString), row => row.Type == OrderPlacedIntegrationEvent.MessageType
             && row.BodyJson.GetProperty("performanceId").GetGuid() == performanceId.Value);
     }
 
@@ -165,6 +199,8 @@ public sealed class PlaceOrderOverHttp(ReservationsApi api) : IClassFixture<Rese
         using var forbidden = await reader.HoldAsync(performanceId, "S1");
         using var unauthorized = await anonymous.HoldAsync(performanceId, "S1");
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 }

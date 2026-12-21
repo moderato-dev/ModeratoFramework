@@ -9,11 +9,16 @@ Application code sees only `IJob<TArgs>`, `JobOutcome`, `IJobScheduler`, `JobCon
 public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 
 // Banking.Application/Accounts/Jobs/PayWelcomeBonusJob.cs
-public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWelcomeBonusArgs>
+public sealed class PayWelcomeBonusJob(
+    IAccountRepository accounts
+) : IJob<PayWelcomeBonusArgs>
 {
     public static string Name => "banking.pay-welcome-bonus";
 
-    public async Task<JobOutcome> ExecuteAsync(PayWelcomeBonusArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        PayWelcomeBonusArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
         var account = await accounts.GetAsync(args.AccountId, cancellationToken);
@@ -25,7 +30,11 @@ public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWe
 
         account.PayWelcomeBonus();
         var saved = await accounts.SaveAsync(account, cancellationToken);
-        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);   // ConcurrencyError: retried after the backoff
+
+        return saved.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From   // ConcurrencyError: retried after the backoff
+        );
     }
 }
 ```
@@ -75,7 +84,8 @@ builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.S
 var host = WebHostOptions.Read(builder.Configuration);
 
 // Adapters are chosen in code: Development, Testing and the build-time OpenAPI run go without cloud services.
-var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing") || BuildTimeDocument.IsGenerating;
+var isLocal = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(
+    "Testing") || BuildTimeDocument.IsGenerating;
 builder.AddModeratoMessaging(messaging =>
 {
     if (isLocal)

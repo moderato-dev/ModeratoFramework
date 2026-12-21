@@ -9,20 +9,28 @@ namespace Moderato.Messaging;
 public static class MessagingHostApplicationBuilderExtensions
 {
     /// <summary>
-    /// <see cref="MessagingServiceCollectionExtensions.AddModeratoMessaging"/> with <see cref="OutboxRelayOptions"/> and
-    /// <see cref="MessagePumpOptions"/> bound from their sections first; <paramref name="configure"/> may change them after.
+    /// <see cref="MessagingServiceCollectionExtensions.AddModeratoMessaging"/> with <see cref="OutboxRelayOptions"/>
+    /// and <see cref="MessagePumpOptions"/> bound from their sections first; <paramref name="configure"/> may change
+    /// them after.
     /// </summary>
     /// <param name="builder">The host builder.</param>
     /// <param name="configure">Sets the transport (<c>m.UseInProcess()</c>) and options.</param>
     /// <returns>The same builder.</returns>
-    public static IHostApplicationBuilder AddModeratoMessaging(this IHostApplicationBuilder builder, Action<ModeratoMessagingBuilder> configure)
+    public static IHostApplicationBuilder AddModeratoMessaging(
+        this IHostApplicationBuilder builder,
+        Action<ModeratoMessagingBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
         var relay = builder.Configuration.GetSection(OutboxRelayOptions.SectionName);
         var pump = builder.Configuration.GetSection(MessagePumpOptions.SectionName);
         builder.Services.AddOptions<OutboxRelayOptions>().Configure(options => Bind(relay, options));
-        builder.Services.AddOptions<MessagePumpOptions>().Configure(options => Read(pump, nameof(options.MaxHandlerAttempts), int.Parse, value => options.MaxHandlerAttempts = value));
+        builder.Services.AddOptions<MessagePumpOptions>().Configure(
+            options => Read(
+                pump,
+                nameof(options.MaxHandlerAttempts),
+                int.Parse,
+                value => options.MaxHandlerAttempts = value));
         builder.Services.AddModeratoMessaging(configure);
         return builder;
     }
@@ -41,7 +49,11 @@ public static class MessagingHostApplicationBuilderExtensions
         Read(section, nameof(options.MaxAttempts), int.Parse, value => options.MaxAttempts = value);
     }
 
-    private static void Read<T>(IConfigurationSection section, string key, Func<string, IFormatProvider, T> parse, Action<T> set)
+    private static void Read<T>(
+        IConfigurationSection section,
+        string key,
+        Func<string, IFormatProvider, T> parse,
+        Action<T> set)
     {
         if (section[key] is { Length: > 0 } text)
         {

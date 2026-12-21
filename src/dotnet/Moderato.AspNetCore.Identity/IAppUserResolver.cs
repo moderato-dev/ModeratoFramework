@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Identity;
 namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
-/// Resolves (finds or creates) the app user of a sign-in whose login is unknown (ADR-0036), e.g. by a student number claim.
-/// Registered explicitly (<c>UseAppUserResolver&lt;T&gt;()</c>); the login is then added to that app user. Returning
-/// <see langword="null"/> leaves the decision to the scheme's sign-in policy.
+/// Resolves (finds or creates) the app user of a sign-in whose login is unknown (ADR-0036), e.g. by a student number
+/// claim. Registered explicitly (<c>UseAppUserResolver&lt;T&gt;()</c>); the login is then added to that app user.
+/// Returning <see langword="null"/> leaves the decision to the scheme's sign-in policy.
 /// </summary>
 public interface IAppUserResolver
 {

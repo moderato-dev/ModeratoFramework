@@ -13,7 +13,8 @@ public sealed class TheConfiguredTenantCatalog
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(settings.Select(s => new KeyValuePair<string, string?>(s.Key, s.Value)))
             .Build();
-        return new ServiceCollection().AddModeratoMultiTenancy(configuration).BuildServiceProvider(validateScopes: true);
+        return new ServiceCollection().AddModeratoMultiTenancy(configuration).BuildServiceProvider(
+            validateScopes: true);
     }
 
     private static readonly (string, string)[] TwoTenants =
@@ -26,7 +27,8 @@ public sealed class TheConfiguredTenantCatalog
 
     // What the host runs on start for ValidateOnStart.
     private static async Task StartAsync(ServiceProvider provider) =>
-        await provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(TestContext.Current.CancellationToken);
+        await provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(
+            TestContext.Current.CancellationToken);
 
     private static async Task<OptionsValidationException> StartFailureAsync(params (string, string)[] settings)
     {
@@ -39,9 +41,12 @@ public sealed class TheConfiguredTenantCatalog
     {
         using var provider = Build(TwoTenants);
 
-        var tenants = await provider.GetRequiredService<ITenantCatalog>().GetAllAsync(TestContext.Current.CancellationToken);
+        var tenants = await provider.GetRequiredService<ITenantCatalog>().GetAllAsync(
+            TestContext.Current.CancellationToken);
 
-        Assert.Equal([new TenantInfo(TenantId.From("acme"), "Acme"), new TenantInfo(TenantId.From("globex"), "Globex")], tenants);
+        Assert.Equal(
+            [new TenantInfo(TenantId.From("acme"), "Acme"), new TenantInfo(TenantId.From("globex"), "Globex")],
+            tenants);
     }
 
     [Fact]
@@ -49,7 +54,9 @@ public sealed class TheConfiguredTenantCatalog
     {
         using var provider = Build(TwoTenants);
 
-        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(TenantId.From("acme"), TestContext.Current.CancellationToken);
+        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(
+            TenantId.From("acme"),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(new TenantInfo(TenantId.From("acme"), "Acme"), tenant);
     }
@@ -59,7 +66,9 @@ public sealed class TheConfiguredTenantCatalog
     {
         using var provider = Build(TwoTenants);
 
-        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(TenantId.From("initech"), TestContext.Current.CancellationToken);
+        var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(
+            TenantId.From("initech"),
+            TestContext.Current.CancellationToken);
 
         Assert.Null(tenant);
     }
@@ -74,7 +83,10 @@ public sealed class TheConfiguredTenantCatalog
 
     [Fact]
     public async Task Fails_on_start_without_tenants() =>
-        Assert.Contains("Moderato:MultiTenancy: Tenants", (await StartFailureAsync()).Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Moderato:MultiTenancy: Tenants",
+            (await StartFailureAsync()).Message,
+            StringComparison.Ordinal);
 
     [Fact]
     public async Task Fails_on_start_with_an_invalid_tenant_id() =>
@@ -84,7 +96,10 @@ public sealed class TheConfiguredTenantCatalog
 
     [Fact]
     public async Task Fails_on_start_with_a_tenant_without_a_name() =>
-        Assert.Contains("Tenants[0].Name", (await StartFailureAsync(("Moderato:MultiTenancy:Tenants:0:Id", "acme"))).Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Tenants[0].Name",
+            (await StartFailureAsync(("Moderato:MultiTenancy:Tenants:0:Id", "acme"))).Message,
+            StringComparison.Ordinal);
 
     [Fact]
     public async Task Fails_on_start_with_a_duplicate_tenant_id() =>

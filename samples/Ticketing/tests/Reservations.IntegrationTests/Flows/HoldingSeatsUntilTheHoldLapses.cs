@@ -9,9 +9,14 @@ using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Flows;
 
-/// <summary>Catalog puts a performance on sale in the same host → Reservations opens its seating → a hold → 15 minutes → expired, seats free.</summary>
+/// <summary>
+/// Catalog puts a performance on sale in the same host → Reservations opens its seating → a hold → 15 minutes →
+/// expired, seats free.
+/// </summary>
 [Trait("Category", "slow")]
-public sealed class HoldingSeatsUntilTheHoldLapses(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class HoldingSeatsUntilTheHoldLapses(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -63,8 +68,14 @@ public sealed class HoldingSeatsUntilTheHoldLapses(ReservationsApi api) : IClass
     {
         var performanceId = await api.DraftAsync();
         using var programmer = api.Programmer();
-        using var onSale = await programmer.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/put-on-sale");
-        var row = Assert.Single(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString(), schema: "catalog"),
+        using var onSale = await programmer.SendAsync(
+            HttpMethod.Post,
+            $"/api/catalog/performances/{performanceId}/put-on-sale");
+        var row = Assert.Single(
+            await ReservationsTables.ReadOutboxAsync(
+                api.Database.ConnectionString,
+                performanceId.ToString(),
+                schema: "catalog"),
             message => message.Type == PerformancePutOnSaleIntegrationEvent.MessageType);
         var envelope = new MessageEnvelope
         {

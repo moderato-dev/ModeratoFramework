@@ -23,10 +23,13 @@ public static class HttpResponseAssertions
     public static async Task AssertStatusAsync(this HttpResponseMessage response, HttpStatusCode expected)
     {
         ArgumentNullException.ThrowIfNull(response);
-        if (response.StatusCode == expected) return;
+        if (response.StatusCode == expected)
+            return;
 
-        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
-        Assert.Fail($"Expected {(int)expected} {expected}, got {(int)response.StatusCode} {response.StatusCode}. Body: {body}");
+        var body = await response.Content.ReadAsStringAsync(
+            TestContext.Current.CancellationToken).ConfigureAwait(false);
+        Assert.Fail(
+            $"Expected {(int)expected} {expected}, got {(int)response.StatusCode} {response.StatusCode}. Body: {body}");
     }
 
     /// <summary>Fails unless the status is 201 with a <c>Location</c>.</summary>
@@ -45,17 +48,24 @@ public static class HttpResponseAssertions
     /// <param name="response">The response.</param>
     /// <param name="status">The expected status.</param>
     /// <param name="code">The expected <c>code</c>; <see langword="null"/> = not checked.</param>
-    /// <returns>The problem; read <c>code</c>, <c>parameters</c> and <c>traceId</c> with <see cref="ProblemDetailsExtensions"/>.</returns>
-    public static async Task<HttpValidationProblemDetails> AssertProblemAsync(this HttpResponseMessage response, HttpStatusCode status, string? code = null)
+    /// <returns>The problem; read <c>code</c>, <c>parameters</c> and <c>traceId</c> with
+    /// <see cref="ProblemDetailsExtensions"/>.</returns>
+    public static async Task<HttpValidationProblemDetails> AssertProblemAsync(
+        this HttpResponseMessage response,
+        HttpStatusCode status,
+        string? code = null)
     {
         await response.AssertStatusAsync(status).ConfigureAwait(false);
         Assert.Equal(ProblemJson, response.Content.Headers.ContentType?.MediaType);
 
         var problem = await response.Content
-            .ReadFromJsonAsync<HttpValidationProblemDetails>(JsonSerializerOptions.Web, TestContext.Current.CancellationToken)
+            .ReadFromJsonAsync<HttpValidationProblemDetails>(
+                JsonSerializerOptions.Web,
+                TestContext.Current.CancellationToken)
             .ConfigureAwait(false) ?? throw Failure("The Problem Details body is empty.");
         Assert.Equal((int)status, problem.Status);
-        if (code is not null) Assert.Equal(code, problem.GetCode());
+        if (code is not null)
+            Assert.Equal(code, problem.GetCode());
         return problem;
     }
 
@@ -63,14 +73,17 @@ public static class HttpResponseAssertions
     /// <param name="response">The response.</param>
     /// <param name="fields">The fields that must have an error (others may too).</param>
     /// <returns>The problem with its <c>errors</c>.</returns>
-    public static async Task<HttpValidationProblemDetails> AssertValidationProblemAsync(this HttpResponseMessage response, params IEnumerable<string> fields)
+    public static async Task<HttpValidationProblemDetails> AssertValidationProblemAsync(
+        this HttpResponseMessage response,
+        params IEnumerable<string> fields)
     {
         ArgumentNullException.ThrowIfNull(fields);
         var problem = await response.AssertProblemAsync(HttpStatusCode.BadRequest).ConfigureAwait(false);
         foreach (var field in fields)
         {
             if (!problem.Errors.ContainsKey(field))
-                Assert.Fail($"No validation error for '{field}'. Errors for: {string.Join(", ", problem.Errors.Keys)}.");
+                Assert.Fail(
+                    $"No validation error for '{field}'. Errors for: {string.Join(", ", problem.Errors.Keys)}.");
         }
 
         return problem;
@@ -82,7 +95,8 @@ public static class HttpResponseAssertions
     public static EntityTagHeaderValue AssertETag(this HttpResponseMessage response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        return response.Headers.ETag ?? throw Failure($"No ETag header on {(int)response.StatusCode} {response.StatusCode}.");
+        return response.Headers.ETag ?? throw Failure(
+            $"No ETag header on {(int)response.StatusCode} {response.StatusCode}.");
     }
 
     /// <summary>Fails unless the status is 200; reads the page with its metadata.</summary>
@@ -90,25 +104,36 @@ public static class HttpResponseAssertions
     /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>
     /// <param name="cancellationToken">Cancels reading.</param>
     /// <returns>The page: items, page, page size, total items, total pages.</returns>
-    [SuppressMessage("ApiDesign", "RS0026", Justification = "Mirrors ReadFromJsonAsync (with and without options); both overloads ship together, so no binary break.")]
-    public static Task<PagedResult<T>> ReadPageAsync<T>(this HttpResponseMessage response, CancellationToken cancellationToken = default) =>
+    [SuppressMessage(
+        "ApiDesign",
+        "RS0026",
+        Justification = "Mirrors ReadFromJsonAsync (with and without options); both overloads ship together, so no "
+            + "binary break.")]
+    public static Task<PagedResult<T>> ReadPageAsync<T>(
+        this HttpResponseMessage response,
+        CancellationToken cancellationToken = default) =>
         response.ReadPageAsync<T>(JsonSerializerOptions.Web, cancellationToken);
 
     /// <summary>
-    /// Fails unless the status is 200; reads the page with the app's JSON options: items whose types need extra converters
-    /// (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>).
+    /// Fails unless the status is 200; reads the page with the app's JSON options: items whose types need extra
+    /// converters (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>).
     /// </summary>
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>
     /// <param name="options">The JSON options the app writes with.</param>
     /// <param name="cancellationToken">Cancels reading.</param>
     /// <returns>The page: items, page, page size, total items, total pages.</returns>
-    [SuppressMessage("ApiDesign", "RS0026", Justification = "Mirrors ReadFromJsonAsync (with and without options); both overloads ship together, so no binary break.")]
+    [SuppressMessage(
+        "ApiDesign",
+        "RS0026",
+        Justification = "Mirrors ReadFromJsonAsync (with and without options); both overloads ship together, so no "
+            + "binary break.")]
     public static async Task<PagedResult<T>> ReadPageAsync<T>(
         this HttpResponseMessage response, JsonSerializerOptions options, CancellationToken cancellationToken = default)
     {
         await response.AssertStatusAsync(HttpStatusCode.OK).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<PagedResult<T>>(options, cancellationToken).ConfigureAwait(false)
+        return await response.Content.ReadFromJsonAsync<PagedResult<T>>(options, cancellationToken).ConfigureAwait(
+            false)
             ?? throw Failure("The page body is empty.");
     }
 

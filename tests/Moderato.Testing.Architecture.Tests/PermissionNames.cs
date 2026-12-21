@@ -41,7 +41,8 @@ public sealed class PermissionNames : IDisposable
     public void A_name_that_is_not_lowercase_kebab_case_with_two_or_three_segments_is_listed(string permission)
     {
         var message = Violations.Of(() =>
-            ModuleConventions.For(module => module.ApplicationContracts(Contracts($"public const string Bad = \"{permission}\";")))
+            ModuleConventions.For(
+                module => module.ApplicationContracts(Contracts($"public const string Bad = \"{permission}\";")))
                 .PermissionNamesFollowTheFormat("banking"));
 
         Assert.Contains(permission, message, StringComparison.Ordinal);
@@ -89,11 +90,13 @@ public sealed class PermissionNames : IDisposable
 
     [Fact]
     public void A_new_module_whose_permission_class_is_still_empty_conforms() =>
-        ModuleConventions.For(module => module.ApplicationContracts(Contracts(""))).PermissionNamesFollowTheFormat("banking");
+        ModuleConventions.For(module => module.ApplicationContracts(Contracts(""))).PermissionNamesFollowTheFormat(
+            "banking");
 
     [Fact]
     public void Contracts_without_the_module_permission_class_are_a_failure_not_a_pass() =>
-        Assert.Throws<InvalidOperationException>(() => ModuleConventions.For(module => module.ApplicationContracts(_sample.Add("Banking.Application.Contracts", """
+        Assert.Throws<InvalidOperationException>(() => ModuleConventions.For(module => module.ApplicationContracts(
+            _sample.Add("Banking.Application.Contracts", """
             namespace Banking.Application.Contracts
             {
                 public static class BankingRoutes { public const string Accounts = "/accounts"; }

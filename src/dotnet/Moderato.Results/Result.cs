@@ -13,8 +13,9 @@ public static class Result
     public static Success Ok() => default;
 
     /// <summary>
-    /// Success with <paramref name="value"/>; converts to any <see cref="Result{T, TError}"/> with this <typeparamref name="T"/>.
-    /// Needed when <typeparamref name="T"/> is an interface: C# ignores user-defined conversions from interfaces.
+    /// Success with <paramref name="value"/>; converts to any <see cref="Result{T, TError}"/> with this
+    /// <typeparamref name="T"/>. Needed when <typeparamref name="T"/> is an interface: C# ignores user-defined
+    /// conversions from interfaces.
     /// </summary>
     /// <typeparam name="T">The value type of the target result.</typeparam>
     /// <param name="value">The value.</param>

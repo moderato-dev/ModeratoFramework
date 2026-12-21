@@ -2,7 +2,9 @@ using System.Diagnostics.Metrics;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>The adapter's instrument, on the <see cref="MessagingTelemetry.MeterName"/> meter with the same tags as the pump's.</summary>
+/// <summary>
+/// The adapter's instrument, on the <see cref="MessagingTelemetry.MeterName"/> meter with the same tags as the pump's.
+/// </summary>
 internal sealed class ServiceBusMetrics : IDisposable
 {
     /// <summary>Counter: received messages settled on the broker, by outcome.</summary>
@@ -21,7 +23,9 @@ internal sealed class ServiceBusMetrics : IDisposable
         _isOwnMeter = meterFactory is null;
         _meter = meterFactory?.Create(MessagingTelemetry.MeterName) ?? new Meter(MessagingTelemetry.MeterName);
         _settlements = _meter.CreateCounter<long>(
-            SettlementsInstrument, "{message}", "Received Service Bus messages settled: completed, dead_lettered or abandoned (redelivered).");
+            SettlementsInstrument,
+            "{message}",
+            "Received Service Bus messages settled: completed, dead_lettered or abandoned (redelivered).");
     }
 
     public void Settled(ServiceBusSubscriptionDefinition subscription, string outcome) =>

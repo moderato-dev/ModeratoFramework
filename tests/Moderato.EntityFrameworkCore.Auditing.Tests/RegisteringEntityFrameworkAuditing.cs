@@ -44,14 +44,24 @@ public sealed class RegisteringEntityFrameworkAuditing
 
     [Fact]
     public void Rejects_a_field_name_for_a_property_the_row_does_not_have() =>
-        Assert.Throws<ArgumentException>(() => Build(audit => audit.Entity<CustomerRow>("customer", c => c.Id, customer => customer.Field("Nickname", "nickname"))));
+        Assert.Throws<ArgumentException>(
+            () => Build(
+                audit => audit.Entity<CustomerRow>(
+                    "customer",
+                    c => c.Id,
+                    customer => customer.Field("Nickname", "nickname"))));
 
     private static ServiceProvider Build(Action<AuditedEntitiesBuilder> configure)
     {
         var services = new ServiceCollection();
-        services.AddDbContext<BankingDbContext>(options => options.UseSqlServer("Server=unused;Database=unused;TrustServerCertificate=True"));
-        services.AddMessaging("banking", m => m.UseEntityFrameworkOutbox<BankingDbContext>().UseEntityFrameworkAuditing<BankingDbContext>(configure));
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        services.AddDbContext<BankingDbContext>(
+            options => options.UseSqlServer("Server=unused;Database=unused;TrustServerCertificate=True"));
+        services.AddMessaging(
+            "banking",
+            m => m.UseEntityFrameworkOutbox<BankingDbContext>().UseEntityFrameworkAuditing<BankingDbContext>(
+                configure));
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 }
 

@@ -20,7 +20,8 @@ public sealed class TheAuditPolicy
             .Entity("statement", AuditLevel.Reads));
 
     [Fact]
-    public void Audits_an_unconfigured_module_at_basic_level() => Assert.Equal(AuditLevel.Basic, Build(Banking).GetLevel("crm", "contact"));
+    public void Audits_an_unconfigured_module_at_basic_level() =>
+        Assert.Equal(AuditLevel.Basic, Build(Banking).GetLevel("crm", "contact"));
 
     [Fact]
     public void Audits_an_unconfigured_entity_at_its_module_level() =>
@@ -34,17 +35,21 @@ public sealed class TheAuditPolicy
 
     [Fact]
     public void Can_switch_a_module_off() =>
-        Assert.Equal(AuditLevel.Off, Build(s => s.AddAuditPolicy("telemetry", AuditLevel.Off)).GetLevel("telemetry", "ping"));
+        Assert.Equal(
+            AuditLevel.Off,
+            Build(s => s.AddAuditPolicy("telemetry", AuditLevel.Off)).GetLevel("telemetry", "ping"));
 
     [Fact]
-    public void Records_an_unconfigured_field() => Assert.Equal(AuditFieldMode.Recorded, Build(Banking).GetFieldMode("banking", "account", "name"));
+    public void Records_an_unconfigured_field() =>
+        Assert.Equal(AuditFieldMode.Recorded, Build(Banking).GetFieldMode("banking", "account", "name"));
 
     [Fact]
     public void Excludes_the_value_of_a_personal_data_field() =>
         Assert.Equal(AuditFieldMode.ValueExcluded, Build(Banking).GetFieldMode("banking", "account", "iban"));
 
     [Fact]
-    public void Ignores_a_technical_field() => Assert.Equal(AuditFieldMode.Ignored, Build(Banking).GetFieldMode("banking", "account", "lastSeenAt"));
+    public void Ignores_a_technical_field() =>
+        Assert.Equal(AuditFieldMode.Ignored, Build(Banking).GetFieldMode("banking", "account", "lastSeenAt"));
 
     [Fact]
     public void Combines_the_policies_of_all_modules()
@@ -55,7 +60,9 @@ public sealed class TheAuditPolicy
             s.AddAuditPolicy("reservations", AuditLevel.Full);
         });
 
-        Assert.Equal((AuditLevel.Full, AuditLevel.Full), (policy.GetLevel("banking", "account"), policy.GetLevel("reservations", "booking")));
+        Assert.Equal(
+            (AuditLevel.Full, AuditLevel.Full),
+            (policy.GetLevel("banking", "account"), policy.GetLevel("reservations", "booking")));
     }
 
     [Fact]
@@ -68,15 +75,22 @@ public sealed class TheAuditPolicy
 
     [Fact]
     public void Rejects_an_entity_configured_twice() =>
-        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
-            .Entity("account", AuditLevel.Full)
-            .Entity("account", AuditLevel.Basic)));
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAuditPolicy(
+            "banking",
+            AuditLevel.Basic,
+            banking => banking
+                .Entity("account", AuditLevel.Full)
+                .Entity("account", AuditLevel.Basic)));
 
     [Fact]
     public void Rejects_a_field_configured_twice() =>
-        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAuditPolicy("banking", AuditLevel.Basic, banking => banking
-            .Entity("account", AuditLevel.Full, account => account.ExcludeValue("iban").Ignore("iban"))));
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAuditPolicy(
+            "banking",
+            AuditLevel.Basic,
+            banking => banking
+                .Entity("account", AuditLevel.Full, account => account.ExcludeValue("iban").Ignore("iban"))));
 
     [Fact]
-    public void Rejects_an_empty_name() => Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAuditPolicy(" ", AuditLevel.Basic));
+    public void Rejects_an_empty_name() =>
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAuditPolicy(" ", AuditLevel.Basic));
 }

@@ -3,7 +3,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Fixtures;
 
 /// <summary>A database with the CRM schema, created from the model.</summary>
-public sealed class CrmDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class CrmDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public CrmDbContext CreateContext() => CrmDbContext.Create(Database.ConnectionString);
 

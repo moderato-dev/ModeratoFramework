@@ -20,8 +20,15 @@ public sealed class OpeningAnAccount
     {
         var account = Account.Open(StoredCustomers.Active(), openAccounts: 0, Savings, Time).AssertSuccess();
 
-        Assert.Equal((StoredCustomers.Id, Savings, 0m, AccountConstants.DefaultWithdrawalLimit, false, Time.GetUtcNow()),
-            (account.CustomerId, account.Name, account.Balance, account.WithdrawalLimit.Value, account.IsClosed, account.OpenedAt));
+        Assert.Equal(
+            (StoredCustomers.Id, Savings, 0m, AccountConstants.DefaultWithdrawalLimit, false, Time.GetUtcNow()),
+            (
+                account.CustomerId,
+                account.Name,
+                account.Balance,
+                account.WithdrawalLimit.Value,
+                account.IsClosed,
+                account.OpenedAt));
         Assert.Equal(0, account.Version);
     }
     // </snippet-hide>
@@ -33,7 +40,9 @@ public sealed class OpeningAnAccount
         var second = Account.Open(StoredCustomers.Active(), openAccounts: 1, Savings, Time).AssertSuccess();
 
         var opened = first.AssertRaised<AccountOpened>();
-        Assert.Equal((first.Id, StoredCustomers.Id, Savings, Time.GetUtcNow(), true), (opened.AccountId, opened.CustomerId, opened.Name, opened.OpenedAt, opened.IsFirstAccount));
+        Assert.Equal(
+            (first.Id, StoredCustomers.Id, Savings, Time.GetUtcNow(), true),
+            (opened.AccountId, opened.CustomerId, opened.Name, opened.OpenedAt, opened.IsFirstAccount));
         Assert.False(second.AssertRaised<AccountOpened>().IsFirstAccount);
     }
 
@@ -55,7 +64,9 @@ public sealed class OpeningAnAccount
         var error = Account.Open(StoredCustomers.Active(), AccountConstants.MaxAccountsPerCustomer, Savings, Time)
             .AssertFailure().Is<AccountErrors.MaxReached>();
 
-        Assert.Equal((AccountConstants.MaxAccountsPerCustomer + 1, AccountConstants.MaxAccountsPerCustomer), (error.Actual, error.Maximum));
+        Assert.Equal(
+            (AccountConstants.MaxAccountsPerCustomer + 1, AccountConstants.MaxAccountsPerCustomer),
+            (error.Actual, error.Maximum));
     }
 
     [Fact]
@@ -65,7 +76,9 @@ public sealed class OpeningAnAccount
         Time.Advance(TimeSpan.FromMilliseconds(1));
         var second = Account.Open(StoredCustomers.Active(), 1, Savings, Time).AssertSuccess();
 
-        Assert.True(new System.Data.SqlTypes.SqlGuid(first.Id.Value).CompareTo(new System.Data.SqlTypes.SqlGuid(second.Id.Value)) < 0);
+        Assert.True(
+            new System.Data.SqlTypes.SqlGuid(first.Id.Value).CompareTo(
+                new System.Data.SqlTypes.SqlGuid(second.Id.Value)) < 0);
     }
     // </snippet-hide>
 }

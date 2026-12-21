@@ -13,7 +13,9 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Banking.Api.Accounts;
 
-/// <summary><c>POST /api/banking/accounts/{accountId}/close</c>: closes an empty account. Repeating it changes nothing.</summary>
+/// <summary>
+/// <c>POST /api/banking/accounts/{accountId}/close</c>: closes an empty account. Repeating it changes nothing.
+/// </summary>
 public sealed class CloseAccountEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -21,7 +23,8 @@ public sealed class CloseAccountEndpoint : IEndpoint
         app.MapPost("/accounts/{accountId}/close",
             ([FromRoute] AccountId accountId, [FromServices] CloseAccountHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+                handler.HandleAsync(accountId, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("CloseAccount")
            .WithSummary("Closes an empty account.")
            .RequireAuthorization(BankingPermissions.AccountsManage)

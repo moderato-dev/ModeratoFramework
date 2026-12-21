@@ -12,7 +12,9 @@ public sealed record RegisterCustomerRequest
     [Required, MaxLength(StringLengths.Name), RegularExpression(CustomerConstants.NamePattern)]
     public required string Name { get; init; }
 
-    /// <summary>The identity provider's user ID of the customer's own online banking login, if the customer has one.</summary>
+    /// <summary>
+    /// The identity provider's user ID of the customer's own online banking login, if the customer has one.
+    /// </summary>
     /// <example>3f1c9a52-8e0b-4c7d-9a61-2b5e7d0c4f18</example>
     [MaxLength(CustomerConstants.OnlineBankingUserIdMaxLength)]
     public string? OnlineBankingUserId { get; init; }

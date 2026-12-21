@@ -3,7 +3,9 @@ using Moderato.Testing.Integration.TestApp;
 
 namespace Moderato.Testing.Integration.Tests;
 
-public sealed class SigningInAsATestUser(ModeratoWebApplicationFactory<Program> app) : IClassFixture<ModeratoWebApplicationFactory<Program>>
+public sealed class SigningInAsATestUser(
+    ModeratoWebApplicationFactory<Program> app
+) : IClassFixture<ModeratoWebApplicationFactory<Program>>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

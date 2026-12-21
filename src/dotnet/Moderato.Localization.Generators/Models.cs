@@ -3,10 +3,13 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>A <c>DomainError</c> record of this compilation, reduced to what the checks and the writer need (no symbols).</summary>
+/// <summary>
+/// A <c>DomainError</c> record of this compilation, reduced to what the checks and the writer need (no symbols).
+/// </summary>
 /// <param name="FullyQualifiedName">The type, <c>global::</c>-qualified.</param>
 /// <param name="Name">The type name, for messages.</param>
-/// <param name="Code">The constant code; <see langword="null"/> when not constant or inherited from another assembly.</param>
+/// <param name="Code">The constant code; <see langword="null"/> when not constant or inherited from another
+/// assembly.</param>
 /// <param name="IsCodeConstant"><see langword="false"/> reports MODL001.</param>
 /// <param name="CodeLocation">The code argument (or the type name).</param>
 /// <param name="Parameters">The public instance properties other than <c>Code</c>.</param>
@@ -66,9 +69,15 @@ internal sealed record KeyModel(string Identifier, string Key, string? Text);
 internal sealed record MessagesResult(MessagesModel? Messages, EquatableArray<DiagnosticInfo> Diagnostics);
 
 /// <summary>Equatable diagnostic data; becomes a <see cref="Diagnostic"/> only in the output step.</summary>
-internal sealed record DiagnosticInfo(DiagnosticDescriptor Descriptor, LocationInfo Location, EquatableArray<string> Arguments)
+internal sealed record DiagnosticInfo(
+    DiagnosticDescriptor Descriptor,
+    LocationInfo Location,
+    EquatableArray<string> Arguments)
 {
-    public static DiagnosticInfo Create(DiagnosticDescriptor descriptor, LocationInfo location, params string[] arguments) =>
+    public static DiagnosticInfo Create(
+        DiagnosticDescriptor descriptor,
+        LocationInfo location,
+        params string[] arguments) =>
         new(descriptor, location, new EquatableArray<string>(arguments));
 
     public Diagnostic ToDiagnostic() => Diagnostic.Create(Descriptor, Location.ToLocation(), [.. Arguments]);

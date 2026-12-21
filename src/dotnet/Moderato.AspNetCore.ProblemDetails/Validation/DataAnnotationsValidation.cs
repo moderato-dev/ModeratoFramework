@@ -9,7 +9,9 @@ namespace Moderato.AspNetCore.ProblemDetails.Validation;
 /// ASP.NET Core's generator only sees endpoints and types of the compilation that calls <c>AddValidation</c>; module
 /// endpoints and contracts live in other assemblies, so this resolver reads their attributes by reflection.
 /// </summary>
-internal sealed class DataAnnotationsValidation(IServiceProviderIsService? services) : IConfigureOptions<ValidationOptions>
+internal sealed class DataAnnotationsValidation(
+    IServiceProviderIsService? services
+) : IConfigureOptions<ValidationOptions>
 {
     public void Configure(ValidationOptions options) => options.Resolvers.Add(new DataAnnotationsResolver(services));
 }

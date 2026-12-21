@@ -18,7 +18,10 @@ public sealed class DocumentAuthorizationHandler : AuthorizationHandler<Operatio
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Document resource)
     {
-        if (context.User.HasPermission(ReadEvery) || string.Equals(context.User.FindUserId(), resource.OwnerId, StringComparison.Ordinal))
+        if (context.User.HasPermission(ReadEvery) || string.Equals(
+            context.User.FindUserId(),
+            resource.OwnerId,
+            StringComparison.Ordinal))
             context.Succeed(requirement);
 
         return Task.CompletedTask;

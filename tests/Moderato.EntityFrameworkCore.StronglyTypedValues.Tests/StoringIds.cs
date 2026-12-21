@@ -6,7 +6,9 @@ namespace Moderato.EntityFrameworkCore.StronglyTypedValues.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDatabase>
+public sealed class StoringIds(
+    ShopDatabase database
+) : IClassFixture<ShopDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -42,7 +44,8 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
         var orderId = OrderId.New(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)));
         await using (var db = database.CreateContext())
         {
-            db.Orders.Add(new OrderRow { Id = orderId, CustomerId = new CustomerId(7), Currency = new CurrencyCode("EUR") });
+            db.Orders.Add(
+                new OrderRow { Id = orderId, CustomerId = new CustomerId(7), Currency = new CurrencyCode("EUR") });
             await db.SaveChangesAsync(Cancellation);
         }
 
@@ -57,7 +60,12 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
     public async Task Reads_a_primitive_collection_of_ids_back()
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero));
-        var order = new OrderRow { Id = OrderId.New(time), CustomerId = new CustomerId(7), Currency = new CurrencyCode("EUR") };
+        var order = new OrderRow
+        {
+            Id = OrderId.New(time),
+            CustomerId = new CustomerId(7),
+            Currency = new CurrencyCode("EUR")
+        };
         time.Advance(TimeSpan.FromMilliseconds(1));
         order.ReplacedOrders.Add(OrderId.New(time));
         await using (var db = database.CreateContext())
@@ -68,7 +76,9 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
 
         await using var reader = database.CreateContext();
 
-        Assert.Equal(order.ReplacedOrders, (await reader.Orders.SingleAsync(o => o.Id == order.Id, Cancellation)).ReplacedOrders);
+        Assert.Equal(
+            order.ReplacedOrders,
+            (await reader.Orders.SingleAsync(o => o.Id == order.Id, Cancellation)).ReplacedOrders);
     }
 
     [Fact]
@@ -85,12 +95,20 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
         await using (var db = database.CreateContext())
         {
             // Inserted in reverse: the order can only come from SQL Server's uniqueidentifier comparison.
-            db.Orders.AddRange(created.AsEnumerable().Reverse().Select(id => new OrderRow { Id = id, CustomerId = new CustomerId(7), Currency = new CurrencyCode("EUR") }));
+            db.Orders.AddRange(
+                created.AsEnumerable().Reverse().Select(
+                    id => new OrderRow
+                    {
+                        Id = id,
+                        CustomerId = new CustomerId(7),
+                        Currency = new CurrencyCode("EUR")
+                    }));
             await db.SaveChangesAsync(Cancellation);
         }
 
         await using var reader = database.CreateContext();
-        var ordered = await reader.Orders.Where(o => created.Contains(o.Id)).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(Cancellation);
+        var ordered = await reader.Orders.Where(
+            o => created.Contains(o.Id)).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(Cancellation);
 
         Assert.Equal(created, ordered);
     }
@@ -106,13 +124,18 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
 
         await using var reader = database.CreateContext();
 
-        Assert.Equal("Lev", (await reader.Currencies.SingleAsync(c => c.Code == new CurrencyCode("BGN"), Cancellation)).Name);
+        Assert.Equal(
+            "Lev",
+            (await reader.Currencies.SingleAsync(c => c.Code == new CurrencyCode("BGN"), Cancellation)).Name);
     }
 
     [Fact]
     public async Task Stores_a_nullable_id_with_and_without_a_value()
     {
-        CustomerRow withBranch = new() { Name = "Linus", HomeBranch = new BranchId(3) }, withoutBranch = new() { Name = "Barbara" };
+        CustomerRow withBranch = new() { Name = "Linus", HomeBranch = new BranchId(3) }, withoutBranch = new()
+        {
+            Name = "Barbara"
+        };
         await using (var db = database.CreateContext())
         {
             db.Customers.AddRange(withBranch, withoutBranch);
@@ -121,9 +144,13 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
 
         await using var reader = database.CreateContext();
 
-        Assert.Equal(new BranchId(3), (await reader.Customers.SingleAsync(c => c.Id == withBranch.Id, Cancellation)).HomeBranch);
+        Assert.Equal(
+            new BranchId(3),
+            (await reader.Customers.SingleAsync(c => c.Id == withBranch.Id, Cancellation)).HomeBranch);
         Assert.Null((await reader.Customers.SingleAsync(c => c.Id == withoutBranch.Id, Cancellation)).HomeBranch);
-        Assert.Contains(withoutBranch.Id, await reader.Customers.Where(c => c.HomeBranch == null).Select(c => c.Id).ToListAsync(Cancellation));
+        Assert.Contains(
+            withoutBranch.Id,
+            await reader.Customers.Where(c => c.HomeBranch == null).Select(c => c.Id).ToListAsync(Cancellation));
     }
 
     [Fact]
@@ -139,7 +166,8 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
         await using var reader = database.CreateContext();
         List<CustomerId> wanted = [ada.Id, alan.Id];
 
-        var names = await reader.Customers.Where(c => wanted.Contains(c.Id)).OrderBy(c => c.Id).Select(c => c.Name).ToListAsync(Cancellation);
+        var names = await reader.Customers.Where(
+            c => wanted.Contains(c.Id)).OrderBy(c => c.Id).Select(c => c.Name).ToListAsync(Cancellation);
 
         Assert.Equal(["Ada", "Alan"], names);
     }
@@ -158,6 +186,10 @@ public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDataba
 
         await using var reader = database.CreateContext();
 
-        Assert.Equal(after.Id, await reader.Customers.Where(c => c.Id == after.Id || c.Id == before.Id).OrderByDescending(c => c.Id).Select(c => c.Id).FirstAsync(Cancellation));
+        Assert.Equal(
+            after.Id,
+            await reader.Customers.Where(
+                c => c.Id == after.Id || c.Id == before.Id).OrderByDescending(c => c.Id).Select(
+                c => c.Id).FirstAsync(Cancellation));
     }
 }

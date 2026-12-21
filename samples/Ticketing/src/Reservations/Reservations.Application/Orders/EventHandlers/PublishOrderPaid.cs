@@ -10,8 +10,14 @@ public sealed class PublishOrderPaid : IDomainEventHandler<OrderPaid>
     /// <inheritdoc />
     public ValueTask HandleAsync(OrderPaid domainEvent, IOutbox outbox, CancellationToken cancellationToken)
     {
-        outbox.Publish(new OrderPaidIntegrationEvent(domainEvent.OrderId, domainEvent.PerformanceId, domainEvent.PaymentId, domainEvent.AmountInCents,
-            domainEvent.Currency, domainEvent.Seats, domainEvent.PaidAt), domainEvent.OrderId.ToString());
+        outbox.Publish(new OrderPaidIntegrationEvent(
+            domainEvent.OrderId,
+            domainEvent.PerformanceId,
+            domainEvent.PaymentId,
+            domainEvent.AmountInCents,
+            domainEvent.Currency,
+            domainEvent.Seats,
+            domainEvent.PaidAt), domainEvent.OrderId.ToString());
         return ValueTask.CompletedTask;
     }
 }

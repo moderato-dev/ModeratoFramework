@@ -1,4 +1,5 @@
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.Results.ErrorUnionSwitchAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.Results.ErrorUnionSwitchAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.Results;
 
@@ -92,7 +93,8 @@ public sealed class SwitchingOverAnErrorUnion
         """);
 
     [Fact]
-    public Task Over_a_union_that_is_not_all_domain_errors_or_over_DomainError_is_not_reported() => Verify.VerifyAsync(Errors + """
+    public Task Over_a_union_that_is_not_all_domain_errors_or_over_DomainError_is_not_reported() =>
+        Verify.VerifyAsync(Errors + """
         public static class Map
         {
             public static int Mixed(Mixed value) => value switch
@@ -113,7 +115,8 @@ public sealed class SwitchingOverAnErrorUnion
         """);
 
     [Fact]
-    public Task With_a_discard_arm_that_maps_the_error_kind_through_Problems_is_not_reported() => Verify.VerifyAsync(Errors + """
+    public Task With_a_discard_arm_that_maps_the_error_kind_through_Problems_is_not_reported() =>
+        Verify.VerifyAsync(Errors + """
         namespace Moderato.AspNetCore.ProblemDetails
         {
             public static class Problems

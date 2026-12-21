@@ -13,5 +13,6 @@ public sealed class TheSharedStringLengths
     public void Bound_each_kind_of_text(int length, int expected) => Assert.Equal(expected, length);
 
     [Fact]
-    public void Default_an_unconfigured_string_to_the_email_length() => Assert.Equal(StringLengths.Email, StringLengths.Default);
+    public void Default_an_unconfigured_string_to_the_email_length() =>
+        Assert.Equal(StringLengths.Email, StringLengths.Default);
 }

@@ -8,4 +8,8 @@ namespace Reservations.Domain.Orders;
 /// <param name="Percentage">The percentage.</param>
 /// <param name="AmountInCents">The amount taken off, after the 50 % floor.</param>
 /// <param name="DiscountCodeId">The code, for <see cref="DiscountKind.Code"/>.</param>
-public sealed record OrderDiscount(DiscountKind Kind, int Percentage, int AmountInCents, DiscountCodeId? DiscountCodeId);
+public sealed record OrderDiscount(
+    DiscountKind Kind,
+    int Percentage,
+    int AmountInCents,
+    DiscountCodeId? DiscountCodeId);

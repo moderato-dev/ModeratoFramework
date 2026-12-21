@@ -10,6 +10,8 @@ public enum PaymentOutcome
     /// <summary>The same payment again: nothing changed.</summary>
     Duplicate,
 
-    /// <summary>Not accepted (expired, cancelled, wrong amount, …): <see cref="OrderPaymentRejected"/> tells Payments to refund.</summary>
+    /// <summary>
+    /// Not accepted (expired, cancelled, wrong amount, …): <see cref="OrderPaymentRejected"/> tells Payments to refund.
+    /// </summary>
     Rejected,
 }

@@ -6,7 +6,13 @@ namespace Moderato.Analyzers.Tests.AllRules;
 public sealed class AnalyzingAnyCode
 {
     public static TheoryData<string> ModuleProjects =>
-        ["Banking.Domain", "Banking.Application", "Banking.Api", "Banking.Infrastructure.Database", "Banking.Domain.Tests"];
+        [
+            "Banking.Domain",
+            "Banking.Application",
+            "Banking.Api",
+            "Banking.Infrastructure.Database",
+            "Banking.Domain.Tests"
+        ];
 
     [Theory]
     [MemberData(nameof(ModuleProjects))]
@@ -56,7 +62,9 @@ public sealed class AnalyzingAnyCode
         {
             var anchor = descriptor.Id;
             Assert.Equal("Moderato", descriptor.Category);
-            Assert.Equal($"https://github.com/moderato-dev/ModeratoFramework/blob/main/{doc}#{anchor}", descriptor.HelpLinkUri);
+            Assert.Equal(
+                $"https://github.com/moderato-dev/ModeratoFramework/blob/main/{doc}#{anchor}",
+                descriptor.HelpLinkUri);
             Assert.Contains($"<a id=\"{anchor}\"></a>", text, StringComparison.Ordinal);
         });
     }

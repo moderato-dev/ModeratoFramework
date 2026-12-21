@@ -1,4 +1,5 @@
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.DataAccess.HandSerializedJsonAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.DataAccess.HandSerializedJsonAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.DataAccess;
 
@@ -46,6 +47,9 @@ public sealed class SerializingJsonByHandInPersistence
 
     [Fact]
     public Task JsonSerializer_outside_a_module_infrastructure_project_is_not_reported() =>
-        Verify.VerifyAsync(EfCore + Serializing.Replace("{|MOD0403:Deserialize|}", "Deserialize", StringComparison.Ordinal)
+        Verify.VerifyAsync(EfCore + Serializing.Replace(
+            "{|MOD0403:Deserialize|}",
+            "Deserialize",
+            StringComparison.Ordinal)
             .Replace("{|MOD0403:Serialize|}", "Serialize", StringComparison.Ordinal), "Banking.Api");
 }

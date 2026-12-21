@@ -5,7 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary>An app without user sign-in (ADR-0036 none) still answers an endpoint that requires authorization: 401, not 500.</summary>
+/// <summary>
+/// An app without user sign-in (ADR-0036 none) still answers an endpoint that requires authorization: 401, not 500.
+/// </summary>
 public sealed class AppWithoutSignIn
 {
     [Fact]
@@ -14,7 +16,9 @@ public sealed class AppWithoutSignIn
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/protected", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/protected", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -26,7 +30,9 @@ public sealed class AppWithoutSignIn
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/open", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/open", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -37,7 +43,9 @@ public sealed class AppWithoutSignIn
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/forbid", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/forbid", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);

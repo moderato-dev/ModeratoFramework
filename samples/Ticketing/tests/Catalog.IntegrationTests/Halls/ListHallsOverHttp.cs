@@ -10,7 +10,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class ListHallsOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private const string Route = "/api/catalog/halls";
 
@@ -19,7 +21,8 @@ public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi
     {
         using var manager = api.Manager();
         var prefix = $"List {Guid.NewGuid():N}";
-        foreach (var name in new[] { "Charlie", "Alpha", "Bravo" }) await manager.CreateHallAsync($"{prefix} {name}");
+        foreach (var name in new[] { "Charlie", "Alpha", "Bravo" })
+            await manager.CreateHallAsync($"{prefix} {name}");
 
         using var first = await manager.SendAsync(HttpMethod.Get, $"{Route}?search={prefix}&page=1&pageSize=2");
         using var second = await manager.SendAsync(HttpMethod.Get, $"{Route}?search={prefix}&page=2&pageSize=2");
@@ -36,7 +39,9 @@ public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi
     {
         using var reader = api.Reader();
 
-        using var beyond = await reader.SendAsync(HttpMethod.Get, $"{Route}?search=nothing-matches-{Guid.NewGuid():N}&page=9");
+        using var beyond = await reader.SendAsync(
+            HttpMethod.Get,
+            $"{Route}?search=nothing-matches-{Guid.NewGuid():N}&page=9");
         using var tooBig = await reader.SendAsync(HttpMethod.Get, $"{Route}?pageSize=101");
 
         var page = await beyond.ReadAsync<PagedResult<HallListItem>>();
@@ -63,7 +68,8 @@ public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi
     {
         using var failing = api.Factory.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
             services.AddScoped<IHallReadStore>(_ => new FailingHallReadStore())));
-        using var reader = failing.CreateClientAs(user => user.WithId("reader").InTenant(CatalogApi.Acme).WithPermissions("catalog.read"));
+        using var reader = failing.CreateClientAs(
+            user => user.WithId("reader").InTenant(CatalogApi.Acme).WithPermissions("catalog.read"));
 
         using var response = await reader.SendAsync(HttpMethod.Get, Route);
 
@@ -82,7 +88,9 @@ public sealed class ListHallsOverHttp(CatalogApi api) : IClassFixture<CatalogApi
         using var forbidden = await other.SendAsync(HttpMethod.Get, Route);
         using var unauthorized = await anonymous.SendAsync(HttpMethod.Get, Route);
 
-        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (forbidden.StatusCode, unauthorized.StatusCode));
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
+            (forbidden.StatusCode, unauthorized.StatusCode));
     }
 
     private sealed class FailingHallReadStore : IHallReadStore

@@ -5,7 +5,9 @@ namespace Catalog.Application.Halls;
 
 /// <summary>ListHalls: a page of halls by name, then ID.</summary>
 /// <param name="readStore">The halls' read side.</param>
-public sealed class ListHallsHandler(IHallReadStore readStore)
+public sealed class ListHallsHandler(
+    IHallReadStore readStore
+)
 {
     /// <summary>Reads a page.</summary>
     /// <param name="query">Filter and paging.</param>

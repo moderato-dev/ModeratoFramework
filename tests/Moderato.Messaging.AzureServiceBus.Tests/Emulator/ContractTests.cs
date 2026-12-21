@@ -8,16 +8,21 @@ using Moderato.Messaging.InProcess;
 namespace Moderato.Messaging.AzureServiceBus.Tests.Emulator;
 
 /// <summary>
-/// The Azure Service Bus transport passes the transport contract against the emulator. Each host provisions the topology of its
-/// own registry (the contract registers modules per test) after the fixture deleted what an earlier test left.
+/// The Azure Service Bus transport passes the transport contract against the emulator. Each host provisions the
+/// topology of its own registry (the contract registers modules per test) after the fixture deleted what an earlier
+/// test left.
 /// </summary>
 [Collection(ServiceBusEmulatorGroup.Name)]
 [Trait("Category", "servicebus")]
-public sealed class AzureServiceBusTransport(ServiceBusEmulator emulator) : MessageTransportContract
+public sealed class AzureServiceBusTransport(
+    ServiceBusEmulator emulator
+) : MessageTransportContract
 {
     protected override TimeSpan DeliveryTimeout => TimeSpan.FromSeconds(60);
 
-    protected override async Task<IMessagingContractHost> StartHostAsync(Action<IServiceCollection> configureModules, CancellationToken cancellationToken)
+    protected override async Task<IMessagingContractHost> StartHostAsync(
+        Action<IServiceCollection> configureModules,
+        CancellationToken cancellationToken)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
@@ -46,16 +51,27 @@ public sealed class AzureServiceBusTransport(ServiceBusEmulator emulator) : Mess
 
     protected override void UseStores(ModuleMessagingBuilder messaging) => messaging.UseInMemoryStores();
 
-    /// <summary>The broker dead-letters after a successful send: the message is in the DLQ of its subscription, with the reason.</summary>
-    protected override async Task AssertDeadLetteredAsync(IMessagingContractHost host, MessageEnvelope envelope, IReadOnlyList<SendFailure> permanentFailures, string reason)
+    /// <summary>
+    /// The broker dead-letters after a successful send: the message is in the DLQ of its subscription, with the reason.
+    /// </summary>
+    protected override async Task AssertDeadLetteredAsync(
+        IMessagingContractHost host,
+        MessageEnvelope envelope,
+        IReadOnlyList<SendFailure> permanentFailures,
+        string reason)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(envelope);
         Assert.DoesNotContain(permanentFailures, failure => failure.MessageId == envelope.MessageId);
-        var subscription = Assert.Single(host.Services.GetRequiredService<ServiceBusTopology>().Subscriptions, subscription => subscription.MessageType == envelope.Type);
+        var subscription = Assert.Single(
+            host.Services.GetRequiredService<ServiceBusTopology>().Subscriptions,
+            subscription => subscription.MessageType == envelope.Type);
 
         await using var client = emulator.Client();
-        await using var receiver = client.CreateReceiver(subscription.Topic, subscription.Name, new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter });
+        await using var receiver = client.CreateReceiver(
+            subscription.Topic,
+            subscription.Name,
+            new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter });
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         deadline.CancelAfter(DeliveryTimeout);
         while (true)
@@ -70,7 +86,9 @@ public sealed class AzureServiceBusTransport(ServiceBusEmulator emulator) : Mess
         }
     }
 
-    private sealed class ContractHost(IHost host) : IMessagingContractHost
+    private sealed class ContractHost(
+        IHost host
+    ) : IMessagingContractHost
     {
         public IServiceProvider Services => host.Services;
 

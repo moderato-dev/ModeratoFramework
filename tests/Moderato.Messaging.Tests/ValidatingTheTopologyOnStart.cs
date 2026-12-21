@@ -14,7 +14,8 @@ public sealed class ValidatingTheTopologyOnStart
         builder.Services.AddSingleton(new HandlerScript());
         configure(builder);
         using var host = builder.Build();
-        return await Assert.ThrowsAsync<InvalidOperationException>(() => host.StartAsync(TestContext.Current.CancellationToken));
+        return await Assert.ThrowsAsync<InvalidOperationException>(
+            () => host.StartAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -63,7 +64,10 @@ public sealed class ValidatingTheTopologyOnStart
 
     private static void ExpireOrder(HostApplicationBuilder builder) =>
         builder.Services.AddMessaging("orders", m => m
-            .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId)
+            .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireOrderJob, ExpireOrderArgs>(
+                e => new(e.OrderId),
+                e => e.ExpiresAt,
+                e => e.OrderId)
             .UseInMemoryStores());
 
     [Fact]

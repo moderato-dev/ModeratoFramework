@@ -34,9 +34,13 @@ internal static class TestSetup
             var project = solution.GetProject(projectId)!;
             return solution
                 .WithProjectAssemblyName(projectId, assemblyName)
-                .WithProjectParseOptions(projectId, ((CSharpParseOptions)project.ParseOptions!).WithLanguageVersion(Net11.Language))
+                .WithProjectParseOptions(
+                    projectId,
+                    ((CSharpParseOptions)project.ParseOptions!).WithLanguageVersion(Net11.Language))
                 .WithProjectCompilationOptions(
-                    projectId, ((CSharpCompilationOptions)project.CompilationOptions!).WithNullableContextOptions(NullableContextOptions.Enable));
+                    projectId,
+                    ((CSharpCompilationOptions)project.CompilationOptions!).WithNullableContextOptions(
+                        NullableContextOptions.Enable));
         });
     }
 }

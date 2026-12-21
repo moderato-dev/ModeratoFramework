@@ -7,8 +7,8 @@ namespace Moderato.Context;
 public static class ContextServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds <see cref="IContextPropagator"/>, <see cref="ICurrentUser"/> (<see cref="CurrentUserAccessor"/>) and the built-in carriers,
-    /// in this order: trace context, culture, user. All scoped. Safe to call more than once.
+    /// Adds <see cref="IContextPropagator"/>, <see cref="ICurrentUser"/> (<see cref="CurrentUserAccessor"/>) and the
+    /// built-in carriers, in this order: trace context, culture, user. All scoped. Safe to call more than once.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -16,7 +16,8 @@ public static class ContextServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.TryAddScoped<IContextPropagator>(provider => new ContextPropagator(provider.GetServices<IContextCarrier>()));
+        services.TryAddScoped<IContextPropagator>(
+            provider => new ContextPropagator(provider.GetServices<IContextCarrier>()));
         services.TryAddScoped<CurrentUserAccessor>();
         services.TryAddScoped<ICurrentUser>(provider => provider.GetRequiredService<CurrentUserAccessor>());
         return services
@@ -25,7 +26,9 @@ public static class ContextServiceCollectionExtensions
             .AddContextCarrier(provider => new UserContextCarrier(provider.GetRequiredService<ICurrentUser>()));
     }
 
-    /// <summary>Adds a carrier (scoped) after the ones already added; adding the same carrier type again changes nothing.</summary>
+    /// <summary>
+    /// Adds a carrier (scoped) after the ones already added; adding the same carrier type again changes nothing.
+    /// </summary>
     /// <typeparam name="TCarrier">The carrier.</typeparam>
     /// <param name="services">The services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -38,12 +41,17 @@ public static class ContextServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Adds a carrier (scoped) created by <paramref name="factory"/>; adding the same carrier type again changes nothing.</summary>
+    /// <summary>
+    /// Adds a carrier (scoped) created by <paramref name="factory"/>; adding the same carrier type again changes
+    /// nothing.
+    /// </summary>
     /// <typeparam name="TCarrier">The carrier.</typeparam>
     /// <param name="services">The services.</param>
     /// <param name="factory">Creates the carrier from the scope's services.</param>
     /// <returns>The same services, for chaining.</returns>
-    public static IServiceCollection AddContextCarrier<TCarrier>(this IServiceCollection services, Func<IServiceProvider, TCarrier> factory)
+    public static IServiceCollection AddContextCarrier<TCarrier>(
+        this IServiceCollection services,
+        Func<IServiceProvider, TCarrier> factory)
         where TCarrier : class, IContextCarrier
     {
         ArgumentNullException.ThrowIfNull(services);

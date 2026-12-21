@@ -9,11 +9,14 @@ public sealed class AssertingResults
 {
     private static Result<string, OpenAccountError> Opened() => "account-1";
 
-    private static Result<string, OpenAccountError> LimitReached() => (OpenAccountError)new MaxAccountsReachedError(6, 5);
+    private static Result<string, OpenAccountError> LimitReached() =>
+        (OpenAccountError)new MaxAccountsReachedError(6, 5);
 
-    private static Result<string, MaxAccountsReachedError> LimitReachedWithoutUnion() => new MaxAccountsReachedError(6, 5);
+    private static Result<string, MaxAccountsReachedError> LimitReachedWithoutUnion() =>
+        new MaxAccountsReachedError(6, 5);
 
-    private static Result<string, NestedError> LimitReachedNested() => (NestedError)(OpenAccountRuleError)new MaxAccountsReachedError(6, 5);
+    private static Result<string, NestedError> LimitReachedNested() =>
+        (NestedError)(OpenAccountRuleError)new MaxAccountsReachedError(6, 5);
 
     private static Result<OpenAccountError> SavedWithoutValue() => Result.Ok();
 
@@ -75,7 +78,8 @@ public sealed class AssertingResults
     [Fact]
     public void A_failure_with_another_case_shows_expected_and_actual_case()
     {
-        var exception = Assert.ThrowsAny<XunitException>(() => LimitReached().AssertFailure().Is<CustomerBlockedError>());
+        var exception = Assert.ThrowsAny<XunitException>(
+            () => LimitReached().AssertFailure().Is<CustomerBlockedError>());
 
         Assert.Contains("CustomerBlockedError", exception.Message, StringComparison.Ordinal);
         Assert.Contains("MaxAccountsReachedError", exception.Message, StringComparison.Ordinal);
@@ -100,7 +104,8 @@ public sealed class AssertingResults
     [Fact]
     public void A_result_without_value_with_another_case_fails()
     {
-        var exception = Assert.ThrowsAny<XunitException>(() => SaveRefused().AssertFailure().Is<MaxAccountsReachedError>());
+        var exception = Assert.ThrowsAny<XunitException>(
+            () => SaveRefused().AssertFailure().Is<MaxAccountsReachedError>());
 
         Assert.Contains("CustomerBlockedError", exception.Message, StringComparison.Ordinal);
     }

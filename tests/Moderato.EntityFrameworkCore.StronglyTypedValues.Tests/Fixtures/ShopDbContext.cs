@@ -4,7 +4,10 @@ using Moderato.StronglyTypedValues;
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.Fixtures;
 
 /// <summary>A module's DbContext: the registered catalogs come from DI; no code per ID.</summary>
-public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnumerable<IStronglyTypedValueCatalog> idCatalogs) : DbContext(options)
+public sealed class ShopDbContext(
+    DbContextOptions<ShopDbContext> options,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options)
 {
     public DbSet<CustomerRow> Customers => Set<CustomerRow>();
 
@@ -18,7 +21,9 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
 
     /// <summary>Options for SQL Server; model building and <c>ToQueryString</c> do not connect.</summary>
     public static ShopDbContext Create(string connectionString = "Server=unused;Database=unused") =>
-        new(new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options, [TestsStronglyTypedValues.Catalog]);
+        new(
+            new DbContextOptionsBuilder<ShopDbContext>().UseSqlServer(connectionString).Options,
+            [TestsStronglyTypedValues.Catalog]);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -34,7 +39,8 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnum
         modelBuilder.Entity<OrderRow>(order =>
         {
             order.ToTable("Orders");
-            order.PrimitiveCollection(o => o.ReplacedOrders);   // no element conversion here: UseStronglyTypedValues sets it
+            // no element conversion here: UseStronglyTypedValues sets it
+            order.PrimitiveCollection(o => o.ReplacedOrders);
         });
         modelBuilder.Entity<InvoiceRow>().ToTable("Invoices");
         modelBuilder.Entity<CurrencyRow>(currency =>

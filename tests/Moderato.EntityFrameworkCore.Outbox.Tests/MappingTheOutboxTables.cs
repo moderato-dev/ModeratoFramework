@@ -4,7 +4,9 @@ using Moderato.EntityFrameworkCore.Outbox.Tests.Fixtures;
 
 namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 
-/// <summary>The EF Core model of the outbox and inbox, as documented for the module's migration (no database needed).</summary>
+/// <summary>
+/// The EF Core model of the outbox and inbox, as documented for the module's migration (no database needed).
+/// </summary>
 public sealed class MappingTheOutboxTables : IDisposable
 {
     private readonly OrdersDbContext _db = new(new DbContextOptionsBuilder<OrdersDbContext>()
@@ -47,7 +49,9 @@ public sealed class MappingTheOutboxTables : IDisposable
     {
         var sequence = Assert.Single(_db.Model.GetSequences());
 
-        Assert.Equal(("OutboxMessageSequence", OrdersDbContext.Schema, 100), (sequence.Name, sequence.Schema, sequence.IncrementBy));
+        Assert.Equal(
+            ("OutboxMessageSequence", OrdersDbContext.Schema, 100),
+            (sequence.Name, sequence.Schema, sequence.IncrementBy));
         Assert.Equal(["Sequence"], Table("OutboxMessages").PrimaryKey!.Columns.Select(c => c.Name));
     }
 

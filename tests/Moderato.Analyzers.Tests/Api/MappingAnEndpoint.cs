@@ -3,8 +3,9 @@ using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Ana
 namespace Moderato.Analyzers.Tests.Api;
 
 /// <summary>
-/// MOD0801: the handler of a <c>Map*</c> call in an <c>IEndpoint</c> is an inline lambda. MOD0802: each of its parameters
-/// names its binding source; special types (<c>CancellationToken</c>, <c>HttpContext</c>, a type with <c>BindAsync</c>) are exempt.
+/// MOD0801: the handler of a <c>Map*</c> call in an <c>IEndpoint</c> is an inline lambda. MOD0802: each of its
+/// parameters names its binding source; special types (<c>CancellationToken</c>, <c>HttpContext</c>, a type with
+/// <c>BindAsync</c>) are exempt.
 /// </summary>
 public sealed class MappingAnEndpoint
 {
@@ -73,7 +74,8 @@ public sealed class MappingAnEndpoint
         """;
 
     [Fact]
-    public Task Inline_lambda_with_a_binding_source_on_every_parameter_is_not_reported() => Verify.VerifyAsync(Usings + """
+    public Task Inline_lambda_with_a_binding_source_on_every_parameter_is_not_reported() =>
+        Verify.VerifyAsync(Usings + """
         public sealed class OpenAccountEndpoint : IEndpoint
         {
             public static void Map(IEndpointRouteBuilder app) =>

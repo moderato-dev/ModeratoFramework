@@ -8,13 +8,17 @@ namespace Catalog.Infrastructure.Database.Halls;
 
 /// <summary>Lists of halls straight from <c>catalog.Halls</c> (tenant-filtered by the DbContext).</summary>
 /// <param name="db">The module's DbContext.</param>
-public sealed class HallReadStore(CatalogDbContext db) : IHallReadStore
+public sealed class HallReadStore(
+    CatalogDbContext db
+) : IHallReadStore
 {
     /// <inheritdoc />
     public Task<PagedResult<HallListItem>> ListAsync(ListHallsQuery query, CancellationToken cancellationToken)
     {
         return db.Halls.AsNoTracking()
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Search), h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
+            .WhereIf(
+                !string.IsNullOrWhiteSpace(query.Search),
+                h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
             .OrderBy(h => h.Name).ThenBy(h => h.Id)
             .ToPagedResultAsync(query, HallMappings.ToListItem, cancellationToken);
     }

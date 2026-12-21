@@ -10,7 +10,10 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Moderato.AspNetCore.OpenApi.Tests;
 
-/// <summary>The input of <c>ApiConventions.ETagResponsesCarryAVersion</c>: every response with an ETag and whether its body has an integer <c>version</c>.</summary>
+/// <summary>
+/// The input of <c>ApiConventions.ETagResponsesCarryAVersion</c>: every response with an ETag and whether its body has
+/// an integer <c>version</c>.
+/// </summary>
 public sealed class CheckingETagVersions : IAsyncLifetime
 {
     private WebApplication _app = null!;
@@ -25,12 +28,22 @@ public sealed class CheckingETagVersions : IAsyncLifetime
         builder.Services.AddOpenApi("v1");
         builder.Services.AddModeratoOpenApi();
         _app = builder.Build();
-        _app.MapGetAndHead("/accounts/{accountId:long}", (long accountId) => TypedResults.Ok(new Account("Savings", 3))).ProducesETag();
-        _app.MapGetAndHead("/customers/{customerId:long}", (long customerId) => TypedResults.Ok(new Customer("Ada"))).ProducesETag();
-        _app.MapGetAndHead("/orders/{orderId:long}", (long orderId) => TypedResults.Ok(new Order("a", 1L))).ProducesETag();
-        _app.MapGetAndHead("/tickets/{ticketId:long}", (long ticketId) => TypedResults.Ok(new Ticket("a", 1))).ProducesETag();
+        _app.MapGetAndHead(
+            "/accounts/{accountId:long}",
+            (long accountId) => TypedResults.Ok(new Account("Savings", 3))).ProducesETag();
+        _app.MapGetAndHead(
+            "/customers/{customerId:long}",
+            (long customerId) => TypedResults.Ok(new Customer("Ada"))).ProducesETag();
+        _app.MapGetAndHead(
+            "/orders/{orderId:long}",
+            (long orderId) => TypedResults.Ok(new Order("a", 1L))).ProducesETag();
+        _app.MapGetAndHead(
+            "/tickets/{ticketId:long}",
+            (long ticketId) => TypedResults.Ok(new Ticket("a", 1))).ProducesETag();
         _app.MapGetAndHead("/seats/{seatId:long}", (long seatId) => TypedResults.Ok(new Seat("a", "1"))).ProducesETag();
-        _app.MapPost("/refunds", Results<Ok<Account>, Created<Customer>> () => TypedResults.Ok(new Account("a", 1))).ProducesETag();
+        _app.MapPost(
+            "/refunds",
+            Results<Ok<Account>, Created<Customer>> () => TypedResults.Ok(new Account("a", 1))).ProducesETag();
         _app.MapGet("/branches/{branchId:long}", (long branchId) => TypedResults.Ok(new Customer("Main")));
         await _app.StartAsync(TestContext.Current.CancellationToken);
         _responses = OpenApiDocuments.ETagResponses(await _app.DocumentAsync());
@@ -55,11 +68,15 @@ public sealed class CheckingETagVersions : IAsyncLifetime
 
     [Fact]
     public void Every_response_is_judged_on_its_own() =>
-        Assert.Equal([new OpenApiETagResponse("POST /refunds 200", true), new OpenApiETagResponse("POST /refunds 201", false)], _responses.Where(response => response.Operation.StartsWith("POST /refunds", StringComparison.Ordinal)));
+        Assert.Equal(
+            [new OpenApiETagResponse("POST /refunds 200", true), new OpenApiETagResponse("POST /refunds 201", false)],
+            _responses.Where(response => response.Operation.StartsWith("POST /refunds", StringComparison.Ordinal)));
 
     [Fact]
     public void Responses_without_an_ETag_are_not_listed() =>
-        Assert.DoesNotContain(_responses, response => response.Operation.Contains("branches", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            _responses,
+            response => response.Operation.Contains("branches", StringComparison.Ordinal));
 
     private sealed record Account(string Name, int Version);
 

@@ -1,8 +1,8 @@
 namespace Moderato.Contracts;
 
 /// <summary>
-/// Shared maximum lengths of text, for data annotations (<c>[MaxLength(StringLengths.Name)]</c>), domain checks, the EF Core
-/// mapping and the migrations. A module declares its own constant only where a length differs.
+/// Shared maximum lengths of text, for data annotations (<c>[MaxLength(StringLengths.Name)]</c>), domain checks, the EF
+/// Core mapping and the migrations. A module declares its own constant only where a length differs.
 /// </summary>
 public static class StringLengths
 {
@@ -22,7 +22,8 @@ public static class StringLengths
     public const int Url = 2048;
 
     /// <summary>
-    /// Every <see cref="string"/> property the module does not configure; set in the DbContext's <c>ConfigureConventions</c>:
+    /// Every <see cref="string"/> property the module does not configure; set in the DbContext's
+    /// <c>ConfigureConventions</c>:
     /// <c>configurationBuilder.Properties&lt;string&gt;().HaveMaxLength(StringLengths.Default)</c>.
     /// </summary>
     public const int Default = Email;

@@ -8,7 +8,9 @@ public sealed class MigratorBuilder
 
     public IReadOnlyList<MigratorStep> Steps => steps;
 
-    public MigratorBuilder Add(string connectionStringName, Func<string, ILoggerFactory?, CancellationToken, Task> migrate)
+    public MigratorBuilder Add(
+        string connectionStringName,
+        Func<string, ILoggerFactory?, CancellationToken, Task> migrate)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionStringName);
         ArgumentNullException.ThrowIfNull(migrate);
@@ -32,7 +34,8 @@ public sealed class MigratorBuilder
 
 public sealed class MigratorStep(
     string connectionStringName,
-    Func<string, ILoggerFactory?, CancellationToken, Task> migrate)
+    Func<string, ILoggerFactory?, CancellationToken, Task> migrate
+)
 {
     public string ConnectionStringName { get; } = connectionStringName;
 

@@ -15,10 +15,14 @@ public static class HostSettings
     /// <summary>Hangfire's database.</summary>
     public const string JobsConnectionStringName = "Jobs";
 
-    /// <summary>The connection string every database falls back to when it has none of its own (one database for the whole app).</summary>
+    /// <summary>
+    /// The connection string every database falls back to when it has none of its own (one database for the whole app).
+    /// </summary>
     public const string DefaultConnectionStringName = "Default";
 
-    /// <summary>The connection string <paramref name="name"/>, else <see cref="DefaultConnectionStringName"/>.</summary>
+    /// <summary>
+    /// The connection string <paramref name="name"/>, else <see cref="DefaultConnectionStringName"/>.
+    /// </summary>
     /// <param name="configuration">The configuration.</param>
     /// <param name="name">The database's connection string name.</param>
     /// <returns>The connection string.</returns>
@@ -26,7 +30,8 @@ public static class HostSettings
     {
         ArgumentNullException.ThrowIfNull(configuration);
         return configuration.GetConnectionString(name) ?? configuration.GetConnectionString(DefaultConnectionStringName)
-            ?? throw new InvalidOperationException($"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
+            ?? throw new InvalidOperationException(
+                $"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
     }
 
     /// <summary>The cultures of the app: English (default) and Dutch.</summary>

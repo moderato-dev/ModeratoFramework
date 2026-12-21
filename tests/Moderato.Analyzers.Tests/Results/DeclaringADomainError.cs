@@ -1,4 +1,5 @@
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.Results.DomainErrorShapeAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.Results.DomainErrorShapeAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.Results;
 

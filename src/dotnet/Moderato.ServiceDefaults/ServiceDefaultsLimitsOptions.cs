@@ -9,11 +9,15 @@ public sealed class ServiceDefaultsLimitsOptions
     [TimeSpanRange("00:00:00.1", "01:00:00")]
     public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
-    /// <summary>Time for endpoints marked <c>WithLongRequestTimeout()</c> (uploads, exports). Default 5 minutes.</summary>
+    /// <summary>
+    /// Time for endpoints marked <c>WithLongRequestTimeout()</c> (uploads, exports). Default 5 minutes.
+    /// </summary>
     [TimeSpanRange("00:00:01", "04:00:00")]
     public TimeSpan LongRequestTimeout { get; set; } = TimeSpan.FromMinutes(5);
 
-    /// <summary>Largest request body in bytes unless relaxed per endpoint (<c>WithMaxRequestBodySize</c>). Default 1 MiB.</summary>
+    /// <summary>
+    /// Largest request body in bytes unless relaxed per endpoint (<c>WithMaxRequestBodySize</c>). Default 1 MiB.
+    /// </summary>
     [Range(1L, long.MaxValue)]
     public long MaxRequestBodySize { get; set; } = 1024 * 1024;
 

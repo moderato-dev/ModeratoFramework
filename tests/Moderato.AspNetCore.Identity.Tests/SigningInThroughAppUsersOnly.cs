@@ -20,13 +20,17 @@ public sealed class SigningInThroughAppUsersOnly
     private const string Quick = "quick";
 
     [Fact]
-    public async Task The_host_refuses_to_start_with_an_additional_sign_in_scheme_that_does_not_go_through_the_app_users()
+    public async Task The_host_refuses_to_start_with_an_extra_sign_in_scheme_that_bypasses_the_app_users()
     {
-        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => IdentityApp.StartAsync(arrange: builder =>
-        {
-            builder.Services.Configure<BffOptions>(bff => bff.AdditionalSignInSchemes.Add(Quick));
-            builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, QuickSignInHandler>(Quick, "Quick sign-in", _ => { });
-        }));
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => IdentityApp.StartAsync(arrange: builder =>
+            {
+                builder.Services.Configure<BffOptions>(bff => bff.AdditionalSignInSchemes.Add(Quick));
+                builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, QuickSignInHandler>(
+                    Quick,
+                    "Quick sign-in",
+                    _ => { });
+            }));
 
         Assert.Contains(Quick, exception.Message, StringComparison.Ordinal);
     }
@@ -34,7 +38,8 @@ public sealed class SigningInThroughAppUsersOnly
     [Fact]
     public async Task A_cookie_sign_in_that_skipped_the_app_users_fails()
     {
-        await using var app = await IdentityApp.StartAsync(map: web => web.MapGet("/sneak-in", async (HttpContext context) =>
+        await using var app = await IdentityApp.StartAsync(map: web => web.MapGet("/sneak-in", async (
+            HttpContext context) =>
         {
             await context.SignInAsync(BffDefaults.CookieScheme, QuickSignInHandler.Principal());
             return TypedResults.NoContent();
@@ -47,14 +52,26 @@ public sealed class SigningInThroughAppUsersOnly
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
-    private sealed class QuickSignInHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-        : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "Created by the authentication system.")]
+    private sealed class QuickSignInHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder
+    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
         public static ClaimsPrincipal Principal() =>
-            new(new ClaimsIdentity([new Claim("sub", "q-1"), new Claim(BffDefaults.SessionIdClaimType, "quick-session")], Quick, "sub", ClaimTypes.Role));
+            new(
+                new ClaimsIdentity(
+                    [new Claim("sub", "q-1"), new Claim(BffDefaults.SessionIdClaimType, "quick-session")],
+                    Quick,
+                    "sub",
+                    ClaimTypes.Role));
 
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
+            Task.FromResult(AuthenticateResult.NoResult());
 
         protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
         {

@@ -7,9 +7,14 @@ namespace Moderato.StronglyTypedValues.Tests.Fixtures;
 public readonly partial record struct EmailAddress
 {
     private static InvalidEmailAddressError? Validate(string value) =>
-        value.Length is > 0 and <= 254 && value.Contains('@', StringComparison.Ordinal) ? null : new InvalidEmailAddressError();
+        value.Length is > 0 and <= 254 && value.Contains('@', StringComparison.Ordinal)
+            ? null
+            : new InvalidEmailAddressError();
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase", Justification = "Email addresses are shown and compared in lower case.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Globalization",
+        "CA1308:Normalize strings to uppercase",
+        Justification = "Email addresses are shown and compared in lower case.")]
     private static string Normalize(string value) => value.Trim().ToLowerInvariant();
 }
 
@@ -32,7 +37,8 @@ public sealed record InvalidPriceError(decimal Actual) : InvalidError("tests.pri
 [ValueObject<DateOnly>]
 public readonly partial record struct BirthDate
 {
-    private static InvalidBirthDateError? Validate(DateOnly value) => value.Year > 1900 ? null : new InvalidBirthDateError();
+    private static InvalidBirthDateError? Validate(DateOnly value) =>
+        value.Year > 1900 ? null : new InvalidBirthDateError();
 }
 
 /// <summary>The date of birth is not after 1900.</summary>

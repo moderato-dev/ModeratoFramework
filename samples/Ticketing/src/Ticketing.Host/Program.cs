@@ -19,7 +19,9 @@ builder.Services.Configure<OpenApiOptions>("v1", options =>
 {
     var defaultName = options.CreateSchemaReferenceId;
     options.CreateSchemaReferenceId = type =>
-        type.Type == typeof(Reservations.Domain.Shared.Orders.TicketType) ? "ReservationsTicketType" : defaultName(type);
+        type.Type == typeof(Reservations.Domain.Shared.Orders.TicketType)
+            ? "ReservationsTicketType"
+            : defaultName(type);
 });
 
 // The modules this host runs and their messaging and job adapters: AppModules.cs.
@@ -29,7 +31,8 @@ var app = builder.Build();
 
 if (args is [DemoData.Command, ..])
 {
-    await DemoData.SeedAsync(app.Services, CancellationToken.None);   // after the Migrator ran; demo data for a local run
+    // after the Migrator ran; demo data for a local run
+    await DemoData.SeedAsync(app.Services, CancellationToken.None);
     return;
 }
 

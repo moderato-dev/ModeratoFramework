@@ -44,7 +44,9 @@ public union OpenAccountError(AccountErrors.InvalidName, CustomerErrors.NotFound
 // A value or a single error converts implicitly
 public static Result<AccountName, AccountErrors.InvalidName> Create(string? value)
 {
-    if (string.IsNullOrWhiteSpace(value)) return new AccountErrors.InvalidName("empty");
+    if (string.IsNullOrWhiteSpace(value))
+        return new AccountErrors.InvalidName("empty");
+
     return new AccountName(value.Trim());
 }
 
@@ -53,6 +55,7 @@ public Result<Account, OpenAccountRuleError> OpenAccount(AccountName name)
 {
     if (isBlocked)
         return (OpenAccountRuleError)new CustomerErrors.Blocked(CustomerId);
+
     return new Account(Guid.CreateVersion7(), name);
 }
 
@@ -60,16 +63,20 @@ public Result<Account, OpenAccountRuleError> OpenAccount(AccountName name)
 public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
 {
     await Task.Yield();   // test double; real code: SaveChangesAsync, catch DbUpdateConcurrencyException
-    if (conflict) return new ConcurrencyConflictError();
+    if (conflict)
+        return new ConcurrencyConflictError();
+
     return Result.Ok();
 }
 
 // Handler: check, return early with one cast
 var opened = customer.OpenAccount(accountName.Value);
-if (opened.IsFailure) return (OpenAccountError)opened.Error;   // widening operator
+if (opened.IsFailure)
+    return (OpenAccountError)opened.Error;   // widening operator
 
 var saved = await repository.SaveAsync(customer, cancellationToken);
-if (saved.IsFailure) return (OpenAccountError)saved.Error;
+if (saved.IsFailure)
+    return (OpenAccountError)saved.Error;
 
 return new OpenAccountResponse(opened.Value.Id);
 

@@ -4,7 +4,9 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests.Fixtures;
 
 /// <summary>A scope's tenant context; <see langword="null"/> = host scope.</summary>
-public sealed class FixedTenantContext(TenantId? tenantId) : ITenantContext
+public sealed class FixedTenantContext(
+    TenantId? tenantId
+) : ITenantContext
 {
     public TenantId? TenantId => tenantId;
 }

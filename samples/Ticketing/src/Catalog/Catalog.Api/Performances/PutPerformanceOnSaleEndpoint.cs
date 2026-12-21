@@ -11,18 +11,25 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary><c>POST /api/catalog/performances/{performanceId}/put-on-sale</c>: a draft with a complete price list goes on sale.</summary>
+/// <summary>
+/// <c>POST /api/catalog/performances/{performanceId}/put-on-sale</c>: a draft with a complete price list goes on sale.
+/// </summary>
 public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/performances/{performanceId}/put-on-sale",
-            ([FromRoute] PerformanceId performanceId, [FromServices] PutPerformanceOnSaleHandler handler, CancellationToken cancellationToken) =>
+            (
+                [FromRoute] PerformanceId performanceId,
+                [FromServices] PutPerformanceOnSaleHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
            .WithName("PutPerformanceOnSale")
            .WithSummary("Puts a draft on sale: its price list covers every zone × ticket type and it has not started.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited("audit.performances.put-on-sale", (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
+           .Audited(
+               "audit.performances.put-on-sale",
+               (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

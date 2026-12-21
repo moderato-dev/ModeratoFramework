@@ -1,8 +1,8 @@
 namespace Banking.Application.Contracts.Accounts;
 
 /// <summary>
-/// The patchable settings of an account (<c>PATCH</c>, JSON Patch with a <c>test</c> before every <c>replace</c>). Filled
-/// from the current state; the patched copy is checked again by the domain.
+/// The patchable settings of an account (<c>PATCH</c>, JSON Patch with a <c>test</c> before every <c>replace</c>).
+/// Filled from the current state; the patched copy is checked again by the domain.
 /// </summary>
 public sealed record AccountPatch
 {

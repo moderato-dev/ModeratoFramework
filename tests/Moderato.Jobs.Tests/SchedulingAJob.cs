@@ -68,7 +68,8 @@ public sealed class SchedulingAJob : IAsyncDisposable
     [Fact]
     public async Task Runs_a_job_scheduled_in_the_past_as_soon_as_possible()
     {
-        await _host.InScopeAsync(scheduler => scheduler.ScheduleAsync(Receipt, JobsTestHost.Start.AddMinutes(-5), Cancel));
+        await _host.InScopeAsync(
+            scheduler => scheduler.ScheduleAsync(Receipt, JobsTestHost.Start.AddMinutes(-5), Cancel));
 
         var job = Assert.Single(_host.Backend.Enqueued);
         Assert.Null(job.RunAt);
@@ -88,10 +89,19 @@ public sealed class SchedulingAJob : IAsyncDisposable
     [Fact]
     public async Task Scopes_the_deduplication_key_by_tenant_and_job_name()
     {
-        await _host.InScopeAsync(scheduler => scheduler.EnqueueAsync(Receipt, JobOptions.Deduplicate("order-42"), Cancel), tenant: "acme");
-        await _host.InScopeAsync(scheduler => scheduler.ScheduleAsync(Receipt, JobsTestHost.Start.AddHours(1), JobOptions.Deduplicate("order-42"), Cancel));
+        await _host.InScopeAsync(
+            scheduler => scheduler.EnqueueAsync(Receipt, JobOptions.Deduplicate("order-42"), Cancel),
+            tenant: "acme");
+        await _host.InScopeAsync(
+            scheduler => scheduler.ScheduleAsync(
+                Receipt,
+                JobsTestHost.Start.AddHours(1),
+                JobOptions.Deduplicate("order-42"),
+                Cancel));
 
-        Assert.Equal(["acme/shop.send-receipt/order-42", "-/shop.send-receipt/order-42"], _host.Backend.Enqueued.Select(j => j.DeduplicationKey));
+        Assert.Equal(
+            ["acme/shop.send-receipt/order-42", "-/shop.send-receipt/order-42"],
+            _host.Backend.Enqueued.Select(j => j.DeduplicationKey));
     }
 
     [Fact]

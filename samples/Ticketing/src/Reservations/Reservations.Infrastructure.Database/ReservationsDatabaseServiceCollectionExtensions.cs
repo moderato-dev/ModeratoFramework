@@ -19,22 +19,27 @@ namespace Reservations.Infrastructure.Database;
 public static class ReservationsDatabaseServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds <see cref="ReservationsDbContext"/> on connection string <see cref="ReservationsNames.ConnectionStringName"/>
-    /// (else <c>Default</c>) with tenant isolation and the module's idempotency store (committed with the use case), the
-    /// repositories and the read stores. The outbox and auditing are added through the module's messaging builder.
+    /// Adds <see cref="ReservationsDbContext"/> on connection string
+    /// <see cref="ReservationsNames.ConnectionStringName"/> (else <c>Default</c>) with tenant isolation and the
+    /// module's idempotency store (committed with the use case), the repositories and the read stores. The outbox and
+    /// auditing are added through the module's messaging builder.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The configuration with the connection string.</param>
     /// <returns>The same services, for chaining.</returns>
-    public static IServiceCollection AddReservationsDatabase(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddReservationsDatabase(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without connection strings.
+        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without
+        // connection strings.
         services.AddDbContext<ReservationsDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(ReservationsNames.ConnectionStringName)
                 ?? configuration.GetConnectionString("Default")
-                ?? throw new InvalidOperationException($"Connection string '{ReservationsNames.ConnectionStringName}' (or 'Default') is missing."))
+                ?? throw new InvalidOperationException(
+                    $"Connection string '{ReservationsNames.ConnectionStringName}' (or 'Default') is missing."))
             .UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<ReservationsDbContext>(ReservationsNames.Module);
         services.AddScoped<ISeatingRepository, SeatingRepository>();

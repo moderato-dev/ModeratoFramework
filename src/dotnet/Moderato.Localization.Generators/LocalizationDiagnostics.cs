@@ -4,7 +4,8 @@ namespace Moderato.Localization.Generators;
 
 /// <summary>
 /// Build-time checks of domain errors and locale files (ADR-0009: the build fails on a missing key, a wrong placeholder
-/// or invalid ICU). Severities can be changed per project in <c>.editorconfig</c> (<c>dotnet_diagnostic.MODL004.severity</c>).
+/// or invalid ICU). Severities can be changed per project in <c>.editorconfig</c>
+/// (<c>dotnet_diagnostic.MODL004.severity</c>).
 /// </summary>
 internal static class LocalizationDiagnostics
 {
@@ -13,7 +14,8 @@ internal static class LocalizationDiagnostics
     public static readonly DiagnosticDescriptor NonConstantCode = Create(
         "MODL001",
         "Domain error code is not a compile-time constant",
-        "Domain error '{0}' must pass a constant code to its base constructor, e.g. : RuleViolationError(\"area.code\"); the code is the translation key",
+        "Domain error '{0}' must pass a constant code to its base constructor, e.g. : "
+        + "RuleViolationError(\"area.code\"); the code is the translation key",
         DiagnosticSeverity.Error);
 
     public static readonly DiagnosticDescriptor MissingKey = Create(
@@ -79,11 +81,19 @@ internal static class LocalizationDiagnostics
     public static readonly DiagnosticDescriptor MissingBaseFile = Create(
         "MODL012",
         "No base-language locale file",
-        "The project has locale files but none for the base language '{0}' (locales/{0}.json); add it or set <ModeratoBaseLanguage>",
+        "The project has locale files but none for the base language '{0}' (locales/{0}.json); add it or set "
+        + "<ModeratoBaseLanguage>",
         DiagnosticSeverity.Error);
 
     private static DiagnosticDescriptor Create(string id, string title, string message, DiagnosticSeverity severity) =>
-        new(id, title, message, Category, severity, isEnabledByDefault: true,
-            description: "Locale files: JSON, flat keys, ICU MessageFormat, one file per module/feature per language (locales/<language>.json).",
+        new(
+            id,
+            title,
+            message,
+            Category,
+            severity,
+            isEnabledByDefault: true,
+            description: "Locale files: JSON, flat keys, ICU MessageFormat, one file per module/feature per language "
+                + "(locales/<language>.json).",
             helpLinkUri: HelpLinks.For("Moderato.Localization.Generators", id));
 }

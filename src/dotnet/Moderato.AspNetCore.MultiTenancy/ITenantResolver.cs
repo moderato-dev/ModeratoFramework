@@ -16,9 +16,13 @@ public interface ITenantResolver
     ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken);
 }
 
-/// <summary>The default strategy: the claim <see cref="TenantResolutionOptions.ClaimType"/> of the signed-in user.</summary>
+/// <summary>
+/// The default strategy: the claim <see cref="TenantResolutionOptions.ClaimType"/> of the signed-in user.
+/// </summary>
 /// <param name="claimType">The claim type.</param>
-internal sealed class ClaimTenantResolver(string claimType) : ITenantResolver
+internal sealed class ClaimTenantResolver(
+    string claimType
+) : ITenantResolver
 {
     public ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
         ValueTask.FromResult(context.User.FindFirst(claimType)?.Value);

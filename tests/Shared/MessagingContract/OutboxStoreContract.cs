@@ -5,19 +5,25 @@ namespace Moderato.Messaging.Contract;
 /// <summary>A store under test, over one shared database (or memory).</summary>
 public interface IOutboxStoreFixture : IAsyncDisposable
 {
-    /// <summary>A store in a new unit of work (a new DI scope / DbContext): like a separate request or relay instance.</summary>
+    /// <summary>
+    /// A store in a new unit of work (a new DI scope / DbContext): like a separate request or relay instance.
+    /// </summary>
     /// <returns>The store.</returns>
     IOutboxStore OpenStore();
 
-    /// <summary>Commits what was appended through <paramref name="store"/> (<c>SaveChanges</c>); nothing for a store without transactions.</summary>
+    /// <summary>
+    /// Commits what was appended through <paramref name="store"/> (<c>SaveChanges</c>); nothing for a store without
+    /// transactions.
+    /// </summary>
     /// <param name="store">A store from <see cref="OpenStore"/>.</param>
     /// <returns>A task that completes when committed.</returns>
     Task CommitAsync(IOutboxStore store);
 }
 
 /// <summary>
-/// What every <see cref="IOutboxStore"/> must do. Derive and create the store over the given <see cref="FakeTimeProvider"/> in
-/// <see cref="CreateFixtureAsync"/>; the store must take all its time from that <see cref="TimeProvider"/>.
+/// What every <see cref="IOutboxStore"/> must do. Derive and create the store over the given
+/// <see cref="FakeTimeProvider"/> in <see cref="CreateFixtureAsync"/>; the store must take all its time from that
+/// <see cref="TimeProvider"/>.
 /// </summary>
 public abstract class OutboxStoreContract
 {
@@ -101,7 +107,9 @@ public abstract class OutboxStoreContract
         await using var fixture = await CreateFixtureAsync(_time);
         await AppendAsync(fixture, [.. Enumerable.Range(0, 50).Select(_ => Envelope(Start))]);
 
-        var leases = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => fixture.OpenStore().LeaseBatchAsync(10, Lease, Token), Token)));
+        var leases = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(
+                _ => Task.Run(() => fixture.OpenStore().LeaseBatchAsync(10, Lease, Token), Token)));
 
         var ids = leases.SelectMany(batch => batch).Select(m => m.Envelope.MessageId).ToList();
         Assert.Equal(50, ids.Count);
@@ -131,7 +139,11 @@ public abstract class OutboxStoreContract
         await AppendAsync(fixture, message);
         await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token);
 
-        await fixture.OpenStore().MarkFailedAsync(message.MessageId, "Broker unreachable.", Start.AddSeconds(10), Token);
+        await fixture.OpenStore().MarkFailedAsync(
+            message.MessageId,
+            "Broker unreachable.",
+            Start.AddSeconds(10),
+            Token);
 
         _time.Advance(TimeSpan.FromSeconds(9));
         Assert.Empty(await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token));
@@ -162,7 +174,11 @@ public abstract class OutboxStoreContract
         for (var attempt = 0; attempt < 3; attempt++)
         {
             await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token);
-            await fixture.OpenStore().MarkFailedAsync(message.MessageId, $"Failure {attempt}.", _time.GetUtcNow(), Token);
+            await fixture.OpenStore().MarkFailedAsync(
+                message.MessageId,
+                $"Failure {attempt}.",
+                _time.GetUtcNow(),
+                Token);
         }
 
         Assert.Equal(3, Assert.Single(await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token)).FailedAttempts);
@@ -204,7 +220,11 @@ public abstract class OutboxStoreContract
         await using var fixture = await CreateFixtureAsync(_time);
         var message = Envelope(Start.AddMilliseconds(123)) with
         {
-            Headers = new Dictionary<string, string> { ["traceparent"] = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01", ["tenant-id"] = "acme" },
+            Headers = new Dictionary<string, string>
+            {
+                ["traceparent"] = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+                ["tenant-id"] = "acme"
+            },
             PartitionKey = "account-1",
         };
         var withoutKey = Envelope(Start.AddSeconds(1));
@@ -217,7 +237,9 @@ public abstract class OutboxStoreContract
             (message.MessageId, message.Type, message.Source, message.OccurredAt, message.PartitionKey),
             (stored.MessageId, stored.Type, stored.Source, stored.OccurredAt, stored.PartitionKey));
         Assert.Equal(message.Body.ToArray(), stored.Body.ToArray());
-        Assert.Equal(message.Headers.OrderBy(h => h.Key, StringComparer.Ordinal), stored.Headers.OrderBy(h => h.Key, StringComparer.Ordinal));
+        Assert.Equal(
+            message.Headers.OrderBy(h => h.Key, StringComparer.Ordinal),
+            stored.Headers.OrderBy(h => h.Key, StringComparer.Ordinal));
         Assert.Null(leased[1].Envelope.PartitionKey);
         Assert.Empty(leased[1].Envelope.Headers);
     }

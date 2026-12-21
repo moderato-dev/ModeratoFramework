@@ -6,7 +6,9 @@ namespace Reservations.Domain.Shared.Orders;
 [JsonConverter(typeof(JsonStringEnumConverter<DiscountKind>))]
 public enum DiscountKind
 {
-    /// <summary>The group discount: at least <see cref="OrderConstants.GroupDiscountMinimumTickets"/> tickets.</summary>
+    /// <summary>
+    /// The group discount: at least <see cref="OrderConstants.GroupDiscountMinimumTickets"/> tickets.
+    /// </summary>
     Group,
 
     /// <summary>A discount code.</summary>

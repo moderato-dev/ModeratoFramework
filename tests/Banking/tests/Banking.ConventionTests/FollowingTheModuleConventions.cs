@@ -45,13 +45,13 @@ public sealed class FollowingTheModuleConventions
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
-    public void Folders_follow_the_aggregate_with_events_errors_event_handlers_and_jobs_subfolders() => Banking.FoldersFollowTheAggregate();
+    public void Folders_follow_the_aggregate_with_its_subfolders() => Banking.FoldersFollowTheAggregate();
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
 
     [Fact]
-    public void Permissions_are_module_area_action_in_kebab_case() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
+    public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
 
     [Fact]
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>

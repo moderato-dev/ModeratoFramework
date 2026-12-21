@@ -3,7 +3,10 @@ using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity.Tests;
 
-/// <summary>Role refresh through cookie re-validation (ADR-0036, <c>RoleRefresh</c>): database and own sources, not only at sign-in.</summary>
+/// <summary>
+/// Role refresh through cookie re-validation (ADR-0036, <c>RoleRefresh</c>): database and own sources, not only at
+/// sign-in.
+/// </summary>
 public sealed class RefreshingTheRoles
 {
     [Fact]
@@ -26,7 +29,8 @@ public sealed class RefreshingTheRoles
     [Fact]
     public async Task With_every_request_changed_roles_reach_the_next_request()
     {
-        await using var app = await IdentityApp.StartAsync(settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
+        await using var app = await IdentityApp.StartAsync(
+            settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
         var appUser = await SigningInWithOpenIdConnect.AddUserAsync(app, "r-2", roles: ["teller"]);
         using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("r-2", "Refreshed"));
 
@@ -39,7 +43,8 @@ public sealed class RefreshingTheRoles
     [Fact]
     public async Task With_every_request_an_unchanged_session_is_not_issued_again()
     {
-        await using var app = await IdentityApp.StartAsync(settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
+        await using var app = await IdentityApp.StartAsync(
+            settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
         await SigningInWithOpenIdConnect.AddUserAsync(app, "r-4", roles: ["teller"]);
         using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("r-4", "Unchanged"));
 
@@ -52,7 +57,8 @@ public sealed class RefreshingTheRoles
     [Fact]
     public async Task A_disabled_app_user_loses_the_session_at_the_next_refresh()
     {
-        await using var app = await IdentityApp.StartAsync(settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
+        await using var app = await IdentityApp.StartAsync(
+            settings: new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" });
         var appUser = await SigningInWithOpenIdConnect.AddUserAsync(app, "r-3", roles: ["teller"]);
         using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("r-3", "Disabled later"));
 
@@ -63,5 +69,8 @@ public sealed class RefreshingTheRoles
     }
 
     private static async Task<IReadOnlyList<string?>> PermissionsAsync(Browser browser) =>
-        [.. (await SigningInAsAPersona.UserAsync(browser)).GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString())];
+        [
+            .. (await SigningInAsAPersona.UserAsync(browser)).GetProperty("permissions").EnumerateArray().Select(
+                permission => permission.GetString())
+        ];
 }

@@ -19,9 +19,12 @@ internal sealed class TestApp : IAsyncDisposable
 
     public HttpClient Client { get; }
 
-    public IEnumerable<Endpoint> Endpoints => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
+    public IEnumerable<Endpoint> Endpoints =>
+        ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
 
-    public static async Task<TestApp> StartAsync(Action<WebApplication> map, Action<IServiceCollection>? services = null)
+    public static async Task<TestApp> StartAsync(
+        Action<WebApplication> map,
+        Action<IServiceCollection>? services = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
@@ -33,7 +36,10 @@ internal sealed class TestApp : IAsyncDisposable
         return new TestApp(app);
     }
 
-    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string uri, Action<HttpRequestMessage>? configure = null)
+    public Task<HttpResponseMessage> SendAsync(
+        HttpMethod method,
+        string uri,
+        Action<HttpRequestMessage>? configure = null)
     {
         var request = new HttpRequestMessage(method, new Uri(uri, UriKind.Relative));
         configure?.Invoke(request);

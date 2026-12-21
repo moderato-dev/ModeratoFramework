@@ -1,5 +1,5 @@
-using Reservations.Domain.Shared.DiscountCodes;
 using Moderato.Results;
+using Reservations.Domain.Shared.DiscountCodes;
 
 namespace Reservations.Domain.DiscountCodes;
 

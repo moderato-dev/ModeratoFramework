@@ -4,9 +4,9 @@ using Moderato.Migrations;
 namespace Moderato.Modules.Audit.Migrations;
 
 /// <summary>
-/// Version 1 of the audit module: its inbox and outbox (<see cref="OutboxTableScripts.CreateV1"/>) and the stored records with
-/// their search indexes. The schema comes with the history table. Frozen: a later layout ships as a new migration. Public only
-/// because FluentMigrator finds exported migrations.
+/// Version 1 of the audit module: its inbox and outbox (<see cref="OutboxTableScripts.CreateV1"/>) and the stored
+/// records with their search indexes. The schema comes with the history table. Frozen: a later layout ships as a new
+/// migration. Public only because FluentMigrator finds exported migrations.
 /// </summary>
 [Migration(2026_03_01_0001, "audit: records")]
 public sealed class CreateAuditRecords : Migration
@@ -45,5 +45,6 @@ public sealed class CreateAuditRecords : Migration
     }
 
     /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

@@ -22,15 +22,19 @@ namespace Moderato.Hosting;
 public static class ModeratoHostingExtensions
 {
     /// <summary>
-    /// Registers what every web host has: the service defaults (telemetry, health, limits, container validation), auditing,
-    /// localization and the request cultures, Problem Details, endpoints (incl. <c>AddAuthorization</c>), ETags, idempotency, the
-    /// OpenAPI conventions and the current user. The host still calls <c>builder.Services.AddOpenApi("v1")</c> itself: ASP.NET Core's
-    /// XML comment generator only intercepts that call in the host project.
+    /// Registers what every web host has: the service defaults (telemetry, health, limits, container validation),
+    /// auditing, localization and the request cultures, Problem Details, endpoints (incl. <c>AddAuthorization</c>),
+    /// ETags, idempotency, the OpenAPI conventions and the current user. The host still calls
+    /// <c>builder.Services.AddOpenApi("v1")</c> itself: ASP.NET Core's XML comment generator only intercepts that call
+    /// in the host project.
     /// </summary>
     /// <param name="builder">The host builder.</param>
-    /// <param name="cultures">The app's cultures; the first is the base language (default culture and last fallback).</param>
+    /// <param name="cultures">The app's cultures; the first is the base language (default culture and last
+    /// fallback).</param>
     /// <returns>The same builder.</returns>
-    public static IHostApplicationBuilder AddModeratoDefaults(this IHostApplicationBuilder builder, IReadOnlyList<string> cultures)
+    public static IHostApplicationBuilder AddModeratoDefaults(
+        this IHostApplicationBuilder builder,
+        IReadOnlyList<string> cultures)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(cultures);
@@ -56,8 +60,9 @@ public static class ModeratoHostingExtensions
     }
 
     /// <summary>
-    /// Bearer tokens only (<c>Authentication:Schemes:Bearer</c>), e.g. for a frontend hosted elsewhere: ASP.NET Core's JWT bearer
-    /// handler as the default scheme. The other choice is the cookie BFF (<c>AddModeratoBff()</c>, <c>Moderato.AspNetCore.Bff</c>).
+    /// Bearer tokens only (<c>Authentication:Schemes:Bearer</c>), e.g. for a frontend hosted elsewhere: ASP.NET Core's
+    /// JWT bearer handler as the default scheme. The other choice is the cookie BFF (<c>AddModeratoBff()</c>,
+    /// <c>Moderato.AspNetCore.Bff</c>).
     /// </summary>
     /// <param name="builder">The host builder.</param>
     /// <returns>The same builder.</returns>
@@ -77,7 +82,9 @@ public static class ModeratoHostingExtensions
     /// <param name="app">The app.</param>
     /// <param name="beforeAuthentication">Middleware between Problem Details (and the built web app) and authentication.</param>
     /// <returns>The same app.</returns>
-    public static WebApplication UseModerato(this WebApplication app, Action<WebApplication>? beforeAuthentication = null)
+    public static WebApplication UseModerato(
+        this WebApplication app,
+        Action<WebApplication>? beforeAuthentication = null)
     {
         ArgumentNullException.ThrowIfNull(app);
 

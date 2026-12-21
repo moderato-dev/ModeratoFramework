@@ -1,12 +1,15 @@
+using FluentMigrator;
 using Moderato.Contracts;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.Orders;
-using FluentMigrator;
 
 namespace Reservations.Database.Migrations;
 
-/// <summary>Seatings, orders and discount codes: tenant column first in every index, audit columns, application-incremented versions.</summary>
+/// <summary>
+/// Seatings, orders and discount codes: tenant column first in every index, audit columns, application-incremented
+/// versions.
+/// </summary>
 [Migration(2026_12_11_0002, "reservations: seatings, orders, discount codes")]
 public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
 {
@@ -35,7 +38,11 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
         Create.Table("Orders").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Orders")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("PerformanceId").AsGuid().NotNullable().ForeignKey("FK_Orders_Seatings", SchemaName, "Seatings", "Id")
+            .WithColumn("PerformanceId").AsGuid().NotNullable().ForeignKey(
+                "FK_Orders_Seatings",
+                SchemaName,
+                "Seatings",
+                "Id")
             .WithColumn("CustomerId").AsString(OrderConstants.CustomerIdMaxLength).NotNullable()
             .WithColumn("State").AsAnsiString(20).NotNullable()
             .WithColumn("PriceLevel").AsAnsiString(20).NotNullable()
@@ -89,5 +96,6 @@ public sealed class CreateSeatingsOrdersAndDiscountCodes : Migration
     }
 
     /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

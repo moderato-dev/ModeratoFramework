@@ -15,7 +15,11 @@ public sealed class RegisteringTheEntityFrameworkIdempotencyStore
     {
         var services = new ServiceCollection().AddEntityFrameworkIdempotency<OrdersDbContext>("orders");
 
-        Assert.Equal(ServiceLifetime.Scoped, Assert.Single(services, d => d.ServiceType == typeof(IIdempotencyStore) && Equals(d.ServiceKey, "orders")).Lifetime);
+        Assert.Equal(
+            ServiceLifetime.Scoped,
+            Assert.Single(
+                services,
+                d => d.ServiceType == typeof(IIdempotencyStore) && Equals(d.ServiceKey, "orders")).Lifetime);
     }
 
     [Theory]
@@ -23,14 +27,16 @@ public sealed class RegisteringTheEntityFrameworkIdempotencyStore
     [InlineData("order-service")]
     [InlineData("")]
     public void Rejects_a_module_name_that_is_not_camelCase(string module) =>
-        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddEntityFrameworkIdempotency<OrdersDbContext>(module));
+        Assert.Throws<ArgumentException>(
+            () => new ServiceCollection().AddEntityFrameworkIdempotency<OrdersDbContext>(module));
 
     [Fact]
     public void Rejects_a_second_registration_for_the_same_module()
     {
         var services = new ServiceCollection().AddEntityFrameworkIdempotency<OrdersDbContext>("orders");
 
-        Assert.Throws<InvalidOperationException>(() => services.AddEntityFrameworkIdempotency<OrdersDbContext>("orders"));
+        Assert.Throws<InvalidOperationException>(
+            () => services.AddEntityFrameworkIdempotency<OrdersDbContext>("orders"));
     }
 
     [Fact]
@@ -47,7 +53,9 @@ public sealed class RegisteringTheEntityFrameworkIdempotencyStore
     {
         using var provider = Build(options => options.UseSqlServer(Unused));
 
-        Assert.Equal(TimeSpan.FromSeconds(1), provider.GetRequiredService<IOptions<EntityFrameworkIdempotencyOptions>>().Value.LockTimeout);
+        Assert.Equal(
+            TimeSpan.FromSeconds(1),
+            provider.GetRequiredService<IOptions<EntityFrameworkIdempotencyOptions>>().Value.LockTimeout);
     }
 
     [Theory]
@@ -56,10 +64,13 @@ public sealed class RegisteringTheEntityFrameworkIdempotencyStore
     [InlineData(60_001)]
     public void Rejects_a_lock_timeout_outside_1_ms_to_1_minute(int milliseconds)
     {
-        using var provider = Build(options => options.UseSqlServer(Unused),
-            services => services.Configure<EntityFrameworkIdempotencyOptions>(o => o.LockTimeout = TimeSpan.FromMilliseconds(milliseconds)));
+        using var provider = Build(
+            options => options.UseSqlServer(Unused),
+            services => services.Configure<EntityFrameworkIdempotencyOptions>(
+                o => o.LockTimeout = TimeSpan.FromMilliseconds(milliseconds)));
 
-        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<EntityFrameworkIdempotencyOptions>>().Value);
+        Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IOptions<EntityFrameworkIdempotencyOptions>>().Value);
     }
 
     [Fact]
@@ -68,19 +79,26 @@ public sealed class RegisteringTheEntityFrameworkIdempotencyStore
         using var provider = Build(options => options.UseSqlServer(Unused, sql => sql.EnableRetryOnFailure()));
         await using var scope = provider.CreateAsyncScope();
         var store = scope.ServiceProvider.GetRequiredKeyedService<IIdempotencyStore>("orders");
-        var request = new IdempotencyRequest(new IdempotencyKey(null, null, "POST /orders", "key-1"), "hash", DateTimeOffset.UnixEpoch);
+        var request = new IdempotencyRequest(
+            new IdempotencyKey(null, null, "POST /orders", "key-1"),
+            "hash",
+            DateTimeOffset.UnixEpoch);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => store.BeginAsync(request, TestContext.Current.CancellationToken));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.BeginAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Contains("EnableRetryOnFailure", exception.Message, StringComparison.Ordinal);
     }
 
-    private static ServiceProvider Build(Action<DbContextOptionsBuilder> database, Action<IServiceCollection>? configure = null)
+    private static ServiceProvider Build(
+        Action<DbContextOptionsBuilder> database,
+        Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();
         services.AddDbContext<OrdersDbContext>(database);
         services.AddEntityFrameworkIdempotency<OrdersDbContext>("orders");
         configure?.Invoke(services);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 }

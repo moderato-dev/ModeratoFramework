@@ -9,8 +9,9 @@ namespace Banking.Database.Migrations;
 // <snippet:create-banking-tables>
 // FluentMigrator; framework tables from their frozen V1 scripts.
 /// <summary>
-/// Version 1 of the module's tables: customers and accounts (tenant column first in every index, audit columns), and the
-/// framework's outbox, inbox and idempotency tables from their frozen V1 scripts. Never edit an applied migration: add one.
+/// Version 1 of the module's tables: customers and accounts (tenant column first in every index, audit columns), and
+/// the framework's outbox, inbox and idempotency tables from their frozen V1 scripts. Never edit an applied migration:
+/// add one.
 /// </summary>
 [Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
 public sealed class CreateBankingTables : Migration
@@ -42,7 +43,8 @@ public sealed class CreateBankingTables : Migration
         Create.Table("Accounts").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Accounts")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("CustomerId").AsInt64().NotNullable().ForeignKey("FK_Accounts_Customers", SchemaName, "Customers", "Id")
+            .WithColumn("CustomerId").AsInt64().NotNullable()
+                .ForeignKey("FK_Accounts_Customers", SchemaName, "Customers", "Id")
             // <snippet-hide> Name, Balance, WithdrawalLimit, OpenedAt, IsClosed, IsWelcomeBonusPaid
             .WithColumn("Name").AsString(StringLengths.Name).NotNullable()
             .WithColumn("Balance").AsDecimal(19, 2).NotNullable()
@@ -64,6 +66,6 @@ public sealed class CreateBankingTables : Migration
     }
 
     /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() => throw new NotSupportedException("Forward only: restore a backup instead.");
 }
 // </snippet:create-banking-tables>

@@ -10,8 +10,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.Auditing.Tests;
 
 /// <summary>
-/// <c>.Audited(key, parameters)</c>: the handler runs inside an audit scope (business action key + typed parameters, ADR-0004).
-/// Parameters come from the endpoint's arguments through an explicit lambda: no reflection over request types.
+/// <c>.Audited(key, parameters)</c>: the handler runs inside an audit scope (business action key + typed parameters,
+/// ADR-0004). Parameters come from the endpoint's arguments through an explicit lambda: no reflection over request
+/// types.
 /// </summary>
 public sealed class AuditingAnEndpoint
 {
@@ -21,7 +22,8 @@ public sealed class AuditingAnEndpoint
     public async Task Runs_the_handler_inside_a_scope_with_the_key()
     {
         await using var app = await TestApp.StartAsync(app =>
-            app.MapPost("/accounts", (IAuditContext audit) => audit.Current?.Key ?? "none").Audited("audit.accounts.opened"));
+            app.MapPost("/accounts", (IAuditContext audit) => audit.Current?.Key ?? "none").Audited(
+                "audit.accounts.opened"));
 
         using var response = await app.Client.PostAsync(new Uri("/accounts", UriKind.Relative), null, Token);
 
@@ -32,10 +34,17 @@ public sealed class AuditingAnEndpoint
     public async Task Takes_the_parameters_from_a_typed_argument()
     {
         await using var app = await TestApp.StartAsync(app =>
-            app.MapPost("/customers/{customerId:long}/accounts", (long customerId, OpenAccountRequest request) => TypedResults.Created())
-                .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name }));
+            app.MapPost(
+                "/customers/{customerId:long}/accounts",
+                (long customerId, OpenAccountRequest request) => TypedResults.Created())
+                .Audited(
+                    "audit.accounts.opened",
+                    (OpenAccountRequest request) => new() { ["accountName"] = request.Name }));
 
-        using var response = await app.Client.PostAsJsonAsync(new Uri("/customers/42/accounts", UriKind.Relative), new OpenAccountRequest("Holiday savings"), Token);
+        using var response = await app.Client.PostAsJsonAsync(
+            new Uri("/customers/42/accounts", UriKind.Relative),
+            new OpenAccountRequest("Holiday savings"),
+            Token);
 
         await response.AssertStatusAsync(HttpStatusCode.Created);
         var scope = Assert.Single(app.Scopes.Begun);
@@ -46,23 +55,31 @@ public sealed class AuditingAnEndpoint
     public async Task Takes_the_parameters_from_the_call_when_they_need_several_arguments()
     {
         await using var app = await TestApp.StartAsync(app =>
-            app.MapPost("/customers/{customerId:long}/accounts", (long customerId, OpenAccountRequest request) => TypedResults.Created())
+            app.MapPost(
+                "/customers/{customerId:long}/accounts",
+                (long customerId, OpenAccountRequest request) => TypedResults.Created())
                 .Audited("audit.accounts.opened", call => new()
                 {
                     ["customerId"] = call.GetArgument<long>(0),
                     ["accountName"] = call.GetArgument<OpenAccountRequest>(1).Name,
                 }));
 
-        using var response = await app.Client.PostAsJsonAsync(new Uri("/customers/42/accounts", UriKind.Relative), new OpenAccountRequest("Savings"), Token);
+        using var response = await app.Client.PostAsJsonAsync(
+            new Uri("/customers/42/accounts", UriKind.Relative),
+            new OpenAccountRequest("Savings"),
+            Token);
 
         var scope = Assert.Single(app.Scopes.Begun);
-        Assert.Equal(new Dictionary<string, AuditValue> { ["customerId"] = 42L, ["accountName"] = "Savings" }, scope.Parameters);
+        Assert.Equal(
+            new Dictionary<string, AuditValue> { ["customerId"] = 42L, ["accountName"] = "Savings" },
+            scope.Parameters);
     }
 
     [Fact]
     public async Task Ends_the_scope_when_the_handler_returns()
     {
-        await using var app = await TestApp.StartAsync(app => app.MapPost("/accounts", () => TypedResults.NoContent()).Audited("audit.accounts.opened"));
+        await using var app = await TestApp.StartAsync(
+            app => app.MapPost("/accounts", () => TypedResults.NoContent()).Audited("audit.accounts.opened"));
 
         using var response = await app.Client.PostAsync(new Uri("/accounts", UriKind.Relative), null, Token);
 
@@ -73,9 +90,11 @@ public sealed class AuditingAnEndpoint
     public async Task Ends_the_scope_when_the_handler_throws()
     {
         await using var app = await TestApp.StartAsync(app =>
-            app.MapPost("/accounts", IResult () => throw new InvalidOperationException("Boom.")).Audited("audit.accounts.opened"));
+            app.MapPost("/accounts", IResult () => throw new InvalidOperationException("Boom.")).Audited(
+                "audit.accounts.opened"));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => app.Client.PostAsync(new Uri("/accounts", UriKind.Relative), null, Token));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => app.Client.PostAsync(new Uri("/accounts", UriKind.Relative), null, Token));
 
         Assert.True(Assert.Single(app.Scopes.Begun).IsEnded);
     }
@@ -115,7 +134,10 @@ public sealed class AuditingAnEndpoint
                 .Audited("audit.accounts.opened", (long customerId) => new() { ["customerId"] = customerId }));
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            app.Client.PostAsJsonAsync(new Uri("/accounts", UriKind.Relative), new OpenAccountRequest("Savings"), Token));
+            app.Client.PostAsJsonAsync(
+                new Uri("/accounts", UriKind.Relative),
+                new OpenAccountRequest("Savings"),
+                Token));
 
         Assert.Contains("Int64", exception.Message, StringComparison.Ordinal);
     }
@@ -123,7 +145,8 @@ public sealed class AuditingAnEndpoint
     [Fact]
     public async Task Documents_the_audit_key_in_the_endpoint_metadata()
     {
-        await using var app = await TestApp.StartAsync(app => app.MapPost("/accounts", () => TypedResults.NoContent()).Audited("audit.accounts.opened"));
+        await using var app = await TestApp.StartAsync(
+            app => app.MapPost("/accounts", () => TypedResults.NoContent()).Audited("audit.accounts.opened"));
 
         var endpoint = Assert.Single(app.Endpoints.OfType<RouteEndpoint>());
 

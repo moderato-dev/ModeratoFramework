@@ -16,11 +16,13 @@ using Ticketing.Migrator;
 namespace Payments.IntegrationTests.Fixtures;
 
 /// <summary>
-/// The host on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules), with the relay
-/// and the job worker off (tests run them), the real FakePsp adapter over an in-memory PSP (<see cref="FakePspServer"/>), and
-/// Reservations' <see cref="IPayableOrders"/> scripted per test.
+/// The host on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules),
+/// with the relay and the job worker off (tests run them), the real FakePsp adapter over an in-memory PSP
+/// (<see cref="FakePspServer"/>), and Reservations' <see cref="IPayableOrders"/> scripted per test.
 /// </summary>
-public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class PaymentsApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     /// <summary>The tenant the tests act in (the host's configuration lists it).</summary>
     public const string Acme = "acme-events";
@@ -47,18 +49,35 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
         return scope;
     }
 
-    /// <summary>Every database of the host, as the deploy step (Ticketing.Migrator) does (the host installs every module).</summary>
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+    /// <summary>
+    /// Every database of the host, as the deploy step (Ticketing.Migrator) does (the host installs every module).
+    /// </summary>
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
+        [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
+        ModeratoMigrator.MigrateAsync(
+            MigrationConfiguration(connectionString),
+            DatabaseMigrations.Configure,
+            cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
-        .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
-        .WithSetting(ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)), WebhookSecret)
-        .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, FakePspClient.ClientName, nameof(ModeratoHttpClientOptions.AttemptTimeout)), "00:00:00.200")
+        .WithSetting(
+            ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
+            "false")
+        .WithSetting(
+            ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
+            "false")
+        .WithSetting(
+            ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)),
+            WebhookSecret)
+        .WithSetting(
+            ConfigurationPath.Combine(
+                ModeratoHttpClientOptions.SectionName,
+                FakePspClient.ClientName,
+                nameof(ModeratoHttpClientOptions.AttemptTimeout)),
+            "00:00:00.200")
         .ConfigureServices(services =>
         {
             services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp);
@@ -66,13 +85,18 @@ public sealed class PaymentsApi(TestSqlServer sqlServer) : ApiFixture<Program>(s
             services.AddScoped<IPayableOrders>(provider => provider.GetRequiredService<ScriptedPayableOrders>());
         });
 
-    /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
+    /// <summary>
+    /// A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.
+    /// </summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 
-    /// <summary>A customer of <paramref name="tenant"/> (no Payments permission: their own orders' payments only).</summary>
+    /// <summary>
+    /// A customer of <paramref name="tenant"/> (no Payments permission: their own orders' payments only).
+    /// </summary>
     public HttpClient Customer(string userId = "customer-1", string tenant = Acme) => Client(tenant, userId);
 
     /// <summary>The back office of <paramref name="tenant"/>: reads and refunds every payment.</summary>
-    public HttpClient BackOffice(string tenant = Acme) => Client(tenant, $"office@{tenant}", [.. PaymentsPermissions.All]);
+    public HttpClient BackOffice(string tenant = Acme) =>
+        Client(tenant, $"office@{tenant}", [.. PaymentsPermissions.All]);
 }

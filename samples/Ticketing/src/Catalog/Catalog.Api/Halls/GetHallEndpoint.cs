@@ -18,8 +18,13 @@ public sealed class GetHallEndpoint : IEndpoint
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/halls/{hallId}",
-            ([FromRoute] HallId hallId, [FromServices] GetHallHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(hallId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+            (
+                [FromRoute] HallId hallId,
+                [FromServices] GetHallHandler handler,
+                HttpContext context,
+                CancellationToken cancellationToken) =>
+                handler.HandleAsync(hallId, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetHall")
            .WithSummary("Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD).")
            .RequireAuthorization(CatalogPermissions.Read)

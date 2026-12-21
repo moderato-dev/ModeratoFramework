@@ -8,7 +8,9 @@ namespace Moderato.Messaging.InProcess.Tests;
 /// <summary>The in-process transport passes the transport contract.</summary>
 public sealed class InProcessTransport : MessageTransportContract
 {
-    protected override async Task<IMessagingContractHost> StartHostAsync(Action<IServiceCollection> configureModules, CancellationToken cancellationToken)
+    protected override async Task<IMessagingContractHost> StartHostAsync(
+        Action<IServiceCollection> configureModules,
+        CancellationToken cancellationToken)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         configureModules(builder.Services);
@@ -20,7 +22,9 @@ public sealed class InProcessTransport : MessageTransportContract
 
     protected override void UseStores(ModuleMessagingBuilder messaging) => messaging.UseInMemoryStores();
 
-    private sealed class ContractHost(IHost host) : IMessagingContractHost
+    private sealed class ContractHost(
+        IHost host
+    ) : IMessagingContractHost
     {
         public IServiceProvider Services => host.Services;
 
@@ -39,7 +43,9 @@ public sealed class AnInMemoryOutboxStore : OutboxStoreContract
         Task.FromResult<IOutboxStoreFixture>(new Fixture(new InMemoryOutboxStore(time)));
 
     // One shared store: memory has no units of work, every "scope" sees the same messages at once.
-    private sealed class Fixture(InMemoryOutboxStore store) : IOutboxStoreFixture
+    private sealed class Fixture(
+        InMemoryOutboxStore store
+    ) : IOutboxStoreFixture
     {
         public IOutboxStore OpenStore() => store;
 
@@ -52,9 +58,12 @@ public sealed class AnInMemoryOutboxStore : OutboxStoreContract
 /// <summary>The in-memory inbox store passes the inbox store contract.</summary>
 public sealed class AnInMemoryInboxStore : InboxStoreContract
 {
-    protected override Task<IInboxStoreFixture> CreateFixtureAsync() => Task.FromResult<IInboxStoreFixture>(new Fixture(new InMemoryInboxStore()));
+    protected override Task<IInboxStoreFixture> CreateFixtureAsync() =>
+        Task.FromResult<IInboxStoreFixture>(new Fixture(new InMemoryInboxStore()));
 
-    private sealed class Fixture(InMemoryInboxStore store) : IInboxStoreFixture
+    private sealed class Fixture(
+        InMemoryInboxStore store
+    ) : IInboxStoreFixture
     {
         public IInboxStore OpenStore() => store;
 

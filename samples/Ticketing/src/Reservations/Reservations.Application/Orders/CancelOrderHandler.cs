@@ -8,7 +8,10 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
-/// <summary>CancelOrder: by its owner (<see cref="CancellationReason.ByCustomer"/>) or the back office; the seats are released from the event.</summary>
+/// <summary>
+/// CancelOrder: by its owner (<see cref="CancellationReason.ByCustomer"/>) or the back office; the seats are released
+/// from the event.
+/// </summary>
 /// <param name="orders">The orders.</param>
 /// <param name="time">The clock.</param>
 /// <param name="user">The current user.</param>
@@ -17,7 +20,8 @@ public sealed class CancelOrderHandler(
     IOrderRepository orders,
     TimeProvider time,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     /// <summary>Runs the use case.</summary>
     /// <param name="orderId">The order.</param>
@@ -29,12 +33,18 @@ public sealed class CancelOrderHandler(
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
             return (CancelOrderError)new OrderErrors.NotFound(orderId);
 
-        if (order.State == OrderState.Cancelled) return Result.Ok();   // already: nothing changes
+        if (order.State == OrderState.Cancelled)
+            return Result.Ok();   // already: nothing changes
+
         var isOwner = string.Equals(order.CustomerId, user.UserId, StringComparison.Ordinal);
         var cancelled = order.Cancel(isOwner ? CancellationReason.ByCustomer : CancellationReason.ByBackOffice, time);
-        if (cancelled.IsFailure) return (CancelOrderError)cancelled.Error;
+        if (cancelled.IsFailure)
+            return (CancelOrderError)cancelled.Error;
+
         var saved = await orders.SaveAsync(order, cancellationToken);
-        if (saved.IsFailure) return (CancelOrderError)saved.Error;
+        if (saved.IsFailure)
+            return (CancelOrderError)saved.Error;
+
         return Result.Ok();
     }
 }

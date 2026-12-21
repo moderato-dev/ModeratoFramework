@@ -8,8 +8,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.MultiTenancy.Tests;
 
 /// <summary>
-/// Each request runs in its tenant (default: claim <c>tenant_id</c>), checked against the catalog. Anonymous requests stay in
-/// host scope for authorization to answer; opted-out endpoints (webhooks) select the tenant of their payload themselves.
+/// Each request runs in its tenant (default: claim <c>tenant_id</c>), checked against the catalog. Anonymous requests
+/// stay in host scope for authorization to answer; opted-out endpoints (webhooks) select the tenant of their payload
+/// themselves.
 /// </summary>
 public sealed class ResolvingTheTenant
 {
@@ -64,8 +65,10 @@ public sealed class ResolvingTheTenant
     [Fact]
     public async Task Answers_404_for_an_unknown_tenant_when_the_strategy_lets_clients_choose_it()
     {
-        await using var app = await TestApp.StartAsync(MapTenantEcho,
-            services => services.Configure<TenantResolutionOptions>(options => options.UnknownTenantStatusCode = StatusCodes.Status404NotFound));
+        await using var app = await TestApp.StartAsync(
+            MapTenantEcho,
+            services => services.Configure<TenantResolutionOptions>(
+                options => options.UnknownTenantStatusCode = StatusCodes.Status404NotFound));
         using var client = app.CreateClient(tenantId: "initech");
 
         using var response = await GetAsync(client, "/tenant");
@@ -89,7 +92,9 @@ public sealed class ResolvingTheTenant
     [Fact]
     public async Task Uses_the_resolver_of_the_project_strategy()
     {
-        await using var app = await TestApp.StartAsync(MapTenantEcho, services => services.AddModeratoTenantResolution<HeaderTenantResolver>());
+        await using var app = await TestApp.StartAsync(
+            MapTenantEcho,
+            services => services.AddModeratoTenantResolution<HeaderTenantResolver>());
         using var client = app.CreateClient(tenantId: null);
         client.DefaultRequestHeaders.Add("X-Tenant", "globex");
 
@@ -101,7 +106,8 @@ public sealed class ResolvingTheTenant
     [Fact]
     public async Task Skips_endpoints_that_opt_out()
     {
-        await using var app = await TestApp.StartAsync(app => app.MapGet("/webhooks/ping", TenantOf).SkipTenantResolution());
+        await using var app = await TestApp.StartAsync(
+            app => app.MapGet("/webhooks/ping", TenantOf).SkipTenantResolution());
         using var client = app.CreateClient(tenantId: "initech");
 
         using var response = await GetAsync(client, "/webhooks/ping");
@@ -114,12 +120,18 @@ public sealed class ResolvingTheTenant
     [InlineData("initech", "404")]
     [InlineData("Not A Tenant", "404")]
     [InlineData(null, "404")]
-    public async Task Lets_an_opted_out_endpoint_select_the_tenant_of_its_payload(string? payloadTenant, string expected)
+    public async Task Lets_an_opted_out_endpoint_select_the_tenant_of_its_payload(
+        string? payloadTenant,
+        string expected)
     {
-        await using var app = await TestApp.StartAsync(app => app.MapPost("/webhooks/payments", PaymentWebhookAsync).AllowAnonymous().SkipTenantResolution());
+        await using var app = await TestApp.StartAsync(
+            app => app.MapPost("/webhooks/payments", PaymentWebhookAsync).AllowAnonymous().SkipTenantResolution());
         using var client = app.CreateClient(userId: null, tenantId: null);
 
-        using var response = await client.PostAsJsonAsync(new Uri("/webhooks/payments", UriKind.Relative), new PaymentNotification(payloadTenant), TestContext.Current.CancellationToken);
+        using var response = await client.PostAsJsonAsync(
+            new Uri("/webhooks/payments", UriKind.Relative),
+            new PaymentNotification(payloadTenant),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, response.StatusCode == HttpStatusCode.NotFound
             ? "404"
@@ -127,9 +139,14 @@ public sealed class ResolvingTheTenant
     }
 
     // A webhook: anonymous, no tenant from the request; the payload names it, checked against the catalog.
-    private static async Task<IResult> PaymentWebhookAsync(PaymentNotification notification, TenantSelection tenant, ITenantContext context, CancellationToken cancellationToken)
+    private static async Task<IResult> PaymentWebhookAsync(
+        PaymentNotification notification,
+        TenantSelection tenant,
+        ITenantContext context,
+        CancellationToken cancellationToken)
     {
-        if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken)) return TypedResults.NotFound();
+        if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken))
+            return TypedResults.NotFound();
 
         return TypedResults.Text(context.RequiredTenantId.Value);
     }

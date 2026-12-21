@@ -31,14 +31,19 @@ public sealed class ProtectingResponsesAndRequests
             await Task.Delay(Timeout.InfiniteTimeSpan, context.RequestAborted);
             return TypedResults.Ok();
         });
-        routes.MapGet("/index.html", () => TypedResults.Content("<!DOCTYPE html><script type=\"module\" src=\"/assets/index.js\"></script>", "text/html; charset=utf-8"));
+        routes.MapGet(
+            "/index.html",
+            () => TypedResults.Content(
+                "<!DOCTYPE html><script type=\"module\" src=\"/assets/index.js\"></script>",
+                "text/html; charset=utf-8"));
         routes.MapGet("/login-check", () => TypedResults.Ok()).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
     }
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? origin = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
-        if (origin is not null) request.Headers.Add("Origin", origin);
+        if (origin is not null)
+            request.Headers.Add("Origin", origin);
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
@@ -50,8 +55,14 @@ public sealed class ProtectingResponsesAndRequests
         using var response = await GetAsync(host.CreateClient(), "/ping");
 
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-        Assert.Contains("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
-        Assert.Contains("camera=()", response.Headers.GetValues("Permissions-Policy").Single(), StringComparison.Ordinal);
+        Assert.Contains(
+            "frame-ancestors 'none'",
+            response.Headers.GetValues("Content-Security-Policy").Single(),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "camera=()",
+            response.Headers.GetValues("Permissions-Policy").Single(),
+            StringComparison.Ordinal);
         Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
     }
 
@@ -79,7 +90,9 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task The_policies_can_be_changed_by_options()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.SecurityHeaders.ContentSecurityPolicy = "default-src 'self'");
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.SecurityHeaders.ContentSecurityPolicy = "default-src 'self'");
 
         using var response = await GetAsync(host.CreateClient(), "/ping");
 
@@ -93,7 +106,9 @@ public sealed class ProtectingResponsesAndRequests
 
         using var response = await GetAsync(host.CreateClient(), "/ping");
 
-        Assert.Equal("default-src 'none'; frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal(
+            "default-src 'none'; frame-ancestors 'none'",
+            response.Headers.GetValues("Content-Security-Policy").Single());
     }
 
     [Fact]
@@ -114,13 +129,17 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task The_policy_of_HTML_pages_can_be_changed_by_options()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.SecurityHeaders.HtmlContentSecurityPolicy = "default-src 'self'");
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.SecurityHeaders.HtmlContentSecurityPolicy = "default-src 'self'");
 
         using var page = await GetAsync(host.CreateClient(), "/index.html");
         using var api = await GetAsync(host.CreateClient(), "/ping");
 
         Assert.Equal("default-src 'self'", page.Headers.GetValues("Content-Security-Policy").Single());
-        Assert.Equal("default-src 'none'; frame-ancestors 'none'", api.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal(
+            "default-src 'none'; frame-ancestors 'none'",
+            api.Headers.GetValues("Content-Security-Policy").Single());
     }
 
     [Fact]
@@ -130,7 +149,9 @@ public sealed class ProtectingResponsesAndRequests
 
         using var response = await GetAsync(host.CreateClient("https://localhost"), "/ping");
 
-        Assert.Equal("max-age=31536000; includeSubDomains", response.Headers.GetValues("Strict-Transport-Security").Single());
+        Assert.Equal(
+            "max-age=31536000; includeSubDomains",
+            response.Headers.GetValues("Strict-Transport-Security").Single());
     }
 
     [Fact]
@@ -156,7 +177,9 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task A_configured_origin_may_read_the_response()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.Cors.AllowedOrigins = ["https://app.example.com"]);
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.Cors.AllowedOrigins = ["https://app.example.com"]);
 
         using var response = await GetAsync(host.CreateClient(), "/ping", origin: "https://app.example.com");
 
@@ -166,7 +189,9 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task Another_origin_gets_no_CORS_headers()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.Cors.AllowedOrigins = ["https://app.example.com"]);
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.Cors.AllowedOrigins = ["https://app.example.com"]);
 
         using var response = await GetAsync(host.CreateClient(), "/ping", origin: "https://evil.example.com");
 
@@ -189,7 +214,10 @@ public sealed class ProtectingResponsesAndRequests
         await using var host = await TestHost.StartAsync(Map, options => options.Limits.MaxRequestBodySize = 100);
         using var content = new StringContent(new string('x', 101));
 
-        using var response = await host.CreateClient().PostAsync(new Uri("/echo", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().PostAsync(
+            new Uri("/echo", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
     }
@@ -200,7 +228,10 @@ public sealed class ProtectingResponsesAndRequests
         await using var host = await TestHost.StartAsync(Map, options => options.Limits.MaxRequestBodySize = 100);
         using var content = new StringContent(new string('x', 100));
 
-        using var response = await host.CreateClient().PostAsync(new Uri("/echo", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().PostAsync(
+            new Uri("/echo", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -211,7 +242,10 @@ public sealed class ProtectingResponsesAndRequests
         await using var host = await TestHost.StartAsync(Map, options => options.Limits.MaxRequestBodySize = 100);
         using var content = new StringContent(new string('x', 5_000));
 
-        using var response = await host.CreateClient().PostAsync(new Uri("/upload", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().PostAsync(
+            new Uri("/upload", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -220,7 +254,9 @@ public sealed class ProtectingResponsesAndRequests
     public async Task A_request_that_runs_too_long_is_cancelled_with_504()
     {
         // The timeout middleware runs on the real clock; the shortest allowed timeout keeps this test fast.
-        await using var host = await TestHost.StartAsync(Map, options => options.Limits.RequestTimeout = TimeSpan.FromMilliseconds(100));
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.Limits.RequestTimeout = TimeSpan.FromMilliseconds(100));
 
         using var response = await GetAsync(host.CreateClient(), "/slow");
 
@@ -248,9 +284,11 @@ public sealed class ProtectingResponsesAndRequests
         await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.PermitLimit = 1);
         var client = host.CreateClient();
 
-        // One page load fetches many built files; they are cheap and come before sign-in, so they share the IP's budget (#304).
+        // One page load fetches many built files; they are cheap and come before sign-in, so they share the IP's budget
+        // (#304).
         var files = new List<HttpResponseMessage>();
-        for (var i = 0; i < 5; i++) files.Add(await GetAsync(client, $"/assets/chunk-{i}.js"));
+        for (var i = 0; i < 5; i++)
+            files.Add(await GetAsync(client, $"/assets/chunk-{i}.js"));
         using var api = await GetAsync(client, "/ping");
 
         Assert.All(files, file => Assert.NotEqual(HttpStatusCode.TooManyRequests, file.StatusCode));
@@ -276,10 +314,16 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task A_body_over_the_limit_gets_a_Problem_Details_body_when_the_host_writes_problems()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.Limits.MaxRequestBodySize = 100, WithProblemDetails);
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.Limits.MaxRequestBodySize = 100,
+            WithProblemDetails);
         using var content = new StringContent(new string('x', 101));
 
-        using var response = await host.CreateClient().PostAsync(new Uri("/echo", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        using var response = await host.CreateClient().PostAsync(
+            new Uri("/echo", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
         await AssertProblemAsync(response, HttpStatusCode.RequestEntityTooLarge);
     }
@@ -287,7 +331,10 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task A_request_over_the_rate_limit_gets_a_Problem_Details_body_when_the_host_writes_problems()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.PermitLimit = 1, WithProblemDetails);
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.RateLimiting.PermitLimit = 1,
+            WithProblemDetails);
         var client = host.CreateClient();
 
         using var first = await GetAsync(client, "/ping");
@@ -300,7 +347,10 @@ public sealed class ProtectingResponsesAndRequests
     [Fact]
     public async Task A_request_that_runs_too_long_gets_a_Problem_Details_body_when_the_host_writes_problems()
     {
-        await using var host = await TestHost.StartAsync(Map, options => options.Limits.RequestTimeout = TimeSpan.FromMilliseconds(100), WithProblemDetails);
+        await using var host = await TestHost.StartAsync(
+            Map,
+            options => options.Limits.RequestTimeout = TimeSpan.FromMilliseconds(100),
+            WithProblemDetails);
 
         using var response = await GetAsync(host.CreateClient(), "/slow");
 
@@ -313,7 +363,8 @@ public sealed class ProtectingResponsesAndRequests
     {
         Assert.Equal(status, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        using var body = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var body = System.Text.Json.JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal((int)status, body.RootElement.GetProperty("status").GetInt32());
         Assert.False(string.IsNullOrEmpty(body.RootElement.GetProperty("title").GetString()));
     }

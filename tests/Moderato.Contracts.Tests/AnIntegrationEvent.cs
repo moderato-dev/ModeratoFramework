@@ -4,7 +4,8 @@ namespace Moderato.Contracts.Tests;
 
 public sealed class AnIntegrationEvent
 {
-    private sealed record AccountOpenedIntegrationEvent(Guid AccountId) : IIntegrationEvent<AccountOpenedIntegrationEvent>
+    private sealed record AccountOpenedIntegrationEvent(
+        Guid AccountId) : IIntegrationEvent<AccountOpenedIntegrationEvent>
     {
         public static string MessageType => "banking.account-opened.v1";
     }

@@ -12,4 +12,9 @@ namespace Reservations.Domain.Orders.Events;
 /// <param name="RefundInCents">The amount to refund (0 when unpaid).</param>
 /// <param name="CancelledAt">When.</param>
 public sealed record OrderCancelled(
-    OrderId OrderId, PerformanceId PerformanceId, CancellationReason Reason, Guid? PaymentId, int RefundInCents, DateTimeOffset CancelledAt) : IDomainEvent;
+    OrderId OrderId,
+    PerformanceId PerformanceId,
+    CancellationReason Reason,
+    Guid? PaymentId,
+    int RefundInCents,
+    DateTimeOffset CancelledAt) : IDomainEvent;

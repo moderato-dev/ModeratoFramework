@@ -9,7 +9,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.ETags.Tests;
 
-/// <summary>Writes: <c>PUT</c> + <c>If-Match</c>. Missing 428, not a version 400, stale 412 (mapped by the endpoint).</summary>
+/// <summary>
+/// Writes: <c>PUT</c> + <c>If-Match</c>. Missing 428, not a version 400, stale 412 (mapped by the endpoint).
+/// </summary>
 public sealed class RequiringIfMatch : IAsyncLifetime
 {
     private const string Uri = "/accounts/1";
@@ -59,7 +61,9 @@ public sealed class RequiringIfMatch : IAsyncLifetime
     [InlineData("\"3\", \"4\"")]
     public async Task Answers_400_when_If_Match_is_not_one_version_ETag(string ifMatch)
     {
-        using var response = await RenameAsync(Uri, request => request.Headers.TryAddWithoutValidation("If-Match", ifMatch));
+        using var response = await RenameAsync(
+            Uri,
+            request => request.Headers.TryAddWithoutValidation("If-Match", ifMatch));
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, "precondition.if-match-invalid");
         Assert.Equal("Checking", _accounts.Name);
@@ -76,7 +80,9 @@ public sealed class RequiringIfMatch : IAsyncLifetime
     [Fact]
     public async Task Documents_the_If_Match_header_and_its_problems_in_the_endpoint_metadata()
     {
-        var endpoint = Assert.Single(_app.Endpoints.OfType<RouteEndpoint>(), e => e.RoutePattern.RawText == "/accounts/{accountId:long}");
+        var endpoint = Assert.Single(
+            _app.Endpoints.OfType<RouteEndpoint>(),
+            e => e.RoutePattern.RawText == "/accounts/{accountId:long}");
 
         var header = endpoint.Metadata.GetRequiredMetadata<IfMatchMetadata>();
         Assert.Equal("If-Match", header.HeaderName);
@@ -87,11 +93,16 @@ public sealed class RequiringIfMatch : IAsyncLifetime
     }
 
     // The idiom: the expected version is a typed parameter; the handler compares it with the loaded aggregate.
-    private IResult RenameAccountEndpoint(long accountId, RenameAccountRequest request, IfMatchVersion expected, HttpContext context) =>
+    private IResult RenameAccountEndpoint(
+        long accountId,
+        RenameAccountRequest request,
+        IfMatchVersion expected,
+        HttpContext context) =>
         _accounts.Rename(request.Name, expected.Version).Match(
-            version => Microsoft.AspNetCore.Http.Results.Ok().WithETag(version, context),
-            error => TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed,
-                extensions: new Dictionary<string, object?> { ["code"] = error.Code }));
+            success: version => Microsoft.AspNetCore.Http.Results.Ok().WithETag(version, context),
+            failure: error => TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed,
+                extensions: new Dictionary<string, object?> { ["code"] = error.Code })
+        );
 
     private Task<HttpResponseMessage> RenameAsync(string uri, Action<HttpRequestMessage>? configure = null) =>
         _app.SendAsync(HttpMethod.Put, uri, request =>
@@ -111,7 +122,9 @@ public sealed class RequiringIfMatch : IAsyncLifetime
 
         public Result<long, StaleVersionError> Rename(string name, long expectedVersion)
         {
-            if (expectedVersion != _version) return new StaleVersionError(expectedVersion, _version);
+            if (expectedVersion != _version)
+                return new StaleVersionError(expectedVersion, _version);
+
             Name = name;
             return ++_version;
         }

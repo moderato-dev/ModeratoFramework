@@ -13,7 +13,8 @@ internal static class StoredPayments
 
     public static FakeTimeProvider Clock() => new(Now);
 
-    public static Payment Pending(string? providerReference = "sess_1") => Stored(PaymentState.Pending, providerReference);
+    public static Payment Pending(string? providerReference = "sess_1") =>
+        Stored(PaymentState.Pending, providerReference);
 
     public static Payment Succeeded() => Stored(PaymentState.Succeeded, "sess_1", events: ["evt_paid"]);
 
@@ -21,14 +22,26 @@ internal static class StoredPayments
 
     public static Payment Cancelled() => Stored(PaymentState.Cancelled, "sess_1");
 
-    public static Payment RefundRequested() => Stored(PaymentState.Succeeded, "sess_1", events: ["evt_paid"], isRefundRequested: true);
+    public static Payment RefundRequested() =>
+        Stored(PaymentState.Succeeded, "sess_1", events: ["evt_paid"], isRefundRequested: true);
 
-    public static Payment Refunded() => Stored(PaymentState.Refunded, "sess_1", events: ["evt_paid"], isRefundRequested: true);
+    public static Payment Refunded() =>
+        Stored(PaymentState.Refunded, "sess_1", events: ["evt_paid"], isRefundRequested: true);
 
-    private static Payment Stored(PaymentState state, string? providerReference, string[]? events = null, bool isRefundRequested = false) =>
+    private static Payment Stored(
+        PaymentState state,
+        string? providerReference,
+        string[]? events = null,
+        bool isRefundRequested = false) =>
         Payment.FromStorage(Id, OrderId, "customer-1", 5000, "EUR", state, Now.AddMinutes(-5), providerReference,
-            providerReference is null ? null : new Uri($"https://psp.test/sessions/{providerReference}"), failureReason: null,
-            completedAt: state == PaymentState.Pending ? null : Now.AddMinutes(-1), isRefundRequested, refundReason: isRefundRequested ? "Order expired" : null,
-            refundReference: state == PaymentState.Refunded ? "re_1" : null, refundedAt: state == PaymentState.Refunded ? Now : null,
+            providerReference is null
+                ? null
+                : new Uri($"https://psp.test/sessions/{providerReference}"), failureReason: null,
+            completedAt: state == PaymentState.Pending
+                ? null
+                : Now.AddMinutes(-1), isRefundRequested, refundReason: isRefundRequested ? "Order expired" : null,
+            refundReference: state == PaymentState.Refunded
+                ? "re_1"
+                : null, refundedAt: state == PaymentState.Refunded ? Now : null,
             providerEvents: events ?? [], version: 3);
 }

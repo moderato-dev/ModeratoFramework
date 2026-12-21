@@ -15,12 +15,13 @@ namespace Moderato.Jobs.Hangfire.Tests.Fixtures;
 /// <summary>
 /// The Hangfire adapter on SQL Server with a real Hangfire server (workers), driven on a virtual clock.
 /// <para>
-/// Hangfire decides "due" on its own clock (SQL Server's time), which cannot be faked. The adapter computes every time it
-/// stores from the registered <see cref="TimeProvider"/>: here a <see cref="FakeTimeProvider"/> a year ahead of the real
-/// clock, so Hangfire's own delayed-job scheduler never finds these jobs due. The host plays that scheduler on the virtual
-/// clock instead (<see cref="EnqueueDueScheduledJobs"/>: exactly what Hangfire's <c>DelayedJobScheduler</c> does, on another
-/// clock) and runs the adapter's recurring pass; workers run the jobs for real. Waiting = polling the queue table until the
-/// jobs this call made due have left it, never a fixed sleep. Hangfire's own scheduler is proven separately on the system clock.
+/// Hangfire decides "due" on its own clock (SQL Server's time), which cannot be faked. The adapter computes every time
+/// it stores from the registered <see cref="TimeProvider"/>: here a <see cref="FakeTimeProvider"/> a year ahead of the
+/// real clock, so Hangfire's own delayed-job scheduler never finds these jobs due. The host plays that scheduler on the
+/// virtual clock instead (<see cref="EnqueueDueScheduledJobs"/>: exactly what Hangfire's <c>DelayedJobScheduler</c>
+/// does, on another clock) and runs the adapter's recurring pass; workers run the jobs for real. Waiting = polling the
+/// queue table until the jobs this call made due have left it, never a fixed sleep. Hangfire's own scheduler is proven
+/// separately on the system clock.
 /// </para>
 /// </summary>
 public sealed class HangfireContractHost : IJobsContractHost
@@ -28,8 +29,13 @@ public sealed class HangfireContractHost : IJobsContractHost
     public const string ConnectionStringName = "Jobs";
 
     /// <summary>A year ahead, at hh:mm:30 (the contract expects occurrences on whole minutes between steps).</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Moderato", "MOD0302", Justification = "Relative to SQL Server's real clock, which Hangfire uses and nothing can fake: a year ahead keeps Hangfire's own scheduler away from these jobs.")]
-    public static readonly DateTimeOffset Start = new(TimeProvider.System.GetUtcNow().UtcDateTime.Date.AddYears(1).AddHours(10).AddSeconds(30), TimeSpan.Zero);
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Moderato",
+        "MOD0302",
+        Justification = "Relative to SQL Server's real clock, which Hangfire uses and nothing can fake: a year ahead "
+            + "keeps Hangfire's own scheduler away from these jobs.")]
+    public static readonly DateTimeOffset Start =
+        new(TimeProvider.System.GetUtcNow().UtcDateTime.Date.AddYears(1).AddHours(10).AddSeconds(30), TimeSpan.Zero);
 
     private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(60);
 
@@ -40,14 +46,18 @@ public sealed class HangfireContractHost : IJobsContractHost
     private IReadOnlyList<IHostedService> _hosted = [];
 
     private HangfireContractHost(
-        string connectionString, Action<IServiceCollection> configureServices, Action<HangfireJobsOptions>? options, TimeProvider? clock)
+        string connectionString,
+        Action<IServiceCollection> configureServices,
+        Action<HangfireJobsOptions>? options,
+        TimeProvider? clock)
     {
         _connectionString = connectionString;
         _clock = clock ?? _time;
         var services = new ServiceCollection();
         services.AddSingleton(_clock);
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { [$"ConnectionStrings:{ConnectionStringName}"] = connectionString })
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { [$"ConnectionStrings:{ConnectionStringName}"] = connectionString })
             .Build());
         configureServices(services);
         services.AddModeratoJobs(jobs => jobs.UseHangfire(ConnectionStringName, o =>
@@ -58,7 +68,8 @@ public sealed class HangfireContractHost : IJobsContractHost
             o.SchedulePollingInterval = TimeSpan.FromDays(1);
             options?.Invoke(o);
         }));
-        _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        _provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     public IServiceProvider Services => _provider;
@@ -74,15 +85,22 @@ public sealed class HangfireContractHost : IJobsContractHost
 
     /// <summary>Empties the database (schema kept), builds the host and starts its hosted services.</summary>
     public static async Task<HangfireContractHost> StartAsync(
-        HangfireDatabase database, Action<IServiceCollection> configureServices, Action<HangfireJobsOptions>? options = null)
+        HangfireDatabase database,
+        Action<IServiceCollection> configureServices,
+        Action<HangfireJobsOptions>? options = null)
     {
         await database.ResetAsync();
         return await StartAsync(database.ConnectionString, configureServices, options);
     }
 
-    /// <summary>Builds a host on a database as it is (another server sharing the storage, a restart) and starts it.</summary>
+    /// <summary>
+    /// Builds a host on a database as it is (another server sharing the storage, a restart) and starts it.
+    /// </summary>
     public static async Task<HangfireContractHost> StartAsync(
-        string connectionString, Action<IServiceCollection> configureServices, Action<HangfireJobsOptions>? options = null, TimeProvider? clock = null)
+        string connectionString,
+        Action<IServiceCollection> configureServices,
+        Action<HangfireJobsOptions>? options = null,
+        TimeProvider? clock = null)
     {
         var host = new HangfireContractHost(connectionString, configureServices, options, clock);
         await host.StartHostedServicesAsync();
@@ -153,16 +171,28 @@ public sealed class HangfireContractHost : IJobsContractHost
         await _provider.DisposeAsync();
     }
 
-    /// <summary>What Hangfire's <c>DelayedJobScheduler</c> does, on the virtual clock: due scheduled jobs go to their queue.</summary>
+    /// <summary>
+    /// What Hangfire's <c>DelayedJobScheduler</c> does, on the virtual clock: due scheduled jobs go to their queue.
+    /// </summary>
     private void EnqueueDueScheduledJobs()
     {
         using var connection = (JobStorageConnection)Storage.Storage.GetConnection();
-        foreach (var entry in connection.GetFirstByLowestScoreFromSet("schedule", 0, JobHelper.ToTimestamp(Now.UtcDateTime), 1000))
+        foreach (var entry in connection.GetFirstByLowestScoreFromSet(
+            "schedule",
+            0,
+            JobHelper.ToTimestamp(Now.UtcDateTime),
+            1000))
         {
             var colon = entry.IndexOf(':', StringComparison.Ordinal);
             if (colon < 0)
             {
-                _ = Storage.StateChanger.ChangeState(new StateChangeContext(Storage.Storage, connection, entry, new EnqueuedState(), ScheduledState.StateName));
+                _ = Storage.StateChanger.ChangeState(
+                    new StateChangeContext(
+                        Storage.Storage,
+                        connection,
+                        entry,
+                        new EnqueuedState(),
+                        ScheduledState.StateName));
                 continue;
             }
 
@@ -195,7 +225,9 @@ public sealed class HangfireContractHost : IJobsContractHost
 
             if (waited.Elapsed > DrainTimeout)
             {
-                throw new TimeoutException($"Jobs {string.Join(", ", queued.Except(startedElsewhere))} still queued or running after {DrainTimeout}.");
+                throw new TimeoutException(
+                    $"Jobs {string.Join(", ", queued.Except(startedElsewhere))} still queued or running after "
+                    + $"{DrainTimeout}.");
             }
 
             await Task.Delay(TimeSpan.FromMilliseconds(20), Cancel);
@@ -203,14 +235,17 @@ public sealed class HangfireContractHost : IJobsContractHost
     }
 
     private Task<HashSet<long>> ProcessingJobIdsAsync() => QueryIdsAsync(
-        "SELECT q.JobId FROM [hangfire].[JobQueue] q JOIN [hangfire].[Job] j ON j.Id = q.JobId WHERE j.StateName = 'Processing'");
+        "SELECT q.JobId FROM [hangfire].[JobQueue] q JOIN [hangfire].[Job] j ON j.Id = q.JobId WHERE j.StateName = "
+        + "'Processing'");
 
     private async Task<DateTimeOffset?> NextDueAtAsync()
     {
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(Cancel);
         await using var command = new SqlCommand(
-            $"SELECT MIN(Score) FROM [hangfire].[Set] WHERE [Key] IN ('schedule', '{HangfireStorageKeys.RecurringSet}')", connection);
+            "SELECT MIN(Score) FROM [hangfire].[Set] WHERE [Key] IN ('schedule', "
+            + $"'{HangfireStorageKeys.RecurringSet}')",
+            connection);
         return await command.ExecuteScalarAsync(Cancel) is double score
             ? DateTimeOffset.FromUnixTimeMilliseconds((long)Math.Round(score * 1000))
             : null;

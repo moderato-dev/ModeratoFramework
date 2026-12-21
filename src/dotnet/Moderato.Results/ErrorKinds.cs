@@ -5,7 +5,8 @@ namespace Moderato.Results;
 
 /// <summary>
 /// Error kind: the object the operation is about does not exist, or the caller may not know it exists (hidden by
-/// authorization, another tenant). <c>public sealed record NotFound(AccountId AccountId) : NotFoundError("accounts.not-found");</c>
+/// authorization, another tenant). <c>public sealed record NotFound(AccountId AccountId) :
+/// NotFoundError("accounts.not-found");</c>
 /// </summary>
 public abstract record NotFoundError : DomainError
 {
@@ -60,8 +61,8 @@ public abstract record RuleViolationError : DomainError
 }
 
 /// <summary>
-/// Error kind: a value is not valid (empty, too long, out of range). The error names the domain concept, never a request
-/// field: the boundary maps it to its own field.
+/// Error kind: a value is not valid (empty, too long, out of range). The error names the domain concept, never a
+/// request field: the boundary maps it to its own field.
 /// <c>public sealed record InvalidName(AccountNameProblem Reason) : InvalidError("accounts.name-invalid");</c>
 /// </summary>
 public abstract record InvalidError : DomainError
@@ -75,8 +76,8 @@ public abstract record InvalidError : DomainError
 }
 
 /// <summary>
-/// Error kind: the object changed since it was read (<see cref="ConcurrencyConflictError"/>, <see cref="StaleVersionError"/>);
-/// trying again on fresh data may succeed.
+/// Error kind: the object changed since it was read (<see cref="ConcurrencyConflictError"/>,
+/// <see cref="StaleVersionError"/>); trying again on fresh data may succeed.
 /// </summary>
 public abstract record ConcurrencyError : DomainError
 {

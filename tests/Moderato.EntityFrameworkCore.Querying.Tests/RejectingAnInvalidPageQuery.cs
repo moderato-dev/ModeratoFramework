@@ -22,6 +22,9 @@ public sealed class RejectingAnInvalidPageQuery
         await using var db = ShopDbContext.Create();
 
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            db.Products.OrderBy(p => p.Id).ToPagedResultAsync<ProductRow, string>(new PageRequest(), null!, Cancellation));
+            db.Products.OrderBy(p => p.Id).ToPagedResultAsync<ProductRow, string>(
+                new PageRequest(),
+                null!,
+                Cancellation));
     }
 }

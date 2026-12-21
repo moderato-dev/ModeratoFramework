@@ -1,30 +1,34 @@
-using Moderato.Contracts;
-using Reservations.Domain.Shared;
-using Reservations.Domain.Shared.DiscountCodes;
-using Reservations.Domain.Shared.Orders;
-using Reservations.Domain.DiscountCodes;
-using Reservations.Domain.Orders;
-using Reservations.Domain.Seatings;
-using Reservations.Domain.Shared.Seatings;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.StronglyTypedValues;
+using Reservations.Domain.DiscountCodes;
+using Reservations.Domain.Orders;
+using Reservations.Domain.Seatings;
+using Reservations.Domain.Shared;
+using Reservations.Domain.Shared.DiscountCodes;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Infrastructure.Database;
 
 /// <summary>
-/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>reservations</c>, typed IDs, tenant isolation, the framework's outbox, inbox and idempotency
-/// tables, and the seatings, orders and discount codes. The tables are created by the migrations, never by EF Core.
+/// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>reservations</c>, typed IDs, tenant
+/// isolation, the framework's outbox, inbox and idempotency tables, and the seatings, orders and discount codes. The
+/// tables are created by the migrations, never by EF Core.
 /// </summary>
 public sealed class ReservationsDbContext(
-    DbContextOptions<ReservationsDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> catalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+    DbContextOptions<ReservationsDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> catalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     /// <inheritdoc />
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
@@ -89,7 +93,8 @@ public sealed class ReservationsDbContext(
             order.OwnsOne(o => o.DiscountCode, code =>
             {
                 code.Property(c => c.DiscountCodeId).HasColumnName("DiscountCodeId");
-                code.Property(c => c.Code).HasColumnName("DiscountCode").HasMaxLength(DiscountCodeConstants.CodeMaxLength);
+                code.Property(c => c.Code).HasColumnName("DiscountCode").HasMaxLength(
+                    DiscountCodeConstants.CodeMaxLength);
                 code.Property(c => c.Percentage).HasColumnName("DiscountPercentage");
             });
             order.OwnsOne(o => o.Buyer, buyer =>
@@ -97,7 +102,8 @@ public sealed class ReservationsDbContext(
                 buyer.Property(b => b.Email).HasColumnName("BuyerEmail").HasMaxLength(StringLengths.Email);
                 buyer.Property(b => b.Name).HasColumnName("BuyerName").HasMaxLength(StringLengths.Name);
             });
-            order.PrimitiveCollection(o => o.RejectedPayments).HasColumnType("nvarchar(max)");   // EF Core's JSON array of payment IDs
+            // EF Core's JSON array of payment IDs
+            order.PrimitiveCollection(o => o.RejectedPayments).HasColumnType("nvarchar(max)");
             order.HasVersion();
             order.IsTenantOwned();
             order.HasAuditColumns();
@@ -108,7 +114,8 @@ public sealed class ReservationsDbContext(
             discountCode.Property(d => d.Code).HasMaxLength(DiscountCodeConstants.CodeMaxLength);
             discountCode.Ignore(d => d.Redemptions);
             discountCode.PrimitiveCollection<List<OrderId>>("_redemptions").HasColumnName("Redemptions")
-                .HasColumnType("nvarchar(max)");   // EF Core's JSON array of order IDs (the list behind the read-only Redemptions)
+                // EF Core's JSON array of order IDs (the list behind the read-only Redemptions)
+                .HasColumnType("nvarchar(max)");
             discountCode.HasVersion();
             discountCode.IsTenantOwned();
             discountCode.HasAuditColumns();

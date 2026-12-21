@@ -6,4 +6,9 @@ namespace Moderato.Messaging.Abstractions;
 /// <param name="Source">The publishing module.</param>
 /// <param name="OccurredAt">When it was published.</param>
 /// <param name="DeliveryCount">1 on the first delivery; higher on a redelivery, as far as the transport knows.</param>
-public sealed record MessageContext(Guid MessageId, string Type, string Source, DateTimeOffset OccurredAt, int DeliveryCount);
+public sealed record MessageContext(
+    Guid MessageId,
+    string Type,
+    string Source,
+    DateTimeOffset OccurredAt,
+    int DeliveryCount);

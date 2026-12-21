@@ -12,7 +12,10 @@ public sealed class ModeratoMessagingBuilder
     /// <summary>The host's services.</summary>
     public IServiceCollection Services { get; }
 
-    /// <summary>Sets the one transport of the host. Called by adapters (<c>m.UseInProcess()</c>, <c>m.UseAzureServiceBus(...)</c>).</summary>
+    /// <summary>
+    /// Sets the one transport of the host. Called by adapters (<c>m.UseInProcess()</c>,
+    /// <c>m.UseAzureServiceBus(...)</c>).
+    /// </summary>
     /// <param name="factory">Creates the transport (singleton).</param>
     /// <returns>The same builder.</returns>
     /// <exception cref="InvalidOperationException">A transport is already set.</exception>
@@ -51,7 +54,9 @@ public sealed class ModeratoMessagingBuilder
     {
         var before = Services.ToHashSet();
         configure(this);
-        Services.AddSingleton(new MessagingTransportRegistration([.. Services.Where(descriptor => !before.Contains(descriptor) && !_settings.Contains(descriptor))]));
+        Services.AddSingleton(
+            new MessagingTransportRegistration(
+                [.. Services.Where(descriptor => !before.Contains(descriptor) && !_settings.Contains(descriptor))]));
     }
 
     private void Keep(Action register)

@@ -7,7 +7,8 @@ namespace Moderato.Jobs.Hangfire.Tests;
 /// <summary>Choosing Hangfire as the job adapter of a host.</summary>
 public sealed class UsingHangfire
 {
-    private const string ConnectionString = "Server=localhost,1433;Database=jobs;User ID=sa;Password=unused;TrustServerCertificate=True";
+    private const string ConnectionString = "Server=localhost,1433;Database=jobs;User "
+        + "ID=sa;Password=unused;TrustServerCertificate=True";
 
     [Fact]
     public void Registers_Hangfire_as_the_backend_of_the_job_runtime()
@@ -61,7 +62,8 @@ public sealed class UsingHangfire
 
         var hosted = provider.GetServices<IHostedService>().ToList();
 
-        Assert.True(hosted.FindIndex(s => s is HangfireSchemaInitializer) < hosted.FindIndex(s => s is HangfireJobsServer));
+        Assert.True(
+            hosted.FindIndex(s => s is HangfireSchemaInitializer) < hosted.FindIndex(s => s is HangfireJobsServer));
     }
 
     [Fact]

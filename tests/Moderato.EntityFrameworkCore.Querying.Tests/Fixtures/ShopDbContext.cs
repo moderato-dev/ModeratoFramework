@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Moderato.EntityFrameworkCore.Querying.Tests.Fixtures;
 
-public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(options)
+public sealed class ShopDbContext(
+    DbContextOptions<ShopDbContext> options
+) : DbContext(options)
 {
     public DbSet<ProductRow> Products => Set<ProductRow>();
 

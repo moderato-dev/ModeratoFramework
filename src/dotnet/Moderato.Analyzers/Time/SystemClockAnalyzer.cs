@@ -40,5 +40,7 @@ public sealed class SystemClockAnalyzer : DiagnosticAnalyzer
     private static bool ReadsClock(IPropertySymbol property, INamedTypeSymbol? dateTimeOffset) =>
         property.ContainingType.SpecialType == SpecialType.System_DateTime
             ? property.Name is "Now" or "UtcNow" or "Today"
-            : SymbolEqualityComparer.Default.Equals(property.ContainingType, dateTimeOffset) && property.Name is "Now" or "UtcNow";
+            : SymbolEqualityComparer.Default.Equals(
+                property.ContainingType,
+                dateTimeOffset) && property.Name is "Now" or "UtcNow";
 }

@@ -19,7 +19,8 @@ public sealed class ComputingTheTopology
     [Fact]
     public void Creates_the_topic_of_a_subscribed_message_type_even_when_its_publisher_runs_in_another_host()
     {
-        var registry = Registries.Of(services => services.AddMessaging("shipping", m => m.On<OrderPaid>().HandleWith<IgnoreHandler>()));
+        var registry = Registries.Of(
+            services => services.AddMessaging("shipping", m => m.On<OrderPaid>().HandleWith<IgnoreHandler>()));
 
         var topology = ServiceBusTopology.FromRegistry(registry, Settings);
 
@@ -33,8 +34,18 @@ public sealed class ComputingTheTopology
 
         Assert.Equal(
             [
-                new ServiceBusSubscriptionDefinition("orders", "shipping.orders.order-paid.v1", "shipping.orders.order-paid.v1", "shipping", Registries.OrderPaidType),
-                new ServiceBusSubscriptionDefinition("payments", "orders.payments.payment-succeeded.v1", "orders.payments.payment-succeeded.v1", "orders", Registries.PaymentSucceededType),
+                new ServiceBusSubscriptionDefinition(
+                    "orders",
+                    "shipping.orders.order-paid.v1",
+                    "shipping.orders.order-paid.v1",
+                    "shipping",
+                    Registries.OrderPaidType),
+                new ServiceBusSubscriptionDefinition(
+                    "payments",
+                    "orders.payments.payment-succeeded.v1",
+                    "orders.payments.payment-succeeded.v1",
+                    "orders",
+                    Registries.PaymentSucceededType),
             ],
             topology.Subscriptions);
     }
@@ -43,11 +54,16 @@ public sealed class ComputingTheTopology
     public void Shortens_a_subscription_name_beyond_the_service_bus_limit_and_keeps_the_registry_name()
     {
         var longType = StrongPaymentSucceeded.MessageType;
-        var registry = Registries.Of(services => services.AddMessaging("notifications", m => m.On<StrongPaymentSucceeded>().HandleWith<IgnoreHandler>()));
+        var registry = Registries.Of(
+            services => services.AddMessaging(
+                "notifications",
+                m => m.On<StrongPaymentSucceeded>().HandleWith<IgnoreHandler>()));
 
         var subscription = Assert.Single(ServiceBusTopology.FromRegistry(registry, Settings).Subscriptions);
 
-        Assert.Equal(ServiceBusNames.Fit($"notifications.{longType}", ServiceBusNames.MaxSubscriptionNameLength), subscription.Name);
+        Assert.Equal(
+            ServiceBusNames.Fit($"notifications.{longType}", ServiceBusNames.MaxSubscriptionNameLength),
+            subscription.Name);
         Assert.Equal($"notifications.{longType}", subscription.Subscription);
     }
 
@@ -76,7 +92,8 @@ public sealed class ComputingTheTopology
             .AddMessaging("orderLines", m => m.Publishes<OrderLinePaid>())
             .AddMessaging("orderlines", m => m.Publishes<LowerCaseOrderLinePaid>()));
 
-        var exception = Assert.Throws<InvalidOperationException>(() => ServiceBusTopology.FromRegistry(registry, Settings));
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => ServiceBusTopology.FromRegistry(registry, Settings));
 
         Assert.Contains("orderLines", exception.Message, StringComparison.Ordinal);
     }
@@ -91,6 +108,8 @@ public sealed class ComputingTheTopology
                 .Publishes<OrderPaid>())
             .AddMessaging("payments", m => m.Publishes<PaymentSucceeded>()));
 
-        Assert.Equal(ServiceBusTopology.FromRegistry(Registries.Shop(), Settings).ToJson(), ServiceBusTopology.FromRegistry(reversed, Settings).ToJson());
+        Assert.Equal(
+            ServiceBusTopology.FromRegistry(Registries.Shop(), Settings).ToJson(),
+            ServiceBusTopology.FromRegistry(reversed, Settings).ToJson());
     }
 }

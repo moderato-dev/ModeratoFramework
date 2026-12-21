@@ -5,8 +5,9 @@ using Moderato.Results;
 namespace Catalog.Application.Contracts.Performances;
 
 /// <summary>
-/// Catalog's synchronous, read-only contract for other modules (implemented in Catalog, registered by <c>CatalogModule</c>).
-/// Runs in the caller's scope: tenant-isolated like any Catalog read (another tenant's performance is not found).
+/// Catalog's synchronous, read-only contract for other modules (implemented in Catalog, registered by
+/// <c>CatalogModule</c>). Runs in the caller's scope: tenant-isolated like any Catalog read (another tenant's
+/// performance is not found).
 /// </summary>
 public interface ICatalogPerformances
 {
@@ -14,5 +15,7 @@ public interface ICatalogPerformances
     /// <param name="performanceId">The performance.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The price list, or <see cref="PerformanceErrors.NotFound"/>.</returns>
-    Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(PerformanceId performanceId, CancellationToken cancellationToken);
+    Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(
+        PerformanceId performanceId,
+        CancellationToken cancellationToken);
 }

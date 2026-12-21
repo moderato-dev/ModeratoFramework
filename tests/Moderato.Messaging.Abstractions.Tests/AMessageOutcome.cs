@@ -54,12 +54,17 @@ public sealed class AMessageOutcome
     public void From_rejects_every_other_kind()
     {
         Assert.Equal(MessageOutcomeKind.Rejected, MessageOutcome.From(new OrderNotFoundError(42)).Kind);
-        Assert.Equal(MessageOutcomeKind.Rejected, MessageOutcome.From((RecordPaymentError)new OrderNotPendingError(42)).Kind);
+        Assert.Equal(
+            MessageOutcomeKind.Rejected,
+            MessageOutcome.From((RecordPaymentError)new OrderNotPendingError(42)).Kind);
     }
 
     [Fact]
     public void From_refuses_an_error_without_a_kind_and_names_the_rule() =>
-        Assert.Contains("MOD0107", Assert.Throws<ArgumentException>(() => MessageOutcome.From(new KindlessError())).Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "MOD0107",
+            Assert.Throws<ArgumentException>(() => MessageOutcome.From(new KindlessError())).Message,
+            StringComparison.Ordinal);
 
     [Fact]
     public void From_rejects_a_stale_version_because_a_retry_reads_the_same_expected_version()
@@ -83,8 +88,14 @@ public sealed class AMessageOutcome
         Result<ConcurrencyConflictError> saved = new ConcurrencyConflictError();
         Result<ConcurrencyConflictError> ok = Result.Ok();
 
-        var conflict = saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
-        var handled = ok.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        var conflict = saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.Retry
+        );
+        var handled = ok.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.Retry
+        );
 
         Assert.Equal(MessageOutcomeKind.Retry, conflict.Kind);
         Assert.Equal(MessageOutcomeKind.Handled, handled.Kind);
@@ -94,6 +105,9 @@ public sealed class AMessageOutcome
     public void Describes_its_kind_and_error()
     {
         Assert.Equal("Handled", MessageOutcome.Handled.ToString());
-        Assert.StartsWith("Rejected(OrderNotFoundError", MessageOutcome.Reject(new OrderNotFoundError(42)).ToString(), StringComparison.Ordinal);
+        Assert.StartsWith(
+            "Rejected(OrderNotFoundError",
+            MessageOutcome.Reject(new OrderNotFoundError(42)).ToString(),
+            StringComparison.Ordinal);
     }
 }

@@ -36,8 +36,10 @@ public sealed class DomainErrorShapeAnalyzer : DiagnosticAnalyzer
             return;
 
         if (!type.IsRecord || !type.IsSealed)
-            context.ReportDiagnostic(Diagnostic.Create(Descriptors.DomainErrorNotSealedRecord, type.Locations[0], type.Name));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptors.DomainErrorNotSealedRecord, type.Locations[0], type.Name));
         else if (isKindRequired && !symbols.DerivesFromErrorKind(type))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptors.DomainErrorWithoutKind, type.Locations[0], type.Name));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptors.DomainErrorWithoutKind, type.Locations[0], type.Name));
     }
 }

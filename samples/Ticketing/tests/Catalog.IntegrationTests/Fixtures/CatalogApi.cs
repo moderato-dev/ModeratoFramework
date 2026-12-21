@@ -18,10 +18,12 @@ namespace Catalog.IntegrationTests.Fixtures;
 
 /// <summary>
 /// The host on its own migrated database (one per test class), in environment <c>Testing</c> (the production rules: no
-/// exception details, idempotency stores required), with the relay and the job worker off (tests run them), a probe that
-/// subscribes to Catalog's integration events like another module would, and deterministic concurrent writes.
+/// exception details, idempotency stores required), with the relay and the job worker off (tests run them), a probe
+/// that subscribes to Catalog's integration events like another module would, and deterministic concurrent writes.
 /// </summary>
-public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class CatalogApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     /// <summary>The tenant the tests act in (the host's configuration lists it).</summary>
     public const string Acme = "acme-events";
@@ -51,18 +53,26 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
     }
 
     /// <summary>
-    /// Every database of the host, as the deploy step (Ticketing.Migrator) does: the host installs every module (their jobs and
-    /// subscribers run here too), so every module's tables must exist, not only this module's.
+    /// Every database of the host, as the deploy step (Ticketing.Migrator) does: the host installs every module (their
+    /// jobs and subscribers run here too), so every module's tables must exist, not only this module's.
     /// </summary>
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
+        [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
+        ModeratoMigrator.MigrateAsync(
+            MigrationConfiguration(connectionString),
+            DatabaseMigrations.Configure,
+            cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
         .WithSetting("environment", "Testing")
-        .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
-        .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
+        .WithSetting(
+            ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
+            "false")
+        .WithSetting(
+            ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
+            "false")
         .ConfigureServices(services =>
         {
             services.AddSingleton<CatalogEventsProbe>();
@@ -77,7 +87,9 @@ public sealed class CatalogApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
             services.AddScoped<IPerformanceRepository, InterleavingPerformanceRepository>();
         });
 
-    /// <summary>A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.</summary>
+    /// <summary>
+    /// A client of <paramref name="tenant"/> with <paramref name="permissions"/>, as user <paramref name="userId"/>.
+    /// </summary>
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 

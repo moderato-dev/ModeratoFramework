@@ -7,9 +7,10 @@ using Microsoft.Extensions.Logging;
 namespace Moderato.Jobs.Hangfire;
 
 /// <summary>
-/// The host's Hangfire server (workers, Hangfire's delayed-job scheduler) and the adapter's recurring scheduler, polling on the
-/// registered <see cref="TimeProvider"/>. Stopping: no new attempts start; running ones get <see cref="HangfireJobsOptions.StopTimeout"/>,
-/// then their token is cancelled (interrupted, requeued); the wait ends with the host's stop token. Can be started again.
+/// The host's Hangfire server (workers, Hangfire's delayed-job scheduler) and the adapter's recurring scheduler,
+/// polling on the registered <see cref="TimeProvider"/>. Stopping: no new attempts start; running ones get
+/// <see cref="HangfireJobsOptions.StopTimeout"/>, then their token is cancelled (interrupted, requeued); the wait ends
+/// with the host's stop token. Can be started again.
 /// </summary>
 internal sealed partial class HangfireJobsServer(
     HangfireJobsStorage storage,
@@ -17,7 +18,9 @@ internal sealed partial class HangfireJobsServer(
     HangfireRecurringScheduler recurring,
     IServiceProvider services,
     TimeProvider time,
-    ILogger<HangfireJobsServer> logger) : IHostedService, IDisposable
+    ILogger<HangfireJobsServer> logger
+) : IHostedService,
+    IDisposable
 {
     private BackgroundJobServer? _server;
     private CancellationTokenSource? _stopping;
@@ -59,7 +62,8 @@ internal sealed partial class HangfireJobsServer(
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        // Idempotent: one caller takes the running parts over, so stopping again, concurrently or after Dispose is a no-op.
+        // Idempotent: one caller takes the running parts over, so stopping again, concurrently or after Dispose is a
+        // no-op.
         CancellationTokenSource? stopping;
         Task? loop;
         BackgroundJobServer? server;
@@ -94,7 +98,8 @@ internal sealed partial class HangfireJobsServer(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // The host's stop timeout is over: leave the workers to Hangfire's shutdown timeout; Dispose releases the server.
+            // The host's stop timeout is over: leave the workers to Hangfire's shutdown timeout; Dispose releases the
+            // server.
             lock (_gate)
             {
 #pragma warning disable CA1508 // False positive: another StartAsync may have set _server since this call took it.
@@ -117,7 +122,11 @@ internal sealed partial class HangfireJobsServer(
         }
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing pass (storage down) must not stop the loop; it is logged and the next poll tries again.")]
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "A failing pass (storage down) must not stop the loop; it is logged and the next poll tries "
+            + "again.")]
     private async Task RunRecurringAsync(CancellationToken stoppingToken)
     {
         await Task.Yield();   // StartAsync returns at once; the first pass runs in the background
@@ -136,11 +145,18 @@ internal sealed partial class HangfireJobsServer(
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
     }
 
-    [LoggerMessage(EventId = 202, Level = LogLevel.Error, Message = "Triggering the due recurring jobs failed; the next poll tries again")]
+    [LoggerMessage(
+        EventId = 202,
+        Level = LogLevel.Error,
+        Message = "Triggering the due recurring jobs failed; the next poll tries again")]
     private static partial void RecurringPassFailed(ILogger logger, Exception exception);
 
-    /// <summary>Activates <see cref="HangfireJobRunner"/> from this host's services, never from Hangfire's static activator.</summary>
-    private sealed class ServiceProviderJobActivator(IServiceProvider services) : JobActivator
+    /// <summary>
+    /// Activates <see cref="HangfireJobRunner"/> from this host's services, never from Hangfire's static activator.
+    /// </summary>
+    private sealed class ServiceProviderJobActivator(
+        IServiceProvider services
+    ) : JobActivator
     {
         public override object ActivateJob(Type jobType) => services.GetRequiredService(jobType);
     }

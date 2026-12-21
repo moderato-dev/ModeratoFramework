@@ -6,7 +6,11 @@ namespace Moderato.Localization.Generators.Tests;
 public sealed class StayingCached
 {
     private static readonly string[] TrackedSteps =
-        [MessagesGenerator.TrackingNames.Errors, MessagesGenerator.TrackingNames.LocaleFiles, MessagesGenerator.TrackingNames.Messages];
+        [
+            MessagesGenerator.TrackingNames.Errors,
+            MessagesGenerator.TrackingNames.LocaleFiles,
+            MessagesGenerator.TrackingNames.Messages
+        ];
 
     [Fact]
     public void Unrelated_csharp_edit_keeps_every_step_and_output_cached()
@@ -16,7 +20,9 @@ public sealed class StayingCached
         var edited = compilation.ReplaceSyntaxTree(
             compilation.SyntaxTrees.Last(),
             GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Source1.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         AssertAllCachedOrUnchanged(result);
     }
@@ -28,11 +34,23 @@ public sealed class StayingCached
 
         var edited = driver.ReplaceAdditionalText(
             texts.English,
-            GeneratorHarness.Text(Samples.EnglishPath, Samples.English.Replace("\"audit.accounts.opened\"", "\"audit.accounts.closed\": \"Closed\", \"audit.accounts.opened\"", StringComparison.Ordinal)));
-        var result = edited.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+            GeneratorHarness.Text(
+                Samples.EnglishPath,
+                Samples.English.Replace(
+                    "\"audit.accounts.opened\"",
+                    "\"audit.accounts.closed\": \"Closed\", \"audit.accounts.opened\"",
+                    StringComparison.Ordinal)));
+        var result = edited.RunGenerators(
+            compilation,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
-        Assert.Contains("AuditAccountsClosed", result.GeneratedSources.Single().SourceText.ToString(), StringComparison.Ordinal);
-        Assert.Contains(result.TrackedSteps[MessagesGenerator.TrackingNames.Messages].SelectMany(step => step.Outputs), output => output.Reason == IncrementalStepRunReason.Modified);
+        Assert.Contains(
+            "AuditAccountsClosed",
+            result.GeneratedSources.Single().SourceText.ToString(),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            result.TrackedSteps[MessagesGenerator.TrackingNames.Messages].SelectMany(step => step.Outputs),
+            output => output.Reason == IncrementalStepRunReason.Modified);
     }
 
     [Fact]
@@ -42,13 +60,20 @@ public sealed class StayingCached
 
         var edited = driver.ReplaceAdditionalText(
             texts.Dutch,
-            GeneratorHarness.Text(Samples.DutchPath, Samples.Dutch.Replace("{accountName}", "{accountNaam}", StringComparison.Ordinal)));
-        var result = edited.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+            GeneratorHarness.Text(
+                Samples.DutchPath,
+                Samples.Dutch.Replace("{accountName}", "{accountNaam}", StringComparison.Ordinal)));
+        var result = edited.RunGenerators(
+            compilation,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Id == "MODL008");
-        var files = result.TrackedSteps[MessagesGenerator.TrackingNames.LocaleFiles].SelectMany(step => step.Outputs).ToList();
+        var files = result.TrackedSteps[
+            MessagesGenerator.TrackingNames.LocaleFiles].SelectMany(step => step.Outputs).ToList();
         Assert.Contains(files, output => output.Reason == IncrementalStepRunReason.Modified);
-        Assert.Contains(files, output => output.Reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged);
+        Assert.Contains(
+            files,
+            output => output.Reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged);
     }
 
     [Fact]
@@ -57,16 +82,27 @@ public sealed class StayingCached
         var (driver, compilation, _) = RunOnce();
 
         var edited = compilation.AddSyntaxTrees(GeneratorHarness.Parse(
-            "public sealed record BlockedError() : Moderato.Results.DomainError(\"audit.accounts.opened\");", "Source2.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+            "public sealed record BlockedError() : Moderato.Results.DomainError(\"audit.accounts.opened\");",
+            "Source2.cs"));
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
-        Assert.Contains("global::BlockedError", result.GeneratedSources.Single().SourceText.ToString(), StringComparison.Ordinal);
+        Assert.Contains(
+            "global::BlockedError",
+            result.GeneratedSources.Single().SourceText.ToString(),
+            StringComparison.Ordinal);
     }
 
-    private static (GeneratorDriver Driver, Compilation Compilation, (AdditionalText English, AdditionalText Dutch) Texts) RunOnce()
+    private static (
+        GeneratorDriver Driver,
+        Compilation Compilation,
+        (AdditionalText English, AdditionalText Dutch) Texts) RunOnce()
     {
         var compilation = GeneratorHarness.CreateCompilation([Samples.Errors, "public static class Other { }"]);
-        var texts = (English: GeneratorHarness.Text(Samples.EnglishPath, Samples.English), Dutch: GeneratorHarness.Text(Samples.DutchPath, Samples.Dutch));
+        var texts = (
+            English: GeneratorHarness.Text(Samples.EnglishPath, Samples.English),
+            Dutch: GeneratorHarness.Text(Samples.DutchPath, Samples.Dutch));
         var driver = GeneratorHarness
             .CreateDriver([texts.English, texts.Dutch])
             .RunGenerators(compilation, TestContext.Current.CancellationToken);

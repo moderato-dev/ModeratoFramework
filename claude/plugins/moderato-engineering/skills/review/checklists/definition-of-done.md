@@ -4,6 +4,7 @@
 |-|-|
 |Ticket, Conventional Commits, branch name|Hooks + PR check|
 |TDD, behavioural test names|Check flags code without test changes; rest by review|
+|Code layout: guards, blank lines between load · act · save, primary constructors, `Match`, 120 columns|IDE2001, MOD0108, MOD0901, MOD0902, MOD0903 (build); grouping: review|
 |`CancellationToken` everywhere|CA2016 + convention test|
 |Lists paged|Convention test|
 |OpenAPI complete with examples|Convention test + contract check|

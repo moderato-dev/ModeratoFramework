@@ -1,13 +1,15 @@
 namespace Payments.Domain.Payments;
 
 /// <summary>
-/// The payment service provider (PSP), in Payments' terms: opens a payment session the buyer pays in, cancels it, refunds, and
-/// reads the notifications it sends back. The adapter (<c>Payments.Infrastructure.FakePsp</c>) owns HTTP, keys, signatures and
-/// retries. Transient failures throw; functional answers are results.
+/// The payment service provider (PSP), in Payments' terms: opens a payment session the buyer pays in, cancels it,
+/// refunds, and reads the notifications it sends back. The adapter (<c>Payments.Infrastructure.FakePsp</c>) owns HTTP,
+/// keys, signatures and retries. Transient failures throw; functional answers are results.
 /// </summary>
 public interface IPaymentProvider
 {
-    /// <summary>Opens (or, with the same payment, finds again) the session the buyer pays in. Idempotency key: the payment's ID.</summary>
+    /// <summary>
+    /// Opens (or, with the same payment, finds again) the session the buyer pays in. Idempotency key: the payment's ID.
+    /// </summary>
     /// <param name="payment">The pending payment.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The PSP's reference and the page the buyer goes to.</returns>

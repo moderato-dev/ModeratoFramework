@@ -9,10 +9,17 @@ namespace Moderato.Messaging.AzureServiceBus.Tests;
 
 public sealed class SettlingDeliveries : IDisposable
 {
-    private static readonly ServiceBusSubscriptionDefinition Subscription =
-        new("payments", "orders.payments.payment-succeeded.v1", "orders.payments.payment-succeeded.v1", "orders", "payments.payment-succeeded.v1");
+    private static readonly ServiceBusSubscriptionDefinition Subscription = new(
+        "payments",
+        "orders.payments.payment-succeeded.v1",
+        "orders.payments.payment-succeeded.v1",
+        "orders",
+        "payments.payment-succeeded.v1");
 
-    private static readonly ConsumerRetry Retry = new(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10), MaxDeliveryCount: 10);
+    private static readonly ConsumerRetry Retry = new(
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(10),
+        MaxDeliveryCount: 10);
 
     private readonly FakeTimeProvider _time = new();
     private readonly RecordingSettlement _settlement = new();
@@ -30,13 +37,19 @@ public sealed class SettlingDeliveries : IDisposable
         await Consumer(pump).ConsumeAsync(Message(deliveryCount: 3), _settlement, Token, Token);
 
         var call = Assert.Single(pump.Calls);
-        Assert.Equal(("orders.payments.payment-succeeded.v1", "payments.payment-succeeded.v1", 3), (call.Subscription, call.Envelope.Type, call.DeliveryCount));
+        Assert.Equal(
+            ("orders.payments.payment-succeeded.v1", "payments.payment-succeeded.v1", 3),
+            (call.Subscription, call.Envelope.Type, call.DeliveryCount));
     }
 
     [Fact]
     public async Task Completes_a_handled_message()
     {
-        await Consumer(new ScriptedPump(() => DeliveryResult.Handled)).ConsumeAsync(Message(), _settlement, Token, Token);
+        await Consumer(new ScriptedPump(() => DeliveryResult.Handled)).ConsumeAsync(
+            Message(),
+            _settlement,
+            Token,
+            Token);
 
         Assert.Equal(["complete"], _settlement.Actions);
     }
@@ -44,7 +57,11 @@ public sealed class SettlingDeliveries : IDisposable
     [Fact]
     public async Task Completes_a_duplicate()
     {
-        await Consumer(new ScriptedPump(() => DeliveryResult.Duplicate)).ConsumeAsync(Message(), _settlement, Token, Token);
+        await Consumer(new ScriptedPump(() => DeliveryResult.Duplicate)).ConsumeAsync(
+            Message(),
+            _settlement,
+            Token,
+            Token);
 
         Assert.Equal(["complete"], _settlement.Actions);
     }
@@ -52,7 +69,12 @@ public sealed class SettlingDeliveries : IDisposable
     [Fact]
     public async Task Dead_letters_a_rejected_message_at_once_with_the_reason()
     {
-        await Consumer(new ScriptedPump(() => DeliveryResult.Rejected("orders.not-found: Order 7 does not exist."))).ConsumeAsync(Message(), _settlement, Token, Token);
+        await Consumer(
+            new ScriptedPump(() => DeliveryResult.Rejected("orders.not-found: Order 7 does not exist."))).ConsumeAsync(
+                Message(),
+                _settlement,
+                Token,
+                Token);
 
         Assert.Equal(["dead-letter Rejected: orders.not-found: Order 7 does not exist."], _settlement.Actions);
     }
@@ -60,7 +82,11 @@ public sealed class SettlingDeliveries : IDisposable
     [Fact]
     public async Task Dead_letters_a_message_without_handler()
     {
-        await Consumer(new ScriptedPump(() => DeliveryResult.NoHandler)).ConsumeAsync(Message(), _settlement, Token, Token);
+        await Consumer(new ScriptedPump(() => DeliveryResult.NoHandler)).ConsumeAsync(
+            Message(),
+            _settlement,
+            Token,
+            Token);
 
         Assert.Equal([$"dead-letter NoHandler: {DeliveryResult.NoHandler.Reason}"], _settlement.Actions);
     }
@@ -69,18 +95,30 @@ public sealed class SettlingDeliveries : IDisposable
     public async Task Dead_letters_a_message_that_is_not_an_envelope_without_calling_the_pump()
     {
         var pump = new ScriptedPump(() => DeliveryResult.Handled);
-        var foreign = ServiceBusModelFactory.ServiceBusReceivedMessage(body: BinaryData.FromString("{}"), messageId: "foreign-1", subject: "x", deliveryCount: 1);
+        var foreign = ServiceBusModelFactory.ServiceBusReceivedMessage(
+            body: BinaryData.FromString("{}"),
+            messageId: "foreign-1",
+            subject: "x",
+            deliveryCount: 1);
 
         await Consumer(pump).ConsumeAsync(foreign, _settlement, Token, Token);
 
         Assert.Empty(pump.Calls);
-        Assert.StartsWith("dead-letter InvalidEnvelope: MessageId", Assert.Single(_settlement.Actions), StringComparison.Ordinal);
+        Assert.StartsWith(
+            "dead-letter InvalidEnvelope: MessageId",
+            Assert.Single(_settlement.Actions),
+            StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Abandons_a_failed_message_after_a_backoff_so_the_broker_redelivers_it_and_dead_letters_it_after_max_delivery_count()
+    public async Task Abandons_a_failed_message_after_a_backoff_and_the_broker_dead_letters_it_at_max_delivery_count()
     {
-        var consumed = Consumer(new ScriptedPump(() => throw new InvalidOperationException("Database unreachable."))).ConsumeAsync(Message(deliveryCount: 2), _settlement, Token, Token);
+        var consumed = Consumer(
+            new ScriptedPump(() => throw new InvalidOperationException("Database unreachable."))).ConsumeAsync(
+                Message(deliveryCount: 2),
+                _settlement,
+                Token,
+                Token);
 
         _time.Advance(TimeSpan.FromSeconds(2) - TimeSpan.FromTicks(1));
         Assert.Empty(_settlement.Actions);
@@ -97,7 +135,9 @@ public sealed class SettlingDeliveries : IDisposable
     [InlineData(5, 10)]
     [InlineData(9, 10)]
     [InlineData(10, 0)]
-    public void Doubles_the_backoff_per_delivery_up_to_the_maximum_and_skips_it_on_the_last_delivery(int deliveryCount, int seconds)
+    public void Doubles_the_backoff_per_delivery_up_to_the_maximum_and_skips_it_on_the_last_delivery(
+        int deliveryCount,
+        int seconds)
     {
         Assert.Equal(TimeSpan.FromSeconds(seconds), Retry.DelayBeforeAbandon(deliveryCount));
     }
@@ -106,7 +146,12 @@ public sealed class SettlingDeliveries : IDisposable
     public async Task Abandons_at_once_when_the_processor_stops_during_the_backoff()
     {
         using var stopping = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        var consumed = Consumer(new ScriptedPump(() => throw new InvalidOperationException("Database unreachable."))).ConsumeAsync(Message(), _settlement, stopping.Token, Token);
+        var consumed = Consumer(
+            new ScriptedPump(() => throw new InvalidOperationException("Database unreachable."))).ConsumeAsync(
+                Message(),
+                _settlement,
+                stopping.Token,
+                Token);
 
         await stopping.CancelAsync();
         await consumed;
@@ -130,9 +175,13 @@ public sealed class SettlingDeliveries : IDisposable
     }
 
     [Fact]
-    public async Task Releases_the_session_of_a_message_without_partition_key_so_the_processor_takes_the_next_session_at_once()
+    public async Task Releases_the_session_of_a_message_without_partition_key_so_the_next_session_starts_at_once()
     {
-        await Consumer(new ScriptedPump(() => DeliveryResult.Handled)).ConsumeAsync(Message(partitionKey: null), _settlement, Token, Token);
+        await Consumer(new ScriptedPump(() => DeliveryResult.Handled)).ConsumeAsync(
+            Message(partitionKey: null),
+            _settlement,
+            Token,
+            Token);
 
         Assert.Equal(["complete", "release"], _settlement.Actions);
     }
@@ -144,7 +193,8 @@ public sealed class SettlingDeliveries : IDisposable
         using var meterListener = new MeterListener();
         meterListener.InstrumentPublished = (instrument, listener) =>
         {
-            if (instrument.Meter.Name == MessagingTelemetry.MeterName && instrument.Name == ServiceBusMetrics.SettlementsInstrument)
+            if (instrument.Meter.Name == MessagingTelemetry.MeterName
+                && instrument.Name == ServiceBusMetrics.SettlementsInstrument)
             {
                 listener.EnableMeasurementEvents(instrument);
             }
@@ -156,7 +206,11 @@ public sealed class SettlingDeliveries : IDisposable
         meterListener.Start();
         using var metrics = new ServiceBusMetrics(meterFactory: null);
 
-        await Consumer(new ScriptedPump(() => DeliveryResult.Rejected("no")), metrics).ConsumeAsync(Message(), _settlement, Token, Token);
+        await Consumer(new ScriptedPump(() => DeliveryResult.Rejected("no")), metrics).ConsumeAsync(
+            Message(),
+            _settlement,
+            Token,
+            Token);
 
         Assert.Contains((1L, "dead_lettered", Subscription.Subscription), measurements);
     }
@@ -176,7 +230,12 @@ public sealed class SettlingDeliveries : IDisposable
             PartitionKey = partitionKey,
         });
         return ServiceBusModelFactory.ServiceBusReceivedMessage(
-            body: sent.Body, messageId: sent.MessageId, sessionId: sent.SessionId, subject: sent.Subject, properties: sent.ApplicationProperties, deliveryCount: deliveryCount);
+            body: sent.Body,
+            messageId: sent.MessageId,
+            sessionId: sent.SessionId,
+            subject: sent.Subject,
+            properties: sent.ApplicationProperties,
+            deliveryCount: deliveryCount);
     }
 
     private static ActivityListener ListenTo(string sourceName)

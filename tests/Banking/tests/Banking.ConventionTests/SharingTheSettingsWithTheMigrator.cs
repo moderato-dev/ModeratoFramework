@@ -5,7 +5,8 @@ using Moderato.Migrations;
 
 namespace Banking.ConventionTests;
 
-// One set of connection strings for the host and the Migrator: a renamed one would migrate one database and run on another.
+// One set of connection strings for the host and the Migrator: a renamed one would migrate one database and run on
+// another.
 public sealed class SharingTheSettingsWithTheMigrator
 {
     [Fact]
@@ -16,7 +17,11 @@ public sealed class SharingTheSettingsWithTheMigrator
         DatabaseMigrations.Configure(migrator);
 
         Assert.Equal(
-            [BankingNames.ConnectionStringName, HostSettings.AuditConnectionStringName, HostSettings.JobsConnectionStringName],
+            [
+                BankingNames.ConnectionStringName,
+                HostSettings.AuditConnectionStringName,
+                HostSettings.JobsConnectionStringName
+            ],
             migrator.Steps.Select(step => step.ConnectionStringName));
     }
 }

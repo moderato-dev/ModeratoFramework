@@ -4,10 +4,14 @@ using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 
-/// <summary>The module's retention job: expired records are absent for the store already; this removes them in batches.</summary>
+/// <summary>
+/// The module's retention job: expired records are absent for the store already; this removes them in batches.
+/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class DeletingExpiredRecords(IdempotencyDatabase database) : IClassFixture<IdempotencyDatabase>
+public sealed class DeletingExpiredRecords(
+    IdempotencyDatabase database
+) : IClassFixture<IdempotencyDatabase>
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
@@ -19,11 +23,15 @@ public sealed class DeletingExpiredRecords(IdempotencyDatabase database) : IClas
         await database.Database.ResetAsync(cancellationToken: Token);
         var time = new FakeTimeProvider(Now);
         await using var stores = new OrdersIdempotency(database.ConnectionString, time);
-        for (var i = 0; i < 5; i++) await CompleteAsync(stores, $"old-{i}", expiresAt: Now.AddHours(1));
+        for (var i = 0; i < 5; i++)
+            await CompleteAsync(stores, $"old-{i}", expiresAt: Now.AddHours(1));
         await CompleteAsync(stores, "fresh", expiresAt: Now.AddHours(3));
         var store = stores.OpenStore();
 
-        var deleted = await stores.DbOf(store).DeleteExpiredIdempotencyRecordsAsync(Now.AddHours(2), batchSize: 2, Token);
+        var deleted = await stores.DbOf(store).DeleteExpiredIdempotencyRecordsAsync(
+            Now.AddHours(2),
+            batchSize: 2,
+            Token);
 
         Assert.Equal(5, deleted);
         Assert.Equal(1, await Sql.CountCommittedAsync(database.ConnectionString, "orders.IdempotencyRecords"));
@@ -33,7 +41,12 @@ public sealed class DeletingExpiredRecords(IdempotencyDatabase database) : IClas
     {
         var store = stores.OpenStore();
         var scoped = new IdempotencyKey("acme", "user-1", "POST /orders", key + Guid.CreateVersion7().ToString("N"));
-        Assert.Equal(IdempotencyClaimStatus.Claimed, (await store.BeginAsync(new IdempotencyRequest(scoped, "hash", expiresAt), Token)).Status);
-        await store.CompleteAsync(scoped, new IdempotentResponse(201, new Dictionary<string, string>(), "{}"u8.ToArray()), Token);
+        Assert.Equal(
+            IdempotencyClaimStatus.Claimed,
+            (await store.BeginAsync(new IdempotencyRequest(scoped, "hash", expiresAt), Token)).Status);
+        await store.CompleteAsync(
+            scoped,
+            new IdempotentResponse(201, new Dictionary<string, string>(), "{}"u8.ToArray()),
+            Token);
     }
 }

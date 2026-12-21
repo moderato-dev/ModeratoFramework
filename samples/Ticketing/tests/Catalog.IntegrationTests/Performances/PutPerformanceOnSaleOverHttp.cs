@@ -7,9 +7,12 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Performances;
 
 [Trait("Category", "slow")]
-public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class PutPerformanceOnSaleOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
-    private static string Route(PerformanceId performanceId) => $"/api/catalog/performances/{performanceId}/put-on-sale";
+    private static string Route(PerformanceId performanceId) =>
+        $"/api/catalog/performances/{performanceId}/put-on-sale";
 
     [Fact]
     public async Task A_draft_with_a_complete_price_list_goes_on_sale()
@@ -27,12 +30,16 @@ public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture
     public async Task An_incomplete_price_list_is_a_business_rule_translated_for_the_caller()
     {
         using var manager = api.Manager();
-        var performanceId = await manager.ScheduleAsync(await manager.CreateHallAsync(), api.Time.GetUtcNow().AddDays(2));
+        var performanceId = await manager.ScheduleAsync(
+            await manager.CreateHallAsync(),
+            api.Time.GetUtcNow().AddDays(2));
         manager.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl");
 
         using var response = await manager.SendAsync(HttpMethod.Post, Route(performanceId));
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "performances.price-list-incomplete");
+        var problem = await response.AssertProblemAsync(
+            HttpStatusCode.UnprocessableEntity,
+            "performances.price-list-incomplete");
         Assert.Equal((8, 8), (problem.GetParameter<int>("missing"), problem.GetParameter<int>("required")));
         Assert.Equal("De prijslijst is onvolledig: 8 van 8 prijzen ontbreken.", problem.Detail);
     }
@@ -45,7 +52,8 @@ public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture
 
         await manager.PutOnSaleAsync(performanceId);
 
-        var row = Assert.Single(await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString()),
+        var row = Assert.Single(
+            await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, performanceId.ToString()),
             message => message.Type == PerformancePutOnSaleIntegrationEvent.MessageType);
         Assert.Equal("catalog", row.Source);
         Assert.Equal(CatalogApi.Acme, row.HeaderValues["tenant-id"]);
@@ -64,12 +72,21 @@ public sealed class PutPerformanceOnSaleOverHttp(CatalogApi api) : IClassFixture
 
         await manager.PutOnSaleAsync(performanceId);
 
-        var record = (await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, $"performance:{performanceId.Value}"))
+        var record = (await CatalogTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            $"performance:{performanceId.Value}"))
             .Where(row => row.Type == "catalog.audit-recorded.v1").Select(row => row.BodyJson)
             .Single(body => body.GetProperty("scopeKey").GetString() == "audit.performances.put-on-sale");
-        Assert.Equal(("changed", "manager@acme-events"), (record.GetProperty("action").GetString(), record.GetProperty("userId").GetString()));
-        var state = record.GetProperty("changes").EnumerateArray().Single(change => change.GetProperty("field").GetString() == "state");
-        Assert.Equal(("Draft", "OnSale"), (state.GetProperty("oldValue").GetProperty("value").GetString(), state.GetProperty("newValue").GetProperty("value").GetString()));
+        Assert.Equal(
+            ("changed", "manager@acme-events"),
+            (record.GetProperty("action").GetString(), record.GetProperty("userId").GetString()));
+        var state = record.GetProperty("changes").EnumerateArray().Single(
+            change => change.GetProperty("field").GetString() == "state");
+        Assert.Equal(
+            ("Draft", "OnSale"),
+            (
+                state.GetProperty("oldValue").GetProperty("value").GetString(),
+                state.GetProperty("newValue").GetProperty("value").GetString()));
     }
 
     [Fact]

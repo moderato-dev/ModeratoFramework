@@ -6,9 +6,13 @@ using Moderato.Jobs.Abstractions;
 
 namespace Catalog.IntegrationTests.Flows;
 
-/// <summary>The daily job, per tenant, on fake time: what ended on sale is completed and subscribers hear of it.</summary>
+/// <summary>
+/// The daily job, per tenant, on fake time: what ended on sale is completed and subscribers hear of it.
+/// </summary>
 [Trait("Category", "slow")]
-public sealed class CompletingPastPerformancesDaily(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class CompletingPastPerformancesDaily(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -17,7 +21,9 @@ public sealed class CompletingPastPerformancesDaily(CatalogApi api) : IClassFixt
     {
         var recurring = Assert.Single(api.Jobs.Recurring, job => job.JobName == CompletePastPerformancesJob.Name);
 
-        Assert.Equal(("0 4 * * *", "Europe/Brussels", RecurringScope.PerTenant), (recurring.Cron, recurring.TimeZoneId, recurring.Scope));
+        Assert.Equal(
+            ("0 4 * * *", "Europe/Brussels", RecurringScope.PerTenant),
+            (recurring.Cron, recurring.TimeZoneId, recurring.Scope));
     }
 
     [Fact]
@@ -30,7 +36,8 @@ public sealed class CompletingPastPerformancesDaily(CatalogApi api) : IClassFixt
         var (_, globexShow) = await globex.ReadyToSellAsync(now, TimeSpan.FromHours(6));
         var (_, later) = await acme.ReadyToSellAsync(now, TimeSpan.FromDays(10));
         var draft = await acme.ScheduleAsync(await acme.CreateHallAsync(), now.AddHours(6));
-        foreach (var (client, id) in new[] { (acme, acmeShow), (globex, globexShow), (acme, later) }) await client.PutOnSaleAsync(id);
+        foreach (var (client, id) in new[] { (acme, acmeShow), (globex, globexShow), (acme, later) })
+            await client.PutOnSaleAsync(id);
 
         await api.Jobs.AdvanceAsync(TimeSpan.FromDays(2), api.Time.Advance, Cancellation);
         await api.RelayAsync(Cancellation);
@@ -39,7 +46,9 @@ public sealed class CompletingPastPerformancesDaily(CatalogApi api) : IClassFixt
         Assert.Equal(PerformanceState.Completed, (await globex.GetPerformanceAsync(globexShow)).State);
         Assert.Equal(PerformanceState.OnSale, (await acme.GetPerformanceAsync(later)).State);
         Assert.Equal(PerformanceState.Draft, (await acme.GetPerformanceAsync(draft)).State);
-        Assert.Equal(new HashSet<PerformanceId> { acmeShow, globexShow }, api.Probe.Of<PerformanceCompletedIntegrationEvent>().Select(e => e.PerformanceId).ToHashSet());
+        Assert.Equal(
+            new HashSet<PerformanceId> { acmeShow, globexShow },
+            api.Probe.Of<PerformanceCompletedIntegrationEvent>().Select(e => e.PerformanceId).ToHashSet());
         Assert.Empty(api.Jobs.Dead);
     }
 }

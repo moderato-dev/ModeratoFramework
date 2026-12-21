@@ -11,7 +11,9 @@ using Reservations.IntegrationTests.Fixtures;
 namespace Reservations.IntegrationTests.Orders;
 
 [Trait("Category", "slow")]
-public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class FindOrdersOverHttp(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private const string Route = "/api/reservations/orders";
 
@@ -28,13 +30,17 @@ public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<Rese
         await customer.CheckedOutAsync(third.OrderId);
         using var backOffice = api.BackOffice();
 
-        using var pending = await backOffice.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId, State = OrderState.Pending, PageSize = 1 });
+        using var pending = await backOffice.QueryAsync(
+            Route,
+            new FindOrdersQuery { PerformanceId = performanceId, State = OrderState.Pending, PageSize = 1 });
         using var all = await backOffice.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId });
 
         var page = await pending.ReadAsync<PagedResult<OrderListItem>>();
         Assert.Equal((2L, 2), (page.TotalItems, page.TotalPages));
         Assert.Equal(second.OrderId, Assert.Single(page.Items).OrderId);
-        Assert.Equal([third.OrderId, second.OrderId, first.OrderId], (await all.ReadAsync<PagedResult<OrderListItem>>()).Items.Select(item => item.OrderId));
+        Assert.Equal(
+            [third.OrderId, second.OrderId, first.OrderId],
+            (await all.ReadAsync<PagedResult<OrderListItem>>()).Items.Select(item => item.OrderId));
     }
 
     [Fact]
@@ -55,13 +61,17 @@ public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<Rese
     {
         using var failing = api.Factory.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
             services.AddScoped<IOrderReadStore>(_ => new FailingOrderReadStore())));
-        using var reader = failing.CreateClientAs(user => user.WithId("reader").InTenant(ReservationsApi.Acme).WithPermissions("reservations.read"));
+        using var reader = failing.CreateClientAs(
+            user => user.WithId("reader").InTenant(ReservationsApi.Acme).WithPermissions("reservations.read"));
 
         using var response = await reader.QueryAsync(Route, new FindOrdersQuery());
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
         Assert.NotNull(problem.GetTraceId());
-        Assert.DoesNotContain(FailingOrderReadStore.Secret, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            FailingOrderReadStore.Secret,
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
     }
 
     private sealed class FailingOrderReadStore : IOrderReadStore
@@ -82,10 +92,16 @@ public sealed class FindOrdersOverHttp(ReservationsApi api) : IClassFixture<Rese
         await other.PlaceAsync(performanceId, "S2");
 
         using var everyone = await customer.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId });
-        using var asOther = await customer.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId, CustomerId = "customer-2" });
+        using var asOther = await customer.QueryAsync(
+            Route,
+            new FindOrdersQuery { PerformanceId = performanceId, CustomerId = "customer-2" });
 
-        Assert.Equal(mine.OrderId, Assert.Single((await everyone.ReadAsync<PagedResult<OrderListItem>>()).Items).OrderId);
-        Assert.Equal(mine.OrderId, Assert.Single((await asOther.ReadAsync<PagedResult<OrderListItem>>()).Items).OrderId);
+        Assert.Equal(
+            mine.OrderId,
+            Assert.Single((await everyone.ReadAsync<PagedResult<OrderListItem>>()).Items).OrderId);
+        Assert.Equal(
+            mine.OrderId,
+            Assert.Single((await asOther.ReadAsync<PagedResult<OrderListItem>>()).Items).OrderId);
     }
 
     [Fact]

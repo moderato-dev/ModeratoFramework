@@ -16,16 +16,21 @@ using Moderato.AspNetCore.ProblemDetails;
 namespace Catalog.Api.Performances;
 
 /// <summary>
-/// <c>PATCH /api/catalog/performances/{performanceId}</c> (<c>application/json-patch+json</c>, <c>test</c> + <c>replace</c> only): changes the
-/// title (draft or on sale) and the times (draft). The version read with the patch model guards the save.
+/// <c>PATCH /api/catalog/performances/{performanceId}</c> (<c>application/json-patch+json</c>, <c>test</c> +
+/// <c>replace</c> only): changes the title (draft or on sale) and the times (draft). The version read with the patch
+/// model guards the save.
 /// </summary>
 public sealed class ChangePerformanceEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPatch("/performances/{performanceId}",
-            async ([FromRoute] PerformanceId performanceId, [FromBody] JsonPatchDocument<PerformancePatch> patch,
-                   [FromServices] ChangePerformanceHandler handler, HttpContext context, CancellationToken cancellationToken) =>
+            async (
+                [FromRoute] PerformanceId performanceId,
+                [FromBody] JsonPatchDocument<PerformancePatch> patch,
+                [FromServices] ChangePerformanceHandler handler,
+                HttpContext context,
+                CancellationToken cancellationToken) =>
             {
                 var current = await handler.GetPatchModelAsync(performanceId, cancellationToken);
                 if (current.IsFailure)
@@ -35,7 +40,11 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                 if (patched.IsFailure)
                     return Problems.From(patched.Error);
 
-                return await handler.HandleAsync(performanceId, patched.Value, current.Value.Version, cancellationToken).ToResult(
+                return await handler.HandleAsync(
+                    performanceId,
+                    patched.Value,
+                    current.Value.Version,
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
@@ -45,7 +54,9 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                     });
             })
            .WithName("ChangePerformance")
-           .WithSummary("Changes a performance's title or times with JSON Patch (a test of the current value before every replace).")
+           .WithSummary(
+               "Changes a performance's title or times with JSON Patch (a test of the current value before every "
+               + "replace).")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
            .Audited("audit.performances.changed")
            .Produces<PerformanceResponse>()

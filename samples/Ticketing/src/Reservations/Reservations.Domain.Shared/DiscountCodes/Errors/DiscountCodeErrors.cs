@@ -7,7 +7,8 @@ public static partial class DiscountCodeErrors
 {
     /// <summary>The discount code does not apply to the order.</summary>
     /// <param name="Reason">Why.</param>
-    public sealed record NotApplicable(DiscountCodeProblem Reason) : RuleViolationError("discount-codes.not-applicable");
+    public sealed record NotApplicable(DiscountCodeProblem Reason) : RuleViolationError(
+        "discount-codes.not-applicable");
 
     /// <summary>The code is not available: the tenant already has a discount code with it.</summary>
     /// <param name="EnteredCode">The code.</param>

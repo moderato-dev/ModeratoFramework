@@ -24,6 +24,9 @@ public static class DiagnosticIds
     /// <summary>A domain error derives from no error kind.</summary>
     public const string DomainErrorWithoutKind = "MOD0107";
 
+    /// <summary>A <c>Match</c> call on a result without named arguments, each on its own line.</summary>
+    public const string MatchLayout = "MOD0108";
+
     /// <summary>A boolean does not start with Is, Has, Can, Was or Had.</summary>
     public const string BooleanName = "MOD0201";
 
@@ -35,10 +38,15 @@ public static class DiagnosticIds
     /// <summary>A repository, domain port or public contract exposes <c>IQueryable</c>.</summary>
     public const string QueryableExposed = "MOD0401";
 
-    /// <summary>A method returning a <c>PagedResult&lt;T&gt;</c> pages a query by hand instead of with <c>ToPagedResultAsync</c>.</summary>
+    /// <summary>
+    /// A method returning a <c>PagedResult&lt;T&gt;</c> pages a query by hand instead of with
+    /// <c>ToPagedResultAsync</c>.
+    /// </summary>
     public const string ManualPaging = "MOD0402";
 
-    /// <summary>A module's EF Core infrastructure project serializes JSON by hand with <c>JsonSerializer</c> (ADR-0050).</summary>
+    /// <summary>
+    /// A module's EF Core infrastructure project serializes JSON by hand with <c>JsonSerializer</c> (ADR-0050).
+    /// </summary>
     public const string HandSerializedJson = "MOD0403";
 
     /// <summary>A project references a layer of its own module it must not see.</summary>
@@ -53,7 +61,9 @@ public static class DiagnosticIds
     /// <summary>Domain.Shared references Moderato.Domain.</summary>
     public const string DomainSharedSeesDomain = "MOD0504";
 
-    /// <summary>The <c>MessageType</c> of an integration event is not <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>.</summary>
+    /// <summary>
+    /// The <c>MessageType</c> of an integration event is not <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>.
+    /// </summary>
     public const string MessageTypeName = "MOD0601";
     public const string RequiredValueObjectMember = "MOD0701";
 
@@ -63,12 +73,25 @@ public static class DiagnosticIds
     /// <summary>A parameter of an endpoint handler names no binding source.</summary>
     public const string ImplicitBindingSource = "MOD0802";
 
+    /// <summary>
+    /// A primary constructor that does not put each parameter, the <c>)</c> and each base type on its own line.
+    /// </summary>
+    public const string PrimaryConstructorLayout = "MOD0901";
+
+    /// <summary>A guard clause without a blank line after it.</summary>
+    public const string GuardClauseLayout = "MOD0902";
+
+    /// <summary>A line longer than <c>max_line_length</c> (default 120).</summary>
+    public const string LineLength = "MOD0903";
+
     /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
     public const string UnionEqualitySuppression = "MODS0001";
 
     /// <summary>Suppresses CA2225 (named alternate) on a conversion operator inside a <c>union</c>.</summary>
     public const string UnionOperatorSuppression = "MODS0002";
 
-    /// <summary>Suppresses CA1034 (nested visible type) on a domain error nested in a static <c>*Errors</c> class.</summary>
+    /// <summary>
+    /// Suppresses CA1034 (nested visible type) on a domain error nested in a static <c>*Errors</c> class.
+    /// </summary>
     public const string NestedErrorSuppression = "MODS0003";
 }

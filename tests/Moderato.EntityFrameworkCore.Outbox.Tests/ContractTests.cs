@@ -7,7 +7,10 @@ namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 /// <summary>The EF Core outbox store passes the outbox store contract on SQL Server.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class AnEntityFrameworkOutboxStore(OutboxDatabase database) : OutboxStoreContract, IClassFixture<OutboxDatabase>
+public sealed class AnEntityFrameworkOutboxStore(
+    OutboxDatabase database
+) : OutboxStoreContract,
+    IClassFixture<OutboxDatabase>
 {
     protected override async Task<IOutboxStoreFixture> CreateFixtureAsync(FakeTimeProvider time)
     {
@@ -19,7 +22,10 @@ public sealed class AnEntityFrameworkOutboxStore(OutboxDatabase database) : Outb
 /// <summary>The EF Core inbox store passes the inbox store contract on SQL Server.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class AnEntityFrameworkInboxStore(OutboxDatabase database) : InboxStoreContract, IClassFixture<OutboxDatabase>
+public sealed class AnEntityFrameworkInboxStore(
+    OutboxDatabase database
+) : InboxStoreContract,
+    IClassFixture<OutboxDatabase>
 {
     protected override async Task<IInboxStoreFixture> CreateFixtureAsync()
     {

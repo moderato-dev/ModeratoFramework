@@ -34,8 +34,9 @@ using Reservations.Infrastructure.Database;
 namespace Reservations.Module;
 
 /// <summary>
-/// The Reservations module: seatings, orders and discount codes. Host: <c>builder.AddModule&lt;ReservationsModule&gt;()</c>.
-/// Payments' succeeded and failed payments mark the order paid or cancel it (see the module README).
+/// The Reservations module: seatings, orders and discount codes. Host:
+/// <c>builder.AddModule&lt;ReservationsModule&gt;()</c>. Payments' succeeded and failed payments mark the order paid or
+/// cancel it (see the module README).
 /// </summary>
 public sealed class ReservationsModule : IModule, IModuleWithEndpoints
 {
@@ -54,7 +55,10 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddStronglyTypedValues(ReservationsStronglyTypedValues.Catalog);
         services.AddPermissions(ReservationsPermissions.All);
         services.AddScoped<IAuthorizationHandler, OrderAuthorizationHandler>();
-        services.AddModeratoLocalization(localization => localization.AddResources(ReservationsMessages.Assembly, ReservationsMessages.GetParameters));
+        services.AddModeratoLocalization(
+            localization => localization.AddResources(
+                ReservationsMessages.Assembly,
+                ReservationsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("seating", AuditLevel.Full)
             .Entity("order", AuditLevel.Full, order => order.ExcludeValue("buyerEmail").ExcludeValue("buyerName"))
@@ -102,7 +106,10 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             .On<PaymentSucceededIntegrationEvent>().HandleWith<RecordSucceededPayment>()
             .On<PaymentFailedIntegrationEvent>().HandleWith<RecordFailedPayment>()
             // Its own events: the effects on the other aggregates, each in its own transaction
-            .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireHoldJob, ExpireHoldArgs>(e => new(e.OrderId), e => e.ExpiresAt, e => e.OrderId)
+            .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireHoldJob, ExpireHoldArgs>(
+                e => new(e.OrderId),
+                e => e.ExpiresAt,
+                e => e.OrderId)
             .On<OrderCancelledIntegrationEvent>().HandleWith<ReleaseOrderSeats>()
             .On<OrderExpiredIntegrationEvent>().HandleWith<ReleaseOrderSeats>()
             .On<OrderPaidIntegrationEvent>().HandleWith<SellOrderSeats>()

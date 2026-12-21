@@ -12,7 +12,10 @@ using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Api.Orders;
 
-/// <summary><c>GET|HEAD /api/reservations/orders/{orderId}</c>: the order for its customer or the back office (others: 404); ETag = version.</summary>
+/// <summary>
+/// <c>GET|HEAD /api/reservations/orders/{orderId}</c>: the order for its customer or the back office (others: 404);
+/// ETag = version.
+/// </summary>
 public sealed class GetOrderEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -23,8 +26,13 @@ public sealed class GetOrderEndpoint : IEndpoint
                 await handler.HandleAsync(orderId, cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetOrder")
-           .WithSummary("Reads an order with its lines, discount and totals: its customer's, or any for the back office; ETag = version.")
-           .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage, ReservationsPermissions.Read)
+           .WithSummary(
+               "Reads an order with its lines, discount and totals: its customer's, or any for the back office; ETag = "
+               + "version.")
+           .RequireAnyPermission(
+               ReservationsPermissions.OrdersPlace,
+               ReservationsPermissions.OrdersManage,
+               ReservationsPermissions.Read)
            .Produces<OrderResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);

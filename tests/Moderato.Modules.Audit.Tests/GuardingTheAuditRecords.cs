@@ -17,7 +17,8 @@ public sealed class GuardingTheAuditRecords : IAsyncLifetime
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     // Nothing here reaches the database: authorization answers first.
-    public async ValueTask InitializeAsync() => _app = await AuditApp.StartAsync("Server=unused;Database=unused;Integrated Security=true");
+    public async ValueTask InitializeAsync() =>
+        _app = await AuditApp.StartAsync("Server=unused;Database=unused;Integrated Security=true");
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
 
@@ -26,7 +27,9 @@ public sealed class GuardingTheAuditRecords : IAsyncLifetime
     {
         var endpoint = Assert.Single(EndpointCatalog.Describe(_app.Services), e => e.Module == AuditModule.ModuleName);
 
-        Assert.Equal(("SearchAuditRecords", HttpMethods.Query, "/api/moderato/audit/records", true), (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
+        Assert.Equal(
+            ("SearchAuditRecords", HttpMethods.Query, "/api/moderato/audit/records", true),
+            (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
     }
 
     [Fact]

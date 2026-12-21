@@ -14,7 +14,9 @@ using Moderato.AspNetCore.ProblemDetails;
 
 namespace Catalog.Api.Performances;
 
-/// <summary><c>PUT /api/catalog/performances/{performanceId}/price-list</c> with <c>If-Match</c>: replaces a draft's price list.</summary>
+/// <summary>
+/// <c>PUT /api/catalog/performances/{performanceId}/price-list</c> with <c>If-Match</c>: replaces a draft's price list.
+/// </summary>
 public sealed class SetPriceListEndpoint : IEndpoint
 {
     /// <inheritdoc />
@@ -26,14 +28,18 @@ public sealed class SetPriceListEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
-                        PerformanceErrors.DuplicatePrice e => Problems.Validation(e, nameof(SetPriceListRequest.Prices)),
+                        PerformanceErrors.DuplicatePrice e => Problems.Validation(
+                            e,
+                            nameof(SetPriceListRequest.Prices)),
                         _ => Problems.From(error),
                     }))
            .WithName("SetPriceList")
            .WithSummary("Replaces a draft's price list (euro cents per zone × ticket type); immutable once on sale.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
            .RequireIfMatch()
-           .Audited("audit.performances.price-list-set", (SetPriceListRequest request) => new() { ["prices"] = request.Prices.Count })
+           .Audited(
+               "audit.performances.price-list-set",
+               (SetPriceListRequest request) => new() { ["prices"] = request.Prices.Count })
            .Produces<PerformanceResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

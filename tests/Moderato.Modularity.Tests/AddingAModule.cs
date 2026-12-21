@@ -6,7 +6,9 @@ namespace Moderato.Modularity.Tests;
 
 public sealed class AddingAModule
 {
-    private sealed class BankingService(string greeting)
+    private sealed class BankingService(
+        string greeting
+    )
     {
         public string Greeting { get; } = greeting;
     }
@@ -25,7 +27,8 @@ public sealed class AddingAModule
     {
         public string Name => "reservations";
 
-        public void Install(IServiceCollection services, IConfiguration configuration) => services.AddSingleton(new ReservationsService());
+        public void Install(IServiceCollection services, IConfiguration configuration) =>
+            services.AddSingleton(new ReservationsService());
     }
 
     private sealed class OtherBankingModule : IModule
@@ -46,7 +49,8 @@ public sealed class AddingAModule
         }
     }
 
-    private static HostApplicationBuilder NewBuilder() => Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+    private static HostApplicationBuilder NewBuilder() =>
+        Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
 
     [Fact]
     public void Installs_the_module_services_with_the_host_configuration()
@@ -85,7 +89,8 @@ public sealed class AddingAModule
     }
 
     [Fact]
-    public void Has_an_empty_registry_before_any_module_is_added() => Assert.Empty(NewBuilder().GetModuleRegistry().Modules);
+    public void Has_an_empty_registry_before_any_module_is_added() =>
+        Assert.Empty(NewBuilder().GetModuleRegistry().Modules);
 
     [Fact]
     public void Rejects_a_module_added_twice()

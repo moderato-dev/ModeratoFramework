@@ -2,7 +2,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.StronglyTypedValues.Generators.Tests;
 
-/// <summary>The generator runs on every keystroke in every project downstream of a Domain project: it must stay cached.</summary>
+/// <summary>
+/// The generator runs on every keystroke in every project downstream of a Domain project: it must stay cached.
+/// </summary>
 public sealed class StayingCached
 {
     private const string Ids = """
@@ -20,7 +22,9 @@ public sealed class StayingCached
         var edited = compilation.ReplaceSyntaxTree(
             compilation.SyntaxTrees.Last(),
             GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Source1.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         AssertAllCachedOrUnchanged(result);
     }
@@ -32,8 +36,15 @@ public sealed class StayingCached
 
         var edited = compilation.ReplaceSyntaxTree(
             compilation.SyntaxTrees.First(),
-            GeneratorHarness.Parse(Ids.Replace("[Moderato.StronglyTypedValues.StronglyTypedId]", "\n\n[Moderato.StronglyTypedValues.StronglyTypedId]", StringComparison.Ordinal), "Source0.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+            GeneratorHarness.Parse(
+                Ids.Replace(
+                    "[Moderato.StronglyTypedValues.StronglyTypedId]",
+                    "\n\n[Moderato.StronglyTypedValues.StronglyTypedId]",
+                    StringComparison.Ordinal),
+                "Source0.cs"));
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         AssertAllCachedOrUnchanged(result);
     }
@@ -44,12 +55,18 @@ public sealed class StayingCached
         var (driver, compilation) = RunOnce(Ids, "public static class Other { }");
 
         var edited = compilation.AddSyntaxTrees(GeneratorHarness.Parse(
-            "[Moderato.StronglyTypedValues.StronglyTypedId] public readonly partial record struct OrderId(int Value);", "Source2.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+            "[Moderato.StronglyTypedValues.StronglyTypedId] public readonly partial record struct OrderId(int Value);",
+            "Source2.cs"));
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
-        var catalog = result.GeneratedSources.Single(source => source.HintName == "Banking.Domain.Shared.BankingStronglyTypedValues.g.cs");
+        var catalog = result.GeneratedSources.Single(
+            source => source.HintName == "Banking.Domain.Shared.BankingStronglyTypedValues.g.cs");
         Assert.Contains("global::OrderId", catalog.SourceText.ToString(), StringComparison.Ordinal);
-        Assert.Contains(result.TrackedSteps[StronglyTypedValueGenerator.TrackingNames.Catalog].SelectMany(step => step.Outputs), output => output.Reason == IncrementalStepRunReason.Modified);
+        Assert.Contains(
+            result.TrackedSteps[StronglyTypedValueGenerator.TrackingNames.Catalog].SelectMany(step => step.Outputs),
+            output => output.Reason == IncrementalStepRunReason.Modified);
     }
 
     private static (GeneratorDriver Driver, Compilation Compilation) RunOnce(params string[] sources)
@@ -64,7 +81,10 @@ public sealed class StayingCached
         Assert.Contains(StronglyTypedValueGenerator.TrackingNames.Ids, result.TrackedSteps.Keys);
         Assert.Contains(StronglyTypedValueGenerator.TrackingNames.Catalog, result.TrackedSteps.Keys);
         var outputs = result.TrackedSteps
-            .Where(step => step.Key is StronglyTypedValueGenerator.TrackingNames.Ids or StronglyTypedValueGenerator.TrackingNames.Catalog)
+            .Where(
+                step =>
+                    step.Key is StronglyTypedValueGenerator.TrackingNames.Ids
+                        or StronglyTypedValueGenerator.TrackingNames.Catalog)
             .SelectMany(step => step.Value)
             .Concat(result.TrackedOutputSteps.SelectMany(step => step.Value))
             .SelectMany(step => step.Outputs);

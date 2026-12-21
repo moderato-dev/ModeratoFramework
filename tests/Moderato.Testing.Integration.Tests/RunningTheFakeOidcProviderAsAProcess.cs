@@ -68,7 +68,9 @@ public sealed partial class RunningTheFakeOidcProviderAsAProcess : IDisposable
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
 
-        var page = await client.GetStringAsync(new Uri("/authorize" + AuthorizeQuery(), UriKind.Relative), Cancellation);
+        var page = await client.GetStringAsync(
+            new Uri("/authorize" + AuthorizeQuery(), UriKind.Relative),
+            Cancellation);
 
         Assert.Contains("data-testid=\"sign-in-alice\"", page, StringComparison.Ordinal);
         Assert.Contains("data-testid=\"sign-in-bob\"", page, StringComparison.Ordinal);
@@ -80,27 +82,35 @@ public sealed partial class RunningTheFakeOidcProviderAsAProcess : IDisposable
     {
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
-        var fields = QueryHelpers.ParseQuery(AuthorizeQuery()).ToDictionary(pair => pair.Key, pair => pair.Value.ToString());
+        var fields = QueryHelpers.ParseQuery(AuthorizeQuery()).ToDictionary(
+            pair => pair.Key,
+            pair => pair.Value.ToString());
         fields["user"] = "bob";
 
-        using var chosen = await client.PostAsync(new Uri("/authorize", UriKind.Relative), new FormUrlEncodedContent(fields), Cancellation);
+        using var chosen = await client.PostAsync(
+            new Uri("/authorize", UriKind.Relative),
+            new FormUrlEncodedContent(fields),
+            Cancellation);
         var form = await chosen.Content.ReadAsStringAsync(Cancellation);
 
         Assert.Equal(HttpStatusCode.OK, chosen.StatusCode);
         Assert.Contains($"action=\"{RedirectUri}\"", form, StringComparison.Ordinal);
         Assert.Contains("name=\"state\" value=\"s-1\"", form, StringComparison.Ordinal);
         var code = CodeField().Match(form).Groups[1].Value;
-        var discovery = JsonNode.Parse(await client.GetStringAsync(new Uri("/.well-known/openid-configuration", UriKind.Relative), Cancellation))!;
+        var discovery = JsonNode.Parse(
+            await client.GetStringAsync(new Uri("/.well-known/openid-configuration", UriKind.Relative), Cancellation))!;
         Assert.Equal("http://localhost:5290/token", discovery["token_endpoint"]!.GetValue<string>());
-        using var token = await client.PostAsync(new Uri("/token", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["client_id"] = "app",
-            ["client_secret"] = "secret",
-            ["code"] = code,
-            ["redirect_uri"] = RedirectUri,
-            ["code_verifier"] = Verifier,
-        }), Cancellation);
+        using var token = await client.PostAsync(new Uri(
+            "/token",
+            UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "authorization_code",
+                ["client_id"] = "app",
+                ["client_secret"] = "secret",
+                ["code"] = code,
+                ["redirect_uri"] = RedirectUri,
+                ["code_verifier"] = Verifier,
+            }), Cancellation);
         Assert.Equal(HttpStatusCode.OK, token.StatusCode);
         var jwks = JsonNode.Parse(await client.GetStringAsync(new Uri("/jwks", UriKind.Relative), Cancellation))!;
         Assert.Equal("RSA", jwks["keys"]![0]!["kty"]!.GetValue<string>());
@@ -112,10 +122,17 @@ public sealed partial class RunningTheFakeOidcProviderAsAProcess : IDisposable
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/authorize?client_id=app&response_type=code&redirect_uri=https%3A%2F%2Fevil.test%2F", UriKind.Relative), Cancellation);
+        using var response = await client.GetAsync(
+            new Uri(
+                "/authorize?client_id=app&response_type=code&redirect_uri=https%3A%2F%2Fevil.test%2F",
+                UriKind.Relative),
+            Cancellation);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("redirect_uri", await response.Content.ReadAsStringAsync(Cancellation), StringComparison.Ordinal);
+        Assert.Contains(
+            "redirect_uri",
+            await response.Content.ReadAsStringAsync(Cancellation),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -124,7 +141,12 @@ public sealed partial class RunningTheFakeOidcProviderAsAProcess : IDisposable
         await using var app = await StartAsync();
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync(new Uri("/logout?post_logout_redirect_uri=https%3A%2F%2Flocalhost%3A7180%2Fbff%2Fsignout-callback-oidc&state=s-2", UriKind.Relative), Cancellation);
+        using var response = await client.GetAsync(
+            new Uri(
+                "/logout?post_logout_redirect_uri=https%3A%2F%2Flocalhost%3A7180%2Fbff%2Fsignout-callback-oidc&"
+                + "state=s-2",
+                UriKind.Relative),
+            Cancellation);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal(new Uri("https://localhost:7180/bff/signout-callback-oidc?state=s-2"), response.Headers.Location);

@@ -5,17 +5,20 @@ Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking
 ```csharp
 // Banking.Infrastructure.Database/Accounts/AccountRepository.cs — EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
 public sealed class AccountRepository(
-    BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IAccountRepository
+    BankingDbContext db,
+    [FromKeyedServices(BankingNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IAccountRepository
 {
     public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) =>
-        db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken);   // tracked: SaveAsync saves what changed
+        db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken); // tracked: SaveAsync saves it
 
     // … CountOpenAsync
 
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
     {
-        await dispatcher.DispatchAsync(account.DequeueEvents(), outbox, cancellationToken);   // stages integration events
-        return await db.SaveAggregateAsync(account, cancellationToken);                       // adds a new one; one SaveChanges, version-guarded
+        await dispatcher.DispatchAsync(account.DequeueEvents(), outbox, cancellationToken); // stages integration events
+        return await db.SaveAggregateAsync(account, cancellationToken); // adds a new one; one guarded SaveChanges
     }
 }
 ```
@@ -23,8 +26,12 @@ public sealed class AccountRepository(
 <!-- snippet: banking-db-context -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.cs
-public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class BankingDbContext(
+    DbContextOptions<BankingDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     // … DbSets
 
@@ -62,7 +69,8 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options,
 <!-- snippet: read-store -->
 ```csharp
 // Banking.Infrastructure.Database/Accounts/CustomerAccountsReadStore.cs — optional filters with WhereIf; ordered, counted, paged and projected in SQL by the aggregate's ToListItem.
-public async Task<PagedResult<AccountListItem>?> GetAsync(CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
+public async Task<PagedResult<AccountListItem>?> GetAsync(
+    CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
 {
     if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken))
         return null;
@@ -82,10 +90,10 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
 {
     ArgumentNullException.ThrowIfNull(configuration);
 
-    // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without connection strings.
+    // Read at the first DbContext, not now: build-time OpenAPI generation runs Program without connection strings.
     services.AddDbContext<BankingDbContext>(options => options
         .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
-            ?? throw new InvalidOperationException($"Connection string '{BankingNames.ConnectionStringName}' is missing."))
+            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
         .UseTenantIsolation());
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
@@ -119,7 +127,8 @@ public sealed class CreateBankingTables : Migration
         Create.Table("Accounts").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Accounts")
             .WithColumn("TenantId").AsAnsiString(63).NotNullable()
-            .WithColumn("CustomerId").AsInt64().NotNullable().ForeignKey("FK_Accounts_Customers", SchemaName, "Customers", "Id")
+            .WithColumn("CustomerId").AsInt64().NotNullable()
+                .ForeignKey("FK_Accounts_Customers", SchemaName, "Customers", "Id")
             // … Name, Balance, WithdrawalLimit, OpenedAt, IsClosed, IsWelcomeBonusPaid
             .WithColumn("Version").AsInt64().NotNullable()
             .WithColumn("CreatedAt").AsDateTimeOffset().NotNullable()
@@ -133,7 +142,7 @@ public sealed class CreateBankingTables : Migration
         Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
     }
 
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() => throw new NotSupportedException("Forward only: restore a backup instead.");
 }
 ```
 `BankingMigrations.MigrateUp(connectionString)` (`ModuleMigrations.MigrateUp` with the module's schema) runs it; `Banking.Migrator` calls it (generated `migrator.AddReferencedModules()`, found by `[assembly: ModuleMigrationsAssembly]`) before the host starts, the integration tests through the same code (never at app start).

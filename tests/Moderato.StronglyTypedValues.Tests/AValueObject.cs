@@ -4,8 +4,8 @@ using Moderato.StronglyTypedValues.Tests.Fixtures;
 namespace Moderato.StronglyTypedValues.Tests;
 
 /// <summary>
-/// A generated value object: <c>Create</c> normalizes and validates into a <c>Result</c> with the specific error, parsing
-/// validates the same way, <c>From</c> trusts (ADR-0042).
+/// A generated value object: <c>Create</c> normalizes and validates into a <c>Result</c> with the specific error,
+/// parsing validates the same way, <c>From</c> trusts (ADR-0042).
 /// </summary>
 public sealed class AValueObject
 {

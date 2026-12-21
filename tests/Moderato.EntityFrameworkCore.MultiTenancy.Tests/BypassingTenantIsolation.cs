@@ -36,7 +36,8 @@ public sealed class BypassingTenantIsolation
     [InlineData("")]
     [InlineData("  ")]
     public void Needs_a_reason(string reason) =>
-        Assert.Throws<ArgumentException>(() => new TenantIsolation(new FixedTenantContext(null)).BypassForHostMaintenance(reason));
+        Assert.Throws<ArgumentException>(
+            () => new TenantIsolation(new FixedTenantContext(null)).BypassForHostMaintenance(reason));
 
     [Fact]
     public void Cannot_be_nested()

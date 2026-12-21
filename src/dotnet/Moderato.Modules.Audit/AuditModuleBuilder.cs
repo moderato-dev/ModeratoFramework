@@ -6,7 +6,9 @@ using Moderato.Modularity;
 
 namespace Moderato.Modules.Audit;
 
-/// <summary>The host's settings of the audit module: which modules it audits (explicit, no scanning) and its database.</summary>
+/// <summary>
+/// The host's settings of the audit module: which modules it audits (explicit, no scanning) and its database.
+/// </summary>
 public sealed class AuditModuleBuilder
 {
     private readonly List<string> _auditedModules = [];
@@ -20,10 +22,11 @@ public sealed class AuditModuleBuilder
     internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
 
     /// <summary>
-    /// Subscribes to the audit records of <paramref name="modules"/> (<c>&lt;module&gt;.audit-recorded.v1</c>), published by
-    /// their <c>UseEntityFrameworkAuditing</c>. List every audited module of the host, once.
+    /// Subscribes to the audit records of <paramref name="modules"/> (<c>&lt;module&gt;.audit-recorded.v1</c>),
+    /// published by their <c>UseEntityFrameworkAuditing</c>. List every audited module of the host, once.
     /// </summary>
-    /// <param name="modules">Module names (<see cref="IModule.Name"/>, camelCase), e.g. <c>"banking", "payments"</c>.</param>
+    /// <param name="modules">Module names (<see cref="IModule.Name"/>, camelCase), e.g. <c>"banking",
+    /// "payments"</c>.</param>
     /// <returns>The same builder.</returns>
     /// <exception cref="ArgumentException">Not a module name, <c>audit</c> itself, or listed before.</exception>
     public AuditModuleBuilder AuditedModules(params IEnumerable<string> modules)
@@ -33,7 +36,9 @@ public sealed class AuditModuleBuilder
         {
             if (!ModuleName.IsValid(module))
             {
-                throw new ArgumentException($"'{module}' is not a module name ({ModuleName.Pattern}).", nameof(modules));
+                throw new ArgumentException(
+                    $"'{module}' is not a module name ({ModuleName.Pattern}).",
+                    nameof(modules));
             }
 
             if (module == AuditModule.ModuleName)
@@ -52,11 +57,16 @@ public sealed class AuditModuleBuilder
         return this;
     }
 
-    /// <summary>The audit module's database: SQL Server (schema <c>audit</c>; tables in <see cref="AuditTables"/>).</summary>
-    /// <param name="connectionString">The connection string; often the application's database (one schema per module).</param>
+    /// <summary>
+    /// The audit module's database: SQL Server (schema <c>audit</c>; tables in <see cref="AuditTables"/>).
+    /// </summary>
+    /// <param name="connectionString">The connection string; often the application's database (one schema per
+    /// module).</param>
     /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
     /// <returns>The same builder.</returns>
-    public AuditModuleBuilder UseSqlServer(string connectionString, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+    public AuditModuleBuilder UseSqlServer(
+        string connectionString,
+        Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         Database = (_, options) => options.UseSqlServer(connectionString, sqlServer);
@@ -64,13 +74,16 @@ public sealed class AuditModuleBuilder
     }
 
     /// <summary>
-    /// The audit module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read when the first
-    /// <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI generation, tools).
+    /// The audit module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read when the
+    /// first <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI generation,
+    /// tools).
     /// </summary>
     /// <param name="name">The connection string name, e.g. <c>Audit</c>.</param>
     /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
     /// <returns>The same builder.</returns>
-    public AuditModuleBuilder UseSqlServerConnectionString(string name, Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+    public AuditModuleBuilder UseSqlServerConnectionString(
+        string name,
+        Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         Database = (provider, options) => options.UseSqlServer(
@@ -85,7 +98,8 @@ public sealed class AuditModuleBuilder
         if (Database is null)
         {
             throw new InvalidOperationException(
-                "The audit module has no database: add audit.UseSqlServer(connectionString) or audit.UseSqlServerConnectionString(name).");
+                "The audit module has no database: add audit.UseSqlServer(connectionString) or "
+                + "audit.UseSqlServerConnectionString(name).");
         }
     }
 }

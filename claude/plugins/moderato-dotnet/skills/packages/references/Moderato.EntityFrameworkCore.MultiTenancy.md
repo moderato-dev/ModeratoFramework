@@ -9,7 +9,10 @@ Tenant column strategy: rows marked tenant-owned get a `TenantId` column, a glob
 
 ## Use
 ```csharp
-public sealed class NotesDbContext(DbContextOptions<NotesDbContext> options, ITenantContext tenantContext)
+public sealed class NotesDbContext(
+    DbContextOptions<NotesDbContext> options,
+    ITenantContext tenantContext
+)
     : DbContext(options), ITenantIsolatedDbContext
 {
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);

@@ -67,8 +67,18 @@ public sealed class MessageHandlersAndPublishers : IDisposable
         [
             Subscription("AccountOpenedIntegrationEvent", "banking.account-opened.v1", "RecordAccountOpened"),
             Subscription("PaymentReceivedIntegrationEvent", "psp.payment-received.v1", "BookPayment"),
-            new("ledger.banking.account-opened.v1", "ledger", "banking.account-opened.v1", Type("AccountOpenedIntegrationEvent"), Type("AccountAndPaymentHandler")),
-            new("ledger.psp.payment-received.v1", "ledger", "psp.payment-received.v1", Type("PaymentReceivedIntegrationEvent"), Type("AccountAndPaymentHandler")),
+            new(
+                "ledger.banking.account-opened.v1",
+                "ledger",
+                "banking.account-opened.v1",
+                Type("AccountOpenedIntegrationEvent"),
+                Type("AccountAndPaymentHandler")),
+            new(
+                "ledger.psp.payment-received.v1",
+                "ledger",
+                "psp.payment-received.v1",
+                Type("PaymentReceivedIntegrationEvent"),
+                Type("AccountAndPaymentHandler")),
         ],
         [new DomainEventHandlerRegistration("banking", Type("AccountOpened"), Type("PublishAccountOpened"))]);
 
@@ -79,7 +89,10 @@ public sealed class MessageHandlersAndPublishers : IDisposable
     [Fact]
     public void Every_handler_registered_nowhere_is_listed()
     {
-        var registry = new StubRegistry([], [Subscription("AccountOpenedIntegrationEvent", "banking.account-opened.v1", "RecordAccountOpened")], []);
+        var registry = new StubRegistry(
+            [],
+            [Subscription("AccountOpenedIntegrationEvent", "banking.account-opened.v1", "RecordAccountOpened")],
+            []);
 
         var message = Violations.Of(() => MessagingConventions.EveryHandlerIsRegistered(registry, [_application]));
 
@@ -98,7 +111,10 @@ public sealed class MessageHandlersAndPublishers : IDisposable
     {
         var message = Violations.Of(() => MessagingConventions.EverySubscribedEventIsPublished(Wired()));
 
-        Assert.Contains("banking.psp.payment-received.v1 (PaymentReceivedIntegrationEvent)", message, StringComparison.Ordinal);
+        Assert.Contains(
+            "banking.psp.payment-received.v1 (PaymentReceivedIntegrationEvent)",
+            message,
+            StringComparison.Ordinal);
         Assert.DoesNotContain("account-opened", message, StringComparison.Ordinal);
     }
 
@@ -107,23 +123,38 @@ public sealed class MessageHandlersAndPublishers : IDisposable
     {
         var registry = new StubRegistry(
             [],
-            [new("ledger.banking.account-opened.v1", "ledger", "banking.account-opened.v1", Type("AccountOpenedIntegrationEvent"), Type("AccountAndPaymentHandler"))],
+            [
+                new(
+                    "ledger.banking.account-opened.v1",
+                    "ledger",
+                    "banking.account-opened.v1",
+                    Type("AccountOpenedIntegrationEvent"),
+                    Type("AccountAndPaymentHandler"))
+            ],
             []);
 
         var message = Violations.Of(() => MessagingConventions.EveryHandlerIsRegistered(registry, [_application]));
 
-        Assert.Contains("AccountAndPaymentHandler for PaymentReceivedIntegrationEvent", message, StringComparison.Ordinal);
-        Assert.DoesNotContain("AccountAndPaymentHandler for AccountOpenedIntegrationEvent", message, StringComparison.Ordinal);
+        Assert.Contains(
+            "AccountAndPaymentHandler for PaymentReceivedIntegrationEvent",
+            message,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "AccountAndPaymentHandler for AccountOpenedIntegrationEvent",
+            message,
+            StringComparison.Ordinal);
     }
 
     [Fact]
     public void Refuses_a_type_listed_as_published_elsewhere_that_is_no_integration_event() =>
-        Assert.Throws<ArgumentException>(() => MessagingConventions.EverySubscribedEventIsPublished(Wired(), typeof(string)));
+        Assert.Throws<ArgumentException>(
+            () => MessagingConventions.EverySubscribedEventIsPublished(Wired(), typeof(string)));
 
     private sealed class StubRegistry(
         IReadOnlyList<MessagePublication> publications,
         IReadOnlyList<MessageSubscription> subscriptions,
-        IReadOnlyList<DomainEventHandlerRegistration> domainEventHandlers) : IMessagingRegistry
+        IReadOnlyList<DomainEventHandlerRegistration> domainEventHandlers
+    ) : IMessagingRegistry
     {
         public IReadOnlyList<string> Modules { get; } = ["banking"];
 

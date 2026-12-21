@@ -22,10 +22,13 @@ public sealed partial record AccountName
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
             return new AccountErrors.InvalidName(AccountNameProblem.Empty);
+
         if (trimmed.Length > StringLengths.Name)
             return new AccountErrors.InvalidName(AccountNameProblem.TooLong);
+
         if (!NameRegex().IsMatch(trimmed))
             return new AccountErrors.InvalidName(AccountNameProblem.InvalidCharacters);
+
         return new AccountName(trimmed);
     }
 

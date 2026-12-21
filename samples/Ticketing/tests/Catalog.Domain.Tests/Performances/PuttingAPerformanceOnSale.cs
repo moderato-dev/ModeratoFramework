@@ -1,10 +1,10 @@
 using Catalog.Domain.Halls;
+using Catalog.Domain.Performances.Events;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Testing;
 using static Catalog.Domain.Tests.StoredPerformances;
-using Catalog.Domain.Performances.Events;
-using Catalog.Domain.Shared.Performances.Errors;
 
 namespace Catalog.Domain.Tests.Performances;
 
@@ -70,6 +70,8 @@ public sealed class PuttingAPerformanceOnSale
             _ => Completed(),
         };
 
-        Assert.Equal(state, performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.NotDraft>().State);
+        Assert.Equal(
+            state,
+            performance.PutOnSale(Hall(), _time).AssertFailure().Is<PerformanceErrors.NotDraft>().State);
     }
 }

@@ -1,11 +1,14 @@
+using FluentMigrator;
 using Moderato.Contracts;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
-using FluentMigrator;
 
 namespace Payments.Database.Migrations;
 
-/// <summary>Payments: one per order (unique per tenant), tenant column first in every index, audit columns, application-incremented version.</summary>
+/// <summary>
+/// Payments: one per order (unique per tenant), tenant column first in every index, audit columns,
+/// application-incremented version.
+/// </summary>
 [Migration(2026_12_11_0002, "payments: payments")]
 public sealed class CreatePayments : Migration
 {
@@ -46,5 +49,6 @@ public sealed class CreatePayments : Migration
     }
 
     /// <inheritdoc />
-    public override void Down() => throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
+    public override void Down() =>
+        throw new NotSupportedException("Migrations only go forward; restore a backup instead.");
 }

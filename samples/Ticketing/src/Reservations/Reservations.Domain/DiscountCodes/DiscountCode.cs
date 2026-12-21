@@ -9,9 +9,10 @@ using Reservations.Domain.Shared.Seatings;
 namespace Reservations.Domain.DiscountCodes;
 
 /// <summary>
-/// A percentage off an order, valid in a period, at most so many redemptions, optionally for one performance only. A redemption
-/// counts when an order is paid with it as its discount, once per order. The maximum is checked when the code is applied, so
-/// orders already holding the code when the last redemption counts still get it when paid (documented race, no lock).
+/// A percentage off an order, valid in a period, at most so many redemptions, optionally for one performance only. A
+/// redemption counts when an order is paid with it as its discount, once per order. The maximum is checked when the
+/// code is applied, so orders already holding the code when the last redemption counts still get it when paid
+/// (documented race, no lock).
 /// </summary>
 public sealed partial class DiscountCode : AggregateRoot
 {
@@ -24,8 +25,16 @@ public sealed partial class DiscountCode : AggregateRoot
 #pragma warning restore CS8618
 
     private DiscountCode(
-        DiscountCodeId id, string code, int percentage, DateTimeOffset validFrom, DateTimeOffset validUntil, int maxRedemptions,
-        PerformanceId? performanceId, bool isActive, IEnumerable<OrderId> redemptions, long version)
+        DiscountCodeId id,
+        string code,
+        int percentage,
+        DateTimeOffset validFrom,
+        DateTimeOffset validUntil,
+        int maxRedemptions,
+        PerformanceId? performanceId,
+        bool isActive,
+        IEnumerable<OrderId> redemptions,
+        long version)
         : base(version)
     {
         Id = id;
@@ -83,17 +92,38 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <param name="time">The clock (the ID).</param>
     /// <returns>The code, or what is wrong.</returns>
     public static Result<DiscountCode, DiscountCodeErrors.Invalid> Create(
-        string? code, int percentage, DateTimeOffset validFrom, DateTimeOffset validUntil, int maxRedemptions, PerformanceId? performanceId, TimeProvider time)
+        string? code,
+        int percentage,
+        DateTimeOffset validFrom,
+        DateTimeOffset validUntil,
+        int maxRedemptions,
+        PerformanceId? performanceId,
+        TimeProvider time)
     {
         var normalized = code?.Trim().ToUpperInvariant() ?? string.Empty;
-        if (!CodeRegex().IsMatch(normalized)) return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.CodeInvalid);
+        if (!CodeRegex().IsMatch(normalized))
+            return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.CodeInvalid);
+
         if (percentage is < DiscountCodeConstants.MinPercentage or > DiscountCodeConstants.MaxPercentage)
             return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.PercentageOutOfRange);
-        if (validUntil <= validFrom) return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.ValidityInvalid);
+
+        if (validUntil <= validFrom)
+            return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.ValidityInvalid);
+
         if (maxRedemptions is < 1 or > DiscountCodeConstants.MaxRedemptionsLimit)
             return new DiscountCodeErrors.Invalid(DiscountCodeDefinitionProblem.MaxRedemptionsOutOfRange);
-        return new DiscountCode(DiscountCodeId.New(time), normalized, percentage, validFrom, validUntil, maxRedemptions, performanceId,
-            isActive: true, redemptions: [], version: 0);
+
+        return new DiscountCode(
+            DiscountCodeId.New(time),
+            normalized,
+            percentage,
+            validFrom,
+            validUntil,
+            maxRedemptions,
+            performanceId,
+            isActive: true,
+            redemptions: [],
+            version: 0);
     }
 
     /// <summary>Rebuilds a stored code without checks.</summary>
@@ -109,38 +139,63 @@ public sealed partial class DiscountCode : AggregateRoot
     /// <param name="version">Stored version.</param>
     /// <returns>The code.</returns>
     public static DiscountCode FromStorage(
-        DiscountCodeId id, string code, int percentage, DateTimeOffset validFrom, DateTimeOffset validUntil, int maxRedemptions,
-        PerformanceId? performanceId, bool isActive, IEnumerable<OrderId> redemptions, long version) =>
+        DiscountCodeId id,
+        string code,
+        int percentage,
+        DateTimeOffset validFrom,
+        DateTimeOffset validUntil,
+        int maxRedemptions,
+        PerformanceId? performanceId,
+        bool isActive,
+        IEnumerable<OrderId> redemptions,
+        long version) =>
         new(id, code, percentage, validFrom, validUntil, maxRedemptions, performanceId, isActive, redemptions, version);
 
     /// <summary>Stops the code from being applied; orders that hold it keep it. Idempotent.</summary>
     public void Deactivate() => IsActive = false;
 
-    /// <summary>Whether the code applies to an order of <paramref name="performanceId"/> at <paramref name="now"/>.</summary>
+    /// <summary>
+    /// Whether the code applies to an order of <paramref name="performanceId"/> at <paramref name="now"/>.
+    /// </summary>
     /// <param name="performanceId">The order's performance.</param>
     /// <param name="now">Now.</param>
     /// <returns>Success, or why not.</returns>
     public Result<DiscountCodeErrors.NotApplicable> CheckApplicableTo(PerformanceId performanceId, DateTimeOffset now)
     {
-        if (!IsActive) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Inactive);
-        if (now < ValidFrom) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.NotYetValid);
-        if (now >= ValidUntil) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Expired);
-        if (RedemptionCount >= MaxRedemptions) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Exhausted);
-        if (PerformanceId is { } only && only != performanceId) return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.OtherPerformance);
+        if (!IsActive)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Inactive);
+
+        if (now < ValidFrom)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.NotYetValid);
+
+        if (now >= ValidUntil)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Expired);
+
+        if (RedemptionCount >= MaxRedemptions)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.Exhausted);
+
+        if (PerformanceId is { } only && only != performanceId)
+            return new DiscountCodeErrors.NotApplicable(DiscountCodeProblem.OtherPerformance);
+
         return Result.Ok();
     }
 
-    /// <summary>Where the code stands at <paramref name="now"/>: deactivated first, then its validity, then its redemptions.</summary>
+    /// <summary>
+    /// Where the code stands at <paramref name="now"/>: deactivated first, then its validity, then its redemptions.
+    /// </summary>
     /// <param name="now">Now.</param>
     /// <returns>The status.</returns>
     public DiscountCodeStatus StatusAt(DateTimeOffset now)
     {
         if (!IsActive)
             return DiscountCodeStatus.Deactivated;
+
         if (now >= ValidUntil)
             return DiscountCodeStatus.Expired;
+
         if (now < ValidFrom)
             return DiscountCodeStatus.Scheduled;
+
         return RemainingRedemptions == 0 ? DiscountCodeStatus.Exhausted : DiscountCodeStatus.Active;
     }
 

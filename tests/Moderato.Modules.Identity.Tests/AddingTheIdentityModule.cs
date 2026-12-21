@@ -8,12 +8,13 @@ using Microsoft.Extensions.Options;
 namespace Moderato.Modules.Identity.Tests;
 
 /// <summary>
-/// The identity module's first slice (ADR-0036, #161): ASP.NET Core Identity accounts (<see cref="IdentityUser"/>) on EF Core,
-/// in the module's own schema <c>identity</c>, ready for the BFF's local sign-in.
+/// The identity module's first slice (ADR-0036, #161): ASP.NET Core Identity accounts (<see cref="IdentityUser"/>) on
+/// EF Core, in the module's own schema <c>identity</c>, ready for the BFF's local sign-in.
 /// </summary>
 public sealed class AddingTheIdentityModule
 {
-    private const string ConnectionString = "Server=localhost;Database=identity-tests;Integrated Security=true;TrustServerCertificate=true";
+    private const string ConnectionString = "Server=localhost;Database=identity-tests;Integrated "
+        + "Security=true;TrustServerCertificate=true";
 
     [Fact]
     public void The_module_registers_Identity_with_the_sign_in_manager_and_password_reset_tokens()
@@ -27,7 +28,9 @@ public sealed class AddingTheIdentityModule
         Assert.True(users.SupportsUserLockout);
         Assert.True(users.SupportsUserLogin);
         Assert.True(users.SupportsUserClaim);
-        Assert.Contains(TokenOptions.DefaultProvider, services.GetRequiredService<IOptions<IdentityOptions>>().Value.Tokens.ProviderMap.Keys);
+        Assert.Contains(
+            TokenOptions.DefaultProvider,
+            services.GetRequiredService<IOptions<IdentityOptions>>().Value.Tokens.ProviderMap.Keys);
     }
 
     [Fact]
@@ -47,7 +50,8 @@ public sealed class AddingTheIdentityModule
     {
         using var services = Build(identity => identity.UseSqlServer(ConnectionString));
         using var scope = services.CreateScope();
-        var login = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Model.FindEntityType(typeof(IdentityUserLogin<string>))!;
+        var login = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Model.FindEntityType(
+            typeof(IdentityUserLogin<string>))!;
 
         Assert.Equal(128, login.FindProperty(nameof(IdentityUserLogin<string>.LoginProvider))!.GetMaxLength());
         Assert.Equal(256, login.FindProperty(nameof(IdentityUserLogin<string>.ProviderKey))!.GetMaxLength());
@@ -65,7 +69,10 @@ public sealed class AddingTheIdentityModule
             new() { ["ConnectionStrings:Default"] = ConnectionString });
         using var scope = services.CreateScope();
 
-        Assert.Contains("identity-tests", scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(), StringComparison.Ordinal);
+        Assert.Contains(
+            "identity-tests",
+            scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -73,13 +80,22 @@ public sealed class AddingTheIdentityModule
     {
         using var services = Build(
             identity => identity.UseSqlServerConnectionString("Identity", fallbackName: "Default"),
-            new() { ["ConnectionStrings:Default"] = "Server=localhost;Database=default-database;Integrated Security=true", ["ConnectionStrings:Identity"] = ConnectionString });
+            new()
+            {
+                ["ConnectionStrings:Default"] = "Server=localhost;Database=default-database;Integrated Security=true",
+                ["ConnectionStrings:Identity"] = ConnectionString
+            });
         using var scope = services.CreateScope();
 
-        Assert.Contains("identity-tests", scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(), StringComparison.Ordinal);
+        Assert.Contains(
+            "identity-tests",
+            scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(),
+            StringComparison.Ordinal);
     }
 
-    private static ServiceProvider Build(Action<IdentityModuleBuilder> configure, Dictionary<string, string?>? settings = null)
+    private static ServiceProvider Build(
+        Action<IdentityModuleBuilder> configure,
+        Dictionary<string, string?>? settings = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         if (settings is not null)

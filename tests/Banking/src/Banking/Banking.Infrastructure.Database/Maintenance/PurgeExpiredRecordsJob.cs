@@ -11,7 +11,10 @@ public sealed record PurgeExpiredRecordsArgs;
 /// Recurring in host scope: deletes expired idempotency records and inbox rows older than
 /// <see cref="InboxRetention"/> (redeliveries come within minutes; a month is ample). Neither table is tenant-owned.
 /// </summary>
-public sealed class PurgeExpiredRecordsJob(BankingDbContext db, TimeProvider time) : IJob<PurgeExpiredRecordsArgs>
+public sealed class PurgeExpiredRecordsJob(
+    BankingDbContext db,
+    TimeProvider time
+) : IJob<PurgeExpiredRecordsArgs>
 {
     /// <summary>The job name and recurring ID.</summary>
     public static string Name => "banking.purge-expired-records";
@@ -20,7 +23,10 @@ public sealed class PurgeExpiredRecordsJob(BankingDbContext db, TimeProvider tim
     public static readonly TimeSpan InboxRetention = TimeSpan.FromDays(30);
 
     /// <inheritdoc />
-    public async Task<JobOutcome> ExecuteAsync(PurgeExpiredRecordsArgs args, JobContext context, CancellationToken cancellationToken)
+    public async Task<JobOutcome> ExecuteAsync(
+        PurgeExpiredRecordsArgs args,
+        JobContext context,
+        CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         await db.DeleteExpiredIdempotencyRecordsAsync(now, batchSize: 1000, cancellationToken);

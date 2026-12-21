@@ -14,13 +14,18 @@ using Reservations.Domain.Shared.DiscountCodes.Errors;
 
 namespace Reservations.Api.DiscountCodes;
 
-/// <summary><c>POST /api/reservations/discount-codes</c> with <c>Idempotency-Key</c>: creates a discount code.</summary>
+/// <summary>
+/// <c>POST /api/reservations/discount-codes</c> with <c>Idempotency-Key</c>: creates a discount code.
+/// </summary>
 public sealed class CreateDiscountCodeEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/discount-codes",
-            ([FromBody] CreateDiscountCodeRequest request, [FromServices] CreateDiscountCodeHandler handler, CancellationToken cancellationToken) =>
+            (
+                [FromBody] CreateDiscountCodeRequest request,
+                [FromServices] CreateDiscountCodeHandler handler,
+                CancellationToken cancellationToken) =>
                 handler.HandleAsync(request, cancellationToken).ToCreated(
                     "GetDiscountCode",
                     ok => new { discountCodeId = ok.DiscountCodeId },
@@ -30,10 +35,13 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
                         _ => Problems.From(error),
                     }))
            .WithName("CreateDiscountCode")
-           .WithSummary("Creates a discount code: percentage, validity, maximum of redemptions, optionally for one performance.")
+           .WithSummary(
+               "Creates a discount code: percentage, validity, maximum of redemptions, optionally for one performance.")
            .RequireAuthorization(ReservationsPermissions.DiscountsManage)
            .RequireIdempotencyKey()
-           .Audited("audit.discount-codes.created", (CreateDiscountCodeRequest request) => new() { ["code"] = request.Code })
+           .Audited(
+               "audit.discount-codes.created",
+               (CreateDiscountCodeRequest request) => new() { ["code"] = request.Code })
            .Produces<CreateDiscountCodeResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

@@ -42,9 +42,12 @@ public sealed class AuthenticatingOutboundCalls
             services: services => services.AddSingleton<IOutboundTokenProvider>(tokens).AddSingleton(tokens));
         outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.OK);
 
-        await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
 
-        Assert.Equal(["Bearer token-1", "Bearer token-2"], outbound.Network.Headers.Select(headers => headers["Authorization"]));
+        Assert.Equal(
+            ["Bearer token-1", "Bearer token-2"],
+            outbound.Network.Headers.Select(headers => headers["Authorization"]));
     }
 
     [Fact]
@@ -59,7 +62,10 @@ public sealed class AuthenticatingOutboundCalls
 
         await outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.DoesNotContain("the-users-own-token", outbound.Network.Headers.Single()["Authorization"], StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "the-users-own-token",
+            outbound.Network.Headers.Single()["Authorization"],
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -75,16 +81,20 @@ public sealed class AuthenticatingOutboundCalls
         Assert.Equal("Token abc", outbound.Network.Headers.Single()["Authorization"]);
     }
 
-    private sealed class FixedToken(OutboundToken token) : IOutboundTokenProvider
+    private sealed class FixedToken(
+        OutboundToken token
+    ) : IOutboundTokenProvider
     {
-        public ValueTask<OutboundToken> GetTokenAsync(string clientName, CancellationToken cancellationToken) => ValueTask.FromResult(token);
+        public ValueTask<OutboundToken> GetTokenAsync(string clientName, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(token);
     }
 
     [Fact]
     public async Task An_API_key_is_sent_in_its_header_and_read_again_for_every_call_so_a_rotated_key_takes_effect()
     {
         var key = "key-1";
-        await using var outbound = await Outbound.StartAsync(builder: client => client.AddApiKeyAuthentication("X-Api-Key", _ => key));
+        await using var outbound = await Outbound.StartAsync(
+            builder: client => client.AddApiKeyAuthentication("X-Api-Key", _ => key));
 
         await outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken);
         key = "key-2";
@@ -96,7 +106,8 @@ public sealed class AuthenticatingOutboundCalls
     [Fact]
     public async Task An_API_key_overrides_a_value_the_request_already_carried()
     {
-        await using var outbound = await Outbound.StartAsync(builder: client => client.AddApiKeyAuthentication("X-Api-Key", _ => "ours"));
+        await using var outbound = await Outbound.StartAsync(
+            builder: client => client.AddApiKeyAuthentication("X-Api-Key", _ => "ours"));
         using var request = new HttpRequestMessage(HttpMethod.Get, "orders");
         request.Headers.Add("X-Api-Key", "theirs");
 

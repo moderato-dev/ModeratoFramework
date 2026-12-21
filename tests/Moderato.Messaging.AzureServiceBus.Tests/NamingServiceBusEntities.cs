@@ -7,7 +7,9 @@ public sealed class NamingServiceBusEntities
     [Fact]
     public void Keeps_a_name_that_fits_the_limit()
     {
-        Assert.Equal("orders.payments.payment-succeeded.v1", ServiceBusNames.Fit("orders.payments.payment-succeeded.v1", ServiceBusNames.MaxSubscriptionNameLength));
+        Assert.Equal(
+            "orders.payments.payment-succeeded.v1",
+            ServiceBusNames.Fit("orders.payments.payment-succeeded.v1", ServiceBusNames.MaxSubscriptionNameLength));
     }
 
     [Fact]
@@ -23,14 +25,18 @@ public sealed class NamingServiceBusEntities
     public void Gives_the_same_short_name_on_every_machine_and_version()
     {
         // Entity names live in Azure (Bicep) and in the emulator config: the shortening must never change.
-        Assert.Equal("notifications.payments.payment-succeeded-7d849589", ServiceBusNames.Fit(Long, ServiceBusNames.MaxSubscriptionNameLength));
+        Assert.Equal(
+            "notifications.payments.payment-succeeded-7d849589",
+            ServiceBusNames.Fit(Long, ServiceBusNames.MaxSubscriptionNameLength));
     }
 
     [Fact]
     public void Gives_different_short_names_to_long_names_that_start_the_same()
     {
         var first = ServiceBusNames.Fit(Long, ServiceBusNames.MaxSubscriptionNameLength);
-        var second = ServiceBusNames.Fit(Long.Replace(".v1", ".v2", StringComparison.Ordinal), ServiceBusNames.MaxSubscriptionNameLength);
+        var second = ServiceBusNames.Fit(
+            Long.Replace(".v1", ".v2", StringComparison.Ordinal),
+            ServiceBusNames.MaxSubscriptionNameLength);
 
         Assert.NotEqual(first, second);
     }
@@ -39,7 +45,9 @@ public sealed class NamingServiceBusEntities
     public void Never_puts_a_separator_before_the_hash()
     {
         // The cut falls right after a '.': Service Bus names end with a letter or digit, and '.-' reads badly.
-        var shortened = ServiceBusNames.Fit("abcdefghij.abcdefghij.abcdefghij.abcdefg.klmnopqrstuvwxyz", ServiceBusNames.MaxSubscriptionNameLength);
+        var shortened = ServiceBusNames.Fit(
+            "abcdefghij.abcdefghij.abcdefghij.abcdefg.klmnopqrstuvwxyz",
+            ServiceBusNames.MaxSubscriptionNameLength);
 
         Assert.Matches("^abcdefghij\\.abcdefghij\\.abcdefghij\\.abcdefg-[0-9a-f]{8}$", shortened);
     }
@@ -49,6 +57,7 @@ public sealed class NamingServiceBusEntities
     {
         var key = new string('k', 200);
 
-        Assert.True(ServiceBusNames.Fit(key, ServiceBusNames.MaxSessionIdLength).Length <= ServiceBusNames.MaxSessionIdLength);
+        Assert.True(
+            ServiceBusNames.Fit(key, ServiceBusNames.MaxSessionIdLength).Length <= ServiceBusNames.MaxSessionIdLength);
     }
 }

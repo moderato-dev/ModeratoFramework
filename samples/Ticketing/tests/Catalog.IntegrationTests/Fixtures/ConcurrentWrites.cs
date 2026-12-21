@@ -8,7 +8,9 @@ public sealed class ConcurrentWrites
 {
     private readonly ConcurrentDictionary<PerformanceId, bool> _pending = new();
 
-    /// <summary>The next save of <paramref name="performanceId"/> meets a concurrent change saved between its load and save.</summary>
+    /// <summary>
+    /// The next save of <paramref name="performanceId"/> meets a concurrent change saved between its load and save.
+    /// </summary>
     /// <param name="performanceId">The performance.</param>
     public void Before(PerformanceId performanceId) => _pending[performanceId] = true;
 

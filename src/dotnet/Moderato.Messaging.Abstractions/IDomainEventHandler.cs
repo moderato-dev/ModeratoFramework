@@ -9,7 +9,10 @@ namespace Moderato.Messaging.Abstractions;
 /// Register with <c>m.Handles&lt;TEvent, THandler&gt;()</c>.
 /// </summary>
 /// <typeparam name="TEvent">The domain event.</typeparam>
-[SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "Handles domain events, not .NET events; the name pairs with IDomainEvent.")]
+[SuppressMessage(
+    "Naming",
+    "CA1711:Identifiers should not have incorrect suffix",
+    Justification = "Handles domain events, not .NET events; the name pairs with IDomainEvent.")]
 public interface IDomainEventHandler<in TEvent>
     where TEvent : IDomainEvent
 {

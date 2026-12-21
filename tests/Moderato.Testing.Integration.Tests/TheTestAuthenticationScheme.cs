@@ -16,7 +16,8 @@ public sealed class TheTestAuthenticationScheme
         services.AddModeratoTestAuthentication();
         await using var provider = services.BuildServiceProvider();
         var context = new DefaultHttpContext { RequestServices = provider };
-        if (userId is not null) context.Request.Headers[TestAuthenticationHeaders.UserId] = userId;
+        if (userId is not null)
+            context.Request.Headers[TestAuthenticationHeaders.UserId] = userId;
         return await context.AuthenticateAsync();
     }
 
@@ -40,7 +41,8 @@ public sealed class TheTestAuthenticationScheme
     [Fact]
     public async Task Refuses_to_run_in_Production()
     {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => AuthenticateAsync(Environments.Production, "u1"));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => AuthenticateAsync(Environments.Production, "u1"));
 
         Assert.Contains("Production", error.Message, StringComparison.Ordinal);
     }

@@ -22,10 +22,11 @@ using Moderato.ServiceDefaults;
 namespace Moderato.Testing.Integration;
 
 /// <summary>
-/// Builds a host for one module without an app (ADR-0044): the module, the platform the app's <c>Program</c> gives every module
-/// (service defaults with container validation, tenants, auditing, in-process messaging, in-memory jobs, problem details, ETags,
-/// idempotency, current user, tenant resolution), the test authentication scheme, a fake clock, and an in-memory test server.
-/// Another module's events come in as messages, so the other module is not installed. Configure before <see cref="StartAsync"/>.
+/// Builds a host for one module without an app (ADR-0044): the module, the platform the app's <c>Program</c> gives
+/// every module (service defaults with container validation, tenants, auditing, in-process messaging, in-memory jobs,
+/// problem details, ETags, idempotency, current user, tenant resolution), the test authentication scheme, a fake clock,
+/// and an in-memory test server. Another module's events come in as messages, so the other module is not installed.
+/// Configure before <see cref="StartAsync"/>.
 /// </summary>
 public sealed class ModuleHostBuilder
 {
@@ -52,7 +53,9 @@ public sealed class ModuleHostBuilder
     public static ModuleHostBuilder For<TModule>()
         where TModule : class, IModule, new() => new ModuleHostBuilder().AddModule<TModule>();
 
-    /// <summary>Adds another module the module under test needs (a subset host); installed after the earlier ones.</summary>
+    /// <summary>
+    /// Adds another module the module under test needs (a subset host); installed after the earlier ones.
+    /// </summary>
     /// <typeparam name="TModule">The module.</typeparam>
     /// <returns>This builder.</returns>
     /// <exception cref="InvalidOperationException">The module was added already, or the host started.</exception>
@@ -62,6 +65,7 @@ public sealed class ModuleHostBuilder
         EnsureNotStarted();
         if (_moduleTypes.Contains(typeof(TModule)))
             throw new InvalidOperationException($"Module {typeof(TModule).Name} is added once to a module host.");
+
         _moduleTypes.Add(typeof(TModule));
         _modules.Add(builder => builder.AddModule<TModule>());
         return this;
@@ -79,14 +83,18 @@ public sealed class ModuleHostBuilder
         return this;
     }
 
-    /// <summary>Overrides <c>ConnectionStrings:{name}</c>, e.g. with a <see cref="TestDatabase.ConnectionString"/>.</summary>
+    /// <summary>
+    /// Overrides <c>ConnectionStrings:{name}</c>, e.g. with a <see cref="TestDatabase.ConnectionString"/>.
+    /// </summary>
     /// <param name="name">The connection string name the module reads.</param>
     /// <param name="connectionString">The connection string.</param>
     /// <returns>This builder.</returns>
     public ModuleHostBuilder WithConnectionString(string name, string connectionString) =>
         WithSetting($"ConnectionStrings:{name}", connectionString);
 
-    /// <summary>The tenants of the host (<c>Moderato:MultiTenancy:Tenants</c>). Default: none (a host without tenants).</summary>
+    /// <summary>
+    /// The tenants of the host (<c>Moderato:MultiTenancy:Tenants</c>). Default: none (a host without tenants).
+    /// </summary>
     /// <param name="tenantIds">The tenant ids, e.g. <c>"acme"</c>.</param>
     /// <returns>This builder.</returns>
     public ModuleHostBuilder WithTenants(params string[] tenantIds)
@@ -103,13 +111,17 @@ public sealed class ModuleHostBuilder
     public ModuleHostBuilder WithCultures(params string[] cultures)
     {
         ArgumentNullException.ThrowIfNull(cultures);
-        if (cultures.Length == 0) throw new ArgumentException("At least one culture.", nameof(cultures));
+        if (cultures.Length == 0)
+            throw new ArgumentException("At least one culture.", nameof(cultures));
+
         EnsureNotStarted();
         _cultures = cultures;
         return this;
     }
 
-    /// <summary>Replaces every registration of <typeparamref name="TService"/> with one instance, e.g. a fake for a port.</summary>
+    /// <summary>
+    /// Replaces every registration of <typeparamref name="TService"/> with one instance, e.g. a fake for a port.
+    /// </summary>
     /// <typeparam name="TService">The service type.</typeparam>
     /// <param name="implementation">The instance; a singleton from now on.</param>
     /// <returns>This builder.</returns>
@@ -149,7 +161,9 @@ public sealed class ModuleHostBuilder
         return this;
     }
 
-    /// <summary>Builds and starts the host, so a module that cannot be composed fails here and not in the first test.</summary>
+    /// <summary>
+    /// Builds and starts the host, so a module that cannot be composed fails here and not in the first test.
+    /// </summary>
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <returns>The running host; dispose it.</returns>
     public async Task<ModuleHost> StartAsync(CancellationToken cancellationToken)
@@ -168,8 +182,10 @@ public sealed class ModuleHostBuilder
         builder.Services.AddModeratoAuditing();
         builder.AddModeratoMessaging(messaging => messaging.UseInProcess());
         builder.AddModeratoJobs(jobs => jobs.UseInMemory(options => options.IsWorkerEnabled = false));
-        foreach (var addModule in _modules) addModule(builder);
-        foreach (var configure in _hostConfigurations) configure(builder);
+        foreach (var addModule in _modules)
+            addModule(builder);
+        foreach (var configure in _hostConfigurations)
+            configure(builder);
 
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
@@ -181,7 +197,8 @@ public sealed class ModuleHostBuilder
         builder.Services.RemoveAll<TimeProvider>();
         builder.Services.AddSingleton<TimeProvider>(time);
         OutboundCalls.RefuseRealCalls(builder.Services);
-        foreach (var configure in _services) configure(builder.Services);
+        foreach (var configure in _services)
+            configure(builder.Services);
 
         var app = builder.Build();
         app.UseModeratoServiceDefaults();
@@ -227,7 +244,8 @@ public sealed class ModuleHostBuilder
         if (_isStarted)
         {
             throw new InvalidOperationException(
-                "The module host has started; settings, modules and services are fixed. Configure the builder before StartAsync.");
+                "The module host has started; settings, modules and services are fixed. Configure the builder before "
+                + "StartAsync.");
         }
     }
 }

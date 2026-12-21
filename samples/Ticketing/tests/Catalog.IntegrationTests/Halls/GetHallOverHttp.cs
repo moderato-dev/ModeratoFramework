@@ -5,7 +5,9 @@ using Moderato.Testing.Integration;
 namespace Catalog.IntegrationTests.Halls;
 
 [Trait("Category", "slow")]
-public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
+public sealed class GetHallOverHttp(
+    CatalogApi api
+) : IClassFixture<CatalogApi>
 {
     [Fact]
     public async Task A_hall_is_read_with_its_version_as_ETag_and_HEAD_answers_without_a_body()
@@ -29,7 +31,10 @@ public sealed class GetHallOverHttp(CatalogApi api) : IClassFixture<CatalogApi>
         var hallId = await manager.CreateHallAsync();
         using var first = await manager.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}");
 
-        using var second = await manager.SendAsync(HttpMethod.Get, $"/api/catalog/halls/{hallId}", configure: request => request.WithIfNoneMatch(first.AssertETag()));
+        using var second = await manager.SendAsync(
+            HttpMethod.Get,
+            $"/api/catalog/halls/{hallId}",
+            configure: request => request.WithIfNoneMatch(first.AssertETag()));
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
     }

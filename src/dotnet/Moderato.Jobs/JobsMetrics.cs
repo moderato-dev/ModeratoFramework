@@ -2,7 +2,10 @@ using System.Diagnostics.Metrics;
 
 namespace Moderato.Jobs;
 
-/// <summary>The runtime's instruments (<see cref="JobsTelemetry"/>), from the host's <see cref="IMeterFactory"/> when registered.</summary>
+/// <summary>
+/// The runtime's instruments (<see cref="JobsTelemetry"/>), from the host's <see cref="IMeterFactory"/> when
+/// registered.
+/// </summary>
 internal sealed class JobsMetrics : IDisposable
 {
     private readonly Meter _meter;
@@ -17,9 +20,15 @@ internal sealed class JobsMetrics : IDisposable
     {
         _isOwned = factory is null;
         _meter = factory?.Create(JobsTelemetry.MeterName) ?? new Meter(JobsTelemetry.MeterName);
-        _executed = _meter.CreateCounter<long>(JobsTelemetry.ExecutedInstrument, "{attempt}", "Job attempts that succeeded.");
+        _executed = _meter.CreateCounter<long>(
+            JobsTelemetry.ExecutedInstrument,
+            "{attempt}",
+            "Job attempts that succeeded.");
         _failed = _meter.CreateCounter<long>(JobsTelemetry.FailedInstrument, "{attempt}", "Job attempts that failed.");
-        _retried = _meter.CreateCounter<long>(JobsTelemetry.RetriedInstrument, "{attempt}", "Failed job attempts that will be retried.");
+        _retried = _meter.CreateCounter<long>(
+            JobsTelemetry.RetriedInstrument,
+            "{attempt}",
+            "Failed job attempts that will be retried.");
         _dead = _meter.CreateCounter<long>(JobsTelemetry.DeadInstrument, "{job}", "Jobs that will never run again.");
         _duration = _meter.CreateHistogram<double>(JobsTelemetry.DurationInstrument, "s", "Duration of a job attempt.");
     }
@@ -49,7 +58,10 @@ internal sealed class JobsMetrics : IDisposable
             _failed.Add(1, name);
         }
 
-        _duration.Record(duration.TotalSeconds, name, new KeyValuePair<string, object?>(JobsTelemetry.OutcomeTag, OutcomeName(outcome.Kind)));
+        _duration.Record(
+            duration.TotalSeconds,
+            name,
+            new KeyValuePair<string, object?>(JobsTelemetry.OutcomeTag, OutcomeName(outcome.Kind)));
     }
 
     public static string OutcomeName(JobAttemptOutcomeKind kind) => kind switch

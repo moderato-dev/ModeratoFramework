@@ -8,11 +8,14 @@ using Moderato.Idempotency.Abstractions;
 namespace Moderato.AspNetCore.Idempotency;
 
 /// <summary>
-/// Fails the start outside Development when an idempotent endpoint of a module (<c>MapModules()</c>) has no store keyed by
-/// its module name: it would silently use the default store, whose claim does not commit with the module's changes.
+/// Fails the start outside Development when an idempotent endpoint of a module (<c>MapModules()</c>) has no store keyed
+/// by its module name: it would silently use the default store, whose claim does not commit with the module's changes.
 /// Runs after the server started (<see cref="IHostedLifecycleService.StartedAsync"/>), when every endpoint is mapped.
 /// </summary>
-internal sealed class IdempotencyStoreCheck(IServiceProvider services, IHostEnvironment environment) : IHostedLifecycleService
+internal sealed class IdempotencyStoreCheck(
+    IServiceProvider services,
+    IHostEnvironment environment
+) : IHostedLifecycleService
 {
     public Task StartingAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -32,15 +35,19 @@ internal sealed class IdempotencyStoreCheck(IServiceProvider services, IHostEnvi
                 && endpoint.Metadata.GetMetadata<IdempotencyStoreMetadata>() is null
                 && endpoint.Metadata.GetMetadata<ModuleEndpointMetadata>() is { } module
                 && !keyed.IsKeyedService(typeof(IIdempotencyStore), module.ModuleName))
-            .Select(endpoint => $"{Describe(endpoint)} of module '{endpoint.Metadata.GetRequiredMetadata<ModuleEndpointMetadata>().ModuleName}'")
+            .Select(
+                endpoint => $"{Describe(endpoint)} of module "
+                    + $"'{endpoint.Metadata.GetRequiredMetadata<ModuleEndpointMetadata>().ModuleName}'")
             .ToList();
 
         return offenders.Count == 0
             ? Task.CompletedTask
             : throw new InvalidOperationException(
-                "Idempotent endpoints of a module need the module's own store, so the key commits with the module's changes: "
+                "Idempotent endpoints of a module need the module's own store, so the key commits with the module's "
+                + "changes: "
                 + string.Join("; ", offenders)
-                + ". Register it in the module's Install, e.g. services.AddEntityFrameworkIdempotency<TDbContext>(Name) "
+                + ". Register it in the module's Install, e.g. "
+                    + "services.AddEntityFrameworkIdempotency<TDbContext>(Name) "
                 + "(Moderato.EntityFrameworkCore.Idempotency). Only in Development the default store is used instead.");
     }
 

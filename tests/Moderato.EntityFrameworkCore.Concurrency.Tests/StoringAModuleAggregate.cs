@@ -14,7 +14,9 @@ namespace Moderato.EntityFrameworkCore.Concurrency.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StoringAModuleAggregate(BankingDatabase database) : IClassFixture<BankingDatabase>
+public sealed class StoringAModuleAggregate(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>
 {
     private static readonly TenantId Acme = TenantId.From("acme");
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
@@ -34,13 +36,17 @@ public sealed class StoringAModuleAggregate(BankingDatabase database) : IClassFi
     private async Task<CustomerAccounts?> GetAsync(TenantId tenantId, CustomerId customerId)
     {
         await using var scope = database.CreateScope(tenantId);
-        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().GetAsync(customerId, Cancellation);
+        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().GetAsync(
+            customerId,
+            Cancellation);
     }
 
     private async Task<Result<ConcurrencyConflictError>> SaveAsync(TenantId tenantId, CustomerAccounts customer)
     {
         await using var scope = database.CreateScope(tenantId);
-        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().SaveAsync(customer, Cancellation);
+        return await scope.ServiceProvider.GetRequiredService<CustomerAccountsRepository>().SaveAsync(
+            customer,
+            Cancellation);
     }
 
     [Fact]

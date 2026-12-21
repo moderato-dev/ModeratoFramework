@@ -7,11 +7,12 @@ namespace Banking.Application.Customers.EventHandlers;
 
 // <snippet:record-account-opened>
 /// <summary>
-/// Subscriber of <c>banking.account-opened.v1</c> (inbox: once per message). Records the customer's primary account: a second
-/// aggregate, so its own transaction after the one that opened the account.
+/// Subscriber of <c>banking.account-opened.v1</c> (inbox: once per message). Records the customer's primary account: a
+/// second aggregate, so its own transaction after the one that opened the account.
 /// </summary>
-public sealed class RecordAccountOpened(ICustomerRepository customers)
-    : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
+public sealed class RecordAccountOpened(
+    ICustomerRepository customers
+) : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
 {
     /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(
@@ -20,11 +21,16 @@ public sealed class RecordAccountOpened(ICustomerRepository customers)
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var customer = await customers.GetAsync(integrationEvent.CustomerId, cancellationToken);
         if (customer is null)
-            return MessageOutcome.From(new CustomerErrors.NotFound(integrationEvent.CustomerId));   // NotFoundError: rejected (dead letter)
+            // NotFoundError: rejected (dead letter)
+            return MessageOutcome.From(new CustomerErrors.NotFound(integrationEvent.CustomerId));
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError: retried (reload, run again)
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From   // ConcurrencyError: retried (reload, run again)
+        );
     }
 }
 // </snippet:record-account-opened>

@@ -4,7 +4,11 @@ namespace Catalog.Domain.Shared.Performances.Errors;
 
 /// <summary>Why PutPerformanceOnSale fails.</summary>
 public union PutPerformanceOnSaleError(
-    PerformanceErrors.NotFound, PerformanceErrors.NotDraft, PerformanceErrors.StartNotInFuture, PerformanceErrors.PriceListIncomplete, ConcurrencyConflictError)
+    PerformanceErrors.NotFound,
+    PerformanceErrors.NotDraft,
+    PerformanceErrors.StartNotInFuture,
+    PerformanceErrors.PriceListIncomplete,
+    ConcurrencyConflictError)
 {
     /// <summary>Widening: a new rule error fails the build here until it is added above.</summary>
     /// <param name="error">The rule error.</param>

@@ -3,7 +3,8 @@ using System.Net;
 namespace Moderato.Http.Tests;
 
 /// <summary>
-/// Fake time drives every timeout, the backoff and the circuit: the attempt timeouts below are minutes long, so a real-clock timer would never fire within the test.
+/// Fake time drives every timeout, the backoff and the circuit: the attempt timeouts below are minutes long, so a
+/// real-clock timer would never fire within the test.
 /// </summary>
 public sealed class TimingOutAndBreaking
 {
@@ -20,7 +21,8 @@ public sealed class TimingOutAndBreaking
         });
         outbound.Network.ThenHang().Then(HttpStatusCode.OK);
 
-        var response = await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, outbound.Network.Attempts);
@@ -38,7 +40,11 @@ public sealed class TimingOutAndBreaking
         outbound.Network.ThenHang().Then(HttpStatusCode.OK);
 
         await Assert.ThrowsAsync<TimeoutException>(() =>
-            outbound.RunAsync(outbound.Client.Http.PostAsync(new Uri("orders", UriKind.Relative), content: null, TestContext.Current.CancellationToken)));
+            outbound.RunAsync(
+                outbound.Client.Http.PostAsync(
+                    new Uri("orders", UriKind.Relative),
+                    content: null,
+                    TestContext.Current.CancellationToken)));
 
         Assert.Equal(1, outbound.Network.Attempts);
     }
@@ -55,9 +61,13 @@ public sealed class TimingOutAndBreaking
         outbound.Network.OtherwiseHang();
 
         await Assert.ThrowsAsync<TimeoutException>(() =>
-            outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken)));
+            outbound.RunAsync(
+                outbound.Client.Http.GetAsync(
+                    new Uri("orders", UriKind.Relative),
+                    TestContext.Current.CancellationToken)));
 
-        // Without the total timeout all 11 attempts run. Not an exact count: the clock moves while the pipeline starts the next attempt.
+        // Without the total timeout all 11 attempts run. Not an exact count: the clock moves while the pipeline starts
+        // the next attempt.
         Assert.InRange(outbound.Network.Attempts, 1, 10);
     }
 
@@ -72,10 +82,16 @@ public sealed class TimingOutAndBreaking
         });
         outbound.Network.Otherwise(HttpStatusCode.ServiceUnavailable);
         for (var call = 0; call < 4; call++)
-            await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+            await outbound.RunAsync(
+                outbound.Client.Http.GetAsync(
+                    new Uri("orders", UriKind.Relative),
+                    TestContext.Current.CancellationToken));
 
         var open = await Assert.ThrowsAsync<OutboundCircuitOpenException>(() =>
-            outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken)));
+            outbound.RunAsync(
+                outbound.Client.Http.GetAsync(
+                    new Uri("orders", UriKind.Relative),
+                    TestContext.Current.CancellationToken)));
 
         Assert.IsAssignableFrom<HttpRequestException>(open);
         Assert.Equal(4, outbound.Network.Attempts);
@@ -90,13 +106,20 @@ public sealed class TimingOutAndBreaking
             options.CircuitBreakerMinimumThroughput = 2;
             options.CircuitBreakerBreakDuration = TimeSpan.FromSeconds(15);
         });
-        outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.ServiceUnavailable).Otherwise(HttpStatusCode.OK);
-        await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
-        await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<OutboundCircuitOpenException>(() => outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.ServiceUnavailable).Otherwise(
+            HttpStatusCode.OK);
+        await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<OutboundCircuitOpenException>(
+            () => outbound.Client.Http.GetAsync(
+                new Uri("orders", UriKind.Relative),
+                TestContext.Current.CancellationToken));
 
         outbound.Time.Advance(TimeSpan.FromSeconds(16));
-        var response = await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

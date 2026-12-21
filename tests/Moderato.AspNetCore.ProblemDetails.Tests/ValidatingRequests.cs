@@ -9,7 +9,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.ProblemDetails.Tests;
 
-/// <summary>Data annotations and binding failures: 400 in the same Problem Details shape, without a source generator.</summary>
+/// <summary>
+/// Data annotations and binding failures: 400 in the same Problem Details shape, without a source generator.
+/// </summary>
 public sealed class ValidatingRequests : IAsyncLifetime
 {
     private const string SecretInput = "secret-input-xyz";
@@ -21,7 +23,10 @@ public sealed class ValidatingRequests : IAsyncLifetime
     {
         _app = await BankingApi.StartAsync(app =>
         {
-            app.MapMethods("/banking/customers/eligible", [HttpMethods.Query], (PageRequest query) => TypedResults.Ok(query));
+            app.MapMethods(
+                "/banking/customers/eligible",
+                [HttpMethods.Query],
+                (PageRequest query) => TypedResults.Ok(query));
             app.MapGet("/banking/accounts/{accountId}", (Guid accountId) => TypedResults.Ok(accountId));
         });
         _client = _app.GetTestClient();
@@ -55,7 +60,15 @@ public sealed class ValidatingRequests : IAsyncLifetime
     [Fact]
     public async Task Nested_objects_and_list_items_are_named_by_their_path()
     {
-        using var response = await OpenAccountAsync(new { name = "Holiday", holders = new[] { new { email = "jan@example.com" }, new { email = "not a mail" } } });
+        using var response = await OpenAccountAsync(
+            new
+            {
+                name = "Holiday",
+                holders = new[] {
+                new { email = "jan@example.com" },
+                new { email = "not a mail" }
+            }
+            });
 
         var problem = await response.AssertValidationProblemAsync("Holders[1].Email");
         Assert.Single(problem.Errors);
@@ -64,7 +77,9 @@ public sealed class ValidatingRequests : IAsyncLifetime
     [Fact]
     public async Task Contracts_of_other_assemblies_are_validated()
     {
-        using var request = new HttpRequestMessage(HttpMethod.Query, new Uri("/banking/customers/eligible", UriKind.Relative))
+        using var request = new HttpRequestMessage(
+            HttpMethod.Query,
+            new Uri("/banking/customers/eligible", UriKind.Relative))
         {
             Content = JsonContent.Create(new { page = 1, pageSize = 500 }),
         };
@@ -77,7 +92,8 @@ public sealed class ValidatingRequests : IAsyncLifetime
     [Fact]
     public async Task Valid_request_reaches_the_handler()
     {
-        using var response = await OpenAccountAsync(new { name = "Holiday", holders = new[] { new { email = "jan@example.com" } } });
+        using var response = await OpenAccountAsync(
+            new { name = "Holiday", holders = new[] { new { email = "jan@example.com" } } });
 
         await response.AssertCreatedAsync();
     }
@@ -109,7 +125,9 @@ public sealed class ValidatingRequests : IAsyncLifetime
     [Fact]
     public async Task Unparsable_route_value_is_a_400_problem()
     {
-        using var response = await _client.GetAsync(new Uri($"/banking/accounts/{SecretInput}", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await _client.GetAsync(
+            new Uri($"/banking/accounts/{SecretInput}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest);
         Assert.DoesNotContain(SecretInput, await ReadAsync(response), StringComparison.Ordinal);
@@ -122,7 +140,10 @@ public sealed class ValidatingRequests : IAsyncLifetime
     }
 
     private Task<HttpResponseMessage> OpenAccountAsync(HttpContent content) =>
-        _client.PostAsync(new Uri("/banking/customers/1/accounts", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        _client.PostAsync(
+            new Uri("/banking/customers/1/accounts", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
     private static Task<string> ReadAsync(HttpResponseMessage response) =>
         response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);

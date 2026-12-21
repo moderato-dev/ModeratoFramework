@@ -13,10 +13,17 @@ namespace Banking.Application.Contracts.Accounts;
 /// <param name="CustomerId">Its holder.</param>
 /// <param name="OpenedAt">When it was opened.</param>
 /// <param name="IsFirstAccount">Whether it is the customer's first open account.</param>
-public sealed record AccountOpenedIntegrationEvent(AccountId AccountId, CustomerId CustomerId, DateTimeOffset OpenedAt, bool IsFirstAccount)
+public sealed record AccountOpenedIntegrationEvent(
+    AccountId AccountId,
+    CustomerId CustomerId,
+    DateTimeOffset OpenedAt,
+    bool IsFirstAccount)
     : IIntegrationEvent<AccountOpenedIntegrationEvent>
 {
-    /// <summary>The wire name: <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>; a breaking body change is a new type with <c>.v2</c>.</summary>
+    /// <summary>
+    /// The wire name: <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>; a breaking body change is a new type with
+    /// <c>.v2</c>.
+    /// </summary>
     public static string MessageType => "banking.account-opened.v1";
 }
 // </snippet:account-opened-integration-event>

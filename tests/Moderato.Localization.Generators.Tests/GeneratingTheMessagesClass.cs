@@ -14,7 +14,10 @@ public sealed class GeneratingTheMessagesClass
     [Fact]
     public void Json_files_outside_a_locales_folder_are_not_locale_files()
     {
-        var run = GeneratorHarness.Run("namespace Banking;", ("/src/Banking/appsettings.json", "{}"), ("/src/Banking/config/en.json", "{}"));
+        var run = GeneratorHarness.Run(
+            "namespace Banking;",
+            ("/src/Banking/appsettings.json", "{}"),
+            ("/src/Banking/config/en.json", "{}"));
 
         Assert.Empty(run.HintNames);
     }
@@ -42,10 +45,22 @@ public sealed class GeneratingTheMessagesClass
     {
         var source = Samples.Run().Source;
 
-        Assert.Contains("public const string AccountsMaxReached = \"accounts.max-reached\";", source, StringComparison.Ordinal);
-        Assert.Contains("public const string AccountsNameInvalid = \"accounts.name-invalid\";", source, StringComparison.Ordinal);
-        Assert.Contains("public const string AuditAccountsOpened = \"audit.accounts.opened\";", source, StringComparison.Ordinal);
-        Assert.Contains("/// <summary><c>accounts.max-reached</c>: At most {maximum} accounts; you have {actual}.</summary>", source, StringComparison.Ordinal);
+        Assert.Contains(
+            "public const string AccountsMaxReached = \"accounts.max-reached\";",
+            source,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "public const string AccountsNameInvalid = \"accounts.name-invalid\";",
+            source,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "public const string AuditAccountsOpened = \"audit.accounts.opened\";",
+            source,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "/// <summary><c>accounts.max-reached</c>: At most {maximum} accounts; you have {actual}.</summary>",
+            source,
+            StringComparison.Ordinal);
         Assert.DoesNotContain("@accounts", source, StringComparison.Ordinal);
     }
 
@@ -79,7 +94,10 @@ public sealed class GeneratingTheMessagesClass
         var source = Samples.Run().Source;
 
         Assert.Contains("[\"reason\"] = SelectKey(e.Reason),", source, StringComparison.Ordinal);
-        Assert.Contains("global::Banking.Accounts.AccountNameProblem.TooLong => \"tooLong\",", source, StringComparison.Ordinal);
+        Assert.Contains(
+            "global::Banking.Accounts.AccountNameProblem.TooLong => \"tooLong\",",
+            source,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -104,7 +122,8 @@ public sealed class GeneratingTheMessagesClass
     public void Error_without_parameters_gets_an_empty_dictionary()
     {
         var run = GeneratorHarness.Run(
-            "public sealed record CustomerBlockedError() : Moderato.Results.DomainError(\"accounts.customer-blocked\");",
+            "public sealed record CustomerBlockedError() : "
+            + "Moderato.Results.DomainError(\"accounts.customer-blocked\");",
             (Samples.EnglishPath, """{ "accounts.customer-blocked": "This customer is blocked." }"""));
 
         Assert.Contains("global::CustomerBlockedError => NoParameters,", run.Source, StringComparison.Ordinal);
@@ -148,8 +167,8 @@ public sealed class GeneratingTheMessagesClass
             ],
             [(Samples.EnglishPath, Samples.English.Replace(
                 "\"audit.accounts.opened\"",
-                "\"accounts.customer-blocked\": \"Blocked & <done>.\", \"customers.place\": \"{place} {kind} {note}\", " +
-                "\"customers.internal\": \"{count}\", \"customers.nested\": \"{count}\", \"audit.accounts.opened\"",
+                "\"accounts.customer-blocked\": \"Blocked & <done>.\", \"customers.place\": \"{place} {kind} {note}\", "
+                + "\"customers.internal\": \"{count}\", \"customers.nested\": \"{count}\", \"audit.accounts.opened\"",
                 StringComparison.Ordinal))]);
 
         Assert.Empty(run.GeneratorDiagnostics);
@@ -162,7 +181,11 @@ public sealed class GeneratingTheMessagesClass
     {
         var compilation = GeneratorHarness.CreateCompilation(["namespace Banking;"], isReferencingResults: false);
         var driver = GeneratorHarness.CreateDriver([GeneratorHarness.Text(Samples.EnglishPath, """{ "a.b": "x" }""")])
-            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+            .RunGeneratorsAndUpdateCompilation(
+                compilation,
+                out var output,
+                out _,
+                TestContext.Current.CancellationToken);
         var run = new GeneratorRun(driver, output);
 
         Assert.DoesNotContain("GetParameters", run.Source, StringComparison.Ordinal);

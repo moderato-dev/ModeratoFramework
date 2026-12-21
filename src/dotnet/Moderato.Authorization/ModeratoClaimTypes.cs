@@ -9,11 +9,15 @@ public static class ModeratoClaimTypes
     public const string Permission = "permission";
 
     /// <summary>
-    /// The user ID of <c>ICurrentUser</c> (Moderato.Context adds it to the principal, from <c>CurrentUserOptions.UserIdClaimTypes</c>):
-    /// read first, so an owner rule sees the same ID over HTTP, in a message and in a job.
+    /// The user ID of <c>ICurrentUser</c> (Moderato.Context adds it to the principal, from
+    /// <c>CurrentUserOptions.UserIdClaimTypes</c>): read first, so an owner rule sees the same ID over HTTP, in a
+    /// message and in a job.
     /// </summary>
     public const string CurrentUserId = "moderato:user-id";
 
-    /// <summary>The user ID claims, first match wins: <see cref="ClaimTypes.NameIdentifier"/>, then <c>sub</c>; the default of <c>CurrentUserOptions.UserIdClaimTypes</c>.</summary>
+    /// <summary>
+    /// The user ID claims, first match wins: <see cref="ClaimTypes.NameIdentifier"/>, then <c>sub</c>; the default of
+    /// <c>CurrentUserOptions.UserIdClaimTypes</c>.
+    /// </summary>
     public static IReadOnlyList<string> UserId { get; } = [ClaimTypes.NameIdentifier, "sub"];
 }

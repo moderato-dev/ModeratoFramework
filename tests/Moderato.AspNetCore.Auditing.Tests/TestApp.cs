@@ -9,7 +9,9 @@ using Moderato.Auditing.Primitives;
 
 namespace Moderato.AspNetCore.Auditing.Tests;
 
-/// <summary>A tiny minimal API on a <see cref="TestServer"/> with Moderato.Auditing; scopes are recorded as they begin and end.</summary>
+/// <summary>
+/// A tiny minimal API on a <see cref="TestServer"/> with Moderato.Auditing; scopes are recorded as they begin and end.
+/// </summary>
 internal sealed class TestApp : IAsyncDisposable
 {
     private readonly WebApplication _app;
@@ -25,14 +27,18 @@ internal sealed class TestApp : IAsyncDisposable
 
     public RecordingScopes Scopes { get; }
 
-    public IEnumerable<Endpoint> Endpoints => ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
+    public IEnumerable<Endpoint> Endpoints =>
+        ((IEndpointRouteBuilder)_app).DataSources.SelectMany(source => source.Endpoints);
 
-    public static async Task<TestApp> StartAsync(Action<WebApplication> map, Action<IServiceCollection>? services = null)
+    public static async Task<TestApp> StartAsync(
+        Action<WebApplication> map,
+        Action<IServiceCollection>? services = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddModeratoAuditing();
-        builder.Services.AddSingleton(provider => new RecordingScopes((IAuditScopeFactory)provider.GetRequiredService<IAuditContext>()));
+        builder.Services.AddSingleton(
+            provider => new RecordingScopes((IAuditScopeFactory)provider.GetRequiredService<IAuditContext>()));
         builder.Services.AddSingleton<IAuditScopeFactory>(provider => provider.GetRequiredService<RecordingScopes>());
         services?.Invoke(builder.Services);
         var app = builder.Build();
@@ -48,8 +54,12 @@ internal sealed class TestApp : IAsyncDisposable
     }
 }
 
-/// <summary>A hand-written spy around the real factory: which scopes began, with what, and whether they ended.</summary>
-internal sealed class RecordingScopes(IAuditScopeFactory inner) : IAuditScopeFactory
+/// <summary>
+/// A hand-written spy around the real factory: which scopes began, with what, and whether they ended.
+/// </summary>
+internal sealed class RecordingScopes(
+    IAuditScopeFactory inner
+) : IAuditScopeFactory
 {
     private readonly List<Recorded> _begun = [];
     private readonly Lock _lock = new();
@@ -58,18 +68,22 @@ internal sealed class RecordingScopes(IAuditScopeFactory inner) : IAuditScopeFac
     {
         get
         {
-            lock (_lock) return [.. _begun];
+            lock (_lock)
+                return [.. _begun];
         }
     }
 
     public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null)
     {
         var recorded = new Recorded(inner.Begin(key, parameters));
-        lock (_lock) _begun.Add(recorded);
+        lock (_lock)
+            _begun.Add(recorded);
         return recorded;
     }
 
-    internal sealed class Recorded(IAuditScope scope) : IAuditScope
+    internal sealed class Recorded(
+        IAuditScope scope
+    ) : IAuditScope
     {
         public bool IsEnded { get; private set; }
 

@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace Moderato.Messaging;
 
 /// <summary>
-/// The rule for a wire name: <c>&lt;module&gt;.&lt;kebab-name&gt;[.&lt;kebab-name&gt;].v&lt;n&gt;</c>, e.g. <c>payments.payment-succeeded.v1</c>.
-/// Stable across renames of the CLR type; a breaking change of the body is a new version.
+/// The rule for a wire name: <c>&lt;module&gt;.&lt;kebab-name&gt;[.&lt;kebab-name&gt;].v&lt;n&gt;</c>, e.g.
+/// <c>payments.payment-succeeded.v1</c>. Stable across renames of the CLR type; a breaking change of the body is a new
+/// version.
 /// </summary>
 public static partial class MessageTypeName
 {
@@ -21,7 +22,8 @@ public static partial class MessageTypeName
         if (!IsValid(messageType))
         {
             throw new ArgumentException(
-                $"{eventType.Name}.MessageType '{messageType}' is not a message type: use <module>.<kebab-name>.v<n> (payments.payment-succeeded.v1).");
+                $"{eventType.Name}.MessageType '{messageType}' is not a message type: use <module>.<kebab-name>.v<n> "
+                + "(payments.payment-succeeded.v1).");
         }
     }
 

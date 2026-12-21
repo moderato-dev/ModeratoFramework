@@ -8,7 +8,11 @@ internal static class CompilationKinds
 {
     private static readonly string[] TestFrameworks =
     [
-        "xunit.core", "xunit.v3.core", "nunit.framework", "Microsoft.VisualStudio.TestPlatform.TestFramework", "TUnit.Core",
+        "xunit.core",
+        "xunit.v3.core",
+        "nunit.framework",
+        "Microsoft.VisualStudio.TestPlatform.TestFramework",
+        "TUnit.Core",
     ];
 
     /// <summary>Assembly name ends with <c>Tests</c>, or it references a test framework.</summary>

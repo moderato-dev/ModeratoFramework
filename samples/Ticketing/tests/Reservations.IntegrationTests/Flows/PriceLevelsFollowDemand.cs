@@ -6,9 +6,14 @@ using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.Flows;
 
-/// <summary>Every 5 minutes, per tenant, the price level follows occupancy: new holds pay the new prices, existing orders keep theirs.</summary>
+/// <summary>
+/// Every 5 minutes, per tenant, the price level follows occupancy: new holds pay the new prices, existing orders keep
+/// theirs.
+/// </summary>
 [Trait("Category", "slow")]
-public sealed class PriceLevelsFollowDemand(ReservationsApi api) : IClassFixture<ReservationsApi>
+public sealed class PriceLevelsFollowDemand(
+    ReservationsApi api
+) : IClassFixture<ReservationsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -17,7 +22,8 @@ public sealed class PriceLevelsFollowDemand(ReservationsApi api) : IClassFixture
     {
         var recurring = Assert.Single(api.Jobs.Recurring, job => job.JobName == RecalculatePriceLevelsJob.Name);
 
-        Assert.Equal((JobSchedule.Every(TimeSpan.FromMinutes(5)).Expression, "Europe/Brussels", RecurringScope.PerTenant),
+        Assert.Equal(
+            (JobSchedule.Every(TimeSpan.FromMinutes(5)).Expression, "Europe/Brussels", RecurringScope.PerTenant),
             (recurring.Cron, recurring.TimeZoneId, recurring.Scope));
     }
 
@@ -33,9 +39,13 @@ public sealed class PriceLevelsFollowDemand(ReservationsApi api) : IClassFixture
         var seatMap = await late.GetSeatMapAsync(performanceId);
         var second = await late.PlaceAsync(performanceId, "S7");
 
-        Assert.Equal((PriceLevel.High, 2875), (seatMap.PriceLevel, seatMap.Prices.Single(price => price.TicketType == TicketType.Adult).PriceInCents));
+        Assert.Equal(
+            (PriceLevel.High, 2875),
+            (seatMap.PriceLevel, seatMap.Prices.Single(price => price.TicketType == TicketType.Adult).PriceInCents));
         var secondOrder = await late.GetOrderAsync(second.OrderId);
-        Assert.Equal((PriceLevel.High, 2875), (secondOrder.PriceLevel, Assert.Single(secondOrder.Lines).UnitPriceInCents));
+        Assert.Equal(
+            (PriceLevel.High, 2875),
+            (secondOrder.PriceLevel, Assert.Single(secondOrder.Lines).UnitPriceInCents));
         var firstOrder = await early.GetOrderAsync(first.OrderId);
         Assert.Equal(PriceLevel.Normal, firstOrder.PriceLevel);
         Assert.All(firstOrder.Lines, line => Assert.Equal(2500, line.UnitPriceInCents));

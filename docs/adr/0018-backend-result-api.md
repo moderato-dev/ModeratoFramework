@@ -6,6 +6,8 @@ Amendment decided 2026-12-16: error kinds + `problems.From`, guard-clause return
 
 Amendment decided 2026-12-20: endpoints answer with `ToOk`/`ToCreated`/`ToNoContent`/`ToResult` and override through `Problems` (#214)
 
+Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argument per line (MOD0108); a blank line after a guard clause (MOD0902); at most 120 columns (MOD0903) (#213)
+
 ## Context
 - ADR-0002 names `Result`, `Result<T>`, `Result<T, TError>` and union errors, not the API.
 - Owner requirement: an error must be impossible to ignore.
@@ -24,7 +26,7 @@ Amendment decided 2026-12-20: endpoints answer with `ToOk`/`ToCreated`/`ToNoCont
 |`Result<TError>`|Operation without a value (save, delete)|
 
 - No untyped `Result` and no value-only `Result<T>`: every failure has a declared error type.
-- Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match`, `Map`, `MapError`, value equality, `ToString`.
+- Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match` (named `success:` / `failure:`, one per line), `Map`, `MapError`, value equality, `ToString`.
 - Creation: implicit from a value, an error, or a marker from the static factories:
 
 |Factory|Marker|Converts to|
@@ -51,7 +53,9 @@ public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
     };
 }
 // handler
-if (opened.IsFailure) return (OpenAccountError)opened.Error;
+if (opened.IsFailure)
+    return (OpenAccountError)opened.Error;
+
 ```
 - A new rule error then fails the build in one place (the operator) instead of in every handler.
 - Handlers return early (`if (x.IsFailure) return …`); no `Bind`/`Then`/`Ensure`, no async variants.

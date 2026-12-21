@@ -12,19 +12,27 @@ public sealed class ValidatingTheAnswers
     [Fact]
     public void Complete_answers_in_the_schema_are_valid()
     {
-        Assert.Empty(Validate("""{ "$schema": "moderato-app.schema.json", "name": "Ticketing", "auth": "fake", "worker": true, "hosting": "container-apps" }"""));
+        Assert.Empty(
+            Validate(
+                """
+                { "$schema": "moderato-app.schema.json", "name": "Ticketing", "auth": "fake", "worker": true, "hosting": "container-apps" }
+                """));
     }
 
     [Fact]
     public void An_unknown_property_is_named()
     {
-        Assert.Equal(["unknown property 'colour'"], Validate("""{ "name": "Ticketing", "auth": "fake", "colour": "red" }"""));
+        Assert.Equal(
+            ["unknown property 'colour'"],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "colour": "red" }"""));
     }
 
     [Fact]
     public void A_value_of_the_wrong_type_is_named()
     {
-        Assert.Equal(["worker: expected a boolean"], Validate("""{ "name": "Ticketing", "auth": "fake", "worker": "yes" }"""));
+        Assert.Equal(
+            ["worker: expected a boolean"],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "worker": "yes" }"""));
     }
 
     [Fact]
@@ -73,13 +81,17 @@ public sealed class ValidatingTheAnswers
     [Fact]
     public void A_language_listed_twice_is_refused()
     {
-        Assert.Equal(["languages: 'en' is listed twice"], Validate("""{ "name": "Ticketing", "auth": "fake", "languages": "en,nl,en" }"""));
+        Assert.Equal(
+            ["languages: 'en' is listed twice"],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "languages": "en,nl,en" }"""));
     }
 
     [Fact]
     public void A_tenant_listed_twice_is_refused()
     {
-        Assert.Equal(["tenants: 'contoso' is listed twice"], Validate("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam,contoso" }"""));
+        Assert.Equal(
+            ["tenants: 'contoso' is listed twice"],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam,contoso" }"""));
     }
 
     [Fact]
@@ -92,7 +104,9 @@ public sealed class ValidatingTheAnswers
     [Fact]
     public void A_module_listed_twice_is_refused()
     {
-        Assert.Equal(["modules: 'Catalog' is listed twice"], Validate("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Catalog" }"""));
+        Assert.Equal(
+            ["modules: 'Catalog' is listed twice"],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "modules": "Catalog,Catalog" }"""));
     }
 
     [Theory]
@@ -100,13 +114,17 @@ public sealed class ValidatingTheAnswers
     [InlineData("Audit", "Audit")]
     public void A_module_named_like_the_app_or_Audit_is_refused(string modules, string name)
     {
-        Assert.Equal([$"modules: '{name}' is the name of the app or a framework module"], Validate($$"""{ "name": "Ticketing", "auth": "fake", "modules": "{{modules}}" }"""));
+        Assert.Equal(
+            [$"modules: '{name}' is the name of the app or a framework module"],
+            Validate($$"""{ "name": "Ticketing", "auth": "fake", "modules": "{{modules}}" }"""));
     }
 
     [Fact]
     public void A_value_that_misses_the_pattern_shows_the_pattern()
     {
-        Assert.Equal(["name: 'ticketing app' does not match ^[A-Z][A-Za-z0-9]*$"], Validate("""{ "name": "ticketing app", "auth": "fake" }"""));
+        Assert.Equal(
+            ["name: 'ticketing app' does not match ^[A-Z][A-Za-z0-9]*$"],
+            Validate("""{ "name": "ticketing app", "auth": "fake" }"""));
     }
 
     [Fact]
@@ -120,7 +138,8 @@ public sealed class ValidatingTheAnswers
     public void The_schema_uses_only_the_keywords_and_types_the_validator_checks()
     {
         var root = JsonNode.Parse(AppSchema.Load().Text)!.AsObject();
-        string[] rootKeywords = ["$schema", "$id", "title", "description", "type", "additionalProperties", "required", "properties"];
+        string[] rootKeywords =
+            ["$schema", "$id", "title", "description", "type", "additionalProperties", "required", "properties"];
         Assert.All(root.Select(k => k.Key), k => Assert.Contains(k, rootKeywords));
         Assert.Equal("object", (string?)root["type"]);
         Assert.False((bool)root["additionalProperties"]!);
@@ -128,7 +147,9 @@ public sealed class ValidatingTheAnswers
         string[] propertyKeywords = ["type", "description", "default", "enum", "pattern"];
         foreach (var (name, property) in root["properties"]!.AsObject())
         {
-            Assert.All(property!.AsObject().Select(k => k.Key).Where(k => !k.StartsWith("x-", StringComparison.Ordinal)), k => Assert.Contains(k, propertyKeywords));
+            Assert.All(
+                property!.AsObject().Select(k => k.Key).Where(k => !k.StartsWith("x-", StringComparison.Ordinal)),
+                k => Assert.Contains(k, propertyKeywords));
             Assert.Contains((string?)property["type"], CheckedTypes);
             if (property["default"] is { } fallback)
                 Assert.Null(AppSchema.Load().Find(name)!.Problem(fallback));

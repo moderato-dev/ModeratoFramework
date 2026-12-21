@@ -18,7 +18,8 @@ internal static class IdParser
         var diagnostics = new List<DiagnosticInfo>();
 
         void Report(DiagnosticDescriptor descriptor, params string[] arguments) =>
-            diagnostics.Add(new DiagnosticInfo(descriptor, location, new EquatableArray<string>([type.Name, .. arguments])));
+            diagnostics.Add(
+                new DiagnosticInfo(descriptor, location, new EquatableArray<string>([type.Name, .. arguments])));
 
         if (type.ContainingType is not null || type.IsGenericType || type.IsFileLocal)
         {
@@ -86,27 +87,38 @@ internal static class IdParser
     }
 
     /// <summary>
-    /// Whether the author wrote a <c>static New</c> with the parameters the generator would emit for <paramref name="guidKind"/>
-    /// (none for V4, one <c>System.TimeProvider</c> otherwise). Another overload does not count: the generated one is added.
+    /// Whether the author wrote a <c>static New</c> with the parameters the generator would emit for
+    /// <paramref name="guidKind"/> (none for V4, one <c>System.TimeProvider</c> otherwise). Another overload does not
+    /// count: the generated one is added.
     /// </summary>
     private static bool HasAuthorNew(INamedTypeSymbol type, IdGuidKind guidKind) =>
         type.GetMembers(NewName).OfType<IMethodSymbol>().Any(method =>
             method.IsStatic && (guidKind == IdGuidKind.V4
                 ? method.Parameters.Length == 0
                 : method.Parameters is { Length: 1 } parameters && parameters[0].Type is
-                { Name: "TimeProvider", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } }));
+                {
+                    Name: "TimeProvider",
+                    ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+                }));
 
-    /// <summary>Whether the author put a <c>System.Text.Json.Serialization.JsonConverterAttribute</c> on the type.</summary>
+    /// <summary>
+    /// Whether the author put a <c>System.Text.Json.Serialization.JsonConverterAttribute</c> on the type.
+    /// </summary>
     private static bool HasAuthorJsonConverter(INamedTypeSymbol type) =>
-        type.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == "System.Text.Json.Serialization.JsonConverterAttribute");
+        type.GetAttributes().Any(
+            attribute =>
+                attribute.AttributeClass?.ToDisplayString() == "System.Text.Json.Serialization.JsonConverterAttribute");
 
     /// <summary>The single parameter of the primary (positional) constructor, when it is named <c>Value</c>.</summary>
     private static IParameterSymbol? FindValueParameter(INamedTypeSymbol type, CancellationToken cancellationToken)
     {
         var primary = type.InstanceConstructors.FirstOrDefault(constructor =>
             constructor.Parameters.Length > 0 &&
-            constructor.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax(cancellationToken) is TypeDeclarationSyntax));
-        return primary is { Parameters.Length: 1 } && primary.Parameters[0].Name == ValueName ? primary.Parameters[0] : null;
+            constructor.DeclaringSyntaxReferences.Any(
+                reference => reference.GetSyntax(cancellationToken) is TypeDeclarationSyntax));
+        return primary is { Parameters.Length: 1 } && primary.Parameters[0].Name == ValueName
+            ? primary.Parameters[0]
+            : null;
     }
 
     private static bool HasOtherInstanceState(INamedTypeSymbol type) =>
@@ -119,27 +131,40 @@ internal static class IdParser
         });
 
     /// <summary>
-    /// The <c>GuidKind</c> constructor argument: <see langword="null"/> when absent, <see cref="IdGuidKind.None"/> when the
-    /// value is not a defined kind.
+    /// The <c>GuidKind</c> constructor argument: <see langword="null"/> when absent, <see cref="IdGuidKind.None"/> when
+    /// the value is not a defined kind.
     /// </summary>
     private static IdGuidKind? GuidKindOf(AttributeData attribute) =>
         attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value is int value
-            ? value is >= (int)IdGuidKind.V4 and <= (int)IdGuidKind.SqlServerSequential ? (IdGuidKind)value : IdGuidKind.None
+            ? value is >= (int)IdGuidKind.V4 and <= (int)IdGuidKind.SqlServerSequential
+                ? (IdGuidKind)value
+                : IdGuidKind.None
             : null;
 
-    /// <summary>The <c>Owner</c> named argument; <see langword="null"/> when absent or blank (blank: MODID009).</summary>
+    /// <summary>
+    /// The <c>Owner</c> named argument; <see langword="null"/> when absent or blank (blank: MODID009).
+    /// </summary>
     private static string? OwnerOf(AttributeData attribute) =>
-        attribute.NamedArguments.FirstOrDefault(argument => argument.Key == "Owner").Value.Value is string owner && owner.Trim().Length > 0 ? owner : null;
+        attribute.NamedArguments.FirstOrDefault(
+            argument => argument.Key == "Owner").Value.Value is string owner && owner.Trim().Length > 0 ? owner : null;
 
     private static bool HasEmptyOwner(AttributeData attribute) =>
-        attribute.NamedArguments.Any(argument => argument.Key == "Owner" && (argument.Value.Value is not string owner || owner.Trim().Length == 0));
+        attribute.NamedArguments.Any(
+            argument => argument.Key == "Owner"
+                && (argument.Value.Value is not string owner || owner.Trim().Length == 0));
 
     private static IdValueKind? KindOf(ITypeSymbol type) => type switch
     {
         { SpecialType: SpecialType.System_Int32 } => IdValueKind.Int32,
         { SpecialType: SpecialType.System_Int64 } => IdValueKind.Int64,
-        { SpecialType: SpecialType.System_String, NullableAnnotation: not NullableAnnotation.Annotated } => IdValueKind.String,
-        { Name: "Guid", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } } => IdValueKind.Guid,
+        {
+            SpecialType: SpecialType.System_String,
+            NullableAnnotation: not NullableAnnotation.Annotated
+        } => IdValueKind.String,
+        {
+            Name: "Guid",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+        } => IdValueKind.Guid,
         _ => null,
     };
 }

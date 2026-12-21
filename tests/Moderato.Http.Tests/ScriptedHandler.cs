@@ -6,7 +6,8 @@ namespace Moderato.Http.Tests;
 internal sealed class ScriptedHandler : HttpMessageHandler
 {
     private readonly Queue<Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>> _script = new();
-    private Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> _fallback = (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+    private Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> _fallback =
+        (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
 
     public List<HttpRequestMessage> Requests { get; } = [];
 
@@ -54,10 +55,16 @@ internal sealed class ScriptedHandler : HttpMessageHandler
         return this;
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
     {
         Requests.Add(request);
-        Headers.Add(request.Headers.ToDictionary(header => header.Key, header => string.Join(",", header.Value), StringComparer.OrdinalIgnoreCase));
+        Headers.Add(
+            request.Headers.ToDictionary(
+                header => header.Key,
+                header => string.Join(",", header.Value),
+                StringComparer.OrdinalIgnoreCase));
         var next = _script.Count > 0 ? _script.Dequeue() : _fallback;
         return next(request, cancellationToken);
     }

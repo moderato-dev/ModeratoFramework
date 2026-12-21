@@ -12,15 +12,20 @@ namespace Moderato.Jobs.Hangfire;
 public static class HangfireJobsBuilderExtensions
 {
     /// <summary>
-    /// Uses Hangfire (core, SQL Server storage in its own schema) as the job adapter: durable, several servers may share the
-    /// storage. Registers the storage, the adapter's ports and, unless <see cref="HangfireJobsOptions.IsServerEnabled"/> is off,
-    /// a Hangfire server with the adapter's recurring scheduler. Hangfire's static configuration is not used.
+    /// Uses Hangfire (core, SQL Server storage in its own schema) as the job adapter: durable, several servers may
+    /// share the storage. Registers the storage, the adapter's ports and, unless
+    /// <see cref="HangfireJobsOptions.IsServerEnabled"/> is off, a Hangfire server with the adapter's recurring
+    /// scheduler. Hangfire's static configuration is not used.
     /// </summary>
     /// <param name="jobs">The job runtime builder.</param>
-    /// <param name="connectionStringName">The connection string in configuration (<c>ConnectionStrings:&lt;name&gt;</c>).</param>
+    /// <param name="connectionStringName">The connection string in configuration
+    /// (<c>ConnectionStrings:&lt;name&gt;</c>).</param>
     /// <param name="configure">Schema, queues, workers, polling, shutdown.</param>
     /// <returns>The same builder, for chaining.</returns>
-    public static ModeratoJobsBuilder UseHangfire(this ModeratoJobsBuilder jobs, string connectionStringName, Action<HangfireJobsOptions>? configure = null)
+    public static ModeratoJobsBuilder UseHangfire(
+        this ModeratoJobsBuilder jobs,
+        string connectionStringName,
+        Action<HangfireJobsOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionStringName);
@@ -32,8 +37,13 @@ public static class HangfireJobsBuilderExtensions
             services.AddSingleton(options);
             services.AddSingleton(new JobProcessing(options.IsServerEnabled, IsCrossProcess: true));
             services.AddSingleton(provider => new HangfireJobsStorage(
-                ConnectionString(provider, connectionStringName), options, provider.GetRequiredService<TimeProvider>()));
-            services.AddSingleton(provider => new HangfireJobBackend(provider.GetRequiredService<HangfireJobsStorage>(), provider.GetRequiredService<TimeProvider>()));
+                ConnectionString(provider, connectionStringName),
+                options,
+                provider.GetRequiredService<TimeProvider>()));
+            services.AddSingleton(
+                provider => new HangfireJobBackend(
+                    provider.GetRequiredService<HangfireJobsStorage>(),
+                    provider.GetRequiredService<TimeProvider>()));
             services.AddSingleton<IJobBackend>(provider => provider.GetRequiredService<HangfireJobBackend>());
             services.AddSingleton<IRecurringJobBackend>(provider => provider.GetRequiredService<HangfireJobBackend>());
             services.AddSingleton(provider => new HangfireJobRunner(provider.GetRequiredService<IJobExecutor>()));
@@ -46,9 +56,11 @@ public static class HangfireJobsBuilderExtensions
             // The dashboard (MapModeratoJobsDashboard) needs these; its actions go through the adapter's filters.
             services.TryAddSingleton<IGlobalConfiguration>(_ => GlobalConfiguration.Configuration);
             services.TryAddSingleton(_ => DashboardRoutes.Routes);
-            services.TryAddSingleton<IBackgroundJobClientFactory>(provider => new DashboardClientFactory(provider.GetRequiredService<HangfireJobsStorage>()));
+            services.TryAddSingleton<IBackgroundJobClientFactory>(
+                provider => new DashboardClientFactory(provider.GetRequiredService<HangfireJobsStorage>()));
 
-            services.AddHostedService(provider => new HangfireSchemaInitializer(provider.GetRequiredService<HangfireJobsStorage>(), options));
+            services.AddHostedService(
+                provider => new HangfireSchemaInitializer(provider.GetRequiredService<HangfireJobsStorage>(), options));
             if (options.IsServerEnabled)
             {
                 services.AddHostedService(provider => new HangfireJobsServer(
@@ -66,14 +78,19 @@ public static class HangfireJobsBuilderExtensions
         provider.GetService<IConfiguration>()?.GetConnectionString(name) is { Length: > 0 } connectionString
             ? connectionString
             : throw new InvalidOperationException(
-                $"The Hangfire job adapter needs connection string 'ConnectionStrings:{name}' in the host's configuration (IConfiguration).");
+                $"The Hangfire job adapter needs connection string 'ConnectionStrings:{name}' in the host's "
+                + "configuration (IConfiguration).");
 
     private static ILogger<T> Logger<T>(IServiceProvider provider) =>
         (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<T>();
 
-    private sealed class DashboardClientFactory(HangfireJobsStorage storage) : IBackgroundJobClientFactory
+    private sealed class DashboardClientFactory(
+        HangfireJobsStorage storage
+    ) : IBackgroundJobClientFactory
     {
         public IBackgroundJobClient GetClient(JobStorage jobStorage) =>
-            ReferenceEquals(jobStorage, storage.Storage) ? storage.Client : new BackgroundJobClient(jobStorage, storage.Filters);
+            ReferenceEquals(jobStorage, storage.Storage)
+                ? storage.Client
+                : new BackgroundJobClient(jobStorage, storage.Filters);
     }
 }

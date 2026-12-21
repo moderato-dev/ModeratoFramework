@@ -11,11 +11,15 @@ namespace Banking.Application.Accounts;
 // <snippet:open-account-handler>
 // coordinates only: check input, load, call the aggregate, save.
 /// <summary>
-/// Opens an account. The rule needs the customer (blocked?) and its open accounts, read in the same use case. Two concurrent
-/// opens can both pass the count: the maximum is a business limit, not a hard invariant, so the account is its own aggregate
-/// and no customer-wide lock is taken (see the reference's README for the trade-off).
+/// Opens an account. The rule needs the customer (blocked?) and its open accounts, read in the same use case. Two
+/// concurrent opens can both pass the count: the maximum is a business limit, not a hard invariant, so the account is
+/// its own aggregate and no customer-wide lock is taken (see the reference's README for the trade-off).
 /// </summary>
-public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRepository accounts, TimeProvider time)
+public sealed class OpenAccountHandler(
+    ICustomerRepository customers,
+    IAccountRepository accounts,
+    TimeProvider time
+)
 {
     /// <summary>Opens the account.</summary>
     /// <param name="customerId">The holder.</param>
@@ -26,14 +30,17 @@ public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRe
         CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
     {
         var name = AccountName.Create(request.Name);
-        if (name.IsFailure) return (OpenAccountError)name.Error;
+        if (name.IsFailure)
+            return (OpenAccountError)name.Error;
 
         var customer = await customers.GetAsync(customerId, cancellationToken);
-        if (customer is null) return (OpenAccountError)new CustomerErrors.NotFound(customerId);
+        if (customer is null)
+            return (OpenAccountError)new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
         var opened = Account.Open(customer, openAccounts, name.Value, time);
-        if (opened.IsFailure) return (OpenAccountError)opened.Error;   // widening operator on the union
+        if (opened.IsFailure)
+            return (OpenAccountError)opened.Error;   // widening operator on the union
 
         var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
         return saved.IsFailure

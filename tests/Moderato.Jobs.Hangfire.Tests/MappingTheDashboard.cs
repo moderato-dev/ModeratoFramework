@@ -15,7 +15,8 @@ public sealed class MappingTheDashboard
 
         app.MapModeratoJobsDashboard("ops.jobs");
 
-        var endpoint = Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>());
+        var endpoint = Assert.Single(
+            ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>());
         Assert.Equal("/hangfire/{**path}", endpoint.RoutePattern.RawText);
         Assert.Equal("ops.jobs", Assert.Single(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>()).Policy);
     }
@@ -27,7 +28,8 @@ public sealed class MappingTheDashboard
 
         app.MapModeratoJobsDashboard("ops.jobs", "/ops/jobs");
 
-        var endpoint = Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>());
+        var endpoint = Assert.Single(
+            ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>());
         Assert.Equal("/ops/jobs/{**path}", endpoint.RoutePattern.RawText);
     }
 
@@ -42,7 +44,9 @@ public sealed class MappingTheDashboard
     private static WebApplication CreateApp()
     {
         var builder = WebApplication.CreateSlimBuilder();
-        builder.Configuration["ConnectionStrings:Jobs"] = "Server=localhost,1433;Database=jobs;User ID=sa;Password=unused;TrustServerCertificate=True";
+        builder.Configuration[
+            "ConnectionStrings:Jobs"] = "Server=localhost,1433;Database=jobs;User "
+                + "ID=sa;Password=unused;TrustServerCertificate=True";
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoJobs(j => j.UseHangfire("Jobs", o => o.IsServerEnabled = false));
         return builder.Build();

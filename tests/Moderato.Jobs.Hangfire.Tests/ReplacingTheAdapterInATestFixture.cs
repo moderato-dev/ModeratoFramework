@@ -4,8 +4,8 @@ using Moderato.Jobs.InMemory;
 namespace Moderato.Jobs.Hangfire.Tests;
 
 /// <summary>
-/// The host chooses the adapter in code (in-memory in Development and Testing); a test fixture that runs the production adapter
-/// replaces it after the host registered its services (<c>ConfigureTestServices</c>).
+/// The host chooses the adapter in code (in-memory in Development and Testing); a test fixture that runs the production
+/// adapter replaces it after the host registered its services (<c>ConfigureTestServices</c>).
 /// </summary>
 public sealed class ReplacingTheAdapterInATestFixture
 {
@@ -15,11 +15,17 @@ public sealed class ReplacingTheAdapterInATestFixture
         var services = new ServiceCollection();
         services.AddModeratoJobs(jobs => jobs.UseInMemory());
 
-        services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("jobs", hangfire => hangfire.IsServerEnabled = false));
+        services.ReplaceModeratoJobsAdapter(
+            jobs => jobs.UseHangfire("jobs", hangfire => hangfire.IsServerEnabled = false));
 
-        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(InMemoryJobs) || descriptor.ServiceType == typeof(InMemoryJobsOptions));
+        Assert.DoesNotContain(
+            services,
+            descriptor => descriptor.ServiceType == typeof(InMemoryJobs)
+                || descriptor.ServiceType == typeof(InMemoryJobsOptions));
         Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IJobBackend));
-        Assert.DoesNotContain(services, descriptor => descriptor.ImplementationFactory?.Method.ReturnType.Name == "InMemoryJobsWorker");
+        Assert.DoesNotContain(
+            services,
+            descriptor => descriptor.ImplementationFactory?.Method.ReturnType.Name == "InMemoryJobsWorker");
     }
 
     [Fact]
@@ -28,7 +34,8 @@ public sealed class ReplacingTheAdapterInATestFixture
         var services = new ServiceCollection();
         services.AddModeratoJobs(jobs => jobs.UseInMemory());
 
-        services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("jobs", hangfire => hangfire.IsServerEnabled = false));
+        services.ReplaceModeratoJobsAdapter(
+            jobs => jobs.UseHangfire("jobs", hangfire => hangfire.IsServerEnabled = false));
 
         var processing = services.BuildServiceProvider().GetRequiredService<JobProcessing>();
         Assert.Equal((false, true), (processing.IsEnabled, processing.IsCrossProcess));
@@ -39,7 +46,8 @@ public sealed class ReplacingTheAdapterInATestFixture
     {
         var services = new ServiceCollection();
 
-        var failure = Assert.Throws<InvalidOperationException>(() => services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("jobs")));
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("jobs")));
 
         Assert.Contains("AddModeratoJobs", failure.Message, StringComparison.Ordinal);
     }

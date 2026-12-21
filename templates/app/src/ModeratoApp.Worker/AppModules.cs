@@ -8,9 +8,9 @@ using Moderato.Modules.Audit;
 namespace ModeratoApp.Worker;
 
 /// <summary>
-/// The modules this worker host runs and the adapters of their messages and jobs (ADR-0044): Azure Service Bus and Hangfire, the
-/// adapters that cross processes; this host receives and processes, the web host (<c>Host:BackgroundWork</c> = <c>Worker</c>)
-/// only sends and enqueues.
+/// The modules this worker host runs and the adapters of their messages and jobs (ADR-0044): Azure Service Bus and
+/// Hangfire, the adapters that cross processes; this host receives and processes, the web host
+/// (<c>Host:BackgroundWork</c> = <c>Worker</c>) only sends and enqueues.
 /// </summary>
 public static class AppModules
 {
@@ -26,9 +26,9 @@ public static class AppModules
         builder.AddModeratoMessaging(messaging => messaging.UseAzureServiceBus());
         builder.AddModeratoJobs(jobs => jobs.UseHangfire(JobsConnectionStringName));
 
-        // Every module this project references (src/*/*.Module), generated at compile time: AppModules.g.cs. A subset: replace the
-        // call with the generated lines and delete the ones this host does not run (the convention tests check every subscription
-        // and job still has a host).
+        // Every module this project references (src/*/*.Module), generated at compile time: AppModules.g.cs. A subset:
+        // replace the call with the generated lines and delete the ones this host does not run (the convention tests
+        // check every subscription and job still has a host).
         builder.AddReferencedModules();
 
         // The audit module records the changes of the modules; it refuses to run without one.

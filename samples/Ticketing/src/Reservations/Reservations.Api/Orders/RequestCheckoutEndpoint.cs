@@ -13,13 +13,20 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Api.Orders;
 
-/// <summary><c>POST /api/reservations/orders/{orderId}/checkout</c>: fixes the amount and asks Payments to start a payment (idempotent for the same buyer).</summary>
+/// <summary>
+/// <c>POST /api/reservations/orders/{orderId}/checkout</c>: fixes the amount and asks Payments to start a payment
+/// (idempotent for the same buyer).
+/// </summary>
 public sealed class RequestCheckoutEndpoint : IEndpoint
 {
     /// <inheritdoc />
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/orders/{orderId}/checkout",
-            async ([FromRoute] OrderId orderId, [FromBody] RequestCheckoutRequest request, [FromServices] RequestCheckoutHandler handler, CancellationToken cancellationToken) =>
+            async (
+                [FromRoute] OrderId orderId,
+                [FromBody] RequestCheckoutRequest request,
+                [FromServices] RequestCheckoutHandler handler,
+                CancellationToken cancellationToken) =>
                 await handler.HandleAsync(orderId, request, cancellationToken).ToNoContent(error => error switch
                 {
                     OrderErrors.InvalidBuyer e => Problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
@@ -27,7 +34,8 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
                     _ => Problems.From(error),
                 }))
            .WithName("RequestCheckout")
-           .WithSummary("Checks out a pending order with the buyer's email and name: it awaits payment until its hold lapses.")
+           .WithSummary(
+               "Checks out a pending order with the buyer's email and name: it awaits payment until its hold lapses.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
            .Audited("audit.orders.checkout-requested", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)

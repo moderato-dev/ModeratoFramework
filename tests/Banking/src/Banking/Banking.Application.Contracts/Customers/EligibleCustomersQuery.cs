@@ -4,7 +4,9 @@ using Moderato.Contracts;
 namespace Banking.Application.Contracts.Customers;
 
 // <snippet:eligible-customers-query keep-docs>
-/// <summary>Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.</summary>
+/// <summary>
+/// Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.
+/// </summary>
 public sealed record EligibleCustomersQuery : PageRequest
 {
     /// <summary>Part of the name, case-insensitive.</summary>

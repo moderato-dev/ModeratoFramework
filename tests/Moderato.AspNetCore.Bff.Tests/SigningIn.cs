@@ -7,7 +7,12 @@ namespace Moderato.AspNetCore.Bff.Tests;
 
 public sealed class SigningIn
 {
-    private static readonly FakeOidcUser Jan = new("u-1", "Jan Janssens") { Email = "jan@example.test", Tenant = "acme", Roles = ["teller"] };
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan Janssens")
+    {
+        Email = "jan@example.test",
+        Tenant = "acme",
+        Roles = ["teller"]
+    };
 
     [Fact]
     public async Task Login_redirects_to_the_identity_provider_with_the_code_flow_PKCE_state_and_nonce()
@@ -19,7 +24,9 @@ public sealed class SigningIn
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var location = response.Headers.Location!;
-        Assert.Equal(app.IdentityProvider.AuthorizationEndpoint.GetLeftPart(UriPartial.Path), location.GetLeftPart(UriPartial.Path));
+        Assert.Equal(
+            app.IdentityProvider.AuthorizationEndpoint.GetLeftPart(UriPartial.Path),
+            location.GetLeftPart(UriPartial.Path));
         var query = QueryHelpers.ParseQuery(location.Query);
         Assert.Equal("code", query["response_type"].ToString());
         Assert.Equal("S256", query["code_challenge_method"].ToString());
@@ -44,7 +51,7 @@ public sealed class SigningIn
     }
 
     [Fact]
-    public async Task The_callback_sets_an_HttpOnly_Secure_SameSite_Strict_host_only_session_cookie_and_returns_to_the_return_url()
+    public async Task The_callback_sets_an_HttpOnly_Secure_SameSite_Strict_host_only_cookie_and_returns_to_the_url()
     {
         await using var app = await BffApp.StartAsync();
         using var browser = app.CreateBrowser();
@@ -52,14 +59,17 @@ public sealed class SigningIn
         using var callback = await app.SignInAsync(browser, Jan, "/accounts?page=2#top");
 
         Assert.Equal("/accounts?page=2#top", callback.Headers.Location!.OriginalString);
-        var cookie = Assert.Single(callback.Headers.GetValues("Set-Cookie"), header => header.StartsWith("__Host-bff=", StringComparison.Ordinal))
+        var cookie = Assert.Single(
+            callback.Headers.GetValues("Set-Cookie"),
+            header => header.StartsWith("__Host-bff=", StringComparison.Ordinal))
             .ToUpperInvariant();
         Assert.Contains("; SECURE", cookie, StringComparison.Ordinal);
         Assert.Contains("; HTTPONLY", cookie, StringComparison.Ordinal);
         Assert.Contains("; SAMESITE=STRICT", cookie, StringComparison.Ordinal);
         Assert.Contains("; PATH=/", cookie, StringComparison.Ordinal);
         Assert.DoesNotContain("DOMAIN=", cookie, StringComparison.Ordinal);
-        Assert.Contains("; EXPIRES=", cookie, StringComparison.Ordinal);   // persistent: the app-like sign-in survives closing the browser (ADR-0047)
+        // persistent: the app-like sign-in survives closing the browser (ADR-0047)
+        Assert.Contains("; EXPIRES=", cookie, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -71,10 +81,14 @@ public sealed class SigningIn
         using var callback = await app.SignInAsync(browser, Jan);
 
         var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
-        Assert.True(cookie.Value.Length < 4000, $"The session cookie is {cookie.Value.Length} characters: it would be split into chunks.");
+        Assert.True(
+            cookie.Value.Length < 4000,
+            $"The session cookie is {cookie.Value.Length} characters: it would be split into chunks.");
         var ticket = await app.StoredTicketAsync(browser);
         Assert.Equal(["id_token"], ticket.Properties.GetTokens().Select(token => token.Name));
-        Assert.Equal(["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission"], ticket.Principal.Claims.Select(claim => claim.Type));
+        Assert.Equal(
+            ["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission"],
+            ticket.Principal.Claims.Select(claim => claim.Type));
     }
 
     [Theory]

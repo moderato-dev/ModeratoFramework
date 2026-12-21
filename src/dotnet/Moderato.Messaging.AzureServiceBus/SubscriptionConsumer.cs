@@ -13,14 +13,19 @@ internal interface IMessageSettlement
 
     Task AbandonAsync(CancellationToken cancellationToken);
 
-    /// <summary>Lets the processor take another session now instead of waiting the idle timeout for more messages of this one.</summary>
+    /// <summary>
+    /// Lets the processor take another session now instead of waiting the idle timeout for more messages of this one.
+    /// </summary>
     void ReleaseSession();
 }
 
-/// <summary>The wait before a failed message is abandoned: Service Bus redelivers an abandoned message at once.</summary>
+/// <summary>
+/// The wait before a failed message is abandoned: Service Bus redelivers an abandoned message at once.
+/// </summary>
 /// <param name="BaseDelay">The wait after the first delivery.</param>
 /// <param name="MaxDelay">The longest wait.</param>
-/// <param name="MaxDeliveryCount">The subscription's max delivery count: the last delivery is abandoned at once (it goes to the DLQ).</param>
+/// <param name="MaxDeliveryCount">The subscription's max delivery count: the last delivery is abandoned at once (it
+/// goes to the DLQ).</param>
 internal sealed record ConsumerRetry(TimeSpan BaseDelay, TimeSpan MaxDelay, int MaxDeliveryCount)
 {
     public TimeSpan DelayBeforeAbandon(int deliveryCount)
@@ -37,9 +42,9 @@ internal sealed record ConsumerRetry(TimeSpan BaseDelay, TimeSpan MaxDelay, int 
 }
 
 /// <summary>
-/// Delivers each received message of one subscription to <see cref="IMessagePump"/> and settles it: Handled/Duplicate ⇒ complete;
-/// NoHandler/Rejected/not an envelope ⇒ dead-letter at once with the reason; exception ⇒ abandon after a backoff (the broker's max
-/// delivery count then dead-letters it).
+/// Delivers each received message of one subscription to <see cref="IMessagePump"/> and settles it: Handled/Duplicate ⇒
+/// complete; NoHandler/Rejected/not an envelope ⇒ dead-letter at once with the reason; exception ⇒ abandon after a
+/// backoff (the broker's max delivery count then dead-letters it).
 /// </summary>
 internal sealed partial class SubscriptionConsumer(
     ServiceBusSubscriptionDefinition subscription,
@@ -47,7 +52,8 @@ internal sealed partial class SubscriptionConsumer(
     ConsumerRetry retry,
     TimeProvider time,
     ServiceBusMetrics metrics,
-    ILogger logger)
+    ILogger logger
+)
 {
     private const int MaxDescriptionLength = 4096;
 
@@ -56,7 +62,11 @@ internal sealed partial class SubscriptionConsumer(
     /// <param name="settlement">Settles it.</param>
     /// <param name="stopping">The processor stops: cut a backoff short.</param>
     /// <param name="abort">The host's shutdown timeout elapsed: cancel the handler.</param>
-    public async Task ConsumeAsync(ServiceBusReceivedMessage message, IMessageSettlement settlement, CancellationToken stopping, CancellationToken abort)
+    public async Task ConsumeAsync(
+        ServiceBusReceivedMessage message,
+        IMessageSettlement settlement,
+        CancellationToken stopping,
+        CancellationToken abort)
     {
         if (!ServiceBusEnvelopes.TryRead(message, out var envelope, out var error))
         {
@@ -68,7 +78,8 @@ internal sealed partial class SubscriptionConsumer(
         DeliveryResult result;
         try
         {
-            result = await DeliverOutsideTheBrokersActivityAsync(envelope, message.DeliveryCount, abort).ConfigureAwait(false);
+            result = await DeliverOutsideTheBrokersActivityAsync(envelope, message.DeliveryCount, abort).ConfigureAwait(
+                false);
         }
         catch (Exception exception) when (!abort.IsCancellationRequested)
         {
@@ -83,7 +94,10 @@ internal sealed partial class SubscriptionConsumer(
                 metrics.Settled(subscription, ServiceBusMetrics.Completed);
                 break;
             default:
-                await DeadLetterAsync(settlement, result.Status.ToString(), result.Reason ?? result.Status.ToString()).ConfigureAwait(false);
+                await DeadLetterAsync(
+                    settlement,
+                    result.Status.ToString(),
+                    result.Reason ?? result.Status.ToString()).ConfigureAwait(false);
                 break;
         }
 
@@ -93,15 +107,28 @@ internal sealed partial class SubscriptionConsumer(
         }
     }
 
-    // The SDK's process activity (when its sources are listened to) must not become the parent: the consume activity continues the
-    // publisher's trace from the envelope's traceparent. Changing Activity.Current here does not leak to the caller (async local).
-    private async Task<DeliveryResult> DeliverOutsideTheBrokersActivityAsync(MessageEnvelope envelope, int deliveryCount, CancellationToken cancellationToken)
+    // The SDK's process activity (when its sources are listened to) must not become the parent: the consume activity
+    // continues the publisher's trace from the envelope's traceparent. Changing Activity.Current here does not leak to
+    // the caller (async local).
+    private async Task<DeliveryResult> DeliverOutsideTheBrokersActivityAsync(
+        MessageEnvelope envelope,
+        int deliveryCount,
+        CancellationToken cancellationToken)
     {
         Activity.Current = null;
-        return await pump.DeliverAsync(subscription.Subscription, envelope, deliveryCount, cancellationToken).ConfigureAwait(false);
+        return await pump.DeliverAsync(
+            subscription.Subscription,
+            envelope,
+            deliveryCount,
+            cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task AbandonAsync(IMessageSettlement settlement, MessageEnvelope envelope, int deliveryCount, Exception exception, CancellationToken stopping)
+    private async Task AbandonAsync(
+        IMessageSettlement settlement,
+        MessageEnvelope envelope,
+        int deliveryCount,
+        Exception exception,
+        CancellationToken stopping)
     {
         var delay = retry.DelayBeforeAbandon(deliveryCount);
         LogDeliveryFailed(exception, envelope.MessageId, subscription.Subscription, deliveryCount, delay);
@@ -125,9 +152,21 @@ internal sealed partial class SubscriptionConsumer(
         metrics.Settled(subscription, ServiceBusMetrics.DeadLettered);
     }
 
-    [LoggerMessage(1, LogLevel.Error, "Message {MessageId} on subscription {Subscription} is not a Moderato envelope; it is dead-lettered: {Error}")]
+    [LoggerMessage(
+        1,
+        LogLevel.Error,
+        "Message {MessageId} on subscription {Subscription} is not a Moderato envelope; it is dead-lettered: {Error}")]
     private partial void LogInvalidEnvelope(string messageId, string subscription, string error);
 
-    [LoggerMessage(2, LogLevel.Warning, "Subscription {Subscription} failed message {MessageId} (delivery {DeliveryCount}); it is abandoned after {Delay} and redelivered")]
-    private partial void LogDeliveryFailed(Exception exception, Guid messageId, string subscription, int deliveryCount, TimeSpan delay);
+    [LoggerMessage(
+        2,
+        LogLevel.Warning,
+        "Subscription {Subscription} failed message {MessageId} (delivery {DeliveryCount}); it is abandoned after "
+        + "{Delay} and redelivered")]
+    private partial void LogDeliveryFailed(
+        Exception exception,
+        Guid messageId,
+        string subscription,
+        int deliveryCount,
+        TimeSpan delay);
 }

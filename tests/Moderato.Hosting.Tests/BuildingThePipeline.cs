@@ -12,8 +12,8 @@ using Moderato.AspNetCore.MultiTenancy;
 namespace Moderato.Hosting.Tests;
 
 /// <summary>
-/// <c>UseModerato()</c> builds the pipeline in its order for what the host registered: <c>AddModeratoDefaults</c> and one line per
-/// capability (<c>AddModeratoMultiTenancy</c>, a sign-in package, <c>AddModeratoBearer</c>).
+/// <c>UseModerato()</c> builds the pipeline in its order for what the host registered: <c>AddModeratoDefaults</c> and
+/// one line per capability (<c>AddModeratoMultiTenancy</c>, a sign-in package, <c>AddModeratoBearer</c>).
 /// </summary>
 public sealed class BuildingThePipeline
 {
@@ -22,7 +22,9 @@ public sealed class BuildingThePipeline
     {
         await using var app = await TestHost.StartAsync(builder => builder.Services.AddModeratoTestAuthentication());
 
-        using var response = await app.Client().GetAsync(new Uri("/api/shop/culture", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client().GetAsync(
+            new Uri("/api/shop/culture", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
@@ -34,7 +36,11 @@ public sealed class BuildingThePipeline
         using var client = app.Client();
         client.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue("nl"));
 
-        Assert.Equal("nl", await client.GetFromJsonAsync<string>(new Uri("/api/shop/culture", UriKind.Relative), TestContext.Current.CancellationToken));
+        Assert.Equal(
+            "nl",
+            await client.GetFromJsonAsync<string>(
+                new Uri("/api/shop/culture", UriKind.Relative),
+                TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -44,7 +50,11 @@ public sealed class BuildingThePipeline
         using var client = app.Client();
         client.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue("de"));
 
-        Assert.Equal("en", await client.GetFromJsonAsync<string>(new Uri("/api/shop/culture", UriKind.Relative), TestContext.Current.CancellationToken));
+        Assert.Equal(
+            "en",
+            await client.GetFromJsonAsync<string>(
+                new Uri("/api/shop/culture", UriKind.Relative),
+                TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -52,7 +62,9 @@ public sealed class BuildingThePipeline
     {
         await using var app = await TestHost.StartAsync(builder => builder.Services.AddModeratoTestAuthentication());
 
-        using var response = await app.Client().GetAsync(new Uri("/api/shop/me", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client().GetAsync(
+            new Uri("/api/shop/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.Unauthorized);
     }
@@ -66,7 +78,9 @@ public sealed class BuildingThePipeline
             builder.Services.AddModeratoTestAuthentication();
         });
 
-        using var response = await app.Client(userId: "ann").GetAsync(new Uri("/api/shop/me", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client(userId: "ann").GetAsync(
+            new Uri("/api/shop/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantRequired);
     }
@@ -80,7 +94,9 @@ public sealed class BuildingThePipeline
             builder.Services.AddModeratoTestAuthentication();
         });
 
-        using var response = await app.Client(userId: "ann", tenantId: "acme").GetAsync(new Uri("/api/shop/me", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client(userId: "ann", tenantId: "acme").GetAsync(
+            new Uri("/api/shop/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
@@ -90,7 +106,9 @@ public sealed class BuildingThePipeline
     {
         await using var app = await TestHost.StartAsync(builder => builder.Services.AddModeratoTestAuthentication());
 
-        using var response = await app.Client(userId: "ann").GetAsync(new Uri("/api/shop/me", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client(userId: "ann").GetAsync(
+            new Uri("/api/shop/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
@@ -104,7 +122,9 @@ public sealed class BuildingThePipeline
             builder.Services.AddSingleton<ISignInPipeline, MarkingSignInPipeline>();
         });
 
-        using var response = await app.Client(userId: "ann").GetAsync(new Uri("/api/shop/me", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client(userId: "ann").GetAsync(
+            new Uri("/api/shop/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal("ann", Assert.Single(response.Headers.GetValues(MarkingSignInPipeline.SignedInHeader)));
     }
@@ -142,7 +162,9 @@ public sealed class BuildingThePipeline
                 return next(context);
             }));
 
-        using var response = await app.Client(userId: "ann").GetAsync(new Uri("/api/shop/me", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await app.Client(userId: "ann").GetAsync(
+            new Uri("/api/shop/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.False(signedIn);
@@ -153,7 +175,8 @@ public sealed class BuildingThePipeline
     {
         await using var app = await TestHost.StartAsync(builder => builder.AddModeratoBearer());
 
-        var scheme = await app.Services.GetRequiredService<IAuthenticationSchemeProvider>().GetDefaultAuthenticateSchemeAsync();
+        var scheme = await app.Services.GetRequiredService<IAuthenticationSchemeProvider>()
+            .GetDefaultAuthenticateSchemeAsync();
 
         Assert.Equal(JwtBearerDefaults.AuthenticationScheme, scheme?.Name);
     }
@@ -164,8 +187,12 @@ public sealed class BuildingThePipeline
         await using var app = await TestHost.StartAsync(builder => builder.Services.AddModeratoTestAuthentication());
         using var client = app.Client();
 
-        using var health = await client.GetAsync(new Uri("/health/live", UriKind.Relative), TestContext.Current.CancellationToken);
-        using var document = await client.GetAsync(new Uri("/openapi/v1.json", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var health = await client.GetAsync(
+            new Uri("/health/live", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        using var document = await client.GetAsync(
+            new Uri("/openapi/v1.json", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await health.AssertStatusAsync(HttpStatusCode.OK);
         await document.AssertStatusAsync(HttpStatusCode.OK);

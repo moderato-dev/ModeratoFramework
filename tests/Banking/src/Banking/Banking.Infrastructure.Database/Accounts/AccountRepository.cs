@@ -11,17 +11,21 @@ using Moderato.Results;
 namespace Banking.Infrastructure.Database.Accounts;
 
 // <snippet:account-repository>
-// EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
+// EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase
+// tables and columns.
 /// <summary>
-/// Accounts in <c>banking.Accounts</c>. One use case = one save: the aggregate, the integration events of its domain events and the
-/// audit records commit together (ADR-0021).
+/// Accounts in <c>banking.Accounts</c>. One use case = one save: the aggregate, the integration events of its domain
+/// events and the audit records commit together (ADR-0021).
 /// </summary>
 public sealed class AccountRepository(
-    BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IAccountRepository
+    BankingDbContext db,
+    [FromKeyedServices(BankingNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IAccountRepository
 {
     /// <inheritdoc />
     public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) =>
-        db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken);   // tracked: SaveAsync saves what changed
+        db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken); // tracked: SaveAsync saves it
 
     // <snippet-hide> CountOpenAsync
     /// <inheritdoc />
@@ -32,8 +36,8 @@ public sealed class AccountRepository(
     /// <inheritdoc />
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Account account, CancellationToken cancellationToken)
     {
-        await dispatcher.DispatchAsync(account.DequeueEvents(), outbox, cancellationToken);   // stages integration events
-        return await db.SaveAggregateAsync(account, cancellationToken);                       // adds a new one; one SaveChanges, version-guarded
+        await dispatcher.DispatchAsync(account.DequeueEvents(), outbox, cancellationToken); // stages integration events
+        return await db.SaveAggregateAsync(account, cancellationToken); // adds a new one; one guarded SaveChanges
     }
 }
 // </snippet:account-repository>

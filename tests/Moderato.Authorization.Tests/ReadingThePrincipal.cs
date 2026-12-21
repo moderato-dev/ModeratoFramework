@@ -6,23 +6,31 @@ public sealed class ReadingThePrincipal
 {
     [Fact]
     public void Has_a_permission_it_carries_as_a_permission_claim() =>
-        Assert.True(Principal(new Claim(ModeratoClaimTypes.Permission, "documents.read")).HasPermission("documents.read"));
+        Assert.True(
+            Principal(new Claim(ModeratoClaimTypes.Permission, "documents.read")).HasPermission("documents.read"));
 
     [Fact]
     public void Lacks_a_permission_it_does_not_carry() =>
-        Assert.False(Principal(new Claim(ModeratoClaimTypes.Permission, "documents.read")).HasPermission("documents.delete"));
+        Assert.False(
+            Principal(new Claim(ModeratoClaimTypes.Permission, "documents.read")).HasPermission("documents.delete"));
 
     [Fact]
     public void Lacks_every_permission_when_anonymous() =>
-        Assert.False(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ModeratoClaimTypes.Permission, "documents.read")])).HasPermission("documents.read"));
+        Assert.False(
+            new ClaimsPrincipal(
+                new ClaimsIdentity([new Claim(ModeratoClaimTypes.Permission, "documents.read")])).HasPermission(
+                    "documents.read"));
 
     [Fact]
     public void Reads_a_permission_from_the_claim_type_the_app_configured() =>
-        Assert.True(Principal(new Claim("scope", "documents.read")).HasPermission("documents.read", claimType: "scope"));
+        Assert.True(
+            Principal(new Claim("scope", "documents.read")).HasPermission("documents.read", claimType: "scope"));
 
     [Fact]
     public void Finds_the_user_id_in_the_name_identifier_claim() =>
-        Assert.Equal("alice", Principal(new Claim(ClaimTypes.NameIdentifier, "alice"), new Claim("sub", "other")).FindUserId());
+        Assert.Equal(
+            "alice",
+            Principal(new Claim(ClaimTypes.NameIdentifier, "alice"), new Claim("sub", "other")).FindUserId());
 
     [Fact]
     public void Finds_the_user_id_in_the_sub_claim_without_a_name_identifier() =>
@@ -37,7 +45,8 @@ public sealed class ReadingThePrincipal
 
     [Fact]
     public void Finds_no_user_id_when_anonymous() =>
-        Assert.Null(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "alice")])).FindUserId());
+        Assert.Null(
+            new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "alice")])).FindUserId());
 
     private static ClaimsPrincipal Principal(params Claim[] claims) => new(new ClaimsIdentity(claims, "Test"));
 }

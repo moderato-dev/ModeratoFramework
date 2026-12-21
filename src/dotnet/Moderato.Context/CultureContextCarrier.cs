@@ -45,7 +45,10 @@ internal sealed class CultureContextCarrier : IContextCarrier
         }
     }
 
-    private sealed class Undo(CultureInfo culture, CultureInfo uiCulture) : IDisposable
+    private sealed class Undo(
+        CultureInfo culture,
+        CultureInfo uiCulture
+    ) : IDisposable
     {
         public void Dispose()
         {

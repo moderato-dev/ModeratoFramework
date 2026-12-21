@@ -4,10 +4,13 @@ using Moderato.Context;
 namespace Moderato.Auditing;
 
 /// <summary>
-/// Carries the current audit scope (<see cref="ContextHeaders.AuditScopeId"/>, <see cref="ContextHeaders.AuditScopeKey"/>);
-/// restores a child scope with the same key, so the work done for a message or job belongs to the action that caused it.
+/// Carries the current audit scope (<see cref="ContextHeaders.AuditScopeId"/>,
+/// <see cref="ContextHeaders.AuditScopeKey"/>); restores a child scope with the same key, so the work done for a
+/// message or job belongs to the action that caused it.
 /// </summary>
-internal sealed class AuditScopeContextCarrier(AmbientAuditScopes scopes) : IContextCarrier
+internal sealed class AuditScopeContextCarrier(
+    AmbientAuditScopes scopes
+) : IContextCarrier
 {
     private static readonly NoUndo Nothing = new();
 

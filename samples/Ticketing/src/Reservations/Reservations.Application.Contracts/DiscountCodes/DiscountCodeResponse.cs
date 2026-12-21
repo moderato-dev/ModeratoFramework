@@ -3,7 +3,9 @@ using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.Contracts.DiscountCodes;
 
-/// <summary>A discount code for the back office: definition, usage, status now and the orders that redeemed it.</summary>
+/// <summary>
+/// A discount code for the back office: definition, usage, status now and the orders that redeemed it.
+/// </summary>
 public sealed record DiscountCodeResponse
 {
     /// <summary>Its ID.</summary>

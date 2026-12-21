@@ -29,7 +29,8 @@ public sealed class ExpiringTheSession
         {
             app.Time.Advance(TimeSpan.FromDays(25));
             using var response = await browser.FetchAsync("/bff/user");
-            Assert.Equal(i < 3 ? HttpStatusCode.OK : HttpStatusCode.Unauthorized, response.StatusCode);   // 90 days absolute ends it at day 100
+            // 90 days absolute ends it at day 100
+            Assert.Equal(i < 3 ? HttpStatusCode.OK : HttpStatusCode.Unauthorized, response.StatusCode);
         }
     }
 

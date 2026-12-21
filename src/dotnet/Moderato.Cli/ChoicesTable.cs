@@ -17,8 +17,14 @@ internal static class ChoicesTable
         string Text(string property) => (string?)answers[property] ?? "";
 
         var lines = claudeMd.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-        var background = (bool)answers["worker"]! ? $"the worker host (`src/{name}.Worker`)" : "the web host (`Host:BackgroundWork`)";
-        SetRow(lines, "Hosting", value => $"{Title("hosting") ?? value[..value.IndexOf(';', StringComparison.Ordinal)]}; background work in {background}");
+        var background = (bool)answers["worker"]!
+            ? $"the worker host (`src/{name}.Worker`)"
+            : "the web host (`Host:BackgroundWork`)";
+        SetRow(
+            lines,
+            "Hosting",
+            value => $"{Title("hosting") ?? value[
+                ..value.IndexOf(';', StringComparison.Ordinal)]}; background work in {background}");
         SetRow(lines, "Identity provider · sign-in", value => (string?)answers["auth"] switch
         {
             null => value,
@@ -27,10 +33,14 @@ internal static class ChoicesTable
             _ => $"{Title("auth")} · BFF",
         });
         SetRow(lines, "Default time zone", value => Text("timeZone") is { Length: > 0 } zone ? zone : value);
-        SetRow(lines, "Tickets", value => Title("tickets") is { } tickets ? $"{tickets}, key {(Text("ticketKey") is { Length: > 0 } key ? key : "<1234>")}" : value);
+        SetRow(lines, "Tickets", value => Title("tickets") is { } tickets
+            ? $"{tickets}, key {(Text("ticketKey") is { Length: > 0 } key ? key : "<1234>")}"
+            : value);
 
         var text = string.Join('\n', lines);
-        return Text("description") is { Length: > 0 } description ? text.Replace(DescriptionPlaceholder, description, StringComparison.Ordinal) : text;
+        return Text("description") is { Length: > 0 } description
+            ? text.Replace(DescriptionPlaceholder, description, StringComparison.Ordinal)
+            : text;
     }
 
     private static void SetRow(string[] lines, string choice, Func<string, string> value)
@@ -38,7 +48,9 @@ internal static class ChoicesTable
         var prefix = $"|{choice}|";
         var index = Array.FindIndex(lines, l => l.StartsWith(prefix, StringComparison.Ordinal));
         if (index < 0)
-            throw new InvalidOperationException($"CLAUDE.md has no '{choice}' row in its choices table; the app template and the CLI disagree.");
+            throw new InvalidOperationException(
+                $"CLAUDE.md has no '{choice}' row in its choices table; the app template and the CLI disagree.");
+
         lines[index] = $"{prefix}{value(lines[index][prefix.Length..^1])}|";
     }
 }

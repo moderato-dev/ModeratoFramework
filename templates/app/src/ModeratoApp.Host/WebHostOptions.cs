@@ -2,8 +2,8 @@ namespace ModeratoApp.Host;
 
 /// <summary>
 /// The web host's own settings (section <see cref="Section"/>), validated on start. The adapters are chosen in code
-/// (<c>AppModules.cs</c>); their settings live in their own sections. The worker host (with <c>--worker</c>) always runs Azure
-/// Service Bus and Hangfire.
+/// (<c>AppModules.cs</c>); their settings live in their own sections. The worker host (with <c>--worker</c>) always
+/// runs Azure Service Bus and Hangfire.
 /// </summary>
 public sealed class WebHostOptions
 {
@@ -14,8 +14,9 @@ public sealed class WebHostOptions
     public BackgroundWork BackgroundWork { get; set; }
 
     /// <summary>
-    /// In-memory jobs only: <see langword="false"/> stops the background worker, so tests run due jobs themselves (<c>InMemoryJobs.AdvanceAsync</c>).
-    /// <c>UseInMemory</c> options are code-only, unlike the relay's <c>IsEnabled</c>.
+    /// In-memory jobs only: <see langword="false"/> stops the background worker, so tests run due jobs themselves
+    /// (<c>InMemoryJobs.AdvanceAsync</c>). <c>UseInMemory</c> options are code-only, unlike the relay's
+    /// <c>IsEnabled</c>.
     /// </summary>
     public bool IsJobsWorkerEnabled { get; set; } = true;
 

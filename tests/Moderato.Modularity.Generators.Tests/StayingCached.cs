@@ -2,7 +2,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Modularity.Generators.Tests;
 
-/// <summary>The generator runs on every keystroke in a host project: an edit that changes no module list must stay cached.</summary>
+/// <summary>
+/// The generator runs on every keystroke in a host project: an edit that changes no module list must stay cached.
+/// </summary>
 public sealed class StayingCached
 {
     [Fact]
@@ -11,10 +13,14 @@ public sealed class StayingCached
         var compilation = GeneratorHarness.CreateHost(GeneratorHarness.CallingHost);
         var driver = GeneratorHarness.CreateDriver().RunGenerators(compilation, TestContext.Current.CancellationToken);
 
-        var edited = compilation.AddSyntaxTrees(GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Other.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var edited = compilation.AddSyntaxTrees(
+            GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Other.cs"));
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
-        var outputs = result.TrackedOutputSteps.SelectMany(step => step.Value).SelectMany(step => step.Outputs).ToList();
+        var outputs = result.TrackedOutputSteps.SelectMany(step => step.Value).SelectMany(
+            step => step.Outputs).ToList();
         Assert.NotEmpty(outputs);
         Assert.All(outputs, output => Assert.True(
             output.Reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged,
@@ -27,8 +33,11 @@ public sealed class StayingCached
         var compilation = GeneratorHarness.CreateHost(GeneratorHarness.CallingHost);
         var driver = GeneratorHarness.CreateDriver().RunGenerators(compilation, TestContext.Current.CancellationToken);
 
-        var edited = compilation.AddSyntaxTrees(GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Other.cs"));
-        var result = driver.RunGenerators(edited, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var edited = compilation.AddSyntaxTrees(
+            GeneratorHarness.Parse("public static class Other { public static int Answer => 42; }", "Other.cs"));
+        var result = driver.RunGenerators(
+            edited,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         var scans = result.TrackedSteps[ReferencedModulesGenerator.ScanStep].SelectMany(step => step.Outputs).ToList();
         Assert.NotEmpty(scans);
@@ -56,10 +65,16 @@ public sealed class StayingCached
                 public void Install(IServiceCollection services, IConfiguration configuration) { }
             }
             """));
-        var result = driver.RunGenerators(referenced, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var result = driver.RunGenerators(
+            referenced,
+            TestContext.Current.CancellationToken).GetRunResult().Results.Single();
 
         var scans = result.TrackedSteps[ReferencedModulesGenerator.ScanStep].SelectMany(step => step.Outputs).ToList();
         Assert.Contains(scans, output => output.Reason == IncrementalStepRunReason.Modified);
-        Assert.Contains(result.GeneratedSources, source => source.SourceText.ToString().Contains("global::Shop.Catalog.Module.CatalogModule", StringComparison.Ordinal));
+        Assert.Contains(
+            result.GeneratedSources,
+            source => source.SourceText.ToString().Contains(
+                "global::Shop.Catalog.Module.CatalogModule",
+                StringComparison.Ordinal));
     }
 }

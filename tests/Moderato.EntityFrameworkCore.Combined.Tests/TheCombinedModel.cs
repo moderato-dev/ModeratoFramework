@@ -8,7 +8,9 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 
-/// <summary>One model built from every package's configuration: each keeps its own part, none undoes another's.</summary>
+/// <summary>
+/// One model built from every package's configuration: each keeps its own part, none undoes another's.
+/// </summary>
 public sealed class TheCombinedModel
 {
     private static readonly IModel Model = BuildModel();
@@ -75,14 +77,17 @@ public sealed class TheCombinedModel
         Assert.Equal("BasketLines", line.GetTableName());
         Assert.All(ShadowColumns, name => Assert.True(line.FindProperty(name)!.IsShadowProperty()));
         Assert.Empty(line.GetDeclaredQueryFilters());
-        Assert.Equal([TenantOwnership.QueryFilterName], Model.FindEntityType(typeof(Basket))!.GetDeclaredQueryFilters().Select(f => f.Key));
+        Assert.Equal(
+            [TenantOwnership.QueryFilterName],
+            Model.FindEntityType(typeof(Basket))!.GetDeclaredQueryFilters().Select(f => f.Key));
     }
 
     // Model building does not connect.
     private static IModel BuildModel()
     {
         using var db = new OrdersDbContext(
-            new DbContextOptionsBuilder<OrdersDbContext>().UseSqlServer("Server=unused;Database=unused").UseTenantIsolation().Options,
+            new DbContextOptionsBuilder<OrdersDbContext>().UseSqlServer(
+                "Server=unused;Database=unused").UseTenantIsolation().Options,
             new HostScope(),
             [TestsStronglyTypedValues.Catalog]);
         return db.Model;

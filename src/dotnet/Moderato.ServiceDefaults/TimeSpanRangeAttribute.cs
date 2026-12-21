@@ -4,9 +4,9 @@ using System.Globalization;
 namespace Moderato.ServiceDefaults;
 
 /// <summary>
-/// A <see cref="TimeSpan"/> between two bounds. Replaces <c>[Range(typeof(TimeSpan), ...)]</c>: that attribute converts its bounds lazily
-/// and not thread-safely on first use, so hosts that validate their options at the same moment (parallel test fixtures) fail at random.
-/// The bounds here are parsed once, in the constructor.
+/// A <see cref="TimeSpan"/> between two bounds. Replaces <c>[Range(typeof(TimeSpan), ...)]</c>: that attribute converts
+/// its bounds lazily and not thread-safely on first use, so hosts that validate their options at the same moment
+/// (parallel test fixtures) fail at random. The bounds here are parsed once, in the constructor.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property)]
 internal sealed class TimeSpanRangeAttribute : ValidationAttribute

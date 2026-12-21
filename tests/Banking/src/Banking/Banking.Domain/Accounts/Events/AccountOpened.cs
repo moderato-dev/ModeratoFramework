@@ -12,6 +12,7 @@ namespace Banking.Domain.Accounts.Events;
 /// <param name="Name">Its name.</param>
 /// <param name="OpenedAt">When it was opened.</param>
 /// <param name="IsFirstAccount">Whether the customer had no open account before: it earns the welcome bonus.</param>
-public sealed record AccountOpened(AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
+public sealed record AccountOpened(
+    AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
     : IDomainEvent;
 // </snippet:account-opened>

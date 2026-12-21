@@ -7,7 +7,9 @@ using Moderato.Results;
 namespace Banking.Application.Accounts;
 
 /// <summary>Lists a customer's accounts.</summary>
-public sealed class CustomerAccountsHandler(ICustomerAccountsReadStore store)
+public sealed class CustomerAccountsHandler(
+    ICustomerAccountsReadStore store
+)
 {
     /// <summary>Reads a page.</summary>
     /// <param name="customerId">The customer.</param>
@@ -16,5 +18,7 @@ public sealed class CustomerAccountsHandler(ICustomerAccountsReadStore store)
     /// <returns>The page, or <see cref="CustomerErrors.NotFound"/>.</returns>
     public async Task<Result<PagedResult<AccountListItem>, CustomerErrors.NotFound>> HandleAsync(
         CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken) =>
-        await store.GetAsync(customerId, query, cancellationToken) is { } page ? page : new CustomerErrors.NotFound(customerId);
+        await store.GetAsync(customerId, query, cancellationToken) is { } page
+            ? page
+            : new CustomerErrors.NotFound(customerId);
 }

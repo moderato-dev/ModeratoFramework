@@ -17,12 +17,14 @@ using Ticketing.Migrator;
 namespace Ticketing.FlowTests.Fixtures;
 
 /// <summary>
-/// The whole host (Catalog, Reservations, Payments, audit) on its own migrated database, in environment <c>Testing</c>, with the
-/// PSP in memory behind the real FakePsp adapter. This fixture: in-process transport and in-memory jobs, relay and worker off, so
-/// <see cref="SettleAsync"/> runs them by hand on the fake clock. <c>ServiceBusTicketingApi</c> runs the same flows on the
-/// Azure Service Bus emulator and Hangfire.
+/// The whole host (Catalog, Reservations, Payments, audit) on its own migrated database, in environment <c>Testing</c>,
+/// with the PSP in memory behind the real FakePsp adapter. This fixture: in-process transport and in-memory jobs, relay
+/// and worker off, so <see cref="SettleAsync"/> runs them by hand on the fake clock. <c>ServiceBusTicketingApi</c> runs
+/// the same flows on the Azure Service Bus emulator and Hangfire.
 /// </summary>
-public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public class TicketingApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     public const string Acme = "acme-events";
 
@@ -38,8 +40,8 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
     public FakePspServer Psp { get; } = new();
 
     /// <summary>
-    /// Runs the asynchronous part until <paramref name="isDone"/> holds: relay and due jobs, round after round (in-process, deterministic);
-    /// fails when nothing moves any more and it still does not hold.
+    /// Runs the asynchronous part until <paramref name="isDone"/> holds: relay and due jobs, round after round
+    /// (in-process, deterministic); fails when nothing moves any more and it still does not hold.
     /// </summary>
     public virtual async Task SettleAsync(Func<Task<bool>> isDone, CancellationToken cancellationToken)
     {
@@ -48,14 +50,19 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
         {
             var relayed = await RelayAsync(cancellationToken);
             await Factory.Services.GetRequiredService<InMemoryJobs>().RunDueAsync(cancellationToken);
-            if (await isDone()) return;
-            if (relayed == 0 && round > 0) break;
+            if (await isDone())
+                return;
+
+            if (relayed == 0 && round > 0)
+                break;
         }
 
         Assert.Fail("The flow settled without reaching the expected state.");
     }
 
-    /// <summary>Lets <paramref name="duration"/> pass on the fake clock, running the jobs that fall due on the way.</summary>
+    /// <summary>
+    /// Lets <paramref name="duration"/> pass on the fake clock, running the jobs that fall due on the way.
+    /// </summary>
     public virtual Task PassAsync(TimeSpan duration, CancellationToken cancellationToken) =>
         Factory.Services.GetRequiredService<InMemoryJobs>().AdvanceAsync(duration, Time.Advance, cancellationToken);
 
@@ -63,25 +70,44 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
     protected static TimeSpan SettleTimeout => Patience;
 
     /// <summary>Every database of the host, as the deploy step (Ticketing.Migrator) does.</summary>
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames => [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+    protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
+        [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, cancellationToken);
+        ModeratoMigrator.MigrateAsync(
+            MigrationConfiguration(connectionString),
+            DatabaseMigrations.Configure,
+            cancellationToken);
 
     protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);
         factory
             .WithSetting("environment", "Testing")
-            .WithSetting(ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)), "false")
-            .WithSetting(ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)), "false")
-            .WithSetting(ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)), WebhookSecret)
-            .WithSetting(ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, FakePspClient.ClientName, nameof(ModeratoHttpClientOptions.AttemptTimeout)), "00:00:00.200")
-            .ConfigureServices(services => services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp));
+            .WithSetting(
+                ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
+                "false")
+            .WithSetting(
+                ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
+                "false")
+            .WithSetting(
+                ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)),
+                WebhookSecret)
+            .WithSetting(
+                ConfigurationPath.Combine(
+                    ModeratoHttpClientOptions.SectionName,
+                    FakePspClient.ClientName,
+                    nameof(ModeratoHttpClientOptions.AttemptTimeout)),
+                "00:00:00.200")
+            .ConfigureServices(
+                services => services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(
+                    () => Psp));
         ConfigureTransport(factory);
     }
 
-    /// <summary>The transport and jobs adapter (default: in-process and in-memory, what the host runs in Testing).</summary>
+    /// <summary>
+    /// The transport and jobs adapter (default: in-process and in-memory, what the host runs in Testing).
+    /// </summary>
     protected virtual void ConfigureTransport(ModeratoWebApplicationFactory<Program> factory)
     {
     }
@@ -90,12 +116,22 @@ public class TicketingApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServ
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
 
     /// <summary>A buyer: holds seats and pays for their own orders.</summary>
-    public HttpClient Customer(string userId, string tenant = Acme) => Client(tenant, userId, ReservationsPermissions.OrdersPlace);
+    public HttpClient Customer(string userId, string tenant = Acme) =>
+        Client(tenant, userId, ReservationsPermissions.OrdersPlace);
 
     /// <summary>Catalog's programmer: halls and performances.</summary>
-    public HttpClient Programmer(string tenant = Acme) => Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
+    public HttpClient Programmer(string tenant = Acme) =>
+        Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
 
     /// <summary>The back office: orders, discount codes and payments.</summary>
     public HttpClient BackOffice(string tenant = Acme) =>
-        Client(tenant, $"office@{tenant}", [ReservationsPermissions.OrdersManage, ReservationsPermissions.DiscountsManage, ReservationsPermissions.Read, .. PaymentsPermissions.All]);
+        Client(
+            tenant,
+            $"office@{tenant}",
+            [
+                ReservationsPermissions.OrdersManage,
+                ReservationsPermissions.DiscountsManage,
+                ReservationsPermissions.Read,
+                .. PaymentsPermissions.All
+            ]);
 }

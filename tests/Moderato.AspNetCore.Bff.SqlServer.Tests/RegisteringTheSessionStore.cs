@@ -13,7 +13,11 @@ public sealed class RegisteringTheSessionStore
     public void The_keyed_session_cache_is_the_SQL_Server_cache()
     {
         var builder = WebApplication.CreateSlimBuilder();
-        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Default"] = "Server=.;Database=App;Trusted_Connection=True" });
+        builder.Configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Default"] = "Server=.;Database=App;Trusted_Connection=True"
+            });
         builder.AddModeratoBffSqlServerSessionStore("Default");
         using var app = builder.Build();
 
@@ -30,7 +34,8 @@ public sealed class RegisteringTheSessionStore
         builder.AddModeratoBffSqlServerSessionStore("Sessions");
         using var app = builder.Build();
 
-        var exception = Assert.Throws<InvalidOperationException>(() => app.Services.GetRequiredKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey));
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => app.Services.GetRequiredKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey));
 
         Assert.Contains("ConnectionStrings:Sessions", exception.Message, StringComparison.Ordinal);
     }

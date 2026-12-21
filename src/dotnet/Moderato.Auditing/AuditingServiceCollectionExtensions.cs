@@ -26,7 +26,8 @@ public static class AuditingServiceCollectionExtensions
         services.TryAddSingleton<IAuditContext>(provider => provider.GetRequiredService<AmbientAuditScopes>());
         services.TryAddSingleton<IAuditScopeFactory>(provider => provider.GetRequiredService<AmbientAuditScopes>());
         services.TryAddSingleton<IAuditPolicy>(provider => new AuditPolicy(provider.GetServices<AuditModulePolicy>()));
-        return services.AddContextCarrier(provider => new AuditScopeContextCarrier(provider.GetRequiredService<AmbientAuditScopes>()));
+        return services.AddContextCarrier(
+            provider => new AuditScopeContextCarrier(provider.GetRequiredService<AmbientAuditScopes>()));
     }
 
     /// <summary>
@@ -40,7 +41,10 @@ public static class AuditingServiceCollectionExtensions
     /// <param name="configure">Configures entity types and fields, or <see langword="null"/>.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddAuditPolicy(
-        this IServiceCollection services, string moduleName, AuditLevel level, Action<AuditModuleBuilder>? configure = null)
+        this IServiceCollection services,
+        string moduleName,
+        AuditLevel level,
+        Action<AuditModuleBuilder>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(moduleName);

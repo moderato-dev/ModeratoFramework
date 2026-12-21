@@ -3,13 +3,16 @@ using Xunit;
 namespace Moderato.Testing.Integration;
 
 /// <summary>
-/// A class fixture with its own database: created and migrated before the first test of the class, dropped after the last.
-/// Derive to run the module's migrations (<see cref="MigrateAsync"/>); xUnit passes the <see cref="TestSqlServer"/>
-/// assembly fixture to the constructor. Tests of one class share the database, so each test creates the rows it needs
-/// (see <see cref="TestData"/>); a test that asserts on whole tables calls <see cref="TestDatabase.ResetAsync"/> first.
+/// A class fixture with its own database: created and migrated before the first test of the class, dropped after the
+/// last. Derive to run the module's migrations (<see cref="MigrateAsync"/>); xUnit passes the
+/// <see cref="TestSqlServer"/> assembly fixture to the constructor. Tests of one class share the database, so each test
+/// creates the rows it needs (see <see cref="TestData"/>); a test that asserts on whole tables calls
+/// <see cref="TestDatabase.ResetAsync"/> first.
 /// </summary>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
-public class DatabaseFixture(TestSqlServer sqlServer) : IAsyncLifetime
+public class DatabaseFixture(
+    TestSqlServer sqlServer
+) : IAsyncLifetime
 {
     private TestDatabase? _database;
 
@@ -22,7 +25,10 @@ public class DatabaseFixture(TestSqlServer sqlServer) : IAsyncLifetime
     public virtual async ValueTask InitializeAsync()
     {
         var testClass = TestContext.Current.TestClass?.TestClassName ?? GetType().Name;
-        _database = await sqlServer.CreateDatabaseAsync(testClass, MigrateAsync, TestContext.Current.CancellationToken).ConfigureAwait(false);
+        _database = await sqlServer.CreateDatabaseAsync(
+            testClass,
+            MigrateAsync,
+            TestContext.Current.CancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Drops the database.</summary>
@@ -34,18 +40,20 @@ public class DatabaseFixture(TestSqlServer sqlServer) : IAsyncLifetime
     }
 
     /// <summary>
-    /// Runs the module's migrations against the fresh database (FluentMigrator, EF Core, scripts: any tool). Default: none,
-    /// for a host that migrates on startup.
+    /// Runs the module's migrations against the fresh database (FluentMigrator, EF Core, scripts: any tool). Default:
+    /// none, for a host that migrates on startup.
     /// </summary>
     /// <param name="connectionString">The connection string of the test database.</param>
     /// <param name="cancellationToken">Cancels the migration.</param>
     /// <returns>A task that completes when the schema is up to date.</returns>
-    protected virtual Task MigrateAsync(string connectionString, CancellationToken cancellationToken) => Task.CompletedTask;
+    protected virtual Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
 
     /// <summary>Releases what this fixture holds; overrides call the base last.</summary>
     /// <returns>A task that completes when everything is released.</returns>
     protected virtual async ValueTask DisposeAsyncCore()
     {
-        if (_database is not null) await _database.DisposeAsync().ConfigureAwait(false);
+        if (_database is not null)
+            await _database.DisposeAsync().ConfigureAwait(false);
     }
 }

@@ -2,7 +2,9 @@ using System.Text.RegularExpressions;
 
 namespace Moderato.Modularity;
 
-/// <summary>The rule for <see cref="IModule.Name"/>: camelCase, ASCII letters and digits, starting with a lowercase letter.</summary>
+/// <summary>
+/// The rule for <see cref="IModule.Name"/>: camelCase, ASCII letters and digits, starting with a lowercase letter.
+/// </summary>
 public static partial class ModuleName
 {
     /// <summary>The pattern a module name matches.</summary>

@@ -1,4 +1,5 @@
-using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<Moderato.Analyzers.Results.UncheckedResultValueAnalyzer>;
+using Verify = Moderato.Analyzers.Tests.Infrastructure.AnalyzerSpec<
+    Moderato.Analyzers.Results.UncheckedResultValueAnalyzer>;
 
 namespace Moderato.Analyzers.Tests.Results;
 

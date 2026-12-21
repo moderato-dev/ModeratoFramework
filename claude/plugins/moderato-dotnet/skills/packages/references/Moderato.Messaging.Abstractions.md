@@ -19,7 +19,10 @@ public sealed class PublishOrderPaid : IDomainEventHandler<OrderPaid>
 }
 
 // <M>.Infrastructure.Database: dispatch before the one SaveChanges (aggregate + outbox rows commit together)
-public sealed class OrderRepository([FromKeyedServices("orders")] IOutbox outbox, IDomainEventDispatcher dispatcher)
+public sealed class OrderRepository(
+    [FromKeyedServices("orders")] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+)
 {
     public async Task SaveAsync(Order order, CancellationToken cancellationToken)
     {
@@ -34,9 +37,14 @@ public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent i
     var order = await repository.GetAsync(integrationEvent.OrderId, cancellationToken);
     if (order is null)
         return MessageOutcome.From(new OrderNotFoundError(integrationEvent.OrderId));   // NotFoundError → Reject
+
     order.MarkPaid();
     var saved = await repository.SaveAsync(order, cancellationToken);
-    return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError → Retry: reload and run again
+
+    return saved.Match(
+        success: () => MessageOutcome.Handled,
+        failure: MessageOutcome.From   // ConcurrencyError → Retry: reload and run again
+    );
 }
 ```
 

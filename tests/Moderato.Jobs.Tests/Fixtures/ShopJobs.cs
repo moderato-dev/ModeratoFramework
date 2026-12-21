@@ -1,6 +1,6 @@
-using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.Results;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.Jobs.Tests.Fixtures;
 
@@ -14,27 +14,45 @@ public sealed record NightlyCleanupArgs(int BatchSize);
 public sealed record RecalculatePricesArgs;
 
 /// <summary>Records each run in the <see cref="JobProbe"/> and then does what the probe's script says.</summary>
-public sealed class SendReceiptJob(JobProbe probe, IServiceProvider scope) : IJob<SendReceiptArgs>
+public sealed class SendReceiptJob(
+    JobProbe probe,
+    IServiceProvider scope
+) : IJob<SendReceiptArgs>
 {
     public static string Name => "shop.send-receipt";
 
-    public Task<JobOutcome> ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        SendReceiptArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
-public sealed class NightlyCleanupJob(JobProbe probe, IServiceProvider scope) : IJob<NightlyCleanupArgs>
+public sealed class NightlyCleanupJob(
+    JobProbe probe,
+    IServiceProvider scope
+) : IJob<NightlyCleanupArgs>
 {
     public static string Name => "shop.nightly-cleanup";
 
-    public Task<JobOutcome> ExecuteAsync(NightlyCleanupArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        NightlyCleanupArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
-public sealed class RecalculatePricesJob(JobProbe probe, IServiceProvider scope) : IJob<RecalculatePricesArgs>
+public sealed class RecalculatePricesJob(
+    JobProbe probe,
+    IServiceProvider scope
+) : IJob<RecalculatePricesArgs>
 {
     public static string Name => "shop.recalculate-prices";
 
-    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        RecalculatePricesArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
@@ -43,7 +61,10 @@ public sealed class BillingSendReceiptJob : IJob<SendReceiptArgs>
 {
     public static string Name => "billing.send-receipt";
 
-    public Task<JobOutcome> ExecuteAsync(SendReceiptArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        SendReceiptArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -52,7 +73,10 @@ public sealed class SendReceiptCopyJob : IJob<NightlyCleanupArgs>
 {
     public static string Name => "shop.send-receipt";
 
-    public Task<JobOutcome> ExecuteAsync(NightlyCleanupArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        NightlyCleanupArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -61,7 +85,10 @@ public sealed class BadlyNamedJob : IJob<RecalculatePricesArgs>
 {
     public static string Name => "shop.RecalculatePrices";
 
-    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        RecalculatePricesArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 
@@ -101,7 +128,10 @@ public sealed class EchoJob : IJob<RecalculatePricesArgs>
         visitor.Visit<EchoJob, RecalculatePricesArgs>();
     }
 
-    public Task<JobOutcome> ExecuteAsync(RecalculatePricesArgs args, JobContext context, CancellationToken cancellationToken) =>
+    public Task<JobOutcome> ExecuteAsync(
+        RecalculatePricesArgs args,
+        JobContext context,
+        CancellationToken cancellationToken) =>
         Task.FromResult(JobOutcome.Succeeded);
 }
 

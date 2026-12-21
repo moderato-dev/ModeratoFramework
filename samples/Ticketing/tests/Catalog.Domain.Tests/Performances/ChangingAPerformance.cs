@@ -1,9 +1,9 @@
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Testing;
 using static Catalog.Domain.Tests.StoredPerformances;
-using Catalog.Domain.Shared.Performances.Errors;
 
 namespace Catalog.Domain.Tests.Performances;
 

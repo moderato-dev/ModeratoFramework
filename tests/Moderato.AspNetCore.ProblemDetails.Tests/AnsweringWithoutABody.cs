@@ -24,7 +24,10 @@ public sealed class AnsweringWithoutABody : IAsyncLifetime
             environment: "Testing",
             services: services => services
                 .AddModeratoTestAuthentication()
-                .AddAuthorization(options => options.AddPolicy(ReadAccounts, policy => policy.RequireClaim("permission", ReadAccounts))),
+                .AddAuthorization(
+                    options => options.AddPolicy(
+                        ReadAccounts,
+                        policy => policy.RequireClaim("permission", ReadAccounts))),
             pipeline: app => app.UseAuthentication().UseAuthorization());
         _client = _app.GetTestClient();
     }
@@ -38,7 +41,9 @@ public sealed class AnsweringWithoutABody : IAsyncLifetime
     [Fact]
     public async Task Anonymous_caller_gets_a_401_problem()
     {
-        using var response = await _client.GetAsync(new Uri("/banking/accounts", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await _client.GetAsync(
+            new Uri("/banking/accounts", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.Unauthorized);
     }
@@ -57,7 +62,9 @@ public sealed class AnsweringWithoutABody : IAsyncLifetime
     [Fact]
     public async Task Unknown_route_gets_a_404_problem()
     {
-        using var response = await _client.GetAsync(new Uri("/banking/nothing-here", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await _client.GetAsync(
+            new Uri("/banking/nothing-here", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.NotFound);
     }
@@ -65,7 +72,9 @@ public sealed class AnsweringWithoutABody : IAsyncLifetime
     [Fact]
     public async Task Wrong_method_gets_a_405_problem()
     {
-        using var response = await _client.DeleteAsync(new Uri("/banking/customers/1/accounts", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await _client.DeleteAsync(
+            new Uri("/banking/customers/1/accounts", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.MethodNotAllowed);
     }
@@ -75,7 +84,10 @@ public sealed class AnsweringWithoutABody : IAsyncLifetime
     {
         using var content = new StringContent("name=Holiday", Encoding.UTF8, "text/plain");
 
-        using var response = await _client.PostAsync(new Uri("/banking/customers/1/accounts", UriKind.Relative), content, TestContext.Current.CancellationToken);
+        using var response = await _client.PostAsync(
+            new Uri("/banking/customers/1/accounts", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
 
         await response.AssertProblemAsync(HttpStatusCode.UnsupportedMediaType);
     }

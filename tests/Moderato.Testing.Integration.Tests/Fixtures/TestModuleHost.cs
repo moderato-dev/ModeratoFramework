@@ -1,7 +1,9 @@
 namespace Moderato.Testing.Integration.Tests.Fixtures;
 
 /// <summary>The test module on its own migrated database, no app.</summary>
-public sealed class TestModuleHost(TestSqlServer sqlServer) : ModuleFixture<TestModule>(sqlServer)
+public sealed class TestModuleHost(
+    TestSqlServer sqlServer
+) : ModuleFixture<TestModule>(sqlServer)
 {
     public const string ConnectionName = "TestModule";
 

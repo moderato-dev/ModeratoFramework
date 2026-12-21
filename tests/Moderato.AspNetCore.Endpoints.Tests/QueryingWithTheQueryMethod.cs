@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
 
-/// <summary><c>MapQuery</c>: complex searches use HTTP <c>QUERY</c> with a JSON body instead of <c>POST /search</c>.</summary>
+/// <summary>
+/// <c>MapQuery</c>: complex searches use HTTP <c>QUERY</c> with a JSON body instead of <c>POST /search</c>.
+/// </summary>
 public sealed class QueryingWithTheQueryMethod : IAsyncLifetime
 {
     private WebApplication _app = null!;
@@ -29,7 +31,10 @@ public sealed class QueryingWithTheQueryMethod : IAsyncLifetime
     [Fact]
     public async Task The_body_is_the_query()
     {
-        using var response = await _client.QueryAsJsonAsync(Eligible, new EligibleCustomersQuery { Search = "jans", Page = 2, PageSize = 10 }, TestContext.Current.CancellationToken);
+        using var response = await _client.QueryAsJsonAsync(
+            Eligible,
+            new EligibleCustomersQuery { Search = "jans", Page = 2, PageSize = 10 },
+            TestContext.Current.CancellationToken);
 
         var page = await response.ReadPageAsync<string>(TestContext.Current.CancellationToken);
         Assert.Equal(["jans"], page.Items);
@@ -40,7 +45,10 @@ public sealed class QueryingWithTheQueryMethod : IAsyncLifetime
     [Fact]
     public async Task Omitted_paging_takes_the_contract_defaults()
     {
-        using var response = await _client.QueryAsJsonAsync(Eligible, new { search = "jans" }, TestContext.Current.CancellationToken);
+        using var response = await _client.QueryAsJsonAsync(
+            Eligible,
+            new { search = "jans" },
+            TestContext.Current.CancellationToken);
 
         var page = await response.ReadPageAsync<string>(TestContext.Current.CancellationToken);
         Assert.Equal(1, page.Page);

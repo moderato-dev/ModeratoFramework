@@ -13,10 +13,12 @@ public sealed partial class ModuleConventions
     private const string AuditRule = "Every aggregate has an audit configuration.";
 
     /// <summary>
-    /// Rule: every integration event of the Application.Contracts assembly (a non-abstract type implementing <see cref="IIntegrationEvent"/>,
-    /// or named <c>*IntegrationEvent</c>) is in the AsyncAPI document. Feed it the message names of the generated document.
+    /// Rule: every integration event of the Application.Contracts assembly (a non-abstract type implementing
+    /// <see cref="IIntegrationEvent"/>, or named <c>*IntegrationEvent</c>) is in the AsyncAPI document. Feed it the
+    /// message names of the generated document.
     /// </summary>
-    /// <param name="documentedEventNames">The event names in the document: simple (<c>AccountOpenedIntegrationEvent</c>) or full type names.</param>
+    /// <param name="documentedEventNames">The event names in the document: simple
+    /// (<c>AccountOpenedIntegrationEvent</c>) or full type names.</param>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions EveryIntegrationEventIsDocumented(IEnumerable<string> documentedEventNames)
     {
@@ -24,7 +26,9 @@ public sealed partial class ModuleConventions
         var documented = documentedEventNames.ToHashSet(StringComparer.Ordinal);
         var offenders = TypesOf(Need(_assemblies.ApplicationContractsAssemblies, "ApplicationContracts", EventsRule))
             .Where(type => !type.IsAbstract && !type.IsInterface
-                && (typeof(IIntegrationEvent).IsAssignableFrom(type) || type.Name.EndsWith("IntegrationEvent", StringComparison.Ordinal)))
+                && (typeof(IIntegrationEvent).IsAssignableFrom(type) || type.Name.EndsWith(
+                    "IntegrationEvent",
+                    StringComparison.Ordinal)))
             .Where(type => !documented.Contains(type.Name) && !documented.Contains(Describe(type)))
             .Select(type => $"{Describe(type)} is not in the AsyncAPI document");
 
@@ -41,17 +45,22 @@ public sealed partial class ModuleConventions
         var documented = documentedCodes.ToHashSet(StringComparer.Ordinal);
         var offenders = ReadErrors(ErrorsDocumentedRule)
             .Where(error => error.Code is null || !documented.Contains(error.Code))
-            .Select(error => error.Code is null ? error.Problem : $"{Describe(error.Type)} ({error.Code}) is not documented");
+            .Select(error => error.Code is null
+                ? error.Problem
+                : $"{Describe(error.Type)} ({error.Code}) is not documented");
 
         Convention.Require(ErrorsDocumentedRule, offenders);
         return this;
     }
 
-    /// <summary>Rule: every <see cref="DomainError"/> code is a translation key in every locale. Fails when no locale is given.</summary>
+    /// <summary>
+    /// Rule: every <see cref="DomainError"/> code is a translation key in every locale. Fails when no locale is given.
+    /// </summary>
     /// <typeparam name="TKeys">A collection of keys, e.g. an array or a set.</typeparam>
     /// <param name="translationKeysByLocale">The keys of each locale file, by locale (<c>en</c>, <c>nl</c>).</param>
     /// <returns>This object, to chain.</returns>
-    public ModuleConventions DomainErrorsAreTranslated<TKeys>(IReadOnlyDictionary<string, TKeys> translationKeysByLocale)
+    public ModuleConventions DomainErrorsAreTranslated<TKeys>(
+        IReadOnlyDictionary<string, TKeys> translationKeysByLocale)
         where TKeys : IEnumerable<string>
     {
         ArgumentNullException.ThrowIfNull(translationKeysByLocale);
@@ -65,14 +74,19 @@ public sealed partial class ModuleConventions
             var translated = keys.ToHashSet(StringComparer.Ordinal);
             offenders.AddRange(errors
                 .Where(error => error.Code is null || !translated.Contains(error.Code))
-                .Select(error => error.Code is null ? error.Problem : $"{locale}: {Describe(error.Type)} ({error.Code}) has no translation"));
+                .Select(error => error.Code is null
+                    ? error.Problem
+                    : $"{locale}: {Describe(error.Type)} ({error.Code}) has no translation"));
         }
 
         Convention.Require(ErrorsTranslatedRule, offenders);
         return this;
     }
 
-    /// <summary>Rule: every aggregate (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly) has an audit configuration.</summary>
+    /// <summary>
+    /// Rule: every aggregate (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly) has an audit
+    /// configuration.
+    /// </summary>
     /// <param name="auditedAggregates">The aggregate types that have an audit configuration.</param>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions EveryAggregateHasAuditConfiguration(IEnumerable<Type> auditedAggregates)
@@ -96,10 +110,15 @@ public sealed partial class ModuleConventions
             .Select(ReadCode)];
     }
 
-    /// <summary>The code is a constructor argument of <see cref="DomainError"/>, so the error is built once with default arguments.</summary>
+    /// <summary>
+    /// The code is a constructor argument of <see cref="DomainError"/>, so the error is built once with default
+    /// arguments.
+    /// </summary>
     private static (Type Type, string? Code, string Problem) ReadCode(Type type)
     {
-        var constructor = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance).OrderBy(c => c.GetParameters().Length).FirstOrDefault();
+        var constructor =
+            type.GetConstructors(
+                BindingFlags.Public | BindingFlags.Instance).OrderBy(c => c.GetParameters().Length).FirstOrDefault();
         if (constructor is null)
             return (type, null, $"{Describe(type)} has no public constructor, so its code cannot be read");
 
@@ -113,7 +132,11 @@ public sealed partial class ModuleConventions
         }
         catch (TargetInvocationException exception)
         {
-            return (type, null, $"{Describe(type)} could not be built with default arguments to read its code: {exception.InnerException?.Message}");
+            return (
+                type,
+                null,
+                $"{Describe(type)} could not be built with default arguments to read its code: "
+                + $"{exception.InnerException?.Message}");
         }
     }
 }

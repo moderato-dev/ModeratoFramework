@@ -7,10 +7,15 @@ using Microsoft.Extensions.Options;
 namespace Moderato.Messaging.AzureServiceBus;
 
 /// <summary>
-/// The host's one <see cref="ServiceBusClient"/> (one AMQP connection, shared by senders and processors), created on first use from
-/// the options: a named connection string or the namespace with a token credential. Never logs or stores the secret.
+/// The host's one <see cref="ServiceBusClient"/> (one AMQP connection, shared by senders and processors), created on
+/// first use from the options: a named connection string or the namespace with a token credential. Never logs or stores
+/// the secret.
 /// </summary>
-internal sealed class ServiceBusConnection(IOptions<AzureServiceBusOptions> options, IConfiguration? configuration, TokenCredential? hostCredential) : IAsyncDisposable
+internal sealed class ServiceBusConnection(
+    IOptions<AzureServiceBusOptions> options,
+    IConfiguration? configuration,
+    TokenCredential? hostCredential
+) : IAsyncDisposable
 {
     private readonly Lock _lock = new();
     private ServiceBusClient? _client;
@@ -31,7 +36,8 @@ internal sealed class ServiceBusConnection(IOptions<AzureServiceBusOptions> opti
         var settings = options.Value;
         return settings.FullyQualifiedNamespace is { Length: > 0 } fullyQualifiedNamespace
             ? new ServiceBusAdministrationClient(fullyQualifiedNamespace, Credential(settings))
-            : new ServiceBusAdministrationClient(ConnectionString(settings.AdministrationConnectionStringName ?? settings.ConnectionStringName!));
+            : new ServiceBusAdministrationClient(
+                ConnectionString(settings.AdministrationConnectionStringName ?? settings.ConnectionStringName!));
     }
 
     public async ValueTask DisposeAsync()
@@ -59,11 +65,14 @@ internal sealed class ServiceBusConnection(IOptions<AzureServiceBusOptions> opti
 
     private TokenCredential Credential(AzureServiceBusOptions settings) =>
         settings.Credential ?? hostCredential ?? throw new InvalidOperationException(
-            $"Service Bus namespace {settings.FullyQualifiedNamespace} needs a TokenCredential: set {nameof(AzureServiceBusOptions)}.{nameof(AzureServiceBusOptions.Credential)} "
+            $"Service Bus namespace {settings.FullyQualifiedNamespace} needs a TokenCredential: set "
+            + $"{nameof(AzureServiceBusOptions)}.{nameof(AzureServiceBusOptions.Credential)} "
             + "or register one in the host (e.g. a ManagedIdentityCredential from Azure.Identity).");
 
     private string ConnectionString(string name) =>
         configuration?.GetConnectionString(name) is { Length: > 0 } connectionString
             ? connectionString
-            : throw new InvalidOperationException($"The Service Bus connection string 'ConnectionStrings:{name}' is missing (user secrets, environment or appsettings).");
+            : throw new InvalidOperationException(
+                $"The Service Bus connection string 'ConnectionStrings:{name}' is missing (user secrets, environment "
+                + "or appsettings).");
 }

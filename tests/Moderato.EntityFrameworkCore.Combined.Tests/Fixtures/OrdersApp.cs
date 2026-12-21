@@ -10,8 +10,8 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 
 /// <summary>
-/// A host as an application wires it: multi-tenancy, the orders module (all EF Core packages), the invoicing module that
-/// consumes its events, an audit record subscriber, in-process messaging with the relay run by hand.
+/// A host as an application wires it: multi-tenancy, the orders module (all EF Core packages), the invoicing module
+/// that consumes its events, an audit record subscriber, in-process messaging with the relay run by hand.
 /// </summary>
 public sealed class OrdersApp : IAsyncDisposable
 {
@@ -28,7 +28,9 @@ public sealed class OrdersApp : IAsyncDisposable
     public IServiceProvider Services => _host.Services;
 
     public static async Task<OrdersApp> StartAsync(
-        string connectionString, Registration registration = Registration.DbContextFirst, Action<IServiceCollection>? services = null)
+        string connectionString,
+        Registration registration = Registration.DbContextFirst,
+        Action<IServiceCollection>? services = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
@@ -43,8 +45,13 @@ public sealed class OrdersApp : IAsyncDisposable
         return new OrdersApp(host, time);
     }
 
-    /// <summary>A request of <paramref name="userId"/> in <paramref name="tenantId"/>'s scope (the HTTP edge sets both).</summary>
-    public async Task<T> InTenantAsync<T>(string tenantId, Func<OrdersDbContext, IServiceProvider, Task<T>> work, string userId = "user-42")
+    /// <summary>
+    /// A request of <paramref name="userId"/> in <paramref name="tenantId"/>'s scope (the HTTP edge sets both).
+    /// </summary>
+    public async Task<T> InTenantAsync<T>(
+        string tenantId,
+        Func<OrdersDbContext, IServiceProvider, Task<T>> work,
+        string userId = "user-42")
     {
         await using var scope = _host.Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
@@ -60,7 +67,8 @@ public sealed class OrdersApp : IAsyncDisposable
     }
 
     /// <summary>The relay's pass (host scope): every module's outbox to its subscribers.</summary>
-    public Task RelayAsync() => _host.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(TestContext.Current.CancellationToken);
+    public Task RelayAsync() =>
+        _host.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(TestContext.Current.CancellationToken);
 
     public async ValueTask DisposeAsync()
     {

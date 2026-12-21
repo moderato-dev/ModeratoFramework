@@ -4,13 +4,16 @@ namespace Moderato.MultiTenancy.Abstractions.Tests;
 
 public sealed class ATenantContext
 {
-    private sealed class FixedTenantContext(TenantId? tenantId) : ITenantContext
+    private sealed class FixedTenantContext(
+        TenantId? tenantId
+    ) : ITenantContext
     {
         public TenantId? TenantId { get; } = tenantId;
     }
 
     [Fact]
-    public void Is_in_tenant_scope_when_it_has_a_tenant() => Assert.False(new FixedTenantContext(TenantId.From("acme")).IsHostScope);
+    public void Is_in_tenant_scope_when_it_has_a_tenant() =>
+        Assert.False(new FixedTenantContext(TenantId.From("acme")).IsHostScope);
 
     [Fact]
     public void Is_in_host_scope_without_a_tenant() => Assert.True(new FixedTenantContext(null).IsHostScope);

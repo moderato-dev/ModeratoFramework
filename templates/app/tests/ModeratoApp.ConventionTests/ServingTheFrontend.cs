@@ -39,7 +39,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "text/html");
 
-        using var response = await client.GetAsync(new Uri("/orders/42?tab=history", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/orders/42?tab=history", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
@@ -53,7 +55,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "*/*");
 
-        using var response = await client.GetAsync(new Uri("/assets/index-abc123.js", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/assets/index-abc123.js", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.Public);
@@ -68,7 +72,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, accept);
 
-        using var response = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/orders/42", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
@@ -82,7 +88,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "text/html");
 
-        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.NotEqual(Index, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
@@ -94,7 +102,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "application/json");
 
-        using var response = await client.GetAsync(new Uri("/api/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/api/orders/42", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -110,7 +120,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var host = new AppHost();
         using var client = Client(host, "text/html");
 
-        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -122,7 +134,9 @@ public sealed class ServingTheFrontend : IDisposable
         using var client = host.WithSetting(FrontendPath, Path.Combine(_folder, "not-built")).CreateClient();
         client.DefaultRequestHeaders.Accept.ParseAdd("text/html");
 
-        using var response = await client.GetAsync(new Uri("/orders/42", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(
+            new Uri("/orders/42", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

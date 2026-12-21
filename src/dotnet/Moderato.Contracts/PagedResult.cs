@@ -1,10 +1,15 @@
 namespace Moderato.Contracts;
 
-/// <summary>One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata.</summary>
+/// <summary>
+/// One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata.
+/// </summary>
 /// <typeparam name="T">The item type.</typeparam>
 public sealed record PagedResult<T>
 {
-    /// <summary>Creates a page; prefer <see cref="PagedResult.Create{T}(IReadOnlyList{T}, int, int, long)"/>. Public so the page can be deserialized.</summary>
+    /// <summary>
+    /// Creates a page; prefer <see cref="PagedResult.Create{T}(IReadOnlyList{T}, int, int, long)"/>. Public so the page
+    /// can be deserialized.
+    /// </summary>
     /// <param name="items">The items on the page.</param>
     /// <param name="page">The 1-based page number.</param>
     /// <param name="pageSize">The maximum number of items per page.</param>

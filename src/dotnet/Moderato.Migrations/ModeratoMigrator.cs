@@ -8,8 +8,9 @@ using Microsoft.Extensions.Logging;
 namespace Moderato.Migrations;
 
 /// <summary>
-/// The app's Migrator, the deploy step before the new version starts (ADR-0005). Exit code 0: every database is up to date;
-/// 1: a migration failed, a connection string is missing, or the run was stopped (Ctrl+C, SIGTERM: between steps).
+/// The app's Migrator, the deploy step before the new version starts (ADR-0005). Exit code 0: every database is up to
+/// date; 1: a migration failed, a connection string is missing, or the run was stopped (Ctrl+C, SIGTERM: between
+/// steps).
 /// </summary>
 public static partial class ModeratoMigrator
 {
@@ -38,7 +39,12 @@ public static partial class ModeratoMigrator
 
         try
         {
-            await MigrateAsync(builder.Configuration, configure, cancellation.Token, builder.Environment.IsDevelopment(), loggerFactory);
+            await MigrateAsync(
+                builder.Configuration,
+                configure,
+                cancellation.Token,
+                builder.Environment.IsDevelopment(),
+                loggerFactory);
             LogUpToDate(logger);
             return 0;
         }
@@ -78,7 +84,10 @@ public static partial class ModeratoMigrator
         foreach (var step in migrator.Steps)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await step.Migrate(ConnectionString(configuration, step.ConnectionStringName), loggerFactory, cancellationToken);
+            await step.Migrate(
+                ConnectionString(configuration, step.ConnectionStringName),
+                loggerFactory,
+                cancellationToken);
         }
     }
 
@@ -86,11 +95,14 @@ public static partial class ModeratoMigrator
     {
         ArgumentNullException.ThrowIfNull(configuration);
         return configuration.GetConnectionString(name) ?? configuration.GetConnectionString(DefaultConnectionStringName)
-            ?? throw new InvalidOperationException($"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
+            ?? throw new InvalidOperationException(
+                $"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
     }
 
     // Local development only: a deployed database belongs to the infrastructure.
-    private static async Task CreateMissingDatabasesAsync(IConfiguration configuration, CancellationToken cancellationToken)
+    private static async Task CreateMissingDatabasesAsync(
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
     {
         var connectionStrings = configuration.GetSection(ConnectionStringsSection).GetChildren()
             .Select(child => child.Value)
@@ -116,7 +128,8 @@ public static partial class ModeratoMigrator
             await using var connection = new SqlConnection(builder.ConnectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = connection.CreateCommand();
-            // EXEC() takes no function call: build the statement in a variable first. QUOTENAME is NULL above 128 characters.
+            // EXEC() takes no function call: build the statement in a variable first. QUOTENAME is NULL above 128
+            // characters.
             command.CommandText = """
                 DECLARE @sql nvarchar(max) = N'CREATE DATABASE ' + QUOTENAME(@name);
                 IF @sql IS NULL THROW 50000, N'The database name is longer than 128 characters.', 1;
@@ -130,9 +143,13 @@ public static partial class ModeratoMigrator
     [LoggerMessage(Level = LogLevel.Information, Message = "Every database is up to date")]
     private static partial void LogUpToDate(ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Stopped before every database was migrated; run the Migrator again")]
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Stopped before every database was migrated; run the Migrator again")]
     private static partial void LogStopped(ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Critical, Message = "A migration failed; the databases are at the last applied migration")]
+    [LoggerMessage(
+        Level = LogLevel.Critical,
+        Message = "A migration failed; the databases are at the last applied migration")]
     private static partial void LogFailed(ILogger logger, Exception exception);
 }

@@ -6,14 +6,17 @@ namespace Payments.Infrastructure.FakePsp;
 
 /// <summary>
 /// The PSP's webhook signature: header <see cref="Header"/> = <c>t=&lt;unix seconds&gt;,v1=&lt;hex&gt;</c>, where v1 is
-/// HMAC-SHA256(secret, <c>"&lt;t&gt;.&lt;raw body&gt;"</c>). Checked in constant time, with a timestamp tolerance against replays.
+/// HMAC-SHA256(secret, <c>"&lt;t&gt;.&lt;raw body&gt;"</c>). Checked in constant time, with a timestamp tolerance
+/// against replays.
 /// </summary>
 public static class FakePspWebhookSignature
 {
     /// <summary>The signature header.</summary>
     public const string Header = "FakePsp-Signature";
 
-    /// <summary>The header value for <paramref name="body"/> signed at <paramref name="timestamp"/> (the PSP's side; tests).</summary>
+    /// <summary>
+    /// The header value for <paramref name="body"/> signed at <paramref name="timestamp"/> (the PSP's side; tests).
+    /// </summary>
     /// <param name="secret">The shared secret.</param>
     /// <param name="body">The raw body.</param>
     /// <param name="timestamp">When it is signed.</param>
@@ -24,7 +27,10 @@ public static class FakePspWebhookSignature
         return $"t={t},v1={Convert.ToHexStringLower(Compute(secret, t, body))}";
     }
 
-    /// <summary>Whether <paramref name="header"/> is a valid signature of <paramref name="body"/>, made within <paramref name="tolerance"/> of <paramref name="now"/>.</summary>
+    /// <summary>
+    /// Whether <paramref name="header"/> is a valid signature of <paramref name="body"/>, made within
+    /// <paramref name="tolerance"/> of <paramref name="now"/>.
+    /// </summary>
     /// <param name="secret">The shared secret.</param>
     /// <param name="body">The raw body.</param>
     /// <param name="header">The header value, if any.</param>
@@ -35,18 +41,33 @@ public static class FakePspWebhookSignature
     {
         ArgumentException.ThrowIfNullOrEmpty(secret);
         ArgumentNullException.ThrowIfNull(body);
-        if (string.IsNullOrEmpty(header)) return false;
+        if (string.IsNullOrEmpty(header))
+            return false;
+
         string? t = null;
         string? v1 = null;
         foreach (var part in header.Split(',', StringSplitOptions.TrimEntries))
         {
-            if (part.StartsWith("t=", StringComparison.Ordinal)) t = part[2..];
-            else if (part.StartsWith("v1=", StringComparison.Ordinal)) v1 = part[3..];
+            if (part.StartsWith("t=", StringComparison.Ordinal))
+                t = part[2..];
+            else if (part.StartsWith("v1=", StringComparison.Ordinal))
+                v1 = part[3..];
         }
 
-        if (t is null || v1 is null || !long.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)) return false;
-        if (seconds < DateTimeOffset.MinValue.ToUnixTimeSeconds() || seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds()) return false;
-        if ((now - DateTimeOffset.FromUnixTimeSeconds(seconds)).Duration() > tolerance) return false;
+        if (t is null || v1 is null || !long.TryParse(
+            t,
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var seconds))
+            return false;
+
+        if (seconds < DateTimeOffset.MinValue.ToUnixTimeSeconds()
+            || seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
+            return false;
+
+        if ((now - DateTimeOffset.FromUnixTimeSeconds(seconds)).Duration() > tolerance)
+            return false;
+
         byte[] given;
         try
         {

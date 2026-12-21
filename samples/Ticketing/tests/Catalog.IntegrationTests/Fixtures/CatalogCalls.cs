@@ -16,10 +16,18 @@ public static class CatalogCalls
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    /// <summary>Two zones, eight seats: Stalls (rows A and B, three seats each) and Balcony (row C, two seats).</summary>
+    /// <summary>
+    /// Two zones, eight seats: Stalls (rows A and B, three seats each) and Balcony (row C, two seats).
+    /// </summary>
     public static IReadOnlyList<ZoneLayout> SmallHall() =>
     [
-        new() { Name = "Stalls", Rows = [new() { Label = "A", Seats = ["A1", "A2", "A3"] }, new() { Label = "B", Seats = ["B1", "B2", "B3"] }] },
+        new() {
+            Name = "Stalls",
+            Rows = [
+                new() { Label = "A", Seats = ["A1", "A2", "A3"] },
+                new() { Label = "B", Seats = ["B1", "B2", "B3"] }
+            ]
+        },
         new() { Name = "Balcony", Rows = [new() { Label = "C", Seats = ["C1", "C2"] }] },
     ];
 
@@ -44,7 +52,11 @@ public static class CatalogCalls
             select new TicketPrice { Zone = zone, TicketType = type, PriceInCents = zone == "Stalls" ? 2500 : 1800 }];
 
     public static async Task<HttpResponseMessage> SendAsync(
-        this HttpClient client, HttpMethod method, string route, object? body = null, Action<HttpRequestMessage>? configure = null)
+        this HttpClient client,
+        HttpMethod method,
+        string route,
+        object? body = null,
+        Action<HttpRequestMessage>? configure = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(route, UriKind.Relative))
         {
@@ -54,16 +66,29 @@ public static class CatalogCalls
         return await client.SendAsync(request, Cancellation);
     }
 
-    public static Task<HttpResponseMessage> PostWithKeyAsync(this HttpClient client, string route, object body, string? key = null) =>
-        client.SendAsync(HttpMethod.Post, route, body, request => request.WithIdempotencyKey(key ?? Guid.NewGuid().ToString()));
+    public static Task<HttpResponseMessage> PostWithKeyAsync(
+        this HttpClient client,
+        string route,
+        object body,
+        string? key = null) =>
+        client.SendAsync(
+            HttpMethod.Post,
+            route,
+            body,
+            request => request.WithIdempotencyKey(key ?? Guid.NewGuid().ToString()));
 
     public static Task<HttpResponseMessage> QueryAsync(this HttpClient client, string route, object query) =>
         client.SendAsync(new HttpMethod(HttpMethods.Query), route, query);
 
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
-        await response.Content.ReadFromJsonAsync<T>(CatalogJson.Options, Cancellation) ?? throw new InvalidOperationException("Empty body.");
+        await response.Content.ReadFromJsonAsync<T>(
+            CatalogJson.Options,
+            Cancellation) ?? throw new InvalidOperationException("Empty body.");
 
-    public static async Task<HallId> CreateHallAsync(this HttpClient client, string? name = null, IReadOnlyList<ZoneLayout>? zones = null)
+    public static async Task<HallId> CreateHallAsync(
+        this HttpClient client,
+        string? name = null,
+        IReadOnlyList<ZoneLayout>? zones = null)
     {
         using var response = await client.PostWithKeyAsync("/api/catalog/halls",
             new CreateHallRequest { Name = name ?? $"Hall {Guid.NewGuid():N}", Zones = zones ?? SmallHall() });
@@ -72,7 +97,11 @@ public static class CatalogCalls
     }
 
     public static async Task<PerformanceId> ScheduleAsync(
-        this HttpClient client, HallId hallId, DateTimeOffset startsAt, TimeSpan? duration = null, string title = "Swan Lake")
+        this HttpClient client,
+        HallId hallId,
+        DateTimeOffset startsAt,
+        TimeSpan? duration = null,
+        string title = "Swan Lake")
     {
         using var response = await client.PostWithKeyAsync("/api/catalog/performances", new SchedulePerformanceRequest
         {
@@ -85,7 +114,9 @@ public static class CatalogCalls
         return (await response.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;
     }
 
-    public static async Task<PerformanceResponse> GetPerformanceAsync(this HttpClient client, PerformanceId performanceId)
+    public static async Task<PerformanceResponse> GetPerformanceAsync(
+        this HttpClient client,
+        PerformanceId performanceId)
     {
         using var response = await client.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
         await response.AssertStatusAsync(HttpStatusCode.OK);
@@ -101,10 +132,15 @@ public static class CatalogCalls
 
     public static Task<HttpResponseMessage> SetPricesAsync(
         this HttpClient client, PerformanceId performanceId, long version, IReadOnlyList<TicketPrice> prices) =>
-        client.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/price-list", new SetPriceListRequest { Prices = prices },
+        client.SendAsync(
+            HttpMethod.Put,
+            $"/api/catalog/performances/{performanceId}/price-list",
+            new SetPriceListRequest { Prices = prices },
             request => request.WithIfMatch(new EntityTagHeaderValue($"\"{version}\"")));
 
-    /// <summary>A draft in a new small hall with a complete price list, starting <paramref name="startsIn"/> from now.</summary>
+    /// <summary>
+    /// A draft in a new small hall with a complete price list, starting <paramref name="startsIn"/> from now.
+    /// </summary>
     public static async Task<(HallId HallId, PerformanceId PerformanceId)> ReadyToSellAsync(
         this HttpClient client, DateTimeOffset now, TimeSpan? startsIn = null)
     {
@@ -118,7 +154,9 @@ public static class CatalogCalls
 
     public static async Task PutOnSaleAsync(this HttpClient client, PerformanceId performanceId)
     {
-        using var response = await client.SendAsync(HttpMethod.Post, $"/api/catalog/performances/{performanceId}/put-on-sale");
+        using var response = await client.SendAsync(
+            HttpMethod.Post,
+            $"/api/catalog/performances/{performanceId}/put-on-sale");
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 }

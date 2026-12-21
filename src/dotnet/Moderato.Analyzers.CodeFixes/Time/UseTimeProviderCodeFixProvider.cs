@@ -18,7 +18,8 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
 {
     private const string EquivalenceKey = "Moderato.UseTimeProvider";
 
-    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(DiagnosticIds.SystemClock);
+    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(
+        DiagnosticIds.SystemClock);
 
     public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
@@ -29,7 +30,9 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
         if (root is null || model is null)
             return;
 
-        var access = root.FindNode(context.Span, getInnermostNodeForTie: true).FirstAncestorOrSelf<MemberAccessExpressionSyntax>();
+        var access = root.FindNode(
+            context.Span,
+            getInnermostNodeForTie: true).FirstAncestorOrSelf<MemberAccessExpressionSyntax>();
         if (access is null
             || model.GetSymbolInfo(access, context.CancellationToken).Symbol is not IPropertySymbol property
             || Replacement(property) is not { } format
@@ -38,7 +41,8 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
             return;
         }
 
-        var replacement = SyntaxFactory.ParseExpression(string.Format(System.Globalization.CultureInfo.InvariantCulture, format, provider))
+        var replacement = SyntaxFactory.ParseExpression(
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, format, provider))
             .WithTriviaFrom(access);
         context.RegisterCodeFix(
             CodeAction.Create(
@@ -76,8 +80,10 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
             };
             if (type is null || !IsTimeProvider(type, timeProvider) || !IsUsable(symbol, isStaticContext))
                 continue;
+
             if (symbol is ILocalSymbol or IParameterSymbol)
                 return symbol.Name;
+
             member ??= symbol;
         }
 
@@ -98,7 +104,8 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
     private static bool IsUsable(ISymbol symbol, bool isStaticContext) => !isStaticContext || symbol switch
     {
         ILocalSymbol => true,
-        IParameterSymbol parameter => parameter.ContainingSymbol is IMethodSymbol { MethodKind: not MethodKind.Constructor },
+        IParameterSymbol parameter =>
+            parameter.ContainingSymbol is IMethodSymbol { MethodKind: not MethodKind.Constructor },
         _ => symbol.IsStatic,
     };
 
@@ -106,10 +113,15 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
     {
         for (var current = symbol; current is not null; current = current.ContainingSymbol)
         {
-            if (current is IMethodSymbol { MethodKind: MethodKind.AnonymousFunction or MethodKind.LocalFunction } function)
+            if (current is IMethodSymbol
+                {
+                    MethodKind: MethodKind.AnonymousFunction
+                or MethodKind.LocalFunction
+                } function)
             {
                 if (function.IsStatic)
                     return true;
+
                 continue;
             }
 

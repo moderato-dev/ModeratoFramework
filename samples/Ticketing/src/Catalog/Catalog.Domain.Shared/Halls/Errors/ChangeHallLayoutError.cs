@@ -4,7 +4,11 @@ namespace Catalog.Domain.Shared.Halls.Errors;
 
 /// <summary>Why ChangeHallLayout fails.</summary>
 public union ChangeHallLayoutError(
-    HallErrors.NotFound, StaleVersionError, HallErrors.InvalidLayout, HallErrors.CapacityExceeded, HallErrors.HasFuturePerformances,
+    HallErrors.NotFound,
+    StaleVersionError,
+    HallErrors.InvalidLayout,
+    HallErrors.CapacityExceeded,
+    HallErrors.HasFuturePerformances,
     ConcurrencyConflictError)
 {
     /// <summary>Widening: a new layout error fails the build here until it is added above.</summary>

@@ -14,7 +14,9 @@ internal static class PluralRules
     public static PluralCategory Select(string language, decimal number, int visibleDecimals, bool isOrdinal)
     {
         var integer = decimal.Truncate(number);
-        return isOrdinal ? Ordinal(language, number, integer, visibleDecimals) : Cardinal(language, integer, visibleDecimals);
+        return isOrdinal
+            ? Ordinal(language, number, integer, visibleDecimals)
+            : Cardinal(language, integer, visibleDecimals);
     }
 
     private static PluralCategory Cardinal(string language, decimal integer, int visibleDecimals) => language switch

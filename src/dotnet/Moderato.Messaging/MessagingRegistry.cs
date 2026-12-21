@@ -2,7 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Moderato.Messaging;
 
-/// <summary>Combines the module registrations and checks the rules that span modules; built once, read lock-free.</summary>
+/// <summary>
+/// Combines the module registrations and checks the rules that span modules; built once, read lock-free.
+/// </summary>
 internal sealed class MessagingRegistry : IMessagingRegistry
 {
     private readonly Dictionary<Type, MessagePublication> _publicationsByEvent = [];
@@ -16,15 +18,21 @@ internal sealed class MessagingRegistry : IMessagingRegistry
         Modules = [.. modules.Select(module => module.Module)];
         Publications = [.. modules.SelectMany(module => module.Publications)];
         Subscriptions = [.. modules.SelectMany(module => module.Subscriptions).Select(entry => entry.Descriptor)];
-        DomainEventHandlers = [.. modules.SelectMany(module => module.DomainEventHandlers).Select(entry => entry.Descriptor)];
+        DomainEventHandlers = [
+            .. modules.SelectMany(module => module.DomainEventHandlers).Select(entry => entry.Descriptor)
+        ];
 
         var byMessageType = new Dictionary<string, MessagePublication>(StringComparer.Ordinal);
         foreach (var publication in Publications)
         {
-            if (_publicationsByEvent.TryGetValue(publication.EventType, out var other) || byMessageType.TryGetValue(publication.MessageType, out other))
+            if (_publicationsByEvent.TryGetValue(publication.EventType, out var other) || byMessageType.TryGetValue(
+                publication.MessageType,
+                out other))
             {
                 throw new InvalidOperationException(
-                    $"{publication.EventType.Name} as '{publication.MessageType}' (module '{publication.Module}') clashes with {other.EventType.Name} as '{other.MessageType}' (module '{other.Module}'): one publisher per event type and per message type.");
+                    $"{publication.EventType.Name} as '{publication.MessageType}' (module '{publication.Module}') "
+                    + $"clashes with {other.EventType.Name} as '{other.MessageType}' (module '{other.Module}'): one "
+                        + "publisher per event type and per message type.");
             }
 
             _publicationsByEvent.Add(publication.EventType, publication);
@@ -46,11 +54,14 @@ internal sealed class MessagingRegistry : IMessagingRegistry
             if (owners.Count > 1)
             {
                 throw new InvalidOperationException(
-                    $"{group.Key.Name} is handled by modules {string.Join(", ", owners)}: a domain event stays in its module; publish an integration event instead.");
+                    $"{group.Key.Name} is handled by modules {string.Join(", ", owners)}: a domain event stays in its "
+                    + "module; publish an integration event instead.");
             }
         }
 
-        _domainHandlersByEvent = handlers.GroupBy(handler => handler.Descriptor.EventType).ToDictionary(group => group.Key, group => group.ToArray());
+        _domainHandlersByEvent = handlers.GroupBy(handler => handler.Descriptor.EventType).ToDictionary(
+            group => group.Key,
+            group => group.ToArray());
         PublishingModules = [.. Modules.Where(module => Publications.Any(p => p.Module == module))];
         SubscribingModules = [.. Modules.Where(module => Subscriptions.Any(s => s.Module == module))];
     }
@@ -63,7 +74,8 @@ internal sealed class MessagingRegistry : IMessagingRegistry
 
     /// <summary>The timeout subscriptions with the name of the job each schedules.</summary>
     public IEnumerable<(MessageSubscription Subscription, string JobName)> Timeouts =>
-        _subscriptionsByName.Values.Where(entry => entry.TimeoutJobName is not null).Select(entry => (entry.Descriptor, entry.TimeoutJobName!));
+        _subscriptionsByName.Values.Where(entry => entry.TimeoutJobName is not null).Select(
+            entry => (entry.Descriptor, entry.TimeoutJobName!));
 
     public IReadOnlyList<DomainEventHandlerRegistration> DomainEventHandlers { get; }
 

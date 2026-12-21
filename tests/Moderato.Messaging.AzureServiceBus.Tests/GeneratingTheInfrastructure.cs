@@ -26,8 +26,17 @@ public sealed class GeneratingTheInfrastructure
     {
         var subscription = JsonNode.Parse(Shop().ToJson())!["subscriptions"]![1]!;
 
-        Assert.Equal(("payments", "orders.payments.payment-succeeded.v1", "orders.payments.payment-succeeded.v1", "orders", Registries.PaymentSucceededType), (
-            (string?)subscription["topic"], (string?)subscription["name"], (string?)subscription["subscription"], (string?)subscription["module"], (string?)subscription["messageType"]));
+        Assert.Equal((
+            "payments",
+            "orders.payments.payment-succeeded.v1",
+            "orders.payments.payment-succeeded.v1",
+            "orders",
+            Registries.PaymentSucceededType), (
+            (string?)subscription["topic"],
+            (string?)subscription["name"],
+            (string?)subscription["subscription"],
+            (string?)subscription["module"],
+            (string?)subscription["messageType"]));
         var properties = subscription["properties"]!;
         Assert.True((bool?)properties["requiresSession"]);
         Assert.Equal(10, (int?)properties["maxDeliveryCount"]);
@@ -54,7 +63,9 @@ public sealed class GeneratingTheInfrastructure
 
         var json = JsonNode.Parse(Shop(settings).ToJson())!;
 
-        Assert.All(json["topics"]!.AsArray(), topic => Assert.Equal("PT1H", (string?)topic!["properties"]!["duplicateDetectionHistoryTimeWindow"]));
+        Assert.All(
+            json["topics"]!.AsArray(),
+            topic => Assert.Equal("PT1H", (string?)topic!["properties"]!["duplicateDetectionHistoryTimeWindow"]));
         Assert.All(json["subscriptions"]!.AsArray(), subscription =>
         {
             Assert.Equal(5, (int?)subscription!["properties"]!["maxDeliveryCount"]);
@@ -114,7 +125,8 @@ public sealed class GeneratingTheInfrastructure
     public void Keeps_the_infrastructure_bicep_loads_in_step_with_the_registry()
     {
         // The convention test an app writes: Infrastructure/servicebus.bicep loads this file with loadJsonContent.
-        var declared = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Infrastructure", "servicebus-topology.json"));
+        var declared = File.ReadAllText(
+            Path.Combine(AppContext.BaseDirectory, "Infrastructure", "servicebus-topology.json"));
 
         Assert.Empty(Shop().FindDifferences(declared));
     }
@@ -122,8 +134,10 @@ public sealed class GeneratingTheInfrastructure
     [Fact]
     public void Keeps_the_emulator_config_compose_mounts_in_step_with_the_registry()
     {
-        // Infrastructure/compose.servicebus.yaml mounts this file; an app regenerates it with ToEmulatorConfig() when this fails.
-        var mounted = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Infrastructure", "servicebus-emulator.json")));
+        // Infrastructure/compose.servicebus.yaml mounts this file; an app regenerates it with ToEmulatorConfig() when
+        // this fails.
+        var mounted = JsonNode.Parse(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Infrastructure", "servicebus-emulator.json")));
 
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Shop().ToEmulatorConfig()), mounted));
     }
@@ -165,7 +179,9 @@ public sealed class GeneratingTheInfrastructure
 
         Assert.Equal(2, differences.Count);
         Assert.Contains(differences, difference => difference.Contains("requiresSession", StringComparison.Ordinal));
-        Assert.Contains(differences, difference => difference.Contains("requiresDuplicateDetection", StringComparison.Ordinal));
+        Assert.Contains(
+            differences,
+            difference => difference.Contains("requiresDuplicateDetection", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -17,7 +17,9 @@ internal static class NetAnalyzers
     public static DiagnosticAnalyzer For(string id) =>
         Assemblies.Value
             .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => typeof(DiagnosticAnalyzer).IsAssignableFrom(type) && !type.IsAbstract && !type.ContainsGenericParameters)
+            .Where(
+                type => typeof(DiagnosticAnalyzer).IsAssignableFrom(
+                    type) && !type.IsAbstract && !type.ContainsGenericParameters)
             .Where(type => type.GetCustomAttribute<DiagnosticAnalyzerAttribute>()?.Languages.Contains("C#") == true)
             .Select(type => (DiagnosticAnalyzer)Activator.CreateInstance(type, nonPublic: true)!)
             .First(analyzer => analyzer.SupportedDiagnostics.Any(descriptor => descriptor.Id == id));

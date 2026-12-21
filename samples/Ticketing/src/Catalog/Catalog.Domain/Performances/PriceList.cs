@@ -5,7 +5,10 @@ using Moderato.Results;
 
 namespace Catalog.Domain.Performances;
 
-/// <summary>The prices of a performance: at most one per zone × ticket type. Complete when the hall's every zone has every ticket type.</summary>
+/// <summary>
+/// The prices of a performance: at most one per zone × ticket type. Complete when the hall's every zone has every
+/// ticket type.
+/// </summary>
 public sealed class PriceList
 {
     private PriceList(IReadOnlyList<Price> prices) => Prices = prices;
@@ -24,7 +27,8 @@ public sealed class PriceList
         var list = prices.ToList();
         var seen = new HashSet<(string, TicketType)>();
         foreach (var price in list)
-            if (!seen.Add((price.ZoneName, price.TicketType))) return new PerformanceErrors.DuplicatePrice(price.ZoneName, price.TicketType);
+            if (!seen.Add((price.ZoneName, price.TicketType)))
+                return new PerformanceErrors.DuplicatePrice(price.ZoneName, price.TicketType);
         return new PriceList(list);
     }
 
@@ -54,5 +58,6 @@ public sealed class PriceList
     /// <param name="layout">The hall's layout.</param>
     /// <returns>Zones × ticket types.</returns>
     public static int RequiredFor(HallLayout layout) =>
-        (layout ?? throw new ArgumentNullException(nameof(layout))).ZoneNames.Count * Enum.GetValues<TicketType>().Length;
+        (layout ?? throw new ArgumentNullException(
+            nameof(layout))).ZoneNames.Count * Enum.GetValues<TicketType>().Length;
 }

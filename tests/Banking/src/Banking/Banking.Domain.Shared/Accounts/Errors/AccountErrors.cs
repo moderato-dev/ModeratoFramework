@@ -3,7 +3,8 @@ using Moderato.Results;
 namespace Banking.Domain.Shared.Accounts.Errors;
 
 // <snippet:account-errors>
-// one static partial class per aggregate (the feature template adds a part), a sealed record per error derived from its kind; code = translation key (`<area>.<kebab>`), parameters typed.
+// one static partial class per aggregate (the feature template adds a part), a sealed record per error derived from its
+// kind; code = translation key (`<area>.<kebab>`), parameters typed.
 /// <summary>The errors of an account.</summary>
 public static partial class AccountErrors
 {
@@ -27,12 +28,14 @@ public static partial class AccountErrors
     /// <summary>The withdrawal is larger than the balance.</summary>
     /// <param name="Balance">The balance.</param>
     /// <param name="Requested">The amount asked for.</param>
-    public sealed record InsufficientFunds(decimal Balance, decimal Requested) : RuleViolationError("accounts.insufficient-funds");
+    public sealed record InsufficientFunds(decimal Balance, decimal Requested)
+        : RuleViolationError("accounts.insufficient-funds");
 
     /// <summary>The withdrawal is larger than the account's withdrawal limit.</summary>
     /// <param name="Limit">The limit.</param>
     /// <param name="Requested">The amount asked for.</param>
-    public sealed record WithdrawalLimitExceeded(decimal Limit, decimal Requested) : RuleViolationError("accounts.withdrawal-limit-exceeded");
+    public sealed record WithdrawalLimitExceeded(decimal Limit, decimal Requested)
+        : RuleViolationError("accounts.withdrawal-limit-exceeded");
 
     /// <summary>The account name is not valid.</summary>
     /// <param name="Reason">What is wrong.</param>

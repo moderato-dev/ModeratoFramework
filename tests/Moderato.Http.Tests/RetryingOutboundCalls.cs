@@ -19,7 +19,8 @@ public sealed class RetryingOutboundCalls
         await using var outbound = await Outbound.StartAsync();
         outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.OK);
 
-        var response = await outbound.RunAsync(outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, outbound.Network.Attempts);
@@ -34,7 +35,8 @@ public sealed class RetryingOutboundCalls
         await using var outbound = await Outbound.StartAsync();
         outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.OK);
 
-        var response = await outbound.RunAsync(outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal(1, outbound.Network.Attempts);
@@ -48,7 +50,8 @@ public sealed class RetryingOutboundCalls
         using var request = Request(HttpMethod.Post);
         request.WithIdempotencyKey("order-42");
 
-        var response = await outbound.RunAsync(outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, outbound.Network.Attempts);
@@ -62,7 +65,8 @@ public sealed class RetryingOutboundCalls
         outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.OK);
 
         using var request = Request(HttpMethod.Post);
-        var response = await outbound.RunAsync(outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, outbound.Network.Attempts);
@@ -87,7 +91,10 @@ public sealed class RetryingOutboundCalls
         await using var outbound = await Outbound.StartAsync();
         outbound.Network.Then(HttpStatusCode.NotFound);
 
-        var response = await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders/9", UriKind.Relative), TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(
+                new Uri("orders/9", UriKind.Relative),
+                TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(1, outbound.Network.Attempts);
@@ -99,7 +106,8 @@ public sealed class RetryingOutboundCalls
         await using var outbound = await Outbound.StartAsync();
         outbound.Network.ThenThrow(new HttpRequestException("connection reset")).Then(HttpStatusCode.OK);
 
-        var response = await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, outbound.Network.Attempts);
@@ -124,7 +132,8 @@ public sealed class RetryingOutboundCalls
         await using var outbound = await Outbound.StartAsync(options => options.MaxRetryAttempts = 2);
         outbound.Network.Otherwise(HttpStatusCode.ServiceUnavailable);
 
-        var response = await outbound.RunAsync(outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal(3, outbound.Network.Attempts);
@@ -136,8 +145,11 @@ public sealed class RetryingOutboundCalls
         await using var outbound = await Outbound.StartAsync(options => options.RetryDelay = TimeSpan.FromSeconds(4));
         outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.OK);
 
-        var call = outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken);
-        for (var turn = 0; turn < 50; turn++) await Task.Yield();
+        var call = outbound.Client.Http.GetAsync(
+            new Uri("orders", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        for (var turn = 0; turn < 50; turn++)
+            await Task.Yield();
         Assert.Equal(1, outbound.Network.Attempts);
         Assert.False(call.IsCompleted);
 
@@ -157,7 +169,9 @@ public sealed class RetryingOutboundCalls
         outbound.Network.Otherwise(HttpStatusCode.ServiceUnavailable);
         var watch = outbound.Services.GetRequiredService<TimeProvider>();
 
-        var call = outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken);
+        var call = outbound.Client.Http.GetAsync(
+            new Uri("orders", UriKind.Relative),
+            TestContext.Current.CancellationToken);
         var seen = 0;
         for (var step = 0; step < 100_000 && !call.IsCompleted; step++)
         {

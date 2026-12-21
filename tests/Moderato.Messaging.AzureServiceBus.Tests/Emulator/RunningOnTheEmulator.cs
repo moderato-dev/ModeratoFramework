@@ -8,10 +8,14 @@ using Moderato.Messaging.InProcess;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests.Emulator;
 
-/// <summary>What the contract does not cover: the generated emulator config, broker duplicate detection and the size limit.</summary>
+/// <summary>
+/// What the contract does not cover: the generated emulator config, broker duplicate detection and the size limit.
+/// </summary>
 [Collection(ServiceBusEmulatorGroup.Name)]
 [Trait("Category", "servicebus")]
-public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
+public sealed class RunningOnTheEmulator(
+    ServiceBusEmulator emulator
+)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -21,9 +25,16 @@ public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
         var administration = emulator.Administration();
         var expected = Assert.Single(ServiceBusEmulator.StaticTopology.Subscriptions);
 
-        SubscriptionProperties subscription = await administration.GetSubscriptionAsync(expected.Topic, expected.Name, Token);
+        SubscriptionProperties subscription = await administration.GetSubscriptionAsync(
+            expected.Topic,
+            expected.Name,
+            Token);
         TopicProperties topic = await administration.GetTopicAsync(expected.Topic, Token);
-        RuleProperties rule = await administration.GetRuleAsync(expected.Topic, expected.Name, ServiceBusTopology.RuleName, Token);
+        RuleProperties rule = await administration.GetRuleAsync(
+            expected.Topic,
+            expected.Name,
+            ServiceBusTopology.RuleName,
+            Token);
 
         Assert.True(subscription.RequiresSession);
         Assert.Equal(10, subscription.MaxDeliveryCount);
@@ -38,7 +49,9 @@ public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
         var envelope = Ledger(entryId: 7);
 
         Assert.Empty(await host.Services.GetRequiredService<IMessageTransport>().SendAsync([envelope], Token));
-        var (entry, context) = await host.Services.GetRequiredService<LedgerProbe>().Handled.WaitAsync(TimeSpan.FromSeconds(60), Token);
+        var (entry, context) = await host.Services.GetRequiredService<LedgerProbe>().Handled.WaitAsync(
+            TimeSpan.FromSeconds(60),
+            Token);
 
         Assert.Equal((7, envelope.MessageId), (entry.EntryId, context.MessageId));
         await host.StopAsync(Token);
@@ -55,8 +68,12 @@ public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
         Assert.Empty(await transport.SendAsync([envelope], Token));
         Assert.Empty(await transport.SendAsync([envelope], Token));
 
-        // AcceptNextSession: the emulator refuses to lock a named session here (SessionCannotBeLocked); nothing else is pending.
-        await using var receiver = await client.AcceptNextSessionAsync(subscription.Topic, subscription.Name, cancellationToken: Token);
+        // AcceptNextSession: the emulator refuses to lock a named session here (SessionCannotBeLocked); nothing else is
+        // pending.
+        await using var receiver = await client.AcceptNextSessionAsync(
+            subscription.Topic,
+            subscription.Name,
+            cancellationToken: Token);
         Assert.Equal(envelope.PartitionKey, receiver.SessionId);
         var received = await receiver.ReceiveMessagesAsync(maxMessages: 10, TimeSpan.FromSeconds(5), Token);
         Assert.Equal(envelope.MessageId.ToString(), Assert.Single(received).MessageId);
@@ -80,10 +97,13 @@ public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
     private async Task<IHost> StartStaticHostAsync()
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
-        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:servicebus"] = emulator.ConnectionString });
+        builder.Configuration.AddInMemoryCollection(
+            new Dictionary<string, string?> { ["ConnectionStrings:servicebus"] = emulator.ConnectionString });
         builder.Services.AddSingleton(new LedgerProbe());
         builder.Services.AddMessaging("ledger", m => m.Publishes<LedgerEntryPosted>().UseInMemoryStores());
-        builder.Services.AddMessaging("reporting", m => m.On<LedgerEntryPosted>().HandleWith<LedgerHandler>().UseInMemoryStores());
+        builder.Services.AddMessaging(
+            "reporting",
+            m => m.On<LedgerEntryPosted>().HandleWith<LedgerHandler>().UseInMemoryStores());
         builder.AddModeratoMessaging(m => m
             .UseAzureServiceBus(options =>
             {
@@ -93,7 +113,9 @@ public sealed class RunningOnTheEmulator(ServiceBusEmulator emulator)
             })
             .ConfigureRelay(options => options.IsEnabled = false));
         var host = builder.Build();
-        Assert.Empty(host.Services.GetRequiredService<ServiceBusTopology>().FindDifferences(ServiceBusEmulator.StaticTopology.ToJson()));
+        Assert.Empty(
+            host.Services.GetRequiredService<ServiceBusTopology>().FindDifferences(
+                ServiceBusEmulator.StaticTopology.ToJson()));
         await host.StartAsync(Token);
         return host;
     }

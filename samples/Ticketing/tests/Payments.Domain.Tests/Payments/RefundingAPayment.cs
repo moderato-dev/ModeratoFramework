@@ -15,8 +15,12 @@ public sealed class RefundingAPayment
         payment.RequestRefund("Performance cancelled").AssertSuccess();
         payment.RequestRefund("Asked again").AssertSuccess();
 
-        Assert.Equal((true, "Performance cancelled", PaymentState.Succeeded), (payment.IsRefundRequested, payment.RefundReason, payment.State));
-        Assert.Equal(new RefundRequested(StoredPayments.Id, StoredPayments.OrderId, "Performance cancelled"), Assert.Single(payment.DequeueEvents()));
+        Assert.Equal(
+            (true, "Performance cancelled", PaymentState.Succeeded),
+            (payment.IsRefundRequested, payment.RefundReason, payment.State));
+        Assert.Equal(
+            new RefundRequested(StoredPayments.Id, StoredPayments.OrderId, "Performance cancelled"),
+            Assert.Single(payment.DequeueEvents()));
     }
 
     [Theory]
@@ -56,8 +60,12 @@ public sealed class RefundingAPayment
         Assert.True(payment.CompleteRefund("re_9", StoredPayments.Clock()));
         Assert.False(payment.CompleteRefund("re_9", StoredPayments.Clock()));
 
-        Assert.Equal((PaymentState.Refunded, "re_9", StoredPayments.Now), (payment.State, payment.RefundReference, payment.RefundedAt));
-        Assert.Equal(new PaymentRefunded(StoredPayments.Id, StoredPayments.OrderId, 5000, "EUR", StoredPayments.Now), Assert.Single(payment.DequeueEvents()));
+        Assert.Equal(
+            (PaymentState.Refunded, "re_9", StoredPayments.Now),
+            (payment.State, payment.RefundReference, payment.RefundedAt));
+        Assert.Equal(
+            new PaymentRefunded(StoredPayments.Id, StoredPayments.OrderId, 5000, "EUR", StoredPayments.Now),
+            Assert.Single(payment.DequeueEvents()));
     }
 
     [Fact]

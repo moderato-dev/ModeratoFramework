@@ -6,6 +6,9 @@ public static class TenancyProblemCodes
     /// <summary>403: a signed-in request without a tenant on an endpoint that did not opt out.</summary>
     public const string TenantRequired = "tenancy.tenant-required";
 
-    /// <summary>403 (or 404, <see cref="TenantResolutionOptions.UnknownTenantStatusCode"/>): not a tenant ID, or not in the catalog.</summary>
+    /// <summary>
+    /// 403 (or 404, <see cref="TenantResolutionOptions.UnknownTenantStatusCode"/>): not a tenant ID, or not in the
+    /// catalog.
+    /// </summary>
     public const string TenantUnknown = "tenancy.tenant-unknown";
 }

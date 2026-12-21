@@ -13,7 +13,11 @@
 public union OpenAccountRuleError(CustomerErrors.Blocked, AccountErrors.MaxReached);
 
 // Banking.Domain.Shared/Accounts/Errors/OpenAccountError.cs — the use case: rule errors + edge errors; a new account cannot conflict.
-public union OpenAccountError(AccountErrors.InvalidName, CustomerErrors.NotFound, CustomerErrors.Blocked, AccountErrors.MaxReached)
+public union OpenAccountError(
+    AccountErrors.InvalidName,
+    CustomerErrors.NotFound,
+    CustomerErrors.Blocked,
+    AccountErrors.MaxReached)
 {
     // Widening: a new rule error fails the build here until it is added above.
     public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
@@ -23,7 +27,7 @@ public union OpenAccountError(AccountErrors.InvalidName, CustomerErrors.NotFound
     };
 }
 ```
-- Handler: `if (opened.IsFailure) return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
+- Handler: `if (opened.IsFailure)` + newline + `return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
 - Union → union only through the widening operator, never an inline `switch` in a handler: after `x is { } broken` on a nullable union, CA1508 calls every inline arm "always true" (a false positive); `return (OpenAccountError)broken;` is clean.
 - Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none).
 

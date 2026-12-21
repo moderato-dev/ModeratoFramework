@@ -12,10 +12,16 @@ public sealed class HoldingSeats
     {
         var seating = Stored.Seating(level: PriceLevel.High);
 
-        var held = seating.Hold(Stored.OrderId, [new("A1", TicketType.Adult), new("C2", TicketType.Child)], Stored.Prices(), Stored.Clock()).AssertSuccess();
+        var held = seating.Hold(
+            Stored.OrderId,
+            [new("A1", TicketType.Adult), new("C2", TicketType.Child)],
+            Stored.Prices(),
+            Stored.Clock()).AssertSuccess();
 
         Assert.Equal((PriceLevel.High, Stored.Now.AddMinutes(15)), (held.PriceLevel, held.HeldUntil));
-        Assert.Equal([("A1", "Stalls", 2875), ("C2", "Balcony", 805)], held.Lines.Select(line => (line.Seat, line.Zone, line.UnitPriceInCents)));
+        Assert.Equal(
+            [("A1", "Stalls", 2875), ("C2", "Balcony", 805)],
+            held.Lines.Select(line => (line.Seat, line.Zone, line.UnitPriceInCents)));
         var a1 = seating.Seats.Single(seat => seat.Label == "A1");
         Assert.Equal((SeatState.Held, Stored.OrderId, Stored.Now.AddMinutes(15)), (a1.State, a1.OrderId, a1.HeldUntil));
     }
@@ -25,11 +31,19 @@ public sealed class HoldingSeats
     {
         var seating = Stored.Seating(Stored.HallOf(20));
 
-        var error = seating.Hold(Stored.OrderId, Stored.Adults([.. Enumerable.Range(1, 9).Select(n => $"S{n}")]), Stored.Prices(), Stored.Clock())
+        var error = seating.Hold(
+            Stored.OrderId,
+            Stored.Adults([.. Enumerable.Range(1, 9).Select(n => $"S{n}")]),
+            Stored.Prices(),
+            Stored.Clock())
             .AssertFailure().Is<SeatingErrors.TooManySeats>();
 
         Assert.Equal((9, 8), (error.Requested, error.Maximum));
-        Assert.Equal(8, seating.Hold(Stored.OrderId, Stored.Adults([.. Enumerable.Range(1, 8).Select(n => $"S{n}")]), Stored.Prices(), Stored.Clock())
+        Assert.Equal(8, seating.Hold(
+            Stored.OrderId,
+            Stored.Adults([.. Enumerable.Range(1, 8).Select(n => $"S{n}")]),
+            Stored.Prices(),
+            Stored.Clock())
             .AssertSuccess().Lines.Count);
     }
 
@@ -41,10 +55,15 @@ public sealed class HoldingSeats
         seating.Sell(Stored.OtherOrderId, ["A2"], Stored.Clock()).AssertSuccess();
         seating.Hold(new OrderId(Guid.NewGuid()), Stored.Adults("B1"), Stored.Prices(), Stored.Clock()).AssertSuccess();
 
-        var error = seating.Hold(Stored.OrderId, Stored.Adults("A1", "A2", "B1"), Stored.Prices(), Stored.Clock()).AssertFailure().Is<SeatingErrors.SeatsUnavailable>();
+        var error = seating.Hold(
+            Stored.OrderId,
+            Stored.Adults("A1", "A2", "B1"),
+            Stored.Prices(),
+            Stored.Clock()).AssertFailure().Is<SeatingErrors.SeatsUnavailable>();
 
         Assert.Equal("A2, B1", error.Seats);
-        Assert.Equal(SeatState.Free, seating.Seats.Single(seat => seat.Label == "A1").StateAt(Stored.Now));   // all or nothing
+        // all or nothing
+        Assert.Equal(SeatState.Free, seating.Seats.Single(seat => seat.Label == "A1").StateAt(Stored.Now));
     }
 
     [Fact]
@@ -64,7 +83,11 @@ public sealed class HoldingSeats
     [Fact]
     public void A_seat_the_hall_does_not_have_is_named()
     {
-        var error = Stored.Seating().Hold(Stored.OrderId, Stored.Adults("A1", "Z9", "Q1"), Stored.Prices(), Stored.Clock()).AssertFailure().Is<SeatingErrors.UnknownSeats>();
+        var error = Stored.Seating().Hold(
+            Stored.OrderId,
+            Stored.Adults("A1", "Z9", "Q1"),
+            Stored.Prices(),
+            Stored.Clock()).AssertFailure().Is<SeatingErrors.UnknownSeats>();
 
         Assert.Equal("Z9, Q1", error.Seats);
     }
@@ -72,7 +95,11 @@ public sealed class HoldingSeats
     [Fact]
     public void A_seat_asked_for_twice_is_named()
     {
-        var error = Stored.Seating().Hold(Stored.OrderId, Stored.Adults("A1", "A1"), Stored.Prices(), Stored.Clock()).AssertFailure().Is<SeatingErrors.DuplicateSeats>();
+        var error = Stored.Seating().Hold(
+            Stored.OrderId,
+            Stored.Adults("A1", "A1"),
+            Stored.Prices(),
+            Stored.Clock()).AssertFailure().Is<SeatingErrors.DuplicateSeats>();
 
         Assert.Equal("A1", error.Seats);
     }
@@ -82,7 +109,11 @@ public sealed class HoldingSeats
     [InlineData(SalesClosedReason.Completed)]
     public void A_closed_seating_takes_no_holds(SalesClosedReason reason)
     {
-        var error = Stored.Seating(closed: reason).Hold(Stored.OrderId, Stored.Adults("A1"), Stored.Prices(), Stored.Clock()).AssertFailure().Is<SeatingErrors.SalesClosed>();
+        var error = Stored.Seating(closed: reason).Hold(
+            Stored.OrderId,
+            Stored.Adults("A1"),
+            Stored.Prices(),
+            Stored.Clock()).AssertFailure().Is<SeatingErrors.SalesClosed>();
 
         Assert.Equal(reason, error.Reason);
     }
@@ -94,7 +125,11 @@ public sealed class HoldingSeats
         var seating = Stored.Seating(startsIn: TimeSpan.FromHours(1));
         clock.Advance(TimeSpan.FromHours(1));
 
-        var error = seating.Hold(Stored.OrderId, Stored.Adults("A1"), Stored.Prices(), clock).AssertFailure().Is<SeatingErrors.SalesClosed>();
+        var error = seating.Hold(
+            Stored.OrderId,
+            Stored.Adults("A1"),
+            Stored.Prices(),
+            clock).AssertFailure().Is<SeatingErrors.SalesClosed>();
 
         Assert.Equal(SalesClosedReason.Started, error.Reason);
     }

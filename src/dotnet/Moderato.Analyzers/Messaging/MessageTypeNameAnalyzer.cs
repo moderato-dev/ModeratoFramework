@@ -9,8 +9,8 @@ namespace Moderato.Analyzers.Messaging;
 
 /// <summary>
 /// MOD0601: the <c>static MessageType</c> of an integration event (<c>IIntegrationEvent&lt;TSelf&gt;</c>) is
-/// <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c> (ADR-0019), when it is a compile-time constant. The module prefix is checked by
-/// <c>m.Publishes&lt;TEvent&gt;()</c> on start: only the registration knows the module.
+/// <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c> (ADR-0019), when it is a compile-time constant. The module
+/// prefix is checked by <c>m.Publishes&lt;TEvent&gt;()</c> on start: only the registration knows the module.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MessageTypeNameAnalyzer : DiagnosticAnalyzer
@@ -19,7 +19,9 @@ public sealed class MessageTypeNameAnalyzer : DiagnosticAnalyzer
 
     // Same pattern as Moderato.Messaging.MessageTypeName; \z: $ also matches before a trailing newline.
     private static readonly Regex Pattern = new(
-        @"^[a-z][a-zA-Z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+\.v[1-9][0-9]*\z", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        @"^[a-z][a-zA-Z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+\.v[1-9][0-9]*\z",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
         ImmutableArray.Create(Descriptors.MessageTypeName);
@@ -44,7 +46,9 @@ public sealed class MessageTypeNameAnalyzer : DiagnosticAnalyzer
         if (declaration.Identifier.ValueText != "MessageType" || !declaration.Modifiers.Any(SyntaxKind.StaticKeyword))
             return;
 
-        if (context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not { ContainingType: { } type }
+        if (context.SemanticModel.GetDeclaredSymbol(
+            declaration,
+            context.CancellationToken) is not { ContainingType: { } type }
             || !ImplementsIntegrationEvent(type, integrationEvent))
         {
             return;
@@ -72,7 +76,9 @@ public sealed class MessageTypeNameAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    /// <summary>The returned expression: <c>=&gt; x</c>, <c>{ get; } = x</c>, <c>get =&gt; x</c> or <c>get { return x; }</c>.</summary>
+    /// <summary>
+    /// The returned expression: <c>=&gt; x</c>, <c>{ get; } = x</c>, <c>get =&gt; x</c> or <c>get { return x; }</c>.
+    /// </summary>
     private static ExpressionSyntax? ValueOf(PropertyDeclarationSyntax declaration)
     {
         if (declaration.ExpressionBody is { } body)
@@ -81,10 +87,12 @@ public sealed class MessageTypeNameAnalyzer : DiagnosticAnalyzer
         if (declaration.Initializer is { } initializer)
             return initializer.Value;
 
-        var getter = declaration.AccessorList?.Accessors.FirstOrDefault(accessor => accessor.IsKind(SyntaxKind.GetAccessorDeclaration));
+        var getter = declaration.AccessorList?.Accessors.FirstOrDefault(
+            accessor => accessor.IsKind(SyntaxKind.GetAccessorDeclaration));
         if (getter?.ExpressionBody is { } getterBody)
             return getterBody.Expression;
 
-        return getter?.Body is { Statements.Count: 1 } block && block.Statements[0] is ReturnStatementSyntax { Expression: { } returned } ? returned : null;
+        return getter?.Body is { Statements.Count: 1 } block && block.Statements[
+            0] is ReturnStatementSyntax { Expression: { } returned } ? returned : null;
     }
 }

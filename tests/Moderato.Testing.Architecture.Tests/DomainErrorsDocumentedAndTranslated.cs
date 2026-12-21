@@ -30,7 +30,8 @@ public sealed class DomainErrorsDocumentedAndTranslated : IDisposable
     public void Every_error_missing_from_the_documentation_is_listed_with_its_code()
     {
         var message = Violations.Of(() =>
-            ModuleConventions.For(module => module.DomainShared(_shared)).DomainErrorsAreDocumented(["accounts.max-reached"]));
+            ModuleConventions.For(module => module.DomainShared(_shared)).DomainErrorsAreDocumented(
+                ["accounts.max-reached"]));
 
         Assert.Contains("CustomerBlockedError", message, StringComparison.Ordinal);
         Assert.Contains("accounts.customer-blocked", message, StringComparison.Ordinal);
@@ -65,5 +66,7 @@ public sealed class DomainErrorsDocumentedAndTranslated : IDisposable
 
     [Fact]
     public void No_locales_at_all_is_a_failure_not_a_pass() =>
-        Violations.Of(() => ModuleConventions.For(module => module.DomainShared(_shared)).DomainErrorsAreTranslated(new Dictionary<string, string[]>()));
+        Violations.Of(
+            () => ModuleConventions.For(module => module.DomainShared(_shared)).DomainErrorsAreTranslated(
+                new Dictionary<string, string[]>()));
 }

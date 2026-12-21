@@ -9,9 +9,14 @@ using Payments.IntegrationTests.Fixtures;
 
 namespace Payments.IntegrationTests.Payments;
 
-/// <summary><c>POST /api/payments/{paymentId}/refund</c>: the back office refunds a succeeded payment; the PSP pays it back asynchronously.</summary>
+/// <summary>
+/// <c>POST /api/payments/{paymentId}/refund</c>: the back office refunds a succeeded payment; the PSP pays it back
+/// asynchronously.
+/// </summary>
 [Trait("Category", "slow")]
-public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<PaymentsApi>
+public sealed class RefundPaymentOverHttp(
+    PaymentsApi api
+) : IClassFixture<PaymentsApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -23,8 +28,15 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
         return payment;
     }
 
-    private static Task<HttpResponseMessage> RefundAsync(HttpClient client, PaymentId paymentId, string key, string reason = "Customer complaint") =>
-        client.SendAsync(HttpMethod.Post, $"/api/payments/{paymentId}/refund", new RefundPaymentRequest { Reason = reason },
+    private static Task<HttpResponseMessage> RefundAsync(
+        HttpClient client,
+        PaymentId paymentId,
+        string key,
+        string reason = "Customer complaint") =>
+        client.SendAsync(
+            HttpMethod.Post,
+            $"/api/payments/{paymentId}/refund",
+            new RefundPaymentRequest { Reason = reason },
             request => request.WithIdempotencyKey(key));
 
     [Fact]
@@ -39,7 +51,9 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
         var refunded = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
             .Where(row => row.Type == RefundRequestedIntegrationEvent.MessageType).ToList();
         await api.RelayAsync(Cancellation);
-        var published = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
+        var published = (await PaymentsTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            payment.OrderId.ToString()))
             .Where(row => row.Type == PaymentRefundedIntegrationEvent.MessageType).ToList();
 
         Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
@@ -97,19 +111,30 @@ public sealed class RefundPaymentOverHttp(PaymentsApi api) : IClassFixture<Payme
     {
         var payment = await SucceededAsync();
         using var office = api.BackOffice();
-        using var accepted = await RefundAsync(office, payment.Id, Guid.NewGuid().ToString(), reason: $"Audit check {payment.Id}");
+        using var accepted = await RefundAsync(
+            office,
+            payment.Id,
+            Guid.NewGuid().ToString(),
+            reason: $"Audit check {payment.Id}");
         await api.RelayAsync(Cancellation);
         await api.RelayAsync(Cancellation);
         using var auditor = api.Client(PaymentsApi.Acme, "auditor@acme", "audit.records.read");
         using var globexAuditor = api.Client(PaymentsApi.Globex, "auditor@globex", "audit.records.read");
 
-        using var found = await auditor.QueryAsync("/api/moderato/audit/records", new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
-        using var elsewhere = await globexAuditor.QueryAsync("/api/moderato/audit/records", new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
+        using var found = await auditor.QueryAsync(
+            "/api/moderato/audit/records",
+            new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
+        using var elsewhere = await globexAuditor.QueryAsync(
+            "/api/moderato/audit/records",
+            new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
 
         await found.AssertStatusAsync(HttpStatusCode.OK);
         var body = await found.Content.ReadAsStringAsync(Cancellation);
         Assert.Contains("audit.payments.refund-requested", body, StringComparison.Ordinal);
         Assert.Contains($"Audit check {payment.Id}", body, StringComparison.Ordinal);
-        Assert.DoesNotContain($"Audit check {payment.Id}", await elsewhere.Content.ReadAsStringAsync(Cancellation), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            $"Audit check {payment.Id}",
+            await elsewhere.Content.ReadAsStringAsync(Cancellation),
+            StringComparison.Ordinal);
     }
 }

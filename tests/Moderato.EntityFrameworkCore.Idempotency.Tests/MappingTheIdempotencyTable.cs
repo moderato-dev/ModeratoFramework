@@ -4,7 +4,9 @@ using Moderato.EntityFrameworkCore.Idempotency.Tests.Fixtures;
 
 namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 
-/// <summary>The EF Core model of the idempotency records, as documented for the module's migration (no database needed).</summary>
+/// <summary>
+/// The EF Core model of the idempotency records, as documented for the module's migration (no database needed).
+/// </summary>
 public sealed class MappingTheIdempotencyTable : IDisposable
 {
     private readonly OrdersDbContext _db = new(new DbContextOptionsBuilder<OrdersDbContext>()
@@ -43,7 +45,10 @@ public sealed class MappingTheIdempotencyTable : IDisposable
 
     [Fact]
     public void Indexes_the_expiry_for_the_retention_job() =>
-        Assert.Equal(["ExpiresAt"], Assert.Single(Table().Indexes, index => index.Name == "IX_IdempotencyRecords_ExpiresAt").Columns.Select(c => c.Name));
+        Assert.Equal(
+            ["ExpiresAt"],
+            Assert.Single(Table().Indexes, index => index.Name == "IX_IdempotencyRecords_ExpiresAt").Columns.Select(
+                c => c.Name));
 
     private ITable Table() =>
         Assert.Single(_db.Model.GetRelationalModel().Tables, table => table.Name == IdempotencyTables.TableName);

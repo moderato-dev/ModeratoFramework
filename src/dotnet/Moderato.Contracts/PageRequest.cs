@@ -2,7 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Moderato.Contracts;
 
-/// <summary>Paging parameters of a list or search request. Extend it with filters: <c>public sealed record MyQuery : PageRequest</c>.</summary>
+/// <summary>
+/// Paging parameters of a list or search request. Extend it with filters: <c>public sealed record MyQuery :
+/// PageRequest</c>.
+/// </summary>
 public record PageRequest
 {
     /// <summary>The page requested when none is given.</summary>

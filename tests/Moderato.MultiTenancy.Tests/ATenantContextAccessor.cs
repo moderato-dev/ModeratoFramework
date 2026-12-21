@@ -42,12 +42,14 @@ public sealed class ATenantContextAccessor
     }
 
     [Fact]
-    public void Rejects_the_default_tenant_id() => Assert.Throws<ArgumentException>(() => new TenantContextAccessor().Set(default));
+    public void Rejects_the_default_tenant_id() =>
+        Assert.Throws<ArgumentException>(() => new TenantContextAccessor().Set(default));
 
     [Fact]
     public void Is_the_tenant_context_of_its_scope_only()
     {
-        using var provider = new ServiceCollection().AddModeratoMultiTenancy().BuildServiceProvider(validateScopes: true);
+        using var provider = new ServiceCollection().AddModeratoMultiTenancy().BuildServiceProvider(
+            validateScopes: true);
         using var tenantScope = provider.CreateScope();
         using var otherScope = provider.CreateScope();
 

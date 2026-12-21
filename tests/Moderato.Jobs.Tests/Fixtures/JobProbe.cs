@@ -24,7 +24,11 @@ public sealed class JobProbe
     /// <summary>What a run returns after <see cref="Script"/> (an exception there wins).</summary>
     public JobOutcome Outcome { get; set; } = JobOutcome.Succeeded;
 
-    public async Task<JobOutcome> RunAsync(object args, JobContext context, IServiceProvider scope, CancellationToken cancellationToken)
+    public async Task<JobOutcome> RunAsync(
+        object args,
+        JobContext context,
+        IServiceProvider scope,
+        CancellationToken cancellationToken)
     {
         lock (_runs)
         {

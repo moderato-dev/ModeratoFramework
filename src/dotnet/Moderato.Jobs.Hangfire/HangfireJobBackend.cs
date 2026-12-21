@@ -5,20 +5,37 @@ using Moderato.Jobs.Abstractions;
 namespace Moderato.Jobs.Hangfire;
 
 /// <summary>
-/// The adapter's ports on Hangfire storage. A Moderato job is one Hangfire background job: its ID is the Moderato job ID and
-/// stays the same over all attempts (a retry reschedules the same background job). Deduplication keys and recurring jobs
-/// are hashes and sets in the same storage, changed under Hangfire distributed locks, so several servers can share it.
-/// Hangfire's storage API is synchronous: the tasks complete when the storage call returns.
+/// The adapter's ports on Hangfire storage. A Moderato job is one Hangfire background job: its ID is the Moderato job
+/// ID and stays the same over all attempts (a retry reschedules the same background job). Deduplication keys and
+/// recurring jobs are hashes and sets in the same storage, changed under Hangfire distributed locks, so several servers
+/// can share it. Hangfire's storage API is synchronous: the tasks complete when the storage call returns.
 /// </summary>
-internal sealed class HangfireJobBackend(HangfireJobsStorage storage, TimeProvider time) : IJobBackend, IRecurringJobBackend
+internal sealed class HangfireJobBackend(
+    HangfireJobsStorage storage,
+    TimeProvider time
+) : IJobBackend,
+    IRecurringJobBackend
 {
     private static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(30);
 
-    private static readonly string[] PendingStates = [EnqueuedState.StateName, ScheduledState.StateName, ProcessingState.StateName, AwaitingState.StateName];
+    private static readonly string[] PendingStates = [
+        EnqueuedState.StateName,
+        ScheduledState.StateName,
+        ProcessingState.StateName,
+        AwaitingState.StateName
+    ];
 
-    private static readonly string[] CancellableStates = [EnqueuedState.StateName, ScheduledState.StateName, AwaitingState.StateName];
+    private static readonly string[] CancellableStates = [
+        EnqueuedState.StateName,
+        ScheduledState.StateName,
+        AwaitingState.StateName
+    ];
 
-    public Task<string> EnqueueAsync(JobEnvelope envelope, DateTimeOffset? runAt, string? deduplicationKey, CancellationToken cancellationToken)
+    public Task<string> EnqueueAsync(
+        JobEnvelope envelope,
+        DateTimeOffset? runAt,
+        string? deduplicationKey,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         cancellationToken.ThrowIfCancellationRequested();
@@ -41,9 +58,14 @@ internal sealed class HangfireJobBackend(HangfireJobsStorage storage, TimeProvid
                 return Task.FromResult(existing);
             }
 
-            var jobId = storage.Client.Create(job, state, new Dictionary<string, object> { [HangfireJobParameters.DeduplicationKeyName] = deduplicationKey });
+            var jobId = storage.Client.Create(
+                job,
+                state,
+                new Dictionary<string, object> { [HangfireJobParameters.DeduplicationKeyName] = deduplicationKey });
             using var transaction = connection.CreateWriteTransaction();
-            transaction.SetRangeInHash(hash, [new(HangfireStorageKeys.JobIdField, jobId), new(HangfireStorageKeys.KeyField, deduplicationKey)]);
+            transaction.SetRangeInHash(
+                hash,
+                [new(HangfireStorageKeys.JobIdField, jobId), new(HangfireStorageKeys.KeyField, deduplicationKey)]);
             transaction.Commit();
             return Task.FromResult(jobId);
         }
@@ -67,7 +89,9 @@ internal sealed class HangfireJobBackend(HangfireJobsStorage storage, TimeProvid
         if (definition.Id.Length > HangfireStorageKeys.MaxRecurringIdLength)
         {
             throw new ArgumentException(
-                $"Recurring ID '{definition.Id}' is longer than {HangfireStorageKeys.MaxRecurringIdLength} characters, the most a Hangfire key can hold.", nameof(definition));
+                $"Recurring ID '{definition.Id}' is longer than {HangfireStorageKeys.MaxRecurringIdLength} characters, "
+                + "the most a Hangfire key can hold.",
+                nameof(definition));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -76,7 +100,8 @@ internal sealed class HangfireJobBackend(HangfireJobsStorage storage, TimeProvid
         using (connection.AcquireDistributedLock(HangfireStorageKeys.RecurringLock, LockTimeout))
         {
             var stored = StoredRecurringJob.From(connection.GetAllEntriesFromHash(hash));
-            var nextRunAt = stored is not null && stored.Definition.Cron == definition.Cron && stored.Definition.TimeZoneId == definition.TimeZoneId
+            var nextRunAt = stored is not null && stored.Definition.Cron == definition.Cron
+                && stored.Definition.TimeZoneId == definition.TimeZoneId
                 ? stored.NextRunAt
                 : definition.GetNextOccurrence(time.GetUtcNow());
             using var transaction = connection.CreateWriteTransaction();
@@ -108,7 +133,8 @@ internal sealed class HangfireJobBackend(HangfireJobsStorage storage, TimeProvid
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var connection = storage.Storage.GetConnection();
-        return Task.FromResult<IReadOnlyCollection<string>>(connection.GetAllItemsFromSet(HangfireStorageKeys.RecurringSet));
+        return Task.FromResult<IReadOnlyCollection<string>>(
+            connection.GetAllItemsFromSet(HangfireStorageKeys.RecurringSet));
     }
 }
 
