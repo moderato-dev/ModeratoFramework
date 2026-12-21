@@ -14,5 +14,9 @@ public static class PaymentsPermissions
     public const string Refund = "payments.refund";
 
     /// <summary>Every permission of the module, for <c>AddPermissions</c>: add each new constant here.</summary>
-    public static IReadOnlyList<string> All { get; } = [Read, Refund];
+    public static IReadOnlyList<string> All { get; } =
+        [
+            Read,
+            Refund
+        ];
 }

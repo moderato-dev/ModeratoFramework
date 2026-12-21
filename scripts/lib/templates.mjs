@@ -25,8 +25,11 @@ export function wireFeatureIntoModule({ module, area, feature, allowAnonymous = 
   moduleSource = insertAfter(moduleSource, /\/\/ Endpoints: one Map per use case.*/.exec(moduleSource)?.[0] ?? '// Endpoints', `        app.Map<${feature}Endpoint>();`);
   moduleSource = prependUsings(moduleSource, [`${module}.Api.${area}`, `${module}.Application.${area}`]);
   if (allowAnonymous) return { module: moduleSource, permissions: files.permissions };
-  const permissions = files.permissions.replace(/All \{ get; \} = \[(.*?)\];/, (_, current) =>
-    `All { get; } = [${[current, `${feature}Permissions.Required`].filter(Boolean).join(', ')}];`);
+  // One entry per line (as Banking): a one-line list of several use cases passes the line limit (MOD0903).
+  const permissions = files.permissions.replace(/All \{ get; \} =\s*\[([^\]]*)\];/, (_, current) => {
+    const entries = [...current.split(',').map((e) => e.trim()).filter(Boolean), `${feature}Permissions.Required`];
+    return `All { get; } =\n        [\n${entries.map((e) => `            ${e}`).join(',\n')}\n        ];`;
+  });
   if (permissions === files.permissions) throw new Error('Permissions class: All not found');
   return { module: moduleSource, permissions: prependUsings(permissions, [`${module}.Application.Contracts.${area}`]) };
 }
