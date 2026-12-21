@@ -13,7 +13,8 @@ Proposed · framework · 2026-12-21
   - One entry point: `AddXModule(options => ...)`. Options plus replaceable services (`Replace<I, T>`), events as extension points (ADR-0019).
   - **Entities by inheritance**: the app derives (`AppTenant : Tenant`) and registers it once with `options.UseEntity<AppTenant>()`. No generics. The module maps the derived type instead of the base (no TPH, no discriminator). Module constructors are `protected`; the module creates aggregates through a replaceable factory (`ITenantFactory`), which `UseEntity` sets. A convention test checks one derived type per extensible aggregate.
   - **DTOs by inheritance**: `AppTenantDto : TenantDto` with a replaceable mapper; the Zod schema extends the base (`.extend`).
-  - **Storage**: the extra columns are real columns on the module's table, added by an app migration that only ALTERs (expand rule of ADR-0005). The app's migrations plug into the module's migration bundle and run right after the module's. A side table (`.UseExtensionTable(schema)`, entity splitting, same database only) is opt-in later.
+  - **Storage**: the extra columns are real columns on the module's table, added by an app migration that only ALTERs (expand rule of ADR-0005). The app's migrations plug into the module's migration bundle, found by assembly attribute like the module's own, and share the module's version table (owner): one history per module, the module's first, the app's after. A new database must migrate up cleanly (CI test). Required app columns follow expand → contract (ADR-0005): add nullable or with a default (FluentMigrator existing-rows handling), backfill, NOT NULL in a later release. Column-name clashes are caught by the app's schema-vs-model test only. The module writes aggregates only through the mapped entity (convention test).
+  - **Cross-module**: the derived type is for the client app's customisation. Only app-owned modules may read derived fields, through an interface the app defines. Reusable modules do not depend on them; tenant-level information of a module lives in that module's settings (settings module), e.g. a shipping address format is a shipping setting per tenant, not a tenant property. A capability interface for reusable consumers (multiple inheritance) is not built; revisit when a case appears. A side table (`.UseExtensionTable(schema)`, entity splitting, same database only) is opt-in later.
   - **Tenancy per module**: option `Tenancy(Multi|Single)`. `TenantId` is a shadow property, never on the entity; column and query filter exist only in multi mode and only on tenant-owned entities. The schema has two shapes; a later switch needs a backfill migration. The convention test runs both modes.
   - **Dynamic forms**: fields and validation from a Zod schema (TanStack Form field definitions); position (screen, wizard step, group, order) from a separate layout schema. Extra fields show in the UI only through these two schemas, never automatically.
   - **One extension bundle per edge** (owner, 2026-12-21; edges of ADR-0044), each registered by its own options call, found by the host generator when referenced:
@@ -27,8 +28,7 @@ Proposed · framework · 2026-12-21
 
 ## Open
 - Spike: do the derived DTO and its fields reach OpenAPI and the generated Zod types without custom generator work?
-- How the app's migrations plug into the module's bundle (version table, ordering, FluentMigrator class or embedded SQL); ADR-0005 amendment.
-- Column-name clashes between the module's future columns and the app's (prefix or reserved names).
+- ADR-0005 amendment: app extension migrations in the module's bundle and version table (ordering of ids, fresh-database run, FluentMigrator class or embedded SQL).
 - Connection string per module and fallback (`ConnectionStrings:<Module>`, else `Default`) as module options.
 - UI slot overrides: slot contract, how an app replaces one.
 - Trigger and process for splitting a module to its own version or repo.
