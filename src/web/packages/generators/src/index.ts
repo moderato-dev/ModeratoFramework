@@ -42,7 +42,8 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
         type: 'input',
         name: 'module',
         message: 'Backend module of the feature, PascalCase (the OpenAPI tag, e.g. Catalog)',
-        validate: (value: string) => /^[A-Z][A-Za-z0-9]*$/.test(value) || 'PascalCase, like the module name (Catalog)',
+        validate: (value: string) =>
+          /^[A-Z][A-Za-z0-9]*$/.test(value) || 'PascalCase, like the module name (Catalog)',
       },
       {
         type: 'input',
@@ -50,9 +51,19 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
         message: 'Parent directory of feature packages',
         default: 'src/web-features',
       },
-      { type: 'input', name: 'app', message: 'App name in PascalCase (the host is <App>.Host)', default: 'App' },
+      {
+        type: 'input',
+        name: 'app',
+        message: 'App name in PascalCase (the host is <App>.Host)',
+        default: 'App',
+      },
       { type: 'input', name: 'scope', message: 'npm scope of the app packages', default: '@app' },
-      { type: 'input', name: 'moderatoVersion', message: 'Version of the @moderato-dev packages', default: '0.1.0' },
+      {
+        type: 'input',
+        name: 'moderatoVersion',
+        message: 'Version of the @moderato-dev packages',
+        default: '0.1.0',
+      },
     ] satisfies PlopTypes.PromptQuestion[]
   ).filter((question) => !(question.name in fixed));
 
@@ -61,7 +72,10 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
  * `registerModeratoGenerators(plop, { directory: 'src/web-features', scope: '@acme', app: 'Acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
  * Languages: the app's `languages.json` (base + extra) in the root, unless fixed here; neither: en and nl.
  */
-export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: GeneratorDefaults = {}): void {
+export function registerModeratoGenerators(
+  plop: PlopTypes.NodePlopAPI,
+  fixed: GeneratorDefaults = {},
+): void {
   plop.setGenerator('moderato-feature', {
     description:
       "A feature package: lazy routes, queries from the app's API client, URL state, locales (the languages of languages.json), tests",
@@ -86,8 +100,12 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
         const { camel, kebab } = featureNames(a.name);
         const wroteE2e = writeFeatureE2e(appRoot, { name: a.name });
         const wiredAreas = wireFeatureIntoAreasFile(appRoot, { kebab, directory: a.directory });
-        const e2e = wroteE2e ? ` End-to-end flows in src/e2e/tests/${kebab}/ (spec, actions, pages/).` : '';
-        const area = wiredAreas ? ` Area @${kebab} added to the end-to-end areas.json (add the module's folder).` : '';
+        const e2e = wroteE2e
+          ? ` End-to-end flows in src/e2e/tests/${kebab}/ (spec, actions, pages/).`
+          : '';
+        const area = wiredAreas
+          ? ` Area @${kebab} added to the end-to-end areas.json (add the module's folder).`
+          : '';
         return `Created ${root}.${e2e}${area} Next: add "${a.scope}/features-${kebab}": "workspace:*" to the app's package.json, register ${camel}Feature and ${camel}Messages in the app (features.ts), pnpm install; it calls ${a.scope}/api/<module>: after dotnet build, pnpm api:generate.`;
       },
     ],
@@ -97,7 +115,12 @@ export function registerModeratoGenerators(plop: PlopTypes.NodePlopAPI, fixed: G
 /** The languages of the app's `languages.json` (`{ "base": "en", "extra": ["nl"] }`), base first; none without the file. */
 function appLanguages(appRoot: string): string[] | undefined {
   const file = join(appRoot, 'languages.json');
-  if (!existsSync(file)) return undefined;
-  const { base, extra = [] } = JSON.parse(readFileSync(file, 'utf8')) as { base: string; extra?: string[] };
+  if (!existsSync(file)) {
+    return undefined;
+  }
+  const { base, extra = [] } = JSON.parse(readFileSync(file, 'utf8')) as {
+    base: string;
+    extra?: string[];
+  };
   return [base, ...extra];
 }

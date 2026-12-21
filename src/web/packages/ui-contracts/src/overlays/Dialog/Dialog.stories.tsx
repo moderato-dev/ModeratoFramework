@@ -59,4 +59,6 @@ function DialogDemo({
 
 export const DialogClosed: Story = { render: () => <DialogDemo /> };
 export const DialogOpen: Story = { render: () => <DialogDemo open /> };
-export const AlertDialog: Story = { render: () => <DialogDemo role="alertdialog" isDismissable={false} open /> };
+export const AlertDialog: Story = {
+  render: () => <DialogDemo role="alertdialog" isDismissable={false} open />,
+};

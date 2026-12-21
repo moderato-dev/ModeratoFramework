@@ -21,7 +21,6 @@ interface Props {
   onToggle: (seat: Seat, isSelected: boolean) => void;
 }
 
-/** One card per zone, one checkbox per seat: free seats can be chosen up to the maximum. */
 export function SeatMapSection({ seats, chosen, atMax, onToggle }: Props) {
   const { t } = useTranslation('booking');
   return [...groupByZoneAndRow(seats)].map(([zone, rows]) => (
@@ -38,7 +37,9 @@ export function SeatMapSection({ seats, chosen, atMax, onToggle }: Props) {
                 label={t(`seat.${seat.state}`, { seat: seat.seat })}
                 isSelected={chosen.includes(seat)}
                 isDisabled={seat.state !== 'Free' || (atMax && !chosen.includes(seat))}
-                onChange={(isSelected) => { onToggle(seat, isSelected); }}
+                onChange={(isSelected) => {
+                  onToggle(seat, isSelected);
+                }}
               />
             ))}
           </Stack>

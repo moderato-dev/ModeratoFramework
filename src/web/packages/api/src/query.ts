@@ -77,7 +77,8 @@ export interface ApiMutationOptions<Data, Variables> extends Omit<
  * `ApiProblem` errors, invalidation of related keys.
  */
 export function useApiMutation<Data, Variables extends object>(
-  mutation: ApiMutationDefinition<Data, Variables> | ApiMutationDefinition<Data, Variables>['mutationFn'],
+  mutation:
+    ApiMutationDefinition<Data, Variables> | ApiMutationDefinition<Data, Variables>['mutationFn'],
   options: ApiMutationOptions<Data, Variables> = {},
 ): UseMutationResult<Data, ApiProblem, Variables> {
   const queryClient = useQueryClient();
@@ -90,8 +91,11 @@ export function useApiMutation<Data, Variables extends object>(
     mutationFn: (variables) => fn(variables, { idempotencyKey: keyFor(variables) }),
     onSuccess: async (data, variables, onMutateResult, context) => {
       const target = setData?.(data, variables);
-      if (target) queryClient.setQueryData(target, data);
-      const list = typeof invalidates === 'function' ? invalidates(data, variables) : (invalidates ?? []);
+      if (target) {
+        queryClient.setQueryData(target, data);
+      }
+      const list =
+        typeof invalidates === 'function' ? invalidates(data, variables) : (invalidates ?? []);
       await Promise.all(list.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
       await onSuccess?.(data, variables, onMutateResult, context);
     },
@@ -103,5 +107,6 @@ export function useApiMutation<Data, Variables extends object>(
  * `refetchInterval: pollWhile((order) => order?.state === 'AwaitingPayment', 2_000)`.
  */
 export function pollWhile<Data>(predicate: (data: Data | undefined) => boolean, ms: number) {
-  return (query: { state: { data: Data | undefined } }): number | false => (predicate(query.state.data) ? ms : false);
+  return (query: { state: { data: Data | undefined } }): number | false =>
+    predicate(query.state.data) ? ms : false;
 }

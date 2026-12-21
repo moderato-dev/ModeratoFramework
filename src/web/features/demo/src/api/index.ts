@@ -5,6 +5,10 @@ import { getDemoQuery, listDemoQuery } from './generated/demo/index.js';
 export { demoQueries } from './generated/demo/index.js';
 
 export const listDemo = (search: DemoSearch) =>
-  listDemoQuery({ page: search.page, pageSize: search.pageSize, ...(search.q ? { search: search.q } : {}) });
+  listDemoQuery({
+    page: search.page,
+    pageSize: search.pageSize,
+    ...(search.q ? { search: search.q } : {}),
+  });
 
 export const getDemo = getDemoQuery;

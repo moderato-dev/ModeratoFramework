@@ -1,7 +1,12 @@
 import type { I18n } from '@moderato-dev/i18n';
 import type { UiComponents } from '@moderato-dev/ui-contracts';
 import type { QueryClient } from '@tanstack/react-query';
-import { createMemoryHistory, RouterProvider, type AnyRoute, type AnyRouter } from '@tanstack/react-router';
+import {
+  createMemoryHistory,
+  RouterProvider,
+  type AnyRoute,
+  type AnyRouter,
+} from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { configureApi, createShellQueryClient } from './api.js';
 import type { BffAuth, User } from './auth.js';
@@ -32,13 +37,25 @@ export interface TestApp {
   queryClient: QueryClient;
 }
 
-export function testApp({ features, components, path = '/', fetch, user, i18n, layout }: TestAppOptions): TestApp {
+export function testApp({
+  features,
+  components,
+  path = '/',
+  fetch,
+  user,
+  i18n,
+  layout,
+}: TestAppOptions): TestApp {
   configureApi({ baseUrl: 'http://localhost', fetch });
   const queryClient = createShellQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  const router = createAppRouter(rootRoute.addChildren(features.flatMap<AnyRoute>((f) => [...f.routes])), queryClient, {
-    history: createMemoryHistory({ initialEntries: [path] }),
-  });
+  const router = createAppRouter(
+    rootRoute.addChildren(features.flatMap<AnyRoute>((f) => [...f.routes])),
+    queryClient,
+    {
+      history: createMemoryHistory({ initialEntries: [path] }),
+    },
+  );
   const signedIn: User = {
     id: 'test-user',
     name: 'Test User',
@@ -48,7 +65,11 @@ export function testApp({ features, components, path = '/', fetch, user, i18n, l
     ...user,
     permissions: new Set(user?.permissions ?? []),
   };
-  const auth: BffAuth = { loadUser: () => Promise.resolve(signedIn), login: () => undefined, logout: () => undefined };
+  const auth: BffAuth = {
+    loadUser: () => Promise.resolve(signedIn),
+    login: () => undefined,
+    logout: () => undefined,
+  };
   const element: ReactElement = (
     <ShellProvider
       config={parseRuntimeConfig({ apiBaseUrl: 'http://localhost', idleTimeoutMinutes: 0 })}

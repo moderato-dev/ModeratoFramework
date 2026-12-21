@@ -32,7 +32,11 @@ export function UiProvider({ components, navigate, messages, children }: UiProvi
 /** For adapters: navigation and the component texts. */
 export function useUiEnvironment(): UiEnvironment {
   const env = use(UiContext);
-  if (!env) throw new Error('No UI adapter: wrap the app in <UiProvider components={…}> (the shell does this).');
+  if (!env) {
+    throw new Error(
+      'No UI adapter: wrap the app in <UiProvider components={…}> (the shell does this).',
+    );
+  }
   return env;
 }
 
@@ -40,7 +44,9 @@ export function useUiEnvironment(): UiEnvironment {
 export function useContractComponent(name: ContractName): ComponentType<Record<string, unknown>> {
   const components: Partial<Record<ContractName, unknown>> = useUiEnvironment().components;
   const component = components[name];
-  if (!component) throw new Error(`The UI adapter does not implement '${name}'.`);
+  if (!component) {
+    throw new Error(`The UI adapter does not implement '${name}'.`);
+  }
   return component as ComponentType<Record<string, unknown>>;
 }
 
@@ -55,6 +61,8 @@ export const ToastContext = createContext<ToastApi | null>(null);
 
 export function useToast(): ToastApi {
   const api = use(ToastContext);
-  if (!api) throw new Error("useToast needs the adapter's ToastProvider (the shell renders it).");
+  if (!api) {
+    throw new Error("useToast needs the adapter's ToastProvider (the shell renders it).");
+  }
   return api;
 }

@@ -20,11 +20,17 @@ export function createAppVersionWatch(buildVersion: string | undefined): AppVers
   let isNewVersionAvailable = false;
   return {
     observe(response) {
-      if (isNewVersionAvailable || !buildVersion) return;
+      if (isNewVersionAvailable || !buildVersion) {
+        return;
+      }
       const version = response.headers.get(appVersionHeader);
-      if (!version || version === buildVersion) return;
+      if (!version || version === buildVersion) {
+        return;
+      }
       isNewVersionAvailable = true;
-      for (const listener of listeners) listener();
+      for (const listener of listeners) {
+        listener();
+      }
     },
     isNewVersionAvailable: () => isNewVersionAvailable,
     subscribe(listener) {

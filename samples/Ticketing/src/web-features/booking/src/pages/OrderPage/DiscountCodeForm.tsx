@@ -8,13 +8,15 @@ import { applyDiscountCodeMutation, getOrderQuery } from '@ticketing/api/reserva
 
 const codePattern = /^[A-Za-z0-9-]+$/;
 
-/** Enter a discount code; a refused code shows at the field. */
 export function DiscountCodeForm({ orderId }: { orderId: string }) {
   const { t } = useTranslation('booking');
-  const apply = useApiMutation(applyDiscountCodeMutation(orderId), { invalidates: [getOrderQuery(orderId).queryKey] });
+  const apply = useApiMutation(applyDiscountCodeMutation(orderId), {
+    invalidates: [getOrderQuery(orderId).queryKey],
+  });
   const [codeError, setCodeError] = useState<string | undefined>();
   const validCode = ({ value }: { value: string }) =>
-    rules.required(t('code.required'))({ value }) ?? rules.pattern(codePattern, t('code.invalid'))({ value });
+    rules.required(t('code.required'))({ value }) ??
+    rules.pattern(codePattern, t('code.invalid'))({ value });
   const form = useForm({
     defaultValues: { code: '' },
     onSubmit: async ({ value, formApi }) => {
@@ -24,7 +26,9 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
         formApi.reset();
       } catch (error) {
         const unmatched = applyServerErrors(formApi, error);
-        if (unmatched.length > 0 || isBusinessProblem(error)) setCodeError(problemText(error, t('code.failed')));
+        if (unmatched.length > 0 || isBusinessProblem(error)) {
+          setCodeError(problemText(error, t('code.failed')));
+        }
       }
     },
   });
@@ -45,7 +49,10 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
                 autoComplete="off"
                 testId="discount-code"
                 error={codeError ?? bound.error}
-                onChange={(value) => { setCodeError(undefined); bound.onChange(value); }}
+                onChange={(value) => {
+                  setCodeError(undefined);
+                  bound.onChange(value);
+                }}
               />
             );
           }}

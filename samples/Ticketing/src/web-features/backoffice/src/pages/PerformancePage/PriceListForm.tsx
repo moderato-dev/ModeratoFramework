@@ -1,4 +1,10 @@
-import { ifMatch, isApiProblem, isBusinessProblem, problemText, useApiMutation } from '@moderato-dev/api';
+import {
+  ifMatch,
+  isApiProblem,
+  isBusinessProblem,
+  problemText,
+  useApiMutation,
+} from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { canSave, UnsavedChangesGuard } from '@moderato-dev/shell';
 import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts';
@@ -11,13 +17,24 @@ const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student
 
 type Performance = Model.PerformanceResponse;
 
-/** Zone × ticket type grid of prices in euros (blank = not offered); saved with `If-Match` of the version the page read. */
-export function PriceListForm({ performance, zones, onFailure }: { performance: Performance; zones: string[]; onFailure: (message: string | undefined) => void }) {
+// Zone × ticket type grid of prices in euros (blank = not offered); saved with `If-Match` of the version the page read.
+export function PriceListForm({
+  performance,
+  zones,
+  onFailure,
+}: {
+  performance: Performance;
+  zones: string[];
+  onFailure: (message: string | undefined) => void;
+}) {
   const { t } = useTranslation('backoffice');
   const cells = zones.flatMap((zone) => ticketTypes.map((type) => ({ zone, type })));
-  const save = useApiMutation(setPriceListMutation(performance.performanceId, ifMatch(performance)), {
-    setData: () => getPerformanceQuery(performance.performanceId).queryKey,
-  });
+  const save = useApiMutation(
+    setPriceListMutation(performance.performanceId, ifMatch(performance)),
+    {
+      setData: () => getPerformanceQuery(performance.performanceId).queryKey,
+    },
+  );
   const form = useForm({
     defaultValues: {
       prices: cells.map<number | null>(({ zone, type }) => {
@@ -29,14 +46,19 @@ export function PriceListForm({ performance, zones, onFailure }: { performance: 
       onFailure(undefined);
       const prices = cells.flatMap(({ zone, type }, i) => {
         const euros = value.prices[i];
-        return euros === null || euros === undefined ? [] : [{ zone, ticketType: type, priceInCents: Math.round(euros * 100) }];
+        return euros === null || euros === undefined
+          ? []
+          : [{ zone, ticketType: type, priceInCents: Math.round(euros * 100) }];
       });
       try {
         await save.mutateAsync({ prices });
         formApi.reset(value);
       } catch (error) {
-        if (isApiProblem(error) && (error.status === 412 || error.status === 428)) onFailure(t('prices.stale'));
-        else if (isBusinessProblem(error)) onFailure(problemText(error, t('performance.failed')));
+        if (isApiProblem(error) && (error.status === 412 || error.status === 428)) {
+          onFailure(t('prices.stale'));
+        } else if (isBusinessProblem(error)) {
+          onFailure(problemText(error, t('performance.failed')));
+        }
       }
     },
   });
@@ -56,7 +78,9 @@ export function PriceListForm({ performance, zones, onFailure }: { performance: 
                     minValue={0}
                     step={0.5}
                     formatOptions={{ style: 'currency', currency: 'EUR' }}
-                    onChange={(euros) => { field.handleChange(field.state.value.map((v, j) => (j === i ? euros : v))); }}
+                    onChange={(euros) => {
+                      field.handleChange(field.state.value.map((v, j) => (j === i ? euros : v)));
+                    }}
                     onBlur={field.handleBlur}
                     testId={`price-${zone}-${type}`}
                   />
@@ -67,7 +91,12 @@ export function PriceListForm({ performance, zones, onFailure }: { performance: 
           <Stack direction="row">
             <form.Subscribe selector={(s) => [s.values, s.isSubmitting]}>
               {() => (
-                <Button type="submit" isDisabled={!canSave(form)} isPending={save.isPending} testId="save-prices">
+                <Button
+                  type="submit"
+                  isDisabled={!canSave(form)}
+                  isPending={save.isPending}
+                  testId="save-prices"
+                >
                   {t('prices.save')}
                 </Button>
               )}

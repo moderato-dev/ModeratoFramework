@@ -4,7 +4,6 @@ import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts';
 import type { ReactNode } from 'react';
 import { features } from './features.js';
 
-/** Navigation entries are declared by the features as plain strings; the app translates them by route. */
 const navigationLabels = {
   '/catalog': 'nav./catalog',
   '/booking/orders': 'nav./booking/orders',
@@ -14,7 +13,6 @@ const navigationLabels = {
   '/backoffice/payments': 'nav./backoffice/payments',
 } as const;
 
-/** The app frame: landmarks, navigation from the features the user may use, the user and tenant, and sign-out. */
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useTranslation('app');
   const { user, logout } = useAuth();
@@ -30,7 +28,9 @@ export function Layout({ children }: { children: ReactNode }) {
               </Link>
               {navigation.map((item) => (
                 <Link key={item.to} to={item.to} variant="standalone">
-                  {item.to in navigationLabels ? t(navigationLabels[item.to as keyof typeof navigationLabels]) : item.label}
+                  {item.to in navigationLabels
+                    ? t(navigationLabels[item.to as keyof typeof navigationLabels])
+                    : item.label}
                 </Link>
               ))}
             </Stack>

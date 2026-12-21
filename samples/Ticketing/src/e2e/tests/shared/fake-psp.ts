@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** The stand-in payment provider's page (tools/FakePsp). */
 export class FakePspPage {
   readonly pay: Locator;
   readonly decline: Locator;
@@ -10,7 +9,6 @@ export class FakePspPage {
     this.decline = page.getByTestId('psp-decline');
   }
 
-  /** The session's status once it is no longer open: `paid`, `declined`. */
   status(status: string): Locator {
     return this.page.getByTestId(`psp-status-${status}`);
   }

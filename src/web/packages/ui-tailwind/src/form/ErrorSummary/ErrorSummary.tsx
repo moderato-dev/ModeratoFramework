@@ -3,13 +3,18 @@ import { use, useEffect, useRef } from 'react';
 import styles from '../form.module.css';
 import { FormIdContext } from '../../shared/shared.js';
 
-const focusable = 'input, select, textarea, button, [tabindex]:not([tabindex="-1"]), [role="spinbutton"]';
+const focusable =
+  'input, select, textarea, button, [tabindex]:not([tabindex="-1"]), [role="spinbutton"]';
 
 /** Focus the field itself, or the first focusable element inside it (date segments, radio groups). */
 function focusField(id: string): void {
   const element = document.getElementById(id);
-  if (!element) return;
-  const target = element.matches(focusable) ? element : (element.querySelector<HTMLElement>(focusable) ?? element);
+  if (!element) {
+    return;
+  }
+  const target = element.matches(focusable)
+    ? element
+    : (element.querySelector<HTMLElement>(focusable) ?? element);
   target.focus();
   target.scrollIntoView({ block: 'center' });
 }
@@ -20,12 +25,23 @@ export function ErrorSummary({ title, errors, focusOnChange = true, testId }: Er
   const ref = useRef<HTMLDivElement>(null);
   const signature = errors.map((e) => `${e.name}:${e.message}`).join('|');
   useEffect(() => {
-    if (focusOnChange && signature) ref.current?.focus();
+    if (focusOnChange && signature) {
+      ref.current?.focus();
+    }
   }, [focusOnChange, signature]);
-  if (errors.length === 0) return null;
+  if (errors.length === 0) {
+    return null;
+  }
   const titleId = `${prefix ?? 'summary'}-error-summary`;
   return (
-    <div ref={ref} className={styles.summary} role="alert" aria-labelledby={titleId} tabIndex={-1} data-testid={testId}>
+    <div
+      ref={ref}
+      className={styles.summary}
+      role="alert"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      data-testid={testId}
+    >
       <h2 id={titleId} className={styles['summary__title']}>
         {title}
       </h2>

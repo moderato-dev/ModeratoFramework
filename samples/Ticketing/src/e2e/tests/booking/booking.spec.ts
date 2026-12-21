@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 import { declineAtPsp, payAtPsp } from '../shared/fake-psp.js';
 import { bob, carol } from '../shared/personas.js';
 import { newPerson, signIn } from '../shared/sign-in.js';
-import { bookAndGoToPsp, openSeatPickerOfFirstPerformance, pickFirstFreeSeat, pickSeat } from './actions.js';
+import {
+  bookAndGoToPsp,
+  openSeatPickerOfFirstPerformance,
+  pickFirstFreeSeat,
+  pickSeat,
+} from './actions.js';
 import { MyOrdersPage } from './pages/MyOrdersPage.js';
 import { OrderPage } from './pages/OrderPage.js';
 import { SeatPickerPage } from './pages/SeatPickerPage.js';
@@ -34,7 +39,9 @@ test.describe('Booking tickets', { tag: '@booking' }, () => {
     await expect(new SeatPickerPage(page).seat(reservation.seat)).toBeEnabled();
   });
 
-  test('two buyers holding the same seat: one succeeds, the other sees the conflict', async ({ browser }) => {
+  test('two buyers holding the same seat: one succeeds, the other sees the conflict', async ({
+    browser,
+  }) => {
     const first = await newPerson(browser);
     const second = await newPerson(browser);
     try {

@@ -4,7 +4,11 @@ import { fakeFetch } from './fake-fetch.js';
 
 function setup(routes: Parameters<typeof fakeFetch>[0], onProblem?: ApiFetchOptions['onProblem']) {
   const { fetch, calls } = fakeFetch(routes);
-  const apiFetch = createApiFetch({ baseUrl: 'https://app.test/api', fetch, ...(onProblem ? { onProblem } : {}) });
+  const apiFetch = createApiFetch({
+    baseUrl: 'https://app.test/api',
+    fetch,
+    ...(onProblem ? { onProblem } : {}),
+  });
   return { apiFetch, calls };
 }
 
@@ -55,7 +59,9 @@ describe('apiFetch', () => {
   });
 
   it('throws a business ApiProblem for a 409 with its code', async () => {
-    const { apiFetch } = setup({ 'GET /api/a': { status: 409, body: { status: 409, code: 'concurrency.conflict' } } });
+    const { apiFetch } = setup({
+      'GET /api/a': { status: 409, body: { status: 409, code: 'concurrency.conflict' } },
+    });
     const error = await apiFetch('/a').catch((e: unknown) => e);
     expect(isApiProblem(error) && error.isConcurrencyConflict).toBe(true);
   });
@@ -77,14 +83,19 @@ describe('apiFetch', () => {
   it('does not report an aborted request as a problem', async () => {
     const onProblem = vi.fn();
     const abort = new DOMException('aborted', 'AbortError');
-    const apiFetch = createApiFetch({ baseUrl: 'https://app.test/api', fetch: () => Promise.reject(abort), onProblem });
+    const apiFetch = createApiFetch({
+      baseUrl: 'https://app.test/api',
+      fetch: () => Promise.reject(abort),
+      onProblem,
+    });
     await expect(apiFetch('/a')).rejects.toBe(abort);
     expect(onProblem).not.toHaveBeenCalled();
   });
 });
 
 describe('apiFetch with a body that is not JSON', () => {
-  const html = () => new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html' } });
+  const html = () =>
+    new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html' } });
 
   it('throws a server problem for a 2xx answer that is not JSON', async () => {
     const onProblem = vi.fn();
@@ -95,7 +106,8 @@ describe('apiFetch with a body that is not JSON', () => {
   });
 
   it('throws a server problem for a 2xx JSON content type with an unparsable body', async () => {
-    const broken = () => new Response('{', { status: 200, headers: { 'content-type': 'application/json' } });
+    const broken = () =>
+      new Response('{', { status: 200, headers: { 'content-type': 'application/json' } });
     const { apiFetch } = setup({ 'GET /api/a': broken });
     const error = await apiFetch('/a').catch((e: unknown) => e);
     expect(isApiProblem(error) && error.kind).toBe('server');
@@ -103,7 +115,10 @@ describe('apiFetch with a body that is not JSON', () => {
 
   it('throws a server problem for a 502 with an HTML body', async () => {
     const bad = () =>
-      new Response('<html>Bad gateway</html>', { status: 502, headers: { 'content-type': 'text/html' } });
+      new Response('<html>Bad gateway</html>', {
+        status: 502,
+        headers: { 'content-type': 'text/html' },
+      });
     const { apiFetch } = setup({ 'GET /api/a': bad });
     const error = await apiFetch('/a').catch((e: unknown) => e);
     expect(isApiProblem(error) && error.kind).toBe('server');

@@ -11,7 +11,10 @@ export const rules = {
   required:
     (message: string) =>
     ({ value }: { value: unknown }) =>
-      value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || value === false
+      value === undefined ||
+      value === null ||
+      (typeof value === 'string' && value.trim() === '') ||
+      value === false
         ? message
         : undefined,
   maxLength:
@@ -35,7 +38,9 @@ export function fieldError(field: AnyFieldApi): string | undefined {
 }
 
 function clearServerError(field: AnyFieldApi): void {
-  if (field.state.meta.errorMap.onServer === undefined) return;
+  if (field.state.meta.errorMap.onServer === undefined) {
+    return;
+  }
   field.setMeta((meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }));
 }
 
@@ -81,7 +86,9 @@ export function canSave(form: AnyFormApi): boolean {
  * Returns the messages that match no field on screen, for an alert or a toast.
  */
 export function applyServerErrors(form: AnyFormApi, error: unknown): string[] {
-  if (!isApiProblem(error) || error.kind !== 'validation') return [];
+  if (!isApiProblem(error) || error.kind !== 'validation') {
+    return [];
+  }
   const onScreen = new Set(Object.keys(form.state.fieldMeta as object));
   const unmatched: string[] = [];
   for (const [name, message] of Object.entries(error.fieldErrors)) {

@@ -20,7 +20,9 @@ export function useIdleTimeout({ timeoutMs, onIdle }: IdleTimeoutOptions): void 
   }, [onIdle]);
 
   useEffect(() => {
-    if (timeoutMs <= 0) return;
+    if (timeoutMs <= 0) {
+      return;
+    }
     let timer: ReturnType<typeof setTimeout>;
     let lastShared = 0;
     const restart = () => {
@@ -42,14 +44,20 @@ export function useIdleTimeout({ timeoutMs, onIdle }: IdleTimeoutOptions): void 
       }
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === storageKey) restart();
+      if (event.key === storageKey) {
+        restart();
+      }
     };
     restart();
-    for (const name of activityEvents) window.addEventListener(name, onActivity, { passive: true, capture: true });
+    for (const name of activityEvents) {
+      window.addEventListener(name, onActivity, { passive: true, capture: true });
+    }
     window.addEventListener('storage', onStorage);
     return () => {
       clearTimeout(timer);
-      for (const name of activityEvents) window.removeEventListener(name, onActivity, { capture: true });
+      for (const name of activityEvents) {
+        window.removeEventListener(name, onActivity, { capture: true });
+      }
       window.removeEventListener('storage', onStorage);
     };
   }, [timeoutMs]);

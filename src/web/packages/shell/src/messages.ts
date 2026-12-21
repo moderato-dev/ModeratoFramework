@@ -30,11 +30,22 @@ export type ShellText = (key: ShellKey, values?: Record<string, string>) => stri
 /** The shell's texts from one source of them (the English defaults, or the app's i18n `shell` namespace). */
 export function toShellMessages(text: ShellText): ShellMessages {
   const group = <K extends string>(prefix: string, keys: readonly K[]) =>
-    Object.fromEntries(keys.map((k) => [k, text(`${prefix}.${k}` as ShellKey)])) as Record<K, string>;
+    Object.fromEntries(keys.map((k) => [k, text(`${prefix}.${k}` as ShellKey)])) as Record<
+      K,
+      string
+    >;
   return {
     loading: text('loading'),
     error: {
-      ...group('error', ['title', 'retry', 'network', 'server', 'forbidden', 'notFound', 'unexpected']),
+      ...group('error', [
+        'title',
+        'retry',
+        'network',
+        'server',
+        'forbidden',
+        'notFound',
+        'unexpected',
+      ]),
       reference: (traceId) => text('error.reference', { traceId }),
     },
     unsavedChanges: group('unsavedChanges', ['title', 'body', 'stay', 'leave']),
@@ -53,11 +64,20 @@ export const englishText: ShellText = (key, values = {}) =>
 export const defaultShellMessages: ShellMessages = toShellMessages(englishText);
 
 /** Formats a `messageKey` + `parameters` from the app's catalogue; `undefined` when the key is unknown. */
-export type FormatMessageKey = (key: string, parameters?: Record<string, unknown>) => string | undefined;
+export type FormatMessageKey = (
+  key: string,
+  parameters?: Record<string, unknown>,
+) => string | undefined;
 
 /** The user-facing text of an error. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
-export function describeError(error: unknown, messages: ShellMessages, formatKey?: FormatMessageKey): string {
-  if (!isApiProblem(error)) return messages.error.unexpected;
+export function describeError(
+  error: unknown,
+  messages: ShellMessages,
+  formatKey?: FormatMessageKey,
+): string {
+  if (!isApiProblem(error)) {
+    return messages.error.unexpected;
+  }
   switch (error.kind) {
     case 'network':
       return messages.error.network;
@@ -67,7 +87,9 @@ export function describeError(error: unknown, messages: ShellMessages, formatKey
       return messages.error.forbidden;
     case 'business':
     case 'validation':
-      if (error.isNotFound) return messages.error.notFound;
+      if (error.isNotFound) {
+        return messages.error.notFound;
+      }
       return (
         (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
         error.detail ??

@@ -20,6 +20,7 @@ pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStac
 6. Every text translated (ICU, typed keys): `@moderato-dev/i18n`, skill `localization`.
 7. WCAG 2.2 AA; design tokens only (no raw colours, sizes or utility classes in TSX).
 8. Native HTML first (`dialog`, popover, `details`, native inputs); React Aria only where HTML has no equivalent (date picker, combobox, menu, tabs, table).
+9. Style: Prettier (`printWidth` 100, `pnpm format`; CI runs `format:check`); lint `curly: all` and `max-lines` 150 (warn: split the file). A component in blocks, a blank line between: hooks · derived values · handlers · return; a guard `if (…) { return; }` on its own lines. Comments: none by default; only a constraint, invariant or workaround (+ issue), ≤ 2 sentences; JSDoc only on a package's public API.
 
 ## References
 |Need|File|

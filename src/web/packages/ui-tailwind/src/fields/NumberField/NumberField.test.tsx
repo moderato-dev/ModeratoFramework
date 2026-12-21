@@ -33,7 +33,15 @@ describe('NumberField', () => {
   });
 
   it('with an error is invalid and shows it', () => {
-    renderUi(<NumberField name="amount" label="Amount" value={null} onChange={vi.fn()} error="Enter an amount." />);
+    renderUi(
+      <NumberField
+        name="amount"
+        label="Amount"
+        value={null}
+        onChange={vi.fn()}
+        error="Enter an amount."
+      />,
+    );
     expect(screen.getByRole('textbox', { name: 'Amount' })).toBeInvalid();
     expect(screen.getByText('Enter an amount.')).toBeVisible();
   });

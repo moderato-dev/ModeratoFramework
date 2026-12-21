@@ -17,7 +17,10 @@ const noscriptEnglish = 'Turn on JavaScript to use this app.';
 /** The `<noscript>` content: one line per app language, as the page has no language before the app runs. */
 const noscriptLines = (languages: readonly string[]): string =>
   languages
-    .map((language) => `<p lang="${language}">${noscriptTexts[language.split('-')[0] ?? ''] ?? noscriptEnglish}</p>`)
+    .map(
+      (language) =>
+        `<p lang="${language}">${noscriptTexts[language.split('-')[0] ?? ''] ?? noscriptEnglish}</p>`,
+    )
     .join('');
 
 // Array.isArray narrows a readonly array to any[]; this guard keeps the element type.
@@ -30,7 +33,9 @@ const isList = (
  * base file changes in dev. An invalid base message fails the build. Default: `src/locales/en.json` of the Vite root.
  * Adds a `<noscript>` "turn on JavaScript" to `index.html`, one line per language of the app's `languages.json`.
  */
-export function moderatoI18n(options: LocaleProjectOptions | readonly LocaleProjectOptions[] = {}): Plugin {
+export function moderatoI18n(
+  options: LocaleProjectOptions | readonly LocaleProjectOptions[] = {},
+): Plugin {
   const list = isList(options) ? options : [options];
   let projects: LocaleProject[] = [];
   let languages: string[] = [];
@@ -40,7 +45,9 @@ export function moderatoI18n(options: LocaleProjectOptions | readonly LocaleProj
       projects = list.map((o) => resolveLocaleProject({ ...o, cwd: o.cwd ?? config.root }));
       languages = appLanguages(config.root);
     },
-    transformIndexHtml: () => [{ tag: 'noscript', injectTo: 'body-prepend', children: noscriptLines(languages) }],
+    transformIndexHtml: () => [
+      { tag: 'noscript', injectTo: 'body-prepend', children: noscriptLines(languages) },
+    ],
     buildStart() {
       for (const project of projects) {
         writeMessageTypes(project);
@@ -50,11 +57,17 @@ export function moderatoI18n(options: LocaleProjectOptions | readonly LocaleProj
     configureServer(server) {
       server.watcher.on('change', (file) => {
         const project = projects.find((p) => resolve(p.baseFile) === resolve(file));
-        if (!project) return;
+        if (!project) {
+          return;
+        }
         try {
-          if (writeMessageTypes(project)) server.config.logger.info(`moderato-i18n: ${project.out} updated`);
+          if (writeMessageTypes(project)) {
+            server.config.logger.info(`moderato-i18n: ${project.out} updated`);
+          }
         } catch (e) {
-          server.config.logger.error(`moderato-i18n: ${e instanceof Error ? e.message : String(e)}`);
+          server.config.logger.error(
+            `moderato-i18n: ${e instanceof Error ? e.message : String(e)}`,
+          );
         }
       });
     },

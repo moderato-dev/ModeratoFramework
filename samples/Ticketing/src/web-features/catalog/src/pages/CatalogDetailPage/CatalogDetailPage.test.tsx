@@ -7,7 +7,9 @@ describe('The performances on sale', () => {
   it('opens a performance with its price list per zone and ticket type', async () => {
     await renderAt('/catalog');
     await userEvent.click(await screen.findByRole('link', { name: 'Spring Gala' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Spring Gala' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Spring Gala' }),
+    ).toBeInTheDocument();
     const prices = await screen.findByRole('grid', { name: 'Price list' });
     expect(within(prices).getByRole('gridcell', { name: '€30.00' })).toBeInTheDocument();
     expect(within(prices).getAllByRole('row')).toHaveLength(4);
@@ -15,7 +17,10 @@ describe('The performances on sale', () => {
 
   it('offers to choose seats to a buyer', async () => {
     await renderAt(`/catalog/${onSale.performanceId}`);
-    expect(await screen.findByRole('link', { name: 'Choose seats' })).toHaveAttribute('href', `/booking/performances/${onSale.performanceId}`);
+    expect(await screen.findByRole('link', { name: 'Choose seats' })).toHaveAttribute(
+      'href',
+      `/booking/performances/${onSale.performanceId}`,
+    );
   });
 
   it('does not offer to choose seats to someone who may not place orders', async () => {

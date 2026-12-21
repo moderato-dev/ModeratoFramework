@@ -9,7 +9,11 @@ describe('ToastProvider', () => {
     function Notify() {
       const toast = useToast();
       return (
-        <Button onPress={() => toast.show({ tone: 'success', title: 'Account renamed', timeout: 0 })}>Notify</Button>
+        <Button
+          onPress={() => toast.show({ tone: 'success', title: 'Account renamed', timeout: 0 })}
+        >
+          Notify
+        </Button>
       );
     }
     renderUi(<Notify />);

@@ -25,17 +25,24 @@ export function emptyPage<T>(pageSize = defaultPageSize): PagedResult<T> {
 /** Clamps user input (URL search params) to what the backend accepts. */
 export function normalizePageRequest(input: Partial<PageRequest>): PageRequest {
   const page = Math.max(1, Math.trunc(input.page ?? 1) || 1);
-  const pageSize = Math.min(maxPageSize, Math.max(1, Math.trunc(input.pageSize ?? defaultPageSize) || defaultPageSize));
+  const pageSize = Math.min(
+    maxPageSize,
+    Math.max(1, Math.trunc(input.pageSize ?? defaultPageSize) || defaultPageSize),
+  );
   return { page, pageSize };
 }
 
 /** 1-based inclusive range of the items shown: "26–27 of 27". */
-export function pageRange(result: Pick<PagedResult<unknown>, 'page' | 'pageSize' | 'totalItems' | 'items'>): {
+export function pageRange(
+  result: Pick<PagedResult<unknown>, 'page' | 'pageSize' | 'totalItems' | 'items'>,
+): {
   from: number;
   to: number;
   total: number;
 } {
-  if (result.items.length === 0) return { from: 0, to: 0, total: result.totalItems };
+  if (result.items.length === 0) {
+    return { from: 0, to: 0, total: result.totalItems };
+  }
   const from = (result.page - 1) * result.pageSize + 1;
   return { from, to: from + result.items.length - 1, total: result.totalItems };
 }

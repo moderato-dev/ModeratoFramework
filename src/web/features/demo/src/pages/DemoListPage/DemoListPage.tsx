@@ -59,7 +59,9 @@ export function DemoListPage() {
           pageSize={data.pageSize}
           totalItems={data.totalItems}
           totalPages={data.totalPages}
-          onPageChange={(page) => void navigate({ to: route.fullPath, search: { ...search, page } })}
+          onPageChange={(page) =>
+            void navigate({ to: route.fullPath, search: { ...search, page } })
+          }
         />
       ) : null}
     </Stack>

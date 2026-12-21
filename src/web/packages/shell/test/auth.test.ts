@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BffContractError, createBffAuth, hasPermissions } from '../src/auth.js';
 
-const userBody = { sub: 'u1', name: 'Ada', permissions: ['accounts.read'], logoutUrl: '/bff/logout?sid=abc' };
+const userBody = {
+  sub: 'u1',
+  name: 'Ada',
+  permissions: ['accounts.read'],
+  logoutUrl: '/bff/logout?sid=abc',
+};
 
 function setup(response: Response) {
   const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(response));
@@ -22,7 +27,10 @@ describe('The BFF auth client', () => {
     expect(user).toMatchObject({ id: 'u1', name: 'Ada', logoutUrl: '/bff/logout?sid=abc' });
     expect(user?.permissions.has('accounts.read')).toBe(true);
     expect(fetch.mock.calls[0]?.[0]).toBe('https://app.example/bff/user');
-    expect(fetch.mock.calls[0]?.[1]).toMatchObject({ credentials: 'include', headers: { 'X-CSRF': '1' } });
+    expect(fetch.mock.calls[0]?.[1]).toMatchObject({
+      credentials: 'include',
+      headers: { 'X-CSRF': '1' },
+    });
   });
 
   it('treats 401 as no session', async () => {
@@ -31,14 +39,20 @@ describe('The BFF auth client', () => {
   });
 
   it('reports a BFF that breaks the contract', async () => {
-    await expect(setup(Response.json({ name: 'Ada' })).auth.loadUser()).rejects.toThrow(BffContractError);
-    await expect(setup(new Response(null, { status: 500 })).auth.loadUser()).rejects.toThrow('HTTP 500');
+    await expect(setup(Response.json({ name: 'Ada' })).auth.loadUser()).rejects.toThrow(
+      BffContractError,
+    );
+    await expect(setup(new Response(null, { status: 500 })).auth.loadUser()).rejects.toThrow(
+      'HTTP 500',
+    );
   });
 
   it('logs in with the current location as return url', () => {
     const { auth, assign } = setup(Response.json(userBody));
     auth.login();
-    expect(assign).toHaveBeenCalledWith('https://app.example/bff/login?returnUrl=%2Faccounts%3Fpage%3D2');
+    expect(assign).toHaveBeenCalledWith(
+      'https://app.example/bff/login?returnUrl=%2Faccounts%3Fpage%3D2',
+    );
   });
 
   it('never returns to another site after login', () => {

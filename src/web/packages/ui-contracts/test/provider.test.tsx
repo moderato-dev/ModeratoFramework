@@ -83,7 +83,9 @@ describe('UiProvider', () => {
 
   it('fails with a clear message when the adapter lacks a component', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(() => renderWith(<Table caption="x" rows={[]} getRowId={() => ''} columns={[]} />)).not.toThrow();
+    expect(() =>
+      renderWith(<Table caption="x" rows={[]} getRowId={() => ''} columns={[]} />),
+    ).not.toThrow();
     const partial = { Button: FakeButton } as Partial<UiComponents> as UiComponents;
     expect(() =>
       render(
@@ -113,7 +115,11 @@ describe('UiProvider', () => {
   it('merges partial message overrides with the defaults', () => {
     const { result } = renderHook(() => useUiEnvironment(), {
       wrapper: ({ children }) => (
-        <UiProvider components={adapter} navigate={vi.fn()} messages={{ pagination: { next: 'Volgende' } }}>
+        <UiProvider
+          components={adapter}
+          navigate={vi.fn()}
+          messages={{ pagination: { next: 'Volgende' } }}
+        >
           {children}
         </UiProvider>
       ),

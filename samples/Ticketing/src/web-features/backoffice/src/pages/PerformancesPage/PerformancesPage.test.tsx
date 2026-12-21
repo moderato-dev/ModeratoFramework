@@ -6,7 +6,10 @@ import { performanceId, renderAt } from '../../../test/app.js';
 describe('Performances', () => {
   it('lists the performances with their state', async () => {
     await renderAt('/backoffice/performances');
-    expect(await screen.findByRole('link', { name: 'Spring Gala' })).toHaveAttribute('href', `/backoffice/performances/${performanceId}`);
+    expect(await screen.findByRole('link', { name: 'Spring Gala' })).toHaveAttribute(
+      'href',
+      `/backoffice/performances/${performanceId}`,
+    );
     expect(screen.getByRole('gridcell', { name: 'Draft' })).toBeInTheDocument();
   });
 
@@ -17,6 +20,8 @@ describe('Performances', () => {
     await userEvent.type(screen.getByLabelText(/End time/), '22:30');
     await userEvent.click(screen.getByRole('button', { name: 'Schedule performance' }));
     expect((await screen.findAllByText('Choose a hall.')).length).toBeGreaterThan(0);
-    expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/performances')).toBe(false);
+    expect(
+      host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/performances'),
+    ).toBe(false);
   });
 });

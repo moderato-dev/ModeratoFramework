@@ -7,7 +7,8 @@ export interface Recorded {
 }
 
 type Answer =
-  { status?: number; body?: unknown; headers?: Record<string, string>; contentType?: string } | (() => Response);
+  | { status?: number; body?: unknown; headers?: Record<string, string>; contentType?: string }
+  | (() => Response);
 
 export function fakeFetch(routes: Record<string, Answer | Answer[]>) {
   const calls: Recorded[] = [];
@@ -23,19 +24,24 @@ export function fakeFetch(routes: Record<string, Answer | Answer[]>) {
     });
     const route = `${input.method} ${url.pathname}`;
     const configured = routes[route];
-    if (!configured) return new Response(null, { status: 404 });
+    if (!configured) {
+      return new Response(null, { status: 404 });
+    }
     const index = counters.get(route) ?? 0;
     counters.set(route, index + 1);
     const answer = Array.isArray(configured)
       ? (configured[Math.min(index, configured.length - 1)] as Answer)
       : configured;
-    if (typeof answer === 'function') return answer();
+    if (typeof answer === 'function') {
+      return answer();
+    }
     const status = answer.status ?? 200;
     const isProblem = status >= 400;
     return new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
       status,
       headers: {
-        'content-type': answer.contentType ?? (isProblem ? 'application/problem+json' : 'application/json'),
+        'content-type':
+          answer.contentType ?? (isProblem ? 'application/problem+json' : 'application/json'),
         ...answer.headers,
       },
     });

@@ -4,14 +4,22 @@ import type * as Model from '@ticketing/api/model';
 
 type Order = Model.OrderResponse;
 
-/** The seats of the order with their price. */
 export function OrderLinesTable({ order }: { order: Order }) {
   const { t } = useTranslation('booking');
   const { money } = useFormat();
   const columns: TableColumn<Order['lines'][number]>[] = [
-    { id: 'seat', header: t('order.column.seat'), isRowHeader: true, cell: (l) => `${l.seat} (${l.row})` },
+    {
+      id: 'seat',
+      header: t('order.column.seat'),
+      isRowHeader: true,
+      cell: (l) => `${l.seat} (${l.row})`,
+    },
     { id: 'zone', header: t('order.column.zone'), cell: (l) => l.zone },
-    { id: 'ticketType', header: t('order.column.ticketType'), cell: (l) => t(`ticketType.${l.ticketType}`) },
+    {
+      id: 'ticketType',
+      header: t('order.column.ticketType'),
+      cell: (l) => t(`ticketType.${l.ticketType}`),
+    },
     {
       id: 'price',
       header: t('order.column.price'),
@@ -19,5 +27,12 @@ export function OrderLinesTable({ order }: { order: Order }) {
       cell: (l) => money(l.unitPriceInCents, order.currency),
     },
   ];
-  return <Table caption={t('order.seats')} columns={columns} rows={order.lines} getRowId={(l) => l.seat} />;
+  return (
+    <Table
+      caption={t('order.seats')}
+      columns={columns}
+      rows={order.lines}
+      getRowId={(l) => l.seat}
+    />
+  );
 }

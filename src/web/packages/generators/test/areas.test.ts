@@ -10,7 +10,9 @@ const feature = { kebab: 'customer-notes', directory: 'src/web-features' };
 
 describe('Wiring a feature into the end-to-end areas', () => {
   it('a new feature gets its area tag, selected by its package and its spec file', () => {
-    const wired = JSON.parse(wireFeatureIntoAreas(areas, feature)) as { areas: Record<string, string[]> };
+    const wired = JSON.parse(wireFeatureIntoAreas(areas, feature)) as {
+      areas: Record<string, string[]>;
+    };
 
     expect(wired.areas['@customer-notes']).toEqual([
       'src/web-features/customer-notes/',
@@ -52,7 +54,9 @@ describe('Wiring a feature into the end-to-end areas', () => {
         app: 'Acme',
         moderatoVersion: '1.2.0',
       });
-      const action = (config!.actions as PlopTypes.ActionType[])[0] as PlopTypes.CustomActionFunction;
+      const action = (
+        config!.actions as PlopTypes.ActionType[]
+      )[0] as PlopTypes.CustomActionFunction;
 
       await action(
         { name: 'customer-notes', module: 'Notes' },

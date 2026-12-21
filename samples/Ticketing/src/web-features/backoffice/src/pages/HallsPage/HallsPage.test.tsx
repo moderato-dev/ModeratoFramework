@@ -17,11 +17,23 @@ describe('Halls', () => {
     await userEvent.type(screen.getByLabelText(/Number of rows/), '2');
     await userEvent.type(screen.getByLabelText(/Seats per row/), '3');
     await userEvent.click(screen.getByRole('button', { name: 'Create hall' }));
-    await waitFor(() => { expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(true); });
+    await waitFor(() => {
+      expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(
+        true,
+      );
+    });
     const post = host.calls.find((c) => c.method === 'POST' && c.path === '/api/catalog/halls');
     expect(post?.body).toEqual({
       name: 'Studio',
-      zones: [{ name: 'Floor', rows: [{ label: 'A', seats: ['A1', 'A2', 'A3'] }, { label: 'B', seats: ['B1', 'B2', 'B3'] }] }],
+      zones: [
+        {
+          name: 'Floor',
+          rows: [
+            { label: 'A', seats: ['A1', 'A2', 'A3'] },
+            { label: 'B', seats: ['B1', 'B2', 'B3'] },
+          ],
+        },
+      ],
     });
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
@@ -30,7 +42,9 @@ describe('Halls', () => {
     const { host } = await renderAt('/backoffice/halls');
     await userEvent.click(await screen.findByRole('button', { name: 'Create hall' }));
     const name = await screen.findByLabelText(/Hall name/);
-    await waitFor(() => { expect(name).toHaveAttribute('aria-invalid', 'true'); });
+    await waitFor(() => {
+      expect(name).toHaveAttribute('aria-invalid', 'true');
+    });
     expect(name).toHaveAccessibleDescription(/Enter a name for the hall./);
     expect(host.calls.some((c) => c.method === 'POST')).toBe(false);
   });

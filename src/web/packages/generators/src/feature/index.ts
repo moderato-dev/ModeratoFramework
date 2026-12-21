@@ -2,7 +2,15 @@ import { featureNames, kebabOf } from '../names.js';
 import { listPage, pageTest } from './list-page.js';
 import { locales } from './locales.js';
 import type { FeatureOptions, FeatureTemplate } from './options.js';
-import { json, packageJson, tsconfig, tsconfigBuild, eslintConfig, vitestConfig, testSetup } from './package-files.js';
+import {
+  json,
+  packageJson,
+  tsconfig,
+  tsconfigBuild,
+  eslintConfig,
+  vitestConfig,
+  testSetup,
+} from './package-files.js';
 import { queriesModule, searchModule, i18nModule, routesModule, indexModule } from './sources.js';
 
 export type { FeatureOptions, FeatureTemplate } from './options.js';
@@ -15,7 +23,8 @@ export function featureTemplate(options: FeatureOptions): FeatureTemplate {
   const available = locales(n);
   const base = languages[0] ?? 'en';
   const apiModule = `${options.scope}/api/${kebabOf(options.module)}`;
-  const starter = (language: string) => available[language] ?? available[base] ?? available.en ?? {};
+  const starter = (language: string) =>
+    available[language] ?? available[base] ?? available.en ?? {};
   const localeFiles = Object.fromEntries(
     languages.map((language) => [`src/locales/${language}.json`, json(starter(language))]),
   );

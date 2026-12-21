@@ -60,7 +60,10 @@ export function Combobox({
       </Label>
       <Group className={styles.group} data-invalid={error ? true : undefined}>
         <Input id={ids.id} className={styles['group__input']} data-testid={testId} />
-        <AriaButton className={styles['group__button']} aria-label={messages.combobox.showSuggestions}>
+        <AriaButton
+          className={styles['group__button']}
+          aria-label={messages.combobox.showSuggestions}
+        >
           <span aria-hidden="true">▾</span>
         </AriaButton>
       </Group>
@@ -80,7 +83,9 @@ export function Combobox({
           {(item: ComboboxProps['items'][number]) => (
             <ListBoxItem id={item.id} textValue={item.label} className={styles.option}>
               <span>{item.label}</span>
-              {item.description ? <span className={styles['option__description']}>{item.description}</span> : null}
+              {item.description ? (
+                <span className={styles['option__description']}>{item.description}</span>
+              ) : null}
             </ListBoxItem>
           )}
         </ListBox>

@@ -51,7 +51,8 @@ export class BffContractError extends Error {
   override readonly name = 'BffContractError';
 }
 
-const toLocalPath = (url: string): string => (url.startsWith('/') && !url.startsWith('//') ? url : '/');
+const toLocalPath = (url: string): string =>
+  url.startsWith('/') && !url.startsWith('//') ? url : '/';
 
 function toUser(body: unknown): User {
   const b = body as Partial<BffUserResponse> | null;
@@ -62,7 +63,9 @@ function toUser(body: unknown): User {
     !Array.isArray(b.permissions) ||
     typeof b.logoutUrl !== 'string'
   ) {
-    throw new BffContractError('GET /bff/user must return { sub, name, permissions[], logoutUrl }.');
+    throw new BffContractError(
+      'GET /bff/user must return { sub, name, permissions[], logoutUrl }.',
+    );
   }
   return {
     id: b.sub,
@@ -83,7 +86,8 @@ export function createBffAuth({
   assign = (url) => {
     window.location.assign(url);
   },
-  currentLocation = () => `${window.location.pathname}${window.location.search}${window.location.hash}`,
+  currentLocation = () =>
+    `${window.location.pathname}${window.location.search}${window.location.hash}`,
 }: BffAuthOptions): BffAuth {
   const base = bffBaseUrl.replace(/\/$/, '');
   return {
@@ -94,8 +98,12 @@ export function createBffAuth({
         cache: 'no-store',
         ...(signal ? { signal } : {}),
       });
-      if (response.status === 401) return null;
-      if (!response.ok) throw new BffContractError(`GET /bff/user failed with HTTP ${String(response.status)}.`);
+      if (response.status === 401) {
+        return null;
+      }
+      if (!response.ok) {
+        throw new BffContractError(`GET /bff/user failed with HTTP ${String(response.status)}.`);
+      }
       return toUser(await response.json());
     },
     login(returnUrl = currentLocation()) {

@@ -15,7 +15,9 @@ export function PageHeader({ title, description, actions, breadcrumbs, testId }:
                 {crumb.to && i < breadcrumbs.length - 1 ? (
                   <Link to={crumb.to}>{crumb.label}</Link>
                 ) : (
-                  <span aria-current={i === breadcrumbs.length - 1 ? 'page' : undefined}>{crumb.label}</span>
+                  <span aria-current={i === breadcrumbs.length - 1 ? 'page' : undefined}>
+                    {crumb.label}
+                  </span>
                 )}
               </li>
             ))}

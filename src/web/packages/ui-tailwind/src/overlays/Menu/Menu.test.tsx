@@ -23,8 +23,17 @@ describe('Menu', () => {
   });
 
   it('cannot choose a disabled item', async () => {
-    renderUi(<Menu label="Actions" onAction={vi.fn()} items={[{ id: 'export', label: 'Export', isDisabled: true }]} />);
+    renderUi(
+      <Menu
+        label="Actions"
+        onAction={vi.fn()}
+        items={[{ id: 'export', label: 'Export', isDisabled: true }]}
+      />,
+    );
     await userEvent.click(screen.getByRole('button', { name: /Actions/ }));
-    expect(await screen.findByRole('menuitem', { name: 'Export' })).toHaveAttribute('aria-disabled', 'true');
+    expect(await screen.findByRole('menuitem', { name: 'Export' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });

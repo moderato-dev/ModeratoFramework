@@ -19,9 +19,16 @@ import { features } from '../src/router.js';
 
 /** The real composition (shell, adapter, feature, BFF client) against the MSW mock. */
 async function renderApp(path: string, language = 'en') {
-  const config = parseRuntimeConfig({ apiBaseUrl: 'http://localhost', bffBaseUrl: 'http://localhost' });
+  const config = parseRuntimeConfig({
+    apiBaseUrl: 'http://localhost',
+    bffBaseUrl: 'http://localhost',
+  });
   const assign = vi.fn();
-  const auth = createBffAuth({ bffBaseUrl: config.bffBaseUrl, assign, currentLocation: () => path });
+  const auth = createBffAuth({
+    bffBaseUrl: config.bffBaseUrl,
+    assign,
+    currentLocation: () => path,
+  });
   configureApi({ baseUrl: config.apiBaseUrl, fetch: (request) => fetch(request) });
   const queryClient = createShellQueryClient();
   const router = createAppRouter(rootRoute.addChildren(routesOf(features)), queryClient, {
@@ -68,9 +75,15 @@ describe('The playground app', () => {
 
   it('switches between the system, light and dark colour scheme from the layout', async () => {
     await renderApp('/demo');
-    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Colour scheme' }), 'Dark');
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Colour scheme' }),
+      'Dark',
+    );
     expect(document.documentElement.dataset.colorScheme).toBe('dark');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Colour scheme' }), 'System');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Colour scheme' }),
+      'System',
+    );
     expect(document.documentElement.dataset.colorScheme).toBeUndefined();
   });
 

@@ -16,7 +16,13 @@ export function backend(request: Request): Promise<Response> {
     const search = url.searchParams.get('search') ?? '';
     const found = items.filter((i) => i.name.toLowerCase().includes(search.toLowerCase()));
     return Promise.resolve(
-      Response.json({ items: found, page: 1, pageSize: 25, totalItems: found.length, totalPages: 1 }),
+      Response.json({
+        items: found,
+        page: 1,
+        pageSize: 25,
+        totalItems: found.length,
+        totalPages: 1,
+      }),
     );
   }
   const item = items.find((i) => url.pathname === `/api/demo/${i.id}`);

@@ -5,6 +5,7 @@
 - [ ] Operations return `Result<T, TError>` / `Result<TError>` with a `union` of errors (one cast per return, no discarded result); every error a `sealed record` of one error kind (MOD0107), no status or field names in the domain; endpoint one expression: inline lambda, a binding source on every parameter (MOD0801/MOD0802), `.ToOk()`/`.ToCreated(...)`/`.ToNoContent()`/`.ToResult(...)`, errors by kind, overrides above `_ => Problems.From(error)`, no other `_` arm.
 - [ ] Handlers only coordinate; no managers/generic services/mediator.
 - [ ] Frontend: one folder per page (`src/pages/<Page>/`: page + its parts + its test), one component per file named by its UI kind (`…Page · …Form · …Dialog · …Table · …Alert · …Section`), `components/` for parts of > 1 page; no local copies of package helpers (`formatMoney`, `problemText`), no literal intervals or page sizes; UI packages one folder per component (contract + stories in `ui-contracts`, implementation + test in the adapter).
+- [ ] Frontend style: `pnpm format:check` and lint clean (`curly`, no `max-lines` warning); component blocks hooks · derived · handlers · return; comments only for a constraint, invariant or workaround; JSDoc only on package public API.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
 - [ ] Read stores: optional filters with `WhereIf`, stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.

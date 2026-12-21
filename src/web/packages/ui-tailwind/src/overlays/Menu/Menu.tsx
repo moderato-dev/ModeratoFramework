@@ -14,7 +14,10 @@ import { cx } from '../../shared/shared.js';
 export function Menu({ label, items, onAction, testId }: MenuProps) {
   return (
     <MenuTrigger>
-      <AriaButton className={cx(actionStyles.button, actionStyles['button--secondary'])} data-testid={testId}>
+      <AriaButton
+        className={cx(actionStyles.button, actionStyles['button--secondary'])}
+        data-testid={testId}
+      >
         {label} <span aria-hidden="true">▾</span>
       </AriaButton>
       <AriaPopover className={styles['menu-popover']}>
@@ -29,7 +32,10 @@ export function Menu({ label, items, onAction, testId }: MenuProps) {
           {(item: MenuProps['items'][number]) => (
             <MenuItem
               id={item.id}
-              className={cx(styles['menu__item'], item.tone === 'danger' && styles['menu__item--danger'])}
+              className={cx(
+                styles['menu__item'],
+                item.tone === 'danger' && styles['menu__item--danger'],
+              )}
             >
               {item.label}
             </MenuItem>

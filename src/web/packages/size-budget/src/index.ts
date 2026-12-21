@@ -32,7 +32,9 @@ function toRegExp(glob: string): RegExp {
   const pattern = glob
     .split('/')
     .map((part) =>
-      part === '**' ? '(?:.+/)?' : `${part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}/`,
+      part === '**'
+        ? '(?:.+/)?'
+        : `${part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}/`,
     )
     .join('')
     .replace(/\/$/, '')
@@ -49,7 +51,9 @@ function listFiles(root: string, dir = root): string[] {
   }
   return names.flatMap((name) => {
     const path = join(dir, name);
-    return statSync(path).isDirectory() ? listFiles(root, path) : [relative(root, path).split(sep).join('/')];
+    return statSync(path).isDirectory()
+      ? listFiles(root, path)
+      : [relative(root, path).split(sep).join('/')];
   });
 }
 
@@ -63,7 +67,9 @@ export function checkBudget(cwd: string): BudgetResult {
       file: f,
       kb: gzipSync(readFileSync(join(cwd, f)), { level: 9 }).length / 1024,
     }));
-    const gzipKb = each ? Math.max(0, ...sizes.map((s) => s.kb)) : sizes.reduce((sum, s) => sum + s.kb, 0);
+    const gzipKb = each
+      ? Math.max(0, ...sizes.map((s) => s.kb))
+      : sizes.reduce((sum, s) => sum + s.kb, 0);
     const over = each ? sizes.filter((s) => s.kb > maxGzipKb).map((s) => s.file) : [];
     return {
       files: glob,

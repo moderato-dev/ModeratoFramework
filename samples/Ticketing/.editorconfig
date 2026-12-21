@@ -9,7 +9,7 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{json,yml,yaml,bicep,bicepparam,ts,tsx,css,md}]
+[*.{json,yml,yaml,bicep,bicepparam,ts,tsx,js,mjs,cjs,css,md}]
 indent_size = 2
 
 [*.{csproj,props,targets,xml}]

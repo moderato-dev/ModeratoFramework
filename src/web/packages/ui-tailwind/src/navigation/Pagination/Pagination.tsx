@@ -4,13 +4,21 @@ import { Button } from '../../actions/Button/Button.js';
 import actionStyles from '../../actions/actions.module.css';
 import styles from '../navigation.module.css';
 
-const pageButtonClass = [actionStyles.button, actionStyles['button--ghost'], actionStyles['button--sm']].join(' ');
+const pageButtonClass = [
+  actionStyles.button,
+  actionStyles['button--ghost'],
+  actionStyles['button--sm'],
+].join(' ');
 
 /** Pages to show: first, last, current ±1, with gaps. */
 export function visiblePages(page: number, totalPages: number): (number | 'gap')[] {
-  const pages = new Set([1, totalPages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= totalPages));
+  const pages = new Set(
+    [1, totalPages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= totalPages),
+  );
   const sorted = [...pages].sort((a, b) => a - b);
-  return sorted.flatMap((p, i) => (i > 0 && p - (sorted[i - 1] ?? p) > 1 ? ['gap' as const, p] : [p]));
+  return sorted.flatMap((p, i) =>
+    i > 0 && p - (sorted[i - 1] ?? p) > 1 ? ['gap' as const, p] : [p],
+  );
 }
 
 /** Native `<nav>` with buttons; the current page has `aria-current="page"`. */
@@ -58,7 +66,9 @@ export function Pagination({
               aria-current={p === page ? 'page' : undefined}
               aria-label={messages.pagination.page(p)}
               onClick={() => {
-                if (p !== page) onPageChange(p);
+                if (p !== page) {
+                  onPageChange(p);
+                }
               }}
             >
               {p}

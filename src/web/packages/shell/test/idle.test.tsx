@@ -42,7 +42,9 @@ describe('Idle timeout', () => {
       useIdleTimeout({ timeoutMs: 30 * minute, onIdle });
     });
     vi.advanceTimersByTime(20 * minute);
-    window.dispatchEvent(new StorageEvent('storage', { key: 'moderato.lastActivity', newValue: '1' }));
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'moderato.lastActivity', newValue: '1' }),
+    );
     vi.advanceTimersByTime(20 * minute);
     expect(onIdle).not.toHaveBeenCalled();
   });

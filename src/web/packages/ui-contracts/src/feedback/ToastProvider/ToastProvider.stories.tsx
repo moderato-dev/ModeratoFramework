@@ -9,10 +9,17 @@ function ToastDemo() {
   const toast = useToast();
   return (
     <Stack direction="row">
-      <Button onPress={() => toast.show({ tone: 'success', title: 'Account renamed' })}>Success toast</Button>
+      <Button onPress={() => toast.show({ tone: 'success', title: 'Account renamed' })}>
+        Success toast
+      </Button>
       <Button
         onPress={() =>
-          toast.show({ tone: 'danger', title: 'Save failed', description: 'Try again later.', timeout: 0 })
+          toast.show({
+            tone: 'danger',
+            title: 'Save failed',
+            description: 'Try again later.',
+            timeout: 0,
+          })
         }
       >
         Persistent error toast

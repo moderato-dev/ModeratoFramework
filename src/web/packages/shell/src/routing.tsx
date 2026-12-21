@@ -85,18 +85,24 @@ export interface NavigationItem {
   permission?: string;
 }
 
-export const defineFeature = <const R extends readonly AnyRoute[]>(feature: Feature<R>): Feature<R> => feature;
+export const defineFeature = <const R extends readonly AnyRoute[]>(
+  feature: Feature<R>,
+): Feature<R> => feature;
 
 /** Every feature's routes, flattened for `rootRoute.addChildren`. */
-export const routesOf = <const F extends readonly Feature[]>(features: F): F[number]['routes'][number][] =>
-  features.flatMap((f) => [...f.routes]);
+export const routesOf = <const F extends readonly Feature[]>(
+  features: F,
+): F[number]['routes'][number][] => features.flatMap((f) => [...f.routes]);
 
 /** The navigation entries the current user may see (without sign-in: all of them). */
 export function useNavigation(features: readonly Feature[]): NavigationItem[] {
   const permissions = usePermissions();
   return features
     .flatMap((f) => f.navigation ?? [])
-    .filter((item) => item.permission === undefined || permissions === 'all' || permissions.has(item.permission));
+    .filter(
+      (item) =>
+        item.permission === undefined || permissions === 'all' || permissions.has(item.permission),
+    );
 }
 
 /** The router with the shell's defaults: route error boundary, preload on intent, scroll restoration. */

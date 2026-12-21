@@ -17,9 +17,13 @@ async function loadStories(): Promise<(readonly [string, ComponentType])[]> {
   const { directory, files } = contractStories();
   const sources = [
     ...globSync(files, { cwd: directory }).map((file) => join(directory, file)),
-    ...globSync('**/*.stories.tsx', { cwd: import.meta.dirname }).map((file) => join(import.meta.dirname, file)),
+    ...globSync('**/*.stories.tsx', { cwd: import.meta.dirname }).map((file) =>
+      join(import.meta.dirname, file),
+    ),
   ];
-  const modules = await Promise.all(sources.map(async (file) => [file, (await import(file)) as StoryModule] as const));
+  const modules = await Promise.all(
+    sources.map(async (file) => [file, (await import(file)) as StoryModule] as const),
+  );
   return modules.flatMap(([file, module]) =>
     Object.entries(composeStories(module)).map(
       ([name, Story]) => [`${file.split('/').pop()} › ${name}`, Story as ComponentType] as const,
@@ -46,7 +50,9 @@ describe('Every story', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     const results = await axe.run(container.ownerDocument.body, jsdomAxe);
-    const violations = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    const violations = results.violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    );
     expect(violations).toEqual([]);
   });
 });

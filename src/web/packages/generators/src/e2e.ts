@@ -22,7 +22,9 @@ export function featureE2e(options: { name: string }): Record<string, string> {
 /** Writes the feature's end-to-end folder when the app has `src/e2e/tests` (the template ships it); false when it has none or the folder exists. */
 export function writeFeatureE2e(appRoot: string, options: { name: string }): boolean {
   const { kebab } = featureNames(options.name);
-  if (!existsSync(join(appRoot, e2eTestsPath)) || existsSync(join(appRoot, e2eTestsPath, kebab))) return false;
+  if (!existsSync(join(appRoot, e2eTestsPath)) || existsSync(join(appRoot, e2eTestsPath, kebab))) {
+    return false;
+  }
   for (const [path, content] of Object.entries(featureE2e(options))) {
     const target = join(appRoot, path);
     mkdirSync(dirname(target), { recursive: true });

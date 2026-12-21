@@ -2,7 +2,6 @@ import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { DescriptionList, Text } from '@moderato-dev/ui-contracts';
 import type * as Model from '@ticketing/api/model';
 
-/** The price breakdown: demand price level, subtotal, discount and total. */
 export function OrderPriceSection({ order }: { order: Model.OrderResponse }) {
   const { t } = useTranslation('booking');
   const { money } = useFormat();
@@ -22,7 +21,10 @@ export function OrderPriceSection({ order }: { order: Model.OrderResponse }) {
         { term: t('order.priceLevel'), description: t(`priceLevel.${order.priceLevel}`) },
         { term: t('order.subtotal'), description: amount(order.subtotalInCents) },
         ...(discountItem ? [discountItem] : []),
-        { term: t('order.total'), description: <Text weight="bold">{amount(order.totalInCents)}</Text> },
+        {
+          term: t('order.total'),
+          description: <Text weight="bold">{amount(order.totalInCents)}</Text>,
+        },
       ]}
     />
   );

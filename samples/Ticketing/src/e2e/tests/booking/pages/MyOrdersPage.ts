@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** The buyer's orders (booking, MyOrdersPage). */
 export class MyOrdersPage {
   readonly orders: Locator;
 

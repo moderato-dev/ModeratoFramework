@@ -55,19 +55,34 @@ export function main(argv: string[]): number {
       }
       case 'check': {
         const project = resolveLocaleProject(options);
-        if (isUpToDate(project)) return 0;
+        if (isUpToDate(project)) {
+          return 0;
+        }
         console.error(`${relative(cwd, project.out)} is out of date. Run: moderato-i18n generate`);
         return 1;
       }
       case 'validate': {
         const project = resolveLocaleProject(options);
-        const sources = resolveLocaleProject({ ...options, dir: text(values.sources) ?? 'src' }).dir;
-        const { errors, warnings } = validateLocales({ dir: project.dir, baseLanguage: project.baseLanguage, sources });
+        const sources = resolveLocaleProject({
+          ...options,
+          dir: text(values.sources) ?? 'src',
+        }).dir;
+        const { errors, warnings } = validateLocales({
+          dir: project.dir,
+          baseLanguage: project.baseLanguage,
+          sources,
+        });
         const strict = values.strict === true;
-        for (const w of warnings) (strict ? console.error : console.warn)(`${w.file}: ${w.message}`);
-        for (const e of errors) console.error(`${e.file}: ${e.message}`);
+        for (const w of warnings) {
+          (strict ? console.error : console.warn)(`${w.file}: ${w.message}`);
+        }
+        for (const e of errors) {
+          console.error(`${e.file}: ${e.message}`);
+        }
         const failed = errors.length > 0 || (strict && warnings.length > 0);
-        if (!failed) console.log(`Locales valid (${relative(cwd, project.dir) || '.'})`);
+        if (!failed) {
+          console.log(`Locales valid (${relative(cwd, project.dir) || '.'})`);
+        }
         return failed ? 1 : 0;
       }
       default:

@@ -2,9 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { featureNames, featureTemplate, renderFeature, validateFeatureName, writeFeature } from '../src/index.js';
+import {
+  featureNames,
+  featureTemplate,
+  renderFeature,
+  validateFeatureName,
+  writeFeature,
+} from '../src/index.js';
 
-const options = { name: 'customer-notes', scope: '@acme', app: 'Acme', module: 'Notes', moderatoVersion: '0.1.0' };
+const options = {
+  name: 'customer-notes',
+  scope: '@acme',
+  app: 'Acme',
+  module: 'Notes',
+  moderatoVersion: '0.1.0',
+};
 
 describe('Feature names', () => {
   it('derive every spelling from kebab-case', () => {
@@ -44,7 +56,9 @@ describe('The feature template', () => {
 
   it('pins every tool version exactly', () => {
     for (const [name, version] of Object.entries(pkg.devDependencies)) {
-      if (!name.startsWith('@moderato-dev/')) expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+      if (!name.startsWith('@moderato-dev/')) {
+        expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+      }
     }
   });
 
@@ -57,7 +71,9 @@ describe('The feature template', () => {
     expect(JSON.stringify(pkg.scripts)).not.toContain('moderato-api');
     expect(pkg.devDependencies['orval']).toBeUndefined();
     expect(Object.keys(template.files).filter((f) => f.startsWith('src/api/'))).toEqual([]);
-    expect(template.files['src/queries.ts']).toContain("import { listCustomerNotesQuery } from '@acme/api/notes';");
+    expect(template.files['src/queries.ts']).toContain(
+      "import { listCustomerNotesQuery } from '@acme/api/notes';",
+    );
     expect(template.files['src/index.ts']).not.toContain('Queries');
   });
 
@@ -75,7 +91,9 @@ describe('The feature template', () => {
       Object.keys(JSON.parse(all.files[`src/locales/${language}.json`]!) as object)
         .filter((k) => !k.startsWith('@'))
         .sort();
-    for (const language of ['nl', 'fr', 'de']) expect(allKeys(language), language).toEqual(allKeys('en'));
+    for (const language of ['nl', 'fr', 'de']) {
+      expect(allKeys(language), language).toEqual(allKeys('en'));
+    }
     expect(keys('nl')).toEqual(keys('en'));
   });
 
@@ -98,7 +116,9 @@ describe('The feature template', () => {
   });
 
   it('takes the first language as the base: its file is the source of the typed keys', () => {
-    expect(featureTemplate({ ...options, languages: ['fr', 'en'] }).baseLocalePath).toBe('src/locales/fr.json');
+    expect(featureTemplate({ ...options, languages: ['fr', 'en'] }).baseLocalePath).toBe(
+      'src/locales/fr.json',
+    );
   });
 
   it('can use the form helpers of the shell: @tanstack/react-form is a peer and dev dependency', () => {
@@ -107,7 +127,9 @@ describe('The feature template', () => {
   });
 
   it('has a translatable navigation label', () => {
-    expect(template.files['src/index.ts']).toContain("labelKey: 'title', namespace: 'customer-notes'");
+    expect(template.files['src/index.ts']).toContain(
+      "labelKey: 'title', namespace: 'customer-notes'",
+    );
   });
 
   it('polyfills what jsdom lacks and waits long enough for lazy routes in its test setup', () => {
@@ -128,9 +150,9 @@ describe('The feature template', () => {
   });
 
   it('calls its module under /api/<module>/<feature>, as the host mounts it (ADR-0044)', () => {
-    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']).toContain(
-      "url.pathname === '/api/notes/customer-notes'",
-    );
+    expect(
+      template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx'],
+    ).toContain("url.pathname === '/api/notes/customer-notes'");
   });
 
   it('fakes a page of the default size, not a literal number', () => {
@@ -142,7 +164,9 @@ describe('The feature template', () => {
   it('calls the list operation with the Page and PageSize the backend takes, and has no detail page', () => {
     expect(template.files['src/queries.ts']).toContain('{ Page: page, PageSize: pageSize }');
     expect(template.files['src/queries.ts']).not.toContain('search:');
-    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain('totalPages ?? 0');
+    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain(
+      'totalPages ?? 0',
+    );
     expect(Object.keys(template.files).filter((f) => f.includes('DetailPage'))).toEqual([]);
     expect(template.files['src/routes.ts']).not.toContain('Detail');
   });
@@ -157,8 +181,12 @@ describe('The feature template', () => {
 describe('Rendering a feature', () => {
   it('adds the message types, so it builds once the API client holds its module', async () => {
     const feature = await renderFeature(options);
-    expect(feature.files['src/locales/messages.gen.ts']).toContain("'customer-notes': CustomerNotesMessages");
-    expect(Object.keys(feature.files).filter((f) => f.includes('generated') || f === '.gitattributes')).toEqual([]);
+    expect(feature.files['src/locales/messages.gen.ts']).toContain(
+      "'customer-notes': CustomerNotesMessages",
+    );
+    expect(
+      Object.keys(feature.files).filter((f) => f.includes('generated') || f === '.gitattributes'),
+    ).toEqual([]);
   });
 
   it('a multi-word module is its kebab-case folder of the client', () => {
@@ -170,10 +198,12 @@ describe('Rendering a feature', () => {
     const app = mkdtempSync(join(tmpdir(), 'moderato-feature-'));
     try {
       const root = await writeFeature(join(app, 'src', 'web-features'), options, existsSync);
-      expect(readFileSync(join(root, 'src/queries.ts'), 'utf8')).toContain('listCustomerNotesQuery');
-      await expect(writeFeature(join(app, 'src', 'web-features'), options, existsSync)).rejects.toThrow(
-        /already exists/,
+      expect(readFileSync(join(root, 'src/queries.ts'), 'utf8')).toContain(
+        'listCustomerNotesQuery',
       );
+      await expect(
+        writeFeature(join(app, 'src', 'web-features'), options, existsSync),
+      ).rejects.toThrow(/already exists/);
     } finally {
       rmSync(app, { recursive: true, force: true });
     }
@@ -185,6 +215,8 @@ describe('The tests of a generated feature', () => {
     const files = featureTemplate(options).files;
     const test = files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']!;
     expect(test).not.toMatch(/ByText\(/);
-    expect(files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain('testId="item-count"');
+    expect(files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain(
+      'testId="item-count"',
+    );
   });
 });

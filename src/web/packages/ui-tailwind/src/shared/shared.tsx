@@ -1,7 +1,8 @@
 import { createContext, use, useId, type ReactNode } from 'react';
 import styles from './shared.module.css';
 
-export const cx = (...classes: (string | false | null | undefined)[]): string => classes.filter(Boolean).join(' ');
+export const cx = (...classes: (string | false | null | undefined)[]): string =>
+  classes.filter(Boolean).join(' ');
 
 /** Gives the fields of one form unique ids, so the error summary can link to them. */
 export const FormIdContext = createContext<string | null>(null);
@@ -20,7 +21,11 @@ export interface FieldIds {
   describedBy: string | undefined;
 }
 
-export function useFieldIds(name: string, description: string | undefined, error: string | undefined): FieldIds {
+export function useFieldIds(
+  name: string,
+  description: string | undefined,
+  error: string | undefined,
+): FieldIds {
   const id = useFieldId(name);
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -33,7 +38,13 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
 }
 
 /** Label text with a visual required marker; `required` on the control tells assistive technology. */
-export function LabelText({ label, isRequired }: { label: string; isRequired?: boolean | undefined }) {
+export function LabelText({
+  label,
+  isRequired,
+}: {
+  label: string;
+  isRequired?: boolean | undefined;
+}) {
   return (
     <>
       {label}

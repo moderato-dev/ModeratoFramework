@@ -11,7 +11,9 @@ describe('problemText', () => {
 
   it('is the fallback for a problem without detail, a server error or anything else', () => {
     expect(problemText(validation, 'Failed')).toBe('Failed');
-    expect(problemText(new ApiProblem(500, { status: 500, detail: 'secret' }), 'Failed')).toBe('Failed');
+    expect(problemText(new ApiProblem(500, { status: 500, detail: 'secret' }), 'Failed')).toBe(
+      'Failed',
+    );
     expect(problemText(new Error('boom'), 'Failed')).toBe('Failed');
   });
 });

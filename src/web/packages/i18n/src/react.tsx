@@ -1,6 +1,10 @@
 import type { i18n as I18n } from 'i18next';
 import { use, useMemo, useSyncExternalStore, type ReactNode } from 'react';
-import { I18nContext, I18nextProvider, useTranslation as useI18nextTranslation } from 'react-i18next';
+import {
+  I18nContext,
+  I18nextProvider,
+  useTranslation as useI18nextTranslation,
+} from 'react-i18next';
 import {
   formatMessageKey,
   getTranslator,
@@ -30,7 +34,10 @@ export function useTranslation<N extends Namespace>(namespace: N): Translation<N
 }
 
 /** Formats a backend `messageKey` + `parameters` from the catalogue (`formatMessageKey`); `undefined` without an `I18nProvider`. Re-renders on language change. */
-export function useMessageKeyFormatter(): (key: string, parameters?: Record<string, unknown>) => string | undefined {
+export function useMessageKeyFormatter(): (
+  key: string,
+  parameters?: Record<string, unknown>,
+) => string | undefined {
   const i18n = use(I18nContext)?.i18n;
   const language = useSyncExternalStore(
     (notify) => {
@@ -39,7 +46,7 @@ export function useMessageKeyFormatter(): (key: string, parameters?: Record<stri
     },
     () => i18n?.language,
   );
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new formatter per language
+
   return useMemo(
     () => (key, parameters) => (i18n ? formatMessageKey(i18n, key, parameters) : undefined),
     [i18n, language],

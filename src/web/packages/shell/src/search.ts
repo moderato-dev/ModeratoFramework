@@ -28,7 +28,10 @@ export const searchParam = {
     return { defaultValue, parse: (raw) => fromRaw(raw)?.trim() ?? defaultValue };
   },
   oneOf<const T extends string>(values: readonly T[], defaultValue: NoInfer<T>): SearchParam<T> {
-    return { defaultValue, parse: (raw) => ((values as readonly unknown[]).includes(raw) ? (raw as T) : defaultValue) };
+    return {
+      defaultValue,
+      parse: (raw) => ((values as readonly unknown[]).includes(raw) ? (raw as T) : defaultValue),
+    };
   },
   optionalOneOf<const T extends string>(values: readonly T[]): SearchParam<T | undefined> {
     return {
@@ -47,7 +50,9 @@ export function defineSearch<S extends Record<string, SearchParam<unknown>>>(
   schema: S,
 ): (raw: Record<string, unknown>) => SearchOf<S> {
   return (raw) =>
-    Object.fromEntries(Object.entries(schema).map(([key, param]) => [key, param.parse(raw[key])])) as SearchOf<S>;
+    Object.fromEntries(
+      Object.entries(schema).map(([key, param]) => [key, param.parse(raw[key])]),
+    ) as SearchOf<S>;
 }
 
 /** Removes values equal to their default, for `search` middlewares or `navigate({ search })`. */
@@ -56,7 +61,9 @@ export function stripDefaults<S extends Record<string, SearchParam<unknown>>>(
   search: Partial<SearchOf<S>>,
 ): Partial<SearchOf<S>> {
   return Object.fromEntries(
-    Object.entries(search).filter(([key, value]) => value !== undefined && schema[key]?.defaultValue !== value),
+    Object.entries(search).filter(
+      ([key, value]) => value !== undefined && schema[key]?.defaultValue !== value,
+    ),
   ) as Partial<SearchOf<S>>;
 }
 
@@ -67,9 +74,16 @@ export function listSearch<const C extends string>(
 ) {
   return {
     page: searchParam.integer({ default: 1, min: 1 }),
-    pageSize: searchParam.integer({ default: defaults.pageSize ?? defaultPageSize, min: 1, max: maxPageSize }),
+    pageSize: searchParam.integer({
+      default: defaults.pageSize ?? defaultPageSize,
+      min: 1,
+      max: maxPageSize,
+    }),
     q: searchParam.text(),
     sort: searchParam.oneOf(sortColumns, defaults.sort),
-    direction: searchParam.oneOf(['ascending', 'descending'] as const, defaults.direction ?? 'ascending'),
+    direction: searchParam.oneOf(
+      ['ascending', 'descending'] as const,
+      defaults.direction ?? 'ascending',
+    ),
   };
 }

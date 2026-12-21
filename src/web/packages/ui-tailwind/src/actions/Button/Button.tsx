@@ -20,7 +20,11 @@ export function Button({
     <button
       ref={ref}
       type={type}
-      className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styles['button--sm'])}
+      className={cx(
+        styles.button,
+        styles[`button--${variant}`],
+        size === 'sm' && styles['button--sm'],
+      )}
       disabled={isDisabled}
       aria-disabled={isPending ? true : undefined}
       aria-busy={isPending ? true : undefined}

@@ -13,7 +13,9 @@ describe('Checkbox and Switch', () => {
   });
 
   it('an indeterminate checkbox is mixed', () => {
-    renderUi(<Checkbox name="all" label="All" isSelected={false} isIndeterminate onChange={vi.fn()} />);
+    renderUi(
+      <Checkbox name="all" label="All" isSelected={false} isIndeterminate onChange={vi.fn()} />,
+    );
     expect(screen.getByRole('checkbox', { name: 'All' })).toBePartiallyChecked();
   });
 

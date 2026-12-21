@@ -52,7 +52,13 @@ describe('Table', () => {
   it('reports a row action', async () => {
     const onRowAction = vi.fn();
     renderUi(
-      <Table caption="Accounts" columns={columns} rows={rows} getRowId={(a) => a.id} onRowAction={onRowAction} />,
+      <Table
+        caption="Accounts"
+        columns={columns}
+        rows={rows}
+        getRowId={(a) => a.id}
+        onRowAction={onRowAction}
+      />,
     );
     await userEvent.click(screen.getByRole('rowheader', { name: 'Savings' }));
     expect(onRowAction).toHaveBeenCalledWith('a2');
@@ -78,11 +84,25 @@ describe('Table', () => {
 
   it('shows the empty state, or a spinner while loading', () => {
     const { rerender } = renderUi(
-      <Table caption="Accounts" columns={columns} rows={[]} getRowId={(a) => a.id} emptyState="No accounts" />,
+      <Table
+        caption="Accounts"
+        columns={columns}
+        rows={[]}
+        getRowId={(a) => a.id}
+        emptyState="No accounts"
+      />,
     );
     expect(screen.getByText('No accounts')).toBeInTheDocument();
     rerender(<></>);
-    renderUi(<Table caption="Loading accounts" columns={columns} rows={[]} getRowId={(a) => a.id} isLoading />);
+    renderUi(
+      <Table
+        caption="Loading accounts"
+        columns={columns}
+        rows={[]}
+        getRowId={(a) => a.id}
+        isLoading
+      />,
+    );
     expect(screen.getByRole('status')).toHaveTextContent('Loading…');
   });
 });

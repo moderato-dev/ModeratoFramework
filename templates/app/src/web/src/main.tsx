@@ -11,11 +11,10 @@ await startApp({
   components: tailwindComponents,
   layout: Layout,
   i18n: await createAppI18n(), // also the shell's texts and <html lang>
-  // The version of this build (the pipeline sets VITE_APP_VERSION from the git tag, ADR-0046): when an API response carries another
-  // Moderato-App-Version, the shell offers a refresh. A PWA also passes refreshApp (activate the waiting service worker, then reload).
+  // Set from the git tag (ADR-0046); another Moderato-App-Version on a response offers a refresh.
   appVersion: import.meta.env.VITE_APP_VERSION,
   //#if (!signIn)
-  // No user sign-in (--auth none, ADR-0036): no BFF calls, no idle sign-out, no user.
+  // --auth none (ADR-0036): no BFF calls, no idle sign-out.
   signIn: false,
   //#endif
 });

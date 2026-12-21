@@ -49,7 +49,9 @@ export function Table<T>({
   const { messages } = useUiEnvironment();
   const items = rows.map((row) => ({ id: getRowId(row), row }));
   const onSelection = (keys: Selection): void => {
-    onSelectionChange?.(keys === 'all' ? new Set(items.map((i) => i.id)) : new Set([...keys].map(String)));
+    onSelectionChange?.(
+      keys === 'all' ? new Set(items.map((i) => i.id)) : new Set([...keys].map(String)),
+    );
   };
   return (
     <AriaTable
@@ -89,7 +91,10 @@ export function Table<T>({
             id={column.id}
             isRowHeader={column.isRowHeader ?? false}
             allowsSorting={column.isSortable ?? false}
-            className={cx(styles['table__column'], column.align === 'end' && styles['table__column--end'])}
+            className={cx(
+              styles['table__column'],
+              column.align === 'end' && styles['table__column--end'],
+            )}
           >
             {({ allowsSorting, sortDirection }) => (
               <>
@@ -113,7 +118,10 @@ export function Table<T>({
         )}
       >
         {(item) => (
-          <Row id={item.id} className={cx(styles['table__row'], onRowAction && styles['table__row--action'])}>
+          <Row
+            id={item.id}
+            className={cx(styles['table__row'], onRowAction && styles['table__row--action'])}
+          >
             {selectionMode === 'multiple' ? (
               <Cell className={styles['table__cell']}>
                 <SelectionBox />
@@ -122,7 +130,10 @@ export function Table<T>({
             {columns.map((column) => (
               <Cell
                 key={column.id}
-                className={cx(styles['table__cell'], column.align === 'end' && styles['table__cell--end'])}
+                className={cx(
+                  styles['table__cell'],
+                  column.align === 'end' && styles['table__cell--end'],
+                )}
               >
                 {column.cell(item.row)}
               </Cell>

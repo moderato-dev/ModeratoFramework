@@ -46,42 +46,57 @@ export const featureBoundaries: Rule.RuleModule = {
     messages: {
       otherFeature:
         "Features never import each other ('{{name}}'). Share through ui-contracts, the shell or a shared package, or compose in the app.",
-      adapter: "Features import components from '@moderato-dev/ui-contracts', never from an adapter ('{{name}}').",
+      adapter:
+        "Features import components from '@moderato-dev/ui-contracts', never from an adapter ('{{name}}').",
       deepImport: "Import '{{name}}' through its public surface (package entry), not its files.",
-      outsidePackage: "Relative import '{{source}}' leaves the package; import the other package by name.",
+      outsidePackage:
+        "Relative import '{{source}}' leaves the package; import the other package by name.",
     },
   },
   create(context) {
     const [options] = context.options as [FeatureBoundariesOptions];
     const check = (node: Rule.Node, source: unknown): void => {
-      if (typeof source !== 'string') return;
+      if (typeof source !== 'string') {
+        return;
+      }
       if (source.startsWith('.')) {
         const target = resolve(dirname(context.filename), source);
         const fromRoot = relative(options.packageRoot, target);
-        if (fromRoot.startsWith('..') || isAbsolute(fromRoot))
+        if (fromRoot.startsWith('..') || isAbsolute(fromRoot)) {
           context.report({ node, messageId: 'outsidePackage', data: { source } });
+        }
         return;
       }
       const { name, subpath } = splitSpecifier(source);
-      if (name === options.packageName) return;
-      if (featurePackage.test(name)) context.report({ node, messageId: 'otherFeature', data: { name } });
-      else if (adapterPackage.test(name)) {
-        if (options.allowAdapters !== true) context.report({ node, messageId: 'adapter', data: { name } });
-      } else if (/(^|\/)(src|dist|lib)(\/|$)/.test(subpath))
+      if (name === options.packageName) {
+        return;
+      }
+      if (featurePackage.test(name)) {
+        context.report({ node, messageId: 'otherFeature', data: { name } });
+      } else if (adapterPackage.test(name)) {
+        if (options.allowAdapters !== true) {
+          context.report({ node, messageId: 'adapter', data: { name } });
+        }
+      } else if (/(^|\/)(src|dist|lib)(\/|$)/.test(subpath)) {
         context.report({ node, messageId: 'deepImport', data: { name } });
+      }
     };
     return {
       ImportDeclaration: (node) => {
         check(node, node.source.value);
       },
       ExportNamedDeclaration: (node) => {
-        if (node.source) check(node, node.source.value);
+        if (node.source) {
+          check(node, node.source.value);
+        }
       },
       ExportAllDeclaration: (node) => {
         check(node, node.source.value);
       },
       ImportExpression: (node) => {
-        if (node.source.type === 'Literal') check(node, node.source.value);
+        if (node.source.type === 'Literal') {
+          check(node, node.source.value);
+        }
       },
     };
   },

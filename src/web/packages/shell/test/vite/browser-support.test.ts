@@ -23,7 +23,10 @@ describe('The browser support plugin', () => {
     work = mkdtempSync(join(tmpdir(), 'moderato-browser-support-'));
     writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'app', browserslist }));
     writeFileSync(join(work, 'languages.json'), JSON.stringify({ base: 'en', extra: ['nl'] }));
-    writeFileSync(join(work, 'index.html'), '<!doctype html><html><head><title>App</title></head><body></body></html>');
+    writeFileSync(
+      join(work, 'index.html'),
+      '<!doctype html><html><head><title>App</title></head><body></body></html>',
+    );
     const output = (await build({
       root: work,
       logLevel: 'silent',
@@ -37,7 +40,10 @@ describe('The browser support plugin', () => {
   /** Runs the emitted check with a user agent; returns where it sent the browser, if anywhere. */
   function check(script: string, userAgent: string): string | undefined {
     let target: string | undefined;
-    runInNewContext(script, { navigator: { userAgent }, location: { replace: (to: string) => (target = to) } });
+    runInNewContext(script, {
+      navigator: { userAgent },
+      location: { replace: (to: string) => (target = to) },
+    });
     return target;
   }
 

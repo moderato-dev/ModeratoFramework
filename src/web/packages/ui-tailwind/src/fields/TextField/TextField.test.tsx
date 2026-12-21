@@ -13,7 +13,16 @@ describe('TextField', () => {
   });
 
   it('keeps native constraints for assistive technology and hides the visual marker', () => {
-    renderUi(<TextField name="name" label="Account name" value="" onChange={vi.fn()} isRequired maxLength={50} />);
+    renderUi(
+      <TextField
+        name="name"
+        label="Account name"
+        value=""
+        onChange={vi.fn()}
+        isRequired
+        maxLength={50}
+      />,
+    );
     const input = screen.getByRole('textbox', { name: 'Account name' });
     expect(input).toBeRequired();
     expect(input).toHaveAttribute('maxlength', '50');

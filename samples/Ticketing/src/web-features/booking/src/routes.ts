@@ -6,14 +6,20 @@ export const ordersSearch = defineSearch({ page: searchParam.integer({ default: 
 export const seatPickerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'booking/performances/$performanceId',
-  component: lazyRouteComponent(() => import('./pages/SeatPickerPage/SeatPickerPage.js'), 'SeatPickerPage'),
+  component: lazyRouteComponent(
+    () => import('./pages/SeatPickerPage/SeatPickerPage.js'),
+    'SeatPickerPage',
+  ),
 });
 
 export const myOrdersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'booking/orders',
   validateSearch: ordersSearch,
-  component: lazyRouteComponent(() => import('./pages/MyOrdersPage/MyOrdersPage.js'), 'MyOrdersPage'),
+  component: lazyRouteComponent(
+    () => import('./pages/MyOrdersPage/MyOrdersPage.js'),
+    'MyOrdersPage',
+  ),
 });
 
 export const orderRoute = createRoute({
