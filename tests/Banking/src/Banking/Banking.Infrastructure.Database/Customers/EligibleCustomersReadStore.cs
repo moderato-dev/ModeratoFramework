@@ -7,7 +7,9 @@ using Moderato.EntityFrameworkCore.Querying;
 namespace Banking.Infrastructure.Database.Customers;
 
 /// <summary>The eligible-customer lookup as one filtered, paged query (tenant filter included).</summary>
-public sealed class EligibleCustomersReadStore(BankingDbContext db) : IEligibleCustomersReadStore
+public sealed class EligibleCustomersReadStore(
+    BankingDbContext db
+) : IEligibleCustomersReadStore
 {
     /// <inheritdoc />
     public Task<PagedResult<CustomerLookupItem>> GetEligibleAsync(EligibleCustomersQuery query, int maximum, CancellationToken cancellationToken) =>

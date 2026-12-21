@@ -38,7 +38,8 @@ public sealed class ProtectingResponsesAndRequests
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? origin = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
-        if (origin is not null) request.Headers.Add("Origin", origin);
+        if (origin is not null)
+            request.Headers.Add("Origin", origin);
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
@@ -250,7 +251,8 @@ public sealed class ProtectingResponsesAndRequests
 
         // One page load fetches many built files; they are cheap and come before sign-in, so they share the IP's budget (#304).
         var files = new List<HttpResponseMessage>();
-        for (var i = 0; i < 5; i++) files.Add(await GetAsync(client, $"/assets/chunk-{i}.js"));
+        for (var i = 0; i < 5; i++)
+            files.Add(await GetAsync(client, $"/assets/chunk-{i}.js"));
         using var api = await GetAsync(client, "/ping");
 
         Assert.All(files, file => Assert.NotEqual(HttpStatusCode.TooManyRequests, file.StatusCode));

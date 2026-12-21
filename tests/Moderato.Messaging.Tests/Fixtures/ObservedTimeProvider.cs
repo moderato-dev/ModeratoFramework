@@ -4,7 +4,9 @@ using Microsoft.Extensions.Time.Testing;
 namespace Moderato.Messaging.Tests.Fixtures;
 
 /// <summary>A <see cref="FakeTimeProvider"/> that reports every timer created: lets a test wait until the relay waits, without sleeping.</summary>
-public sealed class ObservedTimeProvider(FakeTimeProvider fake) : TimeProvider
+public sealed class ObservedTimeProvider(
+    FakeTimeProvider fake
+) : TimeProvider
 {
     private readonly ConcurrentQueue<TaskCompletionSource<TimeSpan>> _waiters = new();
 

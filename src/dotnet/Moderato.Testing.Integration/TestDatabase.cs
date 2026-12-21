@@ -101,7 +101,8 @@ public sealed class TestDatabase : IAsyncDisposable
     /// <returns>A task that completes when the database is gone.</returns>
     public async ValueTask DisposeAsync()
     {
-        await using (var pooled = new SqlConnection(ConnectionString)) SqlConnection.ClearPool(pooled);
+        await using (var pooled = new SqlConnection(ConnectionString))
+            SqlConnection.ClearPool(pooled);
         await DropAsync(_serverConnectionString, Name, CancellationToken.None).ConfigureAwait(false);
     }
 
@@ -109,7 +110,8 @@ public sealed class TestDatabase : IAsyncDisposable
     {
         var simpleName = testClassName[(testClassName.LastIndexOf('.', StringComparison.Ordinal) + 1)..];
         var sanitized = new StringBuilder(simpleName.Length);
-        foreach (var character in simpleName) sanitized.Append(char.IsAsciiLetterOrDigit(character) || character == '_' ? character : '_');
+        foreach (var character in simpleName)
+            sanitized.Append(char.IsAsciiLetterOrDigit(character) || character == '_' ? character : '_');
 
         var room = MaxNameLength - NamePrefix.Length - 1 - SuffixLength;
         var classPart = sanitized.Length > room ? sanitized.ToString(0, room) : sanitized.ToString();
@@ -127,7 +129,8 @@ public sealed class TestDatabase : IAsyncDisposable
         }
 
         var database = new TestDatabase(serverConnectionString, name);
-        if (migrate is null) return database;
+        if (migrate is null)
+            return database;
 
         try
         {
@@ -173,7 +176,8 @@ public sealed class TestDatabase : IAsyncDisposable
         command.Parameters.AddWithValue("@seconds", (int)olderThan.TotalSeconds);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         var names = new List<string>();
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false)) names.Add(reader.GetString(0));
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            names.Add(reader.GetString(0));
         return names;
     }
 

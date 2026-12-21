@@ -7,7 +7,9 @@ namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 /// <summary>The module's retention job: expired records are absent for the store already; this removes them in batches.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class DeletingExpiredRecords(IdempotencyDatabase database) : IClassFixture<IdempotencyDatabase>
+public sealed class DeletingExpiredRecords(
+    IdempotencyDatabase database
+) : IClassFixture<IdempotencyDatabase>
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
@@ -19,7 +21,8 @@ public sealed class DeletingExpiredRecords(IdempotencyDatabase database) : IClas
         await database.Database.ResetAsync(cancellationToken: Token);
         var time = new FakeTimeProvider(Now);
         await using var stores = new OrdersIdempotency(database.ConnectionString, time);
-        for (var i = 0; i < 5; i++) await CompleteAsync(stores, $"old-{i}", expiresAt: Now.AddHours(1));
+        for (var i = 0; i < 5; i++)
+            await CompleteAsync(stores, $"old-{i}", expiresAt: Now.AddHours(1));
         await CompleteAsync(stores, "fresh", expiresAt: Now.AddHours(3));
         var store = stores.OpenStore();
 

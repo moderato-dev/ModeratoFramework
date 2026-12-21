@@ -123,7 +123,8 @@ public sealed class MessageHandlersAndPublishers : IDisposable
     private sealed class StubRegistry(
         IReadOnlyList<MessagePublication> publications,
         IReadOnlyList<MessageSubscription> subscriptions,
-        IReadOnlyList<DomainEventHandlerRegistration> domainEventHandlers) : IMessagingRegistry
+        IReadOnlyList<DomainEventHandlerRegistration> domainEventHandlers
+    ) : IMessagingRegistry
     {
         public IReadOnlyList<string> Modules { get; } = ["banking"];
 

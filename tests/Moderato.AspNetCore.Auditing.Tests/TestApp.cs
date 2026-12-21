@@ -49,7 +49,9 @@ internal sealed class TestApp : IAsyncDisposable
 }
 
 /// <summary>A hand-written spy around the real factory: which scopes began, with what, and whether they ended.</summary>
-internal sealed class RecordingScopes(IAuditScopeFactory inner) : IAuditScopeFactory
+internal sealed class RecordingScopes(
+    IAuditScopeFactory inner
+) : IAuditScopeFactory
 {
     private readonly List<Recorded> _begun = [];
     private readonly Lock _lock = new();
@@ -58,18 +60,22 @@ internal sealed class RecordingScopes(IAuditScopeFactory inner) : IAuditScopeFac
     {
         get
         {
-            lock (_lock) return [.. _begun];
+            lock (_lock)
+                return [.. _begun];
         }
     }
 
     public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null)
     {
         var recorded = new Recorded(inner.Begin(key, parameters));
-        lock (_lock) _begun.Add(recorded);
+        lock (_lock)
+            _begun.Add(recorded);
         return recorded;
     }
 
-    internal sealed class Recorded(IAuditScope scope) : IAuditScope
+    internal sealed class Recorded(
+        IAuditScope scope
+    ) : IAuditScope
     {
         public bool IsEnded { get; private set; }
 

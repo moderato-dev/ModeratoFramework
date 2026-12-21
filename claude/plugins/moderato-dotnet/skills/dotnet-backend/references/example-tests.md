@@ -54,7 +54,9 @@ Helpers (`Moderato.Testing`): `AssertSuccess()`, `AssertFailure().Is<TCase>()`, 
 ```csharp
 // Banking.IntegrationTests/Accounts/OpeningAnAccount.cs — the fixture gives each class its own migrated database.
 [Trait("Category", "slow")]
-public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
+public sealed class OpeningAnAccount(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -65,7 +67,8 @@ public sealed class OpeningAnAccount(BankingApi api) : IClassFixture<BankingApi>
     {
         using var teller = api.Teller(); // tenant "acme", every permission except read-own
         var customerId = await teller.RegisterCustomerAsync("Margaret Hamilton");
-        for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(customerId, $"Account {i}");
+        for (var i = 1; i <= 5; i++)
+            await teller.OpenAccountAsync(customerId, $"Account {i}");
         teller.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl-BE");
 
         using var response = await teller.PostAsync($"/api/banking/customers/{customerId}/accounts", new OpenAccountRequest { Name = "Sixth" });

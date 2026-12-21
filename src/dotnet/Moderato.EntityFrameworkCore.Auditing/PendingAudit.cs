@@ -100,10 +100,12 @@ internal sealed class PendingAudit
         {
             if (!IsAudited(property.Metadata) || (prefix.Length > 0 && property.Metadata.IsForeignKey()))
                 continue;
+
             var field = entity.FieldName(prefix + property.Metadata.Name);
             var mode = policy.GetFieldMode(module, entity.EntityType, field);
             if (mode == AuditFieldMode.Ignored)
                 continue;
+
             var original = action == AuditAction.Created ? null
                 : replaced is not null ? replaced.Property(property.Metadata.Name).OriginalValue
                 : property.OriginalValue;
@@ -123,6 +125,7 @@ internal sealed class PendingAudit
         var key = value.Metadata.FindPrimaryKey();
         if (key is null)
             return null;
+
         return value.Context.ChangeTracker.Entries().FirstOrDefault(other => other.State == EntityState.Deleted && other.Metadata == value.Metadata
             && key.Properties.All(property => Equals(other.Property(property.Name).CurrentValue, value.Property(property.Name).CurrentValue)));
     }
@@ -156,7 +159,9 @@ internal sealed class PendingAudit
     {
         var oldValue = _action == AuditAction.Created ? null : field.Original;
         var newValue = _action == AuditAction.Deleted || field.IsRemoved ? null : field.Property.CurrentValue;
-        if (oldValue is null && newValue is null) return null;
+        if (oldValue is null && newValue is null)
+            return null;
+
         return field.IsValueExcluded
             ? AuditFieldChange.ValueExcluded(field.Field)
             : new AuditFieldChange(field.Field, ToAuditValue(field.Property.Metadata, oldValue), ToAuditValue(field.Property.Metadata, newValue));
@@ -182,9 +187,14 @@ internal sealed class PendingAudit
     /// <summary>A typed value: enums by name, strongly typed IDs and other converted values by their stored form.</summary>
     internal static AuditValue? ToAuditValue(IProperty property, object? value)
     {
-        if (value is null) return null;
-        if (value is Enum enumValue) return AuditValue.FromString(enumValue.ToString());
-        if (property.GetTypeMapping().Converter is { } converter) value = converter.ConvertToProvider(value);
+        if (value is null)
+            return null;
+
+        if (value is Enum enumValue)
+            return AuditValue.FromString(enumValue.ToString());
+
+        if (property.GetTypeMapping().Converter is { } converter)
+            value = converter.ConvertToProvider(value);
 
         return value switch
         {

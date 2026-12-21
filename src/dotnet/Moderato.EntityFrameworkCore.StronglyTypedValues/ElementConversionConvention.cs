@@ -8,7 +8,9 @@ namespace Moderato.EntityFrameworkCore.StronglyTypedValues;
 /// <c>Properties&lt;T&gt;().HaveConversion</c> does not reach the elements of a primitive collection (<c>List&lt;OrderId&gt;</c>, stored as a JSON
 /// array). This convention gives such an element type the converter of its strongly typed value, unless one is configured.
 /// </summary>
-internal sealed class ElementConversionConvention(IReadOnlyDictionary<Type, Func<ValueConverter>> converters) : IModelFinalizingConvention
+internal sealed class ElementConversionConvention(
+    IReadOnlyDictionary<Type, Func<ValueConverter>> converters
+) : IModelFinalizingConvention
 {
     public void ProcessModelFinalizing(IConventionModelBuilder modelBuilder, IConventionContext<IConventionModelBuilder> context)
     {

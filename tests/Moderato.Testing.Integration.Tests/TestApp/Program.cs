@@ -59,7 +59,9 @@ app.MapGet("/problems/unexpected", string () => throw new InvalidOperationExcept
 app.MapPost("/items", () => TypedResults.Created("/items/42", new Item(42, TestAppSettings.CurrentVersion)));
 app.MapGet("/items/{id:int}", (int id, HttpContext context) =>
 {
-    if (context.Request.Headers.IfNoneMatch == TestAppSettings.CurrentETag) return Results.StatusCode(StatusCodes.Status304NotModified);
+    if (context.Request.Headers.IfNoneMatch == TestAppSettings.CurrentETag)
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+
     context.Response.Headers.ETag = TestAppSettings.CurrentETag;
     return Results.Ok(new Item(id, TestAppSettings.CurrentVersion));
 });
@@ -92,7 +94,8 @@ app.MapGet("/db/greetings", async (CancellationToken cancellationToken) =>
     await using var command = new SqlCommand("SELECT Text FROM dbo.Greetings ORDER BY Text", connection);
     await using var reader = await command.ExecuteReaderAsync(cancellationToken);
     var greetings = new List<string>();
-    while (await reader.ReadAsync(cancellationToken)) greetings.Add(reader.GetString(0));
+    while (await reader.ReadAsync(cancellationToken))
+        greetings.Add(reader.GetString(0));
     return greetings;
 });
 

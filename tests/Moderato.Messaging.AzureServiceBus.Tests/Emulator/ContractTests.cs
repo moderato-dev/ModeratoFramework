@@ -13,7 +13,9 @@ namespace Moderato.Messaging.AzureServiceBus.Tests.Emulator;
 /// </summary>
 [Collection(ServiceBusEmulatorGroup.Name)]
 [Trait("Category", "servicebus")]
-public sealed class AzureServiceBusTransport(ServiceBusEmulator emulator) : MessageTransportContract
+public sealed class AzureServiceBusTransport(
+    ServiceBusEmulator emulator
+) : MessageTransportContract
 {
     protected override TimeSpan DeliveryTimeout => TimeSpan.FromSeconds(60);
 
@@ -70,7 +72,9 @@ public sealed class AzureServiceBusTransport(ServiceBusEmulator emulator) : Mess
         }
     }
 
-    private sealed class ContractHost(IHost host) : IMessagingContractHost
+    private sealed class ContractHost(
+        IHost host
+    ) : IMessagingContractHost
     {
         public IServiceProvider Services => host.Services;
 

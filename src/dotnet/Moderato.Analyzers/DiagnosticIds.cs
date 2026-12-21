@@ -24,6 +24,9 @@ public static class DiagnosticIds
     /// <summary>A domain error derives from no error kind.</summary>
     public const string DomainErrorWithoutKind = "MOD0107";
 
+    /// <summary>A <c>Match</c> call on a result without named arguments, each on its own line.</summary>
+    public const string MatchLayout = "MOD0108";
+
     /// <summary>A boolean does not start with Is, Has, Can, Was or Had.</summary>
     public const string BooleanName = "MOD0201";
 
@@ -62,6 +65,12 @@ public static class DiagnosticIds
 
     /// <summary>A parameter of an endpoint handler names no binding source.</summary>
     public const string ImplicitBindingSource = "MOD0802";
+
+    /// <summary>A primary constructor that does not put each parameter, the <c>)</c> and each base type on its own line.</summary>
+    public const string PrimaryConstructorLayout = "MOD0901";
+
+    /// <summary>A guard clause without a blank line after it.</summary>
+    public const string GuardClauseLayout = "MOD0902";
 
     /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
     public const string UnionEqualitySuppression = "MODS0001";

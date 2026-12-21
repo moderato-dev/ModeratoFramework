@@ -17,7 +17,11 @@ namespace Moderato.EntityFrameworkCore.Idempotency;
 /// <param name="db">The scope's DbContext of the module (maps the table with <see cref="IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency"/>).</param>
 /// <param name="time">The clock of expiry.</param>
 /// <param name="lockTimeout">How long the claim waits for another request's uncommitted claim.</param>
-internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider time, TimeSpan lockTimeout) : IIdempotencyStore
+internal sealed class EntityFrameworkIdempotencyStore(
+    DbContext db,
+    TimeProvider time,
+    TimeSpan lockTimeout
+) : IIdempotencyStore
 {
     private const int DuplicateKey = 2627;
     private const int DuplicateIndexKey = 2601;
@@ -107,7 +111,8 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
 
         try
         {
-            if (_transaction is not null) await _transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+            if (_transaction is not null)
+                await _transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -164,8 +169,11 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
             .ConfigureAwait(false);
 
         // Gone (deleted by retention meanwhile) or committed without a response (a handler that committed itself): retry later.
-        if (record?.StatusCode is not { } status) return IdempotencyClaim.InFlight;
-        if (!string.Equals(record.RequestHash, requestHash, StringComparison.Ordinal)) return IdempotencyClaim.KeyReused;
+        if (record?.StatusCode is not { } status)
+            return IdempotencyClaim.InFlight;
+
+        if (!string.Equals(record.RequestHash, requestHash, StringComparison.Ordinal))
+            return IdempotencyClaim.KeyReused;
 
         var headers = record.ResponseHeaders is null
             ? []
@@ -188,7 +196,8 @@ internal sealed class EntityFrameworkIdempotencyStore(DbContext db, TimeProvider
 
     private async Task EndAsync()
     {
-        if (_transaction is not null) await _transaction.DisposeAsync().ConfigureAwait(false);
+        if (_transaction is not null)
+            await _transaction.DisposeAsync().ConfigureAwait(false);
         (_transaction, _claimedId) = (null, null);
     }
 

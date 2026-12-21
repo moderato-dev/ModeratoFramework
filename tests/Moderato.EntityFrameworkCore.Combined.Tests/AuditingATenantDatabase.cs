@@ -12,7 +12,9 @@ namespace Moderato.EntityFrameworkCore.Combined.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class AuditingATenantDatabase(OrdersDatabase database) : IClassFixture<OrdersDatabase>
+public sealed class AuditingATenantDatabase(
+    OrdersDatabase database
+) : IClassFixture<OrdersDatabase>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

@@ -1,7 +1,10 @@
 namespace Moderato.Testing.Integration.Tests.Fixtures;
 
 /// <summary>Stands in for the Docker daemon and Testcontainers: no Docker needed to test the resolution order.</summary>
-internal sealed class FakeContainers(bool isDockerAvailable, int failedStarts = 0) : ISqlServerContainers
+internal sealed class FakeContainers(
+    bool isDockerAvailable,
+    int failedStarts = 0
+) : ISqlServerContainers
 {
     public const string ContainerConnectionString = "Server=127.0.0.1,49153;User ID=sa;Password=Container1!;TrustServerCertificate=True";
 
@@ -20,7 +23,9 @@ internal sealed class FakeContainers(bool isDockerAvailable, int failedStarts = 
     public Task<IRunningSqlServer> StartAsync(CancellationToken cancellationToken)
     {
         StartAttempts++;
-        if (StartAttempts <= failedStarts) throw new InvalidOperationException($"sqlservr exited at start (attempt {StartAttempts})");
+        if (StartAttempts <= failedStarts)
+            throw new InvalidOperationException($"sqlservr exited at start (attempt {StartAttempts})");
+
         Started = new FakeRunningSqlServer();
         return Task.FromResult<IRunningSqlServer>(Started);
     }

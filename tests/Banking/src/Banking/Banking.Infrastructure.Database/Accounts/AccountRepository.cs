@@ -17,7 +17,10 @@ namespace Banking.Infrastructure.Database.Accounts;
 /// audit records commit together (ADR-0021).
 /// </summary>
 public sealed class AccountRepository(
-    BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IAccountRepository
+    BankingDbContext db,
+    [FromKeyedServices(BankingNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IAccountRepository
 {
     /// <inheritdoc />
     public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) =>

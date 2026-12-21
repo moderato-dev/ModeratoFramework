@@ -41,7 +41,8 @@ public static class BffHostApplicationBuilderExtensions
         var services = builder.Services;
 
         var options = services.AddOptions<BffOptions>().Bind(builder.Configuration.GetSection(BffDefaults.SectionName));
-        if (configure is not null) options.Configure(configure);
+        if (configure is not null)
+            options.Configure(configure);
         options.ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffOptionsValidator>(provider => new BffOptionsValidator(provider.GetRequiredService<IHostEnvironment>(), provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
@@ -82,7 +83,8 @@ public static class BffHostApplicationBuilderExtensions
         services.AddAuthentication().AddNegotiate(BffDefaults.WindowsScheme, "Windows", _ => { });
         services.Configure<BffOptions>(bff =>
         {
-            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.WindowsScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.WindowsScheme);
+            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.WindowsScheme))
+                bff.AdditionalSignInSchemes.Add(BffDefaults.WindowsScheme);
         });
         // Windows authentication only at /bff/login (ADR-0036): IIS and HTTP.sys would otherwise put the Windows user on every
         // request, the session cookie aside. Kestrel ignores these options.
@@ -125,7 +127,8 @@ public static class BffHostApplicationBuilderExtensions
         services.TryAddScoped<LocalSignIn, LocalSignIn<TUser>>();
         services.Configure<BffOptions>(bff =>
         {
-            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.LocalScheme)) bff.AdditionalSignInSchemes.Add(BffDefaults.LocalScheme);
+            if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.LocalScheme))
+                bff.AdditionalSignInSchemes.Add(BffDefaults.LocalScheme);
         });
         return builder;
     }
@@ -224,7 +227,8 @@ public static class BffHostApplicationBuilderExtensions
             context.Principal = principal;
             // Only the ID token, for id_token_hint at logout; no access or refresh token: same-host API calls need none.
             var idToken = context.TokenEndpointResponse?.IdToken ?? context.ProtocolMessage.IdToken;
-            if (!string.IsNullOrEmpty(idToken)) context.Properties!.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
+            if (!string.IsNullOrEmpty(idToken))
+                context.Properties!.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
             return Task.CompletedTask;
         };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>

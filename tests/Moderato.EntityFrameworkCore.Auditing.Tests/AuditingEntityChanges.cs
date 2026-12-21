@@ -11,7 +11,10 @@ namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixture<BankingDatabase>, IAsyncLifetime
+public sealed class AuditingEntityChanges(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>,
+    IAsyncLifetime
 {
     private const string Iban = "BE71096123456769";
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
@@ -27,7 +30,8 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
 
     public async ValueTask DisposeAsync()
     {
-        if (_services is not null) await _services.DisposeAsync();
+        if (_services is not null)
+            await _services.DisposeAsync();
     }
 
     [Fact]
@@ -286,7 +290,8 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     private AsyncServiceScope OpenScope(string? userId = null)
     {
         var scope = Services.CreateAsyncScope();
-        if (userId is not null) scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
+        if (userId is not null)
+            scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         return scope;
     }
 
@@ -330,7 +335,9 @@ public sealed class AuditingEntityChanges(BankingDatabase database) : IClassFixt
     private static string Describe(AuditWireValue? value) => value is null ? "-" : $"{value.Kind} {value.Value}";
 
     /// <summary>Another package's guard after the audit interceptor (as the tenant write guard can be): refuses in SavingChanges.</summary>
-    private sealed class RefuseCustomersNamed(string name) : SaveChangesInterceptor
+    private sealed class RefuseCustomersNamed(
+        string name
+    ) : SaveChangesInterceptor
     {
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
             DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default) =>

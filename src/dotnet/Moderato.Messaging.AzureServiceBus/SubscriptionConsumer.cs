@@ -47,7 +47,8 @@ internal sealed partial class SubscriptionConsumer(
     ConsumerRetry retry,
     TimeProvider time,
     ServiceBusMetrics metrics,
-    ILogger logger)
+    ILogger logger
+)
 {
     private const int MaxDescriptionLength = 4096;
 

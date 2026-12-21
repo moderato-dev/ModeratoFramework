@@ -9,7 +9,9 @@ using Moderato.Testing.Integration;
 namespace Banking.IntegrationTests.Accounts;
 
 [Trait("Category", "slow")]
-public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
+public sealed class ReadingAnAccount(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -89,7 +91,11 @@ public sealed class ReadingAnAccount(BankingApi api) : IClassFixture<BankingApi>
     {
         using var teller = api.Teller();
         var customerId = await teller.RegisterCustomerAsync("Radia Perlman");
-        for (var i = 1; i <= 3; i++) { await teller.OpenAccountAsync(customerId, $"Account {i}"); api.Time.Advance(TimeSpan.FromSeconds(1)); }
+        for (var i = 1; i <= 3; i++)
+        {
+            await teller.OpenAccountAsync(customerId, $"Account {i}");
+            api.Time.Advance(TimeSpan.FromSeconds(1));
+        }
 
         using var response = await teller.GetAsync(new Uri($"/api/banking/customers/{customerId}/accounts?page=2&pageSize=2", UriKind.Relative), Cancellation);
 

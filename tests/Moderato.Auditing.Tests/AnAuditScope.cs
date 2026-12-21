@@ -7,7 +7,9 @@ namespace Moderato.Auditing.Tests;
 
 public sealed class AnAuditScope : IDisposable
 {
-    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    private sealed class FixedTime(
+        DateTimeOffset now
+    ) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
     }

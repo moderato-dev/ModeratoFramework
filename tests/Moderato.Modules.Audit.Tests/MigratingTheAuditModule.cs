@@ -10,7 +10,10 @@ namespace Moderato.Modules.Audit.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingTheAuditModule(AuditDatabase database) : IClassFixture<AuditDatabase>, IAsyncLifetime
+public sealed class MigratingTheAuditModule(
+    AuditDatabase database
+) : IClassFixture<AuditDatabase>,
+    IAsyncLifetime
 {
     private AuditApp _app = null!;
 

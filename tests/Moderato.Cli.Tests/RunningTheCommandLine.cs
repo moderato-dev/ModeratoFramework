@@ -31,6 +31,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         if (command != "dotnet" || arguments[1] != "moderato-app")
             return 0;
+
         var staging = Path.Combine(workingDirectory, arguments[5]);
         Directory.CreateDirectory(Path.Combine(staging, ".claude"));
         File.WriteAllText(Path.Combine(staging, ".claude", "settings.json"), Repo.Read("templates", "app", ".claude", "settings.json"));

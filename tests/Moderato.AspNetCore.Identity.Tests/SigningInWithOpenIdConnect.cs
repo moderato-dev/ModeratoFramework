@@ -173,7 +173,8 @@ public sealed class SigningInWithOpenIdConnect
     internal static Dictionary<string, string?> With(IReadOnlyDictionary<string, string?> settings, params (string Key, string Value)[] more)
     {
         var all = new Dictionary<string, string?>(settings);
-        foreach (var (key, value) in more) all[key] = value;
+        foreach (var (key, value) in more)
+            all[key] = value;
         return all;
     }
 

@@ -11,7 +11,10 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 /// save, or after the caller's own transaction commits; never after a failed save or a rollback. Saved rows are detached:
 /// the unit of work never needs them again, and a later save of the same DbContext must not count them twice.
 /// </summary>
-internal sealed class OutboxSaveChangesInterceptor(IOutboxSignal signal) : ISaveChangesInterceptor, IDbTransactionInterceptor
+internal sealed class OutboxSaveChangesInterceptor(
+    IOutboxSignal signal
+) : ISaveChangesInterceptor,
+    IDbTransactionInterceptor
 {
     private readonly ConditionalWeakTable<DbContext, object> _awaitingCommit = [];
 
@@ -45,7 +48,8 @@ internal sealed class OutboxSaveChangesInterceptor(IOutboxSignal signal) : ISave
 
     private void AfterSave(DbContext? context)
     {
-        if (context is null || !DetachSavedRows(context)) return;
+        if (context is null || !DetachSavedRows(context))
+            return;
 
         if (context.Database.CurrentTransaction is null)
         {
@@ -59,12 +63,14 @@ internal sealed class OutboxSaveChangesInterceptor(IOutboxSignal signal) : ISave
 
     private void AfterCommit(DbContext? context)
     {
-        if (context is not null && _awaitingCommit.Remove(context)) signal.Notify();
+        if (context is not null && _awaitingCommit.Remove(context))
+            signal.Notify();
     }
 
     private void Forget(DbContext? context)
     {
-        if (context is not null) _awaitingCommit.Remove(context);
+        if (context is not null)
+            _awaitingCommit.Remove(context);
     }
 
     private static bool DetachSavedRows(DbContext context)
@@ -75,7 +81,8 @@ internal sealed class OutboxSaveChangesInterceptor(IOutboxSignal signal) : ISave
         try
         {
             var saved = tracker.Entries<OutboxMessageRow>().Where(e => e.State == EntityState.Unchanged).ToList();
-            foreach (var entry in saved) entry.State = EntityState.Detached;
+            foreach (var entry in saved)
+                entry.State = EntityState.Detached;
             return saved.Count > 0;
         }
         finally

@@ -30,7 +30,8 @@ public sealed class CollectingTelemetry
         await using var _ = host;
         using var source = new ActivitySource(sourceName);
 
-        using (var activity = source.StartActivity("work")) Assert.NotNull(activity);
+        using (var activity = source.StartActivity("work"))
+            Assert.NotNull(activity);
 
         Assert.Contains((sourceName, "work"), telemetry.Spans);
     }
@@ -42,7 +43,8 @@ public sealed class CollectingTelemetry
         await using var _ = host;
         using var source = new ActivitySource("Someone.Else");
 
-        using (var activity = source.StartActivity("work")) Assert.Null(activity);
+        using (var activity = source.StartActivity("work"))
+            Assert.Null(activity);
 
         Assert.DoesNotContain(telemetry.Spans, span => span.Source == "Someone.Else");
     }

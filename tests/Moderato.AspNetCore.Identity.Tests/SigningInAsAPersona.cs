@@ -120,7 +120,8 @@ public sealed class SigningInAsAPersona
 
         var browsers = await Task.WhenAll(app.PersonaBrowserAsync("auditor"), app.PersonaBrowserAsync("auditor"));
         var subs = await Task.WhenAll(browsers.Select(async browser => (await UserAsync(browser)).GetProperty("sub").GetString()));
-        foreach (var browser in browsers) browser.Dispose();
+        foreach (var browser in browsers)
+            browser.Dispose();
 
         Assert.Equal(subs[0], subs[1]);
         Assert.True(AppUserId.TryParse(subs[0], System.Globalization.CultureInfo.InvariantCulture, out var id));
@@ -148,7 +149,9 @@ public sealed class SigningInAsAPersona
     }
 
     /// <summary>The first <c>count</c> login lookups wait for each other, so concurrent first sign-ins all see an unknown login.</summary>
-    internal sealed class RacingLookups(int count) : IDisposable
+    internal sealed class RacingLookups(
+        int count
+    ) : IDisposable
     {
         private readonly Barrier _barrier = new(count);
         private int _remaining = count;
@@ -165,7 +168,10 @@ public sealed class SigningInAsAPersona
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the DI container.")]
-    private sealed class RacingAppUserStore(InMemoryAppUserStore inner, RacingLookups lookups) : IAppUserStore
+    private sealed class RacingAppUserStore(
+        InMemoryAppUserStore inner,
+        RacingLookups lookups
+    ) : IAppUserStore
     {
         public ValueTask<AppUser?> FindByIdAsync(AppUserId id, CancellationToken ct) => inner.FindByIdAsync(id, ct);
 

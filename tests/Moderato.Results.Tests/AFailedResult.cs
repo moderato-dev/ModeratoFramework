@@ -24,7 +24,10 @@ public sealed class AFailedResult
 
     [Fact]
     public void Matches_the_error_branch() =>
-        Assert.Equal("customers.not-found", _result.Match(_ => "ok", error => DomainError.From(error).Code));
+        Assert.Equal("customers.not-found", _result.Match(
+            success: _ => "ok",
+            failure: error => DomainError.From(error).Code
+        ));
 
     [Fact]
     public void Keeps_its_error_and_skips_the_mapping_when_the_value_is_mapped()

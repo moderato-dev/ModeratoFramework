@@ -2,7 +2,9 @@ namespace Moderato.Auditing.Primitives.Tests;
 
 public sealed class AnAuditScopeId
 {
-    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    private sealed class FixedTime(
+        DateTimeOffset now
+    ) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
     }

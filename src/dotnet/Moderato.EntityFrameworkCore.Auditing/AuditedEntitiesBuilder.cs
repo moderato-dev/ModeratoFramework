@@ -64,7 +64,11 @@ public sealed class AuditedEntityBuilder<TRow>
 }
 
 /// <summary>A registered row type: its entity type key, ID and field keys.</summary>
-internal sealed class AuditedEntity(string entityType, Func<object, object> id, IReadOnlyDictionary<string, string> fieldNames)
+internal sealed class AuditedEntity(
+    string entityType,
+    Func<object, object> id,
+    IReadOnlyDictionary<string, string> fieldNames
+)
 {
     public string EntityType { get; } = entityType;
 

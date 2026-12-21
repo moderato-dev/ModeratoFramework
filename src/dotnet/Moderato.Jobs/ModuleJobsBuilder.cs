@@ -128,7 +128,11 @@ public sealed class ModuleJobsBuilder
     /// Receives the job's arguments type from <see cref="IJob.Accept{TSelf}"/>: typed closures, no reflection. Accepts exactly one visit
     /// with exactly <typeparamref name="TExpected"/>: a hand-written <c>Accept</c> could hand over another job or none.
     /// </summary>
-    private sealed class Registrar<TExpected>(ModuleJobsBuilder builder, string name, JobRetryPolicy? retryPolicy) : IJobTypeVisitor
+    private sealed class Registrar<TExpected>(
+        ModuleJobsBuilder builder,
+        string name,
+        JobRetryPolicy? retryPolicy
+    ) : IJobTypeVisitor
         where TExpected : class, IJob
     {
         public bool HasVisited { get; private set; }

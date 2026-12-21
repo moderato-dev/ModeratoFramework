@@ -48,8 +48,11 @@ public sealed class SigningInThroughAppUsersOnly
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
-    private sealed class QuickSignInHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-        : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    private sealed class QuickSignInHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder
+    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
         public static ClaimsPrincipal Principal() =>
             new(new ClaimsIdentity([new Claim("sub", "q-1"), new Claim(BffDefaults.SessionIdClaimType, "quick-session")], Quick, "sub", ClaimTypes.Role));

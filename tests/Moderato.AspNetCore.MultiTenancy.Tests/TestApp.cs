@@ -43,8 +43,10 @@ internal sealed class TestApp : IAsyncDisposable
     public HttpClient CreateClient(string? userId = "user-1", string? tenantId = "acme")
     {
         var client = _app.GetTestClient();
-        if (userId is not null) client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
-        if (tenantId is not null) client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
+        if (userId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
+        if (tenantId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
         return client;
     }
 

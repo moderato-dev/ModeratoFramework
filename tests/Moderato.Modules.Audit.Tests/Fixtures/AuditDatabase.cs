@@ -17,7 +17,9 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
 }
 
 /// <summary>One database for the audit module (its own migrations, as the app's Migrator runs them) and the audited notes module.</summary>
-public sealed class AuditDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class AuditDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public string ConnectionString => Database.ConnectionString;
 
@@ -36,7 +38,8 @@ public sealed class AuditDatabase(TestSqlServer sqlServer) : DatabaseFixture(sql
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new SqlCommand(query, connection);
-        foreach (var (name, value) in parameters) command.Parameters.AddWithValue(name, value);
+        foreach (var (name, value) in parameters)
+            command.Parameters.AddWithValue(name, value);
         return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 

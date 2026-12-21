@@ -40,7 +40,9 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 ```csharp
 // Banking.IntegrationTests/MatchingTheSchemaToTheModel.cs — one test per DbContext, on the database the module's own migrations (MigrateUp) migrated.
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(BankingApi api) : IClassFixture<BankingApi>
+public sealed class MatchingTheSchemaToTheModel(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_BankingDbContext_model() =>

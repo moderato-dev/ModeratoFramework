@@ -13,7 +13,9 @@ namespace Moderato.Testing.Integration.EntityFrameworkCore.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(ShopDatabase database) : IClassFixture<ShopDatabase>
+public sealed class MatchingTheSchemaToTheModel(
+    ShopDatabase database
+) : IClassFixture<ShopDatabase>
 {
     [Fact]
     public async Task A_model_that_maps_the_schema_passes_with_unmapped_nullable_defaulted_and_identity_columns()
@@ -112,7 +114,9 @@ public sealed class MatchingTheSchemaToTheModel(ShopDatabase database) : IClassF
 }
 
 /// <summary>A schema made by a migration: products with a unique name, orders with an identity and a required column, a sequence.</summary>
-public sealed class ShopDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class ShopDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public ShopContext Context(ShopModel model) =>
         new(new DbContextOptionsBuilder<ShopContext>().UseSqlServer(Database.ConnectionString).Options) { Scenario = model };
@@ -186,7 +190,9 @@ public sealed class Invoice
 }
 
 /// <summary>One DbContext type, one model per <see cref="ShopModel"/> (its own model cache key).</summary>
-public sealed class ShopContext(DbContextOptions<ShopContext> options) : DbContext(options)
+public sealed class ShopContext(
+    DbContextOptions<ShopContext> options
+) : DbContext(options)
 {
     public ShopModel Scenario { get; init; } = ShopModel.Matching;
 
@@ -206,7 +212,8 @@ public sealed class ShopContext(DbContextOptions<ShopContext> options) : DbConte
         modelBuilder.Entity<Product>(product =>
         {
             product.ToTable(isOtherCase ? "products" : "Products");
-            if (model == ShopModel.OtherPrimaryKey) product.HasKey(p => p.Code);
+            if (model == ShopModel.OtherPrimaryKey)
+                product.HasKey(p => p.Code);
             if (model == ShopModel.ProductIdAsIdentity)
                 product.Property(p => p.Id).UseIdentityColumn();
             else
@@ -218,15 +225,19 @@ public sealed class ShopContext(DbContextOptions<ShopContext> options) : DbConte
             product.HasIndex(p => p.Code).IsUnique(model == ShopModel.UniqueCode);
             product.Property(p => p.Note).IsRequired(model == ShopModel.OtherNullability);
             product.Property<byte[]>("Version").IsRowVersion().IsRequired();
-            if (model == ShopModel.MissingColumn || isWrong) product.Property<string>("Color").HasMaxLength(20);
+            if (model == ShopModel.MissingColumn || isWrong)
+                product.Property<string>("Color").HasMaxLength(20);
         });
         modelBuilder.Entity<Order>(order =>
         {
             order.ToTable("Orders");
-            if (model == ShopModel.OrderIdSetByTheModel) order.Property(o => o.Id).ValueGeneratedNever();
-            if (model == ShopModel.OrdersWithoutMandatory) order.Ignore(o => o.Mandatory);
+            if (model == ShopModel.OrderIdSetByTheModel)
+                order.Property(o => o.Id).ValueGeneratedNever();
+            if (model == ShopModel.OrdersWithoutMandatory)
+                order.Ignore(o => o.Mandatory);
         });
-        if (model == ShopModel.MissingTable || isWrong) modelBuilder.Entity<Invoice>().ToTable("Invoices");
+        if (model == ShopModel.MissingTable || isWrong)
+            modelBuilder.Entity<Invoice>().ToTable("Invoices");
     }
 }
 

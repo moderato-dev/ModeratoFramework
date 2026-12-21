@@ -56,13 +56,16 @@ public sealed class TenantIsolation
                 $"This scope belongs to tenant '{tenantId}': a bypass is for host-scope maintenance only. Run it in a scope without a tenant.");
         }
 
-        if (IsBypassed) throw new InvalidOperationException("Host maintenance is already active on this DbContext; dispose the bypass first.");
+        if (IsBypassed)
+            throw new InvalidOperationException("Host maintenance is already active on this DbContext; dispose the bypass first.");
 
         IsBypassed = true;
         return new Bypass(this);
     }
 
-    private sealed class Bypass(TenantIsolation isolation) : IDisposable
+    private sealed class Bypass(
+        TenantIsolation isolation
+    ) : IDisposable
     {
         public void Dispose() => isolation.IsBypassed = false;
     }

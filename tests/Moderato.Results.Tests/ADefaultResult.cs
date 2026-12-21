@@ -22,7 +22,10 @@ public sealed class ADefaultResult
     public void Has_no_error() => Assert.Throws<InvalidOperationException>(() => Default.Error);
 
     [Fact]
-    public void Cannot_be_matched() => Assert.Throws<InvalidOperationException>(() => Default.Match(_ => 1, _ => 2));
+    public void Cannot_be_matched() => Assert.Throws<InvalidOperationException>(() => Default.Match(
+        success: _ => 1,
+        failure: _ => 2
+    ));
 
     [Fact]
     public void Cannot_be_mapped()
@@ -40,7 +43,10 @@ public sealed class ADefaultResult
         Assert.Throws<InvalidOperationException>(() => ErrorOnly.IsSuccess);
         Assert.Throws<InvalidOperationException>(() => ErrorOnly.IsFailure);
         Assert.Throws<InvalidOperationException>(() => ErrorOnly.Error);
-        Assert.Throws<InvalidOperationException>(() => ErrorOnly.Match(() => 1, _ => 2));
+        Assert.Throws<InvalidOperationException>(() => ErrorOnly.Match(
+            success: () => 1,
+            failure: _ => 2
+        ));
         Assert.Throws<InvalidOperationException>(() => ErrorOnly.MapError(error => error));
         Assert.Equal("default", ErrorOnly.ToString());
     }

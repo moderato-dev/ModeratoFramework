@@ -37,6 +37,7 @@ internal static class TargetDirectory
             var target = Path.Combine(to, name);
             if (SameKind(existing, name, "README") || SameKind(existing, name, "LICENSE"))
                 continue;
+
             if (MergedFiles.Contains(name) && File.Exists(target))
                 File.WriteAllText(target, Merge(File.ReadAllText(source), File.ReadAllText(target), isMineFirst: name.Equals(AttributesFile, StringComparison.Ordinal)));
             else if (Directory.Exists(source))
@@ -67,6 +68,7 @@ internal static class TargetDirectory
         var kept = mine.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Where(l => l.Length > 0 && !lines.Contains(l)).ToList();
         if (kept.Count == 0)
             return generated;
+
         var block = $"{KeptHeader}\n{string.Join('\n', kept)}\n";
         return isMineFirst ? $"{block}\n{generated}" : $"{generated.TrimEnd('\n')}\n\n{block}";
     }

@@ -5,7 +5,9 @@ using ModeratoModule.IntegrationTests.Fixtures;
 namespace ModeratoModule.IntegrationTests;
 
 [Trait("Category", "slow")]
-public sealed class HostingTheModule(ModeratoModuleApi api) : IClassFixture<ModeratoModuleApi>
+public sealed class HostingTheModule(
+    ModeratoModuleApi api
+) : IClassFixture<ModeratoModuleApi>
 {
     [Fact]
     public async Task The_module_is_ready_on_its_migrated_database_without_the_app()

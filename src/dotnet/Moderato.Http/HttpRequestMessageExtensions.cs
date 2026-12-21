@@ -20,6 +20,7 @@ public static class HttpRequestMessageExtensions
         key ??= Guid.NewGuid().ToString("D");
         if (key.Length is 0 or > 255 || key.Any(character => character is < '!' or > '~'))
             throw new ArgumentException("An idempotency key is 1 to 255 visible ASCII characters.", nameof(key));
+
         request.Headers.Remove(IdempotencyKeyHeader);
         request.Headers.TryAddWithoutValidation(IdempotencyKeyHeader, key);
         return request;
@@ -38,7 +39,9 @@ public static class HttpRequestMessageExtensions
         ArgumentNullException.ThrowIfNull(propagator);
         foreach (var (name, value) in propagator.Capture())
         {
-            if (name is ContextHeaders.TraceParent or ContextHeaders.TraceState) continue;
+            if (name is ContextHeaders.TraceParent or ContextHeaders.TraceState)
+                continue;
+
             request.Headers.Remove(name);
             request.Headers.TryAddWithoutValidation(name, value);
         }

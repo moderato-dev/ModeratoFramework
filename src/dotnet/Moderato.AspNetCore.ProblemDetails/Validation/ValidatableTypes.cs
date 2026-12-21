@@ -28,6 +28,7 @@ internal static class ValidatableTypes
     {
         if (type == typeof(string) || !typeof(IEnumerable).IsAssignableFrom(type) || IsDictionary(type))
             return null;
+
         if (type.IsArray)
             return type.GetElementType();
 

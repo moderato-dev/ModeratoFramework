@@ -18,7 +18,9 @@ public interface IRoleProvider
 
 /// <summary>Role → permissions from <c>Moderato:Identity:RolePermissions</c> (ADR-0026's <c>RolePermissions</c>, now a role provider).</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
-internal sealed class ConfigurationRoleProvider(IOptionsMonitor<ModeratoIdentityOptions> options) : IRoleProvider
+internal sealed class ConfigurationRoleProvider(
+    IOptionsMonitor<ModeratoIdentityOptions> options
+) : IRoleProvider
 {
     public ValueTask<IReadOnlyCollection<string>> GetPermissionsAsync(string role, CancellationToken ct) =>
         ValueTask.FromResult<IReadOnlyCollection<string>>(options.CurrentValue.RolePermissions.TryGetValue(role, out var permissions) ? [.. permissions] : []);

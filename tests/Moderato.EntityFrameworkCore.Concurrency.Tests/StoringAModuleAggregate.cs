@@ -14,7 +14,9 @@ namespace Moderato.EntityFrameworkCore.Concurrency.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StoringAModuleAggregate(BankingDatabase database) : IClassFixture<BankingDatabase>
+public sealed class StoringAModuleAggregate(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>
 {
     private static readonly TenantId Acme = TenantId.From("acme");
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));

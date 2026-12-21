@@ -1,17 +1,17 @@
-using Banking.Domain.Shared;
-using Banking.Domain.Shared.Customers;
 using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
+using Banking.Domain.Shared;
+using Banking.Domain.Shared.Customers;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.StronglyTypedValues;
 
 namespace Banking.Infrastructure.Database;
 
@@ -20,8 +20,12 @@ namespace Banking.Infrastructure.Database;
 /// The module's DbContext: maps the aggregates directly (ADR-0050); schema <c>banking</c>, typed IDs, one version per aggregate, tenant-owned tables, audit columns,
 /// and the framework's outbox, inbox and idempotency tables. The tables are created by the migrations, never by EF Core.
 /// </summary>
-public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class BankingDbContext(
+    DbContextOptions<BankingDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     // <snippet-hide> DbSets
     /// <summary>Customers.</summary>

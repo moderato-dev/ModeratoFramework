@@ -58,7 +58,8 @@ public sealed class AuditApp : IAsyncDisposable
         builder.AddModule<NotesModule>();
         builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
-        if (isDeliveredTwice) DeliverTwice(builder.Services);
+        if (isDeliveredTwice)
+            DeliverTwice(builder.Services);
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
@@ -77,7 +78,8 @@ public sealed class AuditApp : IAsyncDisposable
         var client = _app.GetTestClient();
         client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
         client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
-        if (permissions.Length > 0) client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.Permissions, string.Join(',', permissions));
+        if (permissions.Length > 0)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.Permissions, string.Join(',', permissions));
         return client;
     }
 
@@ -129,7 +131,9 @@ public sealed class AuditApp : IAsyncDisposable
         services.AddSingleton<IMessageTransport>(provider => new SentTwiceTransport((IMessageTransport)transport.ImplementationFactory!(provider)));
     }
 
-    private sealed class SentTwiceTransport(IMessageTransport inner) : IMessageTransport
+    private sealed class SentTwiceTransport(
+        IMessageTransport inner
+    ) : IMessageTransport
     {
         public async Task<IReadOnlyList<SendFailure>> SendAsync(IReadOnlyList<MessageEnvelope> batch, CancellationToken cancellationToken)
         {

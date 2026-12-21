@@ -137,7 +137,8 @@ public sealed class RetryingOutboundCalls
         outbound.Network.Then(HttpStatusCode.ServiceUnavailable).Then(HttpStatusCode.OK);
 
         var call = outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken);
-        for (var turn = 0; turn < 50; turn++) await Task.Yield();
+        for (var turn = 0; turn < 50; turn++)
+            await Task.Yield();
         Assert.Equal(1, outbound.Network.Attempts);
         Assert.False(call.IsCompleted);
 

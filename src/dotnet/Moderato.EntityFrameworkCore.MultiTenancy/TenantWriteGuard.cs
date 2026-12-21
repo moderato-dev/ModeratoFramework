@@ -28,7 +28,8 @@ internal sealed class TenantWriteGuard : SaveChangesInterceptor
 
     private static void Guard(DbContext? context)
     {
-        if (context is null) return;
+        if (context is null)
+            return;
 
         foreach (var entry in context.ChangeTracker.Entries())
         {

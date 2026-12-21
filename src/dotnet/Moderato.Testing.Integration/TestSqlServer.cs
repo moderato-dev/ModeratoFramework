@@ -68,7 +68,8 @@ public sealed class TestSqlServer : IAsyncLifetime
             return;
         }
 
-        if (!_containers.IsDockerAvailable()) throw new InvalidOperationException(NoSqlServerMessage);
+        if (!_containers.IsDockerAvailable())
+            throw new InvalidOperationException(NoSqlServerMessage);
 
         _container = await StartContainerAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
         _connectionString = _container.ConnectionString;
@@ -104,7 +105,8 @@ public sealed class TestSqlServer : IAsyncLifetime
     /// <returns>A task that completes when the container is gone.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (_container is not null) await _container.DisposeAsync().ConfigureAwait(false);
+        if (_container is not null)
+            await _container.DisposeAsync().ConfigureAwait(false);
     }
 
     private async Task<IRunningSqlServer> StartContainerAsync(CancellationToken cancellationToken)
@@ -139,7 +141,9 @@ public sealed class TestSqlServer : IAsyncLifetime
         try
         {
             var builder = new SqlConnectionStringBuilder(connectionString);
-            if (string.IsNullOrWhiteSpace(builder.DataSource)) throw new ArgumentException("It names no server.");
+            if (string.IsNullOrWhiteSpace(builder.DataSource))
+                throw new ArgumentException("It names no server.");
+
             return connectionString;
         }
         catch (ArgumentException exception)

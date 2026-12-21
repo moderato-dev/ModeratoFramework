@@ -12,7 +12,10 @@ namespace Moderato.AspNetCore.Idempotency;
 /// its module name: it would silently use the default store, whose claim does not commit with the module's changes.
 /// Runs after the server started (<see cref="IHostedLifecycleService.StartedAsync"/>), when every endpoint is mapped.
 /// </summary>
-internal sealed class IdempotencyStoreCheck(IServiceProvider services, IHostEnvironment environment) : IHostedLifecycleService
+internal sealed class IdempotencyStoreCheck(
+    IServiceProvider services,
+    IHostEnvironment environment
+) : IHostedLifecycleService
 {
     public Task StartingAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 

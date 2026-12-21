@@ -9,8 +9,10 @@ using Xunit.Sdk;
 namespace Moderato.Testing.Integration.Tests;
 
 /// <summary>The helpers for the scenario table of integration tests (dotnet-testing: integration-tests.md).</summary>
-public sealed class CheckingHttpConventions(ModeratoWebApplicationFactory<Program> app)
-    : IClassFixture<ModeratoWebApplicationFactory<Program>>, IDisposable
+public sealed class CheckingHttpConventions(
+    ModeratoWebApplicationFactory<Program> app
+) : IClassFixture<ModeratoWebApplicationFactory<Program>>,
+    IDisposable
 {
     private readonly HttpClient _client = app.CreateClientAs(TestUser.Default);
 

@@ -9,7 +9,9 @@ namespace Moderato.Testing.Integration;
 /// (see <see cref="TestData"/>); a test that asserts on whole tables calls <see cref="TestDatabase.ResetAsync"/> first.
 /// </summary>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
-public class DatabaseFixture(TestSqlServer sqlServer) : IAsyncLifetime
+public class DatabaseFixture(
+    TestSqlServer sqlServer
+) : IAsyncLifetime
 {
     private TestDatabase? _database;
 
@@ -46,6 +48,7 @@ public class DatabaseFixture(TestSqlServer sqlServer) : IAsyncLifetime
     /// <returns>A task that completes when everything is released.</returns>
     protected virtual async ValueTask DisposeAsyncCore()
     {
-        if (_database is not null) await _database.DisposeAsync().ConfigureAwait(false);
+        if (_database is not null)
+            await _database.DisposeAsync().ConfigureAwait(false);
     }
 }

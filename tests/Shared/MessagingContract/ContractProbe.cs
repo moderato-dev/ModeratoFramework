@@ -102,7 +102,11 @@ public sealed class ContractProbe
 }
 
 /// <summary>Consumer in module <c>alpha</c>.</summary>
-public sealed class AlphaHandler(ContractProbe probe, IServiceProvider scope) : IIntegrationEventHandler<ContractHappened>, IIntegrationEventHandler<ContractOtherHappened>
+public sealed class AlphaHandler(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IIntegrationEventHandler<ContractHappened>,
+    IIntegrationEventHandler<ContractOtherHappened>
 {
     public Task<MessageOutcome> HandleAsync(ContractHappened integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
         probe.HandleAsync(MessageTransportContract.Alpha, integrationEvent, context, scope);
@@ -112,7 +116,11 @@ public sealed class AlphaHandler(ContractProbe probe, IServiceProvider scope) : 
 }
 
 /// <summary>Consumer in module <c>beta</c>.</summary>
-public sealed class BetaHandler(ContractProbe probe, IServiceProvider scope) : IIntegrationEventHandler<ContractHappened>, IIntegrationEventHandler<ContractOtherHappened>
+public sealed class BetaHandler(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IIntegrationEventHandler<ContractHappened>,
+    IIntegrationEventHandler<ContractOtherHappened>
 {
     public Task<MessageOutcome> HandleAsync(ContractHappened integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
         probe.HandleAsync(MessageTransportContract.Beta, integrationEvent, context, scope);

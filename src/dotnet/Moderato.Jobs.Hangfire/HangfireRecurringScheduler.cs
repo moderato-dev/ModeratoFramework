@@ -11,7 +11,12 @@ namespace Moderato.Jobs.Hangfire;
 /// report the polling time instead of the occurrence (relaxed) or run every missed occurrence (strict). One pass under a
 /// distributed lock: every due definition triggers once (after downtime too), then its next occurrence is computed from now.
 /// </summary>
-internal sealed partial class HangfireRecurringScheduler(HangfireJobsStorage storage, IJobExecutor executor, TimeProvider time, ILogger<HangfireRecurringScheduler> logger)
+internal sealed partial class HangfireRecurringScheduler(
+    HangfireJobsStorage storage,
+    IJobExecutor executor,
+    TimeProvider time,
+    ILogger<HangfireRecurringScheduler> logger
+)
 {
     private const int BatchSize = 1000;
 

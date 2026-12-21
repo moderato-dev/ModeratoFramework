@@ -8,7 +8,9 @@ namespace Moderato.Migrations.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingAModule(EmptyDatabase database) : IClassFixture<EmptyDatabase>
+public sealed class MigratingAModule(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
 {
     private string ConnectionString => database.Database.ConnectionString;
 

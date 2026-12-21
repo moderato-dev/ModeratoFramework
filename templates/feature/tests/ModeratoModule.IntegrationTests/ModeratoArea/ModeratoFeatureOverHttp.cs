@@ -8,7 +8,9 @@ using ModeratoModule.IntegrationTests.Fixtures;
 namespace ModeratoModule.IntegrationTests.ModeratoArea;
 
 [Trait("Category", "slow")]
-public sealed class ModeratoFeatureOverHttp(ModeratoModuleApi api) : IClassFixture<ModeratoModuleApi>
+public sealed class ModeratoFeatureOverHttp(
+    ModeratoModuleApi api
+) : IClassFixture<ModeratoModuleApi>
 {
     private static readonly Uri Route = new("/api/moderato-module/moderato-area", UriKind.Relative);
 

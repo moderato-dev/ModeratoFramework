@@ -4,7 +4,9 @@ namespace Moderato.Testing.Integration.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class TheSharedSqlServer(TestSqlServer server)
+public sealed class TheSharedSqlServer(
+    TestSqlServer server
+)
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

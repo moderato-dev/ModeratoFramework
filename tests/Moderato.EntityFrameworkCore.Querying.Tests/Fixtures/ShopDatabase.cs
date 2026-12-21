@@ -2,7 +2,9 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.Querying.Tests.Fixtures;
 
-public sealed class ShopDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class ShopDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public ShopDbContext CreateContext() => ShopDbContext.Create(Database.ConnectionString);
 

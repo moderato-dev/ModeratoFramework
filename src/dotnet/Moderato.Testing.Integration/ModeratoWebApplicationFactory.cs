@@ -99,14 +99,16 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
     {
         ArgumentNullException.ThrowIfNull(builder);
         _isConfigured = true;
-        foreach (var (key, value) in _settings) builder.UseSetting(key, value);
+        foreach (var (key, value) in _settings)
+            builder.UseSetting(key, value);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Time);
             services.AddModeratoTestAuthentication();
             OutboundCalls.RefuseRealCalls(services);
-            foreach (var configure in _services) configure(services);
+            foreach (var configure in _services)
+                configure(services);
         });
     }
 

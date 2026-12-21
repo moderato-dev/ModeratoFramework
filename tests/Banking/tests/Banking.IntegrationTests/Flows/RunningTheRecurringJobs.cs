@@ -7,7 +7,9 @@ namespace Banking.IntegrationTests.Flows;
 
 /// <summary>Recurring jobs on the fake clock: the daily summary once per tenant, the purge once for the host.</summary>
 [Trait("Category", "slow")]
-public sealed class RunningTheRecurringJobs(BankingApi api) : IClassFixture<BankingApi>
+public sealed class RunningTheRecurringJobs(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

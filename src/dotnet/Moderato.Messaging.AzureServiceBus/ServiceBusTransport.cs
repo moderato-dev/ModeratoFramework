@@ -9,7 +9,11 @@ namespace Moderato.Messaging.AzureServiceBus;
 /// the broker's size limit. Topics run concurrently; within a topic, batches go in order and a failed batch holds back the rest of that
 /// topic (no later message of a key overtakes). Too large ⇒ permanent failure; everything else ⇒ transient (the relay backs off).
 /// </summary>
-internal sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger logger) : IMessageTransport, IAsyncDisposable
+internal sealed partial class ServiceBusTransport(
+    ServiceBusClient client,
+    ILogger logger
+) : IMessageTransport,
+    IAsyncDisposable
 {
     /// <summary>A cap on messages per batch besides the size limit (the service rejects very large counts).</summary>
     internal const int MaxMessagesPerBatch = 100;

@@ -26,7 +26,11 @@ public sealed class ConcurrentWrites
 /// saves first, so this save is stale. Deterministic: no timing, no parallel requests.
 /// </summary>
 internal sealed class InterleavingAccountRepository(
-    IAccountRepository inner, IServiceScopeFactory scopes, ITenantContext tenant, ConcurrentWrites writes) : IAccountRepository
+    IAccountRepository inner,
+    IServiceScopeFactory scopes,
+    ITenantContext tenant,
+    ConcurrentWrites writes
+) : IAccountRepository
 {
     // <snippet-hide> GetAsync and CountOpenAsync forward to inner
     public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) => inner.GetAsync(accountId, cancellationToken);

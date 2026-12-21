@@ -42,7 +42,9 @@ internal sealed class TestcontainersSqlServer : ISqlServerContainers
         }
     }
 
-    private sealed class Running(MsSqlContainer container) : IRunningSqlServer
+    private sealed class Running(
+        MsSqlContainer container
+    ) : IRunningSqlServer
     {
         public string ConnectionString { get; } = container.GetConnectionString();
 

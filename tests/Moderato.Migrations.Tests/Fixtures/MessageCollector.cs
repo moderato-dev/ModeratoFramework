@@ -16,7 +16,9 @@ internal sealed class MessageCollector : ILoggerProvider
     {
     }
 
-    private sealed class Collector(ConcurrentQueue<string> lines) : ILogger
+    private sealed class Collector(
+        ConcurrentQueue<string> lines
+    ) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;

@@ -41,6 +41,7 @@ internal sealed class ResultGuards
         {
             if (IsGuardedBy(parent, node))
                 return true;
+
             if (parent is MemberDeclarationSyntax and not GlobalStatementSyntax)
                 return false;
         }
@@ -82,8 +83,10 @@ internal sealed class ResultGuards
         var isElseExiting = statement.Else is not null && Exits(statement.Else.Statement);
         if (isThenExiting && !isElseExiting)
             return WhenSucceeds(statement.Condition, isTrue: false);
+
         if (isElseExiting && !isThenExiting)
             return WhenSucceeds(statement.Condition, isTrue: true);
+
         return false;
     }
 
@@ -137,8 +140,10 @@ internal sealed class ResultGuards
         var isEquals = binary.IsKind(SyntaxKind.EqualsExpression);
         if (BoolLiteral(binary.Right) is { } right)
             return WhenSucceeds(binary.Left, isTrue == (isEquals == right));
+
         if (BoolLiteral(binary.Left) is { } left)
             return WhenSucceeds(binary.Right, isTrue == (isEquals == left));
+
         return false;
     }
 
@@ -192,10 +197,12 @@ internal sealed class ResultGuards
             case IFieldSymbol or IPropertySymbol:
                 if (leftSymbol.IsStatic)
                     return true;
+
                 var leftInstance = InstanceOf(left);
                 var rightInstance = InstanceOf(right);
                 if (IsThis(leftInstance) && IsThis(rightInstance))
                     return true;
+
                 return leftInstance is not null && rightInstance is not null && IsSameTarget(leftInstance, rightInstance);
             default:
                 return false;

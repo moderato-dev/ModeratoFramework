@@ -14,7 +14,12 @@ namespace Moderato.AspNetCore.Bff;
 /// (<see cref="BffDefaults.SessionStoreKey"/>) under <c>bff:&lt;key&gt;</c>. The entry expires with the ticket: sliding
 /// <see cref="BffOptions.IdleTimeout"/>, never later than the absolute expiry.
 /// </summary>
-internal sealed class BffTicketStore(IDistributedCache cache, IDataProtectionProvider dataProtection, BffOptions options, TimeProvider time) : ITicketStore
+internal sealed class BffTicketStore(
+    IDistributedCache cache,
+    IDataProtectionProvider dataProtection,
+    BffOptions options,
+    TimeProvider time
+) : ITicketStore
 {
     internal const string Purpose = "Moderato.Bff.Session";
     internal const string KeyPrefix = "bff:";
@@ -35,9 +40,12 @@ internal sealed class BffTicketStore(IDistributedCache cache, IDataProtectionPro
         if (AbsoluteExpiry(ticket) is { } absolute)
         {
             var remaining = absolute - time.GetUtcNow();
-            if (remaining <= TimeSpan.Zero) return cache.RemoveAsync(KeyPrefix + key);   // a past AbsoluteExpiration would throw
+            if (remaining <= TimeSpan.Zero)
+                return cache.RemoveAsync(KeyPrefix + key);   // a past AbsoluteExpiration would throw
+
             entry.AbsoluteExpiration = absolute;
-            if (remaining < options.IdleTimeout) entry.SlidingExpiration = remaining;
+            if (remaining < options.IdleTimeout)
+                entry.SlidingExpiration = remaining;
         }
 
         var bytes = _protector.Protect(TicketSerializer.Default.Serialize(ticket));
@@ -47,7 +55,8 @@ internal sealed class BffTicketStore(IDistributedCache cache, IDataProtectionPro
     public async Task<AuthenticationTicket?> RetrieveAsync(string key)
     {
         var bytes = await cache.GetAsync(KeyPrefix + key);
-        if (bytes is null) return null;
+        if (bytes is null)
+            return null;
 
         try
         {

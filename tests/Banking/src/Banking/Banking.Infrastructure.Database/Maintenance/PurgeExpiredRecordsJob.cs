@@ -11,7 +11,10 @@ public sealed record PurgeExpiredRecordsArgs;
 /// Recurring in host scope: deletes expired idempotency records and inbox rows older than
 /// <see cref="InboxRetention"/> (redeliveries come within minutes; a month is ample). Neither table is tenant-owned.
 /// </summary>
-public sealed class PurgeExpiredRecordsJob(BankingDbContext db, TimeProvider time) : IJob<PurgeExpiredRecordsArgs>
+public sealed class PurgeExpiredRecordsJob(
+    BankingDbContext db,
+    TimeProvider time
+) : IJob<PurgeExpiredRecordsArgs>
 {
     /// <summary>The job name and recurring ID.</summary>
     public static string Name => "banking.purge-expired-records";

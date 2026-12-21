@@ -22,7 +22,10 @@ public sealed record TenantTickArgs;
 public sealed record ContractOrderGoneError(string Key) : NotFoundError("contract.order-gone");
 
 /// <summary>Records what a contract job saw, then runs <see cref="ContractProbe.Script"/>.</summary>
-public sealed class ProbeJob(ContractProbe probe, IServiceProvider scope) : IJob<ProbeArgs>
+public sealed class ProbeJob(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IJob<ProbeArgs>
 {
     public static string Name => "contract.probe";
 
@@ -35,7 +38,10 @@ public sealed class ProbeJob(ContractProbe probe, IServiceProvider scope) : IJob
     }
 }
 
-public sealed class HostTickJob(ContractProbe probe, IServiceProvider scope) : IJob<HostTickArgs>
+public sealed class HostTickJob(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IJob<HostTickArgs>
 {
     public static string Name => "contract.host-tick";
 
@@ -47,7 +53,10 @@ public sealed class HostTickJob(ContractProbe probe, IServiceProvider scope) : I
     }
 }
 
-public sealed class TenantTickJob(ContractProbe probe, IServiceProvider scope) : IJob<TenantTickArgs>
+public sealed class TenantTickJob(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IJob<TenantTickArgs>
 {
     public static string Name => "contract.tenant-tick";
 

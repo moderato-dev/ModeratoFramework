@@ -22,7 +22,10 @@ namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase database) : IClassFixture<BankingDatabase>, IAsyncDisposable
+public sealed class DeliveringAuditRecordsToTheAuditModule(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>,
+    IAsyncDisposable
 {
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
     private IHost? _host;
@@ -31,7 +34,9 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(BankingDatabase datab
 
     public async ValueTask DisposeAsync()
     {
-        if (_host is null) return;
+        if (_host is null)
+            return;
+
         await _host.StopAsync(CancellationToken.None);
         _host.Dispose();
     }
@@ -91,7 +96,10 @@ public sealed class AuditModuleProbe
 }
 
 /// <summary>Stands in for the central audit module's handler (built later in <c>Moderato.Modules.Audit</c>).</summary>
-public sealed class StoreAuditRecord(AuditModuleProbe probe, ICurrentUser user) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
+public sealed class StoreAuditRecord(
+    AuditModuleProbe probe,
+    ICurrentUser user
+) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
 {
     public Task<MessageOutcome> HandleAsync(AuditRecordedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {

@@ -106,7 +106,9 @@ API rules take plain values, so this package stays free of ASP.NET Core; map the
 <!-- snippet: api-conventions -->
 ```csharp
 // Banking.ConventionTests/FollowingTheApiConventions.cs — endpoints from Moderato.AspNetCore.Endpoints, the document from Moderato.AspNetCore.OpenApi.
-public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture<BankingHost>
+public sealed class FollowingTheApiConventions(
+    BankingHost host
+) : IClassFixture<BankingHost>
 {
     [Fact]
     public void Every_list_endpoint_answers_a_page() =>

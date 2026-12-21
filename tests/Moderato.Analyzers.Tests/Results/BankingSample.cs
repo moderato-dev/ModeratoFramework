@@ -47,9 +47,15 @@ internal static class BankingSample
 
             public static Result<AccountName, InvalidAccountNameError> Create(string? value)
             {
-                if (string.IsNullOrWhiteSpace(value)) return new InvalidAccountNameError("empty");
-                if (value.Length > AccountConstants.NameMaxLength) return new InvalidAccountNameError("tooLong");
-                if (!NameRegex().IsMatch(value)) return new InvalidAccountNameError("invalidCharacters");
+                if (string.IsNullOrWhiteSpace(value))
+                    return new InvalidAccountNameError("empty");
+
+                if (value.Length > AccountConstants.NameMaxLength)
+                    return new InvalidAccountNameError("tooLong");
+
+                if (!NameRegex().IsMatch(value))
+                    return new InvalidAccountNameError("invalidCharacters");
+
                 return new AccountName(value.Trim());
             }
 
@@ -61,7 +67,9 @@ internal static class BankingSample
 
         public sealed record AccountOpened(CustomerId CustomerId, AccountId AccountId, AccountName Name);
 
-        public abstract class AggregateRoot(long version)
+        public abstract class AggregateRoot(
+            long version
+        )
         {
             private readonly List<object> _events = [];
             public long Version { get; } = version;
@@ -70,8 +78,12 @@ internal static class BankingSample
             public IReadOnlyList<object> DequeueEvents() => [.. _events];
         }
 
-        public sealed class CustomerAccounts(CustomerId customerId, bool isBlocked, IEnumerable<Account> accounts, long version)
-            : AggregateRoot(version)
+        public sealed class CustomerAccounts(
+            CustomerId customerId,
+            bool isBlocked,
+            IEnumerable<Account> accounts,
+            long version
+        ) : AggregateRoot(version)
         {
             private readonly List<Account> _accounts = [.. accounts];
 
@@ -84,6 +96,7 @@ internal static class BankingSample
             {
                 if (IsBlocked)
                     return (OpenAccountRuleError)new CustomerBlockedError(CustomerId);
+
                 if (_accounts.Count >= AccountConstants.MaxAccountsPerCustomer)
                     return (OpenAccountRuleError)new MaxAccountsReachedError(_accounts.Count + 1, AccountConstants.MaxAccountsPerCustomer);
 
@@ -112,22 +125,29 @@ internal static class BankingSample
             public required Guid AccountId { get; init; }
         }
 
-        public sealed class OpenAccountHandler(ICustomerAccountsRepository repository, TimeProvider time)
+        public sealed class OpenAccountHandler(
+            ICustomerAccountsRepository repository,
+            TimeProvider time
+        )
         {
             public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
                 CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
             {
                 var name = AccountName.Create(request.Name);
-                if (name.IsFailure) return (OpenAccountError)name.Error;
+                if (name.IsFailure)
+                    return (OpenAccountError)name.Error;
 
                 var customer = await repository.GetAsync(customerId, cancellationToken);
-                if (customer is null) return (OpenAccountError)new CustomerNotFoundError(customerId);
+                if (customer is null)
+                    return (OpenAccountError)new CustomerNotFoundError(customerId);
 
                 var opened = customer.OpenAccount(name.Value, time);
-                if (opened.IsFailure) return (OpenAccountError)opened.Error;
+                if (opened.IsFailure)
+                    return (OpenAccountError)opened.Error;
 
                 var saved = await repository.SaveAsync(customer, cancellationToken);
-                if (saved.IsFailure) return (OpenAccountError)saved.Error;
+                if (saved.IsFailure)
+                    return (OpenAccountError)saved.Error;
 
                 return new OpenAccountResponse { AccountId = opened.Value.Id.Value };
             }
@@ -178,12 +198,13 @@ internal static class BankingSample
             {
                 var result = await handler.HandleAsync(new CustomerId(customerId), request, cancellationToken);
                 return result.Match(
-                    ok => Results.Created($"/banking/accounts/{ok.AccountId}", ok),
-                    error => error switch
+                    success: ok => Results.Created($"/banking/accounts/{ok.AccountId}", ok),
+                    failure: error => error switch
                     {
                         InvalidAccountNameError e => problems.Validation(e, nameof(OpenAccountRequest.Name)),
                         _ => problems.From(error),
-                    });
+                    }
+                );
             }
         }
 
@@ -200,8 +221,9 @@ internal static class BankingSample
             public static async Task<IResult> HandleAsync(Guid accountId, GetAccountHandler handler,
                 Moderato.AspNetCore.ProblemDetails.IProblemFactory problems, CancellationToken cancellationToken) =>
                 (await handler.HandleAsync(new AccountId(accountId), cancellationToken)).Match(
-                    ok => Results.Ok(ok),
-                    error => problems.From(error));
+                    success: ok => Results.Ok(ok),
+                    failure: error => problems.From(error)
+                );
         }
         """;
 
@@ -219,7 +241,10 @@ internal static class BankingSample
             void AddRange(IEnumerable<object> events);
         }
 
-        internal sealed class CustomerAccountsRepository(IBankingStore db, IOutbox outbox) : ICustomerAccountsRepository
+        internal sealed class CustomerAccountsRepository(
+            IBankingStore db,
+            IOutbox outbox
+        ) : ICustomerAccountsRepository
         {
             public Task<CustomerAccounts?> GetAsync(CustomerId customerId, CancellationToken cancellationToken) =>
                 db.FindAsync(customerId.Value, cancellationToken);

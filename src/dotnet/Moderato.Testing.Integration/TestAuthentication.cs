@@ -24,7 +24,8 @@ public static class TestAuthentication
         this IServiceCollection services, Action<TestAuthenticationOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
-        if (services.Any(descriptor => descriptor.ServiceType == typeof(TestAuthenticationHandler))) return services;
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(TestAuthenticationHandler)))
+            return services;
 
         services.AddAuthentication().AddScheme<TestAuthenticationOptions, TestAuthenticationHandler>(SchemeName, configure);
         services.PostConfigure<AuthenticationOptions>(options =>

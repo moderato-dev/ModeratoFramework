@@ -25,7 +25,9 @@ internal abstract class LocalSignIn
 /// <c>IUserClaimsPrincipalFactory</c>. Signs in nothing itself: the BFF endpoint signs the session cookie.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
-internal sealed class LocalSignIn<TUser>(SignInManager<TUser> signIn) : LocalSignIn
+internal sealed class LocalSignIn<TUser>(
+    SignInManager<TUser> signIn
+) : LocalSignIn
     where TUser : class
 {
     private static string? _unknownUserHash;
@@ -34,6 +36,7 @@ internal sealed class LocalSignIn<TUser>(SignInManager<TUser> signIn) : LocalSig
     {
         if (userName.Length == 0 || password.Length == 0)
             return new LocalSignInOutcome(null, "empty");
+
         if (await signIn.UserManager.FindByNameAsync(userName) is not { } user)
         {
             // Hash anyway: an unknown user must cost the same time as a wrong password (no account enumeration by timing).
@@ -67,8 +70,11 @@ internal sealed class LocalSignIn<TUser>(SignInManager<TUser> signIn) : LocalSig
 /// sign-in form with the return path.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
-internal sealed class LocalSignInHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+internal sealed class LocalSignInHandler(
+    IOptionsMonitor<AuthenticationSchemeOptions> options,
+    ILoggerFactory logger,
+    UrlEncoder encoder
+) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
 

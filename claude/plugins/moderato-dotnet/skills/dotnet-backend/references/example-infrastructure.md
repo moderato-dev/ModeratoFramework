@@ -5,7 +5,10 @@ Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking
 ```csharp
 // Banking.Infrastructure.Database/Accounts/AccountRepository.cs — EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
 public sealed class AccountRepository(
-    BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox, IDomainEventDispatcher dispatcher) : IAccountRepository
+    BankingDbContext db,
+    [FromKeyedServices(BankingNames.Module)] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+) : IAccountRepository
 {
     public Task<Account?> GetAsync(AccountId accountId, CancellationToken cancellationToken) =>
         db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId, cancellationToken);   // tracked: SaveAsync saves what changed
@@ -23,8 +26,12 @@ public sealed class AccountRepository(
 <!-- snippet: banking-db-context -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.cs
-public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class BankingDbContext(
+    DbContextOptions<BankingDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     // … DbSets
 

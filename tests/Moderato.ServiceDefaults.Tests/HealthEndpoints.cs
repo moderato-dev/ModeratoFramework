@@ -85,7 +85,8 @@ public sealed class HealthEndpoints
         await using var host = await TestHost.StartAsync(configure: options => options.RateLimiting.PermitLimit = 1);
 
         var statuses = new List<int>();
-        for (var call = 0; call < 5; call++) statuses.Add((await GetAsync(host, ModeratoHealth.LivePath)).Status);
+        for (var call = 0; call < 5; call++)
+            statuses.Add((await GetAsync(host, ModeratoHealth.LivePath)).Status);
 
         Assert.All(statuses, status => Assert.Equal(200, status));
     }

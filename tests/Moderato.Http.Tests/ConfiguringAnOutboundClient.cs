@@ -94,7 +94,9 @@ public sealed class ConfiguringAnOutboundClient
     }
 }
 
-public sealed class ShippingClient(HttpClient http)
+public sealed class ShippingClient(
+    HttpClient http
+)
 {
     public HttpClient Http { get; } = http;
 }

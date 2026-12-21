@@ -11,7 +11,9 @@ namespace Moderato.Jobs.Hangfire.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class InstallingHangfiresSchema(TestSqlServer sqlServer)
+public sealed class InstallingHangfiresSchema(
+    TestSqlServer sqlServer
+)
 {
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 

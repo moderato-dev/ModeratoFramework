@@ -21,7 +21,8 @@ internal sealed class AppUserSignIn(
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
-    TimeProvider time)
+    TimeProvider time
+)
 {
     /// <summary>
     /// The <see cref="AuthenticationProperties.Items"/> key that marks a cookie sign-in as one that went through

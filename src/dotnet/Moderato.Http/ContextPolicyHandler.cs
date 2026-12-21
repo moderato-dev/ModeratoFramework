@@ -7,7 +7,10 @@ namespace Moderato.Http;
 /// Enforces what leaves the process: unless the client is marked internal (<see cref="ModeratoHttpClientOptions.IsContextPropagated"/>),
 /// context headers (user, tenant, audit scope, culture) and baggage are removed, whoever added them.
 /// </summary>
-internal sealed class ContextPolicyHandler(string clientName, IOptionsMonitor<ModeratoHttpClientOptions> options) : DelegatingHandler
+internal sealed class ContextPolicyHandler(
+    string clientName,
+    IOptionsMonitor<ModeratoHttpClientOptions> options
+) : DelegatingHandler
 {
     private static readonly string[] Internal =
     [
@@ -19,7 +22,8 @@ internal sealed class ContextPolicyHandler(string clientName, IOptionsMonitor<Mo
     {
         if (!options.Get(clientName).IsContextPropagated)
         {
-            foreach (var header in Internal) request.Headers.Remove(header);
+            foreach (var header in Internal)
+                request.Headers.Remove(header);
         }
 
         return base.SendAsync(request, cancellationToken);

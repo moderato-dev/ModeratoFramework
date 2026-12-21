@@ -18,7 +18,9 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
 }
 
 /// <summary>A test class's database with the orders schema, migrated with the packages' DDL.</summary>
-public sealed class IdempotencyDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class IdempotencyDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public string ConnectionString => Database.ConnectionString;
 
@@ -69,12 +71,14 @@ public sealed class OrdersIdempotency : ITransactionalIdempotencyStoreFixture
 
     public async ValueTask EndUnitOfWorkAsync(IIdempotencyStore store)
     {
-        if (_scopes.TryRemove(store, out var scope)) await scope.DisposeAsync();
+        if (_scopes.TryRemove(store, out var scope))
+            await scope.DisposeAsync();
     }
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var scope in _scopes.Values) await scope.DisposeAsync();
+        foreach (var scope in _scopes.Values)
+            await scope.DisposeAsync();
         await _services.DisposeAsync();
     }
 }

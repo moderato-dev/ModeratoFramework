@@ -4,7 +4,10 @@ using Moderato.StronglyTypedValues;
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.Fixtures;
 
 /// <summary>A module's DbContext: the registered catalogs come from DI; no code per ID.</summary>
-public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options, IEnumerable<IStronglyTypedValueCatalog> idCatalogs) : DbContext(options)
+public sealed class ShopDbContext(
+    DbContextOptions<ShopDbContext> options,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options)
 {
     public DbSet<CustomerRow> Customers => Set<CustomerRow>();
 

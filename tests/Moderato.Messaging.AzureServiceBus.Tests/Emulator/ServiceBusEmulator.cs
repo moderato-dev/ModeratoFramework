@@ -117,7 +117,9 @@ public sealed class LedgerProbe
     public void Record(LedgerEntryPosted entry, MessageContext context) => _handled.TrySetResult((entry, context));
 }
 
-public sealed class LedgerHandler(LedgerProbe probe) : IIntegrationEventHandler<LedgerEntryPosted>
+public sealed class LedgerHandler(
+    LedgerProbe probe
+) : IIntegrationEventHandler<LedgerEntryPosted>
 {
     public Task<MessageOutcome> HandleAsync(LedgerEntryPosted integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {

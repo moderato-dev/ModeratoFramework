@@ -7,7 +7,9 @@ using Moderato.Results;
 namespace Banking.Infrastructure.Database.Customers;
 
 /// <summary>Customers in <c>banking.Customers</c>; the tenant filter makes another tenant's customer not exist.</summary>
-public sealed class CustomerRepository(BankingDbContext db) : ICustomerRepository
+public sealed class CustomerRepository(
+    BankingDbContext db
+) : ICustomerRepository
 {
     /// <inheritdoc />
     public Task<Customer?> GetAsync(CustomerId customerId, CancellationToken cancellationToken) =>

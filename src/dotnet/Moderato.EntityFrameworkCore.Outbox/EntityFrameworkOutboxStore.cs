@@ -12,7 +12,10 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 /// The durable outbox of one module, over the scope's DbContext (SQL Server). <see cref="Append"/> only adds a row to the
 /// caller's unit of work; every other operation is one statement of its own. All times come from <see cref="TimeProvider"/>.
 /// </summary>
-internal sealed class EntityFrameworkOutboxStore(DbContext db, TimeProvider time) : IOutboxStore
+internal sealed class EntityFrameworkOutboxStore(
+    DbContext db,
+    TimeProvider time
+) : IOutboxStore
 {
     public const int LastErrorMaxLength = 2000;
 
@@ -70,7 +73,8 @@ internal sealed class EntityFrameworkOutboxStore(DbContext db, TimeProvider time
     public Task MarkSentAsync(IReadOnlyCollection<Guid> messageIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(messageIds);
-        if (messageIds.Count == 0) return Task.CompletedTask;
+        if (messageIds.Count == 0)
+            return Task.CompletedTask;
 
         // Sent rows are deleted: the outbox is a queue, kept small for the lease query; history lives in the audit module,
         // the traces and the consumers' inboxes. A late failure then finds no row: the message stays sent.

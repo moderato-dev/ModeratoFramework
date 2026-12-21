@@ -75,8 +75,10 @@ public readonly partial record struct CustomerName
     {
         if (value.Length == 0)
             return new CustomerErrors.InvalidName(CustomerNameProblem.Empty);
+
         if (value.Length > StringLengths.Name)
             return new CustomerErrors.InvalidName(CustomerNameProblem.TooLong);
+
         if (!NameRegex().IsMatch(value))
             return new CustomerErrors.InvalidName(CustomerNameProblem.InvalidCharacters);
 
@@ -101,6 +103,7 @@ public sealed class Account : AggregateRoot
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
+
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
             return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
@@ -113,7 +116,9 @@ public sealed class Account : AggregateRoot
 
     public Result<AccountErrors.Closed> Deposit(Amount amount) // no value: Result<TError>
     {
-        if (IsClosed) return new AccountErrors.Closed(Id); // single error type: no cast
+        if (IsClosed)
+            return new AccountErrors.Closed(Id); // single error type: no cast
+
         Balance += amount.Value;
         return Result.Ok();
     }

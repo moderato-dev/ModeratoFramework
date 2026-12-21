@@ -14,7 +14,9 @@ internal static class ETagMessages
     };
 
     /// <summary>Paths: a JSON array in <c>parameters</c>, joined with commas in the translated text.</summary>
-    private sealed class FieldList(IReadOnlyList<string> fields) : IReadOnlyList<string>
+    private sealed class FieldList(
+        IReadOnlyList<string> fields
+    ) : IReadOnlyList<string>
     {
         public int Count => fields.Count;
 

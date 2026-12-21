@@ -18,7 +18,9 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
 }
 
 /// <summary>The orders and invoicing schemas, migrated as their FluentMigrator migrations would.</summary>
-public sealed class OrdersDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class OrdersDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     private const string AuditColumns =
         "CreatedAt datetimeoffset NOT NULL, CreatedBy nvarchar(128) NULL, ChangedAt datetimeoffset NOT NULL, ChangedBy nvarchar(128) NULL";
@@ -59,7 +61,8 @@ public sealed class OrdersDatabase(TestSqlServer sqlServer) : DatabaseFixture(sq
         await using var command = new SqlCommand("SELECT Type, CAST(Body AS varchar(max)) FROM orders.OutboxMessages ORDER BY Sequence", connection);
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         var messages = new List<(string, string)>();
-        while (await reader.ReadAsync(TestContext.Current.CancellationToken)) messages.Add((reader.GetString(0), reader.GetString(1)));
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+            messages.Add((reader.GetString(0), reader.GetString(1)));
         return messages;
     }
 
@@ -76,7 +79,8 @@ public sealed class OrdersDatabase(TestSqlServer sqlServer) : DatabaseFixture(sq
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new SqlCommand(query, connection);
-        foreach (var (name, value) in parameters) command.Parameters.AddWithValue(name, value);
+        foreach (var (name, value) in parameters)
+            command.Parameters.AddWithValue(name, value);
         return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 

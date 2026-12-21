@@ -44,7 +44,9 @@ internal sealed class AuditRecordRow
 /// <c>Moderato.EntityFrameworkCore.MultiTenancy</c>: it stores host-scope records (no tenant) next to tenant records, so the
 /// tenant is a nullable column and every search filters on it explicitly (<see cref="AuditRecordSearch"/>).
 /// </summary>
-internal sealed class AuditDbContext(DbContextOptions<AuditDbContext> options) : DbContext(options)
+internal sealed class AuditDbContext(
+    DbContextOptions<AuditDbContext> options
+) : DbContext(options)
 {
     public DbSet<AuditRecordRow> Records => Set<AuditRecordRow>();
 

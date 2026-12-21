@@ -10,7 +10,10 @@ namespace Moderato.AspNetCore.Identity;
 /// </summary>
 /// <param name="options">The identity options.</param>
 /// <param name="store">The app users.</param>
-public sealed class ClaimsRoleSource(IOptionsMonitor<ModeratoIdentityOptions> options, IAppUserStore store) : IRoleSource
+public sealed class ClaimsRoleSource(
+    IOptionsMonitor<ModeratoIdentityOptions> options,
+    IAppUserStore store
+) : IRoleSource
 {
     /// <inheritdoc/>
     public async ValueTask<IReadOnlyList<string>> GetRolesAsync(AppUserId user, string scheme, ClaimsPrincipal? signIn, CancellationToken ct)

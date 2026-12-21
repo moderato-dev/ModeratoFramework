@@ -6,7 +6,9 @@ namespace Moderato.EntityFrameworkCore.StronglyTypedValues.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StoringIds(ShopDatabase database) : IClassFixture<ShopDatabase>
+public sealed class StoringIds(
+    ShopDatabase database
+) : IClassFixture<ShopDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

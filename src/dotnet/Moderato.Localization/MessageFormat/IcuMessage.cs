@@ -24,7 +24,10 @@ internal sealed class IcuMessage
 }
 
 /// <summary>A placeholder name and the position (character offset in the pattern) of its first use.</summary>
-internal sealed class IcuArgumentReference(string name, int position)
+internal sealed class IcuArgumentReference(
+    string name,
+    int position
+)
 {
     public string Name { get; } = name;
 
@@ -35,13 +38,19 @@ internal sealed class IcuArgumentReference(string name, int position)
 internal abstract class IcuNode;
 
 /// <summary>Literal text, with apostrophe escapes already resolved.</summary>
-internal sealed class IcuText(string text) : IcuNode
+internal sealed class IcuText(
+    string text
+) : IcuNode
 {
     public string Text { get; } = text;
 }
 
 /// <summary><c>{name}</c>, <c>{name, number[, style]}</c>, <c>{name, date[, style]}</c> or <c>{name, time[, style]}</c>.</summary>
-internal sealed class IcuArgument(string name, IcuArgumentType type, IcuStyle style) : IcuNode
+internal sealed class IcuArgument(
+    string name,
+    IcuArgumentType type,
+    IcuStyle style
+) : IcuNode
 {
     public string Name { get; } = name;
 
@@ -61,7 +70,13 @@ internal sealed class IcuPound : IcuNode
 }
 
 /// <summary><c>{name, plural, ...}</c> or <c>{name, selectordinal, ...}</c>.</summary>
-internal sealed class IcuPlural(string name, bool isOrdinal, decimal offset, IcuPluralCase[] cases, IcuMessage other) : IcuNode
+internal sealed class IcuPlural(
+    string name,
+    bool isOrdinal,
+    decimal offset,
+    IcuPluralCase[] cases,
+    IcuMessage other
+) : IcuNode
 {
     public string Name { get; } = name;
 
@@ -76,7 +91,11 @@ internal sealed class IcuPlural(string name, bool isOrdinal, decimal offset, Icu
 }
 
 /// <summary>A plural case: an exact value (<c>=N</c>) or a CLDR category.</summary>
-internal sealed class IcuPluralCase(decimal? exact, PluralCategory category, IcuMessage message)
+internal sealed class IcuPluralCase(
+    decimal? exact,
+    PluralCategory category,
+    IcuMessage message
+)
 {
     public decimal? Exact { get; } = exact;
 
@@ -86,7 +105,11 @@ internal sealed class IcuPluralCase(decimal? exact, PluralCategory category, Icu
 }
 
 /// <summary><c>{name, select, key {...} other {...}}</c>.</summary>
-internal sealed class IcuSelect(string name, IcuSelectCase[] cases, IcuMessage other) : IcuNode
+internal sealed class IcuSelect(
+    string name,
+    IcuSelectCase[] cases,
+    IcuMessage other
+) : IcuNode
 {
     public string Name { get; } = name;
 
@@ -97,7 +120,10 @@ internal sealed class IcuSelect(string name, IcuSelectCase[] cases, IcuMessage o
 }
 
 /// <summary>A select case.</summary>
-internal sealed class IcuSelectCase(string key, IcuMessage message)
+internal sealed class IcuSelectCase(
+    string key,
+    IcuMessage message
+)
 {
     public string Key { get; } = key;
 
@@ -137,7 +163,10 @@ internal enum PluralCategory
 }
 
 /// <summary>Why a pattern is not valid ICU, and where (character offset in the pattern).</summary>
-internal sealed class IcuParseError(int position, string reason)
+internal sealed class IcuParseError(
+    int position,
+    string reason
+)
 {
     public int Position { get; } = position;
 
@@ -145,7 +174,10 @@ internal sealed class IcuParseError(int position, string reason)
 }
 
 /// <summary>Outcome of <see cref="IcuParser.Parse"/>: the message, or the error.</summary>
-internal sealed class IcuParseResult(IcuMessage? message, IcuParseError? error)
+internal sealed class IcuParseResult(
+    IcuMessage? message,
+    IcuParseError? error
+)
 {
     public IcuMessage? Message { get; } = message;
 

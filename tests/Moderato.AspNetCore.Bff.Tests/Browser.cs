@@ -50,7 +50,8 @@ internal sealed class Browser : IDisposable
     {
         using var request = new HttpRequestMessage(method, new Uri(pathOrUrl, UriKind.RelativeOrAbsolute));
         request.Headers.Authorization = authorization;
-        if (hasCsrfHeader) request.Headers.Add("X-CSRF", "1");
+        if (hasCsrfHeader)
+            request.Headers.Add("X-CSRF", "1");
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
@@ -86,7 +87,9 @@ internal sealed class Browser : IDisposable
             _cookies.Remove(name);
     }
 
-    private sealed class CookieJar(Browser browser) : DelegatingHandler
+    private sealed class CookieJar(
+        Browser browser
+    ) : DelegatingHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {

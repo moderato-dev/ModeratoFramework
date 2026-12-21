@@ -17,8 +17,8 @@ internal sealed class ProblemDetailsCustomizer(
     IOptions<ModeratoProblemDetailsOptions> options,
     IHostEnvironment? environment,
     IStringLocalizerFactory localizers,
-    DomainErrorLocalizer errors)
-    : IConfigureOptions<ProblemDetailsOptions>
+    DomainErrorLocalizer errors
+) : IConfigureOptions<ProblemDetailsOptions>
 {
     internal const string InvalidBody = "The request body is not valid JSON for this request.";
     internal const string InvalidValue = "The value is not valid.";

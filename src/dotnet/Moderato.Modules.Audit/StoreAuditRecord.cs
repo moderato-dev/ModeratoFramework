@@ -27,7 +27,10 @@ internal sealed record AuditRecordOfOtherModuleError(string Publisher, string Re
 /// message) is skipped; the inbox skips a redelivered message. Runs in the scope the pump restored from the message: in a tenant
 /// scope only that tenant's records are accepted; in host scope (host work, host maintenance) the record's tenant is kept.
 /// </summary>
-internal sealed class StoreAuditRecord(AuditDbContext db, ITenantContext? tenantContext) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
+internal sealed class StoreAuditRecord(
+    AuditDbContext db,
+    ITenantContext? tenantContext
+) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
 {
     public async Task<MessageOutcome> HandleAsync(AuditRecordedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {
@@ -70,7 +73,9 @@ internal sealed class StoreAuditRecord(AuditDbContext db, ITenantContext? tenant
             return exception.Message;
         }
 
-        if (record.TenantId is not null && !TenantId.TryParse(record.TenantId, null, out _)) return "The tenant ID is not valid.";
+        if (record.TenantId is not null && !TenantId.TryParse(record.TenantId, null, out _))
+            return "The tenant ID is not valid.";
+
         return TooLong(record.ScopeKey, AuditTables.KeyMaxLength, "scope key")
             ?? TooLong(record.Module, AuditTables.KeyMaxLength, "module")
             ?? TooLong(record.EntityType, AuditTables.KeyMaxLength, "entity type")

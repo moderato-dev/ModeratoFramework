@@ -58,7 +58,8 @@ internal sealed class TestApp : IAsyncDisposable
         app.UseAuthentication();
         app.Use(SetUserAndTenant);
         app.UseAuthorization();
-        if (isIdempotencyUsed) app.UseModeratoIdempotency();
+        if (isIdempotencyUsed)
+            app.UseModeratoIdempotency();
         map(app);
         await app.StartAsync(TestContext.Current.CancellationToken);
         return new TestApp(app, time);
@@ -68,7 +69,8 @@ internal sealed class TestApp : IAsyncDisposable
     {
         var client = _app.GetTestClient();
         client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
-        if (tenantId is not null) client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
+        if (tenantId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
         return client;
     }
 

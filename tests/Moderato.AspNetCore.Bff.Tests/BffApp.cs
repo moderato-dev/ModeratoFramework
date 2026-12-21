@@ -66,7 +66,8 @@ internal sealed class BffApp : IAsyncDisposable
             ["Moderato:MultiTenancy:Tenants:1:Id"] = "globex",
             ["Moderato:MultiTenancy:Tenants:1:Name"] = "Globex",
         });
-        if (settings is not null) builder.Configuration.AddInMemoryCollection(settings);
+        if (settings is not null)
+            builder.Configuration.AddInMemoryCollection(settings);
 
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddModeratoMultiTenancy(builder.Configuration);
@@ -90,7 +91,8 @@ internal sealed class BffApp : IAsyncDisposable
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddRateLimiter(_ => { });   // the host's UseRateLimiter needs the services; the local sign-in adds its policy
         builder.Services.AddModeratoTenantResolution();
-        if (hasSessionStore) builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));   // the real stores run on the real clock
+        if (hasSessionStore)
+            builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));   // the real stores run on the real clock
         arrange?.Invoke(builder);
 
         var app = builder.Build();

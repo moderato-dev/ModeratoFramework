@@ -176,7 +176,10 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
 
     /// <summary>One marked migrations assembly: its <c>&lt;M&gt;Migrations</c> class and the module's connection string name.</summary>
     /// <remarks>No record struct: netstandard2.0 has no <c>IsExternalInit</c>.</remarks>
-    private readonly struct ModuleMigrations(string type, string connectionStringName) : IEquatable<ModuleMigrations>
+    private readonly struct ModuleMigrations(
+        string type,
+        string connectionStringName
+    ) : IEquatable<ModuleMigrations>
     {
         public string Type { get; } = type;
 

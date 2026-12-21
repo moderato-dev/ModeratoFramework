@@ -33,7 +33,10 @@ internal sealed record MaxRequestBodySizeMetadata(long Bytes);
 /// (Kestrel) while the body is read.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the framework (UseMiddleware).")]
-internal sealed class RequestBodyLimitMiddleware(RequestDelegate next, IOptions<ModeratoServiceDefaultsOptions> options)
+internal sealed class RequestBodyLimitMiddleware(
+    RequestDelegate next,
+    IOptions<ModeratoServiceDefaultsOptions> options
+)
 {
     private readonly long _default = options.Value.Limits.MaxRequestBodySize;
 
@@ -44,7 +47,8 @@ internal sealed class RequestBodyLimitMiddleware(RequestDelegate next, IOptions<
             return LimitProblems.WriteAsync(context, StatusCodes.Status413PayloadTooLarge).AsTask();
 
         var feature = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
-        if (feature is { IsReadOnly: false }) feature.MaxRequestBodySize = limit;
+        if (feature is { IsReadOnly: false })
+            feature.MaxRequestBodySize = limit;
         return next(context);
     }
 }

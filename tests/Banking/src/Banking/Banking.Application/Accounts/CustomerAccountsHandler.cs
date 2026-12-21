@@ -7,7 +7,9 @@ using Moderato.Results;
 namespace Banking.Application.Accounts;
 
 /// <summary>Lists a customer's accounts.</summary>
-public sealed class CustomerAccountsHandler(ICustomerAccountsReadStore store)
+public sealed class CustomerAccountsHandler(
+    ICustomerAccountsReadStore store
+)
 {
     /// <summary>Reads a page.</summary>
     /// <param name="customerId">The customer.</param>

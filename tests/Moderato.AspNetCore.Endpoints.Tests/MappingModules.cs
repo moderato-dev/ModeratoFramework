@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints.Tests.Fixtures;
@@ -153,12 +153,17 @@ public sealed class MappingModules : IAsyncLifetime
         return app;
     }
 
-    private sealed class FixedRegistry(params IModule[] modules) : IModuleRegistry
+    private sealed class FixedRegistry(
+        params IModule[] modules
+    ) : IModuleRegistry
     {
         public IReadOnlyList<IModule> Modules => modules;
     }
 
-    private class NamedModule(string name) : IModule, IModuleWithEndpoints
+    private class NamedModule(
+        string name
+    ) : IModule,
+        IModuleWithEndpoints
     {
         public string Name => name;
 
@@ -169,7 +174,10 @@ public sealed class MappingModules : IAsyncLifetime
         public void MapEndpoints(IEndpointRouteBuilder app) => app.MapGet("/ping", () => TypedResults.Ok());
     }
 
-    private sealed class NamedFrameworkModule(string name) : NamedModule(name), IFrameworkModule;
+    private sealed class NamedFrameworkModule(
+        string name
+    ) : NamedModule(name),
+        IFrameworkModule;
 
     private static string Route(RouteEndpoint endpoint) => "/" + endpoint.RoutePattern.RawText?.TrimStart('/');
 

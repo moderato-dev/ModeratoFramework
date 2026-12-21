@@ -33,7 +33,11 @@ internal sealed class ProcessRunner : IProcessRunner
 }
 
 /// <summary>Executes a plan step by step; the first failing step stops it.</summary>
-internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, TextWriter error)
+internal sealed class PlanRunner(
+    IProcessRunner processes,
+    TextWriter output,
+    TextWriter error
+)
 {
     public int Run(IReadOnlyList<PlanStep> steps, string root)
     {
@@ -70,8 +74,10 @@ internal sealed class PlanRunner(IProcessRunner processes, TextWriter output, Te
         var filled = steps.Select((s, i) => (s, i)).First(x => x.s is FillChoicesStep).i;
         if (failed < moved)
             return "Nothing was moved: fix the cause and run the same command again.";
+
         if (failed <= filled)
             return "The generated files are in place: fix the cause and run the same command again with --force.";
+
         var rest = steps.Skip(failed).Select(s => s.Describe(root));
         return $"The app is generated and configured; finish the first build by hand: {string.Join(" && ", rest)}";
     }

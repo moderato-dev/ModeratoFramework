@@ -66,7 +66,10 @@ public sealed class BffOptions
 }
 
 /// <summary>Start-time validation of <see cref="BffOptions"/>.</summary>
-internal sealed class BffOptionsValidator(IHostEnvironment environment, IAuthenticationSchemeProvider schemes) : IValidateOptions<BffOptions>
+internal sealed class BffOptionsValidator(
+    IHostEnvironment environment,
+    IAuthenticationSchemeProvider schemes
+) : IValidateOptions<BffOptions>
 {
     public ValidateOptionsResult Validate(string? name, BffOptions options)
     {
@@ -104,11 +107,14 @@ internal sealed class BffOptionsValidator(IHostEnvironment environment, IAuthent
     {
         if (!options.HasOpenIdConnect && options.AdditionalSignInSchemes.Count > 0)
             return null;   // OpenID Connect is off: another sign-in scheme (windows) is the way in
+
         if (!Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority)
             || (authority.Scheme != Uri.UriSchemeHttps && !(authority.Scheme == Uri.UriSchemeHttp && authority.IsLoopback)))
             return $"{BffDefaults.SectionName}:Authority must be an absolute HTTPS URL (plain HTTP only on loopback, for the local fake OIDC provider).";
+
         if (authority.IsLoopback && !environment.IsDevelopment() && !environment.IsEnvironment("Testing"))
             return $"{BffDefaults.SectionName}:Authority is a loopback address, allowed only in the Development and Testing environments (this is {environment.EnvironmentName}): use the real identity provider.";
+
         return null;
     }
 }

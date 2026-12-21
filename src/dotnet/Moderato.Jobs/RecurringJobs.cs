@@ -3,7 +3,11 @@ using Moderato.Jobs.Abstractions;
 namespace Moderato.Jobs;
 
 /// <summary>Turns a typed recurring job into a <see cref="RecurringJobDefinition"/> for the adapter.</summary>
-internal sealed class RecurringJobs(JobRegistry registry, JobSerializer serializer, IRecurringJobBackend backend) : IRecurringJobs
+internal sealed class RecurringJobs(
+    JobRegistry registry,
+    JobSerializer serializer,
+    IRecurringJobBackend backend
+) : IRecurringJobs
 {
     public Task AddOrUpdateAsync<TArgs>(
         string id, TArgs args, JobSchedule schedule, string ianaTimeZone, RecurringScope scope, CancellationToken cancellationToken)

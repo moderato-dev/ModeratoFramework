@@ -20,7 +20,8 @@ public static class RequestContextServiceCollectionExtensions
 
         services.AddModeratoContext();
         var options = services.AddOptions<CurrentUserOptions>();
-        if (configure is not null) options.Configure(configure);
+        if (configure is not null)
+            options.Configure(configure);
         return services;
     }
 
@@ -38,7 +39,8 @@ public static class RequestContextServiceCollectionExtensions
 
         services.AddModeratoMultiTenancy();
         var options = services.AddOptions<TenantResolutionOptions>().ValidateOnStart();
-        if (configure is not null) options.Configure(configure);
+        if (configure is not null)
+            options.Configure(configure);
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<TenantResolutionOptions>>(new TenantResolutionOptionsValidator()));
         services.TryAddScoped<ITenantResolver>(provider =>
             new ClaimTenantResolver(provider.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.ClaimType));

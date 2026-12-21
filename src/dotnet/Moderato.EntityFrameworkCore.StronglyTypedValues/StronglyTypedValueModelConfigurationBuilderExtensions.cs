@@ -33,7 +33,9 @@ public static class StronglyTypedValueModelConfigurationBuilderExtensions
         return configurationBuilder;
     }
 
-    private sealed class ConversionVisitor(ModelConfigurationBuilder configurationBuilder) : IStronglyTypedValueVisitor
+    private sealed class ConversionVisitor(
+        ModelConfigurationBuilder configurationBuilder
+    ) : IStronglyTypedValueVisitor
     {
         public HashSet<Type> IdentityIds { get; } = [];
 

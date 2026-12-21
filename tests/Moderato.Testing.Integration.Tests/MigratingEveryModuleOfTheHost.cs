@@ -10,7 +10,9 @@ namespace Moderato.Testing.Integration.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingEveryModuleOfTheHost(WholeHostApi api) : IClassFixture<WholeHostApi>
+public sealed class MigratingEveryModuleOfTheHost(
+    WholeHostApi api
+) : IClassFixture<WholeHostApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -39,7 +41,9 @@ public sealed class MigratingEveryModuleOfTheHost(WholeHostApi api) : IClassFixt
 }
 
 /// <summary>A host with two connection string names (the modules' and the audit module's) on one database.</summary>
-public sealed class WholeHostApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class WholeHostApi(
+    TestSqlServer sqlServer
+) : ApiFixture<Program>(sqlServer)
 {
     public const string AuditConnectionStringName = "Audit";
 

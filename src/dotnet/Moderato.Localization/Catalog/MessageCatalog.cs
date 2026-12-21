@@ -7,7 +7,13 @@ using Moderato.Localization.MessageFormat;
 namespace Moderato.Localization.Catalog;
 
 /// <summary>One translation: the ICU pattern, parsed on first use and then cached.</summary>
-internal sealed class MessageEntry(string key, string language, string pattern, string origin, LocaleSourceKind kind)
+internal sealed class MessageEntry(
+    string key,
+    string language,
+    string pattern,
+    string origin,
+    LocaleSourceKind kind
+)
 {
     private IcuParseResult? _parsed;
 

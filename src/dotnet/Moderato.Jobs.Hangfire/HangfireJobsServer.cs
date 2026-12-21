@@ -17,7 +17,9 @@ internal sealed partial class HangfireJobsServer(
     HangfireRecurringScheduler recurring,
     IServiceProvider services,
     TimeProvider time,
-    ILogger<HangfireJobsServer> logger) : IHostedService, IDisposable
+    ILogger<HangfireJobsServer> logger
+) : IHostedService,
+    IDisposable
 {
     private BackgroundJobServer? _server;
     private CancellationTokenSource? _stopping;
@@ -140,7 +142,9 @@ internal sealed partial class HangfireJobsServer(
     private static partial void RecurringPassFailed(ILogger logger, Exception exception);
 
     /// <summary>Activates <see cref="HangfireJobRunner"/> from this host's services, never from Hangfire's static activator.</summary>
-    private sealed class ServiceProviderJobActivator(IServiceProvider services) : JobActivator
+    private sealed class ServiceProviderJobActivator(
+        IServiceProvider services
+    ) : JobActivator
     {
         public override object ActivateJob(Type jobType) => services.GetRequiredService(jobType);
     }

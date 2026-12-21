@@ -1,7 +1,7 @@
 using Banking.Application.Contracts;
+using Banking.Database.Migrations;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
-using Banking.Database.Migrations;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Sanctions;
 using Banking.Module;
@@ -19,7 +19,9 @@ namespace Banking.IntegrationTests.Fixtures;
 /// no exception details, idempotency stores required), with a fake sanctions service behind the real HTTP adapter, the relay
 /// and the job worker off (tests run them), and a hook that saves a concurrent change between a use case's load and save.
 /// </summary>
-public sealed class BankingApi(TestSqlServer sqlServer) : ModuleFixture<BankingModule>(sqlServer)
+public sealed class BankingApi(
+    TestSqlServer sqlServer
+) : ModuleFixture<BankingModule>(sqlServer)
 {
     public const string Acme = "acme";
 

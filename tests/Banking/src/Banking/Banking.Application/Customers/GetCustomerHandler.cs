@@ -7,7 +7,9 @@ using Moderato.Results;
 namespace Banking.Application.Customers;
 
 /// <summary>Reads a customer of the current tenant.</summary>
-public sealed class GetCustomerHandler(ICustomerRepository customers)
+public sealed class GetCustomerHandler(
+    ICustomerRepository customers
+)
 {
     /// <summary>Reads the customer.</summary>
     /// <param name="customerId">The ID.</param>

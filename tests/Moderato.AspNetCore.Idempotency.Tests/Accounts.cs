@@ -27,7 +27,10 @@ internal sealed class Accounts
     public static Task<IResult> Status(int status) =>
         Task.FromResult<IResult>(TypedResults.Problem(statusCode: status, extensions: new Dictionary<string, object?> { ["code"] = $"test.{status}" }));
 
-    private sealed class CreatedWithETag(string location, OpenAccountResponse response) : IResult
+    private sealed class CreatedWithETag(
+        string location,
+        OpenAccountResponse response
+    ) : IResult
     {
         public Task ExecuteAsync(HttpContext httpContext)
         {

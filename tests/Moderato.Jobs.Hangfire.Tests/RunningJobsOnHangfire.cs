@@ -10,7 +10,10 @@ namespace Moderato.Jobs.Hangfire.Tests;
 /// <summary>What the Hangfire adapter adds to the contract: Hangfire's own clock and states, shutdown, shared storage.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class RunningJobsOnHangfire(HangfireDatabase database) : JobsContract, IClassFixture<HangfireDatabase>
+public sealed class RunningJobsOnHangfire(
+    HangfireDatabase database
+) : JobsContract,
+    IClassFixture<HangfireDatabase>
 {
     private Action<IServiceCollection> _configureServices = _ => { };
     private Action<HangfireJobsOptions>? _options;

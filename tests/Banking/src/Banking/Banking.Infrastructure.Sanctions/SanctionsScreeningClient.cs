@@ -9,7 +9,9 @@ namespace Banking.Infrastructure.Sanctions;
 /// other side, so it carries an <c>Idempotency-Key</c> and is retried like a GET. Failures (timeout, open circuit, 5xx after
 /// the retries) throw: registration fails rather than skipping the screening.
 /// </summary>
-public sealed class SanctionsScreeningClient(HttpClient http) : ISanctionsScreening
+public sealed class SanctionsScreeningClient(
+    HttpClient http
+) : ISanctionsScreening
 {
     /// <summary>The client name: <c>Moderato:Http:Clients:sanctions</c> in configuration, and in logs and metrics.</summary>
     public const string ClientName = "sanctions";

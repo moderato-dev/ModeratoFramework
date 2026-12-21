@@ -62,7 +62,9 @@ public sealed class DraftRow
 }
 
 /// <summary>The banking module's DbContext: schema <c>banking</c>, outbox, audit columns on every row.</summary>
-public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options) : DbContext(options)
+public sealed class BankingDbContext(
+    DbContextOptions<BankingDbContext> options
+) : DbContext(options)
 {
     public const string Schema = "banking";
 
@@ -107,13 +109,17 @@ public sealed class BankingDbContext(DbContextOptions<BankingDbContext> options)
 }
 
 /// <summary>The tenant of the scope (the MultiTenancy package sets it from the request in a real host).</summary>
-public sealed class FakeTenantContext(string? tenantId) : ITenantContext
+public sealed class FakeTenantContext(
+    string? tenantId
+) : ITenantContext
 {
     public TenantId? TenantId { get; } = tenantId is null ? null : Moderato.MultiTenancy.Primitives.TenantId.From(tenantId);
 }
 
 /// <summary>The banking module's database, migrated as its FluentMigrator migration would.</summary>
-public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class BankingDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public const string AuditColumns = """
         CreatedAt datetimeoffset NOT NULL, CreatedBy nvarchar(128) NULL, ChangedAt datetimeoffset NOT NULL, ChangedBy nvarchar(128) NULL

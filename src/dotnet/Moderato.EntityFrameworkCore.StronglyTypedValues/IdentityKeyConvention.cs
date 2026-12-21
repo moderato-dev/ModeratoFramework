@@ -9,7 +9,9 @@ namespace Moderato.EntityFrameworkCore.StronglyTypedValues;
 /// marks a single-property primary key of an <c>int</c>/<c>long</c> ID as generated on add, so SQL Server makes it an identity
 /// column. Guid and string IDs, and IDs with an <c>Owner</c>, stay assigned by the domain. Explicit configuration (<c>ValueGeneratedNever()</c>) wins.
 /// </summary>
-internal sealed class IdentityKeyConvention(IReadOnlySet<Type> identityIds) : IModelFinalizingConvention
+internal sealed class IdentityKeyConvention(
+    IReadOnlySet<Type> identityIds
+) : IModelFinalizingConvention
 {
     public void ProcessModelFinalizing(IConventionModelBuilder modelBuilder, IConventionContext<IConventionModelBuilder> context)
     {

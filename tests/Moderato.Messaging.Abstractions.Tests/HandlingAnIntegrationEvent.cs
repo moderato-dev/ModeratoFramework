@@ -50,7 +50,9 @@ public sealed class HandlingAnIntegrationEvent
 
     private sealed record OrderNotFoundError(long OrderId) : DomainError("orders.not-found");
 
-    private sealed class Order(long id) : AggregateRoot
+    private sealed class Order(
+        long id
+    ) : AggregateRoot
     {
         public long Id { get; } = id;
 
@@ -71,15 +73,22 @@ public sealed class HandlingAnIntegrationEvent
             Task.FromResult<Result<ConcurrencyConflictError>>(IsConflicting ? new ConcurrencyConflictError() : Result.Ok());
     }
 
-    private sealed class MarkOrderPaid(FakeOrderRepository repository) : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
+    private sealed class MarkOrderPaid(
+        FakeOrderRepository repository
+    ) : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
     {
         public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
         {
             var order = await repository.GetAsync(integrationEvent.OrderId, cancellationToken);
-            if (order is null) return MessageOutcome.Reject(new OrderNotFoundError(integrationEvent.OrderId));
+            if (order is null)
+                return MessageOutcome.Reject(new OrderNotFoundError(integrationEvent.OrderId));
+
             order.MarkPaid();
             var saved = await repository.SaveAsync(order, cancellationToken);
-            return saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);   // conflict → reload and run again
+            return saved.Match(
+                success: () => MessageOutcome.Handled,
+                failure: MessageOutcome.Retry   // conflict → reload and run again
+            );
         }
     }
 }

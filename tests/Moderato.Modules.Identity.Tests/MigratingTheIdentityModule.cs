@@ -14,7 +14,9 @@ namespace Moderato.Modules.Identity.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingTheIdentityModule(IdentityDatabase database) : IClassFixture<IdentityDatabase>
+public sealed class MigratingTheIdentityModule(
+    IdentityDatabase database
+) : IClassFixture<IdentityDatabase>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_Identity_model()
@@ -75,7 +77,9 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
 }
 
 /// <summary>One database with the identity module's migrations, as the app's Migrator runs them.</summary>
-public sealed class IdentityDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class IdentityDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {

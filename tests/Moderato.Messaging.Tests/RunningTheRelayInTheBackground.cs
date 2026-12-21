@@ -127,7 +127,8 @@ public sealed class RunningTheRelayInTheBackground : IAsyncDisposable
         host.Dispose();
         _host = null;
 
-        foreach (var service in hosted) await service.StopAsync(new CancellationToken(canceled: true)).WaitAsync(Bounded, Token);
+        foreach (var service in hosted)
+            await service.StopAsync(new CancellationToken(canceled: true)).WaitAsync(Bounded, Token);
     }
 
     [Fact]

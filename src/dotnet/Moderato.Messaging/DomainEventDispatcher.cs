@@ -4,7 +4,10 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging;
 
 /// <summary>Runs the domain event handlers (scoped: they resolve from the caller's scope, inside its unit of work).</summary>
-internal sealed class DomainEventDispatcher(MessagingRegistry registry, IServiceProvider scope) : IDomainEventDispatcher
+internal sealed class DomainEventDispatcher(
+    MessagingRegistry registry,
+    IServiceProvider scope
+) : IDomainEventDispatcher
 {
     public async ValueTask DispatchAsync(IReadOnlyList<IDomainEvent> events, IOutbox outbox, CancellationToken cancellationToken)
     {

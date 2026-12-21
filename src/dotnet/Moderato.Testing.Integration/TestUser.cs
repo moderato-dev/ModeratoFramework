@@ -54,9 +54,12 @@ public sealed record TestUser
     {
         var headers = client.DefaultRequestHeaders;
         headers.Add(TestAuthenticationHeaders.UserId, Id);
-        if (TenantId is not null) headers.Add(TestAuthenticationHeaders.TenantId, TenantId);
-        if (Permissions.Count > 0) headers.Add(TestAuthenticationHeaders.Permissions, Permissions);
-        if (Roles.Count > 0) headers.Add(TestAuthenticationHeaders.Roles, Roles);
+        if (TenantId is not null)
+            headers.Add(TestAuthenticationHeaders.TenantId, TenantId);
+        if (Permissions.Count > 0)
+            headers.Add(TestAuthenticationHeaders.Permissions, Permissions);
+        if (Roles.Count > 0)
+            headers.Add(TestAuthenticationHeaders.Roles, Roles);
     }
 
     private static string HeaderValue(string value, string parameterName)

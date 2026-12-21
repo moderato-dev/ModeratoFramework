@@ -3,8 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Moderato.Messaging.InProcess;
 using Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
+using Moderato.Messaging.InProcess;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests;
 
@@ -174,7 +174,8 @@ public sealed class ConfiguringTheTransport : IDisposable
         host.Dispose();
         _hosts.Remove(host);
 
-        foreach (var service in hosted) await service.StopAsync(new CancellationToken(canceled: true));
+        foreach (var service in hosted)
+            await service.StopAsync(new CancellationToken(canceled: true));
         Assert.Contains(hosted, service => service is ServiceBusProcessorHost);
     }
 

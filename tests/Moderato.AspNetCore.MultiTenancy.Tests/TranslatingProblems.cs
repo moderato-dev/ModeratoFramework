@@ -1,9 +1,9 @@
+using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using System.Globalization;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Localization;
 using Moderato.MultiTenancy.Abstractions;
@@ -65,8 +65,10 @@ public sealed class TranslatingProblems
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
-        if (isModeratoProblemDetails) builder.Services.AddModeratoProblemDetails();
-        else builder.Services.AddProblemDetails();
+        if (isModeratoProblemDetails)
+            builder.Services.AddModeratoProblemDetails();
+        else
+            builder.Services.AddProblemDetails();
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddSingleton<ITenantCatalog>(new NoTenants());
         builder.Services.AddModeratoCurrentUser();

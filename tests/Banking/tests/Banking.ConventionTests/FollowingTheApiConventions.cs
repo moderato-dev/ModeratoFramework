@@ -7,7 +7,9 @@ namespace Banking.ConventionTests;
 // <snippet:api-conventions>
 // endpoints from Moderato.AspNetCore.Endpoints, the document from Moderato.AspNetCore.OpenApi.
 /// <summary>The HTTP API's rules, checked on the mapped endpoints and the OpenAPI document of the running host.</summary>
-public sealed class FollowingTheApiConventions(BankingHost host) : IClassFixture<BankingHost>
+public sealed class FollowingTheApiConventions(
+    BankingHost host
+) : IClassFixture<BankingHost>
 {
     [Fact]
     public void Every_list_endpoint_answers_a_page() =>

@@ -20,7 +20,11 @@ namespace Moderato.AspNetCore.Idempotency;
 /// buffered, then stores (complete) or drops (abandon) it before the response leaves.
 /// </summary>
 internal sealed partial class IdempotencyMiddleware(
-    RequestDelegate next, IOptions<IdempotencyOptions> options, TimeProvider time, ILogger<IdempotencyMiddleware> logger)
+    RequestDelegate next,
+    IOptions<IdempotencyOptions> options,
+    TimeProvider time,
+    ILogger<IdempotencyMiddleware> logger
+)
 {
     /// <summary><see cref="HttpContext.Items"/> key: set when this middleware handled the request.</summary>
     public static readonly object Marker = new();
@@ -143,7 +147,8 @@ internal sealed partial class IdempotencyMiddleware(
 
     private static async Task WriteBodyAsync(HttpResponse response, ReadOnlyMemory<byte> body)
     {
-        if (body.IsEmpty) return;
+        if (body.IsEmpty)
+            return;
 
         response.ContentLength ??= body.Length;
         await response.Body.WriteAsync(body, response.HttpContext.RequestAborted);

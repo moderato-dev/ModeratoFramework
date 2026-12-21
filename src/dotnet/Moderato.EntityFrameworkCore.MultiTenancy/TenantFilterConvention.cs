@@ -11,7 +11,9 @@ namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
 /// <summary>Adds <see cref="TenantFilterConvention"/> with the DbContext that builds the model.</summary>
 [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Created by EF Core's internal service provider (UseTenantIsolation registers it).")]
-internal sealed class TenantFilterConventionPlugin(ICurrentDbContext currentContext) : IConventionSetPlugin
+internal sealed class TenantFilterConventionPlugin(
+    ICurrentDbContext currentContext
+) : IConventionSetPlugin
 {
     public ConventionSet ModifyConventions(ConventionSet conventionSet)
     {
@@ -25,7 +27,9 @@ internal sealed class TenantFilterConventionPlugin(ICurrentDbContext currentCont
 /// constant of its own type; EF Core replaces that constant with the DbContext running the query, so the cached model reads
 /// the current scope's tenant.
 /// </summary>
-internal sealed class TenantFilterConvention(DbContext modelContext) : IModelFinalizingConvention
+internal sealed class TenantFilterConvention(
+    DbContext modelContext
+) : IModelFinalizingConvention
 {
     // EF.Parameter keeps "@marker IS NULL" in SQL instead of evaluating it to a bool parameter; EF Core folds IS NULL per
     // parameter value, so a tenant query is "TenantId = @tenant" (sargable) and a bypassed one has no tenant predicate:
@@ -55,7 +59,11 @@ internal sealed class TenantFilterConvention(DbContext modelContext) : IModelFin
     }
 
     private sealed class ParameterReplacer(
-        ParameterExpression row, Expression rowReplacement, ParameterExpression context, Expression contextReplacement) : ExpressionVisitor
+        ParameterExpression row,
+        Expression rowReplacement,
+        ParameterExpression context,
+        Expression contextReplacement
+    ) : ExpressionVisitor
     {
         protected override Expression VisitParameter(ParameterExpression node) =>
             node == row ? rowReplacement : node == context ? contextReplacement : node;

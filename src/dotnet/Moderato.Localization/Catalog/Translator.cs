@@ -7,7 +7,10 @@ using Moderato.Localization.MessageFormat;
 namespace Moderato.Localization.Catalog;
 
 /// <summary>Looks up and formats translations; reports each missing key and each invalid translation once.</summary>
-internal sealed class Translator(Lazy<MessageCatalog> catalog, ILogger logger)
+internal sealed class Translator(
+    Lazy<MessageCatalog> catalog,
+    ILogger logger
+)
 {
     private readonly ConcurrentDictionary<string, byte> _reportedMissing = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<MessageEntry, byte> _reportedInvalid = new();

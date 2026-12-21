@@ -6,7 +6,9 @@ namespace Moderato.Modularity.Tests;
 
 public sealed class AddingAModule
 {
-    private sealed class BankingService(string greeting)
+    private sealed class BankingService(
+        string greeting
+    )
     {
         public string Greeting { get; } = greeting;
     }

@@ -300,7 +300,13 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
         }
     }
 
-    private sealed class PendingJob(string id, JobEnvelope envelope, DateTimeOffset dueAt, string? deduplicationKey, long sequence)
+    private sealed class PendingJob(
+        string id,
+        JobEnvelope envelope,
+        DateTimeOffset dueAt,
+        string? deduplicationKey,
+        long sequence
+    )
     {
         public string Id { get; } = id;
 
@@ -321,7 +327,10 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
         public ScheduledJob ToScheduledJob() => new(Id, Envelope, DueAt, Attempt, DeduplicationKey, IsRunning, LastError);
     }
 
-    private sealed class RecurringState(RecurringJobDefinition definition, DateTimeOffset nextRunAt)
+    private sealed class RecurringState(
+        RecurringJobDefinition definition,
+        DateTimeOffset nextRunAt
+    )
     {
         public RecurringJobDefinition Definition { get; set; } = definition;
 

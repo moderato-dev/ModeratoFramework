@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
-using Polly;
-using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using Polly;
 
 namespace Moderato.Http;
 
@@ -29,7 +29,8 @@ public static class ModeratoHttpServiceCollectionExtensions
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         var options = services.AddOptions<ModeratoHttpClientOptions>(name);
-        if (configure is not null) options.Configure(configure);
+        if (configure is not null)
+            options.Configure(configure);
         options.BindConfiguration($"{ModeratoHttpClientOptions.SectionName}:{name}").ValidateOnStart();
         services.AddSingleton<IValidateOptions<ModeratoHttpClientOptions>>(provider =>
             new ModeratoHttpClientOptionsValidator(provider.GetRequiredService<IHostEnvironment>(), name));

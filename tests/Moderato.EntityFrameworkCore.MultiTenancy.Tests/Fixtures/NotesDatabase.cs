@@ -4,7 +4,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests.Fixtures;
 
 /// <summary>A database with the notes schema, created from the model.</summary>
-public sealed class NotesDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class NotesDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public NotesDbContext CreateContext(TenantId? tenantId) => NotesDbContext.Create(tenantId, Database.ConnectionString);
 

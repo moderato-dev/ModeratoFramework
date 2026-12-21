@@ -5,8 +5,12 @@ using Microsoft.Extensions.Logging;
 namespace Moderato.Jobs.InMemory;
 
 /// <summary>Runs due jobs every poll interval on the registered <see cref="TimeProvider"/> (local runs).</summary>
-internal sealed partial class InMemoryJobsWorker(InMemoryJobs jobs, InMemoryJobsOptions options, TimeProvider time, ILogger logger)
-    : BackgroundService
+internal sealed partial class InMemoryJobsWorker(
+    InMemoryJobs jobs,
+    InMemoryJobsOptions options,
+    TimeProvider time,
+    ILogger logger
+) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

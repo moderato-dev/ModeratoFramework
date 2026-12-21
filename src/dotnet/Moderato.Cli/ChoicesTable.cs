@@ -39,6 +39,7 @@ internal static class ChoicesTable
         var index = Array.FindIndex(lines, l => l.StartsWith(prefix, StringComparison.Ordinal));
         if (index < 0)
             throw new InvalidOperationException($"CLAUDE.md has no '{choice}' row in its choices table; the app template and the CLI disagree.");
+
         lines[index] = $"{prefix}{value(lines[index][prefix.Length..^1])}|";
     }
 }

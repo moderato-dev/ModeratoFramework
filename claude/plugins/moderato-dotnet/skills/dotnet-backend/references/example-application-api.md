@@ -27,20 +27,27 @@ public sealed record OpenAccountResponse
 <!-- snippet: open-account-handler -->
 ```csharp
 // Banking.Application/Accounts/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
-public sealed class OpenAccountHandler(ICustomerRepository customers, IAccountRepository accounts, TimeProvider time)
+public sealed class OpenAccountHandler(
+    ICustomerRepository customers,
+    IAccountRepository accounts,
+    TimeProvider time
+)
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
         CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
     {
         var name = AccountName.Create(request.Name);
-        if (name.IsFailure) return (OpenAccountError)name.Error;
+        if (name.IsFailure)
+            return (OpenAccountError)name.Error;
 
         var customer = await customers.GetAsync(customerId, cancellationToken);
-        if (customer is null) return (OpenAccountError)new CustomerErrors.NotFound(customerId);
+        if (customer is null)
+            return (OpenAccountError)new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
         var opened = Account.Open(customer, openAccounts, name.Value, time);
-        if (opened.IsFailure) return (OpenAccountError)opened.Error;   // widening operator on the union
+        if (opened.IsFailure)
+            return (OpenAccountError)opened.Error;   // widening operator on the union
 
         var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
         return saved.IsFailure

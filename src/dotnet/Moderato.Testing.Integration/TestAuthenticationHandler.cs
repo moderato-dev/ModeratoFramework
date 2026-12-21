@@ -9,8 +9,11 @@ namespace Moderato.Testing.Integration;
 
 /// <summary>Signs in the user described by the <see cref="TestAuthenticationHeaders"/>; anonymous without a user ID.</summary>
 internal sealed class TestAuthenticationHandler(
-    IOptionsMonitor<TestAuthenticationOptions> options, ILoggerFactory logger, UrlEncoder encoder, IHostEnvironment environment)
-    : AuthenticationHandler<TestAuthenticationOptions>(options, logger, encoder)
+    IOptionsMonitor<TestAuthenticationOptions> options,
+    ILoggerFactory logger,
+    UrlEncoder encoder,
+    IHostEnvironment environment
+) : AuthenticationHandler<TestAuthenticationOptions>(options, logger, encoder)
 {
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -22,7 +25,8 @@ internal sealed class TestAuthenticationHandler(
         }
 
         var userId = Request.Headers[TestAuthenticationHeaders.UserId].ToString();
-        if (userId.Length == 0) return Task.FromResult(AuthenticateResult.NoResult());
+        if (userId.Length == 0)
+            return Task.FromResult(AuthenticateResult.NoResult());
 
         List<Claim> claims = [new(Options.UserIdClaimType, userId)];
         claims.AddRange(Values(TestAuthenticationHeaders.TenantId).Select(tenant => new Claim(Options.TenantIdClaimType, tenant)));

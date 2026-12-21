@@ -16,7 +16,9 @@ internal sealed partial class ServiceBusProcessorHost(
     IOptions<AzureServiceBusOptions> options,
     TimeProvider time,
     ServiceBusMetrics metrics,
-    ILoggerFactory loggers) : IHostedService, IAsyncDisposable
+    ILoggerFactory loggers
+) : IHostedService,
+    IAsyncDisposable
 {
     private readonly List<ServiceBusSessionProcessor> _processors = [];
     private readonly CancellationTokenSource _abort = new();
@@ -153,7 +155,9 @@ internal sealed partial class ServiceBusProcessorHost(
     [LoggerMessage(2, LogLevel.Error, "Service Bus processor of subscription {Subscription} failed ({ErrorSource}); it keeps running")]
     private partial void LogProcessorError(Exception exception, string subscription, ServiceBusErrorSource errorSource);
 
-    private sealed class SessionSettlement(ProcessSessionMessageEventArgs args) : IMessageSettlement
+    private sealed class SessionSettlement(
+        ProcessSessionMessageEventArgs args
+    ) : IMessageSettlement
     {
         public Task CompleteAsync(CancellationToken cancellationToken) => args.CompleteMessageAsync(args.Message, cancellationToken);
 

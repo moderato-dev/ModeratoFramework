@@ -1,6 +1,6 @@
-using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.Results;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.Jobs.Tests.Fixtures;
 
@@ -14,7 +14,10 @@ public sealed record NightlyCleanupArgs(int BatchSize);
 public sealed record RecalculatePricesArgs;
 
 /// <summary>Records each run in the <see cref="JobProbe"/> and then does what the probe's script says.</summary>
-public sealed class SendReceiptJob(JobProbe probe, IServiceProvider scope) : IJob<SendReceiptArgs>
+public sealed class SendReceiptJob(
+    JobProbe probe,
+    IServiceProvider scope
+) : IJob<SendReceiptArgs>
 {
     public static string Name => "shop.send-receipt";
 
@@ -22,7 +25,10 @@ public sealed class SendReceiptJob(JobProbe probe, IServiceProvider scope) : IJo
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
-public sealed class NightlyCleanupJob(JobProbe probe, IServiceProvider scope) : IJob<NightlyCleanupArgs>
+public sealed class NightlyCleanupJob(
+    JobProbe probe,
+    IServiceProvider scope
+) : IJob<NightlyCleanupArgs>
 {
     public static string Name => "shop.nightly-cleanup";
 
@@ -30,7 +36,10 @@ public sealed class NightlyCleanupJob(JobProbe probe, IServiceProvider scope) : 
         probe.RunAsync(args, context, scope, cancellationToken);
 }
 
-public sealed class RecalculatePricesJob(JobProbe probe, IServiceProvider scope) : IJob<RecalculatePricesArgs>
+public sealed class RecalculatePricesJob(
+    JobProbe probe,
+    IServiceProvider scope
+) : IJob<RecalculatePricesArgs>
 {
     public static string Name => "shop.recalculate-prices";
 

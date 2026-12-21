@@ -12,7 +12,9 @@ namespace Moderato.Modules.Audit.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class AuditingAModuleEndToEnd(AuditDatabase database) : IClassFixture<AuditDatabase>
+public sealed class AuditingAModuleEndToEnd(
+    AuditDatabase database
+) : IClassFixture<AuditDatabase>
 {
     private static readonly Uri AuditRecords = new("/api/moderato/audit/records", UriKind.Relative);
 

@@ -10,7 +10,11 @@ namespace Moderato.Jobs.Hangfire;
 /// are hashes and sets in the same storage, changed under Hangfire distributed locks, so several servers can share it.
 /// Hangfire's storage API is synchronous: the tasks complete when the storage call returns.
 /// </summary>
-internal sealed class HangfireJobBackend(HangfireJobsStorage storage, TimeProvider time) : IJobBackend, IRecurringJobBackend
+internal sealed class HangfireJobBackend(
+    HangfireJobsStorage storage,
+    TimeProvider time
+) : IJobBackend,
+    IRecurringJobBackend
 {
     private static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(30);
 

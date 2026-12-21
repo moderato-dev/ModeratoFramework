@@ -16,7 +16,9 @@ public sealed record PublishDailyBalanceSummaryArgs;
 /// again, which consumers upsert by date.
 /// </summary>
 public sealed class PublishDailyBalanceSummaryJob(
-    BankingDbContext db, [FromKeyedServices(BankingNames.Module)] IOutbox outbox) : IJob<PublishDailyBalanceSummaryArgs>
+    BankingDbContext db,
+    [FromKeyedServices(BankingNames.Module)] IOutbox outbox
+) : IJob<PublishDailyBalanceSummaryArgs>
 {
     /// <summary>The job name and recurring ID.</summary>
     public static string Name => "banking.publish-daily-balance-summary";

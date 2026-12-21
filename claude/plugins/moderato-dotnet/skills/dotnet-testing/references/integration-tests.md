@@ -22,7 +22,11 @@ public sealed class ConcurrentWrites
 }
 
 internal sealed class InterleavingAccountRepository(
-    IAccountRepository inner, IServiceScopeFactory scopes, ITenantContext tenant, ConcurrentWrites writes) : IAccountRepository
+    IAccountRepository inner,
+    IServiceScopeFactory scopes,
+    ITenantContext tenant,
+    ConcurrentWrites writes
+) : IAccountRepository
 {
     // … GetAsync and CountOpenAsync forward to inner
 

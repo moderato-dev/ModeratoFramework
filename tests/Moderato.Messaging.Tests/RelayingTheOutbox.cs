@@ -279,7 +279,9 @@ public sealed class RelayingTheOutbox : IDisposable
     }
 
     /// <summary>Loses the "sent" update once, as if the process died right after the transport confirmed.</summary>
-    private sealed class CrashingOutboxStore(IOutboxStore inner) : IOutboxStore
+    private sealed class CrashingOutboxStore(
+        IOutboxStore inner
+    ) : IOutboxStore
     {
         private int _isCrashed;
 

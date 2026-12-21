@@ -15,7 +15,9 @@ public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
 }
 
 /// <summary>A database without a schema: the test runs the migrations.</summary>
-public sealed class EmptyDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer);
+public sealed class EmptyDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer);
 
 /// <summary>Plain ADO.NET for the assertions: the tests check the database without the code under test.</summary>
 internal static class Sql

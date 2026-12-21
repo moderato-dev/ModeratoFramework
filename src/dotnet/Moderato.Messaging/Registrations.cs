@@ -7,7 +7,9 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging;
 
 /// <summary>A subscription with its typed closures: deserialise and call the handler without reflection.</summary>
-internal abstract class SubscriptionEntry(MessageSubscription descriptor)
+internal abstract class SubscriptionEntry(
+    MessageSubscription descriptor
+)
 {
     public MessageSubscription Descriptor { get; } = descriptor;
 
@@ -19,7 +21,9 @@ internal abstract class SubscriptionEntry(MessageSubscription descriptor)
     public abstract Task<MessageOutcome> InvokeAsync(IServiceProvider scope, object message, MessageContext context, CancellationToken cancellationToken);
 }
 
-internal sealed class SubscriptionEntry<TEvent, THandler>(MessageSubscription descriptor) : SubscriptionEntry(descriptor)
+internal sealed class SubscriptionEntry<TEvent, THandler>(
+    MessageSubscription descriptor
+) : SubscriptionEntry(descriptor)
     where TEvent : class, IIntegrationEvent
     where THandler : class, IIntegrationEventHandler<TEvent>
 {
@@ -31,14 +35,18 @@ internal sealed class SubscriptionEntry<TEvent, THandler>(MessageSubscription de
 }
 
 /// <summary>A domain event handler with its typed closure.</summary>
-internal abstract class DomainEventHandlerEntry(DomainEventHandlerRegistration descriptor)
+internal abstract class DomainEventHandlerEntry(
+    DomainEventHandlerRegistration descriptor
+)
 {
     public DomainEventHandlerRegistration Descriptor { get; } = descriptor;
 
     public abstract ValueTask InvokeAsync(IServiceProvider scope, IDomainEvent domainEvent, IOutbox outbox, CancellationToken cancellationToken);
 }
 
-internal sealed class DomainEventHandlerEntry<TEvent, THandler>(DomainEventHandlerRegistration descriptor) : DomainEventHandlerEntry(descriptor)
+internal sealed class DomainEventHandlerEntry<TEvent, THandler>(
+    DomainEventHandlerRegistration descriptor
+) : DomainEventHandlerEntry(descriptor)
     where TEvent : IDomainEvent
     where THandler : class, IDomainEventHandler<TEvent>
 {
@@ -47,7 +55,9 @@ internal sealed class DomainEventHandlerEntry<TEvent, THandler>(DomainEventHandl
 }
 
 /// <summary>What one module registered; a singleton per module, combined by <see cref="MessagingRegistry"/>.</summary>
-internal sealed class ModuleMessagingRegistration(string module)
+internal sealed class ModuleMessagingRegistration(
+    string module
+)
 {
     private readonly List<Type> _unfinishedSubscriptions = [];
 

@@ -17,8 +17,12 @@ namespace Moderato.EntityFrameworkCore.Auditing;
 /// Rows whose keys the database generates are recorded after the insert, in a second save inside one transaction (the
 /// caller's, or one this interceptor begins and commits).
 /// </summary>
-internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextType, IReadOnlyDictionary<Type, AuditedEntity> entities, IServiceProvider scope)
-    : ISaveChangesInterceptor
+internal sealed class AuditSaveChangesInterceptor(
+    string module,
+    Type dbContextType,
+    IReadOnlyDictionary<Type, AuditedEntity> entities,
+    IServiceProvider scope
+) : ISaveChangesInterceptor
 {
     private readonly ConditionalWeakTable<DbContext, SaveState> _states = [];
 
@@ -44,7 +48,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
 
     public int SavedChanges(SaveChangesCompletedEventData eventData, int result)
     {
-        if (eventData.Context is not { } context || TakeWaiting(context) is not { } state) return result;
+        if (eventData.Context is not { } context || TakeWaiting(context) is not { } state)
+            return result;
 
         try
         {
@@ -71,7 +76,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
 
     public async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is not { } context || TakeWaiting(context) is not { } state) return result;
+        if (eventData.Context is not { } context || TakeWaiting(context) is not { } state)
+            return result;
 
         try
         {
@@ -86,7 +92,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
                 state.IsNested = false;
             }
 
-            if (state.OwnTransaction is { } transaction) await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            if (state.OwnTransaction is { } transaction)
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -117,7 +124,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
     {
         if (_states.TryGetValue(context, out var current))
         {
-            if (current.IsNested) return null;
+            if (current.IsNested)
+                return null;
 
             // A previous save never finished: an interceptor after this one threw in SavingChanges (e.g. the tenant write guard),
             // and EF Core does not report that as a failed save. Roll back the transaction begun for it and forget its records.
@@ -127,7 +135,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
         var tracker = context.ChangeTracker;
         tracker.DetectChanges();
         var entries = tracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted).ToList();
-        if (entries.Count == 0) return null;
+        if (entries.Count == 0)
+            return null;
 
         var time = scope.GetRequiredService<TimeProvider>();
         var now = time.GetUtcNow();
@@ -138,13 +147,19 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
         var changes = new List<PendingAudit>();
         foreach (var entry in entries.Concat(tracker.Entries().Where(PendingAudit.HasChangedOwnedValue)))
         {
-            if (!entities.TryGetValue(entry.Metadata.ClrType, out var entity)) continue;
+            if (!entities.TryGetValue(entry.Metadata.ClrType, out var entity))
+                continue;
+
             var level = policy.GetLevel(module, entity.EntityType);
-            if (level == AuditLevel.Off) continue;
-            if (PendingAudit.Capture(entry, entity, module, level, policy) is { } change) changes.Add(change);
+            if (level == AuditLevel.Off)
+                continue;
+
+            if (PendingAudit.Capture(entry, entity, module, level, policy) is { } change)
+                changes.Add(change);
         }
 
-        if (changes.Count == 0) return null;
+        if (changes.Count == 0)
+            return null;
 
         var sink = Sink(context);
         var header = Header(now, userId);
@@ -154,7 +169,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
         }
 
         var waiting = changes.Where(c => c.IsWaitingForTheSave).ToList();
-        if (waiting.Count == 0) return null;
+        if (waiting.Count == 0)
+            return null;
 
         var state = _states.GetValue(context, _ => new SaveState());
         state.Waiting = waiting;
@@ -178,7 +194,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
 
     private void Abandon(DbContext? context)
     {
-        if (context is not null && _states.TryGetValue(context, out var state) && !state.IsNested) End(context, state);
+        if (context is not null && _states.TryGetValue(context, out var state) && !state.IsNested)
+            End(context, state);
     }
 
     private void End(DbContext context, SaveState state)
@@ -219,7 +236,8 @@ internal sealed class AuditSaveChangesInterceptor(string module, Type dbContextT
     {
         foreach (var entry in entries)
         {
-            if (entry.Metadata.FindAnnotation(AuditColumns.Annotation) is null) continue;
+            if (entry.Metadata.FindAnnotation(AuditColumns.Annotation) is null)
+                continue;
 
             if (entry.State == EntityState.Added)
             {

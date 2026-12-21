@@ -42,6 +42,7 @@ internal sealed class ResultSymbols
     {
         if (type is not INamedTypeSymbol named)
             return false;
+
         if (IsMustUse(named))
             return true;
 

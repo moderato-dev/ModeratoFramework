@@ -4,7 +4,9 @@ namespace Moderato.MultiTenancy.Abstractions.Tests;
 
 public sealed class ATenantContext
 {
-    private sealed class FixedTenantContext(TenantId? tenantId) : ITenantContext
+    private sealed class FixedTenantContext(
+        TenantId? tenantId
+    ) : ITenantContext
     {
         public TenantId? TenantId { get; } = tenantId;
     }

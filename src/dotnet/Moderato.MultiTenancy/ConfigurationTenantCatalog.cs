@@ -4,7 +4,9 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.MultiTenancy;
 
 /// <summary>The tenants from configuration (<see cref="MultiTenancyOptions"/>).</summary>
-internal sealed class ConfigurationTenantCatalog(MultiTenancyOptions options) : ITenantCatalog
+internal sealed class ConfigurationTenantCatalog(
+    MultiTenancyOptions options
+) : ITenantCatalog
 {
     private readonly TenantInfo[] _tenants =
     [

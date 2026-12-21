@@ -46,7 +46,9 @@ public sealed class StopRecorder
     public bool IsStopped { get; set; }
 }
 
-public sealed class RecordingHostedService(StopRecorder recorder) : Microsoft.Extensions.Hosting.IHostedService
+public sealed class RecordingHostedService(
+    StopRecorder recorder
+) : Microsoft.Extensions.Hosting.IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -84,7 +86,9 @@ public sealed class NeedyModule : IModule
         services.AddScoped<NeedsPort>();
 }
 
-public sealed class NeedsPort(IMissingPort port)
+public sealed class NeedsPort(
+    IMissingPort port
+)
 {
     public IMissingPort Port { get; } = port;
 }
@@ -111,7 +115,10 @@ public sealed class ReceivedNotifications
     public void Add(string reference, string? tenant) => _received.Enqueue((reference, tenant));
 }
 
-public sealed class RecordNotification(ReceivedNotifications received, ITenantContext tenant) : IIntegrationEventHandler<PartnerNotified>
+public sealed class RecordNotification(
+    ReceivedNotifications received,
+    ITenantContext tenant
+) : IIntegrationEventHandler<PartnerNotified>
 {
     public Task<MessageOutcome> HandleAsync(PartnerNotified integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {

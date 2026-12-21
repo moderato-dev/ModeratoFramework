@@ -49,7 +49,8 @@ public static class ModeratoServiceDefaultsExtensions
         configure?.Invoke(settings);
         builder.Configuration.GetSection(ModeratoServiceDefaultsOptions.SectionName).Bind(settings);
         var validation = ModeratoServiceDefaultsOptionsValidator.Check(settings);
-        if (validation.Failed) throw new OptionsValidationException(Options.DefaultName, typeof(ModeratoServiceDefaultsOptions), validation.Failures);
+        if (validation.Failed)
+            throw new OptionsValidationException(Options.DefaultName, typeof(ModeratoServiceDefaultsOptions), validation.Failures);
 
         settings.ServiceVersion ??= ModeratoAppVersion.OfEntryAssembly();
         var services = builder.Services;
@@ -83,11 +84,15 @@ public static class ModeratoServiceDefaultsExtensions
         ArgumentNullException.ThrowIfNull(app);
         var settings = app.Services.GetRequiredService<IOptions<ModeratoServiceDefaultsOptions>>().Value;
 
-        if (settings.LogBuffering.IsEnabled) app.UseMiddleware<LogBufferFlushMiddleware>();
+        if (settings.LogBuffering.IsEnabled)
+            app.UseMiddleware<LogBufferFlushMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
-        if (!string.IsNullOrWhiteSpace(settings.ServiceVersion)) app.UseMiddleware<AppVersionHeaderMiddleware>(settings.ServiceVersion);
-        if (settings.Cors.AllowedOrigins.Length > 0) app.UseCors(ModeratoPolicies.Cors);
-        if (settings.RateLimiting.IsEnabled) app.UseRateLimiter();
+        if (!string.IsNullOrWhiteSpace(settings.ServiceVersion))
+            app.UseMiddleware<AppVersionHeaderMiddleware>(settings.ServiceVersion);
+        if (settings.Cors.AllowedOrigins.Length > 0)
+            app.UseCors(ModeratoPolicies.Cors);
+        if (settings.RateLimiting.IsEnabled)
+            app.UseRateLimiter();
         app.UseRequestTimeouts();
         app.UseMiddleware<RequestBodyLimitMiddleware>();
         return app;
@@ -132,7 +137,8 @@ public static class ModeratoServiceDefaultsExtensions
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation());
 
-        if (!string.IsNullOrWhiteSpace(builder.Configuration[OtlpEndpointVariable])) telemetry.UseOtlpExporter();
+        if (!string.IsNullOrWhiteSpace(builder.Configuration[OtlpEndpointVariable]))
+            telemetry.UseOtlpExporter();
 
         var azureConnectionString = builder.Configuration[AppInsightsConnectionString];
         if (!string.IsNullOrWhiteSpace(azureConnectionString))
@@ -141,7 +147,8 @@ public static class ModeratoServiceDefaultsExtensions
 
     private static void AddLogBuffering(IHostApplicationBuilder builder, ModeratoServiceDefaultsOptions settings)
     {
-        if (!settings.LogBuffering.IsEnabled) return;
+        if (!settings.LogBuffering.IsEnabled)
+            return;
 
         // Buffered levels must pass the category filter to reach the buffer; an app that configures its levels keeps its choice.
         // Framework categories stay at Information: their Trace output would fill every request's buffer.
@@ -186,7 +193,9 @@ public static class ModeratoServiceDefaultsExtensions
     private static void AddCors(IServiceCollection services, ModeratoServiceDefaultsOptions settings)
     {
         var cors = settings.Cors;
-        if (cors.AllowedOrigins.Length == 0) return;
+        if (cors.AllowedOrigins.Length == 0)
+            return;
+
         services.AddCors(options => options.AddPolicy(ModeratoPolicies.Cors, (CorsPolicyBuilder policy) => policy
             .WithOrigins(cors.AllowedOrigins)
             .WithMethods(cors.AllowedMethods)
@@ -196,7 +205,9 @@ public static class ModeratoServiceDefaultsExtensions
 
     private static void AddRateLimiting(IServiceCollection services, ModeratoServiceDefaultsOptions settings)
     {
-        if (!settings.RateLimiting.IsEnabled) return;
+        if (!settings.RateLimiting.IsEnabled)
+            return;
+
         var limits = settings.RateLimiting;
         services.AddRateLimiter(options =>
         {

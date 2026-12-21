@@ -3,7 +3,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.Jobs.Hangfire.Tests.Fixtures;
 
 /// <summary>A test class's database with Hangfire's schema, installed the way the deploy pipeline does it.</summary>
-public sealed class HangfireDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class HangfireDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public string ConnectionString => Database.ConnectionString;
 

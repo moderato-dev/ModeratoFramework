@@ -2,9 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Context;
-using Moderato.StronglyTypedValues;
 using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.Messaging.Tests.Fixtures;
 

@@ -62,6 +62,7 @@ public sealed class ModuleHostBuilder
         EnsureNotStarted();
         if (_moduleTypes.Contains(typeof(TModule)))
             throw new InvalidOperationException($"Module {typeof(TModule).Name} is added once to a module host.");
+
         _moduleTypes.Add(typeof(TModule));
         _modules.Add(builder => builder.AddModule<TModule>());
         return this;
@@ -103,7 +104,9 @@ public sealed class ModuleHostBuilder
     public ModuleHostBuilder WithCultures(params string[] cultures)
     {
         ArgumentNullException.ThrowIfNull(cultures);
-        if (cultures.Length == 0) throw new ArgumentException("At least one culture.", nameof(cultures));
+        if (cultures.Length == 0)
+            throw new ArgumentException("At least one culture.", nameof(cultures));
+
         EnsureNotStarted();
         _cultures = cultures;
         return this;
@@ -168,8 +171,10 @@ public sealed class ModuleHostBuilder
         builder.Services.AddModeratoAuditing();
         builder.AddModeratoMessaging(messaging => messaging.UseInProcess());
         builder.AddModeratoJobs(jobs => jobs.UseInMemory(options => options.IsWorkerEnabled = false));
-        foreach (var addModule in _modules) addModule(builder);
-        foreach (var configure in _hostConfigurations) configure(builder);
+        foreach (var addModule in _modules)
+            addModule(builder);
+        foreach (var configure in _hostConfigurations)
+            configure(builder);
 
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
@@ -181,7 +186,8 @@ public sealed class ModuleHostBuilder
         builder.Services.RemoveAll<TimeProvider>();
         builder.Services.AddSingleton<TimeProvider>(time);
         OutboundCalls.RefuseRealCalls(builder.Services);
-        foreach (var configure in _services) configure(builder.Services);
+        foreach (var configure in _services)
+            configure(builder.Services);
 
         var app = builder.Build();
         app.UseModeratoServiceDefaults();

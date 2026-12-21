@@ -19,7 +19,10 @@ public sealed class RecordingLoggerProvider : ILoggerProvider
     {
     }
 
-    private sealed class Logger(string category, ConcurrentQueue<LogEntry> entries) : ILogger
+    private sealed class Logger(
+        string category,
+        ConcurrentQueue<LogEntry> entries
+    ) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;

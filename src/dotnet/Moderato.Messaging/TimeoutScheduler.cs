@@ -26,7 +26,11 @@ internal sealed record TimeoutDefinition<TEvent, TArgs>(
 }
 
 /// <summary>The shared subscriber of every timeout (ADR-0041): schedules the job, deduplicated per job name and correlation.</summary>
-internal sealed class TimeoutScheduler<TEvent, TArgs>(IJobScheduler jobs, TimeoutDefinition<TEvent, TArgs> timeout, string subscription) : IIntegrationEventHandler<TEvent>
+internal sealed class TimeoutScheduler<TEvent, TArgs>(
+    IJobScheduler jobs,
+    TimeoutDefinition<TEvent, TArgs> timeout,
+    string subscription
+) : IIntegrationEventHandler<TEvent>
     where TEvent : class, IIntegrationEvent
     where TArgs : notnull
 {
@@ -40,8 +44,10 @@ internal sealed class TimeoutScheduler<TEvent, TArgs>(IJobScheduler jobs, Timeou
 }
 
 /// <summary>A timeout subscription: the shared subscriber with the module's closures, the scheduler from the delivery's scope.</summary>
-internal sealed class TimeoutSubscriptionEntry<TEvent, TArgs>(MessageSubscription descriptor, TimeoutDefinition<TEvent, TArgs> timeout)
-    : SubscriptionEntry(descriptor)
+internal sealed class TimeoutSubscriptionEntry<TEvent, TArgs>(
+    MessageSubscription descriptor,
+    TimeoutDefinition<TEvent, TArgs> timeout
+) : SubscriptionEntry(descriptor)
     where TEvent : class, IIntegrationEvent
     where TArgs : notnull
 {

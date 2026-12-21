@@ -7,7 +7,9 @@ namespace Moderato.Migrations.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class CreatingAMissingDatabase(TestSqlServer sqlServer)
+public sealed class CreatingAMissingDatabase(
+    TestSqlServer sqlServer
+)
 {
     private const string DropSql = """
         DECLARE @sql nvarchar(max) = N'DROP DATABASE ' + QUOTENAME(@name);

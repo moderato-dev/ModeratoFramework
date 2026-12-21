@@ -285,7 +285,8 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, string uri, string? key, string name = "Savings")
     {
         var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative)) { Content = JsonContent.Create(new OpenAccountRequest(name)) };
-        if (key is not null) request.Headers.TryAddWithoutValidation(IdempotencyHeaders.Key, key);
+        if (key is not null)
+            request.Headers.TryAddWithoutValidation(IdempotencyHeaders.Key, key);
         return SendAsync(client, request);
     }
 

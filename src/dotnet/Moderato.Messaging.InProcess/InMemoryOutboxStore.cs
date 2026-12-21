@@ -118,7 +118,10 @@ public sealed class InMemoryOutboxStore : IOutboxStore
         }
     }
 
-    private sealed class Row(MessageEnvelope envelope, int sequence)
+    private sealed class Row(
+        MessageEnvelope envelope,
+        int sequence
+    )
     {
         public MessageEnvelope Envelope { get; } = envelope;
 

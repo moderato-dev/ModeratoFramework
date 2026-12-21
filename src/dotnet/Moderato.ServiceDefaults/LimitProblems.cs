@@ -14,7 +14,8 @@ internal static class LimitProblems
     public static async ValueTask WriteAsync(HttpContext context, int status)
     {
         context.Response.StatusCode = status;
-        if (context.Response.HasStarted || context.RequestServices.GetService<IProblemDetailsService>() is not { } problems) return;
+        if (context.Response.HasStarted || context.RequestServices.GetService<IProblemDetailsService>() is not { } problems)
+            return;
 
         await problems.TryWriteAsync(new ProblemDetailsContext
         {

@@ -7,7 +7,9 @@ namespace Moderato.AspNetCore.OpenApi;
 /// ASP.NET Core documents every <c>IParsable</c> route or query value as a plain string; a typed ID there is its primitive,
 /// as in the body.
 /// </summary>
-internal sealed class IdParameterTransformer(IReadOnlyDictionary<Type, IdSchema> ids) : IOpenApiOperationTransformer
+internal sealed class IdParameterTransformer(
+    IReadOnlyDictionary<Type, IdSchema> ids
+) : IOpenApiOperationTransformer
 {
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {

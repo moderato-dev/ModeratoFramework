@@ -6,7 +6,9 @@ using Moderato.Testing.Integration;
 namespace Banking.IntegrationTests.Accounts;
 
 [Trait("Category", "slow")]
-public sealed class MovingMoney(BankingApi api) : IClassFixture<BankingApi>
+public sealed class MovingMoney(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -56,7 +58,8 @@ public sealed class MovingMoney(BankingApi api) : IClassFixture<BankingApi>
         await teller.DepositAsync(accountId, 12.5m);
 
         using var refused = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { });
-        using (var withdrawn = await teller.PostAsync($"/api/banking/accounts/{accountId}/withdrawals", new MoneyRequest { Amount = 12.5m })) await withdrawn.AssertStatusAsync(HttpStatusCode.OK);
+        using (var withdrawn = await teller.PostAsync($"/api/banking/accounts/{accountId}/withdrawals", new MoneyRequest { Amount = 12.5m }))
+            await withdrawn.AssertStatusAsync(HttpStatusCode.OK);
         using var closed = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { });
 
         await refused.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.not-empty");
@@ -69,7 +72,8 @@ public sealed class MovingMoney(BankingApi api) : IClassFixture<BankingApi>
     {
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Jean Sammet"));
-        using (var closed = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { })) await closed.AssertStatusAsync(HttpStatusCode.OK);
+        using (var closed = await teller.PostAsync($"/api/banking/accounts/{accountId}/close", new { }))
+            await closed.AssertStatusAsync(HttpStatusCode.OK);
 
         using var response = await teller.PostAsync($"/api/banking/accounts/{accountId}/deposits", new MoneyRequest { Amount = 10m });
 

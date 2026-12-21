@@ -11,7 +11,9 @@ namespace Moderato.EntityFrameworkCore.Concurrency.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class SavingAVersionedAggregate(CrmDatabase database) : IClassFixture<CrmDatabase>
+public sealed class SavingAVersionedAggregate(
+    CrmDatabase database
+) : IClassFixture<CrmDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

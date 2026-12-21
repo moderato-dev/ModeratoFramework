@@ -83,7 +83,8 @@ public sealed class ConfiguringIdempotency
     private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string? key, string uri = "/accounts")
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative)) { Content = JsonContent.Create(new OpenAccountRequest("Savings")) };
-        if (key is not null) request.WithIdempotencyKey(key);
+        if (key is not null)
+            request.WithIdempotencyKey(key);
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 }

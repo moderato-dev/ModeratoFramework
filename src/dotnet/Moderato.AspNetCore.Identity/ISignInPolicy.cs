@@ -43,7 +43,9 @@ public enum SignInPolicyKind
 }
 
 /// <summary>The configured <see cref="SignInPolicyKind"/> of a scheme.</summary>
-internal sealed class ConfiguredSignInPolicy(SignInSchemeOptions scheme) : ISignInPolicy
+internal sealed class ConfiguredSignInPolicy(
+    SignInSchemeOptions scheme
+) : ISignInPolicy
 {
     public ValueTask<SignInDecision> DecideAsync(UserLoginInfo login, ClaimsPrincipal signIn, CancellationToken ct) =>
         ValueTask.FromResult(scheme.SignIn == SignInPolicyKind.Open ? SignInDecision.Allow([.. scheme.DefaultRoles]) : SignInDecision.Refuse);

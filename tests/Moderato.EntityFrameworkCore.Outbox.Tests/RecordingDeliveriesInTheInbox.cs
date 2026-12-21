@@ -6,7 +6,10 @@ namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : IClassFixture<OutboxDatabase>, IAsyncDisposable
+public sealed class RecordingDeliveriesInTheInbox(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>,
+    IAsyncDisposable
 {
     private const string Subscription = "orders.payments.payment-succeeded.v1";
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
@@ -20,7 +23,8 @@ public sealed class RecordingDeliveriesInTheInbox(OutboxDatabase database) : ICl
 
     public async ValueTask DisposeAsync()
     {
-        if (_stores is not null) await _stores.DisposeAsync();
+        if (_stores is not null)
+            await _stores.DisposeAsync();
     }
 
     [Fact]

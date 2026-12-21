@@ -12,7 +12,9 @@ namespace ModeratoApp.ConventionTests;
 /// authorization fails for everyone. The app's module endpoints allow anonymous access (<c>moderato-feature --allow-anonymous</c>);
 /// framework modules (audit) keep their permissions: they answer 401 without sign-in.
 /// </summary>
-public sealed class ServingWithoutSignIn(AppHost host) : IClassFixture<AppHost>
+public sealed class ServingWithoutSignIn(
+    AppHost host
+) : IClassFixture<AppHost>
 {
     [Fact]
     public void Every_endpoint_of_the_app_modules_allows_anonymous_access()

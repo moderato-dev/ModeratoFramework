@@ -37,6 +37,7 @@ public sealed class FakeOidcProvider : IDisposable
         ArgumentNullException.ThrowIfNull(options);
         if (string.IsNullOrWhiteSpace(options.ClientId))
             throw new InvalidOperationException($"{FakeOidcProviderOptions.SectionName}:ClientId is required.");
+
         _options = options;
 #pragma warning disable MOD0302 // Run as a process, the provider issues tokens on the real clock; tests pass their fake one.
         _time = time ?? TimeProvider.System;
@@ -151,6 +152,7 @@ public sealed class FakeOidcProvider : IDisposable
         ArgumentNullException.ThrowIfNull(user);
         if (!string.Equals(authorizationRequest.GetLeftPart(UriPartial.Path), AuthorizationEndpoint.ToString(), StringComparison.Ordinal))
             throw new FakeOidcException($"Not the authorize endpoint: {authorizationRequest.GetLeftPart(UriPartial.Path)}; expected {AuthorizationEndpoint}.");
+
         return Authorize(Parameters(authorizationRequest), user);
     }
 
@@ -161,7 +163,8 @@ public sealed class FakeOidcProvider : IDisposable
         var code = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
         _codes[code] = new PendingCode(user, redirectUri, request["code_challenge"], request.GetValueOrDefault("nonce"));
         var fields = new Dictionary<string, string>(StringComparer.Ordinal) { ["code"] = code, ["iss"] = _issuer };
-        if (request.GetValueOrDefault("state") is { Length: > 0 } state) fields["state"] = state;
+        if (request.GetValueOrDefault("state") is { Length: > 0 } state)
+            fields["state"] = state;
         return new FakeOidcAuthorization(new Uri(redirectUri), fields, request.GetValueOrDefault("response_mode") == "query" ? "query" : "form_post");
     }
 
@@ -170,13 +173,17 @@ public sealed class FakeOidcProvider : IDisposable
     {
         if (request.GetValueOrDefault("client_id") != _options.ClientId)
             throw new FakeOidcException($"Unknown client_id '{request.GetValueOrDefault("client_id")}'.");
+
         var redirectUri = request.GetValueOrDefault("redirect_uri") ?? "";
         if (!_options.RedirectUris.Contains(redirectUri, StringComparer.Ordinal))
             throw new FakeOidcException($"redirect_uri '{redirectUri}' is not registered ({FakeOidcProviderOptions.SectionName}:RedirectUris).");
+
         if (request.GetValueOrDefault("response_type") != "code")
             throw new FakeOidcException("Only response_type=code is supported.");
+
         if (request.GetValueOrDefault("code_challenge_method") != "S256" || string.IsNullOrEmpty(request.GetValueOrDefault("code_challenge")))
             throw new FakeOidcException("PKCE is required: code_challenge with code_challenge_method=S256.");
+
         return redirectUri;
     }
 
@@ -190,8 +197,10 @@ public sealed class FakeOidcProvider : IDisposable
         if (form.GetValueOrDefault("client_id") != _options.ClientId
             || (!string.IsNullOrEmpty(_options.ClientSecret) && form.GetValueOrDefault("client_secret") != _options.ClientSecret))
             return Error(HttpStatusCode.Unauthorized, "invalid_client");
+
         if (form.GetValueOrDefault("grant_type") != "authorization_code")
             return Error(HttpStatusCode.BadRequest, "unsupported_grant_type");
+
         if (!_codes.TryRemove(form.GetValueOrDefault("code") ?? "", out var pending)
             || form.GetValueOrDefault("redirect_uri") != pending.RedirectUri
             || Challenge(form.GetValueOrDefault("code_verifier") ?? "") != pending.CodeChallenge)
@@ -214,9 +223,12 @@ public sealed class FakeOidcProvider : IDisposable
     {
         ArgumentNullException.ThrowIfNull(endSessionRequest);
         var request = Parameters(endSessionRequest);
-        if (request.GetValueOrDefault("post_logout_redirect_uri") is not { Length: > 0 } back) return new Uri(_issuer + "/");
+        if (request.GetValueOrDefault("post_logout_redirect_uri") is not { Length: > 0 } back)
+            return new Uri(_issuer + "/");
+
         if (!_options.PostLogoutRedirectUris.Contains(back, StringComparer.Ordinal))
             throw new FakeOidcException($"post_logout_redirect_uri '{back}' is not registered ({FakeOidcProviderOptions.SectionName}:PostLogoutRedirectUris).");
+
         return new Uri(request.GetValueOrDefault("state") is { Length: > 0 } state ? QueryHelpers.AddQueryString(back, "state", state) : back);
     }
 
@@ -252,13 +264,17 @@ public sealed class FakeOidcProvider : IDisposable
             ["nbf"] = now,
             ["exp"] = now + (long)_options.TokenLifetime.TotalSeconds,
         };
-        if (pending.Nonce is { Length: > 0 } nonce) payload["nonce"] = nonce;
-        if (user.Email is not null) payload["email"] = user.Email;
-        if (user.Tenant is not null) payload[_options.TenantClaimType] = user.Tenant;
+        if (pending.Nonce is { Length: > 0 } nonce)
+            payload["nonce"] = nonce;
+        if (user.Email is not null)
+            payload["email"] = user.Email;
+        if (user.Tenant is not null)
+            payload[_options.TenantClaimType] = user.Tenant;
         SetPath(payload, _options.RoleClaimType, new JsonArray([.. user.Roles.Select(role => JsonValue.Create(role))]));
         foreach (var (name, value) in user.Claims ?? [])
         {
-            if (!IssuedClaims.Contains(name) && !payload.ContainsKey(name)) payload[name] = value?.DeepClone();
+            if (!IssuedClaims.Contains(name) && !payload.ContainsKey(name))
+                payload[name] = value?.DeepClone();
         }
 
         var header = new JsonObject { ["alg"] = "RS256", ["typ"] = "JWT", ["kid"] = _keyId };
@@ -291,13 +307,19 @@ public sealed class FakeOidcProvider : IDisposable
 
     private sealed record Persona(string? Id, string? Name, string? Tenant, IReadOnlyList<string>? Roles, string? Email, JsonObject? Claims);
 
-    private sealed class Backchannel(FakeOidcProvider provider) : HttpMessageHandler
+    private sealed class Backchannel(
+        FakeOidcProvider provider
+    ) : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var url = request.RequestUri!.GetLeftPart(UriPartial.Path);
-            if (url == provider._issuer + "/.well-known/openid-configuration") return Ok(provider.Discovery());
-            if (url == provider.JwksUri.ToString()) return Ok(provider.Jwks());
+            if (url == provider._issuer + "/.well-known/openid-configuration")
+                return Ok(provider.Discovery());
+
+            if (url == provider.JwksUri.ToString())
+                return Ok(provider.Jwks());
+
             if (url == provider.TokenEndpoint.ToString() && request.Content is not null)
             {
                 var form = QueryHelpers.ParseQuery(await request.Content.ReadAsStringAsync(cancellationToken))

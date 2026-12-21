@@ -12,7 +12,8 @@ internal sealed class RecordingLogs : ILoggerProvider
     {
         get
         {
-            lock (_records) return [.. _records.Select(record => record.Message)];
+            lock (_records)
+                return [.. _records.Select(record => record.Message)];
         }
     }
 
@@ -24,10 +25,14 @@ internal sealed class RecordingLogs : ILoggerProvider
 
     private void Add(LogLevel level, string message)
     {
-        lock (_records) _records.Add((level, message));
+        lock (_records)
+            _records.Add((level, message));
     }
 
-    private sealed class Sink(RecordingLogs owner) : ILogger, IBufferedLogger
+    private sealed class Sink(
+        RecordingLogs owner
+    ) : ILogger,
+        IBufferedLogger
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
@@ -38,7 +43,8 @@ internal sealed class RecordingLogs : ILoggerProvider
 
         public void LogRecords(IEnumerable<BufferedLogRecord> records)
         {
-            foreach (var record in records) owner.Add(record.LogLevel, record.FormattedMessage ?? string.Empty);
+            foreach (var record in records)
+                owner.Add(record.LogLevel, record.FormattedMessage ?? string.Empty);
         }
     }
 }

@@ -16,10 +16,13 @@ internal sealed class TraceOnlyPropagator : DistributedContextPropagator
 
     public override void Inject(Activity? activity, object? carrier, PropagatorSetterCallback? setter)
     {
-        if (setter is null) return;
+        if (setter is null)
+            return;
+
         Default.Inject(activity, carrier, (target, name, value) =>
         {
-            if (!string.Equals(name, Baggage, StringComparison.OrdinalIgnoreCase)) setter(target, name, value);
+            if (!string.Equals(name, Baggage, StringComparison.OrdinalIgnoreCase))
+                setter(target, name, value);
         });
     }
 

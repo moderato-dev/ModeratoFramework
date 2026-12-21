@@ -23,7 +23,10 @@ namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class CreatingThroughHttpExactlyOnce(IdempotencyDatabase database) : IClassFixture<IdempotencyDatabase>, IAsyncLifetime
+public sealed class CreatingThroughHttpExactlyOnce(
+    IdempotencyDatabase database
+) : IClassFixture<IdempotencyDatabase>,
+    IAsyncLifetime
 {
     private readonly CountingOutboxSignal _signal = new();
     private readonly OrdersHandlerProbe _probe = new();
@@ -142,7 +145,9 @@ public sealed class CreatingThroughHttpExactlyOnce(IdempotencyDatabase database)
         _probe.SeenAfterSave = await CommittedAsync(request.OrderId);
 
         await _probe.WaitIfHeldAsync();
-        if (request.IsFailingAfterSave) throw new InvalidOperationException("The handler failed after saving.");
+        if (request.IsFailingAfterSave)
+            throw new InvalidOperationException("The handler failed after saving.");
+
         return TypedResults.Created($"/orders/{request.OrderId}", new { orderId = request.OrderId });
     }
 

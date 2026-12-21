@@ -9,7 +9,9 @@ Application code sees only `IJob<TArgs>`, `JobOutcome`, `IJobScheduler`, `JobCon
 public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 
 // Banking.Application/Accounts/Jobs/PayWelcomeBonusJob.cs
-public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWelcomeBonusArgs>
+public sealed class PayWelcomeBonusJob(
+    IAccountRepository accounts
+) : IJob<PayWelcomeBonusArgs>
 {
     public static string Name => "banking.pay-welcome-bonus";
 
@@ -25,7 +27,10 @@ public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWe
 
         account.PayWelcomeBonus();
         var saved = await accounts.SaveAsync(account, cancellationToken);
-        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);   // ConcurrencyError: retried after the backoff
+        return saved.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From   // ConcurrencyError: retried after the backoff
+        );
     }
 }
 ```

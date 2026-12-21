@@ -6,7 +6,11 @@ namespace Moderato.ServiceDefaults;
 
 /// <summary>Adds the security headers of security-config.md to every response (never overwriting a value an endpoint set).</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the framework (UseMiddleware or dependency injection).")]
-internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IOptions<ModeratoServiceDefaultsOptions> options, IHostEnvironment environment)
+internal sealed class SecurityHeadersMiddleware(
+    RequestDelegate next,
+    IOptions<ModeratoServiceDefaultsOptions> options,
+    IHostEnvironment environment
+)
 {
     private readonly ServiceDefaultsSecurityHeadersOptions _settings = options.Value.SecurityHeaders;
     private readonly bool _isHstsSent = !environment.IsDevelopment();

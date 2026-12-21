@@ -16,7 +16,10 @@ namespace Moderato.Modules.Audit.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class SearchingAuditRecords(AuditDatabase database) : IClassFixture<AuditDatabase>, IAsyncLifetime
+public sealed class SearchingAuditRecords(
+    AuditDatabase database
+) : IClassFixture<AuditDatabase>,
+    IAsyncLifetime
 {
     private static readonly Uri AuditRecords = new("/api/moderato/audit/records", UriKind.Relative);
 

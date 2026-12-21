@@ -19,6 +19,42 @@
 ## Style
 - One class per file; booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter checks. XML docs on public types (summary, params, returns).
 
+## Code layout
+Enforced by the build: IDE2001, MOD0108, MOD0901, MOD0902 (code fixes: `dotnet format analyzers --diagnostics MOD0108 MOD0901 MOD0902`, `dotnet format style --diagnostics IDE2001`).
+- A method in blocks, a blank line between: load · act · save. A guard clause: the statement on its own line, then a blank line.
+- Primary constructor (class, struct; not records): one parameter per line, `)` on its own line, base types after it, one per line.
+- `Match`: one argument per line, named `success:` / `failure:`, `)` on its own line.
+- Max line length 120 (`.editorconfig` `max_line_length`; no build rule: review).
+
+```csharp
+public sealed class SellOrderSeats(
+    ISeatingRepository seatings,
+    TimeProvider time
+) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
+{
+    public async Task<MessageOutcome> HandleAsync(
+        OrderPaidIntegrationEvent integrationEvent,
+        MessageContext context,
+        CancellationToken cancellationToken)
+    {
+        var seating = await seatings.GetAsync(integrationEvent.PerformanceId, cancellationToken);
+        if (seating is null)
+            return MessageOutcome.From(new SeatingNotFoundError(integrationEvent.PerformanceId));
+
+        var sold = seating.Sell(integrationEvent.OrderId, integrationEvent.Seats, time);
+        if (sold.IsFailure)
+            return MessageOutcome.From(sold.Error);
+
+        var saved = await seatings.SaveAsync(seating, cancellationToken);
+
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From
+        );
+    }
+}
+```
+
 ## Async
 - `CancellationToken` everywhere (CA2016). No `ConfigureAwait(false)` in ASP.NET Core; yes in reusable libraries.
 

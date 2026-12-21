@@ -15,7 +15,8 @@ internal sealed class OutboxRelayService(
     MessagingStartupValidator validator,
     IOptions<OutboxRelayOptions> options,
     TimeProvider time,
-    ILogger<OutboxRelayService> logger) : BackgroundService
+    ILogger<OutboxRelayService> logger
+) : BackgroundService
 {
     private readonly CancellationTokenSource _inFlight = new();
     private readonly Lock _gate = new();

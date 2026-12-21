@@ -7,7 +7,10 @@ namespace Moderato.Messaging.AzureServiceBus;
 /// Opt-in, dev only: creates the topics, subscriptions and rules of a topology that do not exist yet. Never changes or deletes an
 /// existing entity (sessions and duplicate detection cannot change after creation anyway); in Azure, Bicep owns the entities.
 /// </summary>
-internal sealed partial class ServiceBusTopologyProvisioner(ServiceBusAdministrationClient administration, ILogger logger)
+internal sealed partial class ServiceBusTopologyProvisioner(
+    ServiceBusAdministrationClient administration,
+    ILogger logger
+)
 {
     public async Task ApplyAsync(ServiceBusTopology topology, CancellationToken cancellationToken)
     {

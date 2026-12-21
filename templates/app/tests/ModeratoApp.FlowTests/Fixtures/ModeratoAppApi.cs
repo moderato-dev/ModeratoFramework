@@ -13,7 +13,9 @@ namespace ModeratoApp.FlowTests.Fixtures;
 /// calls <c>RelayAsync</c> and <c>Jobs.AdvanceAsync</c> itself. Stub every outbound integration here (an un-stubbed call to a
 /// non-loopback host fails at once): <c>factory.ReplaceService&lt;IPort&gt;(...)</c> or <c>AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)</c>.
 /// </summary>
-public sealed class ModeratoAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class ModeratoAppApi(
+    TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer
+)
 {
     /// <summary>The tenant the flows act in: the first of <c>Moderato:MultiTenancy:Tenants</c> (the <c>tenants</c> template parameter). Never a constant in a test.</summary>
     public string Tenant => ConfiguredTenants.First(Services.GetRequiredService<IConfiguration>());

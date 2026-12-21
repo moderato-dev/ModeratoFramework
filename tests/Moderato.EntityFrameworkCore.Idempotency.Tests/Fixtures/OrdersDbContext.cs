@@ -20,7 +20,9 @@ public sealed class NoteRow
 }
 
 /// <summary>The orders module's DbContext: its own schema, the default string length, its rows, the outbox and the idempotency records.</summary>
-public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbContext(options)
+public sealed class OrdersDbContext(
+    DbContextOptions<OrdersDbContext> options
+) : DbContext(options)
 {
     public const string Schema = "orders";
 

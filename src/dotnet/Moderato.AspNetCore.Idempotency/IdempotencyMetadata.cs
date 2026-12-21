@@ -33,7 +33,9 @@ public sealed class IdempotencyKeyMetadata : IRequestHeaderMetadata
 /// keyed <see cref="IIdempotencyStore"/> of the endpoint's module. Wins over the module of <c>MapModules</c>.
 /// </summary>
 /// <param name="serviceKey">The DI service key.</param>
-public sealed class IdempotencyStoreMetadata(object serviceKey)
+public sealed class IdempotencyStoreMetadata(
+    object serviceKey
+)
 {
     /// <summary>The DI service key of the store.</summary>
     public object ServiceKey { get; } = serviceKey ?? throw new ArgumentNullException(nameof(serviceKey));

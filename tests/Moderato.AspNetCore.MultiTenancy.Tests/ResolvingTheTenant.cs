@@ -129,7 +129,8 @@ public sealed class ResolvingTheTenant
     // A webhook: anonymous, no tenant from the request; the payload names it, checked against the catalog.
     private static async Task<IResult> PaymentWebhookAsync(PaymentNotification notification, TenantSelection tenant, ITenantContext context, CancellationToken cancellationToken)
     {
-        if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken)) return TypedResults.NotFound();
+        if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken))
+            return TypedResults.NotFound();
 
         return TypedResults.Text(context.RequiredTenantId.Value);
     }

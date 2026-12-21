@@ -89,9 +89,10 @@ public sealed class RequiringIfMatch : IAsyncLifetime
     // The idiom: the expected version is a typed parameter; the handler compares it with the loaded aggregate.
     private IResult RenameAccountEndpoint(long accountId, RenameAccountRequest request, IfMatchVersion expected, HttpContext context) =>
         _accounts.Rename(request.Name, expected.Version).Match(
-            version => Microsoft.AspNetCore.Http.Results.Ok().WithETag(version, context),
-            error => TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed,
-                extensions: new Dictionary<string, object?> { ["code"] = error.Code }));
+            success: version => Microsoft.AspNetCore.Http.Results.Ok().WithETag(version, context),
+            failure: error => TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed,
+                extensions: new Dictionary<string, object?> { ["code"] = error.Code })
+        );
 
     private Task<HttpResponseMessage> RenameAsync(string uri, Action<HttpRequestMessage>? configure = null) =>
         _app.SendAsync(HttpMethod.Put, uri, request =>
@@ -111,7 +112,9 @@ public sealed class RequiringIfMatch : IAsyncLifetime
 
         public Result<long, StaleVersionError> Rename(string name, long expectedVersion)
         {
-            if (expectedVersion != _version) return new StaleVersionError(expectedVersion, _version);
+            if (expectedVersion != _version)
+                return new StaleVersionError(expectedVersion, _version);
+
             Name = name;
             return ++_version;
         }

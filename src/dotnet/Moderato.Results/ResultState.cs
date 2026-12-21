@@ -17,9 +17,11 @@ internal static class ResultGuard
     {
         if (error is null)
             throw new ArgumentNullException(nameof(error), "A failed result needs an error.");
+
         if (error is IUnion { Value: null })
             throw new ArgumentException(
                 $"default({typeof(TError).Name}) holds no case and cannot be the error of a result.", nameof(error));
+
         return error;
     }
 

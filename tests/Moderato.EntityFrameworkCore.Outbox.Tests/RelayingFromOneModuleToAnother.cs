@@ -17,7 +17,10 @@ namespace Moderato.EntityFrameworkCore.Outbox.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IClassFixture<OutboxDatabase>, IAsyncDisposable
+public sealed class RelayingFromOneModuleToAnother(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>,
+    IAsyncDisposable
 {
     private const string OrderPlaced = "orders.order-placed.v1";
     private const string ShippingSubscription = "shipping." + OrderPlaced;
@@ -75,7 +78,8 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         await database.Database.ResetAsync(cancellationToken: Token);
         var first = await StartAsync(batchSize: 3);
         var second = await StartAsync(batchSize: 3);
-        for (var orderId = 100; orderId < 120; orderId++) await PlaceOrderAsync(first, orderId, amount: 1m);
+        for (var orderId = 100; orderId < 120; orderId++)
+            await PlaceOrderAsync(first, orderId, amount: 1m);
 
         var leased = await Task.WhenAll(DrainAsync(first), DrainAsync(second));
 
@@ -123,7 +127,8 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         builder.Services.AddMessaging("shipping", m => m
             .On<OrderPlacedIntegrationEvent>().HandleWith<ShipOrder>()
             .UseEntityFrameworkOutbox<ShippingDbContext>());
-        if (isCrashingOnFirstMarkSent) CrashOnFirstMarkSent(builder.Services, "orders");
+        if (isCrashingOnFirstMarkSent)
+            CrashOnFirstMarkSent(builder.Services, "orders");
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options =>
         {
             options.IsEnabled = false;
@@ -151,7 +156,8 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
     private static async Task<int> DrainAsync(IServiceProvider services)
     {
         var total = 0;
-        for (var leased = await RelayAsync(services); leased > 0; leased = await RelayAsync(services)) total += leased;
+        for (var leased = await RelayAsync(services); leased > 0; leased = await RelayAsync(services))
+            total += leased;
         return total;
     }
 
@@ -176,7 +182,10 @@ public sealed class RelayingFromOneModuleToAnother(OutboxDatabase database) : IC
         public bool TryCrash() => Interlocked.Exchange(ref _isCrashed, 1) == 0;
     }
 
-    private sealed class CrashingOnFirstMarkSent(IOutboxStore inner, CrashOnce crash) : IOutboxStore
+    private sealed class CrashingOnFirstMarkSent(
+        IOutboxStore inner,
+        CrashOnce crash
+    ) : IOutboxStore
     {
         public void Append(MessageEnvelope envelope) => inner.Append(envelope);
 
@@ -209,14 +218,20 @@ public sealed class ShippingProbe
     public async Task ArriveAsync(long orderId, CancellationToken cancellationToken)
     {
         _calls.AddOrUpdate(orderId, 1, (_, count) => count + 1);
-        if (_bothArrived is not { } gate) return;
-        if (Interlocked.Increment(ref _arrived) == 2) gate.TrySetResult();
+        if (_bothArrived is not { } gate)
+            return;
+
+        if (Interlocked.Increment(ref _arrived) == 2)
+            gate.TrySetResult();
         await gate.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
     }
 }
 
 /// <summary>The shipping module's handler: one shipment per order, saved with the inbox row in one SaveChanges.</summary>
-public sealed class ShipOrder(ShippingDbContext db, ShippingProbe probe) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
+public sealed class ShipOrder(
+    ShippingDbContext db,
+    ShippingProbe probe
+) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
 {
     public async Task<MessageOutcome> HandleAsync(OrderPlacedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {

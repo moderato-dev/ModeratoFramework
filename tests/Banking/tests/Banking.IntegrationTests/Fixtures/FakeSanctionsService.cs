@@ -25,7 +25,8 @@ public sealed class FakeSanctionsService : HttpMessageHandler
     {
         Interlocked.Increment(ref _requests);
         IsIdempotencyKeySent = request.Headers.Contains("Idempotency-Key");
-        if (IsDown) throw new InvalidOperationException(SecretFailure);   // not an HTTP failure: never retried
+        if (IsDown)
+            throw new InvalidOperationException(SecretFailure);   // not an HTTP failure: never retried
 
         using var body = await JsonDocument.ParseAsync(await request.Content!.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
         var name = body.RootElement.GetProperty("name").GetString() ?? string.Empty;

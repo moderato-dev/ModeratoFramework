@@ -7,7 +7,9 @@ using Moderato.Results;
 namespace Banking.Application.Accounts;
 
 /// <summary>Deposits money. Idempotent by the endpoint's <c>Idempotency-Key</c>, committed with the balance.</summary>
-public sealed class DepositHandler(IAccountRepository accounts)
+public sealed class DepositHandler(
+    IAccountRepository accounts
+)
 {
     /// <summary>Deposits.</summary>
     /// <param name="accountId">The account.</param>
@@ -18,16 +20,21 @@ public sealed class DepositHandler(IAccountRepository accounts)
         AccountId accountId, MoneyRequest request, CancellationToken cancellationToken)
     {
         var amount = Amount.Create(request.Amount);
-        if (amount.IsFailure) return (DepositError)amount.Error;
+        if (amount.IsFailure)
+            return (DepositError)amount.Error;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
-        if (account is null) return (DepositError)new AccountErrors.NotFound(accountId);
+        if (account is null)
+            return (DepositError)new AccountErrors.NotFound(accountId);
 
         var deposited = account.Deposit(amount.Value);
-        if (deposited.IsFailure) return (DepositError)deposited.Error;
+        if (deposited.IsFailure)
+            return (DepositError)deposited.Error;
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
-        if (saved.IsFailure) return (DepositError)saved.Error;
+        if (saved.IsFailure)
+            return (DepositError)saved.Error;
+
         return account.ToBalance();
     }
 }

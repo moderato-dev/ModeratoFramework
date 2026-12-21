@@ -12,6 +12,7 @@ MOD0104 | Moderato | Warning | ErrorUnionSwitchAnalyzer
 MOD0105 | Moderato | Warning | ResultErrorTypeAnalyzer
 MOD0106 | Moderato | Warning | DomainErrorShapeAnalyzer
 MOD0107 | Moderato | Warning | DomainErrorShapeAnalyzer
+MOD0108 | Moderato | Warning | MatchLayoutAnalyzer
 MOD0201 | Moderato | Warning | BooleanNameAnalyzer
 MOD0301 | Moderato | Warning | SystemClockAnalyzer
 MOD0302 | Moderato | Warning | TestSystemClockAnalyzer
@@ -26,3 +27,5 @@ MOD0601 | Moderato | Warning | MessageTypeNameAnalyzer
 MOD0701 | Moderato | Warning | RequiredValueObjectMemberAnalyzer
 MOD0801 | Moderato | Warning | EndpointHandlerAnalyzer
 MOD0802 | Moderato | Warning | EndpointHandlerAnalyzer
+MOD0901 | Moderato | Warning | PrimaryConstructorLayoutAnalyzer
+MOD0902 | Moderato | Warning | GuardClauseLayoutAnalyzer

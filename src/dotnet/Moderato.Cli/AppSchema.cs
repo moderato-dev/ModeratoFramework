@@ -104,14 +104,19 @@ internal sealed record SchemaProperty(
     {
         if (Type == "boolean")
             return value is JsonValue v && v.TryGetValue<bool>(out _) ? null : "expected a boolean";
+
         if (value is not JsonValue s || !s.TryGetValue<string>(out var text))
             return "expected a string";
+
         if (Enum.Count > 0 && !Enum.Contains(text))
             return $"'{text}' is not one of {string.Join(", ", Enum)}";
+
         if (Pattern is not null && !Regex.IsMatch(text, Pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
             return $"'{text}' does not match {Pattern}";
+
         if (IsUniqueList && text.Split(',').GroupBy(item => item).FirstOrDefault(group => group.Count() > 1) is { } twice)
             return $"'{twice.Key}' is listed twice";
+
         return null;
     }
 

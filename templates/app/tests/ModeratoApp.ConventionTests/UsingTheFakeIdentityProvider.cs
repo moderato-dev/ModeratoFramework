@@ -12,7 +12,9 @@ namespace ModeratoApp.ConventionTests;
 /// permissions, and in Development the host's authority, client and redirects are the fake provider's. Renaming a tenant, adding
 /// a role or moving the host's port edits both.
 /// </summary>
-public sealed class UsingTheFakeIdentityProvider(AppHost host) : IClassFixture<AppHost>
+public sealed class UsingTheFakeIdentityProvider(
+    AppHost host
+) : IClassFixture<AppHost>
 {
     private static readonly IReadOnlyList<FakeOidcUser> Personas = FakeOidcProvider.ReadPersonas(Path.Combine(AppContext.BaseDirectory, "identity", "personas.json"));
 

@@ -10,8 +10,9 @@ namespace Banking.Application.Customers.EventHandlers;
 /// Subscriber of <c>banking.account-opened.v1</c> (inbox: once per message). Records the customer's primary account: a second
 /// aggregate, so its own transaction after the one that opened the account.
 /// </summary>
-public sealed class RecordAccountOpened(ICustomerRepository customers)
-    : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
+public sealed class RecordAccountOpened(
+    ICustomerRepository customers
+) : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
 {
     /// <inheritdoc />
     public async Task<MessageOutcome> HandleAsync(
@@ -24,7 +25,10 @@ public sealed class RecordAccountOpened(ICustomerRepository customers)
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError: retried (reload, run again)
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From   // ConcurrencyError: retried (reload, run again)
+        );
     }
 }
 // </snippet:record-account-opened>

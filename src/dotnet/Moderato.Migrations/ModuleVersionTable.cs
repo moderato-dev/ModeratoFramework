@@ -8,7 +8,9 @@ namespace Moderato.Migrations;
 /// </summary>
 /// <param name="schema">The module's schema (<c>banking</c>).</param>
 /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier.</exception>
-public sealed class ModuleVersionTable(string schema) : IVersionTableMetaData
+public sealed class ModuleVersionTable(
+    string schema
+) : IVersionTableMetaData
 {
     /// <inheritdoc />
     public bool OwnsSchema => true;

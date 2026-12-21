@@ -60,6 +60,7 @@ internal sealed class BclOnlyReferences
             var trimmed = entry.Trim();
             if (trimmed.Length == 0)
                 continue;
+
             if (trimmed[trimmed.Length - 1] == '*')
                 prefixes.Add(trimmed.Substring(0, trimmed.Length - 1));
             else

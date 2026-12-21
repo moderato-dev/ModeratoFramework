@@ -27,7 +27,8 @@ public static class ProblemDetailsServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         var options = services.AddOptions<ModeratoProblemDetailsOptions>();
-        if (configure is not null) options.Configure(configure);
+        if (configure is not null)
+            options.Configure(configure);
         if (services.Any(service => service.ServiceType == typeof(IProblemFactory)))
             return services;
 

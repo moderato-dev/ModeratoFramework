@@ -23,7 +23,10 @@ internal static class Answers
 }
 
 /// <summary>Asks a person for one value at a time; an empty line takes the default, an invalid answer is asked again.</summary>
-internal sealed class Prompter(TextReader input, TextWriter output)
+internal sealed class Prompter(
+    TextReader input,
+    TextWriter output
+)
 {
     public JsonNode Ask(SchemaProperty property)
     {
@@ -45,6 +48,7 @@ internal sealed class Prompter(TextReader input, TextWriter output)
             JsonNode? value = property.Type == "boolean" ? YesNo(line) : JsonValue.Create(line);
             if (property.Problem(value) is not { } problem)
                 return value!;
+
             output.WriteLine($"{property.Name}: {problem}");
         }
     }

@@ -64,7 +64,10 @@ internal sealed class HangfireLogForwarder : ILogProvider
         _ => LogLevel.Critical,
     };
 
-    private sealed class ForwardingLog(HangfireLogForwarder forwarder, string name) : ILog
+    private sealed class ForwardingLog(
+        HangfireLogForwarder forwarder,
+        string name
+    ) : ILog
     {
         public bool Log(HangfireLogLevel logLevel, Func<string>? messageFunc, Exception? exception = null)
         {
@@ -99,7 +102,10 @@ internal sealed class HangfireLogForwarder : ILogProvider
         }
     }
 
-    private sealed class Attachment(HangfireLogForwarder forwarder, ILoggerFactory factory) : IDisposable
+    private sealed class Attachment(
+        HangfireLogForwarder forwarder,
+        ILoggerFactory factory
+    ) : IDisposable
     {
         public void Dispose() => forwarder.Detach(factory);
     }

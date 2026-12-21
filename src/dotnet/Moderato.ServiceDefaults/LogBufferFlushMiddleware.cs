@@ -9,7 +9,11 @@ namespace Moderato.ServiceDefaults;
 /// <see cref="ServiceDefaultsLogBufferingOptions.FlushFromStatusCode"/> flushes; a successful request drops them.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the framework (UseMiddleware or dependency injection).")]
-internal sealed class LogBufferFlushMiddleware(RequestDelegate next, PerRequestLogBuffer buffer, IOptions<ModeratoServiceDefaultsOptions> options)
+internal sealed class LogBufferFlushMiddleware(
+    RequestDelegate next,
+    PerRequestLogBuffer buffer,
+    IOptions<ModeratoServiceDefaultsOptions> options
+)
 {
     private readonly int _flushFrom = options.Value.LogBuffering.FlushFromStatusCode;
 
@@ -25,6 +29,7 @@ internal sealed class LogBufferFlushMiddleware(RequestDelegate next, PerRequestL
             throw;
         }
 
-        if (context.Response.StatusCode >= _flushFrom) buffer.Flush();
+        if (context.Response.StatusCode >= _flushFrom)
+            buffer.Flush();
     }
 }

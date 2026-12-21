@@ -10,7 +10,10 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 /// so it commits with the handler's own <c>SaveChanges</c>. A concurrent duplicate then fails that save on the primary key
 /// (subscription, message ID); redelivered, it is a duplicate.
 /// </summary>
-internal sealed class EntityFrameworkInboxStore(DbContext db, TimeProvider time) : IInboxStore
+internal sealed class EntityFrameworkInboxStore(
+    DbContext db,
+    TimeProvider time
+) : IInboxStore
 {
     private static string InsertSql(string table) =>
         $"INSERT INTO {table} ([Subscription], [MessageId], [ProcessedAt]) VALUES (@subscription, @messageId, @processedAt);";
@@ -28,7 +31,8 @@ internal sealed class EntityFrameworkInboxStore(DbContext db, TimeProvider time)
             .AsNoTracking()
             .AnyAsync(r => r.Subscription == subscription && r.MessageId == messageId, cancellationToken)
             .ConfigureAwait(false);
-        if (isCompleted) return false;
+        if (isCompleted)
+            return false;
 
         db.Add(new InboxMessageRow { Subscription = subscription, MessageId = messageId, ProcessedAt = time.GetUtcNow() });
         return true;
@@ -39,11 +43,13 @@ internal sealed class EntityFrameworkInboxStore(DbContext db, TimeProvider time)
         ArgumentException.ThrowIfNullOrEmpty(subscription);
 
         var staged = Find(subscription, messageId);
-        if (staged is { State: EntityState.Unchanged }) return;   // the handler's save committed it
+        if (staged is { State: EntityState.Unchanged })
+            return;   // the handler's save committed it
 
         // The handler saved nothing: store only the inbox row, never other changes the handler left unsaved.
         var processedAt = staged?.Entity.ProcessedAt ?? time.GetUtcNow();
-        if (staged is not null) staged.State = EntityState.Detached;
+        if (staged is not null)
+            staged.State = EntityState.Detached;
         var sql = InsertSql(EntityFrameworkOutboxStore.TableName<InboxMessageRow>(db));   // table name from the model, delimited; values are parameters
         await db.Database.ExecuteSqlRawAsync(
             sql,

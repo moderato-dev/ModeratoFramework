@@ -12,7 +12,10 @@ namespace Moderato.Modules.Audit;
 /// Searches the stored records of the scope's tenant (host scope: the records without a tenant), newest first: <c>OccurredAt</c>
 /// descending, then store order descending, so equal times keep one order across pages.
 /// </summary>
-internal sealed class AuditRecordSearch(AuditDbContext db, ITenantContext? tenantContext)
+internal sealed class AuditRecordSearch(
+    AuditDbContext db,
+    ITenantContext? tenantContext
+)
 {
     public async Task<PagedResult<AuditRecordItem>> SearchAsync(AuditRecordsQuery query, CancellationToken cancellationToken)
     {

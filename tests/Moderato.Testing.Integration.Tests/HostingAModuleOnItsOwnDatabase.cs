@@ -6,7 +6,9 @@ namespace Moderato.Testing.Integration.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class HostingAModuleOnItsOwnDatabase(TestModuleHost module) : IClassFixture<TestModuleHost>
+public sealed class HostingAModuleOnItsOwnDatabase(
+    TestModuleHost module
+) : IClassFixture<TestModuleHost>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

@@ -4,7 +4,11 @@ using Azure.Messaging.ServiceBus;
 namespace Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 
 /// <summary>A sender whose batches hold at most <c>maxMessagesPerBatch</c> messages of at most <c>maxBodyBytes</c> together.</summary>
-internal sealed class FakeSender(string topic, int maxMessagesPerBatch, int maxBodyBytes) : ServiceBusSender
+internal sealed class FakeSender(
+    string topic,
+    int maxMessagesPerBatch,
+    int maxBodyBytes
+) : ServiceBusSender
 {
     private readonly ConcurrentDictionary<ServiceBusMessageBatch, List<ServiceBusMessage>> _contents = new();
 
@@ -49,7 +53,10 @@ internal sealed class FakeSender(string topic, int maxMessagesPerBatch, int maxB
 }
 
 /// <summary>Hands out one <see cref="FakeSender"/> per <c>CreateSender</c> call and keeps them.</summary>
-internal sealed class FakeServiceBusClient(int maxMessagesPerBatch = 100, int maxBodyBytes = 1000) : ServiceBusClient
+internal sealed class FakeServiceBusClient(
+    int maxMessagesPerBatch = 100,
+    int maxBodyBytes = 1000
+) : ServiceBusClient
 {
     public ConcurrentQueue<FakeSender> Senders { get; } = new();
 

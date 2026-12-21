@@ -9,7 +9,9 @@ namespace ModeratoApp.FlowTests;
 /// named after what the user achieves ("Paying for an order").
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class RunningTheHostAsAWhole(ModeratoAppApi api) : IClassFixture<ModeratoAppApi>
+public sealed class RunningTheHostAsAWhole(
+    ModeratoAppApi api
+) : IClassFixture<ModeratoAppApi>
 {
     [Fact]
     public async Task The_host_is_ready_on_its_migrated_database()

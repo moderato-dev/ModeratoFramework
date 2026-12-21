@@ -35,7 +35,9 @@ public static class Problems
         where TError : notnull =>
         new FactoryProblem(problems => problems.Validation(domainError, field));
 
-    private sealed class FactoryProblem(Func<IProblemFactory, IResult> create) : IResult
+    private sealed class FactoryProblem(
+        Func<IProblemFactory, IResult> create
+    ) : IResult
     {
         public Task ExecuteAsync(HttpContext httpContext)
         {

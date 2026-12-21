@@ -25,13 +25,19 @@ public sealed class OpenAccountHandler
 
     private Result<OpenAccountResponse, OpenAccountError> Handle(long customerId, string name)
     {
-        if (name == ReservedName) return (OpenAccountError)new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
-        if (customerId == UnknownCustomer) return (OpenAccountError)new CustomerNotFoundError(customerId);
+        if (name == ReservedName)
+            return (OpenAccountError)new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
+
+        if (customerId == UnknownCustomer)
+            return (OpenAccountError)new CustomerNotFoundError(customerId);
 
         var opened = OpenAccount(customerId);
-        if (opened.IsFailure) return (OpenAccountError)opened.Error;
+        if (opened.IsFailure)
+            return (OpenAccountError)opened.Error;
 
-        if (customerId == ConflictingCustomer) return (OpenAccountError)new ConcurrencyConflictError();
+        if (customerId == ConflictingCustomer)
+            return (OpenAccountError)new ConcurrencyConflictError();
+
         return new OpenAccountResponse { AccountId = opened.Value };
     }
 

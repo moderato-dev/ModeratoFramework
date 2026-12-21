@@ -16,8 +16,9 @@ public static class AccountOperations
 }
 
 // Banking.Application/Accounts/AccountAuthorizationHandler.cs — One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler (scoped).
-public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
-    : AuthorizationHandler<OperationAuthorizationRequirement, Account>
+public sealed class AccountAuthorizationHandler(
+    ICustomerRepository customers
+) : AuthorizationHandler<OperationAuthorizationRequirement, Account>
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement, Account resource)
@@ -38,7 +39,8 @@ public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     public async Task<Result<AccountResponse, AccountErrors.NotFound>> HandleAsync(AccountId accountId, CancellationToken cancellationToken)
     {

@@ -4,7 +4,9 @@ namespace Moderato.Testing.Integration.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class ADatabasePerTestClass(MigratedDatabase fixture) : IClassFixture<MigratedDatabase>
+public sealed class ADatabasePerTestClass(
+    MigratedDatabase fixture
+) : IClassFixture<MigratedDatabase>
 {
     private string ConnectionString => fixture.Database.ConnectionString;
 

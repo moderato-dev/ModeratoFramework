@@ -47,7 +47,10 @@ public static class ResultHttpExtensions
         where TError : notnull
     {
         ArgumentNullException.ThrowIfNull(result);
-        return (await result.ConfigureAwait(false)).Match(() => TypedResults.NoContent(), error ?? Problems.From);
+        return (await result.ConfigureAwait(false)).Match(
+            success: () => TypedResults.NoContent(),
+            failure: error ?? Problems.From
+        );
     }
 
     /// <summary>What <paramref name="success"/> makes of the value (e.g. <c>TypedResults.Ok(x).WithETag(...)</c>); an error → its problem.</summary>
@@ -64,6 +67,9 @@ public static class ResultHttpExtensions
     {
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(success);
-        return (await result.ConfigureAwait(false)).Match(success, error ?? Problems.From);
+        return (await result.ConfigureAwait(false)).Match(
+            success: success,
+            failure: error ?? Problems.From
+        );
     }
 }

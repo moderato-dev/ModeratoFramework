@@ -55,6 +55,7 @@ public static class BffEndpointRouteBuilderExtensions
         var signInScheme = scheme ?? signInSchemes.FirstOrDefault() ?? BffDefaults.OpenIdConnectScheme;
         if (!signInSchemes.Contains(signInScheme, StringComparer.Ordinal))
             return Problems.Create(StatusCodes.Status400BadRequest, BffProblemCodes.UnknownSignInScheme, "The scheme is not one of the sign-in schemes of /bff/schemes.");
+
         if (IsSignedIn(context.User))
             return TypedResults.LocalRedirect(target);
 
@@ -134,7 +135,8 @@ public static class BffEndpointRouteBuilderExtensions
     private static async Task<IResult> Logout(HttpContext context, IAuthenticationSchemeProvider schemes, string? sid, string? returnUrl)
     {
         var target = LocalPath(returnUrl);
-        if (!IsSignedIn(context.User)) return TypedResults.LocalRedirect(target);
+        if (!IsSignedIn(context.User))
+            return TypedResults.LocalRedirect(target);
 
         var sessionId = context.User.FindFirst(BffDefaults.SessionIdClaimType)?.Value;
         if (sessionId is null || sid is null
@@ -153,7 +155,8 @@ public static class BffEndpointRouteBuilderExtensions
     {
         context.Response.Headers.CacheControl = "no-store";
         var user = context.User;
-        if (!IsSignedIn(user)) return TypedResults.Unauthorized();
+        if (!IsSignedIn(user))
+            return TypedResults.Unauthorized();
 
         var sub = user.FindFirst(BffClaims.Subject)?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         var sessionId = user.FindFirst(BffDefaults.SessionIdClaimType)?.Value ?? "";

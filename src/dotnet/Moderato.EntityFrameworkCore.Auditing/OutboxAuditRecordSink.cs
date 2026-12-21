@@ -10,7 +10,9 @@ namespace Moderato.EntityFrameworkCore.Auditing;
 /// transaction as the change), partitioned per entity so one object's records arrive in order.
 /// </summary>
 /// <typeparam name="TDbContext">The module's DbContext: makes the published CLR type unique per module.</typeparam>
-internal sealed class OutboxAuditRecordSink<TDbContext>(IOutbox outbox) : IAuditRecordSink
+internal sealed class OutboxAuditRecordSink<TDbContext>(
+    IOutbox outbox
+) : IAuditRecordSink
     where TDbContext : DbContext
 {
     public void Add(AuditRecord record)

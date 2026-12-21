@@ -11,7 +11,9 @@ namespace Moderato.Testing.Integration.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class ReadingTheOutbox(OutboxDatabase database) : IClassFixture<OutboxDatabase>
+public sealed class ReadingTheOutbox(
+    OutboxDatabase database
+) : IClassFixture<OutboxDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -43,7 +45,9 @@ public sealed class ReadingTheOutbox(OutboxDatabase database) : IClassFixture<Ou
 }
 
 /// <summary>A module database with the framework's outbox tables in schema <c>orders</c>.</summary>
-public sealed class OutboxDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class OutboxDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public Task InsertAsync(long sequence, string type, string body) => Sql.ExecuteAsync(Database.ConnectionString, $"""
         INSERT orders.{OutboxTables.OutboxTableName} ([Sequence], MessageId, [Type], [Source], OccurredAt, Body, Headers, FailedAttempts, RetryAt)

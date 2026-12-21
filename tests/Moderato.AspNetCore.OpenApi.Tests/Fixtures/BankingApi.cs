@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.StronglyTypedValues;
 using Moderato.Modularity;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.OpenApi.Tests.Fixtures;
 

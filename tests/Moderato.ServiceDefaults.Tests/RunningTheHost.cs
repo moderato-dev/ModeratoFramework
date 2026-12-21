@@ -120,14 +120,17 @@ public sealed class RunningTheHost
     {
         var hosts = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => TestHost.StartAsync(), TestContext.Current.CancellationToken)));
 
-        foreach (var host in hosts) await host.DisposeAsync();
+        foreach (var host in hosts)
+            await host.DisposeAsync();
         Assert.Equal(8, hosts.Length);
     }
 }
 
 public sealed class Scoped;
 
-public sealed class SingletonHoldingScoped(Scoped scoped)
+public sealed class SingletonHoldingScoped(
+    Scoped scoped
+)
 {
     public Scoped Scoped { get; } = scoped;
 }

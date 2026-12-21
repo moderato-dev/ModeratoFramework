@@ -1,15 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.StronglyTypedValues;
-using Moderato.MultiTenancy;
 using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Example;
 
 /// <summary>The module's registration (<c>AddBankingDatabase</c>) on a test database.</summary>
-public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class BankingDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     private ServiceProvider? _services;
 
@@ -17,7 +19,8 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
     {
         _services ??= AddBankingDatabase(new ServiceCollection(), Database.ConnectionString).BuildServiceProvider(validateScopes: true);
         var scope = _services.CreateAsyncScope();
-        if (tenantId is { } tenant) scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant);
+        if (tenantId is { } tenant)
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant);
         return scope;
     }
 
@@ -41,7 +44,8 @@ public sealed class BankingDatabase(TestSqlServer sqlServer) : DatabaseFixture(s
 
     protected override async ValueTask DisposeAsyncCore()
     {
-        if (_services is not null) await _services.DisposeAsync();
+        if (_services is not null)
+            await _services.DisposeAsync();
         await base.DisposeAsyncCore();
     }
 }

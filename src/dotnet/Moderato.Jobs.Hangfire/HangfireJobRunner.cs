@@ -10,7 +10,9 @@ namespace Moderato.Jobs.Hangfire;
 /// </summary>
 /// <param name="executor">The job runtime.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed class HangfireJobRunner(IJobExecutor executor)
+public sealed class HangfireJobRunner(
+    IJobExecutor executor
+)
 {
     internal const string OutcomeItem = "Moderato.Outcome";
 

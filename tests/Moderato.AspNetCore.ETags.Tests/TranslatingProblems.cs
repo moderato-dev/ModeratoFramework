@@ -78,8 +78,10 @@ public sealed class TranslatingProblems
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
-        if (isModeratoProblemDetails) builder.Services.AddModeratoProblemDetails();
-        else builder.Services.AddProblemDetails();
+        if (isModeratoProblemDetails)
+            builder.Services.AddModeratoProblemDetails();
+        else
+            builder.Services.AddProblemDetails();
         builder.Services.AddModeratoETags();
 
         var app = builder.Build();

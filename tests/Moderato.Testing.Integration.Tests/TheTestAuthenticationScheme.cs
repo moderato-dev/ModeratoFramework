@@ -16,7 +16,8 @@ public sealed class TheTestAuthenticationScheme
         services.AddModeratoTestAuthentication();
         await using var provider = services.BuildServiceProvider();
         var context = new DefaultHttpContext { RequestServices = provider };
-        if (userId is not null) context.Request.Headers[TestAuthenticationHeaders.UserId] = userId;
+        if (userId is not null)
+            context.Request.Headers[TestAuthenticationHeaders.UserId] = userId;
         return await context.AuthenticateAsync();
     }
 

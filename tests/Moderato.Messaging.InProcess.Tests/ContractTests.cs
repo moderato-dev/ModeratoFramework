@@ -20,7 +20,9 @@ public sealed class InProcessTransport : MessageTransportContract
 
     protected override void UseStores(ModuleMessagingBuilder messaging) => messaging.UseInMemoryStores();
 
-    private sealed class ContractHost(IHost host) : IMessagingContractHost
+    private sealed class ContractHost(
+        IHost host
+    ) : IMessagingContractHost
     {
         public IServiceProvider Services => host.Services;
 
@@ -39,7 +41,9 @@ public sealed class AnInMemoryOutboxStore : OutboxStoreContract
         Task.FromResult<IOutboxStoreFixture>(new Fixture(new InMemoryOutboxStore(time)));
 
     // One shared store: memory has no units of work, every "scope" sees the same messages at once.
-    private sealed class Fixture(InMemoryOutboxStore store) : IOutboxStoreFixture
+    private sealed class Fixture(
+        InMemoryOutboxStore store
+    ) : IOutboxStoreFixture
     {
         public IOutboxStore OpenStore() => store;
 
@@ -54,7 +58,9 @@ public sealed class AnInMemoryInboxStore : InboxStoreContract
 {
     protected override Task<IInboxStoreFixture> CreateFixtureAsync() => Task.FromResult<IInboxStoreFixture>(new Fixture(new InMemoryInboxStore()));
 
-    private sealed class Fixture(InMemoryInboxStore store) : IInboxStoreFixture
+    private sealed class Fixture(
+        InMemoryInboxStore store
+    ) : IInboxStoreFixture
     {
         public IInboxStore OpenStore() => store;
 

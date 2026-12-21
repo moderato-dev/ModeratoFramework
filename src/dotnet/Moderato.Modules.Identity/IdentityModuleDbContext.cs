@@ -9,7 +9,9 @@ namespace Moderato.Modules.Identity;
 /// in schema <c>identity</c>. No Identity roles: roles come from the app's one role source (ADR-0036). Login keys are sized to
 /// fit a SQL Server index key and an OpenID Connect subject (logins of other schemes: #165).
 /// </summary>
-internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbContext> options) : IdentityUserContext<IdentityUser>(options)
+internal sealed class IdentityModuleDbContext(
+    DbContextOptions<IdentityModuleDbContext> options
+) : IdentityUserContext<IdentityUser>(options)
 {
     protected override void OnModelCreating(ModelBuilder builder)
     {

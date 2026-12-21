@@ -32,19 +32,24 @@ public sealed partial class TranslatingIntoTheAppLanguages
             var present = LanguageFiles(folder);
             if (present.Count == 0)
                 continue;
+
             var source = present.Contains(languages[0]) ? languages[0] : languages.FirstOrDefault(present.Contains) ?? present.Order(StringComparer.Ordinal).First();
             foreach (var language in languages.Except(present))
             {
                 var file = Path.Combine(folder, $"{language}.json");
-                if (isWriting) WriteFromBase(Path.Combine(folder, $"{source}.json"), file);
-                else problems.Add($"missing {Path.GetRelativePath(root, file)}");
+                if (isWriting)
+                    WriteFromBase(Path.Combine(folder, $"{source}.json"), file);
+                else
+                    problems.Add($"missing {Path.GetRelativePath(root, file)}");
             }
 
             foreach (var language in present.Except(languages))
             {
                 var file = Path.Combine(folder, $"{language}.json");
-                if (isWriting) File.Delete(file);
-                else problems.Add($"{Path.GetRelativePath(root, file)}: '{language}' is not in languages.json");
+                if (isWriting)
+                    File.Delete(file);
+                else
+                    problems.Add($"{Path.GetRelativePath(root, file)}: '{language}' is not in languages.json");
             }
 
             problems.AddRange(SyncLoaders(root, folder, languages, source, isWriting));
@@ -60,19 +65,24 @@ public sealed partial class TranslatingIntoTheAppLanguages
         var i18n = Path.Combine(Path.GetDirectoryName(folder)!, "i18n.ts");
         if (!File.Exists(i18n))
             yield break;
+
         var lines = File.ReadAllLines(i18n).ToList();
         var loaders = lines.Select((line, index) => (Match: LoaderLine().Match(line), Index: index)).Where(l => l.Match.Success).ToList();
         if (loaders.Count == 0)
             yield break;
+
         var listed = loaders.Select(l => l.Match.Groups["language"].Value).ToHashSet(StringComparer.Ordinal);
         var missing = languages.Where(language => !listed.Contains(language)).ToList();
         var extra = listed.Where(language => !languages.Contains(language)).ToList();
         if (missing.Count == 0 && extra.Count == 0)
             yield break;
+
         if (!isWriting)
         {
-            foreach (var language in missing) yield return $"{Path.GetRelativePath(root, i18n)} does not load {language}.json";
-            foreach (var language in extra) yield return $"{Path.GetRelativePath(root, i18n)} loads {language}.json: '{language}' is not in languages.json";
+            foreach (var language in missing)
+                yield return $"{Path.GetRelativePath(root, i18n)} does not load {language}.json";
+            foreach (var language in extra)
+                yield return $"{Path.GetRelativePath(root, i18n)} loads {language}.json: '{language}' is not in languages.json";
             yield break;
         }
 
@@ -98,6 +108,7 @@ public sealed partial class TranslatingIntoTheAppLanguages
     {
         if (!LanguageTag().IsMatch(name))
             return false;
+
         try
         {
             _ = CultureInfo.GetCultureInfo(name, predefinedOnly: true);
@@ -121,6 +132,7 @@ public sealed partial class TranslatingIntoTheAppLanguages
     {
         if (node is not JsonObject json)
             return;
+
         foreach (var key in json.Select(property => property.Key).Where(key => key.StartsWith('@', StringComparison.Ordinal)).ToList())
             json.Remove(key);
         foreach (var (_, child) in json)

@@ -10,7 +10,9 @@ namespace ModeratoApp.ConventionTests;
 /// registry: a module that publishes or subscribes to a new message type must regenerate it. Regenerate (path relative to the app root):
 /// <c>MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test --project tests/ModeratoApp.ConventionTests</c>
 /// </summary>
-public sealed class ProvisioningTheServiceBusEmulator(AppHost host) : IClassFixture<AppHost>
+public sealed class ProvisioningTheServiceBusEmulator(
+    AppHost host
+) : IClassFixture<AppHost>
 {
     [Fact]
     public async Task The_emulator_config_in_compose_holds_every_topic_and_subscription_of_the_modules()

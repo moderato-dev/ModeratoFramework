@@ -57,12 +57,17 @@ public sealed class PatchingThroughAnEndpoint : IAsyncLifetime
     // One line per step: current values → patched copy → handler. The ProblemDetails package's factory replaces the inline problems.
     private IResult PatchAccountEndpoint(long accountId, JsonPatchDocument<AccountPatch> patch) =>
         patch.ApplyWithTests(_stored).Match<IResult>(
-            patched => { _stored = patched; return TypedResults.Ok(patched); },
-            error => error switch
+            success: patched =>
+            {
+                _stored = patched;
+                return TypedResults.Ok(patched);
+            },
+            failure: error => error switch
             {
                 PatchConflictError e => Problem(StatusCodes.Status409Conflict, e.Code, new() { ["fields"] = e.Fields }),
                 InvalidPatchError e => Problem(StatusCodes.Status400BadRequest, e.Code, new() { ["path"] = e.Path, ["reason"] = e.Reason }),
-            });
+            }
+        );
 
     private static ProblemHttpResult Problem(int status, string code, Dictionary<string, object?> parameters) =>
         TypedResults.Problem(statusCode: status, extensions: new Dictionary<string, object?> { ["code"] = code, ["parameters"] = parameters });

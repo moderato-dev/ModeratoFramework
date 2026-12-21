@@ -217,7 +217,9 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
     }
 
     /// <summary>Loses the first "sent" update, as if the process died right after the transport confirmed.</summary>
-    private sealed class CrashingOutboxStore(IOutboxStore inner) : IOutboxStore
+    private sealed class CrashingOutboxStore(
+        IOutboxStore inner
+    ) : IOutboxStore
     {
         private int _hasCrashed;
 

@@ -18,7 +18,8 @@ namespace Banking.Application.Accounts;
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,
-    IAuthorizationService authorization)
+    IAuthorizationService authorization
+)
 {
     /// <summary>Reads the account.</summary>
     /// <param name="accountId">The ID.</param>

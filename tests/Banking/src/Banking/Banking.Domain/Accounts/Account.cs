@@ -68,6 +68,7 @@ public sealed class Account : AggregateRoot
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
+
         if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
             return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
 
@@ -83,7 +84,9 @@ public sealed class Account : AggregateRoot
     /// <returns>Success, or <see cref="AccountErrors.Closed"/>.</returns>
     public Result<AccountErrors.Closed> Deposit(Amount amount) // no value: Result<TError>
     {
-        if (IsClosed) return new AccountErrors.Closed(Id); // single error type: no cast
+        if (IsClosed)
+            return new AccountErrors.Closed(Id); // single error type: no cast
+
         Balance += amount.Value;
         return Result.Ok();
     }
@@ -94,10 +97,15 @@ public sealed class Account : AggregateRoot
     /// <returns>Success, or the rule it breaks.</returns>
     public Result<WithdrawRuleError> Withdraw(Amount amount)
     {
-        if (IsClosed) return (WithdrawRuleError)new AccountErrors.Closed(Id);
+        if (IsClosed)
+            return (WithdrawRuleError)new AccountErrors.Closed(Id);
+
         if (amount.Value > WithdrawalLimit.Value)
             return (WithdrawRuleError)new AccountErrors.WithdrawalLimitExceeded(WithdrawalLimit.Value, amount.Value);
-        if (amount.Value > Balance) return (WithdrawRuleError)new AccountErrors.InsufficientFunds(Balance, amount.Value);
+
+        if (amount.Value > Balance)
+            return (WithdrawRuleError)new AccountErrors.InsufficientFunds(Balance, amount.Value);
+
         Balance -= amount.Value;
         return Result.Ok();
     }
@@ -107,7 +115,9 @@ public sealed class Account : AggregateRoot
     /// <returns>Success, or <see cref="AccountErrors.Closed"/>.</returns>
     public Result<AccountErrors.Closed> Rename(AccountName name)
     {
-        if (IsClosed) return new AccountErrors.Closed(Id);
+        if (IsClosed)
+            return new AccountErrors.Closed(Id);
+
         Name = name;
         return Result.Ok();
     }
@@ -117,7 +127,9 @@ public sealed class Account : AggregateRoot
     /// <returns>Success, or <see cref="AccountErrors.Closed"/>.</returns>
     public Result<AccountErrors.Closed> ChangeWithdrawalLimit(WithdrawalLimit limit)
     {
-        if (IsClosed) return new AccountErrors.Closed(Id);
+        if (IsClosed)
+            return new AccountErrors.Closed(Id);
+
         WithdrawalLimit = limit;
         return Result.Ok();
     }
@@ -126,7 +138,9 @@ public sealed class Account : AggregateRoot
     /// <returns>Success, or <see cref="AccountErrors.NotEmpty"/>.</returns>
     public Result<AccountErrors.NotEmpty> Close()
     {
-        if (Balance != 0m) return new AccountErrors.NotEmpty(Balance);
+        if (Balance != 0m)
+            return new AccountErrors.NotEmpty(Balance);
+
         IsClosed = true;
         return Result.Ok();
     }
@@ -137,7 +151,9 @@ public sealed class Account : AggregateRoot
     /// </summary>
     public void PayWelcomeBonus()
     {
-        if (IsWelcomeBonusPaid || IsClosed) return;
+        if (IsWelcomeBonusPaid || IsClosed)
+            return;
+
         Balance += AccountConstants.WelcomeBonus;
         IsWelcomeBonusPaid = true;
     }

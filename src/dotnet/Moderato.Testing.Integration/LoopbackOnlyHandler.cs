@@ -5,12 +5,16 @@ namespace Moderato.Testing.Integration;
 /// (a local stub server) go through; any other host is refused at once. A real call from a test would fail transiently, and the
 /// client's retry backoff runs on the fake clock nobody advances: the test would hang instead of failing.
 /// </summary>
-internal sealed class LoopbackOnlyHandler(string clientName, HttpMessageHandler network) : DelegatingHandler(network)
+internal sealed class LoopbackOnlyHandler(
+    string clientName,
+    HttpMessageHandler network
+) : DelegatingHandler(network)
 {
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request.RequestUri is { IsAbsoluteUri: true, IsLoopback: true }) return base.SendAsync(request, cancellationToken);
+        if (request.RequestUri is { IsAbsoluteUri: true, IsLoopback: true })
+            return base.SendAsync(request, cancellationToken);
 
         var target = request.RequestUri is { IsAbsoluteUri: true } uri ? uri.GetLeftPart(UriPartial.Authority) : request.RequestUri?.ToString();
         throw new InvalidOperationException(

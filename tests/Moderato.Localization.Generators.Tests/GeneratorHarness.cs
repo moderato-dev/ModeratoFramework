@@ -61,7 +61,10 @@ internal static class GeneratorHarness
         ];
     }
 
-    private sealed class InMemoryText(string path, string content) : AdditionalText
+    private sealed class InMemoryText(
+        string path,
+        string content
+    ) : AdditionalText
     {
         private readonly SourceText _text = SourceText.From(content);
 
@@ -71,7 +74,9 @@ internal static class GeneratorHarness
     }
 
     /// <summary>What the package props make visible: <c>build_property.ModeratoBaseLanguage</c>.</summary>
-    private sealed class OptionsProvider(string? baseLanguage) : AnalyzerConfigOptionsProvider
+    private sealed class OptionsProvider(
+        string? baseLanguage
+    ) : AnalyzerConfigOptionsProvider
     {
         public override AnalyzerConfigOptions GlobalOptions { get; } = new Options(baseLanguage);
 
@@ -79,7 +84,9 @@ internal static class GeneratorHarness
 
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => Options.Empty;
 
-        private sealed class Options(string? baseLanguage) : AnalyzerConfigOptions
+        private sealed class Options(
+            string? baseLanguage
+        ) : AnalyzerConfigOptions
         {
             public static readonly Options Empty = new(null);
 

@@ -30,6 +30,7 @@ public sealed class InMemoryAppUserStore : IAppUserStore
         {
             if (_logins.ContainsKey((login.LoginProvider, login.ProviderKey)))
                 return ValueTask.FromResult(false);
+
             if (!_users.TryAdd(user.Id, user))
                 throw new InvalidOperationException($"App user {user.Id} exists already.");
 

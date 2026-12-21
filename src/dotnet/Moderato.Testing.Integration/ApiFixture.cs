@@ -11,7 +11,9 @@ namespace Moderato.Testing.Integration;
 /// </summary>
 /// <typeparam name="TEntryPoint">A type in the app's entry assembly, usually <c>Program</c>.</typeparam>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
-public abstract class ApiFixture<TEntryPoint>(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public abstract class ApiFixture<TEntryPoint>(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
     where TEntryPoint : class
 {
     private ModeratoWebApplicationFactory<TEntryPoint>? _factory;
@@ -108,7 +110,8 @@ public abstract class ApiFixture<TEntryPoint>(TestSqlServer sqlServer) : Databas
     /// <returns>A task that completes when both are gone.</returns>
     protected override async ValueTask DisposeAsyncCore()
     {
-        if (_factory is not null) await _factory.DisposeAsync().ConfigureAwait(false);
+        if (_factory is not null)
+            await _factory.DisposeAsync().ConfigureAwait(false);
         await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 }

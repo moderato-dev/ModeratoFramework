@@ -110,7 +110,9 @@ internal sealed class ModeratoIdentityOptionsValidator : IValidateOptions<Modera
 /// configuration says): otherwise the host refuses to start.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
-internal sealed class PersonaEnvironmentValidator(IHostEnvironment environment) : IValidateOptions<ModeratoIdentityOptions>
+internal sealed class PersonaEnvironmentValidator(
+    IHostEnvironment environment
+) : IValidateOptions<ModeratoIdentityOptions>
 {
     public ValidateOptionsResult Validate(string? name, ModeratoIdentityOptions options)
     {
@@ -133,7 +135,10 @@ internal sealed class AppUserSignInSchemes
 
 /// <summary>Every BFF sign-in scheme must go through the app users: an additional sign-in scheme that does not stops the host at start.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
-internal sealed class AppUserSignInSchemesValidator(IOptions<BffOptions> bff, IOptions<AppUserSignInSchemes> schemes) : IValidateOptions<ModeratoIdentityOptions>
+internal sealed class AppUserSignInSchemesValidator(
+    IOptions<BffOptions> bff,
+    IOptions<AppUserSignInSchemes> schemes
+) : IValidateOptions<ModeratoIdentityOptions>
 {
     public ValidateOptionsResult Validate(string? name, ModeratoIdentityOptions options)
     {

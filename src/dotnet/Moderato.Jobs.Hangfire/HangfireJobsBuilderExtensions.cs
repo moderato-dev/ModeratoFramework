@@ -71,7 +71,9 @@ public static class HangfireJobsBuilderExtensions
     private static ILogger<T> Logger<T>(IServiceProvider provider) =>
         (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<T>();
 
-    private sealed class DashboardClientFactory(HangfireJobsStorage storage) : IBackgroundJobClientFactory
+    private sealed class DashboardClientFactory(
+        HangfireJobsStorage storage
+    ) : IBackgroundJobClientFactory
     {
         public IBackgroundJobClient GetClient(JobStorage jobStorage) =>
             ReferenceEquals(jobStorage, storage.Storage) ? storage.Client : new BackgroundJobClient(jobStorage, storage.Filters);

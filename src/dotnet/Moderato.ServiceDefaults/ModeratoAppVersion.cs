@@ -12,7 +12,9 @@ public static class ModeratoAppVersion
     internal static string? OfEntryAssembly()
     {
         var informational = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (string.IsNullOrWhiteSpace(informational)) return null;
+        if (string.IsNullOrWhiteSpace(informational))
+            return null;
+
         var metadata = informational.IndexOf('+', StringComparison.Ordinal);
         return metadata < 0 ? informational : informational[..metadata];
     }

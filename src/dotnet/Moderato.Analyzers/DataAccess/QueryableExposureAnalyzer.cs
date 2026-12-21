@@ -36,7 +36,11 @@ public sealed class QueryableExposureAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    private sealed class Analysis(INamedTypeSymbol queryable, INamedTypeSymbol? queryableOfT, ModuleLayer? layer)
+    private sealed class Analysis(
+        INamedTypeSymbol queryable,
+        INamedTypeSymbol? queryableOfT,
+        ModuleLayer? layer
+    )
     {
         public void Analyze(SymbolAnalysisContext context)
         {
@@ -66,12 +70,16 @@ public sealed class QueryableExposureAnalyzer : DiagnosticAnalyzer
             var type = member.ContainingType;
             if (type is null)
                 return null;
+
             if (type.Name.EndsWith("Repository", StringComparison.Ordinal))
                 return "a repository";
+
             if (layer == ModuleLayer.Domain && type.TypeKind == TypeKind.Interface)
                 return "a domain port";
+
             if (layer == ModuleLayer.ApplicationContracts && IsPublicApi(member))
                 return "a public contract";
+
             return null;
         }
 
@@ -118,6 +126,7 @@ public sealed class QueryableExposureAnalyzer : DiagnosticAnalyzer
         {
             if (depth > MaxTypeDepth)
                 return false;
+
             if (IsQueryable(type))
                 return true;
 

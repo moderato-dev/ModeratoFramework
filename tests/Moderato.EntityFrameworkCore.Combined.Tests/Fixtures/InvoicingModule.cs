@@ -20,8 +20,11 @@ public sealed class InvoiceRow
 }
 
 /// <summary>The consuming module's DbContext: tenant isolation and its own inbox.</summary>
-public sealed class InvoicingDbContext(DbContextOptions<InvoicingDbContext> options, ITenantContext tenantContext)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class InvoicingDbContext(
+    DbContextOptions<InvoicingDbContext> options,
+    ITenantContext tenantContext
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     public const string Schema = "invoicing";
 
@@ -43,7 +46,9 @@ public sealed class InvoicingDbContext(DbContextOptions<InvoicingDbContext> opti
 }
 
 /// <summary>Invoices placed orders: its handler's save commits the invoice and the inbox row.</summary>
-public sealed class CreateInvoice(InvoicingDbContext db) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
+public sealed class CreateInvoice(
+    InvoicingDbContext db
+) : IIntegrationEventHandler<OrderPlacedIntegrationEvent>
 {
     public async Task<MessageOutcome> HandleAsync(OrderPlacedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {
@@ -64,7 +69,10 @@ public sealed class AuditProbe
 }
 
 /// <summary>Stands in for the central audit module.</summary>
-public sealed class ProbeAuditRecord(AuditProbe probe, ITenantContext tenantContext) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
+public sealed class ProbeAuditRecord(
+    AuditProbe probe,
+    ITenantContext tenantContext
+) : IIntegrationEventHandler<AuditRecordedIntegrationEvent>
 {
     public Task<MessageOutcome> HandleAsync(AuditRecordedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
     {

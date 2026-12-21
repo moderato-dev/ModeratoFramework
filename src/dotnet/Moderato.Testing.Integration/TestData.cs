@@ -26,9 +26,12 @@ public static class TestData
     // FNV-1a: string.GetHashCode differs per process, this does not.
     private static int SeedFor(string? scope)
     {
-        if (scope is null) return Seed;
+        if (scope is null)
+            return Seed;
+
         var hash = 2166136261u;
-        foreach (var character in scope) hash = (hash ^ character) * 16777619u;
+        foreach (var character in scope)
+            hash = (hash ^ character) * 16777619u;
         return Seed ^ (int)hash;
     }
 }

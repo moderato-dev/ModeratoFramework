@@ -9,7 +9,10 @@ namespace Moderato.Migrations;
 /// <param name="migrations">The module's static class with <c>public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null)</c>.</param>
 /// <param name="connectionStringName">The module's database (<c>&lt;M&gt;Names.ConnectionStringName</c>).</param>
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
-public sealed class ModuleMigrationsAssemblyAttribute(Type migrations, string connectionStringName) : Attribute
+public sealed class ModuleMigrationsAssemblyAttribute(
+    Type migrations,
+    string connectionStringName
+) : Attribute
 {
     /// <summary>The module's static class with <c>MigrateUp(string, ILoggerFactory?)</c>.</summary>
     public Type Migrations { get; } = migrations;

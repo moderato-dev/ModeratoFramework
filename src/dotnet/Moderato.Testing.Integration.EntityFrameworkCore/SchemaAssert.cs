@@ -202,14 +202,16 @@ public static class SchemaAssert
     {
         var connection = context.Database.GetDbConnection();
         var isOpenedHere = connection.State != ConnectionState.Open;
-        if (isOpenedHere) await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        if (isOpenedHere)
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             var schema = new DatabaseSchema();
             await ReadAsync(connection, ColumnsQuery, reader =>
             {
                 var key = $"{reader.GetString(0)}.{reader.GetString(1)}";
-                if (!schema.Columns.TryGetValue(key, out var table)) schema.Columns[key] = table = new Dictionary<string, DatabaseColumn>(Names);
+                if (!schema.Columns.TryGetValue(key, out var table))
+                    schema.Columns[key] = table = new Dictionary<string, DatabaseColumn>(Names);
                 var column = DatabaseColumn.Read(reader);
                 table[column.Name] = column;
             }, cancellationToken).ConfigureAwait(false);
@@ -219,12 +221,14 @@ public static class SchemaAssert
             {
                 var table = $"{reader.GetString(0)}.{reader.GetString(1)}";
                 var key = $"{table}.{reader.GetString(2)}";
-                if (!indexes.TryGetValue(key, out var index)) indexes[key] = index = (table, reader.GetInt32(3) == 1, []);
+                if (!indexes.TryGetValue(key, out var index))
+                    indexes[key] = index = (table, reader.GetInt32(3) == 1, []);
                 index.Columns.Add(reader.GetString(4));
             }, cancellationToken).ConfigureAwait(false);
             foreach (var (table, isPrimaryKey, columns) in indexes.Values)
             {
-                if (!schema.UniqueIndexes.TryGetValue(table, out var list)) schema.UniqueIndexes[table] = list = [];
+                if (!schema.UniqueIndexes.TryGetValue(table, out var list))
+                    schema.UniqueIndexes[table] = list = [];
                 list.Add(new DatabaseUniqueIndex(isPrimaryKey, Columns(columns)));
             }
 
@@ -235,7 +239,8 @@ public static class SchemaAssert
         }
         finally
         {
-            if (isOpenedHere) await connection.CloseAsync().ConfigureAwait(false);
+            if (isOpenedHere)
+                await connection.CloseAsync().ConfigureAwait(false);
         }
     }
 
@@ -250,7 +255,8 @@ public static class SchemaAssert
             var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             await using (reader.ConfigureAwait(false))
             {
-                while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false)) read(reader);
+                while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                    read(reader);
             }
         }
     }

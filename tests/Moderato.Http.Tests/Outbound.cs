@@ -7,7 +7,9 @@ using Microsoft.Extensions.Time.Testing;
 namespace Moderato.Http.Tests;
 
 /// <summary>The adapter's typed client.</summary>
-public sealed class PaymentsClient(HttpClient http)
+public sealed class PaymentsClient(
+    HttpClient http
+)
 {
     public HttpClient Http { get; } = http;
 }
@@ -44,7 +46,8 @@ internal sealed class Outbound : IAsyncDisposable
         var network = new ScriptedHandler();
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var host = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = environment });
-        if (configuration is not null) host.Configuration.AddInMemoryCollection(configuration);
+        if (configuration is not null)
+            host.Configuration.AddInMemoryCollection(configuration);
         host.Services.AddSingleton<TimeProvider>(time);
         var client = host.Services.AddModeratoHttpClient<PaymentsClient>(ClientName, options =>
         {

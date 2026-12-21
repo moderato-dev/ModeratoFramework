@@ -12,7 +12,9 @@ namespace Moderato.EntityFrameworkCore.Combined.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClassFixture<OrdersDatabase>
+public sealed class MappingTheAggregateDirectly(
+    OrdersDatabase database
+) : IClassFixture<OrdersDatabase>
 {
     private static readonly DateTimeOffset Opened = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
@@ -120,7 +122,8 @@ public sealed class MappingTheAggregateDirectly(OrdersDatabase database) : IClas
         app.InTenantAsync("acme", async (db, _) =>
         {
             var basket = Basket.Open(customer);
-            for (var i = 1; i <= lines; i++) basket.Add($"Product {i}", i);
+            for (var i = 1; i <= lines; i++)
+                basket.Add($"Product {i}", i);
             (await db.SaveAggregateAsync(basket, Token)).AssertSuccess();
             return (basket.Id, basket.Version);
         });

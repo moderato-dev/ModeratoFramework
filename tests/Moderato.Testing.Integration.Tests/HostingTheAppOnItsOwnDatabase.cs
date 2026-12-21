@@ -6,7 +6,9 @@ namespace Moderato.Testing.Integration.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixture<TestAppApi>
+public sealed class HostingTheAppOnItsOwnDatabase(
+    TestAppApi api
+) : IClassFixture<TestAppApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

@@ -26,8 +26,8 @@ internal sealed class PersonaAuthenticationHandler(
     ILoggerFactory logger,
     UrlEncoder encoder,
     PersonaCatalog personas,
-    IOptions<TenantResolutionOptions> tenancy)
-    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    IOptions<TenantResolutionOptions> tenancy
+) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
 
@@ -40,8 +40,10 @@ internal sealed class PersonaAuthenticationHandler(
         }
 
         var claims = new List<Claim> { new("sub", persona.Id), new(BffClaimNames.Name, persona.Name) };
-        if (persona.Email is { Length: > 0 } email) claims.Add(new Claim(BffClaimNames.Email, email));
-        if (persona.Tenant is { Length: > 0 } tenant) claims.Add(new Claim(tenancy.Value.ClaimType, tenant));
+        if (persona.Email is { Length: > 0 } email)
+            claims.Add(new Claim(BffClaimNames.Email, email));
+        if (persona.Tenant is { Length: > 0 } tenant)
+            claims.Add(new Claim(tenancy.Value.ClaimType, tenant));
         var signIn = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, BffClaimNames.Name, ClaimTypes.Role));
 
         var appUsers = Context.RequestServices.GetRequiredService<AppUserSignIn>();
@@ -63,7 +65,10 @@ internal sealed class PersonaAuthenticationHandler(
 
 /// <summary>The personas of <see cref="PersonaOptions.File"/>, read once.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection, authentication or System.Text.Json.")]
-internal sealed class PersonaCatalog(IHostEnvironment environment, IOptions<ModeratoIdentityOptions> options)
+internal sealed class PersonaCatalog(
+    IHostEnvironment environment,
+    IOptions<ModeratoIdentityOptions> options
+)
 {
     private readonly Lazy<Dictionary<string, Persona>> _personas = new(() => Read(Path.Combine(environment.ContentRootPath, options.Value.Personas.File)));
 

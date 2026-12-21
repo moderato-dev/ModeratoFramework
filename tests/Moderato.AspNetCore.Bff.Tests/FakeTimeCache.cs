@@ -4,7 +4,9 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>An <see cref="IDistributedCache"/> that expires entries on the test's clock, and shows what it holds.</summary>
-internal sealed class FakeTimeCache(TimeProvider time) : IDistributedCache
+internal sealed class FakeTimeCache(
+    TimeProvider time
+) : IDistributedCache
 {
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
 
@@ -16,7 +18,9 @@ internal sealed class FakeTimeCache(TimeProvider time) : IDistributedCache
 
     private byte[]? Read(string key)
     {
-        if (!_entries.TryGetValue(key, out var entry)) return null;
+        if (!_entries.TryGetValue(key, out var entry))
+            return null;
+
         var now = time.GetUtcNow();
         if (entry.Absolute <= now || now - entry.LastAccess >= entry.Sliding)
         {

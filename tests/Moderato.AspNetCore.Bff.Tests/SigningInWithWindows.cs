@@ -6,8 +6,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -204,7 +204,9 @@ public sealed class SigningInWithWindows
         {
         }
 
-        private sealed class Recorder(List<(int EventId, string Text)> messages) : ILogger
+        private sealed class Recorder(
+            List<(int EventId, string Text)> messages
+        ) : ILogger
         {
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
@@ -224,8 +226,11 @@ public sealed class SigningInWithWindows
     /// HTTP.sys, where Negotiate hands the server's Windows user over as is.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
-    private sealed class StubNegotiateHandler(IOptionsMonitor<NegotiateOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-        : AuthenticationHandler<NegotiateOptions>(options, logger, encoder)
+    private sealed class StubNegotiateHandler(
+        IOptionsMonitor<NegotiateOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder
+    ) : AuthenticationHandler<NegotiateOptions>(options, logger, encoder)
     {
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {

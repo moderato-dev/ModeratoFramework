@@ -1,7 +1,9 @@
 namespace Moderato.Context;
 
 /// <summary>Runs the registered carriers in registration order.</summary>
-internal sealed class ContextPropagator(IEnumerable<IContextCarrier> carriers) : IContextPropagator
+internal sealed class ContextPropagator(
+    IEnumerable<IContextCarrier> carriers
+) : IContextPropagator
 {
     private readonly IContextCarrier[] _carriers = [.. carriers];
 
@@ -46,7 +48,9 @@ internal sealed class ContextPropagator(IEnumerable<IContextCarrier> carriers) :
         }
     }
 
-    private sealed class Restored(Stack<IDisposable> restored) : IDisposable
+    private sealed class Restored(
+        Stack<IDisposable> restored
+    ) : IDisposable
     {
         public void Dispose() => UndoAll(restored);
     }

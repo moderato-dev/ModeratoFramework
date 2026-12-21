@@ -13,7 +13,9 @@ public sealed class OrderRow
 }
 
 /// <summary>The orders module's DbContext: its own schema, the default string length, the aggregate and the outbox/inbox tables.</summary>
-public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbContext(options)
+public sealed class OrdersDbContext(
+    DbContextOptions<OrdersDbContext> options
+) : DbContext(options)
 {
     public const string Schema = "orders";
 
@@ -49,7 +51,9 @@ public sealed class ShipmentRow
 }
 
 /// <summary>The shipping module's DbContext: another schema in the same database (a module may move to its own later).</summary>
-public sealed class ShippingDbContext(DbContextOptions<ShippingDbContext> options) : DbContext(options)
+public sealed class ShippingDbContext(
+    DbContextOptions<ShippingDbContext> options
+) : DbContext(options)
 {
     public const string Schema = "shipping";
 

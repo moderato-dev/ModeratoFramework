@@ -9,7 +9,10 @@ namespace Moderato.Jobs.Hangfire;
 /// otherwise checks that the deploy pipeline installed the required version, so a missing schema fails the start with what
 /// to do instead of failing every job.
 /// </summary>
-internal sealed class HangfireSchemaInitializer(HangfireJobsStorage storage, HangfireJobsOptions options) : IHostedService
+internal sealed class HangfireSchemaInitializer(
+    HangfireJobsStorage storage,
+    HangfireJobsOptions options
+) : IHostedService
 {
     private const int InvalidObjectName = 208;
 

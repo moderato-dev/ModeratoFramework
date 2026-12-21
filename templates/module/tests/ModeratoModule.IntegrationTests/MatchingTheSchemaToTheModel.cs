@@ -9,7 +9,9 @@ namespace ModeratoModule.IntegrationTests;
 /// per DbContext of the module.
 /// </summary>
 [Trait("Category", "slow")]
-public sealed class MatchingTheSchemaToTheModel(ModeratoModuleApi api) : IClassFixture<ModeratoModuleApi>
+public sealed class MatchingTheSchemaToTheModel(
+    ModeratoModuleApi api
+) : IClassFixture<ModeratoModuleApi>
 {
     [Fact]
     public async Task The_migrated_schema_matches_the_ModeratoModuleDbContext_model() =>

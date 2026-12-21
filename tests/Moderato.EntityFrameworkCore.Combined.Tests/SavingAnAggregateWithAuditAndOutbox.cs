@@ -16,7 +16,9 @@ namespace Moderato.EntityFrameworkCore.Combined.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class SavingAnAggregateWithAuditAndOutbox(OrdersDatabase database) : IClassFixture<OrdersDatabase>
+public sealed class SavingAnAggregateWithAuditAndOutbox(
+    OrdersDatabase database
+) : IClassFixture<OrdersDatabase>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -119,7 +121,8 @@ public sealed class SavingAnAggregateWithAuditAndOutbox(OrdersDatabase database)
         {
             var order = new Order();
             var row = new OrderRow { Customer = customer };
-            for (var i = 1; i <= lines; i++) row.Lines.Add(new OrderLineRow { Product = $"Product {i}", Quantity = i });
+            for (var i = 1; i <= lines; i++)
+                row.Lines.Add(new OrderLineRow { Product = $"Product {i}", Quantity = i });
             db.Orders.Add(row);
             services.GetRequiredKeyedService<IOutbox>(OrdersModule.Name).Publish(new OrderPlacedIntegrationEvent(customer), customer);
             (await db.SaveAggregateAsync(row, order, Token)).AssertSuccess();
@@ -134,7 +137,8 @@ public sealed class SavingAnAggregateWithAuditAndOutbox(OrdersDatabase database)
             var order = new Order(loadedVersion);
             var row = await db.Orders.Include(o => o.Lines).SingleAsync(o => o.Id == orderId, Token);
             change(row);
-            if (isPublishing) services.GetRequiredKeyedService<IOutbox>(OrdersModule.Name).Publish(new OrderPlacedIntegrationEvent(row.Customer), row.Customer);
+            if (isPublishing)
+                services.GetRequiredKeyedService<IOutbox>(OrdersModule.Name).Publish(new OrderPlacedIntegrationEvent(row.Customer), row.Customer);
             return (await db.SaveAggregateAsync(row, order, Token), order);
         });
 

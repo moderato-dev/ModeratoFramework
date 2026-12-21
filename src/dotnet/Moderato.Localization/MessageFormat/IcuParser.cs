@@ -25,7 +25,9 @@ internal static class IcuParser
             : new IcuParseResult(null, parser.Error);
     }
 
-    private sealed class Parser(string text)
+    private sealed class Parser(
+        string text
+    )
     {
         private readonly string _text = text;
         private readonly StringBuilder _literal = new();

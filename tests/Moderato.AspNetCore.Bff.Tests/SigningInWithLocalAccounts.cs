@@ -318,7 +318,9 @@ public sealed partial class SigningInWithLocalAccounts
         {
         }
 
-        private sealed class Recorder(List<string> messages) : ILogger
+        private sealed class Recorder(
+            List<string> messages
+        ) : ILogger
         {
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 

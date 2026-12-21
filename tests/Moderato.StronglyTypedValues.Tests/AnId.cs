@@ -1,6 +1,6 @@
 using System.Data.SqlTypes;
-using Microsoft.Extensions.Time.Testing;
 using System.Globalization;
+using Microsoft.Extensions.Time.Testing;
 using Moderato.StronglyTypedValues.Tests.Fixtures;
 
 namespace Moderato.StronglyTypedValues.Tests;

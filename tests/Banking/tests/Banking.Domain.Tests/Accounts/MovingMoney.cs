@@ -94,7 +94,8 @@ public sealed class MovingMoney
     internal static Account OpenAccount(decimal balance = 0m)
     {
         var account = Account.Open(StoredCustomers.Active(), 0, AccountName.Create("Daily").AssertSuccess(), Time).AssertSuccess();
-        if (balance > 0) account.Deposit(Euro(balance)).AssertSuccess();
+        if (balance > 0)
+            account.Deposit(Euro(balance)).AssertSuccess();
         return account;
     }
 

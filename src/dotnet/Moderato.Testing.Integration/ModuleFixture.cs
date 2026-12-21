@@ -1,6 +1,6 @@
-using Xunit;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Jobs.InMemory;
+using Xunit;
 
 namespace Moderato.Testing.Integration;
 
@@ -12,7 +12,9 @@ namespace Moderato.Testing.Integration;
 /// </summary>
 /// <typeparam name="TModule">The module under test.</typeparam>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
-public abstract class ModuleFixture<TModule>(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public abstract class ModuleFixture<TModule>(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
     where TModule : class, Moderato.Modularity.IModule, new()
 {
     private ModuleHost? _host;
@@ -77,7 +79,8 @@ public abstract class ModuleFixture<TModule>(TestSqlServer sqlServer) : Database
     /// <returns>A task that completes when both are gone.</returns>
     protected override async ValueTask DisposeAsyncCore()
     {
-        if (_host is not null) await _host.DisposeAsync().ConfigureAwait(false);
+        if (_host is not null)
+            await _host.DisposeAsync().ConfigureAwait(false);
         await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 }

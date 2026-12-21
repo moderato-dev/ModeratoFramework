@@ -5,11 +5,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Auditing;
 using Moderato.Context;
-using Moderato.MultiTenancy.Primitives;
-using Moderato.StronglyTypedValues;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.Jobs.Tests.Fixtures;
 

@@ -8,7 +8,9 @@ namespace Moderato.Modularity.Generators;
 /// in the project's own source leaves the scan cached. Keeps the compilation only until the scan has run: a pipeline value must not
 /// keep a Compilation alive. References are immutable, so the same instances mean the same content.
 /// </summary>
-internal sealed class ReferenceSet(Compilation compilation)
+internal sealed class ReferenceSet(
+    Compilation compilation
+)
 {
     private Compilation? compilation = compilation;
 

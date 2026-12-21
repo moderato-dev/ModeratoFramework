@@ -44,7 +44,8 @@ public static partial class OutboxReader
             var command = new SqlCommand(sql, connection);
             await using (command.ConfigureAwait(false))
             {
-                if (type is not null) command.Parameters.AddWithValue("@type", type);
+                if (type is not null)
+                    command.Parameters.AddWithValue("@type", type);
                 var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
                 await using (reader.ConfigureAwait(false))
                 {

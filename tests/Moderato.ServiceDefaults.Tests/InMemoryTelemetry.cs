@@ -16,7 +16,8 @@ internal sealed class InMemoryTelemetry
     {
         get
         {
-            lock (_spans) return [.. _spans];
+            lock (_spans)
+                return [.. _spans];
         }
     }
 
@@ -24,7 +25,8 @@ internal sealed class InMemoryTelemetry
     {
         get
         {
-            lock (_metrics) return [.. _metrics];
+            lock (_metrics)
+                return [.. _metrics];
         }
     }
 
@@ -32,7 +34,8 @@ internal sealed class InMemoryTelemetry
     public async Task WaitForSpanAsync(string name)
     {
         var watch = Stopwatch.StartNew();
-        while (!Spans.Any(span => span.Name == name) && watch.Elapsed < TimeSpan.FromSeconds(10)) await Task.Yield();
+        while (!Spans.Any(span => span.Name == name) && watch.Elapsed < TimeSpan.FromSeconds(10))
+            await Task.Yield();
     }
 
     public void AddTo(IServiceCollection services)
@@ -40,20 +43,25 @@ internal sealed class InMemoryTelemetry
         services.ConfigureOpenTelemetryTracerProvider((_, tracing) =>
             tracing.AddProcessor(new SimpleActivityExportProcessor(new Collector<Activity>(activity =>
             {
-                lock (_spans) _spans.Add((activity.Source.Name, activity.DisplayName));
+                lock (_spans)
+                    _spans.Add((activity.Source.Name, activity.DisplayName));
             }))));
         services.ConfigureOpenTelemetryMeterProvider((_, metrics) =>
             metrics.AddReader(new BaseExportingMetricReader(new Collector<Metric>(metric =>
             {
-                lock (_metrics) _metrics.Add((metric.MeterName, metric.Name));
+                lock (_metrics)
+                    _metrics.Add((metric.MeterName, metric.Name));
             }))));
     }
 
-    private sealed class Collector<T>(Action<T> keep) : BaseExporter<T> where T : class
+    private sealed class Collector<T>(
+        Action<T> keep
+    ) : BaseExporter<T> where T : class
     {
         public override ExportResult Export(in Batch<T> batch)
         {
-            foreach (var item in batch) keep(item);
+            foreach (var item in batch)
+                keep(item);
             return ExportResult.Success;
         }
     }

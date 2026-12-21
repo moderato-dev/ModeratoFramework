@@ -7,7 +7,9 @@ using Moderato.Testing.Integration;
 namespace Banking.IntegrationTests.Accounts;
 
 [Trait("Category", "slow")]
-public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi>
+public sealed class ChangingAnAccount(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -101,7 +103,8 @@ public sealed class ChangingAnAccount(BankingApi api) : IClassFixture<BankingApi
     {
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Katherine Johnson"), "Savings");
-        using (var renamed = await RenameAsync(teller, accountId.ToString(), "Moon fund", version: 1)) await renamed.AssertStatusAsync(HttpStatusCode.OK);
+        using (var renamed = await RenameAsync(teller, accountId.ToString(), "Moon fund", version: 1))
+            await renamed.AssertStatusAsync(HttpStatusCode.OK);
 
         var trail = await BankingDatabase.ReadAuditTrailAsync(api.Database, accountId.ToString());
         var rename = Assert.Single(trail, r => r.ScopeKey == "audit.accounts.renamed");

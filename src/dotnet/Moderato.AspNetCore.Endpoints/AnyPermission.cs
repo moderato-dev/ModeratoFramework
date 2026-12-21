@@ -26,6 +26,7 @@ public static class AnyPermissionEndpointConventionBuilderExtensions
         ArgumentNullException.ThrowIfNull(permissions);
         if (permissions.Length == 0)
             throw new ArgumentException("Name at least one permission.", nameof(permissions));
+
         foreach (var permission in permissions)
             ArgumentException.ThrowIfNullOrWhiteSpace(permission, nameof(permissions));
 
@@ -40,14 +41,18 @@ public static class AnyPermissionEndpointConventionBuilderExtensions
 }
 
 /// <summary>At least one of <see cref="Permissions"/>.</summary>
-internal sealed class AnyPermissionRequirement(IReadOnlyList<string> permissions) : IAuthorizationRequirement
+internal sealed class AnyPermissionRequirement(
+    IReadOnlyList<string> permissions
+) : IAuthorizationRequirement
 {
     public IReadOnlyList<string> Permissions { get; } = permissions;
 }
 
 /// <summary>Succeeds when the user carries one of the permissions in the configured claim type.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
-internal sealed class AnyPermissionHandler(IOptions<PermissionOptions> options) : AuthorizationHandler<AnyPermissionRequirement>
+internal sealed class AnyPermissionHandler(
+    IOptions<PermissionOptions> options
+) : AuthorizationHandler<AnyPermissionRequirement>
 {
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, AnyPermissionRequirement requirement)
     {

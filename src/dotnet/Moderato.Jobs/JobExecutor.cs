@@ -19,7 +19,8 @@ internal sealed class JobExecutor(
     JobsRuntimeOptions options,
     JobsMetrics metrics,
     TimeProvider time,
-    ILogger logger) : IJobExecutor
+    ILogger logger
+) : IJobExecutor
 {
     private static readonly ActivitySource Source = new(JobsTelemetry.ActivitySourceName);
 

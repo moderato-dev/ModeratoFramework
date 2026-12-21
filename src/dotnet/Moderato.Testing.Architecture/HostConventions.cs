@@ -36,15 +36,19 @@ public static class HostConventions
             foreach (var reference in assembly.GetReferencedAssemblies())
             {
                 var name = reference.Name;
-                if (name is null || paths.ContainsKey(name)) continue;
+                if (name is null || paths.ContainsKey(name))
+                    continue;
 
                 var referencePath = $"{path} -> {name}";
                 paths[name] = referencePath;
-                if (IsMigrations(name)) offenders.Add(referencePath);
-                if (IsPlatform(name)) continue;
+                if (IsMigrations(name))
+                    offenders.Add(referencePath);
+                if (IsPlatform(name))
+                    continue;
 
                 var loaded = TryLoad(context, reference);
-                if (loaded is not null) queue.Enqueue(loaded);
+                if (loaded is not null)
+                    queue.Enqueue(loaded);
             }
         }
 
@@ -104,18 +108,22 @@ public static class HostConventions
 
     private static IEnumerable<string> DepsFileOffenders(Assembly hostAssembly)
     {
-        if (string.IsNullOrEmpty(hostAssembly.Location)) yield break;
+        if (string.IsNullOrEmpty(hostAssembly.Location))
+            yield break;
 
         var depsFile = Path.ChangeExtension(hostAssembly.Location, ".deps.json");
-        if (!File.Exists(depsFile)) yield break;
+        if (!File.Exists(depsFile))
+            yield break;
 
         using var document = JsonDocument.Parse(File.ReadAllText(depsFile));
-        if (!document.RootElement.TryGetProperty("libraries", out var libraries)) yield break;
+        if (!document.RootElement.TryGetProperty("libraries", out var libraries))
+            yield break;
 
         foreach (var library in libraries.EnumerateObject())
         {
             var name = library.Name.Split('/')[0];
-            if (IsMigrations(name)) yield return $"{Path.GetFileName(depsFile)} lists {name}";
+            if (IsMigrations(name))
+                yield return $"{Path.GetFileName(depsFile)} lists {name}";
         }
     }
 

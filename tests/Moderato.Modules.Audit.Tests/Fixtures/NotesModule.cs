@@ -21,8 +21,11 @@ public sealed class NoteRow
 }
 
 /// <summary>The audited sample module's DbContext: schema <c>notes</c>, its own outbox, tenant isolation.</summary>
-public sealed class NotesDbContext(DbContextOptions<NotesDbContext> options, ITenantContext tenantContext)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class NotesDbContext(
+    DbContextOptions<NotesDbContext> options,
+    ITenantContext tenantContext
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     public DbSet<NoteRow> Notes => Set<NoteRow>();
 

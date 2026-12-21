@@ -9,7 +9,11 @@ namespace Moderato.Messaging.InProcess;
 /// message (transient: the relay retries with backoff and the inbox skips subscribers that already handled it); a rejection
 /// fails it permanently (dead letter).
 /// </summary>
-internal sealed partial class InProcessTransport(IMessagePump pump, IMessagingRegistry registry, ILogger<InProcessTransport> logger) : IMessageTransport
+internal sealed partial class InProcessTransport(
+    IMessagePump pump,
+    IMessagingRegistry registry,
+    ILogger<InProcessTransport> logger
+) : IMessageTransport
 {
     // Delivery count per message while it is being retried; this process only (a restart starts at 1 again).
     private readonly ConcurrentDictionary<Guid, int> _deliveries = new();

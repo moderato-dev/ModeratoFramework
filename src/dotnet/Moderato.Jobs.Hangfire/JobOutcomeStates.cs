@@ -35,4 +35,6 @@ internal static class JobOutcomeStates
 /// <param name="message">The error from the outcome.</param>
 [SuppressMessage("Design", "CA1064:Exceptions should be public", Justification = "Never thrown or caught: Hangfire stores only its type name and message in the failed state.")]
 [SuppressMessage("Design", "CA1032:Implement standard exception constructors", Justification = "Created from an outcome's error only.")]
-internal sealed class DeadJobException(string message) : Exception(message);
+internal sealed class DeadJobException(
+    string message
+) : Exception(message);

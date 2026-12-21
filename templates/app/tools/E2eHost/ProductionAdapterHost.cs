@@ -24,7 +24,9 @@ namespace E2eHost;
 /// </summary>
 #if (serviceBus)
 /// <param name="serviceBusConnectionString">The emulator's connection string.</param>
-internal sealed class ProductionAdapterHost(string serviceBusConnectionString) : WebApplicationFactory<Program>
+internal sealed class ProductionAdapterHost(
+    string serviceBusConnectionString
+) : WebApplicationFactory<Program>
 {
     private const string ServiceBusConnectionStringName = "servicebus";
 #else

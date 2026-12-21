@@ -11,7 +11,10 @@ namespace Moderato.Localization;
 /// </summary>
 /// <param name="factory">The localizer factory (shared catalog).</param>
 /// <param name="options">The registered parameter readers.</param>
-public sealed class DomainErrorLocalizer(JsonStringLocalizerFactory factory, IOptions<ModeratoLocalizationOptions> options)
+public sealed class DomainErrorLocalizer(
+    JsonStringLocalizerFactory factory,
+    IOptions<ModeratoLocalizationOptions> options
+)
 {
     private static readonly IReadOnlyDictionary<string, object?> NoParameters = new Dictionary<string, object?>(StringComparer.Ordinal);
 

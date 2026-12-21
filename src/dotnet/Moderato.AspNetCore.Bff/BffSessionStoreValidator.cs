@@ -15,7 +15,10 @@ internal sealed class InMemorySessionCache
 }
 
 /// <summary>Sessions live in a shared store: without a keyed cache only Development and Testing fall back to memory (ADR-0047).</summary>
-internal sealed class BffSessionStoreValidator(IServiceProvider services, IHostEnvironment environment) : IValidateOptions<BffOptions>
+internal sealed class BffSessionStoreValidator(
+    IServiceProvider services,
+    IHostEnvironment environment
+) : IValidateOptions<BffOptions>
 {
     public ValidateOptionsResult Validate(string? name, BffOptions options)
     {

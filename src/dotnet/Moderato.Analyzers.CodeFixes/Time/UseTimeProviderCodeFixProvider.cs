@@ -76,8 +76,10 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
             };
             if (type is null || !IsTimeProvider(type, timeProvider) || !IsUsable(symbol, isStaticContext))
                 continue;
+
             if (symbol is ILocalSymbol or IParameterSymbol)
                 return symbol.Name;
+
             member ??= symbol;
         }
 
@@ -110,6 +112,7 @@ public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
             {
                 if (function.IsStatic)
                     return true;
+
                 continue;
             }
 

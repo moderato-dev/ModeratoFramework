@@ -6,7 +6,9 @@ namespace Moderato.EntityFrameworkCore.Querying.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class ReadingAPageWithAProjection(ShopDatabase database) : IClassFixture<ShopDatabase>
+public sealed class ReadingAPageWithAProjection(
+    ShopDatabase database
+) : IClassFixture<ShopDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

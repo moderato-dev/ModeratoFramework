@@ -23,7 +23,8 @@ public static class HttpResponseAssertions
     public static async Task AssertStatusAsync(this HttpResponseMessage response, HttpStatusCode expected)
     {
         ArgumentNullException.ThrowIfNull(response);
-        if (response.StatusCode == expected) return;
+        if (response.StatusCode == expected)
+            return;
 
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
         Assert.Fail($"Expected {(int)expected} {expected}, got {(int)response.StatusCode} {response.StatusCode}. Body: {body}");
@@ -55,7 +56,8 @@ public static class HttpResponseAssertions
             .ReadFromJsonAsync<HttpValidationProblemDetails>(JsonSerializerOptions.Web, TestContext.Current.CancellationToken)
             .ConfigureAwait(false) ?? throw Failure("The Problem Details body is empty.");
         Assert.Equal((int)status, problem.Status);
-        if (code is not null) Assert.Equal(code, problem.GetCode());
+        if (code is not null)
+            Assert.Equal(code, problem.GetCode());
         return problem;
     }
 

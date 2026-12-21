@@ -75,7 +75,9 @@ public sealed class AuthenticatingOutboundCalls
         Assert.Equal("Token abc", outbound.Network.Headers.Single()["Authorization"]);
     }
 
-    private sealed class FixedToken(OutboundToken token) : IOutboundTokenProvider
+    private sealed class FixedToken(
+        OutboundToken token
+    ) : IOutboundTokenProvider
     {
         public ValueTask<OutboundToken> GetTokenAsync(string clientName, CancellationToken cancellationToken) => ValueTask.FromResult(token);
     }

@@ -8,7 +8,9 @@ using Moderato.Testing.Integration;
 namespace Moderato.EntityFrameworkCore.Outbox.Tests.Fixtures;
 
 /// <summary>A test class's database with the orders and shipping schemas, migrated with the package's DDL.</summary>
-public sealed class OutboxDatabase(TestSqlServer sqlServer) : DatabaseFixture(sqlServer)
+public sealed class OutboxDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
 {
     public string ConnectionString => Database.ConnectionString;
 
@@ -73,7 +75,8 @@ public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var scope in _scopes.Values.Distinct()) await scope.DisposeAsync();
+        foreach (var scope in _scopes.Values.Distinct())
+            await scope.DisposeAsync();
         await _services.DisposeAsync();
     }
 

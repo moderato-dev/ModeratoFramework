@@ -10,7 +10,9 @@ namespace Moderato.EntityFrameworkCore.MultiTenancy.Tests;
 /// <summary>Tenant column strategy against SQL Server: another tenant's rows do not exist for this scope (404).</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<NotesDatabase>
+public sealed class IsolatingTenantData(
+    NotesDatabase database
+) : IClassFixture<NotesDatabase>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -18,7 +20,8 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
     {
         await using var db = database.CreateContext(tenantId);
         var note = new NoteRow { Text = text, FolderId = folderId };
-        foreach (var comment in comments) note.Comments.Add(new CommentRow { Text = comment });
+        foreach (var comment in comments)
+            note.Comments.Add(new CommentRow { Text = comment });
         db.Notes.Add(note);
         await db.SaveChangesAsync(Cancellation);
         return note;
@@ -154,7 +157,8 @@ public sealed class IsolatingTenantData(NotesDatabase database) : IClassFixture<
         using var maintenance = db.TenantIsolation.BypassForHostMaintenance("Test: backfill notes of every tenant");
 
         var notes = await db.Notes.Where(n => n.Id == acmeNote.Id || n.Id == globexNote.Id).ToListAsync(Cancellation);
-        foreach (var note in notes) note.Text = "Backfilled";
+        foreach (var note in notes)
+            note.Text = "Backfilled";
         var added = new NoteRow { Text = "Seeded for globex" };
         db.Notes.Add(added);
         db.Entry(added).Property(TenantOwnership.TenantIdProperty).CurrentValue = Tenants.Globex;

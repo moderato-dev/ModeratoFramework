@@ -18,7 +18,8 @@ internal sealed class MessagePump(
     MessageSerializer serializer,
     IOptions<MessagePumpOptions> options,
     MessagingMetrics metrics,
-    ILogger<MessagePump> logger) : IMessagePump
+    ILogger<MessagePump> logger
+) : IMessagePump
 {
     public async Task<DeliveryResult> DeliverAsync(string subscription, MessageEnvelope envelope, int deliveryCount, CancellationToken cancellationToken)
     {

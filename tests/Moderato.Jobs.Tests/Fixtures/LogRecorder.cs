@@ -24,7 +24,10 @@ public sealed class LogRecorder : ILoggerProvider
     {
     }
 
-    private sealed class Logger(LogRecorder recorder, string category) : ILogger
+    private sealed class Logger(
+        LogRecorder recorder,
+        string category
+    ) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;

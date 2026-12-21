@@ -9,7 +9,9 @@ namespace Moderato.Migrations.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingInParallel(EmptyDatabase database) : IClassFixture<EmptyDatabase>
+public sealed class MigratingInParallel(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
 {
     [Fact]
     public async Task Two_runs_at_once_both_succeed_and_apply_each_migration_once()
@@ -27,7 +29,9 @@ public sealed class MigratingInParallel(EmptyDatabase database) : IClassFixture<
 /// <summary>The Migrator's console shows what it applied: the run logs through the logger factory it is given.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class LoggingTheMigrations(EmptyDatabase database) : IClassFixture<EmptyDatabase>
+public sealed class LoggingTheMigrations(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
 {
     [Fact]
     public void The_module_and_each_applied_migration_are_logged()

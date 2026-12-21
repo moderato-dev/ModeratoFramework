@@ -47,8 +47,9 @@ A domain event handler only translates; it never changes another aggregate. A do
 <!-- snippet: record-account-opened -->
 ```csharp
 // Banking.Application/Customers/EventHandlers/RecordAccountOpened.cs
-public sealed class RecordAccountOpened(ICustomerRepository customers)
-    : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
+public sealed class RecordAccountOpened(
+    ICustomerRepository customers
+) : IIntegrationEventHandler<AccountOpenedIntegrationEvent>
 {
     public async Task<MessageOutcome> HandleAsync(
         AccountOpenedIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken)
@@ -60,7 +61,10 @@ public sealed class RecordAccountOpened(ICustomerRepository customers)
 
         customer.RecordAccountOpened(new(integrationEvent.AccountId, integrationEvent.OpenedAt));
         var saved = await customers.SaveAsync(customer, cancellationToken);
-        return saved.Match(() => MessageOutcome.Handled, MessageOutcome.From);   // ConcurrencyError: retried (reload, run again)
+        return saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.From   // ConcurrencyError: retried (reload, run again)
+        );
     }
 }
 ```

@@ -99,7 +99,9 @@ public sealed class RunningEveryBackgroundWorkSomewhere
             .AddSingleton(new JobProcessing(isProcessing, isCrossProcess))
             .BuildServiceProvider();
 
-    private sealed class Registry(string[] subscriptions) : IMessagingRegistry
+    private sealed class Registry(
+        string[] subscriptions
+    ) : IMessagingRegistry
     {
         public IReadOnlyList<string> Modules => ["billing"];
 
@@ -113,7 +115,9 @@ public sealed class RunningEveryBackgroundWorkSomewhere
         public IReadOnlyList<MessageSubscription> SubscriptionsFor(string messageType) => Subscriptions;
     }
 
-    private sealed class Jobs(string[] names) : IJobRegistry
+    private sealed class Jobs(
+        string[] names
+    ) : IJobRegistry
     {
         public IReadOnlyList<string> JobNames => names;
     }

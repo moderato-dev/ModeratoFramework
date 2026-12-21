@@ -55,7 +55,11 @@ internal static class LocaleFileParser
 
     private static bool IsAsciiLetter(char character) => character is >= 'a' and <= 'z' or >= 'A' and <= 'Z';
 
-    private sealed class Reader(string path, SourceText text, string language)
+    private sealed class Reader(
+        string path,
+        SourceText text,
+        string language
+    )
     {
         private readonly string _json = text.ToString();
         private readonly StringBuilder _builder = new();
@@ -408,7 +412,11 @@ internal static class LocaleFileParser
     }
 
     /// <summary>A decoded JSON string and, when it had escapes, the file position of each character (plus the closing quote).</summary>
-    private sealed class JsonString(string value, int contentStart, List<int>? map)
+    private sealed class JsonString(
+        string value,
+        int contentStart,
+        List<int>? map
+    )
     {
         public string Value { get; } = value;
 

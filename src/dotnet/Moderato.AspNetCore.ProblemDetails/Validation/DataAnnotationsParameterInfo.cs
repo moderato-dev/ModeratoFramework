@@ -4,7 +4,11 @@ using Microsoft.Extensions.Validation;
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
 /// <summary>A handler parameter: its own attributes (key = parameter name), then its type or list items.</summary>
-internal sealed class DataAnnotationsParameterInfo(string name, string displayName, ValidationAttribute[] attributes) : IValidatableParameterInfo
+internal sealed class DataAnnotationsParameterInfo(
+    string name,
+    string displayName,
+    ValidationAttribute[] attributes
+) : IValidatableParameterInfo
 {
     private static readonly object NoContainer = new();
 

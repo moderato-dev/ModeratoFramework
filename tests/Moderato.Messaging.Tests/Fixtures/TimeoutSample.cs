@@ -1,6 +1,6 @@
-using Moderato.Messaging.Abstractions;
 using Moderato.Contracts;
 using Moderato.Jobs.Abstractions;
+using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.Tests.Fixtures;
 
@@ -56,7 +56,9 @@ public sealed class RecordingJobScheduler : IJobScheduler
 }
 
 /// <summary>Lists the registered job names, as <c>AddJobs</c> does.</summary>
-public sealed class FixedJobRegistry(params string[] names) : IJobRegistry
+public sealed class FixedJobRegistry(
+    params string[] names
+) : IJobRegistry
 {
     public IReadOnlyList<string> JobNames { get; } = names;
 }

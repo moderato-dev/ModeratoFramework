@@ -45,7 +45,9 @@ public static class TenantIsolationDbContextOptionsBuilderExtensions
         {
         }
 
-        private sealed class ExtensionInfo(IDbContextOptionsExtension extension) : DbContextOptionsExtensionInfo(extension)
+        private sealed class ExtensionInfo(
+            IDbContextOptionsExtension extension
+        ) : DbContextOptionsExtensionInfo(extension)
         {
             public override bool IsDatabaseProvider => false;
 

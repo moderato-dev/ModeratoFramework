@@ -240,4 +240,35 @@ internal static class Descriptors
         "Inferred binding hides where a value comes from and changes when a type gains TryParse or a service registration. "
         + "Exempt: CancellationToken, HttpContext, HttpRequest, HttpResponse, ClaimsPrincipal, form files, Stream, PipeReader and types with a static BindAsync.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ImplicitBindingSource));
+
+    public static readonly DiagnosticDescriptor MatchLayout = new(
+        DiagnosticIds.MatchLayout,
+        "Match call without named arguments on their own lines",
+        "Match: name the arguments 'success:' and 'failure:', each on its own line, ')' on its own line",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Two lambdas on one line hide which one runs on success. Write result.Match(\n    success: ...,\n    failure: ...\n).",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.MatchLayout));
+
+    public static readonly DiagnosticDescriptor PrimaryConstructorLayout = new(
+        DiagnosticIds.PrimaryConstructorLayout,
+        "Primary constructor not one parameter per line",
+        "Primary constructor of '{0}': each parameter on its own line, ')' on its own line, then the base types one per line",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "One dependency per line reads fast and adds one line to a diff. Records are not checked.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.PrimaryConstructorLayout));
+
+    public static readonly DiagnosticDescriptor GuardClauseLayout = new(
+        DiagnosticIds.GuardClauseLayout,
+        "No blank line after a guard clause",
+        "Add a blank line after the guard clause",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "A guard clause (an if without else that returns, throws, breaks or continues) ends a block of the method: "
+        + "load, act, save are separated by a blank line.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.GuardClauseLayout));
 }

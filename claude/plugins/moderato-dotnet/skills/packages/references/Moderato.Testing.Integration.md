@@ -10,7 +10,9 @@ Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resol
 ## Use
 ```csharp
 // The module's fixture: connection string name, migrations (any tool), fakes for ports
-public sealed class TestAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer)
+public sealed class TestAppApi(
+    TestSqlServer sqlServer) : ApiFixture<Program>(sqlServer
+)
 {
     protected override string ConnectionStringName => TestAppSettings.ConnectionStringName;
 
@@ -22,7 +24,9 @@ public sealed class TestAppApi(TestSqlServer sqlServer) : ApiFixture<Program>(sq
 }
 
 // A test class: its own database, created and migrated before the first test, dropped after the last
-public sealed class HostingTheAppOnItsOwnDatabase(TestAppApi api) : IClassFixture<TestAppApi>
+public sealed class HostingTheAppOnItsOwnDatabase(
+    TestAppApi api
+) : IClassFixture<TestAppApi>
 {
     [Fact]
     public async Task Clients_sign_in_as_test_users()

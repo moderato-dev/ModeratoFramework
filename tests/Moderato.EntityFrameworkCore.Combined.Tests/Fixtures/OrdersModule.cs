@@ -6,12 +6,12 @@ using Moderato.Contracts;
 using Moderato.Domain;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.Messaging;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 
@@ -70,7 +70,9 @@ public sealed class BasketLine
 }
 
 /// <summary>The order aggregate, as far as saving needs it: its loaded version.</summary>
-public sealed class Order(long version = 0) : AggregateRoot(version);
+public sealed class Order(
+    long version = 0
+) : AggregateRoot(version);
 
 /// <summary>Published when an order is placed.</summary>
 public sealed record OrderPlacedIntegrationEvent(string Customer) : IIntegrationEvent<OrderPlacedIntegrationEvent>
@@ -103,8 +105,12 @@ public sealed class OrderLineRow
 }
 
 /// <summary>The orders module's DbContext with every EF Core package of the framework, as an application writes it.</summary>
-public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options, ITenantContext tenantContext, IEnumerable<IStronglyTypedValueCatalog> idCatalogs)
-    : DbContext(options), ITenantIsolatedDbContext
+public sealed class OrdersDbContext(
+    DbContextOptions<OrdersDbContext> options,
+    ITenantContext tenantContext,
+    IEnumerable<IStronglyTypedValueCatalog> idCatalogs
+) : DbContext(options),
+    ITenantIsolatedDbContext
 {
     public const string Schema = "orders";
 

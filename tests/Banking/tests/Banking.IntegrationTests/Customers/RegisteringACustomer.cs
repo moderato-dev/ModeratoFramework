@@ -6,7 +6,9 @@ using Moderato.Testing.Integration;
 namespace Banking.IntegrationTests.Customers;
 
 [Trait("Category", "slow")]
-public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<BankingApi>
+public sealed class RegisteringACustomer(
+    BankingApi api
+) : IClassFixture<BankingApi>
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -72,10 +74,13 @@ public sealed class RegisteringACustomer(BankingApi api) : IClassFixture<Banking
     {
         using var teller = api.Teller();
         var full = await teller.RegisterCustomerAsync("Lookup Ceres");
-        for (var i = 1; i <= 5; i++) await teller.OpenAccountAsync(full, $"Account {i}");
+        for (var i = 1; i <= 5; i++)
+            await teller.OpenAccountAsync(full, $"Account {i}");
         var blocked = await teller.RegisterCustomerAsync("Lookup Pallas");
-        using (var block = await teller.PostAsync($"/api/banking/customers/{blocked}/block", new { })) await block.AssertStatusAsync(HttpStatusCode.OK);
-        foreach (var name in new[] { "Lookup Vesta", "Lookup Juno", "Lookup Hygiea" }) await teller.RegisterCustomerAsync(name);
+        using (var block = await teller.PostAsync($"/api/banking/customers/{blocked}/block", new { }))
+            await block.AssertStatusAsync(HttpStatusCode.OK);
+        foreach (var name in new[] { "Lookup Vesta", "Lookup Juno", "Lookup Hygiea" })
+            await teller.RegisterCustomerAsync(name);
 
         using var response = await teller.QueryAsJsonAsync(
             new Uri("/api/banking/customers/eligible-for-account", UriKind.Relative), new EligibleCustomersQuery { Search = "Lookup", Page = 1, PageSize = 2 }, Cancellation);

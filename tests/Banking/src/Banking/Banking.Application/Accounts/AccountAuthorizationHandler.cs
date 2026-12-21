@@ -11,8 +11,9 @@ namespace Banking.Application.Accounts;
 // One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler (scoped).
 /// <summary>Staff with <c>banking.accounts.read</c> read every account; the holder's online banking user reads their own.</summary>
 /// <param name="customers">The customers, to find the holder.</param>
-public sealed class AccountAuthorizationHandler(ICustomerRepository customers)
-    : AuthorizationHandler<OperationAuthorizationRequirement, Account>
+public sealed class AccountAuthorizationHandler(
+    ICustomerRepository customers
+) : AuthorizationHandler<OperationAuthorizationRequirement, Account>
 {
     /// <inheritdoc />
     protected override async Task HandleRequirementAsync(

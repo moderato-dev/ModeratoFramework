@@ -10,7 +10,9 @@ namespace Moderato.EntityFrameworkCore.Idempotency.Tests;
 /// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class MigratingTheFrameworkTables(IdempotencyDatabase database) : IClassFixture<IdempotencyDatabase>
+public sealed class MigratingTheFrameworkTables(
+    IdempotencyDatabase database
+) : IClassFixture<IdempotencyDatabase>
 {
     [Fact]
     public async Task The_idempotency_and_outbox_scripts_match_the_model()

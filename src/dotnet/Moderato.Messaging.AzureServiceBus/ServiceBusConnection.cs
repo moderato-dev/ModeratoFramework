@@ -10,7 +10,11 @@ namespace Moderato.Messaging.AzureServiceBus;
 /// The host's one <see cref="ServiceBusClient"/> (one AMQP connection, shared by senders and processors), created on first use from
 /// the options: a named connection string or the namespace with a token credential. Never logs or stores the secret.
 /// </summary>
-internal sealed class ServiceBusConnection(IOptions<AzureServiceBusOptions> options, IConfiguration? configuration, TokenCredential? hostCredential) : IAsyncDisposable
+internal sealed class ServiceBusConnection(
+    IOptions<AzureServiceBusOptions> options,
+    IConfiguration? configuration,
+    TokenCredential? hostCredential
+) : IAsyncDisposable
 {
     private readonly Lock _lock = new();
     private ServiceBusClient? _client;

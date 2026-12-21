@@ -30,8 +30,14 @@ public sealed class AResultWithoutAValue
     [Fact]
     public void Matches_the_branch_it_holds()
     {
-        Assert.Equal("ok", _success.Match(() => "ok", error => error.Code));
-        Assert.Equal("concurrency.conflict", _failure.Match(() => "ok", error => error.Code));
+        Assert.Equal("ok", _success.Match(
+            success: () => "ok",
+            failure: error => error.Code
+        ));
+        Assert.Equal("concurrency.conflict", _failure.Match(
+            success: () => "ok",
+            failure: error => error.Code
+        ));
     }
 
     [Fact]

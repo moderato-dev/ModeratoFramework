@@ -34,7 +34,8 @@ public static class JsonPatchDocumentExtensions
 
         var options = patch.SerializerOptions ?? JsonSerializerOptions.Web;
         var comparison = options.PropertyNameCaseInsensitive ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        if (CheckRules(patch.Operations, comparison) is { } invalid) return (PatchError)invalid;
+        if (CheckRules(patch.Operations, comparison) is { } invalid)
+            return (PatchError)invalid;
 
         var document = JsonSerializer.SerializeToNode(current, options)
             ?? throw new ArgumentException("The current model serializes to null.", nameof(current));
@@ -55,7 +56,8 @@ public static class JsonPatchDocumentExtensions
             }
         }
 
-        if (conflicts.Count > 0) return (PatchError)new PatchConflictError(conflicts);
+        if (conflicts.Count > 0)
+            return (PatchError)new PatchConflictError(conflicts);
 
         try
         {
@@ -109,13 +111,18 @@ public static class JsonPatchDocumentExtensions
     }
 
     /// <summary>A JSON Pointer (RFC 6901) target inside the document: its value and how to replace it.</summary>
-    private sealed class Location(JsonNode parent, string? name, int index)
+    private sealed class Location(
+        JsonNode parent,
+        string? name,
+        int index
+    )
     {
         public JsonNode? Value => name is null ? parent.AsArray()[index] : parent.AsObject()[name];
 
         public static Location? Find(JsonNode document, string? pointer, StringComparison comparison)
         {
-            if (string.IsNullOrEmpty(pointer) || pointer[0] != '/') return null;
+            if (string.IsNullOrEmpty(pointer) || pointer[0] != '/')
+                return null;
 
             var segments = pointer[1..].Split('/').Select(Unescape).ToArray();
             JsonNode? node = document;
@@ -129,8 +136,10 @@ public static class JsonPatchDocumentExtensions
 
         public void Replace(JsonNode? value)
         {
-            if (name is null) parent.AsArray()[index] = value;
-            else parent.AsObject()[name] = value;
+            if (name is null)
+                parent.AsArray()[index] = value;
+            else
+                parent.AsObject()[name] = value;
         }
 
         private static Location? Child(JsonNode node, string segment, StringComparison comparison)

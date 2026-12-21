@@ -7,7 +7,10 @@ using MvcProblemDetails = Microsoft.AspNetCore.Mvc.ProblemDetails;
 namespace Moderato.AspNetCore.ProblemDetails;
 
 /// <summary>Builds the problems; ASP.NET Core writes them (<c>IProblemDetailsService</c> adds <c>traceId</c>).</summary>
-internal sealed class ProblemFactory(DomainErrorLocalizer localizer, IOptions<ModeratoProblemDetailsOptions> options) : IProblemFactory
+internal sealed class ProblemFactory(
+    DomainErrorLocalizer localizer,
+    IOptions<ModeratoProblemDetailsOptions> options
+) : IProblemFactory
 {
     public IResult From<TError>(TError domainError)
         where TError : notnull

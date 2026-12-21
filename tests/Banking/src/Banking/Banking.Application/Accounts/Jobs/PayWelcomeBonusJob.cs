@@ -9,7 +9,9 @@ namespace Banking.Application.Accounts.Jobs;
 /// Pays the bonus into the customer's first account, a week after it opened. Runs at least once, so idempotent through
 /// <see cref="Account.IsWelcomeBonusPaid"/>; a concurrency conflict returns a retry, a missing account a rejection.
 /// </summary>
-public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWelcomeBonusArgs>
+public sealed class PayWelcomeBonusJob(
+    IAccountRepository accounts
+) : IJob<PayWelcomeBonusArgs>
 {
     /// <summary>The job name: <c>&lt;module&gt;.&lt;kebab-name&gt;</c>, stored with every pending job: never rename.</summary>
     public static string Name => "banking.pay-welcome-bonus";
@@ -27,7 +29,10 @@ public sealed class PayWelcomeBonusJob(IAccountRepository accounts) : IJob<PayWe
 
         account.PayWelcomeBonus();
         var saved = await accounts.SaveAsync(account, cancellationToken);
-        return saved.Match(() => JobOutcome.Succeeded, JobOutcome.From);   // ConcurrencyError: retried after the backoff
+        return saved.Match(
+            success: () => JobOutcome.Succeeded,
+            failure: JobOutcome.From   // ConcurrencyError: retried after the backoff
+        );
     }
 }
 // </snippet:pay-welcome-bonus-job>

@@ -5,7 +5,12 @@ namespace Moderato.Jobs;
 
 /// <summary>Turns typed arguments into an envelope with the scheduling scope's context and hands it to the adapter.</summary>
 internal sealed class JobScheduler(
-    JobRegistry registry, JobSerializer serializer, IContextPropagator propagator, IJobBackend backend, TimeProvider time) : IJobScheduler
+    JobRegistry registry,
+    JobSerializer serializer,
+    IContextPropagator propagator,
+    IJobBackend backend,
+    TimeProvider time
+) : IJobScheduler
 {
     public Task<string> EnqueueAsync<TArgs>(TArgs args, JobOptions options, CancellationToken cancellationToken)
         where TArgs : notnull =>

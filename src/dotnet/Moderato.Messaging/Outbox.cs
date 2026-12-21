@@ -12,7 +12,8 @@ internal sealed class Outbox(
     MessageSerializer serializer,
     IOutboxStore store,
     IContextPropagator propagator,
-    TimeProvider time) : IOutbox
+    TimeProvider time
+) : IOutbox
 {
     public void Publish<TEvent>(TEvent integrationEvent, string? partitionKey)
         where TEvent : class, IIntegrationEvent

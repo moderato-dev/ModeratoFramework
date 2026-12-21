@@ -83,8 +83,14 @@ public sealed class AMessageOutcome
         Result<ConcurrencyConflictError> saved = new ConcurrencyConflictError();
         Result<ConcurrencyConflictError> ok = Result.Ok();
 
-        var conflict = saved.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
-        var handled = ok.Match(() => MessageOutcome.Handled, MessageOutcome.Retry);
+        var conflict = saved.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.Retry
+        );
+        var handled = ok.Match(
+            success: () => MessageOutcome.Handled,
+            failure: MessageOutcome.Retry
+        );
 
         Assert.Equal(MessageOutcomeKind.Retry, conflict.Kind);
         Assert.Equal(MessageOutcomeKind.Handled, handled.Kind);

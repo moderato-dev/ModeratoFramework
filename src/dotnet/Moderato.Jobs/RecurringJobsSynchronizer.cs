@@ -16,7 +16,8 @@ internal sealed class RecurringJobsSynchronizer(
     IRecurringJobs recurring,
     IRecurringJobBackend backend,
     IServiceProviderIsService services,
-    ILogger logger) : IHostedService
+    ILogger logger
+) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {

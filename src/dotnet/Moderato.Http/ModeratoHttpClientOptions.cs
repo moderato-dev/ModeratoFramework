@@ -64,11 +64,15 @@ public sealed class ModeratoHttpClientOptions
 }
 
 /// <summary>Validates the data annotations, https outside Development and the cross-field limits.</summary>
-internal sealed class ModeratoHttpClientOptionsValidator(IHostEnvironment environment, string name) : IValidateOptions<ModeratoHttpClientOptions>
+internal sealed class ModeratoHttpClientOptionsValidator(
+    IHostEnvironment environment,
+    string name
+) : IValidateOptions<ModeratoHttpClientOptions>
 {
     public ValidateOptionsResult Validate(string? optionsName, ModeratoHttpClientOptions options)
     {
-        if (optionsName != name) return ValidateOptionsResult.Skip;
+        if (optionsName != name)
+            return ValidateOptionsResult.Skip;
 
         var failures = new List<string>();
         var annotations = new List<ValidationResult>();

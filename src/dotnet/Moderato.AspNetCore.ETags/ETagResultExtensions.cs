@@ -34,7 +34,9 @@ public static class ETagResultExtensions
     }
 
     /// <summary>Runs a result with its body discarded: <c>HEAD</c> on any server, not only those that drop it themselves.</summary>
-    private sealed class HeadersOnlyResult(IResult inner) : IResult
+    private sealed class HeadersOnlyResult(
+        IResult inner
+    ) : IResult
     {
         public async Task ExecuteAsync(HttpContext httpContext)
         {

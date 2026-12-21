@@ -10,7 +10,10 @@ namespace Moderato.AspNetCore.MultiTenancy;
 /// </summary>
 /// <param name="accessor">The request's tenant context.</param>
 /// <param name="catalog">The known tenants.</param>
-public sealed class TenantSelection(TenantContextAccessor accessor, ITenantCatalog catalog)
+public sealed class TenantSelection(
+    TenantContextAccessor accessor,
+    ITenantCatalog catalog
+)
 {
     /// <summary>Puts the request in <paramref name="tenantId"/> when it is a valid ID of a known tenant.</summary>
     /// <param name="tenantId">The tenant ID from the payload.</param>
@@ -19,7 +22,8 @@ public sealed class TenantSelection(TenantContextAccessor accessor, ITenantCatal
     /// <exception cref="InvalidOperationException">The request already runs in another tenant.</exception>
     public async Task<bool> TrySelectAsync(string? tenantId, CancellationToken cancellationToken)
     {
-        if (!TenantId.TryParse(tenantId, null, out var id) || await catalog.FindAsync(id, cancellationToken) is null) return false;
+        if (!TenantId.TryParse(tenantId, null, out var id) || await catalog.FindAsync(id, cancellationToken) is null)
+            return false;
 
         accessor.Set(id);
         return true;

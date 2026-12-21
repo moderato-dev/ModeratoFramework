@@ -9,7 +9,10 @@ namespace Moderato.EntityFrameworkCore.Auditing.Tests;
 
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
-public sealed class StampingAuditColumns(BankingDatabase database) : IClassFixture<BankingDatabase>, IAsyncDisposable
+public sealed class StampingAuditColumns(
+    BankingDatabase database
+) : IClassFixture<BankingDatabase>,
+    IAsyncDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
 
@@ -20,7 +23,8 @@ public sealed class StampingAuditColumns(BankingDatabase database) : IClassFixtu
 
     public async ValueTask DisposeAsync()
     {
-        if (_services is not null) await _services.DisposeAsync();
+        if (_services is not null)
+            await _services.DisposeAsync();
     }
 
     [Fact]
@@ -78,7 +82,8 @@ public sealed class StampingAuditColumns(BankingDatabase database) : IClassFixtu
     private async Task SaveAsync(string? userId, Action<BankingDbContext> change)
     {
         await using var scope = _services!.CreateAsyncScope();
-        if (userId is not null) scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
+        if (userId is not null)
+            scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
         change(db);
         await db.SaveChangesAsync(Token);

@@ -17,7 +17,9 @@ public sealed record OrderPaidIntegrationEvent(long OrderId, decimal Amount) : I
 }
 
 /// <summary>An aggregate that raises the domain event.</summary>
-public sealed class Order(long id) : AggregateRoot
+public sealed class Order(
+    long id
+) : AggregateRoot
 {
     public long Id { get; } = id;
 
@@ -35,7 +37,10 @@ public sealed class PublishOrderPaid : IDomainEventHandler<OrderPaid>
 }
 
 /// <summary>Orders.Infrastructure.Database: dispatches the domain events before the one SaveChanges.</summary>
-public sealed class OrderRepository([FromKeyedServices("orders")] IOutbox outbox, IDomainEventDispatcher dispatcher)
+public sealed class OrderRepository(
+    [FromKeyedServices("orders")] IOutbox outbox,
+    IDomainEventDispatcher dispatcher
+)
 {
     public async Task SaveAsync(Order order, CancellationToken cancellationToken)
     {
@@ -45,14 +50,20 @@ public sealed class OrderRepository([FromKeyedServices("orders")] IOutbox outbox
 }
 
 /// <summary>Shipping reacts to paid orders.</summary>
-public sealed class ShipOrder(ContractProbe probe, IServiceProvider scope) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
+public sealed class ShipOrder(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
 {
     public Task<MessageOutcome> HandleAsync(OrderPaidIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
         probe.HandleAsync("shipping", integrationEvent, context, scope);
 }
 
 /// <summary>Invoicing reacts to paid orders.</summary>
-public sealed class InvoiceOrder(ContractProbe probe, IServiceProvider scope) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
+public sealed class InvoiceOrder(
+    ContractProbe probe,
+    IServiceProvider scope
+) : IIntegrationEventHandler<OrderPaidIntegrationEvent>
 {
     public Task<MessageOutcome> HandleAsync(OrderPaidIntegrationEvent integrationEvent, MessageContext context, CancellationToken cancellationToken) =>
         probe.HandleAsync("invoicing", integrationEvent, context, scope);
