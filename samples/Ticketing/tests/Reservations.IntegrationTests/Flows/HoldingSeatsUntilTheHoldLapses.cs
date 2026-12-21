@@ -1,11 +1,11 @@
 using Catalog.Application.Contracts.Performances;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
+using Moderato.Messaging.Abstractions;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
-using Microsoft.Extensions.DependencyInjection;
-using Moderato.Messaging.Abstractions;
 
 namespace Reservations.IntegrationTests.Flows;
 
@@ -45,7 +45,7 @@ public sealed class HoldingSeatsUntilTheHoldLapses(ReservationsApi api) : IClass
         await api.RelayAsync(Cancellation);
         await using (var scope = api.TenantScope())
         {
-            var paid = await scope.ServiceProvider.GetRequiredService<Reservations.Application.Orders.RecordPayment.MarkOrderPaid>()
+            var paid = await scope.ServiceProvider.GetRequiredService<Reservations.Application.Orders.MarkOrderPaid>()
                 .HandleAsync(new(placed.OrderId, Guid.CreateVersion7(), placed.TotalInCents), Cancellation);
             Assert.Equal(MessageOutcomeKind.Handled, paid.Kind);
         }

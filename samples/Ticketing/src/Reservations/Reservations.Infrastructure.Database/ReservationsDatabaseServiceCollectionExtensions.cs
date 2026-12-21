@@ -1,6 +1,10 @@
-using Reservations.Application.DiscountCodes.FindDiscountCodes;
-using Reservations.Application.DiscountCodes.GetDiscountCode;
-using Reservations.Application.Orders.FindOrders;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.EntityFrameworkCore.Idempotency;
+using Moderato.EntityFrameworkCore.MultiTenancy;
+using Reservations.Application.DiscountCodes;
+using Reservations.Application.Orders;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Seatings;
@@ -8,11 +12,6 @@ using Reservations.Domain.Shared;
 using Reservations.Infrastructure.Database.DiscountCodes;
 using Reservations.Infrastructure.Database.Orders;
 using Reservations.Infrastructure.Database.Seatings;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.MultiTenancy;
 
 namespace Reservations.Infrastructure.Database;
 

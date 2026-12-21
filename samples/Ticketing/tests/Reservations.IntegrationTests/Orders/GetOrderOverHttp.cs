@@ -1,10 +1,10 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
-using Reservations.Application.Orders.GetOrder;
+using Moderato.Testing.Integration;
+using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.Orders;
 

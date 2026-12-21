@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json;
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.Orders.RecordPayment;
-using Reservations.Domain.Shared.DiscountCodes;
-using Reservations.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging.Abstractions;
 using Moderato.Testing.Integration;
+using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Orders;
+using Reservations.Domain.Shared.DiscountCodes;
+using Reservations.IntegrationTests.Fixtures;
 
 namespace Reservations.IntegrationTests.DiscountCodes;
 

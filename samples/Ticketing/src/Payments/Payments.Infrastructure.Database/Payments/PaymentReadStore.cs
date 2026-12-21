@@ -1,8 +1,8 @@
-using Payments.Application.Contracts.Payments;
-using Payments.Application.Payments.FindPayments;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
+using Payments.Application.Contracts.Payments;
+using Payments.Application.Payments;
 
 namespace Payments.Infrastructure.Database.Payments;
 
@@ -21,15 +21,6 @@ public sealed class PaymentReadStore(PaymentsDbContext db) : IPaymentReadStore
             .WhereIf(query.StartedFrom is not null, p => p.StartedAt >= query.StartedFrom)
             .WhereIf(query.StartedBefore is not null, p => p.StartedAt < query.StartedBefore)
             .OrderByDescending(p => p.StartedAt).ThenBy(p => p.Id)
-            .ToPagedResultAsync(query, p => new PaymentListItem
-            {
-                PaymentId = p.Id,
-                OrderId = p.OrderId,
-                CustomerId = p.CustomerId,
-                State = p.State,
-                AmountInCents = p.AmountInCents,
-                Currency = p.Currency,
-                StartedAt = p.StartedAt,
-            }, cancellationToken);
+            .ToPagedResultAsync(query, PaymentMappings.ToListItem, cancellationToken);
     }
 }

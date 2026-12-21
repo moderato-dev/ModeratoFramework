@@ -1,5 +1,6 @@
-using Reservations.Domain.Shared.Seatings;
 using Moderato.Testing;
+using Reservations.Domain.Shared.Seatings;
+using Reservations.Domain.Shared.Seatings.Errors;
 
 namespace Reservations.Domain.Tests.Seatings;
 

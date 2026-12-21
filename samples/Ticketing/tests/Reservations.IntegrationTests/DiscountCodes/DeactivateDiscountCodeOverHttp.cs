@@ -1,7 +1,7 @@
 using System.Net;
+using Moderato.Testing.Integration;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Testing.Integration;
 
 namespace Reservations.IntegrationTests.DiscountCodes;
 

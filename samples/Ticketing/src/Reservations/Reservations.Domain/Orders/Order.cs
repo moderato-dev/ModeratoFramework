@@ -1,9 +1,11 @@
-using Reservations.Domain.DiscountCodes;
-using Reservations.Domain.Seatings;
-using Reservations.Domain.Shared.Orders;
-using Reservations.Domain.Shared.Seatings;
 using Moderato.Domain;
 using Moderato.Results;
+using Reservations.Domain.DiscountCodes;
+using Reservations.Domain.Orders.Events;
+using Reservations.Domain.Seatings;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Orders.Errors;
+using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Domain.Orders;
 

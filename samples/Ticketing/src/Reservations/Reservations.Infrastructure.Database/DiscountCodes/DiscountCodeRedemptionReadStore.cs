@@ -1,7 +1,7 @@
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.DiscountCodes.GetDiscountCode;
-using Reservations.Domain.Shared.Orders;
 using Microsoft.EntityFrameworkCore;
+using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.DiscountCodes;
+using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;
 

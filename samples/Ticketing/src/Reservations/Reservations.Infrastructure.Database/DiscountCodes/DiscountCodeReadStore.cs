@@ -1,8 +1,8 @@
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.DiscountCodes.FindDiscountCodes;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
+using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.DiscountCodes;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;
 
@@ -20,17 +20,6 @@ public sealed class DiscountCodeReadStore(ReservationsDbContext db) : IDiscountC
             .WhereIf(query.IsActive is not null, d => d.IsActive == query.IsActive)
             .WhereIf(query.PerformanceId is not null, d => d.PerformanceId == query.PerformanceId)
             .OrderBy(d => d.Code).ThenBy(d => d.Id)
-            .ToPagedResultAsync(query, d => new DiscountCodeListItem
-            {
-                DiscountCodeId = d.Id,
-                Code = d.Code,
-                Percentage = d.Percentage,
-                ValidFrom = d.ValidFrom,
-                ValidUntil = d.ValidUntil,
-                MaxRedemptions = d.MaxRedemptions,
-                Redemptions = d.RedemptionCount,
-                PerformanceId = d.PerformanceId,
-                IsActive = d.IsActive,
-            }, cancellationToken);
+            .ToPagedResultAsync(query, DiscountCodeMappings.ToListItem, cancellationToken);
     }
 }

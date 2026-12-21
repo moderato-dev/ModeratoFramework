@@ -1,6 +1,7 @@
+using Moderato.Results;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
-using Moderato.Results;
+using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Payments.IntegrationTests.Fixtures;
 

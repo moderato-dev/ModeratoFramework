@@ -1,6 +1,6 @@
 using System.Net;
 using Catalog.Application.Contracts.Halls;
-using Catalog.Application.Halls.ListHalls;
+using Catalog.Application.Halls;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;

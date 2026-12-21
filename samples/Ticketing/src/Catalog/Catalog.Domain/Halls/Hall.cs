@@ -1,4 +1,5 @@
 using Catalog.Domain.Shared.Halls;
+using Catalog.Domain.Shared.Halls.Errors;
 using Moderato.Domain;
 using Moderato.Results;
 

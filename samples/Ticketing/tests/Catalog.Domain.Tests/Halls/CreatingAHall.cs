@@ -1,5 +1,6 @@
 using Catalog.Domain.Halls;
 using Catalog.Domain.Shared.Halls;
+using Catalog.Domain.Shared.Halls.Errors;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Contracts;
 using Moderato.Testing;

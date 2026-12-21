@@ -1,3 +1,4 @@
+using Reservations.Domain.Orders.Events;
 namespace Reservations.Domain.Orders;
 
 /// <summary>What recording a successful payment did to an order.</summary>

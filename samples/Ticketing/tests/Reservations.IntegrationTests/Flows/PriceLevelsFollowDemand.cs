@@ -1,8 +1,8 @@
-using Reservations.Application.Seatings.RecalculatePriceLevels;
+using Moderato.Jobs.Abstractions;
+using Reservations.Application.Seatings.Jobs;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
-using Moderato.Jobs.Abstractions;
 
 namespace Reservations.IntegrationTests.Flows;
 

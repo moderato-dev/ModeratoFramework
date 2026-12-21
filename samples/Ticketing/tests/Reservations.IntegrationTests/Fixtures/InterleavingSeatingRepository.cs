@@ -1,11 +1,11 @@
-using Reservations.Domain.Seatings;
-using Reservations.Domain.Shared.Orders;
-using Reservations.Domain.Shared.Seatings;
-using Reservations.Infrastructure.Database.Seatings;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
+using Reservations.Domain.Seatings;
+using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
+using Reservations.Infrastructure.Database.Seatings;
 
 namespace Reservations.IntegrationTests.Fixtures;
 

@@ -1,4 +1,0 @@
-namespace Reservations.Domain.Shared.DiscountCodes;
-
-/// <summary>Why CreateDiscountCode fails (a new code cannot conflict).</summary>
-public union CreateDiscountCodeError(InvalidDiscountCodeError, DiscountCodeNotAvailableError);

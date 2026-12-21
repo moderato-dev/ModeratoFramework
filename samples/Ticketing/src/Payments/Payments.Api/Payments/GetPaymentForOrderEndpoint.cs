@@ -1,0 +1,33 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.ETags;
+using Moderato.AspNetCore.ProblemDetails;
+using Payments.Application.Contracts.Payments;
+using Payments.Application.Payments;
+using Payments.Domain.Shared.Payments;
+
+namespace Payments.Api.Payments;
+
+/// <summary>
+/// <c>GET|HEAD /api/payments/orders/{orderId}/payment</c>: the order's payment (state, the PSP's page to pay on) for the order's customer
+/// or the back office (<c>payments.read</c>); others: 404. ETag = version.
+/// </summary>
+public sealed class GetPaymentForOrderEndpoint : IEndpoint
+{
+    /// <inheritdoc />
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapGetAndHead("/orders/{orderId}/payment",
+            async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler,
+                   HttpContext context, CancellationToken cancellationToken) =>
+                await handler.HandleAsync(orderId, cancellationToken)
+                    .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+           .WithName("GetPaymentForOrder")
+           .WithSummary("Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.")
+           .RequireAuthorization()
+           .Produces<PaymentResponse>()
+           .ProducesETag()
+           .ProducesProblem(StatusCodes.Status404NotFound);
+}
