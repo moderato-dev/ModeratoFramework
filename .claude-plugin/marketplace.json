@@ -32,6 +32,12 @@
       "version": "0.0.0-dev"
     },
     {
+      "name": "moderato-way",
+      "source": "./claude/plugins/moderato-way",
+      "description": "Temporary way of working for the Moderato repositories: deliver, decide, review feedback, triage.",
+      "version": "0.0.0-dev"
+    },
+    {
       "name": "moderato-engineering",
       "source": "./claude/plugins/moderato-engineering",
       "description": "Cross-cutting engineering: git workflow, security, observability, localization, reviews, Definition of Done, ADRs, framework feedback.",
