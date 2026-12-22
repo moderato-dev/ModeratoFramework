@@ -12,6 +12,13 @@ Supersedes the cadence, branch and preview parts below where they differ; built 
 - **Promotion:** automatic once every gate is green and the soak is over; at first the owner also confirms with a manual `promote` dispatch (the Free plan has no required reviewers on private repos), switchable off by a repo variable.
 - **Budgets:** Actions minutes and Claude usage per release are estimated in MAINTAINING.
 
+## Amendment 2026-12-22 (owner): pre-1.0 releases, wave branches, branch cleanup
+Holds until 1.0 or until the factory takes over; supersedes the parts below where they differ.
+- **Releases:** a phase is a minor (Phase 2 = 0.2), a wave is a release: `0.Y.0-preview.N` from `main` (channel `preview`; the beta channel is not built). A phase starts after the previous minor has a stable release, because previews count from the last stable one.
+- **Branches:** `main` ← one branch per release (`feature/<release>`, from `main`) ← one `fix/<issue>` branch per issue. Issue branches merge into the release branch after an independent review; one pull request takes the release branch to `main` (merge commit), then the preview is published.
+- **Autonomy:** merge to `main` and publish previews on green gates; the owner reviews afterwards and feedback becomes prioritised issues. Stable releases and decisions stay the owner's.
+- **Cleanup:** a branch is deleted once merged. A `spike/<issue>-<name>` branch is referenced from its issue and deleted when that issue is implemented or refined into a plan (ADR, follow-up issues); the issue records the last commit.
+
 ## In short
 - **Trunk-based:** `main` + `release/X.Y` per minor (amendment) + `release/N.x` for the previous major (~1 month). No `develop`, no merging back.
 - **Upstream first:** a fix lands on `main` with a test, then is backported.

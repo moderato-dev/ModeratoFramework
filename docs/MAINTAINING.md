@@ -57,6 +57,19 @@ Budget: 60 ready-PR runs a month at ~15 min (pushes to a ready PR re-run it; a s
 
 Until the first merge to `main` (no pull requests yet), the heavy workflows are dispatched by hand at the end of each milestone; dispatched from `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`. Devcontainer image: built on ready pull requests, published by a release or on demand (from `main`).
 
+## Git and releases
+Strategy and why: ADR-0038 (amendment 2026-12-22).
+
+|Branch|From|Ends|
+|-|-|-|
+|`main`|—|permanent; only release pull requests|
+|`feature/<release>`|`main`|deleted after its pull request merged (repository setting)|
+|`fix/<issue>`|release branch|deleted once merged into it|
+|`spike/<issue>-<name>`|any|deleted when the issue is implemented or refined; last commit noted on the issue|
+
+- State lives in GitHub issues. Release = milestone (`0.Y.0-preview.N`); priority = the issue field Priority (Urgent, High, Medium, Low); order = sub-issues and blocked-by.
+- Commits carry `#<issue>`; no force-push.
+
 ## Releases
 Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.0.0-dev`.
 - Weekly release: Actions → Release → Run workflow on `main` (channel `release`); also on `release/N.x` when it has backports. The version comes from the commits since the last tag (`!` → major, minor on 0.x; feat → minor; fix/perf/docs → patch); nothing releasable, or a breaking commit on `release/N.x` → it stops.

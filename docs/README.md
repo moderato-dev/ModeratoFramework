@@ -32,4 +32,4 @@ Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md)
 |Upgrades|`moderato-engineering/upgrade`|
 
 ## Roadmap
-GitHub milestones are the roadmap: `M1 Baseline green` → `M2 Sync and docs` → `M3 Decisions applied` → `M4 Ready for the first app` (then one PR per issue) → `Later`. What is built: `README.md` (Contents).
+GitHub milestones are the roadmap: one per release (`docs/MAINTAINING.md`, Git and releases), then `Later`. What is built: `README.md` (Contents).

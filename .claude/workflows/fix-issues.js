@@ -82,6 +82,7 @@ On conflict: resolve only if mechanical; else git merge --abort and report merge
 After the merge: dotnet build Moderato.slnx, node scripts/docs-check.mjs and node --test "scripts/tests/*.test.mjs" (background, log, grep). A mechanical failure (line limit, formatting, snippet sync, PublicAPI list): fix it, commit with "#${n}", re-run. Any other failure → merged=false.
 Passing → git push origin HEAD:${base}. Push rejected (someone merged first) → git fetch, git merge origin/${base}, re-run the three gates, push again (max 3 tries).
 After a successful push, free disk: remove every other worktree under .claude/worktrees that is clean and whose HEAD is already in origin/${base} (git merge-base --is-ancestor HEAD origin/${base}), never your own or a locked one.
+Then delete the merged branch: git push origin --delete ${br(n)} (also a superseded fix/${n} when you merged a -rebased one).
 Then on the issue: comment (commits, what ran, what did not run; summary: ${JSON.stringify(summary)}), remove status/in-progress, add status/implemented.
 ${lean}`,
   { label: `merge #${n}`, phase: 'Merge', isolation: 'worktree', schema: MERGE })

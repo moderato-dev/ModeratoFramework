@@ -30,10 +30,10 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
 
 ## Workflow
-- Backlog: GitHub Issues. Milestones `M1` → `M4` → `Later`; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the lowest open milestone: `gh issue list --milestone "M2 Sync and docs"`.
-- One issue = one closed step, test first. Until the first PR to `main` (after M4), work on `feature/framework-build-out`; `#<issue>` in every commit.
+- Backlog: GitHub Issues. A milestone is a release (`0.Y.0-preview.N`, or a phase until sliced); issue field Priority; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the oldest open release, highest priority first. Git and releases: `docs/MAINTAINING.md`.
+- One issue = one closed step, test first, on `fix/<issue>` from the release branch; `#<issue>` in every commit. Delete merged branches.
 - Status: `status/in-progress` while working → comment the commits and how it was verified → `status/implemented`; the owner confirms and closes. `status/blocked` + a comment when the owner must decide.
-- End of a milestone: summary on its lead issue, self-review, questions to the owner, then the next milestone.
+- End of a release: summary on its tracking issue, self-review, publish the preview, then the next release.
 - Issue title = PR title = changelog line (Conventional Commits). Open choice → `type/decision` issue; the ADR settles it.
 - Found along the way (gap, bug, idea) → new issue from a template. Never hide a framework gap with a workaround in a sample.
 - Report what did not run as "not run"; never reuse results from before a change.
