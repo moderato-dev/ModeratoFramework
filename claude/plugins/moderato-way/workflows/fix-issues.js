@@ -1,7 +1,7 @@
 export const meta = {
   name: 'fix-issues',
   description: 'Fix GitHub issues in waves: implement in a worktree, independent review, fix once, merge into the phase branch',
-  whenToUse: 'A planned set of decided issues (e.g. #219 tracking list). args: {base: "feature/phase-2", waves: [[215,217],[214]]}',
+  whenToUse: 'A planned set of decided issues (e.g. #219 tracking list). args: {base: "feature/<release>", waves: [[215,217],[214]], lessons, mergeGates}',
   phases: [
     { title: 'Implement', detail: 'one worktree agent per issue, test first' },
     { title: 'Review', detail: 'independent reviewer reads the diff against the issue' },
@@ -15,6 +15,8 @@ const waves = (args && args.waves) || []
 const mergeOnly = (args && args.mergeOnly) || []
 const rebaseFirst = (args && args.rebase) || []
 const repair = (args && args.repair) || []
+const lessons = (args && args.lessons) || '.claude/workflows/review-lessons.md'
+const mergeGates = (args && args.mergeGates) || ['dotnet build Moderato.slnx', 'node scripts/docs-check.mjs', 'node --test "scripts/tests/*.test.mjs"']
 const branches = Object.assign({}, (args && args.branches) || {})
 const br = n => branches[n] || 'fix/' + n
 
@@ -49,7 +51,7 @@ const MERGE = {
   required: ['merged', 'conflict', 'reason'],
 }
 
-const lean = `Token rules: read only what the task needs; long builds/tests run in the background to a log file, then grep it; inner loop = affected projects only (docs/MAINTAINING.md); final answer = the schema, short strings, no prose. Before pushing, self-check against /home/azureuser/src/ModeratoFramework/.claude/workflows/review-lessons.md. Disk is small: if you worked in a worktree under .claude/worktrees, delete its build output before returning (rm -rf artifacts samples/Ticketing/artifacts and every node_modules inside that worktree); never delete in the main checkout.`
+const lean = `Token rules: read only what the task needs; long builds/tests run in the background to a log file, then grep it; inner loop = affected projects only (docs/MAINTAINING.md); final answer = the schema, short strings, no prose. Before pushing, self-check against ${lessons}. Disk is small: if you worked in a worktree under .claude/worktrees, delete its build output before returning (rm -rf artifacts samples/Ticketing/artifacts and every node_modules inside that worktree); never delete in the main checkout.`
 
 const implement = n => agent(
   `Implement GitHub issue #${n} (gh issue view ${n}). Branch fix/${n} from origin/${base}: git fetch origin ${base} && git switch -c fix/${n} origin/${base}.
@@ -64,7 +66,7 @@ const review = (n, round) => agent(
   `Independent review of branch ${br(n)} for issue #${n} (gh issue view ${n}). git fetch origin; diff: git diff origin/${base}...origin/${br(n)}.
 Check: every "Done when" item met; test-first visible; framework updated everywhere (skills, templates, Banking snippets, docs, sample); house rules (comments default none, blank-line grouping, if-statement on its own line, one constructor parameter per line); no workaround hiding a framework gap.
 Approve only if nothing blocking remains. Findings: one line each, with file:line, blocking ones only.
-A finding likely to recur (it is a pattern, not a one-off) and not yet in /home/azureuser/src/ModeratoFramework/.claude/workflows/review-lessons.md: append one line there under the right heading, with the issue number.
+A finding likely to recur (it is a pattern, not a one-off) and not yet in ${lessons}: append one line there under the right heading, with the issue number.
 ${lean}`,
   { label: `review #${n}${round ? ' (2)' : ''}`, phase: 'Review', schema: REVIEW })
 
@@ -79,8 +81,8 @@ const merge = (n, summary) => agent(
   `Merge origin/${br(n)} into ${base} (issue #${n}). Another workflow may merge into ${base} at the same time: work detached in this worktree, never switch to ${base}.
 git fetch origin && git checkout --detach origin/${base} && git merge --no-ff origin/${br(n)} -m "Merge ${br(n)} (#${n})".
 On conflict: resolve only if mechanical; else git merge --abort and report merged=false, conflict=true.
-After the merge: dotnet build Moderato.slnx, node scripts/docs-check.mjs and node --test "scripts/tests/*.test.mjs" (background, log, grep). A mechanical failure (line limit, formatting, snippet sync, PublicAPI list): fix it, commit with "#${n}", re-run. Any other failure → merged=false.
-Passing → git push origin HEAD:${base}. Push rejected (someone merged first) → git fetch, git merge origin/${base}, re-run the three gates, push again (max 3 tries).
+After the merge run (background, log, grep): ${mergeGates.join('; ')}. A mechanical failure (line limit, formatting, snippet sync, PublicAPI list): fix it, commit with "#${n}", re-run. Any other failure → merged=false.
+Passing → git push origin HEAD:${base}. Push rejected (someone merged first) → git fetch, git merge origin/${base}, re-run those gates, push again (max 3 tries).
 After a successful push, free disk: remove every other worktree under .claude/worktrees that is clean and whose HEAD is already in origin/${base} (git merge-base --is-ancestor HEAD origin/${base}), never your own or a locked one.
 Then delete the merged branch: git push origin --delete ${br(n)} (also a superseded fix/${n} when you merged a -rebased one).
 Then on the issue: comment (commits, what ran, what did not run; summary: ${JSON.stringify(summary)}), remove status/in-progress, add status/implemented.

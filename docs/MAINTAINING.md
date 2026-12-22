@@ -58,6 +58,7 @@ Budget: 60 ready-PR runs a month at ~15 min (pushes to a ready PR re-run it; a s
 Until the first merge to `main` (no pull requests yet), the heavy workflows are dispatched by hand at the end of each milestone; dispatched from `main`, the nightly and the evals check out the branch in the repo variable `NIGHTLY_REF`. Devcontainer image: built on ready pull requests, published by a release or on demand (from `main`).
 
 ## Git and releases
+The process runs through the temporary `moderato-way` plugin (`claude/plugins/moderato-way/README.md`).
 Strategy and why: ADR-0038 (amendment 2026-12-22).
 
 |Branch|From|Ends|
