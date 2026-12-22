@@ -30,7 +30,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
 
 ## Workflow
-- Backlog: GitHub Issues. A milestone is a release (`0.Y.0-preview.N`, or a phase until sliced); issue field Priority; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the oldest open release, highest priority first. Git and releases: `docs/MAINTAINING.md`.
+- Backlog: GitHub Issues. A milestone is a release (`0.1.0-preview.N`, or a phase until sliced); issue field Priority; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the oldest open release, highest priority first. Git and releases: `docs/MAINTAINING.md`.
 - One issue = one closed step, test first, on `fix/<issue>` from the release branch; `#<issue>` in every commit. Delete merged branches.
 - Status: `status/in-progress` while working → comment the commits and how it was verified → `status/implemented`; the owner confirms and closes. `status/blocked` + a comment when the owner must decide.
 - End of a release: summary on its tracking issue, self-review, publish the preview, then the next release.

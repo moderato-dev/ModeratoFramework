@@ -67,7 +67,7 @@ Strategy and why: ADR-0038 (amendment 2026-12-22).
 |`fix/<issue>`|release branch|deleted once merged into it|
 |`spike/<issue>-<name>`|any|deleted when the issue is implemented or refined; last commit noted on the issue|
 
-- State lives in GitHub issues. Release = milestone (`0.Y.0-preview.N`); priority = the issue field Priority (Urgent, High, Medium, Low); order = sub-issues and blocked-by.
+- State lives in GitHub issues. Release = milestone (`0.1.0-preview.N`); priority = the issue field Priority (Urgent, High, Medium, Low); order = sub-issues and blocked-by.
 - Commits carry `#<issue>`; no force-push.
 
 ## Releases
