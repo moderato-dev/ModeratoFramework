@@ -1,6 +1,7 @@
 import { Button } from '@moderato-dev/ui-contracts';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import type { SyntheticEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderUi } from '../../testing/render.js';
 
@@ -63,5 +64,22 @@ describe('Button', () => {
     await user.pointer({ keys: '[/MouseLeft]', target: button });
     expect(button).toHaveFocus();
     expect(events).toEqual(['field left', 'pressed']);
+  });
+
+  it('keeps the focus in a field where Enter submits the form', async () => {
+    const onSubmit = vi.fn((event: SyntheticEvent) => {
+      event.preventDefault();
+    });
+    const user = userEvent.setup();
+    renderUi(
+      <form onSubmit={onSubmit}>
+        <input aria-label="Code" />
+        <Button type="submit">Save</Button>
+      </form>,
+    );
+    const field = screen.getByRole('textbox', { name: 'Code' });
+    await user.type(field, 'SUMMER{Enter}');
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(field).toHaveFocus();
   });
 });
