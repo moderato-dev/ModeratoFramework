@@ -5,6 +5,7 @@ import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contrac
 import { useForm } from '@tanstack/react-form';
 import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
+import { currency } from '@ticketing/shared';
 
 type TicketType = Model.TicketType;
 const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student'];
@@ -70,7 +71,7 @@ export function PriceListForm({
                     value={field.state.value[i] ?? null}
                     minValue={0}
                     step={0.5}
-                    formatOptions={{ style: 'currency', currency: 'EUR' }}
+                    formatOptions={{ style: 'currency', currency }}
                     onChange={(euros) => {
                       field.handleChange(field.state.value.map((v, j) => (j === i ? euros : v)));
                     }}
