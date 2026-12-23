@@ -16,6 +16,10 @@ public sealed class ValidatingTheOptions
     [InlineData("Moderato:Bff:IdleTimeout", "00:00:00", "IdleTimeout")]
     [InlineData("Moderato:Bff:AbsoluteLifetime", "00:10:00", "AbsoluteLifetime")]
     [InlineData("Moderato:Bff:CookieName", "bff", "CookieName")]
+    [InlineData("Moderato:Bff:LocalSignInRateLimit:UserNamePermitLimit", "0", "UserNamePermitLimit")]
+    [InlineData("Moderato:Bff:LocalSignInRateLimit:UserNameWindow", "00:00:00", "UserNameWindow")]
+    [InlineData("Moderato:Bff:LocalSignInRateLimit:IpPermitLimit", "0", "IpPermitLimit")]
+    [InlineData("Moderato:Bff:LocalSignInRateLimit:IpWindow", "00:00:00", "IpWindow")]
     public async Task The_host_does_not_start_with_an_invalid_setting(string key, string value, string named)
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(
