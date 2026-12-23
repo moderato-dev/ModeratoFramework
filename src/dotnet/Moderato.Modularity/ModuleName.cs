@@ -22,7 +22,7 @@ public static partial class ModuleName
     public static string ToKebabCase(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return WordStart().Replace(name, "-").ToLowerInvariant();
+        return string.Concat(WordStart().Replace(name, "-").Select(char.ToLowerInvariant));
     }
 
     // \z instead of $: $ also matches before a trailing newline.
