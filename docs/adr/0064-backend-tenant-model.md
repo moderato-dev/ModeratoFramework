@@ -1,6 +1,6 @@
 # ADR-0064: Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant
 
-Proposed · backend · 2026-12-23
+Accepted · backend · 2026-12-23
 
 ## Context
 - Tenants are fixed in configuration; a SaaS creates them while the app runs (#268).
