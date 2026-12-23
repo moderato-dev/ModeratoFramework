@@ -2,9 +2,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// Adds <see cref="ModeratoAppVersion.HeaderName"/> to every response (never overwriting a value an endpoint set).
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

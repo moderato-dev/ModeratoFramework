@@ -21,14 +21,10 @@ public static class ServiceBusNames
 
     private const int HashLength = 8;
 
-    /// <summary>
-    /// Returns <paramref name="name"/> when it fits <paramref name="maxLength"/>; otherwise its beginning (without
-    /// trailing <c>.</c>, <c>-</c>, <c>_</c>) + <c>-</c> + the first 8 hex digits of the SHA-256 of the full name. Same
-    /// input, same output, everywhere.
-    /// </summary>
-    /// <param name="name">The full name.</param>
-    /// <param name="maxLength">The limit (at least 10).</param>
-    /// <returns>A name of at most <paramref name="maxLength"/> characters.</returns>
+    /// <summary>Returns <paramref name="name"/> when it fits <paramref name="maxLength"/>; otherwise its beginning
+    /// (without trailing <c>.</c>, <c>-</c>, <c>_</c>) + <c>-</c> + the first 8 hex digits of the SHA-256 of the full
+    /// name. Same input, same output, everywhere.</summary>
+    /// <returns>A name of at most <paramref name="maxLength"/>characters.</returns>
     public static string Fit(string name, int maxLength)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);

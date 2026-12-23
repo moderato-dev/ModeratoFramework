@@ -6,7 +6,6 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import { jsxFiles, testAndStoryFiles, tsFiles } from './files.js';
 import { plugin } from './plugin.js';
 
-/** Restricted for UI adapters: business logic and data access belong to features and the shell. */
 const businessImports = [
   {
     group: ['@tanstack/react-query', '@tanstack/query-*'],

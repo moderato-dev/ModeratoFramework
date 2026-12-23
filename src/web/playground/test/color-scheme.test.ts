@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-/** Runs the file as the browser does: a classic script element. */
+// Runs the file as the browser does: a classic script element.
 const runScript = () => {
   const script = document.createElement('script');
   script.textContent = read('../public/color-scheme.js');

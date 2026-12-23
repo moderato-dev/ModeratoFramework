@@ -1,6 +1,5 @@
 namespace Moderato.Context;
 
-/// <summary>Runs the registered carriers in registration order.</summary>
 internal sealed class ContextPropagator(
     IEnumerable<IContextCarrier> carriers
 ) : IContextPropagator

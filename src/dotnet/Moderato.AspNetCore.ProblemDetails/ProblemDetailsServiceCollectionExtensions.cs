@@ -12,19 +12,10 @@ namespace Moderato.AspNetCore.ProblemDetails;
 /// <summary>Registers Moderato Problem Details.</summary>
 public static class ProblemDetailsServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds <see cref="IProblemFactory"/> (singleton), ASP.NET Core Problem Details (<c>AddProblemDetails</c>, so
-    /// <c>traceId</c>
-    /// on every problem), the exception handler options (unexpected exception = 500,
-    /// <see cref="BadHttpRequestException"/> keeps its status) and ASP.NET Core validation (<c>AddValidation</c>) with
-    /// a data annotation resolver for every contract type. Translations: <c>AddModeratoLocalization</c> per module; the
-    /// framework texts are registered here. A repeat call only applies <paramref name="configure"/>. Add the middleware
-    /// with <see cref="ProblemDetailsApplicationBuilderExtensions.UseModeratoProblemDetails"/>.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="configure">Sets the options, e.g. <c>o =&gt; o.ErrorTypeBaseUri =
-    /// new("https://docs.example.com/errors/")</c>.</param>
-    /// <returns>The same services, for chaining.</returns>
+    /// <summary>Adds <see cref="IProblemFactory"/>, ASP.NET Core Problem Details, the exception handler (unexpected
+    /// exception = 500) and data annotation validation of every contract type. A repeat call only applies
+    /// <paramref name="configure"/>. Add
+    /// <see cref="ProblemDetailsApplicationBuilderExtensions.UseModeratoProblemDetails"/> to the pipeline.</summary>
     public static IServiceCollection AddModeratoProblemDetails(
         this IServiceCollection services,
         Action<ModeratoProblemDetailsOptions>? configure = null)

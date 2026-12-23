@@ -8,7 +8,7 @@ public sealed record OutboundToken(string Value, string Scheme = "Bearer")
     /// <inheritdoc />
     public override string ToString() => $"{Scheme} ***";
 
-    /// <summary>The value is never part of the printed form.</summary>
+    // The value is never part of the printed form.
     private bool PrintMembers(System.Text.StringBuilder builder)
     {
         builder.Append("Scheme = ").Append(Scheme).Append(", Value = ***");

@@ -4,10 +4,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// Decides per request whether the buffered Trace/Debug logs are written: an unhandled exception or a status code from
-/// <see cref="ServiceDefaultsLogBufferingOptions.FlushFromStatusCode"/> flushes; a successful request drops them.
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

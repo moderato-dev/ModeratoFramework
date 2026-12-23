@@ -6,7 +6,7 @@ import { FormIdContext } from '../../shared/shared.js';
 const focusable =
   'input, select, textarea, button, [tabindex]:not([tabindex="-1"]), [role="spinbutton"]';
 
-/** Focus the field itself, or the first focusable element inside it (date segments, radio groups). */
+// A date or radio group is not focusable itself: focus the first element inside it.
 function focusField(id: string): void {
   const element = document.getElementById(id);
   if (!element) {

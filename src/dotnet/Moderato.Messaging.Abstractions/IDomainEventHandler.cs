@@ -3,11 +3,9 @@ using Moderato.Domain;
 
 namespace Moderato.Messaging.Abstractions;
 
-/// <summary>
-/// Reacts to a domain event of its own module, inside the transaction that raised it (before <c>SaveChanges</c>).
-/// Only translates: publish integration events on the outbox or add audit meaning; never change another aggregate.
-/// Register with <c>m.Handles&lt;TEvent, THandler&gt;()</c>.
-/// </summary>
+/// <summary>Reacts to a domain event of its own module, inside the transaction that raised it (before
+/// <c>SaveChanges</c>). Only translates: publish integration events on the outbox or add audit meaning; never change
+/// another aggregate. Register with <c>m.Handles&lt;TEvent, THandler&gt;()</c>.</summary>
 /// <typeparam name="TEvent">The domain event.</typeparam>
 [SuppressMessage(
     "Naming",

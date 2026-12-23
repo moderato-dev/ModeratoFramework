@@ -25,28 +25,20 @@ public sealed class TenantIsolation
     /// <summary>Whether <see cref="BypassForHostMaintenance"/> is active.</summary>
     public bool IsBypassed { get; private set; }
 
-    /// <summary>The filter's switch: <see langword="null"/> = no tenant predicate (bypassed).</summary>
+    // Null = no tenant predicate (bypassed).
     internal string? TenantFilterMarker => IsBypassed ? null : nameof(TenantFilterMarker);
 
-    /// <summary>
-    /// The filter's tenant: the scope's tenant; unused while bypassed. A tenant-owned query in host scope is a bug, so
-    /// it throws instead of returning nothing.
-    /// </summary>
+    // A tenant-owned query in host scope is a bug: it throws instead of returning nothing.
     internal TenantId FilterTenantId =>
         IsBypassed ? default : TenantId ?? throw new InvalidOperationException(
             "A query on tenant-owned rows runs in host scope. Resolve the tenant at the edge (HTTP, message, job), "
             + "create a scope per tenant, or, for cross-tenant maintenance, use "
                 + "TenantIsolation.BypassForHostMaintenance(reason).");
 
-    /// <summary>
-    /// The only way past tenant isolation, for host-scope maintenance (cross-tenant administration, data repair): until
-    /// disposed, queries see every tenant's rows and changes to existing rows of any tenant are saved; an added
-    /// tenant-owned row needs an explicit tenant (<see cref="TenantOwnership.TenantIdProperty"/>). Keep the block short
-    /// and the reason specific: every call is a review point.
-    /// </summary>
-    /// <param name="reason">Why the bypass is needed, e.g. <c>"Tenant data migration 0003: default roles"</c>.</param>
-    /// <returns>Disposing it ends the bypass.</returns>
-    /// <exception cref="ArgumentException"><paramref name="reason"/> is empty.</exception>
+    /// <summary>The only way past tenant isolation, for host-scope maintenance: until disposed, every tenant's rows are
+    /// read and saved. An added row needs an explicit tenant (<see cref="TenantOwnership.TenantIdProperty"/>). Keep the
+    /// block short.</summary>
+    /// <exception cref="ArgumentException"><paramref name="reason"/>is empty.</exception>
     /// <exception cref="InvalidOperationException">The scope has a tenant, or a bypass is already active.</exception>
     public IDisposable BypassForHostMaintenance(string reason)
     {

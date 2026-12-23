@@ -3,11 +3,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { generate as OrvalGenerate } from 'orval';
 
-/**
- * `turbo gen` bundles the generator config into CommonJS, where `import.meta.url` is empty and an `import()` becomes a
- * `require`. orval bundled or required that way fails (`createRequire(import.meta.url)`), so there it must load through
- * a real `import()` that no bundler touches, from the app that installs it.
- */
+// `turbo gen` bundles this into CommonJS, where `import()` becomes `require` and orval fails: there it loads through a
+// real `import()` that no bundler touches.
 const bundled = (import.meta.url as string | undefined) === undefined;
 const nativeImport: (specifier: string) => Promise<unknown> = bundled
   ? // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the only way to keep `import()` native inside a CommonJS bundle (fails under --disallow-code-generation-from-strings)

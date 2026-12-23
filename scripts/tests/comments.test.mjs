@@ -76,13 +76,18 @@ describe('packageCommentViolations', () => {
     assert.deepEqual(inClass(Array(6).fill('    /// a').join('\n'), 'public int B();'), ['a.cs:3 XML doc of 6 lines (max 5)']));
   test('a comment of three lines is a violation', () =>
     assert.deepEqual(packageCommentViolations('a.cs', '// a\n// b\n// c'), ['a.cs:1 comment of 3 lines (max 2)']));
+  test('the params of a record document its members, so they do not count', () => {
+    const params = Array(6).fill('    /// <param name="B">A.</param>').join('\n');
+    assert.deepEqual(inClass(`${doc}\n${params}`, 'public sealed record C(int B);'), []);
+    assert.deepEqual(inClass(`${doc}\n${params}`, 'public void C(int b);'), ['a.cs:3 XML doc of 7 lines (max 5)']);
+  });
   test('source text a generator writes is not read as docs', () =>
-    assert.deepEqual(packageCommentViolations('a.cs', 'var a = """\n    /// <summary>A.</summary>\n    """;'), []));
+    assert.deepEqual(packageCommentViolations('a.cs', 'var a = """\n    /// <summary>A.</summary>\n    // a\n    // b\n    // c\n    """;'), []));
 });
 
 describe('scriptCommentViolations', () => {
   test('TSDoc on an export and its members is allowed', () =>
-    assert.deepEqual(scriptCommentViolations('a.ts', '/** A. */\nexport interface A {\n  /** B. */\n  b: string;\n}'), []));
+    assert.deepEqual(scriptCommentViolations('a.ts', '/** A. */\n// eslint-disable-next-line x\nexport interface A {\n  /** B. */\n  format: string;\n}'), []));
   test('TSDoc on a declaration exported below is allowed', () =>
     assert.deepEqual(scriptCommentViolations('a.ts', '/** A. */\nfunction a() {}\nexport { a };'), []));
   test('TSDoc on anything else is a violation', () => {
@@ -91,6 +96,8 @@ describe('scriptCommentViolations', () => {
   });
   test('TSDoc of six lines is a violation', () =>
     assert.deepEqual(scriptCommentViolations('a.ts', '/**\n * a\n * b\n * c\n * d\n */\nexport const a = 1;'), ['a.ts:1 TSDoc of 6 lines (max 5)']));
+  test('a line over 120 characters counts as the lines it would take', () =>
+    assert.deepEqual(scriptCommentViolations('a.ts', `// ${'a'.repeat(250)}`), ['a.ts:1 comment of 3 lines (max 2)']));
   test('any other comment of three lines is a violation', () => {
     assert.deepEqual(scriptCommentViolations('a.ts', '// a\n// b\n// c'), ['a.ts:1 comment of 3 lines (max 2)']);
     assert.deepEqual(scriptCommentViolations('a.tsx', '{/* a\n b\n c */}'), ['a.tsx:1 comment of 3 lines (max 2)']);

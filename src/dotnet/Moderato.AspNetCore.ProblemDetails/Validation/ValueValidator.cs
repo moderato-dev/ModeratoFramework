@@ -4,16 +4,8 @@ using Microsoft.Extensions.Validation;
 
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
-/// <summary>
-/// The checks shared by parameters and types; errors are keyed like ASP.NET Core does (<c>Name</c>,
-/// <c>Holders[1].Email</c>).
-/// </summary>
 internal static class ValueValidator
 {
-    /// <summary>
-    /// Checks the attributes of one member; a failing <see cref="RequiredAttribute"/> skips the others.
-    /// </summary>
-    /// <returns>Whether an error was reported.</returns>
     public static bool CheckAttributes(
         object? value,
         ValidationContext validationContext,
@@ -39,7 +31,6 @@ internal static class ValueValidator
         return hasErrors;
     }
 
-    /// <summary>Validates a nested object, or the items of a list, through every registered resolver.</summary>
     public static async Task CheckNestedAsync(
         object? value,
         string path,
@@ -77,9 +68,6 @@ internal static class ValueValidator
         }
     }
 
-    /// <summary>
-    /// Reports the results of <see cref="IValidatableObject"/> and type-level attributes; members become paths.
-    /// </summary>
     public static void Report(ValidationResult result, string path, object container, ValidateContext context)
     {
         var members = result.MemberNames.Where(member => !string.IsNullOrEmpty(member)).ToList();
@@ -93,7 +81,6 @@ internal static class ValueValidator
             Add(context, member, Combine(path, member), result.ErrorMessage, container);
     }
 
-    /// <summary>Joins a parent path and a member name.</summary>
     public static string Combine(string prefix, string name) =>
         string.IsNullOrEmpty(prefix) ? name : $"{prefix}.{name}";
 

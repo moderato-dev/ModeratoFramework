@@ -1,24 +1,18 @@
 namespace Moderato.Analyzers.Results;
 
-/// <summary>
-/// Metadata names of the Moderato.Results types. The analyzers recognise them by name and never reference the package.
-/// </summary>
+// The analyzers recognise the types by name and never reference the package.
 internal static class ResultTypeNames
 {
     public const string Assembly = "Moderato.Results";
 
-    /// <summary>Marks types whose values must not be discarded: results and the Ok/Fail markers.</summary>
     public const string MustUseAttribute = "Moderato.Results.MustUseAttribute";
 
-    /// <summary><c>Result&lt;TError&gt;</c>: an operation without a value.</summary>
     public const string ErrorOnlyResult = "Moderato.Results.Result`1";
 
-    /// <summary><c>Result&lt;T, TError&gt;</c>: an operation with a value.</summary>
     public const string ValueResult = "Moderato.Results.Result`2";
 
     public const string DomainError = "Moderato.Results.DomainError";
 
-    /// <summary>The error kinds: every specific error derives from one (MOD0107).</summary>
     public static readonly string[] ErrorKinds =
     [
         "Moderato.Results.NotFoundError",
@@ -29,10 +23,7 @@ internal static class ResultTypeNames
         "Moderato.Results.ConcurrencyError",
     ];
 
-    /// <summary>
-    /// Types whose <c>From(error)</c> maps every error by its kind; a catch-all arm that only calls it hides no error
-    /// (MOD0103).
-    /// </summary>
+    // A catch-all arm that only calls From(error) hides no error (MOD0103).
     public static readonly string[] ErrorKindMappers =
     [
         "Moderato.AspNetCore.ProblemDetails.IProblemFactory",

@@ -13,7 +13,6 @@ const usage = `Usage: moderato-api <generate|check> --input <openapi.json> --out
   --output   The generated folder, e.g. src (of the src/web-api package; marked linguist-generated in .gitattributes)
   --fetch    Module that exports apiFetch, as imported from the generated folder (e.g. ../../fetch.js); default the shell's instance`;
 
-/** Marks the generated folder for GitHub's diff and language statistics. */
 function ensureGitattributes(cwd: string, output: string): void {
   const line = `${relative(cwd, output).replace(/\\/g, '/')}/** linguist-generated`;
   const file = join(cwd, '.gitattributes');

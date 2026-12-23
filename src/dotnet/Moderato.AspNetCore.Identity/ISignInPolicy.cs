@@ -45,7 +45,6 @@ public enum SignInPolicyKind
     Open,
 }
 
-/// <summary>The configured <see cref="SignInPolicyKind"/> of a scheme.</summary>
 internal sealed class ConfiguredSignInPolicy(
     SignInSchemeOptions scheme
 ) : ISignInPolicy

@@ -2,7 +2,7 @@ import { listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
 import { createRoute, lazyRouteComponent, stripSearchParams } from '@tanstack/react-router';
 import { getDemo, listDemo } from './api/index.js';
 
-/** The list page's URL state: `?page=2&q=ada`. Sortable once the API sorts: `listSearch(['name'], { sort: 'name' })`. */
+// Sortable once the API sorts: `listSearch(['name'], { sort: 'name' })`.
 const demoSearch = listSearch();
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */

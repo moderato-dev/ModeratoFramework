@@ -12,7 +12,7 @@ export interface ListQuery {
   direction?: SortDirection;
 }
 
-/** A `PagedResult`; `totalPages` may be optional in a generated client. */
+// A `PagedResult`; `totalPages` may be optional in a generated client.
 type PageOf = Pick<PagedResult<unknown>, 'page' | 'pageSize' | 'totalItems'> & {
   totalPages?: number | undefined;
 };

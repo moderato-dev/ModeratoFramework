@@ -5,12 +5,10 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// Moves committed outbox messages to the transport, at least once: lease a batch per module, send, mark sent only
-/// after the transport confirmed; a failure is retried with capped exponential backoff and jitter, then dead-lettered.
-/// The background service calls it; tests and tools may call <see cref="RelayOnceAsync"/> directly for a deterministic
-/// flush.
-/// </summary>
+/// <summary>Moves committed outbox messages to the transport, at least once: lease a batch per module, send, mark sent
+/// only after the transport confirmed; a failure is retried with capped exponential backoff and jitter, then
+/// dead-lettered. The background service calls it; tests and tools may call <see cref="RelayOnceAsync"/> directly for a
+/// deterministic flush.</summary>
 public sealed class OutboxRelay
 {
     private readonly IServiceProvider _services;
@@ -38,10 +36,9 @@ public sealed class OutboxRelay
         _logger = logger;
     }
 
-    /// <summary>
-    /// Relays one batch per publishing module. A failing module is logged and skipped; the others continue.
-    /// Cancellation stops the pass without marking anything: leased messages are sent again after their lease expires.
-    /// </summary>
+    /// <summary>Relays one batch per publishing module. A failing module is logged and skipped; the others continue.
+    /// Cancellation stops the pass without marking anything: leased messages are sent again after their lease
+    /// expires.</summary>
     /// <param name="cancellationToken">Cancels the pass.</param>
     /// <returns>The number of messages leased (sent or failed); 0 when every outbox was empty.</returns>
     public async Task<int> RelayOnceAsync(CancellationToken cancellationToken)

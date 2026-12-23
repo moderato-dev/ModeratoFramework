@@ -5,10 +5,6 @@ using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Audit.Tests;
 
-/// <summary>
-/// The app's Migrator migrates the audit module from its package (<c>AuditMigrations.MigrateUp</c>), with its own
-/// history <c>audit.VersionInfo</c>; the schema it creates is exactly what the module's DbContext maps.
-/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class MigratingTheAuditModule(

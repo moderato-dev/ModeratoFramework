@@ -11,17 +11,9 @@ namespace Moderato.Jobs.Hangfire;
 /// <summary>Chooses the Hangfire adapter.</summary>
 public static class HangfireJobsBuilderExtensions
 {
-    /// <summary>
-    /// Uses Hangfire (core, SQL Server storage in its own schema) as the job adapter: durable, several servers may
-    /// share the storage. Registers the storage, the adapter's ports and, unless
-    /// <see cref="HangfireJobsOptions.IsServerEnabled"/> is off, a Hangfire server with the adapter's recurring
-    /// scheduler. Hangfire's static configuration is not used.
-    /// </summary>
-    /// <param name="jobs">The job runtime builder.</param>
-    /// <param name="connectionStringName">The connection string in configuration
-    /// (<c>ConnectionStrings:&lt;name&gt;</c>).</param>
-    /// <param name="configure">Schema, queues, workers, polling, shutdown.</param>
-    /// <returns>The same builder, for chaining.</returns>
+    /// <summary>Uses Hangfire on SQL Server as the job adapter: durable, and several servers may share the storage.
+    /// Runs a Hangfire server unless <see cref="HangfireJobsOptions.IsServerEnabled"/> is off.
+    /// <paramref name="connectionStringName"/> is a name under <c>ConnectionStrings</c>.</summary>
     public static ModeratoJobsBuilder UseHangfire(
         this ModeratoJobsBuilder jobs,
         string connectionStringName,

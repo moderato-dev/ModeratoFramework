@@ -2,10 +2,6 @@ using System.Diagnostics.Metrics;
 
 namespace Moderato.Jobs;
 
-/// <summary>
-/// The runtime's instruments (<see cref="JobsTelemetry"/>), from the host's <see cref="IMeterFactory"/> when
-/// registered.
-/// </summary>
 internal sealed class JobsMetrics : IDisposable
 {
     private readonly Meter _meter;

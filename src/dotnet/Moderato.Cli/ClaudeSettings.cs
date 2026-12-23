@@ -3,17 +3,13 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>
-/// The app's .claude/settings.json: the Moderato marketplace pinned to the release tag of the framework version (#141)
-/// and the moderato bundle plugin, which installs every Moderato plugin of that version. Other settings are kept.
-/// </summary>
 internal static class ClaudeSettings
 {
     public const string Repository = "moderato-dev/ModeratoFramework";
 
     public const string Plugin = "moderato";
 
-    /// <summary>The placeholder of committed files (ADR-0038): local work follows the default branch.</summary>
+    // The placeholder of committed files (ADR-0038): local work follows the default branch.
     public const string DevelopmentVersion = "0.0.0-dev";
 
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };

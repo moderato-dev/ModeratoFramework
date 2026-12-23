@@ -106,6 +106,6 @@ export const contractNames = [
   'PageHeader',
 ] as const satisfies readonly ContractName[];
 
-/** Compile-time check: `contractNames` lists every key of `UiComponents`. */
+// Compile-time check: `contractNames` lists every key of `UiComponents`.
 type Missing = Exclude<ContractName, (typeof contractNames)[number]>;
 export const contractNamesAreComplete: [Missing] extends [never] ? true : Missing = true;

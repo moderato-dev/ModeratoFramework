@@ -10,13 +10,9 @@ public static partial class FrameworkConventions
 
     private static readonly string[] SkippedFolders = ["node_modules", "bin", "obj", "artifacts", ".git"];
 
-    /// <summary>
-    /// Rule: every Moderato version in the repository is the one of <c>global.json</c> (<c>msbuild-sdks</c> →
-    /// <c>Moderato.Sdk</c>): every <c>@moderato-dev/*</c> dependency in a <c>package.json</c> (a leading <c>^</c>,
-    /// <c>~</c> or <c>=</c> is ignored) and, when present, <c>.claude/settings.json</c> →
-    /// <c>extraKnownMarketplaces.moderato.source.ref</c> (a leading <c>v</c> is ignored). Folders such as
-    /// <c>node_modules</c> are skipped.
-    /// </summary>
+    /// <summary>Rule: every Moderato version in the repository (<c>package.json</c> files, the plugin ref in
+    /// <c>.claude/settings.json</c>) is the one of <c>global.json</c>. <paramref name="repositoryRoot"/> is the folder
+    /// that holds it.</summary>
     /// <param name="repositoryRoot">The folder that holds <c>global.json</c>.</param>
     public static void VersionsMatch(string repositoryRoot)
     {

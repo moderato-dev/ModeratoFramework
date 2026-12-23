@@ -6,15 +6,9 @@ namespace Moderato.Messaging;
 /// </summary>
 public interface IMessagePump
 {
-    /// <summary>
-    /// Delivers one message to one subscription. An exception means "not handled, retry later" (redeliver with
+    /// <summary>Delivers one message to one subscription. An exception means "not handled, retry later" (redeliver with
     /// backoff); <see cref="DeliveryStatus.Rejected"/> means "dead-letter now with
-    /// <see cref="DeliveryResult.Reason"/>".
-    /// </summary>
-    /// <param name="subscription">The subscription name (<see cref="MessageSubscription.Name"/>).</param>
-    /// <param name="envelope">The message.</param>
-    /// <param name="deliveryCount">1 on the first delivery.</param>
-    /// <param name="cancellationToken">Cancels the handler.</param>
+    /// <see cref="DeliveryResult.Reason"/>".</summary>
     /// <returns>What happened; it must not be ignored.</returns>
     Task<DeliveryResult> DeliverAsync(
         string subscription,

@@ -2,9 +2,6 @@ using System.Collections.Immutable;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>
-/// Combines the errors and the locale files of a project: runs the cross-file checks and builds the class model.
-/// </summary>
 internal static class MessagesBuilder
 {
     public static MessagesResult Build(
@@ -71,9 +68,6 @@ internal static class MessagesBuilder
         return new MessagesResult(model, new EquatableArray<DiagnosticInfo>(diagnostics));
     }
 
-    /// <summary>
-    /// All files of one language (feature files included) form one key space: a second definition is MODL009.
-    /// </summary>
     private static Dictionary<string, Dictionary<string, LocaleEntry>> MergeLanguages(
         List<LocaleFileModel> files,
         List<DiagnosticInfo> diagnostics)
@@ -173,10 +167,6 @@ internal static class MessagesBuilder
         }
     }
 
-    /// <summary>
-    /// Every translation against the base: no extra keys (MODL006), no unknown placeholders (MODL008), and for a
-    /// language without region every base key translated (MODL007). A regional file (<c>nl-BE</c>) only overrides.
-    /// </summary>
     private static void CheckTranslations(
         Dictionary<string, Dictionary<string, LocaleEntry>> languages,
         Dictionary<string, LocaleEntry> baseEntries,

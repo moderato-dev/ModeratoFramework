@@ -2,9 +2,6 @@ using System.Diagnostics;
 
 namespace Moderato.Cli;
 
-/// <summary>
-/// Runs a command and returns its exit code; the seam the tests replace, so they assert commands without running them.
-/// </summary>
 internal interface IProcessRunner
 {
     int Run(
@@ -14,7 +11,6 @@ internal interface IProcessRunner
         IReadOnlyDictionary<string, string>? environment = null);
 }
 
-/// <summary>Runs commands with the console of the tool, so their output streams through.</summary>
 internal sealed class ProcessRunner : IProcessRunner
 {
     public int Run(
@@ -45,7 +41,6 @@ internal sealed class ProcessRunner : IProcessRunner
     }
 }
 
-/// <summary>Executes a plan step by step; the first failing step stops it.</summary>
 internal sealed class PlanRunner(
     IProcessRunner processes,
     TextWriter output,
@@ -81,9 +76,6 @@ internal sealed class PlanRunner(
         return 0;
     }
 
-    /// <summary>
-    /// How to go on: before the move nothing changed; after it the files are in place, so only the rest remains.
-    /// </summary>
     private static string RetryHint(IReadOnlyList<PlanStep> steps, int failed, string root)
     {
         var moved = steps.Select((s, i) => (s, i)).First(x => x.s is MoveGeneratedStep).i;

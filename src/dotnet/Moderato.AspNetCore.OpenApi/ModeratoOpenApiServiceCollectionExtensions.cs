@@ -11,23 +11,10 @@ namespace Moderato.AspNetCore.OpenApi;
 /// </summary>
 public static class ModeratoOpenApiServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds the Moderato conventions to the OpenAPI document (OpenAPI 3.2) the host adds with
-    /// <c>AddOpenApi(documentName)</c>: typed IDs as their primitive (from every registered
-    /// <see cref="IStronglyTypedValueCatalog"/>, inline, also in routes and query strings); Problem Details schemas
-    /// with <c>code</c>, <c>messageKey</c>, <c>parameters</c>, <c>traceId</c>; <c>[AsParameters]</c> paging parameters
-    /// optional with their defaults; numbers typed as numbers only; descriptions without the source's line breaks.
-    /// Descriptions and examples come from ASP.NET Core's XML comment generator, which only works on the host's own
-    /// <c>AddOpenApi</c> call: the host fails at start-up without it. Serve the document with
-    /// <see cref="ModeratoOpenApiEndpointRouteBuilderExtensions.MapModeratoOpenApi"/>.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="documentName">The document name, lowercase (served at <c>/openapi/{documentName}.json</c>).</param>
-    /// <param name="configure">Further options (title, transformers), applied after the Moderato ones.</param>
-    /// <returns>The same services, for chaining.</returns>
+    /// <summary>Adds the Moderato conventions to the document the host adds with <c>AddOpenApi(documentName)</c>: that
+    /// call must be in the host project, or the start fails. <paramref name="configure"/> runs after the conventions.
+    /// Serve it with <see cref="ModeratoOpenApiEndpointRouteBuilderExtensions.MapModeratoOpenApi"/>.</summary>
     /// <exception cref="ArgumentException">The document name is blank or not lowercase.</exception>
-    /// <remarks>During the build-time document run (<see cref="BuildTimeDocument.IsGenerating"/>) the start-up
-    /// validation of options is skipped.</remarks>
     public static IServiceCollection AddModeratoOpenApi(
         this IServiceCollection services,
         string documentName = "v1",

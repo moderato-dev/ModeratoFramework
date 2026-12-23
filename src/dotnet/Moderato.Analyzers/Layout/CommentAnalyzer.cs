@@ -145,7 +145,6 @@ public sealed class CommentAnalyzer : DiagnosticAnalyzer
 
     private static int LineOf(SourceText text, int position) => text.Lines.GetLineFromPosition(position).LineNumber;
 
-    /// <summary>Comments on consecutive lines, read as one.</summary>
     private sealed class Block
     {
         public TextSpan? Span { get; private set; }

@@ -7,10 +7,6 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// What <c>ScheduleTimeout</c> registered: the job name and the closures over the event. The correlation is a strongly
-/// typed ID or a primitive.
-/// </summary>
 internal sealed record TimeoutDefinition<TEvent, TArgs>(
     string JobName,
     Func<TEvent, TArgs> Args,
@@ -33,9 +29,6 @@ internal sealed record TimeoutDefinition<TEvent, TArgs>(
     }
 }
 
-/// <summary>
-/// The shared subscriber of every timeout (ADR-0041): schedules the job, deduplicated per job name and correlation.
-/// </summary>
 internal sealed class TimeoutScheduler<TEvent, TArgs>(
     IJobScheduler jobs,
     TimeoutDefinition<TEvent, TArgs> timeout,
@@ -59,9 +52,6 @@ internal sealed class TimeoutScheduler<TEvent, TArgs>(
     }
 }
 
-/// <summary>
-/// A timeout subscription: the shared subscriber with the module's closures, the scheduler from the delivery's scope.
-/// </summary>
 internal sealed class TimeoutSubscriptionEntry<TEvent, TArgs>(
     MessageSubscription descriptor,
     TimeoutDefinition<TEvent, TArgs> timeout

@@ -2,12 +2,8 @@
 // (netstandard2.0), so generated parameters and runtime values are named identically.
 namespace Moderato.Localization.MessageFormat;
 
-/// <summary>Naming rules shared by the generator and the runtime.</summary>
 internal static class IcuNames
 {
-    /// <summary>
-    /// Placeholder name of a property: camelCase (<c>MaxAccounts</c> → <c>maxAccounts</c>, <c>ID</c> → <c>id</c>).
-    /// </summary>
     public static string Placeholder(string propertyName)
     {
         if (propertyName.Length == 0 || char.IsLower(propertyName[0]))
@@ -30,9 +26,6 @@ internal static class IcuNames
         return new string(characters);
     }
 
-    /// <summary>
-    /// Select key of an enum member: camelCase like a placeholder (<c>TooLong</c> → <c>tooLong</c>); FormatJS rejects
-    /// <c>-</c> in select keys.
-    /// </summary>
+    // FormatJS rejects "-" in select keys.
     public static string SelectKey(string memberName) => Placeholder(memberName);
 }

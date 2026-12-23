@@ -2,9 +2,6 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Analyzers.Results;
 
-/// <summary>
-/// The Moderato.Results symbols of one compilation; members are null when the package is not referenced.
-/// </summary>
 internal sealed class ResultSymbols
 {
     private const int MaxUnionDepth = 4;
@@ -43,9 +40,6 @@ internal sealed class ResultSymbols
 
     public static ResultSymbols Create(Compilation compilation) => new(compilation);
 
-    /// <summary>
-    /// The type, its nullable form, or a <c>Task</c>/<c>ValueTask</c> of it carries <c>[MustUse]</c>.
-    /// </summary>
     public bool IsMustUseOrTaskOfMustUse(ITypeSymbol? type)
     {
         if (type is not INamedTypeSymbol named)
@@ -82,7 +76,6 @@ internal sealed class ResultSymbols
 
     public bool IsValueResult(ITypeSymbol? type) => type is not null && Equal(type.OriginalDefinition, ValueResult);
 
-    /// <summary>Derives from <c>DomainError</c>; <c>DomainError</c> itself does not count.</summary>
     public bool DerivesFromDomainError(ITypeSymbol? type)
     {
         if (DomainError is null || type is null)
@@ -97,9 +90,6 @@ internal sealed class ResultSymbols
         return false;
     }
 
-    /// <summary>
-    /// Derives (directly or not) from one of the error kinds <c>NotFoundError</c>, <c>InvalidReferenceError</c>, ….
-    /// </summary>
     public bool DerivesFromErrorKind(ITypeSymbol type)
     {
         for (var current = type.BaseType; current is not null; current = current.BaseType)
@@ -114,7 +104,6 @@ internal sealed class ResultSymbols
         return false;
     }
 
-    /// <summary><c>IProblemFactory.From</c> or <c>MessageOutcome.From</c>: maps any error by its kind.</summary>
     public bool IsErrorKindMapper(IMethodSymbol method)
     {
         if (!string.Equals(method.Name, ResultTypeNames.ErrorKindMapperMethod, StringComparison.Ordinal))
@@ -129,10 +118,8 @@ internal sealed class ResultSymbols
         return false;
     }
 
-    /// <summary>A <c>union</c> whose cases all derive from <c>DomainError</c> (or are such unions).</summary>
     public bool IsErrorUnion(ITypeSymbol? type) => IsErrorUnion(type, 0);
 
-    /// <summary>A valid <c>TError</c>: a type parameter, a <c>DomainError</c>-derived type or an error union.</summary>
     public bool IsValidErrorType(ITypeSymbol type) =>
         type.TypeKind is TypeKind.TypeParameter or TypeKind.Error || DerivesFromDomainError(type) || IsErrorUnion(type);
 

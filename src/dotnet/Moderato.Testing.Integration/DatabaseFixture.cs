@@ -2,13 +2,9 @@ using Xunit;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// A class fixture with its own database: created and migrated before the first test of the class, dropped after the
-/// last. Derive to run the module's migrations (<see cref="MigrateAsync"/>); xUnit passes the
-/// <see cref="TestSqlServer"/> assembly fixture to the constructor. Tests of one class share the database, so each test
-/// creates the rows it needs (see <see cref="TestData"/>); a test that asserts on whole tables calls
-/// <see cref="TestDatabase.ResetAsync"/> first.
-/// </summary>
+/// <summary>A class fixture with its own database, migrated before the first test (<see cref="MigrateAsync"/>) and
+/// dropped after the last. Tests share it: each creates its own rows (<see cref="TestData"/>), or calls
+/// <see cref="TestDatabase.ResetAsync"/> first.</summary>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
 public class DatabaseFixture(
     TestSqlServer sqlServer
@@ -39,10 +35,8 @@ public class DatabaseFixture(
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>
-    /// Runs the module's migrations against the fresh database (FluentMigrator, EF Core, scripts: any tool). Default:
-    /// none, for a host that migrates on startup.
-    /// </summary>
+    /// <summary>Runs the module's migrations against the fresh database (FluentMigrator, EF Core, scripts: any tool).
+    /// Default: none, for a host that migrates on startup.</summary>
     /// <param name="connectionString">The connection string of the test database.</param>
     /// <param name="cancellationToken">Cancels the migration.</param>
     /// <returns>A task that completes when the schema is up to date.</returns>

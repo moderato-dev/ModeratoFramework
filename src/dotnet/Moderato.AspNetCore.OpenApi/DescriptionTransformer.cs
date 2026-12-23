@@ -4,12 +4,8 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// ASP.NET Core's XML comment generator keeps the line breaks (and indentation) of the source comment, so rewrapping a
-/// summary would change the document and the client generated from it. A line break and the white space around it
-/// become one space: what CommonMark renders for a single line break. A <c>&lt;para&gt;</c> arrives as a single line
-/// break too, so it continues the text.
-/// </summary>
+// The XML comment generator keeps the source's line breaks: rewrapping a summary would change the document and the
+// generated client.
 internal sealed partial class DescriptionTransformer : IOpenApiSchemaTransformer, IOpenApiOperationTransformer
 {
     public Task TransformAsync(

@@ -45,7 +45,6 @@ export interface CreateI18nOptions {
   overlay?: (language: string) => Promise<Record<string, Record<string, string>> | undefined>;
 }
 
-/** A JSON module (`import('./en.json')`) or the messages themselves; drops `@key` metadata. */
 function messagesOf(loaded: Messages | { default: Messages }): Record<string, string> {
   const inner: unknown = 'default' in loaded ? loaded.default : undefined;
   const messages = typeof inner === 'object' && inner !== null ? (inner as Messages) : loaded;
@@ -80,7 +79,7 @@ function bundledBackend(namespaces: readonly NamespaceDefinition[]): BackendModu
   };
 }
 
-/** An invalid locale would make every message fall back to its unformatted text, silently. */
+// An invalid locale would make every message fall back to its unformatted text, silently.
 function assertLocale(locale: string): void {
   try {
     Intl.getCanonicalLocales(locale);

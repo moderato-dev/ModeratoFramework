@@ -20,12 +20,9 @@ export { shownMutationError } from './rules/shown-mutation-error.js';
 export { testIdQuery } from './rules/test-id-query.js';
 
 /**
- * - `library`: framework/shared package (React allowed).
- * - `feature`: `features-*` package: feature boundaries + business components without UI plumbing.
- * - `ui-adapter`: implements ui-contracts: no business code (queries, API, shell, features, network).
- * - `app`: thin app composing shell, adapter and features.
- * - `node`: CLIs, build plugins, configs.
- * - `e2e`: Playwright flows (page objects, actions, specs).
+ * `library`: shared package; `feature`: `features-*` package, no UI plumbing; `ui-adapter`: implements ui-contracts, no
+ * business code; `app`: composes shell, adapter and features; `node`: CLIs, build plugins, configs; `e2e`: Playwright
+ * flows.
  */
 export type ModeratoRole = 'library' | 'feature' | 'ui-adapter' | 'app' | 'node' | 'e2e';
 

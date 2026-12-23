@@ -49,7 +49,6 @@ interface LanguagesFile {
   extra?: string[];
 }
 
-/** The nearest `languages.json` at or above `dir` (`{ "base": "en", "extra": ["nl"] }`). */
 function languagesFile(dir: string): LanguagesFile | undefined {
   for (let current = dir; ; current = dirname(current)) {
     const file = join(current, 'languages.json');

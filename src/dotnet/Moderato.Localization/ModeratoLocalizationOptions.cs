@@ -3,12 +3,9 @@ using Moderato.Results;
 
 namespace Moderato.Localization;
 
-/// <summary>
-/// Which locale files to load. Each module registers its own assembly explicitly (no assembly scanning), with the
-/// generated parameter reader of its domain errors:
-/// <c>services.AddModeratoLocalization(o =&gt; o.AddResources(BankingMessages.Assembly,
-/// BankingMessages.GetParameters))</c>.
-/// </summary>
+/// <summary>Which locale files to load. Each module registers its own assembly explicitly (no assembly scanning), with
+/// the generated parameter reader of its domain errors: <c>services.AddModeratoLocalization(o =&gt;
+/// o.AddResources(BankingMessages.Assembly, BankingMessages.GetParameters))</c>.</summary>
 public sealed class ModeratoLocalizationOptions
 {
     private readonly List<Assembly> _assemblies = [];
@@ -27,31 +24,16 @@ public sealed class ModeratoLocalizationOptions
     /// </summary>
     public string? OverlayDirectory { get; set; }
 
-    /// <summary>
-    /// Gets the assemblies whose embedded <c>locales/&lt;language&gt;.json</c> files are loaded, in registration order.
-    /// </summary>
     internal IReadOnlyList<Assembly> Assemblies => _assemblies;
 
-    /// <summary>
-    /// Gets the Moderato package assemblies whose locale files are framework texts, in registration order.
-    /// </summary>
     internal IReadOnlyList<Assembly> FrameworkAssemblies => _frameworkAssemblies;
 
-    /// <summary>Gets the generated parameter readers, in registration order.</summary>
     internal IReadOnlyList<Func<DomainError, IReadOnlyDictionary<string, object?>?>> ErrorParameters =>
         _errorParameters;
 
-    /// <summary>
-    /// Loads the locale files embedded in <paramref name="assembly"/> (<c>locales/&lt;language&gt;.json</c>).
-    /// Registering the same assembly or reader twice has no extra effect.
-    /// </summary>
-    /// <param name="assembly">The assembly with the embedded locale files; the generated
-    /// <c>&lt;Module&gt;Messages.Assembly</c>.</param>
-    /// <param name="errorParameters">
-    /// Optional: reads the translation parameters of the assembly's domain errors without reflection; the generated
-    /// <c>&lt;Module&gt;Messages.GetParameters</c>. Returns <see langword="null"/> for errors it does not know.
-    /// </param>
-    /// <returns>These options, for chaining.</returns>
+    /// <summary>Loads the locale files embedded in <paramref name="assembly"/> (<c>locales/&lt;language&gt;.json</c>).
+    /// <paramref name="errorParameters"/> reads the translation parameters of its domain errors: the generated
+    /// <c>&lt;Module&gt;Messages.GetParameters</c>, <see langword="null"/> for an error it does not know.</summary>
     public ModeratoLocalizationOptions AddResources(
         Assembly assembly,
         Func<DomainError, IReadOnlyDictionary<string, object?>?>? errorParameters = null)
@@ -66,16 +48,11 @@ public sealed class ModeratoLocalizationOptions
         return this;
     }
 
-    /// <summary>
-    /// For Moderato packages (ETags, Idempotency, MultiTenancy): loads the locale files embedded in
-    /// <paramref name="assembly"/> as framework texts, like those of <c>Moderato.Localization</c> itself. Keys are
-    /// global: a module or another package that defines the same key fails at first use; an application rewords a
-    /// framework text in the overlay (<see cref="OverlayDirectory"/>). Registering the same assembly or reader twice
-    /// has no extra effect.
-    /// </summary>
+    /// <summary>For Moderato packages: loads the locale files embedded in <paramref name="assembly"/> as framework
+    /// texts. A module that defines the same key fails at first use; an application rewords a framework text in the
+    /// overlay (<see cref="OverlayDirectory"/>).</summary>
     /// <param name="assembly">The package assembly with the embedded locale files.</param>
     /// <param name="errorParameters">Optional: reads the translation parameters of the package's errors.</param>
-    /// <returns>These options, for chaining.</returns>
     public ModeratoLocalizationOptions AddFrameworkResources(
         Assembly assembly,
         Func<DomainError, IReadOnlyDictionary<string, object?>?>? errorParameters = null)

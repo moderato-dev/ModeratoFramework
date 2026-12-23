@@ -6,11 +6,6 @@ using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// Headers other packages attach as endpoint metadata: each <see cref="IRequestHeaderMetadata"/> becomes a header
-/// parameter (once per name), each <see cref="IResponseHeaderMetadata"/> a header of the responses it names (none: 2xx
-/// and 304).
-/// </summary>
 internal sealed class HeaderTransformer : IOpenApiOperationTransformer
 {
     public Task TransformAsync(

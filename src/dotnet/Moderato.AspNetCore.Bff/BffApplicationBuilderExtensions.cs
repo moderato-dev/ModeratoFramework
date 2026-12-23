@@ -9,22 +9,15 @@ namespace Moderato.AspNetCore.Bff;
 /// <summary>The BFF's anti-forgery rule in the pipeline.</summary>
 public static class BffApplicationBuilderExtensions
 {
-    /// <summary>
-    /// Rejects requests to endpoints with
-    /// <see cref="BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader{TBuilder}"/> that carry the session
-    /// cookie without <c>X-CSRF: 1</c> (400 Problem Details). A cross-site page cannot add a custom header without a
-    /// CORS preflight, so the header proves a same-origin script. Requests without the cookie (bearer clients, test
-    /// sign-ins, webhooks) have no ambient credential to abuse and pass. After <c>UseAuthentication()</c>, before
-    /// <c>UseAuthorization()</c> and <c>UseModeratoIdempotency()</c>.
-    /// </summary>
+    /// <summary>Answers 400 to a request with the session cookie but without <c>X-CSRF: 1</c> on endpoints with
+    /// <see cref="BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader{TBuilder}"/>. Call it after
+    /// <c>UseAuthentication()</c>, before <c>UseAuthorization()</c> and <c>UseModeratoIdempotency()</c>.</summary>
     /// <param name="app">The app.</param>
-    /// <returns>The same app.</returns>
     public static IApplicationBuilder UseModeratoBff(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
-        // Read at the first request, not while building the pipeline: the build-time OpenAPI run builds it with the
-        // start-up validation skipped, and resolving the cookie options would validate the BFF options there. A missing
-        // AddModeratoBff() therefore fails at the first cookie request, not at start.
+        // Read at the first request: resolving the cookie options now would validate the BFF options, which the
+        // build-time OpenAPI run skips.
         var services = app.ApplicationServices;
         var cookieName = new Lazy<string>(() => services
             .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()

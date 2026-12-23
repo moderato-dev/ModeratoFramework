@@ -8,11 +8,6 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// Delivers one message to one subscription: deserialise once, then per run a new scope with the publisher's context,
-/// the inbox check, the handler and the inbox record. <see cref="MessageOutcomeKind.Retry"/> runs again in a fresh
-/// scope, a bounded number of times.
-/// </summary>
 internal sealed class MessagePump(
     IServiceScopeFactory scopes,
     MessagingRegistry registry,

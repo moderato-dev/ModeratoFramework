@@ -4,12 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// The body of a limit's answer (413, 429, 504): Problem Details through the host's
-/// <see cref="IProblemDetailsService"/>, so its customizations (<c>traceId</c>, Moderato.AspNetCore.ProblemDetails)
-/// apply. These answers are written outside the status code pages of the host (the defaults run first), so they need
-/// their own body. Without the service (no <c>AddProblemDetails</c>) the answer stays bodiless.
-/// </summary>
+// Written outside the host's status code pages (the defaults run first): a limit's answer needs its own body.
 internal static class LimitProblems
 {
     public static async ValueTask WriteAsync(HttpContext context, int status)

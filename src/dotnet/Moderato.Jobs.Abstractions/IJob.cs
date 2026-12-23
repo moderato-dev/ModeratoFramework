@@ -15,10 +15,8 @@ public interface IJob
     /// </summary>
     static abstract string Name { get; }
 
-    /// <summary>
-    /// Plumbing for <c>AddJob&lt;TJob&gt;()</c>: hands the job and its arguments type to the registration. Implemented
-    /// by <see cref="IJob{TArgs}"/>.
-    /// </summary>
+    /// <summary>Plumbing for <c>AddJob&lt;TJob&gt;()</c>: hands the job and its arguments type to the registration.
+    /// Implemented by <see cref="IJob{TArgs}"/>.</summary>
     /// <typeparam name="TSelf">The job.</typeparam>
     /// <param name="visitor">The registration.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -26,15 +24,9 @@ public interface IJob
         where TSelf : class, IJob;
 }
 
-/// <summary>
-/// A background job: one handler per arguments type, registered explicitly per module
+/// <summary>A background job: one handler per arguments type, registered explicitly per module
 /// (<c>jobs.AddJob&lt;TJob&gt;()</c>). Jobs run at least once, so the handler MUST be idempotent: running it twice with
-/// the same arguments has the effect of running it once.
-/// </summary>
-/// <typeparam name="TArgs">
-/// The arguments: a small serialisable record with IDs only (load the current state in the job, never pass entities).
-/// Stored as JSON while the job is pending: add properties, never rename or remove them while jobs can be pending.
-/// </typeparam>
+/// the same arguments has the effect of running it once.</summary>
 public interface IJob<in TArgs> : IJob
     where TArgs : notnull
 {
@@ -46,15 +38,9 @@ public interface IJob<in TArgs> : IJob
         visitor.Visit<TSelf, TArgs>();
     }
 
-    /// <summary>
-    /// Runs the job in a new DI scope, with the tenant, user, culture, trace and audit scope of the code that scheduled
-    /// it. Return <see cref="JobOutcome.Succeeded"/>, or the outcome of a business error
-    /// (<see cref="JobOutcome.From{TError}"/>: a concurrency conflict retries, every other kind is dead at once). An
-    /// exception is a transient failure: retried with backoff.
-    /// </summary>
-    /// <param name="args">The arguments.</param>
-    /// <param name="context">The job ID, name, attempt and scheduled time.</param>
-    /// <param name="cancellationToken">Cancelled when the host shuts down; the attempt is then not counted.</param>
+    /// <summary>Runs the job in a new DI scope with the context of the code that scheduled it. Return
+    /// <see cref="JobOutcome.Succeeded"/> or the outcome of a business error (<see cref="JobOutcome.From{TError}"/>);
+    /// an exception is retried with backoff. Cancelled at shutdown: the attempt is then not counted.</summary>
     /// <returns>The outcome; it must not be ignored.</returns>
     Task<JobOutcome> ExecuteAsync(TArgs args, JobContext context, CancellationToken cancellationToken);
 }

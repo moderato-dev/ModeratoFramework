@@ -88,14 +88,11 @@ public sealed class TestDatabase : IAsyncDisposable
     /// <summary>The connection string of this database; give it to the app under test.</summary>
     public string ConnectionString { get; }
 
-    /// <summary>
-    /// Deletes every row, keeping the schema and the rows of <paramref name="keepTables"/> (e.g. reference data seeded
-    /// by a migration). For tests that assert on whole tables (counts, lists); tests that only touch their own rows
-    /// need no reset.
-    /// </summary>
-    /// <param name="keepTables">Tables whose rows stay, as <c>name</c> (any schema) or <c>schema.name</c>.</param>
+    /// <summary>Deletes every row, keeping the schema and the rows of <paramref name="keepTables"/> (e.g. reference
+    /// data seeded by a migration). For tests that assert on whole tables (counts, lists); tests that only touch their
+    /// own rows need no reset.</summary>
+    /// <param name="keepTables">Tables whose rows stay, as <c>name</c>(any schema) or <c>schema.name</c>.</param>
     /// <param name="cancellationToken">Cancels the reset; it runs in one transaction.</param>
-    /// <returns>A task that completes when the rows are gone.</returns>
     public async Task ResetAsync(IEnumerable<string>? keepTables = null, CancellationToken cancellationToken = default)
     {
         await using var connection = new SqlConnection(ConnectionString);
@@ -156,9 +153,6 @@ public sealed class TestDatabase : IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Best effort: drops databases with the prefix created at least <paramref name="olderThan"/> ago; never throws.
-    /// </summary>
     internal static async Task DropStaleAsync(
         string serverConnectionString,
         string prefix,

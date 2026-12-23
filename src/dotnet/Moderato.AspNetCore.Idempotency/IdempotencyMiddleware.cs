@@ -15,10 +15,6 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency;
 
-/// <summary>
-/// For endpoints with <see cref="IdempotencyKeyMetadata"/>: claims the key in the store, runs the endpoint with its
-/// response buffered, then stores (complete) or drops (abandon) it before the response leaves.
-/// </summary>
 internal sealed partial class IdempotencyMiddleware(
     RequestDelegate next,
     IOptions<IdempotencyOptions> options,
@@ -26,7 +22,6 @@ internal sealed partial class IdempotencyMiddleware(
     ILogger<IdempotencyMiddleware> logger
 )
 {
-    /// <summary><see cref="HttpContext.Items"/> key: set when this middleware handled the request.</summary>
     public static readonly object Marker = new();
 
     private const int MaxKeyLength = 255;
@@ -85,13 +80,8 @@ internal sealed partial class IdempotencyMiddleware(
         }
     }
 
-    /// <summary>
-    /// Stored: 2xx (the effect happened) and the handler's final business answers 404, 410, 422 (no effect; a retry of
-    /// the same attempt gets the same answer). Not stored, so a retry runs again: everything else, notably 400, 409,
-    /// 412, 429, 5xx.
-    /// </summary>
-    /// <param name="status">The response status.</param>
-    /// <returns>Whether the response is stored and replayed.</returns>
+    // 404, 410 and 422 are final answers without effect: a retry gets the same one. Anything else (400, 409, 412, 429,
+    // 5xx) runs again.
     internal static bool IsStored(int status) =>
         status is (>= 200 and < 300) or StatusCodes.Status404NotFound or StatusCodes.Status410Gone
             or StatusCodes.Status422UnprocessableEntity;

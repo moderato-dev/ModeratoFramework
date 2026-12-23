@@ -3,12 +3,7 @@ using System.Numerics;
 
 namespace Moderato.Jobs.Abstractions;
 
-/// <summary>
-/// A parsed 5-field cron expression: minute, hour, day of month, month, day of week. Per field: <c>*</c>, a value, a
-/// range <c>a-b</c>, a step <c>*/n</c>, <c>a-b/n</c> or <c>a/n</c>, and lists of those. Months and days of week also by
-/// three-letter English name; day of week 0–7, 0 and 7 being Sunday. Not supported: <c>?</c>, <c>L</c>, <c>W</c>,
-/// <c>#</c>, seconds, years, and restricting both day of month and day of week (dialects disagree on how they combine).
-/// </summary>
+// Restricting both day of month and day of week is refused: cron dialects disagree on how they combine.
 internal sealed class CronExpression
 {
     // Feb 29 can be 8 years apart (2096 → 2104).
@@ -53,13 +48,9 @@ internal sealed class CronExpression
         _isDayOfWeekRestricted = daysOfWeek != Range(0, 6);
     }
 
-    /// <summary>Every hour of the day matches: the schedule is about elapsed time, not a time of day.</summary>
+    // Such a schedule is about elapsed time, not a time of day.
     public bool IsEveryHour => _hours == AllHours;
 
-    /// <summary>Parses an expression.</summary>
-    /// <param name="fields">The five fields.</param>
-    /// <returns>The expression.</returns>
-    /// <exception cref="ArgumentException">The expression is not supported.</exception>
     public static CronExpression Parse(string[] fields)
     {
         if (fields.Length != 5)
@@ -91,11 +82,6 @@ internal sealed class CronExpression
         return expression;
     }
 
-    /// <summary>
-    /// The first matching minute at or after <paramref name="from"/> (local wall-clock time, seconds ignored).
-    /// </summary>
-    /// <param name="from">The local time to start from.</param>
-    /// <returns>The matching local time.</returns>
     public DateTime NextMatch(DateTime from)
     {
         var date = from.Date;

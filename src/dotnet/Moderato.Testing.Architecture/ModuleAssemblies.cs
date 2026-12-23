@@ -2,12 +2,10 @@ using System.Reflection;
 
 namespace Moderato.Testing.Architecture;
 
-/// <summary>
-/// The assemblies of one module, by layer (architecture.md, "Projects per module"). Configure only the layers a rule
-/// needs; a rule whose layer is missing fails with <see cref="InvalidOperationException"/> instead of passing
+/// <summary>The assemblies of one module, by layer (architecture.md, "Projects per module"). Configure only the layers
+/// a rule needs; a rule whose layer is missing fails with <see cref="InvalidOperationException"/> instead of passing
 /// vacuously. Assembly names must follow the project names: <c>Banking.Domain</c>,
-/// <c>Banking.Application.Contracts</c>, ...
-/// </summary>
+/// <c>Banking.Application.Contracts</c>, ...</summary>
 public sealed class ModuleAssemblies
 {
     private readonly List<string> _allowedDomainReferences = [];
@@ -70,18 +68,15 @@ public sealed class ModuleAssemblies
     /// <returns>This configuration.</returns>
     public ModuleAssemblies Module(params Assembly[] assemblies) => Add(ModuleAssembliesList, assemblies);
 
-    /// <summary>
-    /// The <c>&lt;Module&gt;.Database.Migrations</c> assembly: the module's migrations and its <c>[assembly:
-    /// ModuleMigrationsAssembly]</c> marker (ADR-0005).
-    /// </summary>
+    /// <summary>The <c>&lt;Module&gt;.Database.Migrations</c> assembly: the module's migrations and its <c>[assembly:
+    /// ModuleMigrationsAssembly]</c> marker (ADR-0005).</summary>
     /// <param name="assemblies">The assemblies.</param>
     /// <returns>This configuration.</returns>
     public ModuleAssemblies Migrations(params Assembly[] assemblies) => Add(MigrationsAssemblies, assemblies);
 
-    /// <summary>
-    /// Allows Domain and Domain.Shared to reference more BCL-only packages (ADR-0012). Same notation as the analyzer
-    /// option <c>moderato.domain_allowed_references</c>: an assembly name, or a prefix with a trailing <c>*</c>.
-    /// </summary>
+    /// <summary>Allows Domain and Domain.Shared to reference more BCL-only packages (ADR-0012). Same notation as the
+    /// analyzer option <c>moderato.domain_allowed_references</c>: an assembly name, or a prefix with a trailing
+    /// <c>*</c>.</summary>
     /// <param name="names">Assembly names or prefixes.</param>
     /// <returns>This configuration.</returns>
     public ModuleAssemblies AllowDomainReferences(params string[] names)

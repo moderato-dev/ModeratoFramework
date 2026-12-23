@@ -8,14 +8,9 @@ namespace Moderato.Jobs.Hangfire;
 /// <summary>Maps Hangfire's dashboard of the job adapter.</summary>
 public static class HangfireDashboardEndpointRouteBuilderExtensions
 {
-    /// <summary>
-    /// Maps Hangfire's dashboard over the adapter's storage, protected by <paramref name="authorizationPolicy"/> (there
-    /// is no open variant). Jobs show their Moderato name; actions (delete, requeue) go through the adapter's filters.
-    /// Recurring jobs are the adapter's, so Hangfire's recurring page stays empty. The connection string is not shown.
-    /// </summary>
-    /// <param name="endpoints">The app's endpoints.</param>
-    /// <param name="authorizationPolicy">The policy a user needs (e.g. an operations permission).</param>
-    /// <param name="pattern">The path; default <c>/hangfire</c>.</param>
+    /// <summary>Maps Hangfire's dashboard (default <c>/hangfire</c>), protected by
+    /// <paramref name="authorizationPolicy"/>: there is no open variant. Recurring jobs are the adapter's own, so
+    /// Hangfire's recurring page stays empty.</summary>
     /// <returns>The endpoint, for more conventions.</returns>
     public static IEndpointConventionBuilder MapModeratoJobsDashboard(
         this IEndpointRouteBuilder endpoints,

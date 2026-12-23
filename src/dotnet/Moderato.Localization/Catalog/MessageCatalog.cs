@@ -6,7 +6,6 @@ using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Catalog;
 
-/// <summary>One translation: the ICU pattern, parsed on first use and then cached.</summary>
 internal sealed class MessageEntry(
     string key,
     string language,
@@ -27,15 +26,11 @@ internal sealed class MessageEntry(
 
     public LocaleSourceKind Kind { get; } = kind;
 
-    /// <summary>Gets the parsed pattern (a benign race may parse twice; the result is identical).</summary>
+    // A race may parse twice; the result is identical.
     public IcuParseResult Parsed => _parsed ??= IcuParser.Parse(Pattern);
 }
 
-/// <summary>
-/// All translations, per language, in one global key space. Lookup walks the culture chain (nl-BE → nl → base
-/// language). A key defined twice by the framework packages and the modules, in any combination, is an error at first
-/// use; only the overlay overrides, and it overrides everything.
-/// </summary>
+// A key defined twice by framework packages or modules is an error at first use; only the overlay overrides.
 internal sealed class MessageCatalog
 {
     private readonly Dictionary<string, Dictionary<string, MessageEntry>> _languages;
@@ -80,9 +75,6 @@ internal sealed class MessageCatalog
         return new MessageCatalog(languages, baseLanguage);
     }
 
-    /// <summary>
-    /// The translation for <paramref name="key"/> in the closest language of <paramref name="culture"/>.
-    /// </summary>
     public MessageEntry? Find(string key, CultureInfo culture)
     {
         foreach (var entries in Chain(culture))
@@ -96,7 +88,6 @@ internal sealed class MessageCatalog
         return null;
     }
 
-    /// <summary>The translations of the culture itself, or of its whole chain (closest language wins).</summary>
     public IEnumerable<MessageEntry> All(CultureInfo culture, bool isIncludingParents)
     {
         if (!isIncludingParents)
@@ -134,7 +125,6 @@ internal sealed class MessageCatalog
         }
     }
 
-    /// <summary>A flat JSON object of strings; <c>@key</c> metadata entries (any value) are skipped.</summary>
     private static List<(string Key, string Pattern)> Read(LocaleSource source)
     {
         try

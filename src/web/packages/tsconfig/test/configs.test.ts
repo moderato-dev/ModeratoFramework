@@ -7,7 +7,6 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const configDir = join(here, '..');
 type Config = 'library' | 'app' | 'node';
 
-/** Compiles in-memory files under `test/virtual/` with one of the shipped configs; returns the diagnostic codes. */
 function diagnosticsFor(config: Config, source: string, dependency = ''): number[] {
   const parsed = ts.getParsedCommandLineOfConfigFile(
     join(configDir, `${config}.json`),
@@ -85,8 +84,7 @@ describe('the library config', () => {
     typeChecking,
     () => {
       const source = "import { a } from './dependency';\nexport const b = a;\n";
-      // 2834 = extension required; 2835 = the same, with a "did you mean './dependency.js'?" hint when TypeScript can see the file
-      // (differs per environment for these virtual files).
+      // 2834 = extension required; 2835 = the same, with a hint when TypeScript can see the file (differs per environment).
       expect(diagnosticsFor('library', source, 'export const a = 1;\n')).toSatisfy(
         (codes: number[]) => codes.includes(2834) || codes.includes(2835),
       );

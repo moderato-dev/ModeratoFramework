@@ -8,11 +8,6 @@ using Moderato.Contracts;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// Query parameters bound with <c>[AsParameters]</c>: initialized
-/// <see cref="PageRequest"/> properties (<c>page</c>, <c>pageSize</c>) are optional with their default, as
-/// <c>Moderato.AspNetCore.Endpoints</c> binds them.
-/// </summary>
 internal sealed class QueryParameterTransformer : IOpenApiOperationTransformer
 {
     public Task TransformAsync(

@@ -8,10 +8,6 @@ using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>
-/// The identity module's first slice (ADR-0036, #161): ASP.NET Core Identity accounts (<see cref="IdentityUser"/>) on
-/// EF Core, in the module's own schema <c>identity</c>, ready for the BFF's local sign-in.
-/// </summary>
 public sealed class AddingTheIdentityModule
 {
     private const string ConnectionString = "Server=localhost;Database=identity-tests;Integrated "

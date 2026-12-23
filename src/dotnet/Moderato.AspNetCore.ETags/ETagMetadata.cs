@@ -2,12 +2,10 @@ using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.AspNetCore.ETags;
 
-/// <summary>
-/// Endpoint metadata of <see cref="ETagEndpointConventionBuilderExtensions.ProducesETag"/>: the success response
-/// carries <see cref="ResponseHeaderName"/>; <see cref="ConditionalHeaderName"/> may turn it into 304. The OpenAPI
-/// document reads it as <see cref="IResponseHeaderMetadata"/> (<c>ETag</c>) and <see cref="IRequestHeaderMetadata"/>
-/// (optional <c>If-None-Match</c>).
-/// </summary>
+/// <summary>Endpoint metadata of <see cref="ETagEndpointConventionBuilderExtensions.ProducesETag"/>: the success
+/// response carries <see cref="ResponseHeaderName"/>; <see cref="ConditionalHeaderName"/> may turn it into 304. The
+/// OpenAPI document reads it as <see cref="IResponseHeaderMetadata"/> (<c>ETag</c>) and
+/// <see cref="IRequestHeaderMetadata"/> (optional <c>If-None-Match</c>).</summary>
 public sealed class ETagMetadata : IResponseHeaderMetadata, IRequestHeaderMetadata
 {
     private ETagMetadata()

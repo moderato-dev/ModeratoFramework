@@ -5,7 +5,7 @@ import type {
   TextFieldProps,
 } from '@moderato-dev/ui-contracts';
 
-/** Minimal native implementations of the contracts the shell tests render; the real adapter is tested in ui-tailwind. */
+// The real adapter is tested in ui-tailwind.
 export const testComponents = {
   Button: ({ children, type = 'button', isDisabled, onPress }: ButtonProps) => (
     <button type={type} disabled={isDisabled} onClick={onPress}>

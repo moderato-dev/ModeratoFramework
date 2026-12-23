@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Moderato.Domain;
 using Moderato.Results;
 
@@ -13,19 +12,9 @@ namespace Moderato.EntityFrameworkCore.Concurrency;
 /// </summary>
 public static class VersionedSaveExtensions
 {
-    /// <summary>
-    /// Saves all changes of <paramref name="context"/> (aggregate rows, outbox, audit: one transaction) guarded by the
-    /// version of <paramref name="aggregate"/>; on success the aggregate gets the stored version
-    /// (<see cref="IVersionedAggregate.AcceptStoredVersion"/>). The repository's <c>SaveAsync</c> returns this.
-    /// </summary>
-    /// <typeparam name="TRow">The root row type.</typeparam>
-    /// <param name="context">The module's DbContext.</param>
-    /// <param name="row">The tracked root row: added, loaded and changed, or removed.</param>
-    /// <param name="aggregate">The aggregate the row was changed from; its <see cref="AggregateRoot.Version"/> is the
-    /// loaded version.</param>
-    /// <param name="cancellationToken">Cancels the save.</param>
-    /// <returns>Success, or a <see cref="ConcurrencyConflictError"/> when someone else saved or deleted the aggregate
-    /// since it was loaded.</returns>
+    /// <summary>Saves all changes of <paramref name="context"/> in one transaction, guarded by the version of
+    /// <paramref name="aggregate"/>, which then gets the stored version. The repository's <c>SaveAsync</c> returns
+    /// this.</summary>
     /// <exception cref="InvalidOperationException">The row is not tracked, or its type has no version (a
     /// bug).</exception>
     public static async Task<Result<ConcurrencyConflictError>> SaveAggregateAsync<TRow>(
@@ -42,18 +31,9 @@ public static class VersionedSaveExtensions
         return Result.Ok();
     }
 
-    /// <summary>
-    /// Saves a directly mapped aggregate
-    /// (<see cref="VersionEntityTypeBuilderExtensions.HasVersion{TAggregate}(EntityTypeBuilder{TAggregate})"/>) with
-    /// all changes of <paramref name="context"/>: a new aggregate (version 0, not tracked) is added; a loaded one must
-    /// still have its loaded version. Changes of its owned child tables raise the version too.
-    /// </summary>
-    /// <typeparam name="TAggregate">The aggregate type.</typeparam>
-    /// <param name="context">The module's DbContext.</param>
-    /// <param name="aggregate">The new aggregate, or one loaded with this context.</param>
-    /// <param name="cancellationToken">Cancels the save.</param>
-    /// <returns>Success, or a <see cref="ConcurrencyConflictError"/> when someone else saved or deleted the aggregate
-    /// since it was loaded.</returns>
+    /// <summary>Saves a directly mapped aggregate with all changes of <paramref name="context"/>: a new one (version 0)
+    /// is added, a loaded one must still have its loaded version. Changes of its owned child tables raise the version
+    /// too.</summary>
     /// <exception cref="InvalidOperationException">A stored aggregate this context does not track (a bug).</exception>
     public static Task<Result<ConcurrencyConflictError>> SaveAggregateAsync<TAggregate>(
         this DbContext context, TAggregate aggregate, CancellationToken cancellationToken)
@@ -77,19 +57,8 @@ public static class VersionedSaveExtensions
         return context.SaveAggregateAsync(aggregate, aggregate, cancellationToken);
     }
 
-    /// <summary>
-    /// Saves all changes of <paramref name="context"/>, guarded by <paramref name="loadedVersion"/>: an added row is
-    /// stored as version <c>loadedVersion + 1</c> (1 for a new aggregate); a loaded row is updated from
-    /// <paramref name="loadedVersion"/> to <c>loadedVersion + 1</c> only if the stored version is still
-    /// <paramref name="loadedVersion"/>; a removed row is deleted only then.
-    /// </summary>
-    /// <typeparam name="TRow">The root row type.</typeparam>
-    /// <param name="context">The module's DbContext.</param>
-    /// <param name="row">The tracked root row.</param>
-    /// <param name="loadedVersion">The version the caller read (the aggregate's, or an <c>If-Match</c> ETag).</param>
-    /// <param name="cancellationToken">Cancels the save.</param>
-    /// <returns>The stored version (for a delete: <paramref name="loadedVersion"/>), or a
-    /// <see cref="ConcurrencyConflictError"/>.</returns>
+    /// <summary>Saves all changes of <paramref name="context"/> only if the stored version is still
+    /// <paramref name="loadedVersion"/>; the row then gets <c>loadedVersion + 1</c> (1 for a new aggregate).</summary>
     /// <exception cref="InvalidOperationException">The row is not tracked, or its type has no version (a
     /// bug).</exception>
     public static async Task<Result<long, ConcurrencyConflictError>> SaveVersionedAsync<TRow>(

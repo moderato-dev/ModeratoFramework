@@ -1,7 +1,6 @@
 import type { BffUserResponse } from '@moderato-dev/shell';
 import { http, HttpResponse } from 'msw';
 
-/** The BFF and the demo API as the real backend answers them (contract of @moderato-dev/shell). */
 const items = Array.from({ length: 42 }, (_, i) => ({
   id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
   name: `Demo item ${String(i + 1)}`,

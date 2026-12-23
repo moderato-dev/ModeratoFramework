@@ -8,14 +8,11 @@ namespace Moderato.Jobs.InMemory;
 /// <summary>Chooses the in-memory adapter.</summary>
 public static class InMemoryJobsBuilderExtensions
 {
-    /// <summary>
-    /// Uses the in-memory adapter (<see cref="InMemoryJobs"/>, singleton): non-durable, jobs are lost on restart. For
-    /// tests and local runs. Uses the registered <see cref="TimeProvider"/> (<see cref="TimeProvider.System"/> if
-    /// none).
-    /// </summary>
+    /// <summary>Uses the in-memory adapter (<see cref="InMemoryJobs"/>, singleton): non-durable, jobs are lost on
+    /// restart. For tests and local runs. Uses the registered <see cref="TimeProvider"/>
+    /// (<see cref="TimeProvider.System"/> if none).</summary>
     /// <param name="jobs">The job runtime builder.</param>
     /// <param name="configure">Worker and poll interval.</param>
-    /// <returns>The same builder, for chaining.</returns>
     public static ModeratoJobsBuilder UseInMemory(
         this ModeratoJobsBuilder jobs,
         Action<InMemoryJobsOptions>? configure = null)

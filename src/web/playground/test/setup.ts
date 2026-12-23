@@ -4,7 +4,6 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { handlers } from '../src/mocks/handlers.js';
 
-/** The same mock as in development, in Node: tests run against the BFF and API contract. */
 export const server = setupServer(...handlers);
 
 beforeAll(() => {

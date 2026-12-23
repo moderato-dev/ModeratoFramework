@@ -6,8 +6,8 @@ import { featureNames, type FeatureNames } from './names.js';
 export const e2eTestsPath = 'src/e2e/tests';
 
 /**
- * The end-to-end folder of a new feature (`src/e2e/tests/<kebab>/`): its spec, its actions (layers 2 and 3) and one page object
- * per page (`pages/<Page>.ts`, layer 1). Locators: test id for actions and state, role for structure, never translated text.
+ * The end-to-end folder of a new feature (`src/e2e/tests/<kebab>/`): its spec, its actions and a page object per page.
+ * Locators: test id for actions and state, role for structure, never translated text.
  */
 export function featureE2e(options: { name: string }): Record<string, string> {
   const n = featureNames(options.name);

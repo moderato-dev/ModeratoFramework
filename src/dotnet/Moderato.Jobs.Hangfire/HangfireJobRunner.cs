@@ -16,19 +16,9 @@ public sealed class HangfireJobRunner(
 {
     internal const string OutcomeItem = "Moderato.Outcome";
 
-    /// <summary>
-    /// Runs one attempt of a Moderato job. Succeeded: returns. Retry or dead: returns too and leaves the outcome for
-    /// the adapter's state filter, which schedules the next attempt or fails the job (Hangfire's own retry is off).
-    /// Interrupted by shutdown: throws, so Hangfire requeues the job and the attempt runs again with the same number.
-    /// </summary>
-    /// <param name="name">The job name; the dashboard's display name.</param>
-    /// <param name="argsJson">The arguments as JSON.</param>
-    /// <param name="context">The captured context headers as JSON.</param>
-    /// <param name="scheduledFor">When the job was due, ISO 8601 round-trip format.</param>
-    /// <param name="performContext">Supplied by Hangfire: the background job (its ID is the Moderato job ID) and its
-    /// parameters.</param>
-    /// <param name="cancellationToken">Supplied by Hangfire: cancelled when the server shuts down.</param>
-    /// <returns>A task that completes when the attempt is over.</returns>
+    /// <summary>Runs one attempt of a Moderato job; Hangfire calls it. Retry or dead: returns and leaves the outcome
+    /// for the adapter's state filter. Interrupted by shutdown: throws, so Hangfire requeues the same
+    /// attempt.</summary>
     [JobDisplayName("{0}")]
     [AutomaticRetry(Attempts = 0, LogEvents = false)]
     public async Task RunAsync(

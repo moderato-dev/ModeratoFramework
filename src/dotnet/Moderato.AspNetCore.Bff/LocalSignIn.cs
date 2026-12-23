@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>A local account whose password was right: what the session takes from it.</summary>
 internal sealed record LocalAccount(
     string Id,
     string Name,
@@ -15,27 +14,16 @@ internal sealed record LocalAccount(
     IReadOnlyList<string> Roles
 );
 
-/// <summary>
-/// The outcome of a local sign-in: the account, or why not (a log reason without user name or password).
-/// </summary>
 internal sealed record LocalSignInOutcome(LocalAccount? Account, string? FailureReason);
 
-/// <summary>
-/// Checks a local account's password: the non-generic face of <see cref="LocalSignIn{TUser}"/> for the BFF endpoints.
-/// </summary>
 internal abstract class LocalSignIn
 {
-    /// <summary>The user name as Identity looks it up (Identity's <c>ILookupNormalizer</c>).</summary>
     public abstract string NormalizeUserName(string userName);
 
     public abstract Task<LocalSignInOutcome> CheckPasswordAsync(string userName, string password);
 }
 
-/// <summary>
-/// ASP.NET Core Identity's own check: <see cref="SignInManager{TUser}.CheckPasswordSignInAsync"/> with lockout on
-/// failure (Identity's lockout and sign-in options apply), then the account's claims through Identity's
-/// <c>IUserClaimsPrincipalFactory</c>. Signs in nothing itself: the BFF endpoint signs the session cookie.
-/// </summary>
+// Signs in nothing itself: the BFF endpoint signs the session cookie.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -89,10 +77,7 @@ internal sealed class LocalSignIn<TUser>(
     }
 }
 
-/// <summary>
-/// The <c>local</c> authentication scheme: authenticates nothing (the session cookie does), its challenge redirects to
-/// the BFF's sign-in form with the return path.
-/// </summary>
+// Authenticates nothing (the session cookie does): only its challenge redirects to the sign-in form.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -115,9 +100,6 @@ internal sealed class LocalSignInHandler(
     }
 }
 
-/// <summary>
-/// The BFF's minimal sign-in form: user name, password, antiforgery token; no script, no style sheet, never framed.
-/// </summary>
 internal static class LocalSignInForm
 {
     public const string UserNameField = "userName";

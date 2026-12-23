@@ -7,7 +7,7 @@ import {
   type EnvironmentWatch,
 } from './environment.js';
 
-/** `[ACC] ` before the document title while mounted, also after a page sets its own title. */
+// `[ACC] ` before the document title while mounted, also after a page sets its own title.
 function useDocumentTitlePrefix(label: string | undefined): void {
   useEffect(() => {
     if (!label) {

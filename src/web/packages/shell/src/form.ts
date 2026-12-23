@@ -8,13 +8,6 @@ import {
 
 import type { $ZodType } from 'zod/v4/core';
 
-/**
- * Glue between TanStack Form, Zod and the UI contracts. One Zod 4 mini (`zod/mini`) schema per form, written by hand
- * (a form model is not the API body); its messages come from the feature's `t`. Forms use `noValidate`: native
- * attributes (`required`, `maxLength`) stay for assistive technology, the messages come from the schema, shown inline
- * and in the error summary. A failed save is one message above the form: `FormProblem` (form-problem.tsx).
- */
-
 /** When `schemaValidation` checks before the first submit: on leaving a field (default) or on submit only. */
 export interface SchemaValidationOptions {
   mode?: 'blur' | 'submit';

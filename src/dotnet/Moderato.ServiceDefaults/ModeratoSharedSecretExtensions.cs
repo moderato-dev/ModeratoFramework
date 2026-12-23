@@ -15,14 +15,9 @@ public static class ModeratoSharedSecretExtensions
 
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
-    /// <summary>
-    /// Requires the secret <paramref name="key"/>. In Development a missing one is generated once into the user secrets
-    /// of the app (<c>UserSecretsId</c>, the same for every project of the solution), so every process reads the same
-    /// value. In any other environment a missing one fails the start.
-    /// </summary>
-    /// <param name="builder">The host builder.</param>
-    /// <param name="key">The configuration key, e.g. <c>Payments:FakePsp:WebhookSecret</c>.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Requires the secret <paramref name="key"/>. In Development a missing one is generated once into the
+    /// user secrets of the app (<c>UserSecretsId</c>, the same for every project of the solution), so every process
+    /// reads the same value. In any other environment a missing one fails the start.</summary>
     /// <exception cref="InvalidOperationException">Development, and the application has no
     /// <c>UserSecretsId</c>.</exception>
     public static TBuilder AddModeratoSharedSecret<TBuilder>(this TBuilder builder, string key)

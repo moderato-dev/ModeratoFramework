@@ -49,10 +49,8 @@ public sealed class ModeratoJobsBuilder
 
     internal IReadOnlyList<Action<JsonSerializerOptions>> JsonConfigurations => _json;
 
-    /// <summary>
-    /// Changes the JSON options of job arguments (web defaults; strongly typed values carry their own converter), e.g.
-    /// to add a source-generated <c>JsonSerializerContext</c> as type info resolver.
-    /// </summary>
+    /// <summary>Changes the JSON options of job arguments (web defaults; strongly typed values carry their own
+    /// converter), e.g. to add a source-generated <c>JsonSerializerContext</c> as type info resolver.</summary>
     /// <param name="configure">Changes the options.</param>
     /// <returns>The same builder, for chaining.</returns>
     public ModeratoJobsBuilder ConfigureJson(Action<JsonSerializerOptions> configure)
@@ -62,13 +60,10 @@ public sealed class ModeratoJobsBuilder
         return this;
     }
 
-    /// <summary>
-    /// For adapter packages (<c>UseInMemory</c>, <c>UseHangfire</c>): registers the adapter's <see cref="IJobBackend"/>
-    /// and <see cref="IRecurringJobBackend"/>. One adapter per host.
-    /// </summary>
+    /// <summary>For adapter packages (<c>UseInMemory</c>, <c>UseHangfire</c>): registers the adapter's
+    /// <see cref="IJobBackend"/> and <see cref="IRecurringJobBackend"/>. One adapter per host.</summary>
     /// <param name="name">The adapter name, for error messages.</param>
     /// <param name="register">Registers the adapter's services.</param>
-    /// <returns>The same builder, for chaining.</returns>
     /// <exception cref="InvalidOperationException">An adapter is already chosen.</exception>
     public ModeratoJobsBuilder UseAdapter(string name, Action<IServiceCollection> register)
     {

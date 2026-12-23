@@ -8,10 +8,6 @@ using Moderato.Modules.Audit.Contracts;
 
 namespace Moderato.Modules.Audit.Api;
 
-/// <summary>
-/// <c>QUERY /api/moderato/audit/records</c>: search the caller's tenant's audit records (permission
-/// <c>audit.records.read</c>).
-/// </summary>
 internal sealed class SearchAuditRecordsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>

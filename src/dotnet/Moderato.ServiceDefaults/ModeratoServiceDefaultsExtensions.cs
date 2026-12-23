@@ -33,17 +33,9 @@ public static class ModeratoServiceDefaultsExtensions
     private const string AppInsightsConnectionString = "APPLICATIONINSIGHTS_CONNECTION_STRING";
     private static readonly string[] HealthPathPrefix = ["/health"];
 
-    /// <summary>
-    /// Registers: <c>ValidateScopes</c> + <c>ValidateOnBuild</c> in every environment,
-    /// <see cref="TimeProvider.System"/>, OpenTelemetry (traces, metrics, logs; ASP.NET Core, HttpClient, runtime and
-    /// SqlClient instrumentation; the Context, Messaging and Jobs sources and meters; OTLP when
-    /// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set; Azure Monitor when a connection string is configured), per-request
-    /// log buffering, health checks, request timeouts, CORS with explicit origins, rate limit policies, the shutdown
-    /// timeout and the app version (<c>service.version</c>, a header on every response).
-    /// </summary>
-    /// <param name="builder">The host builder.</param>
-    /// <param name="configure">Code defaults for <see cref="ModeratoServiceDefaultsOptions"/>; configuration overrides
-    /// them.</param>
+    /// <summary>Registers container validation, OpenTelemetry, per-request log buffering, health checks, request
+    /// timeouts, CORS, rate limits, the shutdown timeout and the app version header. Configuration overrides
+    /// <paramref name="configure"/>.</summary>
     public static TBuilder AddModeratoServiceDefaults<TBuilder>(
         this TBuilder builder,
         Action<ModeratoServiceDefaultsOptions>? configure = null)
@@ -89,12 +81,10 @@ public static class ModeratoServiceDefaultsExtensions
         return builder;
     }
 
-    /// <summary>
-    /// Adds the middleware of the defaults, in this order: log-buffer flush, security headers, app version header,
-    /// CORS, rate limiter, request timeout, body size limit. Call it first (after <c>UseExceptionHandler</c> if the
-    /// exception handler should see the buffered logs flushed, before it otherwise), before authentication; see
-    /// <c>Moderato.ServiceDefaults</c> for the full host order.
-    /// </summary>
+    /// <summary>Adds the middleware of the defaults, in this order: log-buffer flush, security headers, app version
+    /// header, CORS, rate limiter, request timeout, body size limit. Call it first (after <c>UseExceptionHandler</c> if
+    /// the exception handler should see the buffered logs flushed, before it otherwise), before authentication; see
+    /// <c>Moderato.ServiceDefaults</c> for the full host order.</summary>
     public static WebApplication UseModeratoServiceDefaults(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -114,12 +104,10 @@ public static class ModeratoServiceDefaultsExtensions
         return app;
     }
 
-    /// <summary>
-    /// Maps <c>/health/live</c> (process is up, runs no checks) and <c>/health/ready</c> (checks tagged
+    /// <summary>Maps <c>/health/live</c> (process is up, runs no checks) and <c>/health/ready</c> (checks tagged
     /// <see cref="ModeratoHealth.ReadyTag"/>). The body is only <c>Healthy</c>, <c>Degraded</c> or <c>Unhealthy</c>:
     /// details (names, descriptions, exceptions) are never exposed; they are logged by the health check publisher of
-    /// the host. Anonymous, never rate limited.
-    /// </summary>
+    /// the host. Anonymous, never rate limited.</summary>
     public static IEndpointRouteBuilder MapModeratoHealthEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);

@@ -10,14 +10,9 @@ namespace Moderato.Authorization;
 /// </summary>
 public static class AuthorizationServiceExtensions
 {
-    /// <summary>
-    /// Whether <paramref name="user"/> may perform <paramref name="operation"/> on <paramref name="resource"/>.
-    /// </summary>
-    /// <param name="authorization">The authorization service.</param>
-    /// <param name="user">The principal, <c>ICurrentUser.Principal</c>.</param>
-    /// <param name="resource">The loaded resource, e.g. an order.</param>
-    /// <param name="operation">The operation, e.g. <c>OrderOperations.Read</c>.</param>
-    /// <returns><see langword="true"/> when a handler succeeded the operation and none failed it.</returns>
+    /// <summary>Whether <paramref name="user"/> may perform <paramref name="operation"/> on
+    /// <paramref name="resource"/>.</summary>
+    /// <returns><see langword="true"/>when a handler succeeded the operation and none failed it.</returns>
     public static async Task<bool> CanAsync(
         this IAuthorizationService authorization,
         ClaimsPrincipal user,

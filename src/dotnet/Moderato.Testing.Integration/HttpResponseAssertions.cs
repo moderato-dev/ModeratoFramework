@@ -41,14 +41,9 @@ public static class HttpResponseAssertions
         return response.Headers.Location ?? throw Failure("201 Created without a Location header.");
     }
 
-    /// <summary>
-    /// Fails unless the response is Problem Details (<c>application/problem+json</c>) with this status and, when given,
-    /// this <c>code</c> (a business rule's error code).
-    /// </summary>
-    /// <param name="response">The response.</param>
-    /// <param name="status">The expected status.</param>
-    /// <param name="code">The expected <c>code</c>; <see langword="null"/> = not checked.</param>
-    /// <returns>The problem; read <c>code</c>, <c>parameters</c> and <c>traceId</c> with
+    /// <summary>Fails unless the response is Problem Details (<c>application/problem+json</c>) with this status and,
+    /// when given, this <c>code</c> (a business rule's error code).</summary>
+    /// <returns>The problem; read <c>code</c>, <c>parameters</c>and <c>traceId</c> with
     /// <see cref="ProblemDetailsExtensions"/>.</returns>
     public static async Task<HttpValidationProblemDetails> AssertProblemAsync(
         this HttpResponseMessage response,
@@ -114,14 +109,9 @@ public static class HttpResponseAssertions
         CancellationToken cancellationToken = default) =>
         response.ReadPageAsync<T>(JsonSerializerOptions.Web, cancellationToken);
 
-    /// <summary>
-    /// Fails unless the status is 200; reads the page with the app's JSON options: items whose types need extra
-    /// converters (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... } }</c>).
-    /// </summary>
-    /// <typeparam name="T">The item type.</typeparam>
-    /// <param name="response">The response of a list or <c>QUERY</c> endpoint.</param>
-    /// <param name="options">The JSON options the app writes with.</param>
-    /// <param name="cancellationToken">Cancels reading.</param>
+    /// <summary>Fails unless the status is 200; reads the page with the app's JSON options: items whose types need
+    /// extra converters (<c>new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { ... }
+    /// }</c>).</summary>
     /// <returns>The page: items, page, page size, total items, total pages.</returns>
     [SuppressMessage(
         "ApiDesign",

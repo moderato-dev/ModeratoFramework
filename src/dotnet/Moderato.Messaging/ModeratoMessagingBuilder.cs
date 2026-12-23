@@ -12,10 +12,8 @@ public sealed class ModeratoMessagingBuilder
     /// <summary>The host's services.</summary>
     public IServiceCollection Services { get; }
 
-    /// <summary>
-    /// Sets the one transport of the host. Called by adapters (<c>m.UseInProcess()</c>,
-    /// <c>m.UseAzureServiceBus(...)</c>).
-    /// </summary>
+    /// <summary>Sets the one transport of the host. Called by adapters (<c>m.UseInProcess()</c>,
+    /// <c>m.UseAzureServiceBus(...)</c>).</summary>
     /// <param name="factory">Creates the transport (singleton).</param>
     /// <returns>The same builder.</returns>
     /// <exception cref="InvalidOperationException">A transport is already set.</exception>
@@ -49,7 +47,6 @@ public sealed class ModeratoMessagingBuilder
         return this;
     }
 
-    // Runs configure and records the services the transport registered (not the host's relay and pump settings).
     internal void Configure(Action<ModeratoMessagingBuilder> configure)
     {
         var before = Services.ToHashSet();

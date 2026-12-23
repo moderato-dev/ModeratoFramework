@@ -3,11 +3,6 @@ using Moderato.Modules.Audit.Tests.Fixtures;
 
 namespace Moderato.Modules.Audit.Tests;
 
-/// <summary>
-/// The audit module receives records at least once, from the relay in host scope; the pump restores the tenant of the
-/// message. Each record is stored exactly once, with the tenant it carries; a record that does not fit its message is
-/// dead-lettered.
-/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class StoringAuditRecords(

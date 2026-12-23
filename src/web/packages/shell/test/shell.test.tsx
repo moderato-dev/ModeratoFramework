@@ -158,11 +158,6 @@ function AccountsPage() {
   );
 }
 
-/**
- * `inSubmit`: awaits the save inside onSubmit, then navigates (`await mutateAsync(value)`).
- * `onSuccess`: submit returns at once and the save's onSuccess navigates later (`mutate(value, { onSuccess })`),
- * after `form.reset(saved)` made the saved values the new originals.
- */
 function RenamePage({ navigateAfterSave }: { navigateAfterSave: 'inSubmit' | 'onSuccess' }) {
   const navigate = useNavigate();
   const form = useForm({

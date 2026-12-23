@@ -4,7 +4,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>Turns one <c>[ValueObject&lt;TValue&gt;]</c> type into a <see cref="ValueObjectCandidate"/>.</summary>
 internal static class ValueObjectParser
 {
     public static ValueObjectCandidate Parse(
@@ -91,9 +90,6 @@ internal static class ValueObjectParser
         return new ValueObjectCandidate(model, all);
     }
 
-    /// <summary>
-    /// The error type of <c>static TError? Validate(TValue value)</c> when TError derives from <c>DomainError</c>.
-    /// </summary>
     private static ITypeSymbol? FindValidate(INamedTypeSymbol type, ITypeSymbol valueType) =>
         type.GetMembers("Validate").OfType<IMethodSymbol>()
             .Where(
@@ -106,11 +102,6 @@ internal static class ValueObjectParser
     private static bool IsNormalize(IMethodSymbol method, ITypeSymbol valueType) =>
         IsHook(method, valueType) && SameType(method.ReturnType, valueType);
 
-    /// <summary>
-    /// The generated members the author already wrote, matched by signature (an overload with other parameters does not
-    /// count): <c>IsDefault</c>, <c>Create</c>, <c>TryCreate</c>, <c>From</c>, <c>Parse:string</c>, <c>Parse:span</c>,
-    /// <c>TryParse:string</c>, <c>TryParse:span</c>, <c>ToString</c>, <c>Equals</c>, <c>GetHashCode</c>.
-    /// </summary>
     private static EquatableArray<string> AuthorMembers(INamedTypeSymbol type, ITypeSymbol valueType)
     {
         bool Has(string name, int parameters, Func<IMethodSymbol, bool> match) =>

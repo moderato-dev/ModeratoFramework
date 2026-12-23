@@ -4,11 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues;
 
-/// <summary>
-/// <c>Properties&lt;T&gt;().HaveConversion</c> does not reach the elements of a primitive collection
-/// (<c>List&lt;OrderId&gt;</c>, stored as a JSON array). This convention gives such an element type the converter of
-/// its strongly typed value, unless one is configured.
-/// </summary>
+// Properties<T>().HaveConversion does not reach the elements of a primitive collection (List<OrderId>).
 internal sealed class ElementConversionConvention(
     IReadOnlyDictionary<Type, Func<ValueConverter>> converters
 ) : IModelFinalizingConvention

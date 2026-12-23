@@ -3,10 +3,8 @@ import { dirname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 /**
- * `size-budget.json`: `{ "budgets": [{ "files": "dist/assets/*.js", "maxGzipKb": 150 }] }`. The limit is for the sum of the matched
- * files; with `"each": true` it is for every matched file (one chunk per page). A budget that matches nothing fails (a renamed output is
- * noticed), unless `"optional": true`: files a new app does not have yet. `"initial": true`: `files` is an HTML page, the limit is for the
- * module scripts and preloads it loads first, whatever the bundler calls the chunks.
+ * `size-budget.json`. A limit is for the sum of the matched files, with `each` for every file, with `initial` for what
+ * an HTML page loads first. A budget that matches nothing fails, unless `optional`.
  */
 export interface BudgetFile {
   budgets: {
@@ -37,7 +35,7 @@ export interface BudgetResult {
   entries: BudgetEntry[];
 }
 
-/** `*` matches within one path segment, `**` across segments. */
+// `*` matches within one path segment, `**` across segments.
 function toRegExp(glob: string): RegExp {
   const pattern = glob
     .split('/')
@@ -67,7 +65,6 @@ function listFiles(root: string, dir = root): string[] {
   });
 }
 
-/** The module scripts and `modulepreload` links of an HTML page, as paths from `cwd` (a site root is the page's folder). */
 function firstLoad(cwd: string, page: string): string[] {
   const html = readFileSync(join(cwd, page), 'utf8');
   return [...html.matchAll(/<(?:script|link)\b[^>]*>/g)]

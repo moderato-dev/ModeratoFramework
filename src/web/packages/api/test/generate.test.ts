@@ -58,7 +58,6 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
 });
 
 describe('one client per app: a folder per module with query and mutation options (#284)', () => {
-  /** The fixture (tag Banking) plus a second module: a GET and a DELETE without a body. */
   const twoModules = {
     ...document,
     paths: {

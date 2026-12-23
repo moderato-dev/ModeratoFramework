@@ -5,11 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>
-/// The session's principal from the ID token's: only the Moderato claims (<c>sub</c>, <c>name</c>, <c>email</c>,
-/// tenant, permissions), the BFF session id and the sign-in scheme. Keeps the cookie small and the identity provider's
-/// vocabulary out of the app.
-/// </summary>
+// Only the Moderato claims: keeps the cookie small and the identity provider's vocabulary out of the app.
 internal static class BffClaims
 {
     public const string Subject = "sub";
@@ -44,13 +40,8 @@ internal static class BffClaims
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
-    /// <summary>
-    /// The session's principal from a Windows (Negotiate) user: <c>sub</c> = the account's SID (ADR-0036: the SID is
-    /// the login's provider key; no SID, e.g. Negotiate on Linux: <see langword="null"/>, no session), <c>name</c> =
-    /// the account name, permissions from its groups (the identity's role claims) through
-    /// <see cref="BffOptions.RolePermissions"/>. Nothing else of the Windows user (all its group SIDs) reaches the
-    /// cookie.
-    /// </summary>
+    // ADR-0036: the SID is the login's provider key; no SID (Negotiate on Linux) = no session. The user's group SIDs
+    // never reach the cookie.
     public static ClaimsPrincipal? ToWindowsSessionPrincipal(
         ClaimsPrincipal windows,
         string scheme,
@@ -77,11 +68,7 @@ internal static class BffClaims
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
-    /// <summary>
-    /// The session's principal from a local account (ASP.NET Core Identity): <c>sub</c> = the Identity user id
-    /// (ADR-0036: the login's provider key), <c>name</c> = the user name, <c>email</c>, permissions from the account's
-    /// role claims through <see cref="BffOptions.RolePermissions"/>.
-    /// </summary>
+    // ADR-0036: sub is the Identity user id, the login's provider key.
     public static ClaimsPrincipal ToLocalSessionPrincipal(
         LocalAccount account,
         string scheme,
@@ -111,10 +98,6 @@ internal static class BffClaims
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal);
 
-    /// <summary>
-    /// <c>roles</c>: every value of that claim; <c>realm_access.roles</c>: the path into the JSON claim
-    /// <c>realm_access</c>.
-    /// </summary>
     private static IEnumerable<string> Roles(ClaimsPrincipal idToken, string roleClaimType)
     {
         var path = roleClaimType.Split('.');

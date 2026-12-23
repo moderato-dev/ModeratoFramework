@@ -4,10 +4,6 @@ using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>
-/// Writes the generated C#. Everything fully qualified (<c>global::</c>), <c>#nullable enable</c> and XML docs, so the
-/// output compiles without warnings under the consumer's strict settings.
-/// </summary>
 internal static class SourceWriter
 {
     private const string Header = """

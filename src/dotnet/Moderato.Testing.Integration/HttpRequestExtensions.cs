@@ -44,14 +44,8 @@ public static class HttpRequestExtensions
         return request;
     }
 
-    /// <summary>
-    /// Sends an HTTP <c>QUERY</c> with a JSON body: the convention for complex searches instead of <c>POST /search</c>.
-    /// </summary>
-    /// <typeparam name="TValue">The query type.</typeparam>
-    /// <param name="client">The client.</param>
-    /// <param name="requestUri">The endpoint.</param>
-    /// <param name="value">The query, serialized with the web defaults (camelCase).</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <summary>Sends an HTTP <c>QUERY</c> with a JSON body: the convention for complex searches instead of <c>POST
+    /// /search</c>.</summary>
     /// <returns>The response; dispose it.</returns>
     public static async Task<HttpResponseMessage> QueryAsJsonAsync<TValue>(
         this HttpClient client, Uri requestUri, TValue value, CancellationToken cancellationToken = default)

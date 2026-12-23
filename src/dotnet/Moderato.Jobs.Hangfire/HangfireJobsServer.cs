@@ -6,12 +6,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// The host's Hangfire server (workers, Hangfire's delayed-job scheduler) and the adapter's recurring scheduler,
-/// polling on the registered <see cref="TimeProvider"/>. Stopping: no new attempts start; running ones get
-/// <see cref="HangfireJobsOptions.StopTimeout"/>, then their token is cancelled (interrupted, requeued); the wait ends
-/// with the host's stop token. Can be started again.
-/// </summary>
 internal sealed partial class HangfireJobsServer(
     HangfireJobsStorage storage,
     HangfireJobsOptions options,
@@ -151,9 +145,7 @@ internal sealed partial class HangfireJobsServer(
         Message = "Triggering the due recurring jobs failed; the next poll tries again")]
     private static partial void RecurringPassFailed(ILogger logger, Exception exception);
 
-    /// <summary>
-    /// Activates <see cref="HangfireJobRunner"/> from this host's services, never from Hangfire's static activator.
-    /// </summary>
+    // Never Hangfire's static activator: it belongs to the process, not to this host.
     private sealed class ServiceProviderJobActivator(
         IServiceProvider services
     ) : JobActivator

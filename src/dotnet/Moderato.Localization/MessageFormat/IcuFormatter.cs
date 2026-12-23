@@ -3,10 +3,7 @@ using System.Text;
 
 namespace Moderato.Localization.MessageFormat;
 
-/// <summary>
-/// Formats a parsed <see cref="IcuMessage"/> for a culture. Never throws on data: a missing argument is shown as its
-/// placeholder (<c>{name}</c>) and picks <c>other</c>; <see langword="null"/> is empty text.
-/// </summary>
+// Never throws on data: a missing argument is shown as its placeholder.
 internal static class IcuFormatter
 {
     private const string NumberFormat = "#,##0.###";
@@ -189,7 +186,6 @@ internal static class IcuFormatter
         return select.Other;
     }
 
-    /// <summary>Removes trailing zeros, so <see cref="decimal.Scale"/> is the number of visible decimals.</summary>
     private static decimal Normalize(decimal value) => value / 1.000000000000000000000000000000000m;
 
     private static bool IsNumber(object value) =>
@@ -228,6 +224,5 @@ internal static class IcuFormatter
 
     private readonly record struct Context(IReadOnlyDictionary<string, object?> Arguments, CultureInfo Culture);
 
-    /// <summary>What <c>#</c> shows: the plural number, or the placeholder when the argument is missing.</summary>
     private readonly record struct Pound(decimal? Number, string? Name);
 }

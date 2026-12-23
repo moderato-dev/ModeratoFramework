@@ -2,12 +2,10 @@ using FluentMigrator;
 
 namespace Moderato.Modules.Identity.Migrations;
 
-/// <summary>
-/// Version 1 of the identity module: ASP.NET Core Identity's user tables (schema version 1: accounts, claims, logins,
-/// tokens; no roles), as its EF Core store maps them, with login keys of 128/256 characters. The schema comes with the
-/// history table. Frozen: a later layout ships as a new migration. Public only because FluentMigrator finds exported
-/// migrations.
-/// </summary>
+/// <summary>Version 1 of the identity module: ASP.NET Core Identity's user tables (schema version 1: accounts, claims,
+/// logins, tokens; no roles), as its EF Core store maps them, with login keys of 128/256 characters. The schema comes
+/// with the history table. Frozen: a later layout ships as a new migration. Public only because FluentMigrator finds
+/// exported migrations.</summary>
 [Migration(2026_12_17_0001, "identity: accounts")]
 public sealed class CreateIdentityAccounts : Migration
 {

@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Messaging;
 
-/// <summary>Structured log messages (source-generated, message templates only, no personal data).</summary>
 internal static partial class Log
 {
     [LoggerMessage(

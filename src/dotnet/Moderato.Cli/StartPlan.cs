@@ -2,32 +2,18 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <param name="Output">The app root (absolute).</param>
-/// <param name="Version">The tool version = the framework version of the templates, packages and plugins.</param>
-/// <param name="IsBuildIncluded">Install the frontend and run the first build.</param>
 internal sealed record StartSettings(string Output, string Version, bool IsBuildIncluded);
 
-/// <summary>
-/// The ordered, deterministic steps of `moderato new`: the same answers and settings give the same plan.
-/// </summary>
 internal static class StartPlan
 {
-    /// <summary>
-    /// dotnet new generates here first, so existing README/LICENSE files never block it; then the files move up.
-    /// </summary>
+    // dotnet new generates here first, so an existing README or LICENSE never blocks it.
     public const string Staging = ".moderato-new";
 
-    /// <summary>
-    /// Modules register messages, so the generated compose/servicebus-emulator.json is out of date until this test run
-    /// rewrites it.
-    /// </summary>
+    // Modules register messages: the generated topology is out of date until this test run rewrites it.
     public const string TopologyHint = "MODERATO_WRITE_EMULATOR_CONFIG=compose/servicebus-emulator.json dotnet test "
         + "--project tests/<App>.ConventionTests";
 
-    /// <summary>
-    /// Languages other than the template's (en, nl) have no locale files until this test run writes them from the base
-    /// language.
-    /// </summary>
+    // Languages other than the template's have no locale files until this test run writes them.
     public const string LocalesHint = "MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests";
 
     public static IReadOnlyList<PlanStep> Create(JsonObject answers, StartSettings settings)
@@ -88,20 +74,10 @@ internal static class StartPlan
         return steps;
     }
 
-    /// <summary>
-    /// Whether the answers name other languages than the template's default (en, nl): their locale files must be
-    /// written.
-    /// </summary>
-    /// <param name="answers">The validated answers.</param>
-    /// <returns><see langword="true"/> when the languages differ from the default.</returns>
     public static bool HasOtherLanguages(JsonObject answers) =>
         (string?)answers["languages"] is { Length: > 0 } languages
         && languages != (string?)AppSchema.Load().Properties.Single(p => p.Name == "languages").Default;
 
-    /// <summary>
-    /// The write modes of the convention tests: the emulator topology for modules, the locale files for other
-    /// languages.
-    /// </summary>
     private static Dictionary<string, string> GeneratedFilesEnvironment(bool hasModules, bool hasOtherLanguages)
     {
         var environment = new Dictionary<string, string>();
@@ -115,7 +91,6 @@ internal static class StartPlan
 
 internal abstract record PlanStep
 {
-    /// <summary>One line for the dry run and the progress output; paths relative to the app root.</summary>
     public abstract string Describe(string root);
 
     protected static string Relative(string root, string path) => Path.GetRelativePath(root, path).Replace('\\', '/');

@@ -1,9 +1,6 @@
 /**
- * - `validation`: 400 with field `errors`: the form's schema missed them (the shell shows a generic message and logs a mismatch).
- * - `unauthorized` / `forbidden`: 401 / 403 (the shell redirects to login / shows no access).
- * - `business`: any other 4xx: translated `detail`, `code`, `messageKey`, `parameters` (404, 409, 412, 422…).
- * - `server`: 5xx or a body that is not Problem Details: generic message + `traceId` only.
- * - `network`: no response (offline, DNS, CORS).
+ * `validation`: 400 with field `errors`; `unauthorized` / `forbidden`: 401 / 403; `business`: any other 4xx, with a
+ * translated `detail`; `server`: 5xx or a body that is not Problem Details; `network`: no response.
  */
 export type ApiProblemKind =
   'validation' | 'unauthorized' | 'forbidden' | 'business' | 'server' | 'network';

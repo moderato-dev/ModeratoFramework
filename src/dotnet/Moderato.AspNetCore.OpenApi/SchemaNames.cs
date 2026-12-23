@@ -2,11 +2,7 @@ using System.Collections.Concurrent;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// Schema names are the simple type name, so two contract types of the same name (two modules' <c>TicketType</c>) would
-/// become one schema and one would describe the other. The second type to claim a name fails the document, naming both
-/// types.
-/// </summary>
+// A schema is named after its simple type name: a second type of that name would silently get the first one's schema.
 internal sealed class SchemaNames
 {
     private readonly ConcurrentDictionary<string, Type> _claimed = new(StringComparer.Ordinal);

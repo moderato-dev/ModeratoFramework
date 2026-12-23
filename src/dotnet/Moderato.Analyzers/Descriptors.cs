@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Analyzers;
 
-/// <summary>All Moderato rules. Severity Warning: Moderato builds treat warnings as errors.</summary>
+// Severity Warning: Moderato builds treat warnings as errors.
 internal static class Descriptors
 {
 

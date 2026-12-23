@@ -5,9 +5,6 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// The <see cref="IOutbox"/> of one module (keyed scoped): builds the envelope and appends it to the module's store.
-/// </summary>
 internal sealed class Outbox(
     string module,
     MessagingRegistry registry,

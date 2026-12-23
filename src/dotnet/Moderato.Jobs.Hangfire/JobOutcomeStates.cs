@@ -4,15 +4,8 @@ using Hangfire.States;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>The Hangfire state that carries out an outcome of <see cref="IJobExecutor.ExecuteAsync"/>.</summary>
 internal static class JobOutcomeStates
 {
-    /// <summary>
-    /// Retry: scheduled at <paramref name="now"/> + delay, next attempt + 1. Dead: failed with the error, attempt kept.
-    /// Succeeded: <see langword="null"/> (Hangfire's succeeded state stays).
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">An interrupted attempt (requeued by Hangfire, never elected) or no
-    /// outcome.</exception>
     public static (IState State, int NextAttempt)? Elect(JobAttemptOutcome outcome, int attempt, DateTimeOffset now) =>
         outcome.Kind switch
         {
@@ -38,8 +31,7 @@ internal static class JobOutcomeStates
         };
 }
 
-/// <summary>The error of a dead job, as Hangfire's failed state shows it. Never thrown.</summary>
-/// <param name="message">The error from the outcome.</param>
+// Never thrown: the error of a dead job, as Hangfire's failed state shows it.
 [SuppressMessage(
     "Design",
     "CA1064:Exceptions should be public",

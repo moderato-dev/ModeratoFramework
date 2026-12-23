@@ -126,7 +126,6 @@ public sealed class PersonaOptions
         Environments.Count > 0 ? Environments : [Microsoft.Extensions.Hosting.Environments.Development, "Testing"];
 }
 
-/// <summary>Start-time validation of <see cref="ModeratoIdentityOptions"/>.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -147,10 +146,7 @@ internal sealed class ModeratoIdentityOptionsValidator : IValidateOptions<Modera
     }
 }
 
-/// <summary>
-/// Persona sign-in only where <see cref="PersonaOptions.Environments"/> allows it, and never in Production (whatever
-/// the configuration says): otherwise the host refuses to start.
-/// </summary>
+// Never in Production, whatever the configuration says.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -177,9 +173,6 @@ internal sealed class PersonaEnvironmentValidator(
     }
 }
 
-/// <summary>
-/// The sign-in schemes that go through <see cref="AppUserSignIn"/>: OpenID Connect, and <c>persona</c> once added.
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -189,10 +182,6 @@ internal sealed class AppUserSignInSchemes
     public HashSet<string> Names { get; } = new(StringComparer.Ordinal);
 }
 
-/// <summary>
-/// Every BFF sign-in scheme must go through the app users: an additional sign-in scheme that does not stops the host at
-/// start.
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

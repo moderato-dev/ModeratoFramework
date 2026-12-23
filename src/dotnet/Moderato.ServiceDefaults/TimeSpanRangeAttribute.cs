@@ -3,11 +3,8 @@ using System.Globalization;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// A <see cref="TimeSpan"/> between two bounds. Replaces <c>[Range(typeof(TimeSpan), ...)]</c>: that attribute converts
-/// its bounds lazily and not thread-safely on first use, so hosts that validate their options at the same moment
-/// (parallel test fixtures) fail at random. The bounds here are parsed once, in the constructor.
-/// </summary>
+// [Range(typeof(TimeSpan), ...)] converts its bounds lazily and not thread-safely: hosts validating at the same moment
+// (parallel fixtures) fail at random.
 [AttributeUsage(AttributeTargets.Property)]
 internal sealed class TimeSpanRangeAttribute : ValidationAttribute
 {
@@ -23,10 +20,8 @@ internal sealed class TimeSpanRangeAttribute : ValidationAttribute
         _maximum = TimeSpan.Parse(maximum, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The lower bound, as written (invariant <see cref="TimeSpan"/> format).</summary>
     public string Minimum { get; }
 
-    /// <summary>The upper bound, as written (invariant <see cref="TimeSpan"/> format).</summary>
     public string Maximum { get; }
 
     public override bool IsValid(object? value) => value is not TimeSpan time || (time >= _minimum && time <= _maximum);

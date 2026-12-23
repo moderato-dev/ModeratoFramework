@@ -9,15 +9,9 @@ namespace Moderato.AspNetCore.Endpoints;
 /// </summary>
 public static class PermissionServiceCollectionExtensions
 {
-    /// <summary>
-    /// Declares <paramref name="permissions"/>: one policy per permission, named after it, requiring an authenticated
-    /// user with a <see cref="PermissionOptions.ClaimType"/> claim of that value. Endpoints use
-    /// <c>.RequireAuthorization(BankingPermissions.AccountsOpen)</c>. Call it in the module's <c>Install</c>; repeats
-    /// and duplicates across modules are fine. A policy the app defines itself under the same name is kept.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="permissions">The permissions, e.g. <c>BankingPermissions.All</c>.</param>
-    /// <returns>The same services, for chaining.</returns>
+    /// <summary>Declares one policy per permission, named after it: an authenticated user with a
+    /// <see cref="PermissionOptions.ClaimType"/> claim of that value. Call it in the module's <c>Install</c>; repeats
+    /// are fine, and a policy the app defines under the same name is kept.</summary>
     /// <exception cref="ArgumentException">A permission is empty or blank.</exception>
     public static IServiceCollection AddPermissions(
         this IServiceCollection services,

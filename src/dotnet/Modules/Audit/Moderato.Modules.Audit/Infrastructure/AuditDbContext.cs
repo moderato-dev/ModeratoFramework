@@ -5,11 +5,8 @@ using Moderato.Modules.Audit.Domain;
 
 namespace Moderato.Modules.Audit.Infrastructure;
 
-/// <summary>
-/// The audit module's own DbContext: schema <c>audit</c>, its records and its inbox. Not tenant-isolated by
-/// <c>Moderato.EntityFrameworkCore.MultiTenancy</c>: it stores host-scope records (no tenant) next to tenant records,
-/// so the tenant is a nullable column and every search filters on it explicitly (<see cref="AuditRecordReadStore"/>).
-/// </summary>
+// Not tenant-isolated: it stores host records without a tenant next to tenant records, so every search filters on the
+// tenant itself.
 internal sealed class AuditDbContext(
     DbContextOptions<AuditDbContext> options
 ) : DbContext(options)

@@ -5,7 +5,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy;
 
-/// <summary>Carries the tenant of the scope in <see cref="ContextHeaders.TenantId"/>; no header = host scope.</summary>
 internal sealed class TenantContextCarrier(
     ITenantContext tenantContext
 ) : IContextCarrier

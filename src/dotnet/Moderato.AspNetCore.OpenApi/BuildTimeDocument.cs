@@ -10,18 +10,13 @@ namespace Moderato.AspNetCore.OpenApi;
 /// </summary>
 public static class BuildTimeDocument
 {
-    /// <summary>
-    /// <see langword="true"/> while the build writes the document (the entry assembly is <c>GetDocument.Insider</c>, as
-    /// ASP.NET Core documents). <c>AddModeratoOpenApi</c> then skips the start-up validation of options
-    /// (<c>ValidateOnStart</c>); app code that does more at start than validating (reading a secret store, connecting)
-    /// checks this itself.
-    /// </summary>
+    /// <summary><see langword="true"/> while the build writes the document (the entry assembly is
+    /// <c>GetDocument.Insider</c>, as ASP.NET Core documents). <c>AddModeratoOpenApi</c> then skips the start-up
+    /// validation of options (<c>ValidateOnStart</c>); app code that does more at start than validating (reading a
+    /// secret store, connecting) checks this itself.</summary>
     public static bool IsGenerating { get; } = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
 }
 
-/// <summary>
-/// Replaces the host's start-up validation (every <c>ValidateOnStart</c>) during the build-time document run.
-/// </summary>
 // The host still resolves the obsolete contract when the async one is not registered: replace both.
 #pragma warning disable SYSLIB0066
 internal sealed class SkippedStartupValidation : IAsyncStartupValidator, IStartupValidator

@@ -6,12 +6,8 @@ using Microsoft.Data.SqlClient;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// The Hangfire objects of one host, created explicitly instead of through Hangfire's static configuration
-/// (<c>JobStorage.Current</c>, <c>GlobalJobFilters</c>): the SQL Server storage in its own schema and the adapter's
-/// filters (outcome, deduplication, statistics). Hangfire's global <c>AutomaticRetry</c> and <c>CaptureCulture</c>
-/// filters are not among them: the runtime owns retries and the context carries the culture.
-/// </summary>
+// Not Hangfire's static configuration: its global AutomaticRetry and CaptureCulture filters must stay out, the runtime
+// owns retries and the context carries the culture.
 internal sealed class HangfireJobsStorage
 {
     public HangfireJobsStorage(string connectionString, HangfireJobsOptions options, TimeProvider time)

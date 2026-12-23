@@ -4,12 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace Moderato.EntityFrameworkCore.StronglyTypedValues;
 
-/// <summary>
-/// EF Core generates values only for keys of integer or <see cref="Guid"/> CLR type, not for converted ones. This
-/// convention marks a single-property primary key of an <c>int</c>/<c>long</c> ID as generated on add, so SQL Server
-/// makes it an identity column. Guid and string IDs, and IDs with an <c>Owner</c>, stay assigned by the domain.
-/// Explicit configuration (<c>ValueGeneratedNever()</c>) wins.
-/// </summary>
+// EF Core generates values only for keys of integer or Guid CLR type, not for converted ones. IDs with an Owner stay
+// assigned by the domain.
 internal sealed class IdentityKeyConvention(
     IReadOnlySet<Type> identityIds
 ) : IModelFinalizingConvention

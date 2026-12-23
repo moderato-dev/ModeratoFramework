@@ -19,11 +19,6 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 
-/// <summary>
-/// A host as an application wires it: request pipeline (Problem Details, test sign-in, current user, tenant,
-/// authorization), the audited notes module, the audit module, in-process messaging with the relay run by hand. Tenants
-/// <c>acme</c>, <c>globex</c>.
-/// </summary>
 public sealed class AuditApp : IAsyncDisposable
 {
     public const string AuditedSubscription = "audit.notes.audit-recorded.v1";
@@ -40,9 +35,7 @@ public sealed class AuditApp : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    /// <param name="connectionString">The test database.</param>
-    /// <param name="isDeliveredTwice">Every relayed batch is sent twice: a relay that crashed after sending, before
-    /// marking.</param>
+    // isDeliveredTwice: a relay that crashed after sending, before marking.
     public static async Task<AuditApp> StartAsync(string connectionString, bool isDeliveredTwice = false)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
@@ -74,7 +67,6 @@ public sealed class AuditApp : IAsyncDisposable
         return new AuditApp(app, time);
     }
 
-    /// <summary>A client signed in as <paramref name="userId"/> of <paramref name="tenantId"/>.</summary>
     public HttpClient CreateClient(string tenantId, string userId = "auditor-1", params string[] permissions)
     {
         var client = _app.GetTestClient();
@@ -85,16 +77,11 @@ public sealed class AuditApp : IAsyncDisposable
         return client;
     }
 
-    /// <summary>A client without a user.</summary>
     public HttpClient CreateAnonymousClient() => _app.GetTestClient();
 
-    /// <summary>A client allowed to read the audit records of <paramref name="tenantId"/>.</summary>
     public HttpClient CreateAuditor(string tenantId) =>
         CreateClient(tenantId, "auditor-1", AuditPermissions.RecordsRead);
 
-    /// <summary>
-    /// Saves a note in <paramref name="tenantId"/>'s scope as <paramref name="userId"/>, as a request handler would.
-    /// </summary>
     public async Task<long> WriteNoteAsync(string tenantId, string userId, string text)
     {
         await using var scope = _app.Services.CreateAsyncScope();
@@ -107,14 +94,9 @@ public sealed class AuditApp : IAsyncDisposable
         return note.Id;
     }
 
-    /// <summary>The relay's pass: the outbox of every module to its subscribers.</summary>
     public Task RelayAsync() =>
         _app.Services.GetRequiredService<OutboxRelay>().RelayOnceAsync(TestContext.Current.CancellationToken);
 
-    /// <summary>
-    /// Hands the audit module one message, as the transport does; <paramref name="tenantId"/> is the envelope's tenant
-    /// header.
-    /// </summary>
     public Task<DeliveryResult> DeliverAsync(
         AuditRecordedIntegrationEvent record,
         string? tenantId,

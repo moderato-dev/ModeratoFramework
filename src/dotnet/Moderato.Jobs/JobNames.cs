@@ -2,10 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace Moderato.Jobs;
 
-/// <summary>
-/// The rule for job names and recurring job IDs: <c>&lt;module&gt;.&lt;kebab-case name&gt;</c>
-/// (<c>reservations.expire-hold</c>).
-/// </summary>
 internal static partial class JobNames
 {
     public const string Pattern = @"^[a-z][a-zA-Z0-9]*\.[a-z0-9]+(?:-[a-z0-9]+)*$";

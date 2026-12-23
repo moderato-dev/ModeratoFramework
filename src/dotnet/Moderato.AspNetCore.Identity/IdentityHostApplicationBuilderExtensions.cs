@@ -18,15 +18,9 @@ public static class IdentityHostApplicationBuilderExtensions
 {
     private const string RolesCheckedItem = ".moderato.identity.roles-checked";
 
-    /// <summary>
-    /// Every BFF sign-in (OpenID Connect, persona) becomes a login of an app user: the session's <c>sub</c> is the app
-    /// user id, its permissions come from the role source + role providers, re-checked per <c>RoleRefresh</c>. Call
-    /// after <c>AddModeratoBff()</c>; options bind from <c>Moderato:Identity</c>.
-    /// </summary>
-    /// <param name="builder">The host builder.</param>
-    /// <param name="configure">The explicit registrations; <c>UseAppUserStore&lt;T&gt;()</c> (or the in-memory store)
-    /// is required.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Every BFF sign-in (OpenID Connect, persona) becomes a login of an app user: the session's <c>sub</c> is
+    /// the app user id, its permissions come from the role source + role providers, re-checked per <c>RoleRefresh</c>.
+    /// Call after <c>AddModeratoBff()</c>; options bind from <c>Moderato:Identity</c>.</summary>
     /// <exception cref="InvalidOperationException">No app user store is registered.</exception>
     public static IHostApplicationBuilder AddModeratoIdentity(
         this IHostApplicationBuilder builder,
@@ -66,10 +60,7 @@ public static class IdentityHostApplicationBuilderExtensions
         return builder;
     }
 
-    /// <summary>
-    /// After the BFF's mapping (name, e-mail, tenant, session id): the login's app user becomes <c>sub</c>, its
-    /// permissions the session's.
-    /// </summary>
+    // After the BFF's own mapping, which sets the name, e-mail, tenant and session id.
     private static void WrapOpenIdConnectSignIn(OpenIdConnectOptions oidc)
     {
         var bffMapping = oidc.Events.OnTokenValidated;
@@ -109,10 +100,7 @@ public static class IdentityHostApplicationBuilderExtensions
         };
     }
 
-    /// <summary>
-    /// Role refresh through cookie re-validation (like Identity's security stamp), after the BFF's absolute-lifetime
-    /// check.
-    /// </summary>
+    // After the BFF's absolute-lifetime check.
     private static void WrapCookieValidation(
         CookieAuthenticationOptions cookie,
         IOptionsMonitor<ModeratoIdentityOptions> identity)

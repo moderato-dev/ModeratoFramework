@@ -6,11 +6,7 @@ using MvcProblemDetails = Microsoft.AspNetCore.Mvc.ProblemDetails;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// Problem Details as Moderato writes them (RFC 9457 + <c>code</c>, <c>messageKey</c>, <c>parameters</c>,
-/// <c>traceId</c>), with an example on every member so the contract-example convention holds for them too.
-/// The document of every app shows these examples: they name no module, resource or error.
-/// </summary>
+// The document of every app shows these examples: they name no module, resource or error.
 internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
 {
     public Task TransformAsync(

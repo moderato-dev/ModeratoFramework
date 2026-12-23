@@ -9,7 +9,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
-/// <summary>Adds <see cref="TenantFilterConvention"/> with the DbContext that builds the model.</summary>
 [SuppressMessage(
     "Performance",
     "CA1812:Avoid uninstantiated internal classes",
@@ -25,19 +24,14 @@ internal sealed class TenantFilterConventionPlugin(
     }
 }
 
-/// <summary>
-/// Puts the tenant filter on every tenant-owned row type, except owned child tables: they load only through their
-/// owner. The filter refers to the DbContext that builds the model as a constant of its own type; EF Core replaces that
-/// constant with the DbContext running the query, so the cached model reads the current scope's tenant.
-/// </summary>
+// EF Core replaces the DbContext constant in the filter with the one running the query: the cached model reads the
+// current tenant. Owned child tables get no filter: they load only through their owner.
 internal sealed class TenantFilterConvention(
     DbContext modelContext
 ) : IModelFinalizingConvention
 {
-    // EF.Parameter keeps "@marker IS NULL" in SQL instead of evaluating it to a bool parameter; EF Core folds IS NULL
-    // per parameter value, so a tenant query is "TenantId = @tenant" (sargable) and a bypassed one has no tenant
-    // predicate: no catch-all OR. The marker is a string (it needs a type mapping of its own); the tenant gets the
-    // column's.
+    // EF.Parameter keeps "@marker IS NULL" in SQL, which EF Core folds per value: "TenantId = @tenant" (sargable) or no
+    // predicate, never a catch-all OR. The marker is a string: it needs a type mapping of its own.
     private static readonly Expression<Func<object, ITenantIsolatedDbContext, bool>> Template = (row, context) =>
         EF.Parameter(context.TenantIsolation.TenantFilterMarker) == null
         || EF.Property<TenantId>(row, TenantOwnership.TenantIdProperty) == context.TenantIsolation.FilterTenantId;

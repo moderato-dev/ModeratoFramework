@@ -4,9 +4,6 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>
-/// Help rendered from the schema: the option descriptions of `new --help` and the topics of `moderato help`.
-/// </summary>
 internal static class HelpText
 {
     public static string Option(SchemaProperty property)

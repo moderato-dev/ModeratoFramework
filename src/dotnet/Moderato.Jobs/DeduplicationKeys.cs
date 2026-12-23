@@ -3,12 +3,7 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs;
 
-/// <summary>
-/// The keys handed to <see cref="IJobBackend"/>: <c>&lt;tenant or -&gt;/&lt;job name&gt;/&lt;key&gt;</c> for
-/// application keys, <c>&lt;tenant or -&gt;/recurring/&lt;recurring ID&gt;</c> for occurrences. A job name always has a
-/// dot, <c>recurring</c>
-/// has none, so the two never collide.
-/// </summary>
+// A job name always has a dot, "recurring" has none: the two kinds of key never collide.
 internal static class DeduplicationKeys
 {
     private const string HostScope = "-";

@@ -5,11 +5,7 @@ using Moderato.Messaging;
 
 namespace Moderato.EntityFrameworkCore.Outbox;
 
-/// <summary>
-/// The inbox of one module, over the scope's DbContext: <see cref="TryBeginAsync"/> stages the row in the handler's
-/// unit of work, so it commits with the handler's own <c>SaveChanges</c>. A concurrent duplicate then fails that save
-/// on the primary key (subscription, message ID); redelivered, it is a duplicate.
-/// </summary>
+// The row commits with the handler's own SaveChanges: a concurrent duplicate fails that save on the primary key.
 internal sealed class EntityFrameworkInboxStore(
     DbContext db,
     TimeProvider time

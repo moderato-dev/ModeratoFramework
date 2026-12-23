@@ -49,7 +49,10 @@ export function commentStats(text) {
   return { comments: lines.filter((line) => /^\s*\/\//.test(line) && !templateDirective.test(line)).length, lines: lines.length };
 }
 
-/** The longest doc block of a package (XML doc or TSDoc), tags included: what an editor shows on hover, not a manual. */
+/**
+ * The longest doc block of a package (XML doc or TSDoc), tags included: what an editor shows on hover, not a manual.
+ * The `<param>` of a record documents a member of its own, so it does not count.
+ */
 export const maxDocLines = 5;
 
 const typeKind = /^(?:[\w-]+\s+)*?(class|struct|record|interface|enum|extension|delegate)\b/;
@@ -67,6 +70,15 @@ const bracketDepth = (code) => {
   return text.split('[').length - text.split(']').length;
 };
 
+function docLength(lines, kind) {
+  if (kind !== 'record') return lines.length;
+  const paramLines = lines.join('\n').match(/<param\b[\s\S]*?<\/param>/g) ?? [];
+  return lines.length - paramLines.reduce((sum, param) => sum + param.split('\n').length, 0);
+}
+
+// The source text a generator writes is output, not a comment of the package.
+const withoutRawStrings = (text) => text.replace(/"""[\s\S]*?"""/g, (raw) => raw.replace(/[^\n]/g, ''));
+
 /** The XML doc blocks of a C# file: the declaration each one documents and whether that is public API. */
 export function xmlDocBlocks(text) {
   const blocks = [];
@@ -74,7 +86,8 @@ export function xmlDocBlocks(text) {
   let block;
   let attributeDepth = 0;
   let rawString = false;
-  text.split(/\r?\n/).forEach((line, index) => {
+  const lines = text.split(/\r?\n/);
+  lines.forEach((line, index) => {
     const inRawString = rawString;
     if ((line.match(/"""/g) ?? []).length % 2 === 1) rawString = !rawString;
     if (inRawString || line.trim() === '') return;
@@ -96,7 +109,7 @@ export function xmlDocBlocks(text) {
     const parent = scopes.at(-1);
     const inherits = ['interface', 'enum'].includes(parent?.kind) || kind === 'extension';
     const isPublic = (parent?.isPublic ?? true) && (visibility(code) ?? inherits);
-    if (block) blocks.push({ ...block, declaration: code, isPublic });
+    if (block) blocks.push({ ...block, length: docLength(lines.slice(block.start, block.end), kind), declaration: code, isPublic });
     block = undefined;
     if (kind) scopes.push({ indent, isPublic, kind });
   });
@@ -107,16 +120,17 @@ export function xmlDocBlocks(text) {
 export function packageCommentViolations(path, text) {
   if (isGenerated(path, text)) return [];
   const isTest = /\.Tests\//.test(path);
-  const docs = xmlDocBlocks(text).flatMap(({ start, end, isPublic }) => docViolation(path, start, end, isPublic && !isTest, 'XML doc'));
-  return [...docs, ...longComments(path, text)];
+  const docs = xmlDocBlocks(text)
+    .flatMap(({ start, length, isPublic }) => docViolation(path, start, length, isPublic && !isTest, 'XML doc'));
+  return [...docs, ...longComments(path, withoutRawStrings(text))];
 }
 
-function docViolation(path, start, end, isAllowed, name) {
+function docViolation(path, start, length, isAllowed, name) {
   if (!isAllowed) return [`${path}:${start + 1} ${name} outside the public API`];
-  return end - start > maxDocLines ? [`${path}:${start + 1} ${name} of ${end - start} lines (max ${maxDocLines})`] : [];
+  return length > maxDocLines ? [`${path}:${start + 1} ${name} of ${length} lines (max ${maxDocLines})`] : [];
 }
 
-const statement = /^(?:const|let|var|function|return|if|for|while|await|import|private|#)/;
+const statement = /^(?:(?:const|let|var|function|return|if|for|while|await|import|private)\b|#)/;
 
 /** Generated TypeScript: not written by hand, so not checked. */
 export const isGeneratedScript = (path) => /\/generated\/|\.gen\.tsx?$/.test(path);
@@ -130,6 +144,12 @@ export function scriptCommentViolations(path, text) {
   const isExport = (code) =>
     /^(export|declare)\b/.test(code) || exportedLater.includes(/^(?:const|function|class|type|interface) (\w+)/.exec(code)?.[1]);
   const isTest = /\.test\.tsx?$|\/test\//.test(path);
+  // TypeScript has no line-length rule: a longer line counts as the lines it would take.
+  const lengthOf = (start, end) => lines.slice(start, end).reduce((sum, line) => sum + Math.ceil(line.length / 120), 0);
+  const long = (start, end) => {
+    const length = lengthOf(start, end);
+    return length > 2 ? [`${path}:${start + 1} comment of ${length} lines (max 2)`] : [];
+  };
   const out = [];
   let topLevel = '';
   for (let i = 0; i < lines.length; i++) {
@@ -138,17 +158,17 @@ export function scriptCommentViolations(path, text) {
       const start = i;
       while (i < lines.length - 1 && !lines[i].includes('*/')) i++;
       if (!code.startsWith('/**')) {
-        if (i + 1 - start > 2) out.push(`${path}:${start + 1} comment of ${i + 1 - start} lines (max 2)`);
+        out.push(...long(start, i + 1));
         continue;
       }
-      const next = lines.slice(i + 1).find((line) => line.trim() !== '') ?? '';
+      const next = lines.slice(i + 1).find((line) => line.trim() !== '' && !/^\s*\/\//.test(line)) ?? '';
       const isMember = /^\s/.test(next);
       const isAllowed = isMember ? isExport(topLevel) && !statement.test(next.trim()) : isExport(next);
-      out.push(...docViolation(path, start, i + 1, isAllowed && !isTest, 'TSDoc'));
+      out.push(...docViolation(path, start, lengthOf(start, i + 1), isAllowed && !isTest, 'TSDoc'));
     } else if (/^\/\//.test(code)) {
       const start = i;
       while (/^\s*\/\//.test(lines[i + 1] ?? '')) i++;
-      if (i + 1 - start > 2) out.push(`${path}:${start + 1} comment of ${i + 1 - start} lines (max 2)`);
+      out.push(...long(start, i + 1));
     } else if (/^[A-Za-z]/.test(lines[i])) topLevel = lines[i];
   }
   return out;

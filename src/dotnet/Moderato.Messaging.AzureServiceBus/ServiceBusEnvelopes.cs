@@ -5,20 +5,13 @@ using Moderato.Context;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>
-/// Envelope ↔ Service Bus message. Broker fields: <c>MessageId</c> (duplicate detection, inbox key), <c>Subject</c> =
-/// type (the subscription filter), <c>SessionId</c> = partition key (ordering), JSON body as is. CloudEvents AMQP names
-/// for source, time and partition key; the context headers as they are.
-/// </summary>
 internal static class ServiceBusEnvelopes
 {
     public const string SourceProperty = "cloudEvents:source";
     public const string TimeProperty = "cloudEvents:time";
     public const string PartitionKeyProperty = "cloudEvents:partitionkey";
 
-    /// <summary>
-    /// The SDK's own trace property; it starts no activity of its own when the message already carries one.
-    /// </summary>
+    // The SDK starts no activity of its own when the message already carries this property.
     public const string DiagnosticIdProperty = "Diagnostic-Id";
 
     public const string JsonContentType = "application/json";

@@ -13,11 +13,9 @@ namespace Moderato.Contracts;
     Justification = "Marker type: tags integration events for the outbox and message handlers.")]
 public interface IIntegrationEvent;
 
-/// <summary>
-/// An event one module publishes to other modules or services: a plain record in the publisher's
+/// <summary>An event one module publishes to other modules or services: a plain record in the publisher's
 /// <c>Application.Contracts</c>; never carries domain types. The wire name is part of the contract, so publisher and
-/// subscribers never repeat it as a string.
-/// </summary>
+/// subscribers never repeat it as a string.</summary>
 /// <typeparam name="TSelf">The event itself.</typeparam>
 [SuppressMessage(
     "Design",

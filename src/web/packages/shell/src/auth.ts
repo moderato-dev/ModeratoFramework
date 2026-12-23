@@ -1,14 +1,6 @@
 /**
- * Client of the cookie BFF. No tokens in JavaScript: the BFF holds them and the session cookie
- * (`HttpOnly; Secure; SameSite=Strict`) travels along with same-origin requests.
- *
- * Contract (the BFF implements it; paths relative to `bffBaseUrl`):
- * - `GET /bff/user` with `X-CSRF: 1` → `200 BffUserResponse`, or `401` when there is no session.
- * - `GET /bff/login?returnUrl=<local path>` (full-page navigation) → identity provider → back to `returnUrl`.
- * - Logout: full-page navigation to `logoutUrl` from the user response (it carries the session id,
- *   so a cross-site link cannot sign anyone out), with `returnUrl` appended.
- * - Every API call carries `X-CSRF: 1`; the BFF rejects API calls without it. An API `401` means the
- *   session ended: the shell shows the session-expired dialog (the page and its form stay; sign-in in a new tab, ADR-0047).
+ * The body of `GET /bff/user`; 401 without a session. No tokens in JavaScript: the BFF holds them. Log out with a
+ * full-page navigation to `logoutUrl` (it carries the session id) with `returnUrl` appended.
  */
 export interface BffUserResponse {
   sub: string;

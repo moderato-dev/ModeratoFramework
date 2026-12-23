@@ -84,13 +84,9 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
     // Resolved on first use: the executor depends on this adapter.
     private IJobExecutor Executor => field ??= _services.GetRequiredService<IJobExecutor>();
 
-    /// <summary>
-    /// Runs everything that is due now: recurring occurrences (once each, however many were missed), then the due jobs,
-    /// side by side; repeats until nothing is due, so jobs made due by those run too. Returns when the jobs it started
-    /// finished; jobs another call started are not waited for and never run twice at once.
-    /// </summary>
-    /// <param name="cancellationToken">The shutdown token: running attempts end as interrupted and run again on the
-    /// next call.</param>
+    /// <summary>Runs everything that is due now: recurring occurrences (once each, however many were missed), then the
+    /// due jobs, side by side; repeats until nothing is due, so jobs made due by those run too. Returns when the jobs
+    /// it started finished; jobs another call started are not waited for and never run twice at once.</summary>
     /// <returns>The number of attempts run.</returns>
     public async Task<int> RunDueAsync(CancellationToken cancellationToken = default)
     {
@@ -114,15 +110,9 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
         }
     }
 
-    /// <summary>
-    /// Lets <paramref name="duration"/> pass on a fake clock: moves the clock to each due time in turn (with
+    /// <summary>Lets <paramref name="duration"/> pass on a fake clock: moves the clock to each due time in turn (with
     /// <paramref name="advanceClock"/>, e.g. <c>FakeTimeProvider.Advance</c>) and runs what is due there, then to the
-    /// end. Retries and recurring occurrences inside the period run at their time.
-    /// </summary>
-    /// <param name="duration">How long; not negative.</param>
-    /// <param name="advanceClock">Moves the registered <see cref="TimeProvider"/> forward.</param>
-    /// <param name="cancellationToken">Cancels running.</param>
-    /// <returns>A task that completes when the period has passed and its jobs finished.</returns>
+    /// end. Retries and recurring occurrences inside the period run at their time.</summary>
     public async Task AdvanceAsync(
         TimeSpan duration,
         Action<TimeSpan> advanceClock,

@@ -6,11 +6,6 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests;
 
-/// <summary>
-/// ADR-0004 end to end: a module saves a change → the record enters its outbox in the same transaction → the relay
-/// (host scope) → the in-process transport → the audit module stores it in the tenant of the message → <c>QUERY
-/// /api/moderato/audit/records</c>.
-/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class AuditingAModuleEndToEnd(

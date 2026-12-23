@@ -12,16 +12,8 @@ public sealed class AuditedEntitiesBuilder
 {
     internal Dictionary<Type, AuditedEntity> Entities { get; } = [];
 
-    /// <summary>
-    /// Audits <typeparamref name="TRow"/> as <paramref name="entityType"/>; its level and field modes come from
-    /// <c>AddAuditPolicy</c>.
-    /// </summary>
-    /// <typeparam name="TRow">The storage row (exact CLR type).</typeparam>
-    /// <param name="entityType">The entity type key (<c>account</c>), as in the audit policy.</param>
-    /// <param name="id">The entity ID of a row; read after the insert, so store-generated keys are real.</param>
-    /// <param name="configure">Field keys for properties whose key is not their camelCase name, or
-    /// <see langword="null"/>.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Audits <typeparamref name="TRow"/> as <paramref name="entityType"/>; its level and field modes come
+    /// from <c>AddAuditPolicy</c>.</summary>
     /// <exception cref="ArgumentException">The entity type key is empty.</exception>
     /// <exception cref="InvalidOperationException">The row type is registered twice.</exception>
     public AuditedEntitiesBuilder Entity<TRow>(
@@ -52,12 +44,10 @@ public sealed class AuditedEntityBuilder<TRow>
 {
     internal Dictionary<string, string> FieldNames { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>
-    /// Records <paramref name="property"/> under the field key <paramref name="field"/> instead of its camelCase name.
-    /// </summary>
+    /// <summary>Records <paramref name="property"/> under the field key <paramref name="field"/> instead of its
+    /// camelCase name.</summary>
     /// <param name="property">The row's property (<c>nameof(AccountRow.IbanNumber)</c>).</param>
     /// <param name="field">The field key (<c>iban</c>), as in the audit policy.</param>
-    /// <returns>The same builder.</returns>
     /// <exception cref="ArgumentException">The row has no such property, or the field key is empty.</exception>
     public AuditedEntityBuilder<TRow> Field(string property, string field)
     {
@@ -75,7 +65,6 @@ public sealed class AuditedEntityBuilder<TRow>
     }
 }
 
-/// <summary>A registered row type: its entity type key, ID and field keys.</summary>
 internal sealed class AuditedEntity(
     string entityType,
     Func<object, object> id,

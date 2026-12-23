@@ -4,11 +4,9 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.MultiTenancy;
 
-/// <summary>
-/// Explicit tenant choice for endpoints that skip resolution
+/// <summary>Explicit tenant choice for endpoints that skip resolution
 /// (<see cref="TenantEndpointConventionBuilderExtensions.SkipTenantResolution{TBuilder}"/>), e.g. an anonymous webhook
-/// whose payload names the tenant. Scoped.
-/// </summary>
+/// whose payload names the tenant. Scoped.</summary>
 /// <param name="accessor">The request's tenant context.</param>
 /// <param name="catalog">The known tenants.</param>
 public sealed class TenantSelection(

@@ -23,15 +23,11 @@ public static class TenantOwnership
 
     private static readonly Expression<Func<bool>> NotConfigured = () => ThrowNotConfigured();
 
-    /// <summary>
-    /// Makes <typeparamref name="TRow"/> tenant-owned: a required <c>TenantId varchar(63)</c> shadow column with an
-    /// index, stamped on insert; a global query filter on the scope's tenant (another tenant's row does not exist:
-    /// 404); writes across tenants refused. Needs <c>options.UseTenantIsolation()</c> and an
-    /// <see cref="ITenantIsolatedDbContext"/>; without them every query on the row fails.
-    /// </summary>
+    /// <summary>Makes <typeparamref name="TRow"/> tenant-owned: an indexed <c>TenantId</c> column stamped on insert, a
+    /// query filter on the scope's tenant, and no writes across tenants. Needs <c>options.UseTenantIsolation()</c> and
+    /// an <see cref="ITenantIsolatedDbContext"/>.</summary>
     /// <typeparam name="TRow">The row type.</typeparam>
     /// <param name="builder">The row's builder.</param>
-    /// <returns>The same builder, for chaining.</returns>
     public static EntityTypeBuilder<TRow> IsTenantOwned<TRow>(this EntityTypeBuilder<TRow> builder)
         where TRow : class
     {
@@ -53,16 +49,9 @@ public static class TenantOwnership
         return builder;
     }
 
-    /// <summary>
-    /// Makes an owned child table (<c>OwnsMany</c>/<c>OwnsOne</c> with its own table) tenant-owned: the same required,
-    /// indexed <c>TenantId</c> column, stamped on insert and guarded on every write. No query filter of its own (EF
-    /// Core has none for owned types): it is loaded only through its owner, whose filter applies. The owner must be
-    /// tenant-owned too.
-    /// </summary>
-    /// <typeparam name="TOwner">The owner.</typeparam>
-    /// <typeparam name="TDependent">The owned child.</typeparam>
-    /// <param name="builder">The child's builder.</param>
-    /// <returns>The same builder, for chaining.</returns>
+    /// <summary>Makes an owned child table (<c>OwnsMany</c> or <c>OwnsOne</c> with its own table) tenant-owned: stamped
+    /// and guarded like its owner, which must be tenant-owned too. No filter of its own: it is loaded only through its
+    /// owner.</summary>
     public static OwnedNavigationBuilder<TOwner, TDependent> IsTenantOwned<TOwner, TDependent>(
         this OwnedNavigationBuilder<TOwner, TDependent> builder)
         where TOwner : class

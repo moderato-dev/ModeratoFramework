@@ -5,12 +5,10 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Moderato.Analyzers.Architecture;
 
-/// <summary>
-/// MOD0506: a contract of the module (a type of its <c>Application.Contracts</c>, integration events and their parts excluded) mapped
-/// outside a static <c>*Mappings</c> class of the application: an extension method that returns it, a creation that sets
-/// more than two values (an ID and one more are fine), or a read store's projection that only copies members of an
-/// aggregate.
-/// </summary>
+/// <summary>MOD0506: a contract of the module (a type of its <c>Application.Contracts</c>, integration events and their
+/// parts excluded) mapped outside a static <c>*Mappings</c> class of the application: an extension method that returns
+/// it, a creation that sets more than two values (an ID and one more are fine), or a read store's projection that only
+/// copies members of an aggregate.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MappingLocationAnalyzer : DiagnosticAnalyzer
 {

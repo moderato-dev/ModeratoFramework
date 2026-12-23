@@ -6,13 +6,10 @@ namespace Moderato.Migrations;
 /// </summary>
 public static class IdempotencyTableScripts
 {
-    /// <summary>
-    /// The version 1 table and its index in <paramref name="schema"/> (which must exist). Never changes: a later layout
-    /// ships as a separate upgrade script, so a migration that calls this keeps producing the same schema.
-    /// </summary>
-    /// <param name="schema">The module's schema (<c>banking</c>).</param>
-    /// <returns>One T-SQL batch.</returns>
-    /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier (letters, digits,
+    /// <summary>The version 1 table and its index in <paramref name="schema"/> (which must exist). Never changes: a
+    /// later layout ships as a separate upgrade script, so a migration that calls this keeps producing the same
+    /// schema.</summary>
+    /// <exception cref="ArgumentException"><paramref name="schema"/>is not a plain identifier (letters, digits,
     /// underscores).</exception>
     public static string CreateV1(string schema)
     {

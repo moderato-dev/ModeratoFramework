@@ -9,7 +9,7 @@ import {
 import type { ApiRequestInit } from './fetch.js';
 import type { ApiProblem } from './problem.js';
 
-/** One Idempotency-Key per `mutate` call: TanStack Query retries with the same variables object. */
+// One Idempotency-Key per `mutate` call: TanStack Query retries with the same variables object.
 const idempotencyKeys = new WeakMap<object, string>();
 function keyFor(variables: object): string {
   let key = idempotencyKeys.get(variables);
@@ -21,9 +21,8 @@ function keyFor(variables: object): string {
 }
 
 /**
- * The query key factory of a feature: keys `[scope]`, `[scope, name]`, `[scope, name, ...keyArgs]`.
- * `queryOptions` takes a generated function (GET or QUERY) and returns TanStack `queryOptions`
- * (`keyArgs` = every argument that changes the result, `[]` for none: one cache entry per distinct value; typed data, `ApiProblem` error); spread to override (`staleTime`).
+ * The query key factory of a feature: `[scope]`, `[scope, name]`, `[scope, name, ...keyArgs]`. `queryOptions` takes a
+ * generated function (GET or QUERY); `keyArgs` = every argument that changes the result, `[]` for none.
  */
 export function queryScope<const Scope extends string>(scope: Scope) {
   return {
@@ -69,12 +68,9 @@ export interface ApiMutationOptions<Data, Variables> extends Omit<
 }
 
 /**
- * A mutation on the generated mutation options (`useApiMutation(renameAccountMutation(id), { invalidates })`)
- * or on a function `fn(variables, init)`, which gets the `Idempotency-Key` in `init`,
- * one per variables object (kept across retries and re-submits of the same `mutate` variables).
- * Pass a new variables object per intended action and never change it in place: the key belongs to the object
- * (reusing it replays the first response, changing it in place gets a 422).
- * `ApiProblem` errors, invalidation of related keys.
+ * A mutation on generated mutation options, or on `fn(variables, init)`, with one `Idempotency-Key` per variables
+ * object (kept across retries). Pass a new variables object per intended action and never change it in place: the key
+ * belongs to the object.
  */
 export function useApiMutation<Data, Variables extends object>(
   mutation:

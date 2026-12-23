@@ -3,11 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>
-/// Opt-in, dev only: creates the topics, subscriptions and rules of a topology that do not exist yet. Never changes or
-/// deletes an existing entity (sessions and duplicate detection cannot change after creation anyway); in Azure, Bicep
-/// owns the entities.
-/// </summary>
+// Development only, and never changes an existing entity: in Azure, Bicep owns them.
 internal sealed partial class ServiceBusTopologyProvisioner(
     ServiceBusAdministrationClient administration,
     ILogger logger

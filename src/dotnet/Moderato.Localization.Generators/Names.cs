@@ -3,12 +3,6 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>
-/// Names of the generated code. The class is named like the ID catalog of Moderato.StronglyTypedValues.Generators:
-/// namespace = assembly name; class = module + <c>Messages</c>, where module is the segment before the first layer
-/// segment, otherwise the last segment. <c>Banking.Domain.Shared</c> becomes
-/// <c>Banking.Domain.Shared.BankingMessages</c>.
-/// </summary>
 internal static class Names
 {
     private static readonly HashSet<string> LayerSegments =
@@ -22,10 +16,6 @@ internal static class Names
         return (string.Join(".", segments.Select(NamespaceSegment)), Identifier(module + "Messages"));
     }
 
-    /// <summary>
-    /// Key constant names: PascalCase of the key's words (<c>accounts.max-reached</c> → <c>AccountsMaxReached</c>);
-    /// collisions get <c>_2</c>, <c>_3</c>… in ordinal key order.
-    /// </summary>
     public static IReadOnlyList<(string Identifier, string Key)> KeyIdentifiers(IEnumerable<string> keys)
     {
         var used = new HashSet<string>(StringComparer.Ordinal) { "Keys" };

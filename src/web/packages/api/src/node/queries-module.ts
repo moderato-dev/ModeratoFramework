@@ -3,8 +3,8 @@ import { operationsOf, type Parameter } from './orval-operations.js';
 const camelOf = (kebab: string) => kebab.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
 /**
- * `<module>/queries.ts`: the module's query-key scope, query options per GET and QUERY operation (every argument is part of the key)
- * and mutation options per POST, PUT, PATCH and DELETE (the path parameters bound when the hook is made, the body as the variables).
+ * `<module>/queries.ts`: the module's query-key scope, query options per GET and QUERY (every argument is part of the
+ * key) and mutation options per POST, PUT, PATCH and DELETE (path parameters bound, the body as variables).
  */
 export function queriesModule(module: string, source: string): string {
   const scope = `${camelOf(module)}Queries`;

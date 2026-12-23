@@ -6,12 +6,7 @@ using Moderato.Messaging;
 
 namespace Moderato.EntityFrameworkCore.Outbox;
 
-/// <summary>
-/// Nudges the relay (<see cref="IOutboxSignal.Notify"/>) once a save that appended outbox rows is committed: right
-/// after the save, or after the caller's own transaction commits; never after a failed save or a rollback. Saved rows
-/// are detached: the unit of work never needs them again, and a later save of the same DbContext must not count them
-/// twice.
-/// </summary>
+// Saved rows are detached: a later save of the same DbContext must not count them twice.
 internal sealed class OutboxSaveChangesInterceptor(
     IOutboxSignal signal
 ) : ISaveChangesInterceptor,

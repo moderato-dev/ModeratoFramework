@@ -4,7 +4,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>Turns one <c>[StronglyTypedId]</c> type into an <see cref="IdCandidate"/>.</summary>
 internal static class IdParser
 {
     private const string ValueName = "Value";
@@ -86,11 +85,6 @@ internal static class IdParser
         return new IdCandidate(model, EquatableArray<DiagnosticInfo>.Empty);
     }
 
-    /// <summary>
-    /// Whether the author wrote a <c>static New</c> with the parameters the generator would emit for
-    /// <paramref name="guidKind"/> (none for V4, one <c>System.TimeProvider</c> otherwise). Another overload does not
-    /// count: the generated one is added.
-    /// </summary>
     private static bool HasAuthorNew(INamedTypeSymbol type, IdGuidKind guidKind) =>
         type.GetMembers(NewName).OfType<IMethodSymbol>().Any(method =>
             method.IsStatic && (guidKind == IdGuidKind.V4
@@ -101,15 +95,11 @@ internal static class IdParser
                     ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
                 }));
 
-    /// <summary>
-    /// Whether the author put a <c>System.Text.Json.Serialization.JsonConverterAttribute</c> on the type.
-    /// </summary>
     private static bool HasAuthorJsonConverter(INamedTypeSymbol type) =>
         type.GetAttributes().Any(
             attribute =>
                 attribute.AttributeClass?.ToDisplayString() == "System.Text.Json.Serialization.JsonConverterAttribute");
 
-    /// <summary>The single parameter of the primary (positional) constructor, when it is named <c>Value</c>.</summary>
     private static IParameterSymbol? FindValueParameter(INamedTypeSymbol type, CancellationToken cancellationToken)
     {
         var primary = type.InstanceConstructors.FirstOrDefault(constructor =>
@@ -130,10 +120,6 @@ internal static class IdParser
             _ => false,
         });
 
-    /// <summary>
-    /// The <c>GuidKind</c> constructor argument: <see langword="null"/> when absent, <see cref="IdGuidKind.None"/> when
-    /// the value is not a defined kind.
-    /// </summary>
     private static IdGuidKind? GuidKindOf(AttributeData attribute) =>
         attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value is int value
             ? value is >= (int)IdGuidKind.V4 and <= (int)IdGuidKind.SqlServerSequential
@@ -141,9 +127,6 @@ internal static class IdParser
                 : IdGuidKind.None
             : null;
 
-    /// <summary>
-    /// The <c>Owner</c> named argument; <see langword="null"/> when absent or blank (blank: MODID009).
-    /// </summary>
     private static string? OwnerOf(AttributeData attribute) =>
         attribute.NamedArguments.FirstOrDefault(
             argument => argument.Key == "Owner").Value.Value is string owner && owner.Trim().Length > 0 ? owner : null;

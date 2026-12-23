@@ -5,17 +5,9 @@ using System.Text;
 
 namespace Moderato.Localization.MessageFormat;
 
-/// <summary>
-/// Parses the supported ICU MessageFormat subset: text with apostrophe escaping, <c>{name}</c>,
-/// <c>{name, number[, integer|percent]}</c>, <c>{name, date|time[, short|medium|long|full]}</c>,
-/// <c>{name, plural|selectordinal, [offset:N] =N {...} one {...} other {...}}</c> with <c>#</c>, and
-/// <c>{name, select, key {...} other {...}}</c>, nested. Culture-invariant: ordinal comparisons, invariant numbers.
-/// </summary>
 internal static class IcuParser
 {
-    /// <summary>
-    /// Nesting limit: overlay files are external input; a deeper message is rejected, not a stack overflow.
-    /// </summary>
+    // Overlay files are external input: a deeper message is rejected, not a stack overflow.
     public const int MaxDepth = 32;
 
     public static IcuParseResult Parse(string pattern)
@@ -42,9 +34,6 @@ internal static class IcuParser
 
         private char Current => _text[_position];
 
-        /// <summary>
-        /// Parses up to the end (top level) or up to, not including, the closing <c>}</c> (sub-message).
-        /// </summary>
         public IcuMessage? ParseMessage(bool isInPlural, bool isSubMessage, int depth)
         {
             if (depth > MaxDepth)
@@ -99,11 +88,8 @@ internal static class IcuParser
             return new IcuMessage(nodes.ToArray(), arguments);
         }
 
-        /// <summary>
-        /// ICU apostrophe mode DOUBLE_OPTIONAL: <c>''</c> is one apostrophe; an apostrophe before a syntax character
-        /// (<c>{</c>, <c>}</c>, <c>#</c> in a plural, <c>|</c>) starts quoted literal text up to the next single
-        /// apostrophe (or the end); any other apostrophe is literal.
-        /// </summary>
+        // ICU apostrophe mode DOUBLE_OPTIONAL: an apostrophe quotes only before a syntax character; two are one
+        // apostrophe.
         private void ReadApostrophe(bool isInPlural)
         {
             var next = _position + 1 < _text.Length ? _text[_position + 1] : '\0';
@@ -403,7 +389,6 @@ internal static class IcuParser
                 : new IcuSelect(name, cases.ToArray(), other);
         }
 
-        /// <summary>Parses <c>{ message }</c> after a case key.</summary>
         private IcuMessage? ParseCaseMessage(bool isInPlural, int depth)
         {
             SkipWhiteSpace();
@@ -440,7 +425,6 @@ internal static class IcuParser
             return false;
         }
 
-        /// <summary>An invariant decimal: optional '-', digits, optional fraction.</summary>
         private decimal? ReadNumber()
         {
             var start = _position;

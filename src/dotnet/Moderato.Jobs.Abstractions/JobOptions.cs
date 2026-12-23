@@ -9,12 +9,10 @@ public sealed record JobOptions
     /// <summary>No options.</summary>
     public static JobOptions Default { get; } = new();
 
-    /// <summary>
-    /// While a job of the same job name and tenant with this key is pending (scheduled, enqueued, running or waiting
-    /// for a retry), scheduling again adds nothing and returns that job's ID. Free again once the job succeeded, died
-    /// or was cancelled. Best effort: it avoids duplicate work, the job must still be idempotent.
-    /// Use the ID of what the job is about (<c>hold-42</c>).
-    /// </summary>
+    /// <summary>While a job of the same job name and tenant with this key is pending (scheduled, enqueued, running or
+    /// waiting for a retry), scheduling again adds nothing and returns that job's ID. Free again once the job
+    /// succeeded, died or was cancelled. Best effort: it avoids duplicate work, the job must still be idempotent. Use
+    /// the ID of what the job is about (<c>hold-42</c>).</summary>
     public string? DeduplicationKey
     {
         get;

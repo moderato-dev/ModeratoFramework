@@ -10,17 +10,9 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 /// <summary>Registers a module's durable outbox and inbox over its own DbContext.</summary>
 public static class EntityFrameworkOutboxServiceCollectionExtensions
 {
-    /// <summary>
-    /// Gives <paramref name="module"/> its EF Core <see cref="IOutboxStore"/> and <see cref="IInboxStore"/> (keyed by
-    /// module name, scoped: over the scope's <typeparamref name="TDbContext"/>), so the module's <see cref="IOutbox"/>
-    /// writes into the caller's unit of work, and nudges the relay after a commit that appended. The DbContext maps the
-    /// tables with <see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/> and is registered with
-    /// <c>AddDbContext</c>.
-    /// </summary>
-    /// <typeparam name="TDbContext">The module's DbContext.</typeparam>
-    /// <param name="services">The host's services.</param>
-    /// <param name="module">The module name (<c>IModule.Name</c>, camelCase).</param>
-    /// <returns>The same services.</returns>
+    /// <summary>Gives <paramref name="module"/> its EF Core <see cref="IOutboxStore"/> and <see cref="IInboxStore"/>:
+    /// <see cref="IOutbox"/> writes into the caller's unit of work, and a commit wakes the relay. Map the tables with
+    /// <see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>.</summary>
     /// <exception cref="ArgumentException">The module name is not camelCase.</exception>
     /// <exception cref="InvalidOperationException">The module already has an outbox store.</exception>
     public static IServiceCollection AddEntityFrameworkOutbox<TDbContext>(
@@ -54,15 +46,10 @@ public static class EntityFrameworkOutboxServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Gives the module its EF Core outbox and inbox from its messaging registration:
-    /// <c>services.AddMessaging("banking", m =>
-    /// m.Publishes&lt;...&gt;(...).UseEntityFrameworkOutbox&lt;BankingDbContext&gt;())</c>. Same as
-    /// <see cref="AddEntityFrameworkOutbox{TDbContext}"/> with the builder's module name.
-    /// </summary>
+    /// <summary>Gives the module its EF Core outbox and inbox from its messaging registration:
+    /// <see cref="AddEntityFrameworkOutbox{TDbContext}"/> with the builder's module name.</summary>
     /// <typeparam name="TDbContext">The module's DbContext.</typeparam>
     /// <param name="builder">The module's messaging builder.</param>
-    /// <returns>The same builder.</returns>
     public static ModuleMessagingBuilder UseEntityFrameworkOutbox<TDbContext>(this ModuleMessagingBuilder builder)
         where TDbContext : DbContext
     {
