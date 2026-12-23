@@ -5,17 +5,14 @@ namespace Reservations.Domain.Tests;
 public sealed class NamingTheModule
 {
     [Fact]
-    public void The_module_name_is_a_lowercase_kebab_case_word_that_routes_and_keys_can_use()
+    public void The_module_name_is_camelCase()
     {
-        Assert.Matches("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", ReservationsNames.Module);
+        Assert.Matches("^[a-z][a-zA-Z0-9]*$", ReservationsNames.Module);
     }
 
     [Fact]
-    public void The_schema_is_the_module_name_in_camelCase()
+    public void The_schema_is_the_module_name()
     {
-        var camelCase = string.Concat(ReservationsNames.Module.Split('-').Select((part, index) =>
-            index == 0 ? part : char.ToUpperInvariant(part[0]) + part[1..]));
-
-        Assert.Equal(ReservationsNames.Schema, camelCase);
+        Assert.Equal(ReservationsNames.Module, ReservationsNames.Schema);
     }
 }
