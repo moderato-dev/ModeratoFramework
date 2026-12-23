@@ -39,7 +39,7 @@ public sealed class ModuleMessagingBuilder
     /// <summary>Framework message families only: publishes an event whose wire name depends on the module
     /// (<c>&lt;module&gt;.audit-recorded.v1</c>, ADR-0004). Application events carry their name: use
     /// <see cref="Publishes{TEvent}"/>.</summary>
-    /// <exception cref="ArgumentException">The name breaks <see cref="MessageTypeName.Pattern"/>or does not start with
+    /// <exception cref="ArgumentException">The name breaks <see cref="MessageTypeName.Pattern"/> or does not start with
     /// the module.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public ModuleMessagingBuilder PublishesAs<TEvent>(string messageType)

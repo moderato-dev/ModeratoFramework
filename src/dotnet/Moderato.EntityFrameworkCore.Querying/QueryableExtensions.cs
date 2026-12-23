@@ -8,8 +8,8 @@ namespace Moderato.EntityFrameworkCore.Querying;
 /// <summary>Read store helpers: optional filters and one page with a projection.</summary>
 public static class QueryableExtensions
 {
-    /// <summary>Filters only when <paramref name="isApplied"/>is true: an optional filter of a list request.</summary>
-    /// <returns>The filtered query, or <paramref name="source"/>unchanged.</returns>
+    /// <summary>Filters only when <paramref name="isApplied"/> is true: an optional filter of a list request.</summary>
+    /// <returns>The filtered query, or <paramref name="source"/> unchanged.</returns>
     public static IQueryable<T> WhereIf<T>(
         this IQueryable<T> source,
         bool isApplied,

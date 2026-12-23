@@ -11,7 +11,7 @@ namespace Moderato.Idempotency.Abstractions;
 public sealed record IdempotencyKey
 {
     /// <summary>Creates the key.</summary>
-    /// <exception cref="ArgumentException"><paramref name="endpoint"/>or <paramref name="key"/> is blank.</exception>
+    /// <exception cref="ArgumentException"><paramref name="endpoint"/> or <paramref name="key"/> is blank.</exception>
     public IdempotencyKey(string? tenantId, string? userId, string endpoint, string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(endpoint);

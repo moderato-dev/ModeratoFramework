@@ -34,7 +34,7 @@ public sealed class CurrentUserAccessor : ICurrentUser
 
     /// <summary>Sets the user of this scope with the principal the edge signed in. <see cref="Principal"/> is a copy
     /// with <paramref name="userId"/> added, so an owner rule reads the same user ID on every edge.</summary>
-    /// <exception cref="ArgumentException"><paramref name="userId"/>is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="userId"/> is empty.</exception>
     /// <exception cref="InvalidOperationException">The scope already has another user or another principal.</exception>
     public void Set(string userId, ClaimsPrincipal principal)
     {

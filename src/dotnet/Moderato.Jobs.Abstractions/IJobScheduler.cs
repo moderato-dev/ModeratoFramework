@@ -7,7 +7,7 @@ namespace Moderato.Jobs.Abstractions;
 /// <see cref="JobOptions.DeduplicationKey"/> because subscribers can be redelivered.</summary>
 public interface IJobScheduler
 {
-    /// <summary>Runs the job registered for <typeparamref name="TArgs"/>as soon as possible.</summary>
+    /// <summary>Runs the job registered for <typeparamref name="TArgs"/> as soon as possible.</summary>
     /// <returns>The job ID; with a deduplication key that is already pending, the ID of that job.</returns>
     /// <exception cref="InvalidOperationException">No job is registered for <typeparamref name="TArgs"/>.</exception>
     Task<string> EnqueueAsync<TArgs>(TArgs args, JobOptions options, CancellationToken cancellationToken)

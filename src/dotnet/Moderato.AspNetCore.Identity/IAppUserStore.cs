@@ -25,7 +25,7 @@ public interface IAppUserStore
     /// <summary>Adds an app user together with its first login, in one step: a login (provider + key) belongs to one
     /// app user, so the store keeps it unique (a unique index) and creates nothing when the login is taken, e.g. by a
     /// concurrent first sign-in.</summary>
-    /// <returns><see langword="false"/>when the login belongs to an app user already; nothing was created.</returns>
+    /// <returns><see langword="false"/> when the login belongs to an app user already; nothing was created.</returns>
     ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct);
 
     /// <summary>Replaces an app user's name, state and roles.</summary>
@@ -36,7 +36,7 @@ public interface IAppUserStore
 
     /// <summary>Adds a login to an app user. A login (provider + key) belongs to one app user: the store keeps it
     /// unique.</summary>
-    /// <returns><see langword="false"/>when the login belongs to another app user; <see langword="true"/> when it is
+    /// <returns><see langword="false"/> when the login belongs to another app user; <see langword="true"/> when it is
     /// (now) this one's.</returns>
     ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct);
 

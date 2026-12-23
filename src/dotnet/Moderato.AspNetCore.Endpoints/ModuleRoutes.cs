@@ -50,7 +50,7 @@ public static class ModuleRoutes
     /// <summary>The prefix the host mounts a module at: the configured one (<see cref="ConfigurationKey"/>), else
     /// <see cref="DefaultPrefix"/>. A configured prefix that is not a literal absolute path, or an app module at or
     /// under <see cref="FrameworkPrefix"/>, is an <see cref="InvalidOperationException"/>.</summary>
-    /// <returns>The prefix: empty for the root, else starting with <c>/</c>and without a trailing <c>/</c>.</returns>
+    /// <returns>The prefix: empty for the root, else starting with <c>/</c> and without a trailing <c>/</c>.</returns>
     public static string Prefix(IModule module, IConfiguration? configuration)
     {
         ArgumentNullException.ThrowIfNull(module);

@@ -25,7 +25,7 @@ public static partial class OutboxReader
     /// <summary>The messages in <paramref name="schema"/>'s outbox, in the order they were published; only
     /// <paramref name="type"/> when given. The relay deletes what it sent: read before <c>RelayAsync</c>.</summary>
     /// <returns>The messages.</returns>
-    /// <exception cref="ArgumentException"><paramref name="schema"/>is not a plain identifier.</exception>
+    /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier.</exception>
     [SuppressMessage(
         "Security",
         "CA2100",

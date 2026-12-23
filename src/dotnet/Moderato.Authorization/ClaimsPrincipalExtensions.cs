@@ -7,7 +7,7 @@ public static class ClaimsPrincipalExtensions
 {
     /// <summary>Whether the signed-in <paramref name="user"/> holds <paramref name="permission"/> (a claim of
     /// <paramref name="claimType"/>).</summary>
-    /// <returns><see langword="false"/>for an anonymous principal.</returns>
+    /// <returns><see langword="false"/> for an anonymous principal.</returns>
     public static bool HasPermission(
         this ClaimsPrincipal user,
         string permission,

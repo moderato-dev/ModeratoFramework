@@ -43,7 +43,7 @@ public static class HttpResponseAssertions
 
     /// <summary>Fails unless the response is Problem Details (<c>application/problem+json</c>) with this status and,
     /// when given, this <c>code</c> (a business rule's error code).</summary>
-    /// <returns>The problem; read <c>code</c>, <c>parameters</c>and <c>traceId</c> with
+    /// <returns>The problem; read <c>code</c>, <c>parameters</c> and <c>traceId</c> with
     /// <see cref="ProblemDetailsExtensions"/>.</returns>
     public static async Task<HttpValidationProblemDetails> AssertProblemAsync(
         this HttpResponseMessage response,

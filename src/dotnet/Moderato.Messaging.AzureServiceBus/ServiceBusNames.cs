@@ -24,7 +24,7 @@ public static class ServiceBusNames
     /// <summary>Returns <paramref name="name"/> when it fits <paramref name="maxLength"/>; otherwise its beginning
     /// (without trailing <c>.</c>, <c>-</c>, <c>_</c>) + <c>-</c> + the first 8 hex digits of the SHA-256 of the full
     /// name. Same input, same output, everywhere.</summary>
-    /// <returns>A name of at most <paramref name="maxLength"/>characters.</returns>
+    /// <returns>A name of at most <paramref name="maxLength"/> characters.</returns>
     public static string Fit(string name, int maxLength)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);

@@ -85,7 +85,7 @@ public sealed class ModuleHost : IAsyncDisposable
 
     /// <summary>Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant
     /// would.</summary>
-    /// <returns>What <paramref name="work"/>returns.</returns>
+    /// <returns>What <paramref name="work"/> returns.</returns>
     public async Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tenant);

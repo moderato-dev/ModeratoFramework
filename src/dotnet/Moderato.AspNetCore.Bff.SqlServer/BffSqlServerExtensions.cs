@@ -22,7 +22,7 @@ public static class BffSqlServerExtensions
     /// <see cref="IDistributedCache"/> (<see cref="BffDefaults.SessionStoreKey"/>) that <c>AddModeratoBff()</c> keeps
     /// the sessions in; the app's own caches stay apart.</summary>
     /// <param name="builder">The host builder.</param>
-    /// <param name="connectionStringName">The name under <c>ConnectionStrings</c>(for example <c>Default</c>).</param>
+    /// <param name="connectionStringName">The name under <c>ConnectionStrings</c> (for example <c>Default</c>).</param>
     public static IHostApplicationBuilder AddModeratoBffSqlServerSessionStore(
         this IHostApplicationBuilder builder,
         string connectionStringName)

@@ -38,7 +38,7 @@ public sealed class TenantIsolation
     /// <summary>The only way past tenant isolation, for host-scope maintenance: until disposed, every tenant's rows are
     /// read and saved. An added row needs an explicit tenant (<see cref="TenantOwnership.TenantIdProperty"/>). Keep the
     /// block short.</summary>
-    /// <exception cref="ArgumentException"><paramref name="reason"/>is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="reason"/> is empty.</exception>
     /// <exception cref="InvalidOperationException">The scope has a tenant, or a bypass is already active.</exception>
     public IDisposable BypassForHostMaintenance(string reason)
     {

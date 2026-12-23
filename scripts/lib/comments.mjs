@@ -122,8 +122,15 @@ export function packageCommentViolations(path, text) {
   const isTest = /\.Tests\//.test(path);
   const docs = xmlDocBlocks(text)
     .flatMap(({ start, length, isPublic }) => docViolation(path, start, length, isPublic && !isTest, 'XML doc'));
-  return [...docs, ...longComments(path, withoutRawStrings(text))];
+  const source = withoutRawStrings(text);
+  return [...docs, ...gluedTags(path, source), ...longComments(path, source)];
 }
+
+// A word right after an inline tag reads as one word ("falsewhen"); a plural s is fine.
+const gluedTag = /^\s*\/\/\/.*(?:\/>|<\/c>)(?!s\b)[A-Za-z(]/;
+
+const gluedTags = (path, text) => text.split(/\r?\n/)
+  .flatMap((line, index) => (gluedTag.test(line) ? [`${path}:${index + 1} no space after an inline tag`] : []));
 
 function docViolation(path, start, length, isAllowed, name) {
   if (!isAllowed) return [`${path}:${start + 1} ${name} outside the public API`];

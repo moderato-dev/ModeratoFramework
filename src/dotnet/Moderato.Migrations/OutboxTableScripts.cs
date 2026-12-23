@@ -9,7 +9,7 @@ public static class OutboxTableScripts
     /// <summary>The version 1 tables, their indexes and the HiLo sequence in <paramref name="schema"/> (which must
     /// exist). Never changes: a later layout ships as a separate upgrade script, so a migration that calls this keeps
     /// producing the same schema.</summary>
-    /// <exception cref="ArgumentException"><paramref name="schema"/>is not a plain identifier (letters, digits,
+    /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier (letters, digits,
     /// underscores).</exception>
     public static string CreateV1(string schema)
     {

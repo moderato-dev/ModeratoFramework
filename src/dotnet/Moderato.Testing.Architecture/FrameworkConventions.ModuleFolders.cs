@@ -13,7 +13,7 @@ public static partial class FrameworkConventions
     /// <summary>Rule: every project <c>&lt;Module&gt;.*</c> of a module, its tests included, lies in the module's
     /// folder. In an app named like its module the host, worker, migrator, convention and flow tests belong to the
     /// app.</summary>
-    /// <param name="repositoryRoot">The folder that holds <c>src</c>and <c>tests</c>.</param>
+    /// <param name="repositoryRoot">The folder that holds <c>src</c> and <c>tests</c>.</param>
     public static void ModulesKeepTheirProjectsTogether(string repositoryRoot)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repositoryRoot);

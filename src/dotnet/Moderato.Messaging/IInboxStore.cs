@@ -9,7 +9,7 @@ public interface IInboxStore
     /// <summary>Starts handling <paramref name="messageId"/> for <paramref name="subscription"/> in the current unit of
     /// work. <see langword="false"/> when it was completed before: a duplicate, skip it. A begun but not completed
     /// message (handler failed, scope disposed) is forgotten.</summary>
-    /// <returns><see langword="true"/>when the message is new for this subscription.</returns>
+    /// <returns><see langword="true"/> when the message is new for this subscription.</returns>
     Task<bool> TryBeginAsync(string subscription, Guid messageId, CancellationToken cancellationToken);
 
     /// <summary>Persists the record after the handler succeeded, if the handler's own save did not already commit it (a

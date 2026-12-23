@@ -24,7 +24,7 @@ public sealed class AuditModuleBuilder
     /// <summary>Subscribes to the audit records of <paramref name="modules"/>
     /// (<c>&lt;module&gt;.audit-recorded.v1</c>), published by their <c>UseEntityFrameworkAuditing</c>. List every
     /// audited module of the host, once.</summary>
-    /// <exception cref="ArgumentException">Not a module name, <c>audit</c>itself, or listed before.</exception>
+    /// <exception cref="ArgumentException">Not a module name, <c>audit</c> itself, or listed before.</exception>
     public AuditModuleBuilder AuditedModules(params IEnumerable<string> modules)
     {
         ArgumentNullException.ThrowIfNull(modules);

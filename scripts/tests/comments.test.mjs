@@ -76,6 +76,12 @@ describe('packageCommentViolations', () => {
     assert.deepEqual(inClass(Array(6).fill('    /// a').join('\n'), 'public int B();'), ['a.cs:3 XML doc of 6 lines (max 5)']));
   test('a comment of three lines is a violation', () =>
     assert.deepEqual(packageCommentViolations('a.cs', '// a\n// b\n// c'), ['a.cs:1 comment of 3 lines (max 2)']));
+  for (const text of ['<see langword="false"/>when', '<c>src</c>and', '<c>name</c>(any)']) {
+    test(`"${text}" misses a space after the tag`, () =>
+      assert.deepEqual(packageCommentViolations('a.cs', `/// <summary>${text}.</summary>\npublic class A;`), ['a.cs:1 no space after an inline tag']));
+  }
+  test('a plural s or punctuation right after a tag is allowed', () =>
+    assert.deepEqual(packageCommentViolations('a.cs', '/// <summary><see cref="A"/>s, <c>b</c>.</summary>\npublic class A;'), []));
   test('the params of a record document its members, so they do not count', () => {
     const params = Array(6).fill('    /// <param name="B">A.</param>').join('\n');
     assert.deepEqual(inClass(`${doc}\n${params}`, 'public sealed record C(int B);'), []);
