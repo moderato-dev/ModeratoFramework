@@ -29,6 +29,14 @@ describe('the frontend features', () => {
     assert.deepEqual([...homes].filter(([, paths]) => paths.length > 1), []);
   });
 
+  test("import a text of the app's shared package instead of repeating it", () => {
+    const shared = globSync('samples/Ticketing/src/web-shared/src/**/*.ts', { cwd: root })
+      .flatMap((path) => [...readFileSync(join(root, path), 'utf8').matchAll(/^export const \w+ = ('[^']+');/gm)])
+      .map(([, value]) => value);
+    assert.ok(shared.length > 0);
+    assert.deepEqual(pathsWhere(({ path, text }) => path.startsWith('samples/') && shared.some((value) => text.includes(value))), []);
+  });
+
   test('keep a pattern in the form schema, not again on the field', () =>
     assert.deepEqual(pathsWhere(({ text }) => /\spattern=/.test(text)), []));
 

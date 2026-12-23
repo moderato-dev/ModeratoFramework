@@ -367,6 +367,33 @@ describe('Signing in again in another tab', () => {
     expect(await screen.findByText('Orders of the next session')).toBeTruthy();
   });
 
+  it.each([
+    ['a different user', { ...user, sub: 'u2', name: 'Grace' }],
+    ['the same user in a different tenant', { ...user, tenantId: 'globex' }],
+  ])(
+    'as %s through an ordinary page load shows that user when the tab returns',
+    async (_, next) => {
+      const { loadOrders, answer } = ordersOf("Ada's orders");
+      const { queryClient } = setup(
+        [() => json(user), () => json(next)],
+        undefined,
+        false,
+        <OrdersPage loadOrders={loadOrders} />,
+      );
+      await screen.findByText("Ada's orders");
+
+      backInTheTab();
+
+      expect(await screen.findByText('Loading orders')).toBeTruthy();
+      expect(queryClient.getQueryData(userQueryKey)).toMatchObject({
+        id: next.sub,
+        name: next.name,
+      });
+      answer('Orders of the next session');
+      expect(await screen.findByText('Orders of the next session')).toBeTruthy();
+    },
+  );
+
   it('as the same user keeps the data and the form, with the reloaded user', async () => {
     const [here, other] = channelPair();
     const { loadOrders } = ordersOf("Ada's orders");
