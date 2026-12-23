@@ -7,4 +7,8 @@
   <PropertyGroup>
     <RootNamespace>FakePsp</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- AddModeratoSharedSecret: the webhook secret, shared with the app through its user secrets. -->
+    <PackageReference Include="Moderato.ServiceDefaults" />
+  </ItemGroup>
 </Project>

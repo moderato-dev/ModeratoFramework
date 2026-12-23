@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.OpenApi;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Hosting;
+using Moderato.ServiceDefaults;
 using Ticketing.Host;
 using Ticketing.Host.Seeding;
 
@@ -12,6 +13,8 @@ builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.S
 builder.AddModeratoMultiTenancy();
 builder.AddModeratoBff();
 builder.AddModeratoFrontend();
+// Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).
+builder.AddModeratoSharedSecret(HostSettings.FakePspWebhookSecretKey);
 // In the host project: the native XML comment generator intercepts this call.
 builder.Services.AddOpenApi("v1");
 // Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).

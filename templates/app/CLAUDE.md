@@ -25,7 +25,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 ```bash
 dotnet build                          # 0 warnings: warnings are errors
 dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
-eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
+eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server (devcontainer or Docker host): sets MODERATO_TEST_SQL, the app's connection strings in its user secrets
 dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every database (creates them in Development)
 <!--#if (signIn) -->
 dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect provider on http://localhost:5290 (personas.json)

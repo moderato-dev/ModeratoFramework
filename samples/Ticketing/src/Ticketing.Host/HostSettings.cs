@@ -1,3 +1,5 @@
+using Payments.Infrastructure.FakePsp;
+
 namespace Ticketing.Host;
 
 public static class HostSettings
@@ -6,6 +8,10 @@ public static class HostSettings
     public const string AuditConnectionStringName = "Audit";
     public const string JobsConnectionStringName = "Jobs";
     public const string DefaultConnectionStringName = "Default";
+
+    public static readonly string FakePspWebhookSecretKey = ConfigurationPath.Combine(
+        FakePspOptions.Section,
+        nameof(FakePspOptions.WebhookSecret));
 
     public static string ConnectionString(IConfiguration configuration, string name)
     {

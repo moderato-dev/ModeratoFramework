@@ -1,7 +1,11 @@
 using FakePsp;
+using Moderato.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddModeratoSharedSecret(FakePspSettings.WebhookSecretKey);
 builder.Services.Configure<FakePspSettings>(builder.Configuration.GetSection(FakePspSettings.Section));
+builder.Services.Configure<FakePspSettings>(
+    settings => settings.WebhookSecret = builder.Configuration[FakePspSettings.WebhookSecretKey]!);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Sessions>();
 builder.Services.AddHttpClient<Webhooks>();

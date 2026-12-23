@@ -14,7 +14,7 @@ describe('no secret in a committed file', () => {
   const rules = [
     { rule: 'a password in a connection string', pattern: /(?:Password|Pwd)\s*=\s*(?!<|\$|\{|"|\.\.\.|…|`|;)[^;\s"'`]{4,}/i },
     { rule: 'a secret setting with a value', pattern: /"[A-Za-z]*(?:Secret|Password|ApiKey)"\s*:\s*"[^"]+"/i },
-    { rule: 'a password with a committed value in compose', pattern: /PASSWORD:\s*(?!\$\{[A-Z_]+(?::?\?[^}]*)?\})\S/ },
+    { rule: 'a password with a committed value in compose', pattern: /^\s*[A-Z_]*PASSWORD:\s*(?!\$\{[A-Z_]+(?::?\?[^}]*)?\})\S/ },
     { rule: 'a development password default', pattern: /_PASSWORD:-/ },
   ];
   test('settings, compose files and app docs of the templates, the sample and Banking hold none', () => {

@@ -5,17 +5,14 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 ## Run
 ```bash
 dotnet build                      # also writes src/Ticketing.Host/openapi/Ticketing.Host.json: commit it
-eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker compose up -d
+eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server: devcontainer or Docker host; again: docker compose up -d
 dotnet run --project src/Ticketing.Migrator
 dotnet run --project src/Ticketing.Host
 ```
 
 ### Locally with demo data: SQL + FakeOidc + FakePsp
 ```bash
-docker compose up -d                           # Docker host; devcontainer: eval "$(bash scripts/dev/start-sql.sh)". 1433 taken? SQL_PORT=14333
-MSYS_NO_PATHCONV=1 docker compose exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Moderato_dev_1 -C -Q "CREATE DATABASE ticketing"
-# other port: export ConnectionStrings__Default="Server=localhost,14333;Database=ticketing;User Id=sa;Password=Moderato_dev_1;TrustServerCertificate=True"
-#             and the same for ConnectionStrings__Audit and ConnectionStrings__Jobs
+eval "$(bash scripts/dev/start-sql.sh)"          # 1433 taken? SQL_PORT=14333 in .env first
 dotnet run --project src/Ticketing.Migrator
 dotnet run --project src/Ticketing.Host -- seed   # per tenant: Main Hall (3 zones, 60 seats), 2 performances on sale, WELCOME10 + PREMIERE25
 dotnet run --project tools/FakeOidc               # terminal 2: the identity provider on http://localhost:5290 (personas.json)
@@ -25,8 +22,11 @@ dotnet run --project src/Ticketing.Host           # terminal 4: https://localhos
 Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live`): hold seats (`POST /api/reservations/orders`),
 check out, open `redirectUrl` of `GET /api/payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
 back office of `acme-events` (`QUERY /api/payments`, refunds, `QUERY /api/moderato/audit/records`). Stop: `docker compose down`.
-Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
-(`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
+Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
+user secrets `dotnet-Ticketing` (shared by all projects, written by `start-sql.sh`): `Default` for every database that has none of its own, plus `Jobs`.
+No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?
+`docker compose down -v` and start again). A secret two processes share: `builder.AddModeratoSharedSecret("<key>")` in both generates it in Development;
+any other environment fails to start without it.
 
 ## Frontend
 The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
@@ -55,7 +55,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 
 Client `ticketing-bff` in `tools/FakeOidc/appsettings.json`: redirect `https://localhost:7180/bff/signin-oidc`, post-logout
 `…/bff/signout-callback-oidc`. It refuses any environment but Development/Testing. It issues no bearer tokens for `JwtBearer`.
-The client secret in `appsettings.Development.json` is the fake provider's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+Public client (PKCE, no client secret) at the fake provider. A real provider that wants a confidential client: `Moderato:Bff:ClientSecret`
 from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment at the identity provider.
 
 ## Test
@@ -63,7 +63,7 @@ from Key Vault or user secrets, never in a committed file. Register the two redi
 dotnet test                       # domain, convention and flow tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL or Docker
 ```
-`MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
+`MODERATO_TEST_SQL` is a server-level connection string; `start-sql.sh` sets it.
 
 ## Migrate
 `src/Ticketing.Migrator` (`dotnet Ticketing.Migrator.dll` in a pipeline step or a container job) migrates every database before the new version of the host starts, with an identity that may run DDL. Each module has its own version table.
