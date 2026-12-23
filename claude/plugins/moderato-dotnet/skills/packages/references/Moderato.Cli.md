@@ -22,7 +22,7 @@ CI: the same file, with the pipeline's secret variable as `MODERATO_PACKAGES_TOK
 dnx Moderato.Cli new Ticketing                          # a person: asks for the missing values (auth until one is chosen)
 dnx Moderato.Cli new Ticketing --yes --auth fake --worker   # never asks: missing values take their defaults; --auth is required
 dnx -y Moderato.Cli new --from app.json                 # an AI or CI: answers file, validated against the schema (dnx's -y: no download prompt)
-dnx Moderato.Cli new Ticketing --yes --dry-run          # prints the answers (JSON, reusable as --from) and the plan
+dnx Moderato.Cli new Ticketing --yes --auth fake --dry-run   # prints the answers (JSON, reusable as --from) and the plan
 dnx Moderato.Cli schema                                 # the JSON Schema of every parameter
 dnx Moderato.Cli help auth                              # one parameter: values, default, when to ask
 ```
