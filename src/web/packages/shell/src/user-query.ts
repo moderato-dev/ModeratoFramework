@@ -19,5 +19,12 @@ export function showUser(queryClient: QueryClient, user: User) {
     // Reset, not clear: the queries on screen drop their data at once and load again as the new user.
     const userQueryHash = hashKey(userQueryKey);
     void queryClient.resetQueries({ predicate: (query) => query.queryHash !== userQueryHash });
+    return;
   }
+
+  // What the ended session refused loads now.
+  void queryClient.refetchQueries({
+    type: 'active',
+    predicate: (query) => query.state.status === 'error',
+  });
 }

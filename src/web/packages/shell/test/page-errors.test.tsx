@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { appFetch, defineFeature, rootRoute } from '../src/index.js';
+import { appFetch, defineFeature, rootRoute, type ShellRouterContext } from '../src/index.js';
 import { testApp } from '../src/testing.js';
 
 interface Props {
@@ -60,7 +60,7 @@ const feature = defineFeature({
     createRoute({
       getParentRoute: () => rootRoute,
       path: 'loaded-order',
-      loader: ({ context }) => context.queryClient.fetchQuery(orderQuery),
+      loader: ({ context }) => (context as ShellRouterContext).queryClient.fetchQuery(orderQuery),
       component: LoadedOrderPage,
     }),
   ],
