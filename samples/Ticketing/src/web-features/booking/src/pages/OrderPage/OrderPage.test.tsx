@@ -18,6 +18,17 @@ describe('An order', () => {
     expect(prices).toHaveTextContent('€81.00');
   });
 
+  it('names a group discount as such, without a code to remove', async () => {
+    const discount = { kind: 'Group', code: null, percentage: 10, amountInCents: 3240 };
+    await renderAt(path, newState({ order: orderOf({ discount }) }));
+    expect(await screen.findByTestId('order-prices')).toHaveTextContent(
+      'Group discount (10%)−€32.40',
+    );
+    expect(screen.queryByTestId('remove-code')).not.toBeInTheDocument();
+    expect(screen.getByTestId('group-discount')).toHaveTextContent('10% off');
+    expect(screen.getByTestId('discount-code')).toBeInTheDocument();
+  });
+
   it('shows the not-found page for an order that does not exist', async () => {
     await renderAt('/booking/orders/0197a3a0-0000-7000-8000-0000000000ff', newState());
     expect(await screen.findByTestId('page-not-found')).toBeInTheDocument();
