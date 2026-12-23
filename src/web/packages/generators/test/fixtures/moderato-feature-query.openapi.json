@@ -98,7 +98,7 @@
           },
           "detail": {
             "examples": [
-              "The account name is not valid."
+              "The value is not valid."
             ],
             "type": [
               "null",
@@ -108,7 +108,7 @@
           },
           "instance": {
             "examples": [
-              "/api/banking/customers/42/accounts"
+              "/api/<module>/<resource>"
             ],
             "type": [
               "null",
@@ -120,7 +120,7 @@
             "examples": [
               {
                 "Name": [
-                  "The account name is not valid."
+                  "The value is not valid."
                 ]
               }
             ],
@@ -135,14 +135,14 @@
           },
           "code": {
             "examples": [
-              "accounts.name-invalid"
+              "<area>.<kebab-code>"
             ],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
             "examples": [
-              "accounts.name-invalid"
+              "<area>.<kebab-code>"
             ],
             "type": "string",
             "description": "The translation key of detail."
@@ -150,7 +150,7 @@
           "parameters": {
             "examples": [
               {
-                "reason": "invalidCharacters"
+                "reason": "invalid"
               }
             ],
             "type": "object",
