@@ -2,6 +2,7 @@
 bin/
 # JS package CLI entry points (bin/ above is for .NET output)
 !src/web/packages/*/bin/
+!src/dotnet/Modules/*/web/bin/
 obj/
 artifacts/
 *.user

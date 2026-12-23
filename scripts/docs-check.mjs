@@ -42,7 +42,7 @@ for (const file of sources)
     if (!adrs.has(n)) errors.push(`${file}: cites ADR-${n}, which does not exist`);
 
 // Diagnostic ids named in the docs exist in the code
-const csharp = walk(join(root, 'src/dotnet'), { skip: ['bin', 'obj'] }).filter((f) => f.endsWith('.cs'));
+const csharp = walk(join(root, 'src/dotnet'), { skip: ['bin', 'obj', 'node_modules'] }).filter((f) => f.endsWith('.cs'));
 const definedIds = new Set(csharp.flatMap((f) => [...definedDiagnosticIds(readFileSync(join(root, 'src/dotnet', f), 'utf8'))]));
 for (const file of md.filter((f) => f.startsWith('claude/') || f.startsWith('docs/')))
   for (const id of citedDiagnosticIds(readFileSync(join(root, file), 'utf8')))
