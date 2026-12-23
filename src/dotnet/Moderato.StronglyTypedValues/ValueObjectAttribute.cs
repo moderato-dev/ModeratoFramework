@@ -16,8 +16,8 @@ namespace Moderato.StronglyTypedValues;
 /// [ValueObject&lt;string&gt;]
 /// public readonly partial record struct EmailAddress
 /// {
-///     private static InvalidEmailAddressError? Validate(string value) =>
-///         value.Length &lt;= 254 &amp;&amp; value.Contains('@') ? null : new InvalidEmailAddressError();
+///     private static CustomerErrors.InvalidEmailAddress? Validate(string value) =>
+///         value.Length &lt;= 254 &amp;&amp; value.Contains('@') ? null : new CustomerErrors.InvalidEmailAddress();
 /// }
 /// </code></example>
 [AttributeUsage(AttributeTargets.Struct, AllowMultiple = false, Inherited = false)]

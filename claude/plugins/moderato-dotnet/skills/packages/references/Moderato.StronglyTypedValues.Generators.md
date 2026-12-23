@@ -31,13 +31,13 @@ BankingStronglyTypedValues.Catalog.Accept(visitor);           // Banking.Domain.
 [ValueObject<string>]
 public readonly partial record struct EmailAddress
 {
-    private static InvalidEmailAddressError? Validate(string value) =>
-        value.Length <= 254 && value.Contains('@') ? null : new InvalidEmailAddressError();
+    private static CustomerErrors.InvalidEmailAddress? Validate(string value) =>
+        value.Length <= 254 && value.Contains('@') ? null : new CustomerErrors.InvalidEmailAddress();
 
     private static string Normalize(string value) => value.Trim();   // optional, runs before Validate
 }
 
-EmailAddress.Create(input);                  // Result<EmailAddress, InvalidEmailAddressError>
+EmailAddress.Create(input);                  // Result<EmailAddress, CustomerErrors.InvalidEmailAddress>
 EmailAddress.TryParse(text, null, out var email);   // route/query binding: false → 400
 EmailAddress.From(row.Email);                // storage: no validation
 ```

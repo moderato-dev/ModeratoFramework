@@ -9,7 +9,7 @@
 - No god aggregates, no `XxxManager`, no generic "domain services".
 
 ## Guards
-- At the edge (raw → typed value object): `Create` returns `Result<T, InvalidXError>`; `From` (generated value objects) or `FromStorage` (hand-written records, aggregates) skips the check.
+- At the edge (raw → typed value object): `Create` returns `Result<T, <Aggregate>Errors.Invalid<X>>`; `From` (generated value objects) or `FromStorage` (hand-written records, aggregates) skips the check.
 - Null guards only at the edge: endpoints, message and job input, external clients (their responses). Application and domain trust nullable reference types (CA1062 off): no `ThrowIfNull`. Unsure whether a value can be null → declare it nullable (`T?`) → the compiler makes the caller check.
 - Inside the domain: values are valid; a broken invariant is a bug → throw.
 
@@ -31,7 +31,7 @@
 - IDs are guessable → authorize every object access (404 if the caller may not know it exists).
 
 ## Value objects
-- One primitive with rules: generated in `Domain.Shared`, `[ValueObject<string>] public readonly partial record struct EmailAddress;` with `private static InvalidEmailAddressError? Validate(string value)` (+ optional `Normalize`). No parameter list: the generator owns the constructor and `Value` (MODVO004). Example: `CustomerName` ([example-domain.md](example-domain.md)).
+- One primitive with rules: generated in `Domain.Shared`, `[ValueObject<string>] public readonly partial record struct EmailAddress;` with `private static CustomerErrors.InvalidEmailAddress? Validate(string value)` (+ optional `Normalize`). No parameter list: the generator owns the constructor and `Value` (MODVO004). Example: `CustomerName` ([example-domain.md](example-domain.md)).
 - The edges validate, the domain receives valid values: JSON bodies, messages and job arguments through the generated converter (invalid → 400 naming the field / poison message), route and query values through `TryParse` (generic 400; bind `string` and call `Create` when the specific message matters), the database through `From` (no validation).
 - Contract members of a value-object type are required: a positional parameter or `required` (System.Text.Json leaves an absent member `default`); optional = `EmailAddress?`.
 - Multi-field values (amount + currency, address) stay hand-written records with `Create` / `FromStorage`.

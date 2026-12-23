@@ -42,7 +42,7 @@ public sealed class SellOrderSeats(
     {
         var seating = await seatings.GetAsync(integrationEvent.PerformanceId, cancellationToken);
         if (seating is null)
-            return MessageOutcome.From(new SeatingNotFoundError(integrationEvent.PerformanceId));
+            return MessageOutcome.From(new SeatingErrors.NotFound(integrationEvent.PerformanceId));
 
         var sold = seating.Sell(integrationEvent.OrderId, integrationEvent.Seats, time);
         if (sold.IsFailure)

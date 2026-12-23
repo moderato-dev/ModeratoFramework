@@ -8,7 +8,7 @@ import { repoRoot } from './lib/paths.mjs';
 import { walk } from './lib/walk.mjs';
 import { lineCount, normalizeEol } from './lib/frontmatter.mjs';
 import { isSizeLimitedReference } from './lib/classify.mjs';
-import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, definedMembers } from './lib/references.mjs';
+import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, declaredErrors, definedMembers, flatErrors, oneLineMatches } from './lib/references.mjs';
 
 const root = repoRoot(import.meta.url);
 const errors = [];
@@ -47,6 +47,14 @@ const definedIds = new Set(csharp.flatMap((f) => [...definedDiagnosticIds(readFi
 for (const file of md.filter((f) => f.startsWith('claude/') || f.startsWith('docs/')))
   for (const id of citedDiagnosticIds(readFileSync(join(root, file), 'utf8')))
     if (!definedIds.has(id)) errors.push(`${file}: names ${id}, which no analyzer or generator defines`);
+
+// Copyable examples follow the code rules: errors bundled per aggregate (#218), Match one argument per line (MOD0108)
+const frameworkErrors = new Set(csharp.flatMap((f) => [...declaredErrors(readFileSync(join(root, 'src/dotnet', f), 'utf8'))]));
+for (const file of md.filter((f) => f.startsWith('claude/') || f.startsWith('src/'))) {
+  const text = readFileSync(join(root, file), 'utf8');
+  for (const name of flatErrors(text, frameworkErrors)) errors.push(`${file}: ${name} is no nested record of an <Aggregate>Errors class`);
+  for (const line of oneLineMatches(text)) errors.push(`${file}:${line}: Match with its arguments on one line`);
+}
 
 // Every check in the convention-test table exists in Moderato.Testing.Architecture
 const conventionDoc = 'claude/plugins/moderato-dotnet/skills/dotnet-testing/references/convention-tests.md';

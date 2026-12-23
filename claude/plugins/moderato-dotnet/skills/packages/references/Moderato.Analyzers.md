@@ -67,7 +67,10 @@ if (r.IsFailure)
 if (!r.IsSuccess || other) { …; return; } // || on a guard, && inside a branch
 if (r.IsSuccess) { use(r.Value); }        // also else of if (r.IsFailure), while (r.IsSuccess)
 var v = r.IsFailure ? 0 : r.Value;        // ternary, &&, ||, == true/false, is true, is { IsSuccess: true }
-r.Match(success: _ => r.Value, failure: e => …); // success lambda (prefer its parameter); MOD0108 wants one argument per line
+r.Match(                                  // success lambda (prefer its parameter)
+    success: _ => r.Value,
+    failure: e => …
+);
 ```
 
 Limits: a check stored in a `bool` local, an `Assert`/`Debug.Assert`, a `switch` on `IsSuccess`, top-level statements and property patterns reading `Value` are not understood (reported, or for patterns not analysed); reassigning `r` between check and read is not detected (not reported). `r?.Value` is not analysed.

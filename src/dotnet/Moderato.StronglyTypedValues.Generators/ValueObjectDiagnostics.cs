@@ -68,6 +68,6 @@ internal static class ValueObjectDiagnostics
             severity,
             isEnabledByDefault: true,
             description: "Value objects: [ValueObject<string>] public readonly partial record struct EmailAddress { "
-                + "private static InvalidEmailAddressError? Validate(string value) => ...; }",
+                + "private static CustomerErrors.InvalidEmailAddress? Validate(string value) => ...; }",
             helpLinkUri: HelpLinks.For("Moderato.StronglyTypedValues.Generators", id));
 }
