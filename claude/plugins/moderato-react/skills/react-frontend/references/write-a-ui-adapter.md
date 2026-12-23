@@ -10,7 +10,7 @@ An adapter = one package that implements every `@moderato-dev/ui-contracts` cont
 export const acmeComponents: UiComponents = { Button, Link, TextField /* … every name in contractNames */ };
 ```
 - Props only from the contract; every text arrives translated; forward `testId` to `data-testid`; no business code (lint role `ui-adapter`).
-- `Button` takes the focus on the click, never on the mouse press (`preventDefault` on `mousedown`, `focus()` in `click`): leaving a field shows or clears its error, which moves the button and loses the click (#437).
+- `Button` takes the focus on the click, never on the mouse press (`preventDefault` on `mousedown`, `focus()` in `click`): leaving a field shows or clears its error, which moves the button and loses the click. Only for a pointer click (`event.detail > 0`): Enter in a field also clicks the submit button and must keep the focus in the field (#437).
 
 ## 2. Storybook: the contract stories, rendered by this adapter
 The stories live next to the contracts in `ui-contracts`; the adapter only binds itself.

@@ -37,7 +37,10 @@ export function Button({
         event.preventDefault();
       }}
       onClick={(event) => {
-        event.currentTarget.focus();
+        // Not a pointer (0): Enter in a field clicks the submit button too, and keeps its focus.
+        if (event.detail > 0) {
+          event.currentTarget.focus();
+        }
         if (isPending) {
           event.preventDefault();
           return;
