@@ -106,4 +106,23 @@ describe('An order', () => {
       expect(backend.recorded.some((r) => r.path.endsWith('/cancel'))).toBe(true);
     });
   });
+
+  it.each([
+    ['removing a discount code', ['Remove code'], '/discount-code'],
+    ['cancelling the order', ['Cancel order', 'Yes, cancel'], '/cancel'],
+  ])('shows why %s failed', async (_, buttons, action) => {
+    const discount = { kind: 'Code', code: 'WELCOME10', percentage: 10, amountInCents: 900 };
+    const state = newState({ order: orderOf({ discount, totalInCents: 8100 }) });
+    const { backend } = await renderAt(path, state);
+    state.intercept = (request) =>
+      request.method !== 'GET' && request.url.endsWith(action)
+        ? backend.problem(422, 'Unprocessable', 'The order is already being paid.')
+        : undefined;
+
+    for (const name of buttons) {
+      await userEvent.click(await screen.findByRole('button', { name }));
+    }
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The order is already being paid.');
+  });
 });

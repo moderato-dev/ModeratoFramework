@@ -3,6 +3,7 @@
 Findings reviewers raised more than once. Self-check before every push. Reviewers: add a line when a finding is likely to recur.
 
 ## Code (house rules)
+- Every mutation renders its `error` (`FormProblem`), buttons and dialogs too; no `void x.mutateAsync()` (lint `moderato/shown-mutation-error`). Found: #289, #388.
 - `if` → statement on its own line. Found: #216, #207.
 - Blank line after a guard block. Found: #207.
 - Primary constructor: one parameter per line, `)` on its own line. Found: #208, #211.

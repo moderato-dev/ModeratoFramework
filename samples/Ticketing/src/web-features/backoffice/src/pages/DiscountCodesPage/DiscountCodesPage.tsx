@@ -112,7 +112,9 @@ export function DiscountCodesPage() {
             size="sm"
             variant="secondary"
             aria-label={t('codes.deactivate', { code: c.code })}
-            onPress={() => void deactivate.mutateAsync({ discountCodeId: c.discountCodeId })}
+            onPress={() => {
+              deactivate.mutate({ discountCodeId: c.discountCodeId });
+            }}
           >
             {t('codes.deactivateShort')}
           </Button>
@@ -122,6 +124,7 @@ export function DiscountCodesPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('codes.title')} description={t('codes.description')} />
+      <FormProblem error={deactivate.error} />
       <Table
         {...list.table}
         caption={t('codes.title')}
