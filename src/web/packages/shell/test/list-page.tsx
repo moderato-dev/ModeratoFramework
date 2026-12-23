@@ -88,10 +88,36 @@ function CardsPage() {
   return <output aria-label="table">{JSON.stringify(list.table)}</output>;
 }
 
+const ordersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'orders',
+  validateSearch: listSearch(),
+  component: OrdersPage,
+});
+
+/** What the orders page showed, in order: 30 orders, 25 per page; `?q=none` finds nothing. */
+export const shown: string[] = [];
+
+function OrdersPage() {
+  const list = useListSearch(ordersRoute);
+  const { page, pageSize, q } = list.query;
+  const totalItems = q === 'none' ? 0 : 30;
+  const data = { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize) };
+  const isEmpty = (page - 1) * pageSize >= totalItems;
+  const state = list.isLoading(data) ? 'loading' : isEmpty ? 'empty' : `page ${String(page)}`;
+  const pages = list.pagination(data);
+  shown.push(pages ? `${state} of ${String(pages.totalPages)}` : state);
+  return (
+    <output aria-label="orders">
+      {state} {String(list.isLoading(undefined))}
+    </output>
+  );
+}
+
 export function renderAt(path: string) {
   const history = createMemoryHistory({ initialEntries: [path] });
   const router = createAppRouter(
-    rootRoute.addChildren([hallsRoute, plainRoute]),
+    rootRoute.addChildren([hallsRoute, plainRoute, ordersRoute]),
     createShellQueryClient(),
     { history },
   );
