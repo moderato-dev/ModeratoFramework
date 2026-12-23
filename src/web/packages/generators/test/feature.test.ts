@@ -203,9 +203,18 @@ describe('Rendering a feature', () => {
     ).toEqual([]);
   });
 
-  it('a multi-word module is its kebab-case folder of the client', () => {
-    const files = featureTemplate({ ...options, module: 'CustomerNotes' }).files;
-    expect(files['src/queries.ts']).toContain("from '@acme/api/customer-notes'");
+  // What the kebabCase form of `dotnet new moderato-module` makes of the same name: the module's route, tag and client folder.
+  it.each([
+    ['CustomerNotes', 'customer-notes'],
+    ['HRModule', 'hr-module'],
+    ['CRM', 'crm'],
+    ['OAuth2Clients', 'o-auth-2-clients'],
+  ])('module %s is the folder %s of the client and its route', (module, kebab) => {
+    const files = featureTemplate({ ...options, module }).files;
+    expect(files['src/queries.ts']).toContain(`from '@acme/api/${kebab}'`);
+    expect(files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']).toContain(
+      `url.pathname === '/api/${kebab}/customer-notes'`,
+    );
   });
 
   it('writeFeature writes the files and refuses an existing feature', async () => {

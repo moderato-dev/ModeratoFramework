@@ -67,4 +67,10 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
         Assert.Equal("jans", search.Example?.GetValue<string>());
         Assert.Equal("Part of the customer name.", search.Description);
     }
+
+    [Fact]
+    public void Every_property_of_a_page_is_required_because_a_response_always_has_it() =>
+        Assert.Equal(
+            ["items", "page", "pageSize", "totalItems", "totalPages"],
+            _document.Component("PagedResultOfCustomerLookupItem").Required!.Order(StringComparer.Ordinal));
 }
