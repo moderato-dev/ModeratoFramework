@@ -22,7 +22,8 @@ Proposed · security · 2026-12-23
 - Works without the tenant module: no tenant column and no scope to choose.
 
 **Joining a tenant, and the platform**
-- Roles always belong to a user *in a tenant* (or in a unit, ADR-0061), in both scopes. Joining a tenant = a membership there; every role marked as default is assigned automatically at that moment. With users per tenant that is the sign-up. They are stored as normal roles: visible on the user's detail page and removable; a later change of what is default does not touch existing users.
+- Roles always belong to a user *in a tenant* (or in a unit, ADR-0061), in both scopes. Joining a tenant = a membership there; every role marked as default is assigned automatically at that moment. With users per tenant that is the sign-up. They are stored as normal roles: visible on the user's detail page and removable.
+- A tenant admin can create default roles too, for the own tenant. A role that becomes default is also assigned to the existing users of that tenant, after a confirmation that shows how many. Making it not default takes it away from nobody.
 - With one user across tenants only the profile is shared; all other data stays inside its tenant.
 - Multi-tenant app: the platform is not a tenant and there is no "admin tenant". Platform users are their own users with platform roles; a person active in both has two users. The client app chooses whether both use the same sign-in or an own one.
 - App without tenants: one pool of users; the platform admin is a user with an app-wide role.
@@ -31,6 +32,7 @@ Proposed · security · 2026-12-23
 **One role source per app (confirms ADR-0036)**
 - Roles come from one place: the identity provider or the app. `IRoleSource` is the seam: claims → roles is an implementation of it (`ClaimsRoleSource`), roles managed in the app another (`DatabaseRoleSource`). An app that needs something else writes its own.
 - Roles become permissions through the role providers (ADR-0039), whatever the source.
+- Roles from another source are read-only in the app; the user's detail page shows them with the time of the last sign-in and of the last role sync.
 
 **Two modes, chosen in code**
 |Mode|Users and roles|In the app|

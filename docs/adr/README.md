@@ -70,3 +70,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0063](0063-security-features-that-open-a-door-are-opt-in.md)|Features that open a door are opt-in: own package, one visible line|security|Accepted|
 |[0064](0064-backend-tenant-model.md)|Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant|backend|Accepted|
 |[0065](0065-backend-unit-model.md)|Unit model: the app names its unit types, each entity declares its level|backend|Accepted|
+|[0066](0066-security-the-app-is-its-own-authorization-server.md)|The app is its own OAuth 2.1 authorization server, on OpenIddict|security|Proposed|
