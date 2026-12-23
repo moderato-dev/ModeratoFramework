@@ -1,8 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import * as templates from '../lib/templates.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab, operationOf } from '../lib/templates.mjs';
 
 describe('wireFeatureIntoModule', () => {
   const files = {
@@ -169,9 +168,9 @@ test('operationOf cuts one operation with the schemas it uses out of an OpenAPI 
     },
     components: { schemas: { Page: { items: { $ref: '#/components/schemas/Item' } }, Item: { type: 'object' }, Unused: {} } },
   };
-  assert.deepEqual(templates.operationOf(document, 'ListProducts'), {
+  assert.deepEqual(operationOf(document, 'ListProducts'), {
     paths: { '/api/catalog/products': { get: document.paths['/api/catalog/products'].get } },
     components: { schemas: { Item: { type: 'object' }, Page: { items: { $ref: '#/components/schemas/Item' } } } },
   });
-  assert.throws(() => templates.operationOf(document, 'Missing'), /Missing/);
+  assert.throws(() => operationOf(document, 'Missing'), /Missing/);
 });
