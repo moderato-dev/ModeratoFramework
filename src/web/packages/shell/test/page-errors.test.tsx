@@ -60,7 +60,8 @@ const feature = defineFeature({
     createRoute({
       getParentRoute: () => rootRoute,
       path: 'loaded-order',
-      loader: ({ context }) => (context as ShellRouterContext).queryClient.fetchQuery(orderQuery),
+      loader: ({ context }) =>
+        (context as ShellRouterContext).queryClient.query({ ...orderQuery, staleTime: 'static' }),
       component: LoadedOrderPage,
     }),
   ],

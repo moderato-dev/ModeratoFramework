@@ -34,7 +34,7 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
   );
 }
 
-/** A query that failed without any data goes to the page's error boundary; a 401 waits for the session-expired dialog. */
+// A query that failed without any data goes to the page's error boundary; a 401 waits for the session-expired dialog.
 const hasNothingToShow = (error: unknown, query: { state: { data: unknown } }): boolean =>
   query.state.data === undefined && !(isApiProblem(error) && error.kind === 'unauthorized');
 
