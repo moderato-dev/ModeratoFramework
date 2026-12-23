@@ -33,6 +33,15 @@ describe('no secret in a committed file', () => {
   });
 });
 
+describe('removing the local containers without a .env', () => {
+  // compose.yaml requires SQL_PASSWORD for every command, `down` too: without a value it exits 1.
+  test('every documented `docker compose down -v` sets SQL_PASSWORD', () => {
+    const found = tracked('templates/**.md', 'samples/Ticketing/README.md', 'claude/**.md').flatMap((file) =>
+      read(file).split('\n').flatMap((line, index) => (/(?<!SQL_PASSWORD=\S+ )docker compose down -v/.test(line) ? [`${file}:${index + 1}`] : [])));
+    assert.deepEqual(found, []);
+  });
+});
+
 for (const app of [
   { folder: 'templates/app', id: 'dotnet-ModeratoApp', database: 'moderatoapp' },
   { folder: 'samples/Ticketing', id: 'dotnet-Ticketing', database: 'ticketing' },

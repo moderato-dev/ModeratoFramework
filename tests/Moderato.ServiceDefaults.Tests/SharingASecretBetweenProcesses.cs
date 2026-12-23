@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.Extensions.Hosting;
@@ -47,6 +48,26 @@ public sealed class SharingASecretBetweenProcesses : IDisposable
                 TestContext.Current.CancellationToken)));
 
         Assert.Single(builders.Select(builder => builder.Configuration[Key]).Distinct());
+    }
+
+    [Fact]
+    public async Task Processes_started_from_two_terminals_agree_on_every_secret()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "setsid (a terminal session of its own) is a Linux command");
+        var folder = Directory.CreateTempSubdirectory("moderato-shared-secret-");
+        try
+        {
+            var secrets = await Task.WhenAll(
+                GenerateInItsOwnSessionAsync(folder.FullName, "host"),
+                GenerateInItsOwnSessionAsync(folder.FullName, "tool"));
+
+            Assert.Equal(GeneratingSecretsInAnotherProcess.SecretCount, secrets[0].Distinct().Count());
+            Assert.Equal(secrets[0], secrets[1]);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
     }
 
     [Fact]
@@ -138,7 +159,38 @@ public sealed class SharingASecretBetweenProcesses : IDisposable
         Assert.Contains("UserSecretsId", failure.Message, StringComparison.Ordinal);
     }
 
-    private static HostApplicationBuilder Builder(string environment) =>
+    private static async Task<string[]> GenerateInItsOwnSessionAsync(string folder, string name)
+    {
+        var start = new ProcessStartInfo("setsid")
+        {
+            ArgumentList =
+            {
+                "--wait",
+                "dotnet",
+                typeof(GeneratingSecretsInAnotherProcess).Assembly.Location,
+                "-explicit",
+                "only",
+                "-class",
+                typeof(GeneratingSecretsInAnotherProcess).FullName!,
+            },
+            Environment =
+            {
+                [GeneratingSecretsInAnotherProcess.FolderVariable] = folder,
+                [GeneratingSecretsInAnotherProcess.NameVariable] = name,
+            },
+            RedirectStandardOutput = true,
+        };
+        using var process = Process.Start(start)!;
+        var output = await process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+        await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(process.ExitCode == 0, output);
+        return await File.ReadAllLinesAsync(
+            GeneratingSecretsInAnotherProcess.ResultPath(folder, name),
+            TestContext.Current.CancellationToken);
+    }
+
+    internal static HostApplicationBuilder Builder(string environment) =>
         Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
             EnvironmentName = environment,
