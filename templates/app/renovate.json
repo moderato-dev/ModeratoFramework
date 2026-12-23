@@ -6,7 +6,7 @@
   ],
   "baseBranchPatterns": [
     "$default",
-    "/^release\\/.*/"
+    "/^hotfix\\/.*/"
   ],
   "schedule": [
     "before 6am on monday"
@@ -93,7 +93,7 @@
     },
     {
       "matchBaseBranches": [
-        "/^release\\/.*/"
+        "/^hotfix\\/.*/"
       ],
       "matchUpdateTypes": [
         "major",
