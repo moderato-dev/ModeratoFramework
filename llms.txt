@@ -208,6 +208,7 @@
 - [ADR-0068: Permissions do not travel; messages and jobs run as system work](docs/adr/0068-security-permissions-do-not-travel-in-messages-and-jobs.md)
 - [ADR-0069: Sign-in pages are their own bundle at /account](docs/adr/0069-security-sign-in-pages-in-their-own-bundle.md)
 - [ADR-0070: Mail: typed mails, encrypted while waiting, filled in when sending](docs/adr/0070-backend-mail.md)
+- [ADR-0071: Notifications: types in code, channels chosen by the client app, on top of mail](docs/adr/0071-backend-notifications.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)
