@@ -4,8 +4,7 @@ import { use, useCallback, useEffect, useMemo, useSyncExternalStore, type ReactN
 import type { BffAuth, User } from './auth.js';
 import { AuthContext, useShell, type AuthContextValue } from './context.js';
 import { useIdleTimeout } from './idle.js';
-
-export const userQueryKey = ['moderato', 'user'] as const;
+import { showUser, userQueryKey } from './user-query.js';
 
 /**
  * Loads the user from the BFF; without a session it navigates to login (the whole app needs a user).
@@ -46,9 +45,9 @@ function LoadUser({
   const queryClient = useQueryClient();
   useEffect(() => {
     const stopWatching = session.start();
-    const stopListening = session.onSignedIn(
-      () => void queryClient.invalidateQueries({ queryKey: userQueryKey }),
-    );
+    const stopListening = session.onSignedIn((user) => {
+      showUser(queryClient, user);
+    });
     return () => {
       stopWatching();
       stopListening();

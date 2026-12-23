@@ -16,10 +16,10 @@ import {
   ShellProvider,
   startApp,
   useAuth,
+  userQueryKey,
   type SessionChannel,
   type SessionMessage,
 } from '../src/index.js';
-import { userQueryKey } from '../src/auth-react.js';
 import { testComponents } from './ui.js';
 
 const components = {

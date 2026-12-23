@@ -5,8 +5,8 @@ export {
   useAuth,
   usePermission,
   usePermissions,
-  userQueryKey,
 } from './auth-react.js';
+export { userQueryKey } from './user-query.js';
 export {
   BffContractError,
   createBffAuth,

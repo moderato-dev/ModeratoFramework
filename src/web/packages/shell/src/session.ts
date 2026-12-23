@@ -1,4 +1,4 @@
-import type { BffAuth } from './auth.js';
+import type { BffAuth, User } from './auth.js';
 
 /** The channel the tabs of an app share about the session; `/bff/signed-in` posts `signed-in` on it (ADR-0047). */
 export const sessionChannelName = 'moderato-session';
@@ -28,8 +28,8 @@ export interface SessionWatchOptions {
 export interface SessionWatch {
   isExpired: () => boolean;
   subscribe: (listener: () => void) => () => void;
-  /** Called when a sign-in in another tab (or a check) brought the session back: reload the user (it may be another one). */
-  onSignedIn: (listener: () => void) => () => void;
+  /** Called when a sign-in in another tab (or a check) brought the session back, with its user (it may be another one). */
+  onSignedIn: (listener: (user: User) => void) => () => void;
   /** The API answered 401, or another tab signed out. */
   expire: () => void;
   /** `GET /bff/user`: no session → expired; a session → closes the dialog; a network error is offline, not signed out. */
@@ -56,7 +56,7 @@ export function createSessionWatch({
   isStandaloneIos = defaultIsStandaloneIos,
 }: SessionWatchOptions): SessionWatch {
   const listeners = new Set<() => void>();
-  const signedInListeners = new Set<() => void>();
+  const signedInListeners = new Set<(user: User) => void>();
   let expired = false;
   let channel: SessionChannel | undefined;
   const set = (value: boolean) => {
@@ -68,10 +68,10 @@ export function createSessionWatch({
       listener();
     }
   };
-  const signedIn = () => {
+  const signedIn = (user: User) => {
     set(false);
     for (const listener of signedInListeners) {
-      listener();
+      listener(user);
     }
   };
   // A newer check supersedes an older one still in flight, so a stale answer cannot undo a sign-in.
@@ -91,7 +91,7 @@ export function createSessionWatch({
         set(true);
       } else if (expired || reloadUser) {
         reloadUser = false;
-        signedIn();
+        signedIn(user);
       }
     } catch {
       // Network error or a failing server: offline is not signed out, and the next check tries again.
