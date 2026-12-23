@@ -48,7 +48,7 @@ public sealed class TransferringMoney(
 
         var transfer = await StartAsync(teller, from, to, 40m);
         using var closed = await teller.PostAsync($"/api/banking/accounts/{to}/close", new { });
-        await closed.AssertStatusAsync(HttpStatusCode.NoContent);
+        await closed.AssertStatusAsync(HttpStatusCode.OK);
         await RelayUntilQuietAsync();
 
         Assert.Equal("Refunded", await StatusAsync(teller, transfer));

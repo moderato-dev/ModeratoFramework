@@ -3,8 +3,10 @@ using Banking.Application.Customers;
 using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared;
+using Banking.Domain.Transfers;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Database.Customers;
+using Banking.Infrastructure.Database.Transfers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +29,7 @@ public static class BankingDatabaseServiceCollectionExtensions
             .UseTenantIsolation());
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<ITransferRepository, TransferRepository>();
         services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
         services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
         services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);

@@ -1008,6 +1008,222 @@
         }
       }
     },
+    "/api/banking/transfers": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Starts a transfer between two accounts.",
+        "operationId": "StartTransfer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/transfers/{transferId}": {
+      "get": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads a transfer and how far it is.",
+        "operationId": "GetTransfer",
+        "parameters": [
+          {
+            "name": "transferId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads a transfer and how far it is.",
+        "operationId": "HeadTransfer",
+        "parameters": [
+          {
+            "name": "transferId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/banking/accounts/{accountId}/close": {
       "post": {
         "tags": [
@@ -2228,6 +2444,126 @@
           }
         },
         "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "StartTransferRequest": {
+        "required": [
+          "fromAccountId",
+          "toAccountId",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "fromAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account that pays.",
+            "format": "uuid"
+          },
+          "toAccountId": {
+            "examples": [
+              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
+            ],
+            "type": "string",
+            "description": "The account that receives; another one than the paying account.",
+            "format": "uuid"
+          },
+          "amount": {
+            "examples": [
+              40.00
+            ],
+            "maximum": 1000000,
+            "minimum": 0.01,
+            "type": "number",
+            "description": "The amount in euro, in whole cents.",
+            "format": "double"
+          }
+        },
+        "description": "Moves money from one account to another."
+      },
+      "TransferResponse": {
+        "required": [
+          "transferId",
+          "fromAccountId",
+          "toAccountId",
+          "amount",
+          "status",
+          "startedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "examples": [
+              "0193a6f2-9e63-7f40-9d32-7b5e4c30af69"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "fromAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account that pays.",
+            "format": "uuid"
+          },
+          "toAccountId": {
+            "examples": [
+              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
+            ],
+            "type": "string",
+            "description": "The account that receives.",
+            "format": "uuid"
+          },
+          "amount": {
+            "examples": [
+              40.00
+            ],
+            "type": "number",
+            "description": "The amount in euro.",
+            "format": "double"
+          },
+          "status": {
+            "description": "How far the transfer is.",
+            "examples": [
+              "Completed"
+            ],
+            "$ref": "#/components/schemas/TransferStatus"
+          },
+          "startedAt": {
+            "examples": [
+              "2026-03-02T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it was started.",
+            "format": "date-time"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`.",
+            "format": "int64"
+          }
+        },
+        "description": "A transfer and how far it is."
+      },
+      "TransferStatus": {
+        "enum": [
+          "Withdrawing",
+          "Depositing",
+          "Completed",
+          "Refused",
+          "Expired",
+          "Refunding",
+          "Refunded",
+          "RefundRefused"
+        ],
+        "description": "Where a transfer is: Withdrawing → Depositing → Completed, or back through Refunding."
       }
     }
   },
