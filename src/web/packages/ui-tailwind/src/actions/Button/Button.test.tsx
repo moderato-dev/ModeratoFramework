@@ -40,4 +40,28 @@ describe('Button', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  it('leaves the focus in a field until the click, so an error that field shows cannot move the button away', async () => {
+    const events: string[] = [];
+    const user = userEvent.setup();
+    renderUi(
+      <>
+        <input
+          aria-label="Code"
+          onBlur={() => {
+            events.push('field left');
+          }}
+        />
+        <Button onPress={() => events.push('pressed')}>Save</Button>
+      </>,
+    );
+    const field = screen.getByRole('textbox', { name: 'Code' });
+    const button = screen.getByRole('button', { name: 'Save' });
+    await user.click(field);
+    await user.pointer({ keys: '[MouseLeft>]', target: button });
+    expect(field).toHaveFocus();
+    await user.pointer({ keys: '[/MouseLeft]', target: button });
+    expect(button).toHaveFocus();
+    expect(events).toEqual(['field left', 'pressed']);
+  });
 });
