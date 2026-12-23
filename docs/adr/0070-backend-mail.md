@@ -40,7 +40,8 @@ mail.To(user).UseTemplate<ResetPassword>(model).From(profile).Queue();
 - The Azure package itself is released rarely; its security fixes come through `Azure.Core`. Our package references a current `Azure.Core` directly, so Dependabot keeps it up to date.
 - Sender: one per app, plus profiles: system, named, on behalf of a user (that user only as Reply-To, never as From).
 - Development and test send to Mailpit, a container that catches every mail. E2E tests read mails through its API and use its HTML check.
-- Acceptance sends through the real provider (Azure, SMTP, later AWS), so it is proven before production. **Open:** how real customers are protected there.
+- Acceptance sends through the real provider (Azure, SMTP, later AWS), so it is proven before production. Listed addresses and domains get the mail normally; all others go to one test mailbox, with the original recipient in the subject.
+- Outside production, an app with a real provider does not start until it sets this protection or explicitly chooses to send to everyone.
 
 ## Rejected
 |Alternative|Why|
@@ -49,6 +50,7 @@ mail.To(user).UseTemplate<ResetPassword>(model).From(profile).Queue();
 |Store waiting mails readable|Secret links and personal data stay in the database when a mail fails|
 |HTML for admins|Unsafe content and broken layouts|
 |Plain text made from HTML|Poor result for complex layouts, extra converter|
+|Only a warning when the protection is missing|Easily missed; real customers get test mails|
 |Mailpit in acceptance too|The real provider would first be tested in production|
 |Scriban|Escaping values is not the default|
 |smtp4dev|Mailpit has an API for E2E tests and an HTML check|
