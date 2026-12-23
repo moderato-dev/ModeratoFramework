@@ -25,6 +25,8 @@ export interface ShellMessages {
   colorScheme: { label: string; system: string; light: string; dark: string };
   /** The session-expired dialog: the page and its form stay (ADR-0047). */
   sessionExpired: { title: string; body: string; signIn: string };
+  /** Above every page for a signed-in user without a tenant. */
+  noTenant: { title: string; body: string };
   /** The new version banner (ADR-0046). */
   newVersion: { title: string; body: string; refresh: string };
   /** The environment banner (ADR-0054). */
@@ -61,6 +63,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
     pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
+    noTenant: group('noTenant', ['title', 'body']),
     newVersion: group('newVersion', ['title', 'body', 'refresh']),
     environment: { body: (name) => text('environment.body', { name }) },
   };
@@ -128,6 +131,7 @@ export const mergeShellMessages = (
   unsavedChanges: { ...base.unsavedChanges, ...overrides?.unsavedChanges },
   pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
+  noTenant: { ...base.noTenant, ...overrides?.noTenant },
   newVersion: { ...base.newVersion, ...overrides?.newVersion },
   environment: { ...base.environment, ...overrides?.environment },
   sessionExpired: { ...base.sessionExpired, ...overrides?.sessionExpired },

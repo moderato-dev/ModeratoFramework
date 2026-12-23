@@ -26,6 +26,9 @@ export const en = {
   'sessionExpired.body':
     'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
   'sessionExpired.signIn': 'Sign in',
+  'noTenant.title': 'Your account is not linked to an organisation',
+  'noTenant.body':
+    'Pages with data of an organisation do not work yet. Ask your administrator to add you.',
   'newVersion.title': 'A new version is available',
   'newVersion.body': 'Save your work, then refresh to use it.',
   'newVersion.refresh': 'Refresh',

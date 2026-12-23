@@ -29,6 +29,9 @@ export const nl: Record<ShellKey, string> = {
   'sessionExpired.body':
     'Meld je opnieuw aan om verder te gaan. Je pagina blijft open, dus je kunt daarna je wijzigingen bewaren.',
   'sessionExpired.signIn': 'Aanmelden',
+  'noTenant.title': 'Je account hoort bij geen organisatie',
+  'noTenant.body':
+    'Pagina’s met gegevens van een organisatie werken nog niet. Vraag je beheerder om je toe te voegen.',
   'newVersion.title': 'Er is een nieuwe versie beschikbaar',
   'newVersion.body': 'Bewaar je werk en vernieuw dan de pagina.',
   'newVersion.refresh': 'Vernieuwen',

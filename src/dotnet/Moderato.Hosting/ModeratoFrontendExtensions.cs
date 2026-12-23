@@ -80,7 +80,7 @@ public static class ModeratoFrontendExtensions
             json["environment"] = environmentJson.DeepClone();
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
-        }).AllowAnonymous().ExcludeFromDescription();
+        }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();
 
         app.UseStaticFiles(new StaticFileOptions
         {
