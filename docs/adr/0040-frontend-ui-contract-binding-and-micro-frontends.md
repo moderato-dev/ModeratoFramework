@@ -49,6 +49,8 @@ Accepted · frontend · 2026-12-17
 - **Routes (#41):** code-based routes with `lazyRouteComponent` per page (no file-based routes, so no TanStack `autoCodeSplitting`); a module package exports its routes (`routes.ts`) and the app composes them.
 - **Theming:** tokens (G) stay the only runtime theming layer; no runtime adapter swap.
 - Amendment (#292, owner 2026-12-21): component folders by **family**, no atomic levels: `ui-contracts` and every adapter group components in `actions/`, `fields/`, `form/`, `overlays/`, `navigation/`, `data/`, `feedback/`, `layout/`, one folder per component (#283). Why: a family follows what a component does, so its place is obvious; atoms/molecules/organisms invite debates about a component's level. Tests in both packages fail on a component outside a family folder.
+- Amendment (#338, #412, owner 2026-12-23): the binding covers more than one contract package. UI modules (ADR-0060) extend the base contracts to one set; the plugin config combines implementations and replaces single ones on purpose:
+  `moderatoUi({ combine: ['@moderato-dev/ui-tailwind', '@moderato-dev/ui-map-leaflet'], replace: { Button: './src/ui/Button.tsx' } })` (this replaces `adapter` + `overrides`). The same name in two combined sets is an error. A required contract without an implementation: in development only that component shows the error, the type check and the release build stop.
 
 ## Rejected
 |Alternative|Why|
