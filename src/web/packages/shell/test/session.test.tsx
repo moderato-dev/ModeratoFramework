@@ -1,3 +1,4 @@
+import { ApiProblem } from '@moderato-dev/api';
 import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { useQuery } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -412,6 +413,23 @@ describe('Signing in again in another tab', () => {
     expect(screen.getByText("Ada's orders")).toBeTruthy();
     expect(screen.getByLabelText('Note')).toHaveValue('draft');
     expect(loadOrders).toHaveBeenCalledTimes(1);
+  });
+
+  it('as the same user loads what the ended session refused', async () => {
+    const [here, other] = channelPair();
+    const loadOrders = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new ApiProblem(401, {}))
+      .mockResolvedValue("Ada's orders");
+    setup([() => json(user)], here, false, <OrdersPage loadOrders={loadOrders} />);
+    await waitFor(() => {
+      expect(loadOrders).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByText('Loading orders')).toBeTruthy();
+
+    other.postMessage('signed-in');
+
+    expect(await screen.findByText("Ada's orders")).toBeTruthy();
   });
 });
 

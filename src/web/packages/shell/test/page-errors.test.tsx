@@ -1,5 +1,5 @@
 import type { UiComponents } from '@moderato-dev/ui-contracts';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { createRoute } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -46,10 +46,17 @@ function LoadedOrderPage() {
   return <OrderPage />;
 }
 
+// As a list page does: the query has no loader and does not suspend.
+function OrdersPage() {
+  const { data } = useQuery(orderQuery);
+  return <p data-testid={data ? 'order' : 'loading'}>{data?.title}</p>;
+}
+
 const feature = defineFeature({
   id: 'orders',
   routes: [
     createRoute({ getParentRoute: () => rootRoute, path: 'order', component: OrderPage }),
+    createRoute({ getParentRoute: () => rootRoute, path: 'orders', component: OrdersPage }),
     createRoute({
       getParentRoute: () => rootRoute,
       path: 'loaded-order',
@@ -71,11 +78,13 @@ const failed = (status: number) => () => Response.json({ status, title: 'Failed'
 
 function renderPage(path: string, ...answers: (() => Response)[]) {
   const fetch = () => Promise.resolve((answers.length > 1 ? answers.shift() : answers[0])!());
-  render(testApp({ features: [feature], components, fetch, path, layout: Layout }).element);
+  const app = testApp({ features: [feature], components, fetch, path, layout: Layout });
+  render(app.element);
+  return app;
 }
 
 describe('A page that cannot show its data', () => {
-  it.each(['/order', '/loaded-order'])(
+  it.each(['/order', '/orders', '/loaded-order'])(
     'shows the not-found page inside the layout when the API answers 404 (%s)',
     async (path) => {
       renderPage(path, failed(404));
@@ -84,7 +93,7 @@ describe('A page that cannot show its data', () => {
     },
   );
 
-  it.each(['/order', '/loaded-order'])(
+  it.each(['/order', '/orders', '/loaded-order'])(
     'shows any other error as a problem inside the layout, and the page after a retry (%s)',
     async (path) => {
       renderPage(path, failed(500), order);
@@ -95,4 +104,12 @@ describe('A page that cannot show its data', () => {
       expect(await screen.findByTestId('order')).toHaveTextContent('Swan Lake');
     },
   );
+
+  it('asks the API again when the user comes back to a page that failed', async () => {
+    const { router } = renderPage('/order', failed(404), order);
+    await screen.findByTestId('page-not-found');
+    await router.navigate({ to: '/' });
+    await router.navigate({ to: '/order' });
+    expect(await screen.findByTestId('order')).toHaveTextContent('Swan Lake');
+  });
 });
