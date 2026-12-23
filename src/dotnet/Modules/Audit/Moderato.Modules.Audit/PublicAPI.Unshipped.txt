@@ -10,7 +10,7 @@ Moderato.Modules.Audit.AuditModule.Name.get -> string!
 Moderato.Modules.Audit.AuditModuleBuilder
 Moderato.Modules.Audit.AuditModuleBuilder.AuditedModules(params System.Collections.Generic.IEnumerable<string!>! modules) -> Moderato.Modules.Audit.AuditModuleBuilder!
 Moderato.Modules.Audit.AuditModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Audit.AuditModuleBuilder!
-Moderato.Modules.Audit.AuditModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Audit.AuditModuleBuilder!
+Moderato.Modules.Audit.AuditModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Audit.AuditModuleBuilder!
 Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions
 Moderato.Modules.Audit.AuditTables
 static Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions.AddAuditModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Audit.AuditModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

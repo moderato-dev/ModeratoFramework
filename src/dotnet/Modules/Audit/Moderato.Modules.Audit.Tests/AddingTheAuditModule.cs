@@ -161,8 +161,8 @@ public sealed class AddingTheAuditModule
 
         using var services = builder.Services.BuildServiceProvider();
         using var scope = services.CreateScope();
-        Assert.EndsWith(
-            $"={configured[^1]}",
+        Assert.Contains(
+            $"Initial Catalog={configured[^1]}",
             scope.ServiceProvider.GetRequiredService<AuditDbContext>().Database.GetConnectionString(),
             StringComparison.Ordinal);
     }
