@@ -1,4 +1,5 @@
 import type { BffAuth, User } from './auth.js';
+import { isSameUser } from './user-query.js';
 
 /** The channel the tabs of an app share about the session; `/bff/signed-in` posts `signed-in` on it (ADR-0047). */
 export const sessionChannelName = 'moderato-session';
@@ -28,7 +29,7 @@ export interface SessionWatchOptions {
 export interface SessionWatch {
   isExpired: () => boolean;
   subscribe: (listener: () => void) => () => void;
-  /** Called when a sign-in in another tab (or a check) brought the session back, with its user (it may be another one). */
+  /** Called when a sign-in in another tab (or a check) brought the session back, or a check found another user or tenant than the one shown. */
   onSignedIn: (listener: (user: User) => void) => () => void;
   /** The API answered 401, or another tab signed out. */
   expire: () => void;
@@ -38,8 +39,11 @@ export interface SessionWatch {
   signIn: () => void;
   /** Tell the other tabs this one signs out (they show the dialog). */
   announceSignOut: () => void;
-  /** Starts the checks (tab visible, back online) and the channel; returns the stop function. */
-  start: () => () => void;
+  /**
+   * Starts the checks (tab visible, back online) and the channel; returns the stop function.
+   * `getShownUser`: the user on screen, which every check compares with the session's user.
+   */
+  start: (getShownUser?: () => User | null | undefined) => () => void;
 }
 
 const defaultChannel = (): SessionChannel | undefined =>
@@ -77,6 +81,12 @@ export function createSessionWatch({
   // A newer check supersedes an older one still in flight, so a stale answer cannot undo a sign-in.
   let latestCheck = 0;
   let reloadUser = false;
+  let shownUser: () => User | null | undefined = () => undefined;
+  // An ordinary sign-in in another tab posts no message: only the comparison finds it.
+  const isSomeoneElse = (user: User) => {
+    const shown = shownUser();
+    return shown ? !isSameUser(shown, user) : false;
+  };
   const check = async () => {
     if (!auth) {
       return;
@@ -89,7 +99,7 @@ export function createSessionWatch({
       }
       if (user === null) {
         set(true);
-      } else if (expired || reloadUser) {
+      } else if (expired || reloadUser || isSomeoneElse(user)) {
         reloadUser = false;
         signedIn(user);
       }
@@ -134,10 +144,11 @@ export function createSessionWatch({
     announceSignOut() {
       channel?.postMessage('signed-out');
     },
-    start() {
+    start(getShownUser = () => undefined) {
       if (!auth) {
         return () => undefined;
       }
+      shownUser = getShownUser;
       const onVisible = () => {
         if (document.visibilityState === 'visible') {
           void check();

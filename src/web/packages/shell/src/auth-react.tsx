@@ -44,7 +44,7 @@ function LoadUser({
   const { session } = useShell();
   const queryClient = useQueryClient();
   useEffect(() => {
-    const stopWatching = session.start();
+    const stopWatching = session.start(() => queryClient.getQueryData<User | null>(userQueryKey));
     const stopListening = session.onSignedIn((user) => {
       showUser(queryClient, user);
     });

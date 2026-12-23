@@ -3,6 +3,9 @@ import type { User } from './auth.js';
 
 export const userQueryKey = ['moderato', 'user'] as const;
 
+/** The same user in the same tenant: what is cached for one is right for the other. */
+export const isSameUser = (a: User, b: User) => a.id === b.id && a.tenantId === b.tenantId;
+
 /** The user a sign-in in another tab brought back. Someone else, or another tenant: nothing cached for the previous one stays. */
 export function showUser(queryClient: QueryClient, user: User) {
   const previous = queryClient.getQueryData<User | null>(userQueryKey);
@@ -12,7 +15,7 @@ export function showUser(queryClient: QueryClient, user: User) {
   }
 
   queryClient.setQueryData(userQueryKey, user);
-  if (previous.id !== user.id || previous.tenantId !== user.tenantId) {
+  if (!isSameUser(previous, user)) {
     // Reset, not clear: the queries on screen drop their data at once and load again as the new user.
     const userQueryHash = hashKey(userQueryKey);
     void queryClient.resetQueries({ predicate: (query) => query.queryHash !== userQueryHash });
