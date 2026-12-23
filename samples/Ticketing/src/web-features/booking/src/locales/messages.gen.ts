@@ -64,6 +64,8 @@ export interface BookingMessages {
   'order.subtotal': NoParameters;
   /** Discount ({code}) */
   'order.discount': { code: string | number | boolean | null };
+  /** Group discount ({percentage}%) */
+  'order.groupDiscount': { percentage: string | number | boolean | null };
   /** −{amount} */
   'order.discountAmount': { amount: string | number | boolean | null };
   /** Total */
@@ -118,6 +120,8 @@ export interface BookingMessages {
   'payment.pay': NoParameters;
   /** The payment failed: {reason} */
   'payment.failed': { reason: string | number | boolean | null };
+  /** Group discount: {percentage}% off. A discount code replaces it only when the code gives more. */
+  'group.applied': { percentage: string | number | boolean | null };
   /** Discount code */
   'code.label': NoParameters;
   /** Apply a discount code */
