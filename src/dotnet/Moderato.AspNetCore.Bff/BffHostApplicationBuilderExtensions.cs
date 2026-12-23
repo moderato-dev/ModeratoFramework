@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Negotiate;
@@ -121,7 +120,9 @@ public static class BffHostApplicationBuilderExtensions
     /// Identity's options) and signs the account into the BFF cookie (<c>sub</c> = Identity user id, permissions from
     /// its role claims through <see cref="BffOptions.RolePermissions"/>). Identity's own cookies are never used. The
     /// app registers Identity and its store first (<c>AddIdentityCore&lt;TUser&gt;().AddSignInManager()</c> + a store,
-    /// e.g. the identity module's). Without <see cref="BffOptions.Authority"/> it is the only sign-in scheme.
+    /// e.g. the identity module's). The post limits its attempts itself:
+    /// <see cref="BffOptions.LocalSignInRateLimit"/>.
+    /// Without <see cref="BffOptions.Authority"/> it is the only sign-in scheme.
     /// </summary>
     /// <typeparam name="TUser">The Identity user type, e.g. <see cref="IdentityUser"/>.</typeparam>
     /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
@@ -136,18 +137,7 @@ public static class BffHostApplicationBuilderExtensions
             "Local account",
             _ => { });
         services.AddAntiforgery();
-        services.AddRateLimiter(limiter =>
-        {
-            limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            limiter.AddPolicy(BffDefaults.LocalSignInRateLimiterPolicy, context =>
-                RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString()
-                    ?? "", _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 10,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                    }));
-        });
+        services.TryAddSingleton<LocalSignInRateLimiter>();
         services.TryAddScoped<LocalSignIn, LocalSignIn<TUser>>();
         services.Configure<BffOptions>(bff =>
         {

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.AspNetCore.Bff;
@@ -12,8 +11,6 @@ internal sealed class BffSignInPipeline : ISignInPipeline
 {
     public void UseAfterAuthentication(IApplicationBuilder app)
     {
-        if (app.ApplicationServices.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
-            app.UseRateLimiter();
         app.UseModeratoBff();
     }
 

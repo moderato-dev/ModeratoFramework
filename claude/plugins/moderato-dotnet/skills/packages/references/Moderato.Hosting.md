@@ -52,7 +52,7 @@ The eject: put these calls in place of the `UseModerato` line, in this order, an
 4. With `AddModeratoFrontend()`: `app.UseModeratoFrontend()`
 5. `beforeAuthentication(app)`
 6. `app.UseAuthentication()`
-7. With `AddModeratoBff()`: `app.UseRateLimiter()` (local sign-in only), `app.UseModeratoBff()`
+7. With `AddModeratoBff()`: `app.UseModeratoBff()`
 8. `app.UseModeratoCurrentUser()`
 9. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
 10. `app.UseAuthorization()`

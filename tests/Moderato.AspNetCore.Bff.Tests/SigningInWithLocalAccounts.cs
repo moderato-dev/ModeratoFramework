@@ -252,7 +252,7 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var limited = await SignInAsync(browser, Stranger, Password);
 
-        await limited.AssertProblemAsync(HttpStatusCode.TooManyRequests, "bff.sign-in-rate-limited");
+        await limited.AssertProblemAsync(HttpStatusCode.TooManyRequests, BffProblemCodes.SignInRateLimited);
         Assert.InRange(limited.Headers.RetryAfter!.Delta!.Value, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
     }
 
@@ -285,7 +285,8 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var limited = await SignInAsync(browser, UserName, Password);
 
-        await limited.AssertProblemAsync(HttpStatusCode.TooManyRequests, "bff.sign-in-rate-limited");
+        await limited.AssertProblemAsync(HttpStatusCode.TooManyRequests, BffProblemCodes.SignInRateLimited);
+        Assert.InRange(limited.Headers.RetryAfter!.Delta!.Value, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
     }
 
@@ -307,7 +308,7 @@ public sealed partial class SigningInWithLocalAccounts
         await using var app = await StartAsync(builder =>
         {
             Limits(perUserName: 1, perIp: 1)(builder);
-            builder.Services.AddSingleton<IStartupFilter, NewIpPerSignInPost>();
+            builder.Services.AddSingleton<IStartupFilter>(new NewIpPerSignInPost());
         });
         using var browser = app.CreateBrowser();
         using var attacker = await SignInAsync(browser, UserName, WrongPassword);
@@ -421,7 +422,8 @@ public sealed partial class SigningInWithLocalAccounts
             app.Use((context, following) =>
             {
                 if (HttpMethods.IsPost(context.Request.Method))
-                    context.Connection.RemoteIpAddress = new IPAddress([10, 0, 0, (byte)Interlocked.Increment(ref _posts)]);
+                    context.Connection.RemoteIpAddress = new IPAddress(
+                        [10, 0, 0, (byte)Interlocked.Increment(ref _posts)]);
 
                 return following(context);
             });

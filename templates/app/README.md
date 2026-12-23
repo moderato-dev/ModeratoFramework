@@ -72,7 +72,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
   fake provider. Accounts: create them with `UserManager<IdentityUser>.CreateAsync(user, password)` (your register endpoint, a seed);
   role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
-  `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post is rate limited (10 per minute per IP: `BffDefaults.LocalSignInRateLimiterPolicy`, `UseRateLimiter` in `Program.cs`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limit is per client.
+  `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
 <!--#endif -->
 
 |OpenID Connect provider|`Moderato:Bff:Authority`|`RoleClaimType`|Notes|

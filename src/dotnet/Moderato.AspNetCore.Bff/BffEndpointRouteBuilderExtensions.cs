@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -38,8 +39,7 @@ public static class BffEndpointRouteBuilderExtensions
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
         {
             group.MapGet("/login/local", LocalSignInForm);
-            group.MapPost("/login/local", LocalSignInPost).RequireRateLimiting(
-                BffDefaults.LocalSignInRateLimiterPolicy);
+            group.MapPost("/login/local", LocalSignInPost);
         }
 
         return group;
@@ -126,14 +126,15 @@ public static class BffEndpointRouteBuilderExtensions
     }
 
     /// <summary>
-    /// The form's post: antiforgery first (login CSRF), then Identity's password check with lockout; a failure goes
-    /// back to the form with one message for every reason (no account enumeration) and logs the reason, never the user
-    /// name or password.
+    /// The form's post: antiforgery first (login CSRF; another site's post uses no attempt), then the attempt limits,
+    /// then Identity's password check with lockout; a failure goes back to the form with one message for every reason
+    /// (no account enumeration) and logs the reason, never the user name or password.
     /// </summary>
     private static async Task<IResult> LocalSignInPost(
         HttpContext context,
         IAntiforgery antiforgery,
         LocalSignIn localSignIn,
+        LocalSignInRateLimiter rateLimiter,
         IOptions<BffOptions> bff,
         IOptions<PermissionOptions> permissions,
         ILoggerFactory logger)
@@ -145,13 +146,28 @@ public static class BffEndpointRouteBuilderExtensions
                 "The sign-in post needs the antiforgery token of the sign-in form.");
 
         var form = await context.Request.ReadFormAsync(context.RequestAborted);
+        var userName = form[Bff.LocalSignInForm.UserNameField].ToString();
+        var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
+        if (!rateLimiter.TryAcquire(
+            context.Connection.RemoteIpAddress,
+            localSignIn.NormalizeUserName(userName),
+            out var retryAfter))
+        {
+            BffLog.LocalSignInFailed(log, "rate-limited");
+            context.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(
+                CultureInfo.InvariantCulture);
+            return Problems.Create(
+                StatusCodes.Status429TooManyRequests,
+                BffProblemCodes.SignInRateLimited,
+                "Too many sign-in attempts. Wait a moment and try again.");
+        }
+
         var target = LocalPath(form[Bff.LocalSignInForm.ReturnUrlField]);
         var outcome = await localSignIn.CheckPasswordAsync(
-            form[Bff.LocalSignInForm.UserNameField].ToString(),
+            userName,
             form[Bff.LocalSignInForm.PasswordField].ToString());
         if (outcome.Account is not { } account)
         {
-            var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
             BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
             return TypedResults.LocalRedirect(
                 $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}"

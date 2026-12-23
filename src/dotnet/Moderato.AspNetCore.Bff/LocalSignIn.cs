@@ -20,6 +20,9 @@ internal sealed record LocalSignInOutcome(LocalAccount? Account, string? Failure
 /// </summary>
 internal abstract class LocalSignIn
 {
+    /// <summary>The user name as Identity looks it up (Identity's <c>ILookupNormalizer</c>).</summary>
+    public abstract string NormalizeUserName(string userName);
+
     public abstract Task<LocalSignInOutcome> CheckPasswordAsync(string userName, string password);
 }
 
@@ -38,6 +41,8 @@ internal sealed class LocalSignIn<TUser>(
     where TUser : class
 {
     private static string? _unknownUserHash;
+
+    public override string NormalizeUserName(string userName) => signIn.UserManager.NormalizeName(userName) ?? "";
 
     public override async Task<LocalSignInOutcome> CheckPasswordAsync(string userName, string password)
     {

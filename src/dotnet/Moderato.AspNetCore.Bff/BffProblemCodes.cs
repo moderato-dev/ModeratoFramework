@@ -21,4 +21,10 @@ public static class BffProblemCodes
     /// 400: a local sign-in post without a valid antiforgery token (not from the app's own sign-in form).
     /// </summary>
     public const string SignInFormInvalid = "bff.sign-in-form-invalid";
+
+    /// <summary>
+    /// 429: too many local sign-in attempts for this user name or from this client IP; <c>Retry-After</c> says when
+    /// the next one may come.
+    /// </summary>
+    public const string SignInRateLimited = "bff.sign-in-rate-limited";
 }
