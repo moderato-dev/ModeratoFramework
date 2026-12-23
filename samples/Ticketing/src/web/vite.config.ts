@@ -15,7 +15,11 @@ export default defineConfig({
     moderatoI18n({ namespace: 'app' }), // typed message keys from src/locales/en.json; <noscript> per language
     moderatoBrowserSupport(), // blocks a browser outside package.json "browserslist" (ADR-0052)
   ],
-  build: { sourcemap: true, target: browserslistToEsbuild() }, // the same browserslist
+  build: {
+    sourcemap: true,
+    target: browserslistToEsbuild(), // the same browserslist
+    chunkSizeWarningLimit: 1050, // kB minified, about the 320 kB gzip of size-budget.json: `pnpm size` is the gate
+  },
   server: {
     proxy: { '/api': proxy, '/bff': proxy },
   },
