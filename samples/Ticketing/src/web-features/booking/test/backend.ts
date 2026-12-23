@@ -20,6 +20,7 @@ export const seatMapOf = (states: Record<string, string> = {}, count = 10) => ({
   startsAt: new Date(Date.now() + 86_400_000).toISOString(),
   priceLevel: 'High',
   occupancyPercentage: 62,
+  maxSeatsPerOrder: 8,
   seats: Array.from({ length: count }, (_, i) =>
     seat(`A${String(i + 1)}`, states[`A${String(i + 1)}`] ?? 'Free'),
   ),

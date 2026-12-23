@@ -1,11 +1,7 @@
-import { maxPageSize } from '@moderato-dev/api';
-import { createI18n } from '@moderato-dev/i18n';
-import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { catalogFeature, catalogMessages } from '../../index.js';
-import { draft, backend, renderAt } from '../../../test/app.js';
+import { draft, onSale, performance, renderAt } from '../../../test/app.js';
 
 describe('The performances on sale', () => {
   it('lists the performances on sale, not drafts or cancelled ones', async () => {
@@ -16,30 +12,23 @@ describe('The performances on sale', () => {
   });
 
   it('says so when nothing is on sale', async () => {
-    const i18n = await createI18n({ language: 'en', namespaces: [catalogMessages] });
-    const empty = (request: Request) =>
-      request.method === 'QUERY'
-        ? Promise.resolve(
-            Response.json({
-              items: [draft],
-              page: 1,
-              pageSize: maxPageSize,
-              totalItems: 1,
-              totalPages: 1,
-            }),
-          )
-        : backend(request);
-    render(
-      testApp({
-        features: [catalogFeature],
-        components: tailwindComponents,
-        fetch: empty,
-        path: '/catalog',
-        i18n,
-        user: { permissions: ['catalog.read'] },
-      }).element,
-    );
+    await renderAt('/catalog', undefined, 'en', [draft]);
     expect(await screen.findByText('Nothing on sale right now')).toBeInTheDocument();
+  });
+
+  it('reaches every performance on sale, page by page', async () => {
+    const shows = Array.from({ length: 30 }, (_, i) =>
+      performance(
+        `${onSale.performanceId.slice(0, -2)}${String(i + 10)}`,
+        `Show ${String(i + 1)}`,
+        'OnSale',
+      ),
+    );
+    await renderAt('/catalog', undefined, 'en', shows);
+    expect(await screen.findByRole('link', { name: 'Show 25' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Show 26' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(await screen.findByRole('link', { name: 'Show 30' })).toBeInTheDocument();
   });
 
   it('speaks Dutch', async () => {

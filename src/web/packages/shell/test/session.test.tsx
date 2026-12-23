@@ -1,4 +1,5 @@
 import type { UiComponents } from '@moderato-dev/ui-contracts';
+import { useQuery } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory, createRoute } from '@tanstack/react-router';
@@ -15,6 +16,7 @@ import {
   ShellProvider,
   startApp,
   useAuth,
+  userQueryKey,
   type SessionChannel,
   type SessionMessage,
 } from '../src/index.js';
@@ -84,11 +86,23 @@ function Editor() {
   );
 }
 
+/** A feature page: shows its cached orders and keeps a draft. */
+function OrdersPage({ loadOrders }: { loadOrders: () => Promise<string> }) {
+  const { data } = useQuery({ queryKey: ['orders'], queryFn: loadOrders, staleTime: Infinity });
+  return (
+    <>
+      <p>{data ?? 'Loading orders'}</p>
+      <Editor />
+    </>
+  );
+}
+
 /** `responses`: what `/bff/user` answers per call; the last one repeats. */
 function setup(
   responses: (() => Response | Promise<Response>)[],
   channel?: SessionChannel,
   standalone = false,
+  page: ReactNode = <Editor />,
 ) {
   const fetch = vi.fn(() => (responses.length > 1 ? responses.shift()! : responses[0]!)());
   const assign = vi.fn();
@@ -99,6 +113,7 @@ function setup(
     assign,
     currentLocation: () => '/notes?x=1',
   });
+  const queryClient = createShellQueryClient();
   const watch = createSessionWatch({
     auth,
     createChannel: () => channel,
@@ -109,16 +124,16 @@ function setup(
     <ShellProvider
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
       auth={auth}
-      queryClient={createShellQueryClient()}
+      queryClient={queryClient}
       components={components}
       navigate={() => undefined}
       telemetry={() => undefined}
       sessionWatch={watch}
     >
-      <Editor />
+      {page}
     </ShellProvider>,
   );
-  return { fetch, assign, open, watch };
+  return { fetch, assign, open, watch, queryClient };
 }
 
 const backInTheTab = () => document.dispatchEvent(new Event('visibilitychange'));
@@ -310,6 +325,95 @@ describe('The session-expired dialog', () => {
     watch.expire();
 
     expect(watch.isExpired()).toBe(false);
+  });
+});
+
+describe('Signing in again in another tab', () => {
+  /** The first load answers at once; the next one waits, so the test sees what is on screen meanwhile. */
+  function ordersOf(first: string) {
+    let answer: (orders: string) => void = () => undefined;
+    const loadOrders = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce(first)
+      .mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    return {
+      loadOrders,
+      answer: (orders: string) => {
+        answer(orders);
+      },
+    };
+  }
+
+  it.each([
+    ['a different user', { ...user, sub: 'u2', name: 'Grace' }],
+    ['the same user in a different tenant', { ...user, tenantId: 'globex' }],
+  ])('as %s takes the previous data off the screen and loads it again', async (_, next) => {
+    const [here, other] = channelPair();
+    const { loadOrders, answer } = ordersOf("Ada's orders");
+    const { queryClient } = setup(
+      [() => json(user), () => json(next)],
+      here,
+      false,
+      <OrdersPage loadOrders={loadOrders} />,
+    );
+    await screen.findByText("Ada's orders");
+    queryClient.setQueryData(['invoices'], 'data of a page visited before');
+
+    other.postMessage('signed-in');
+
+    expect(await screen.findByText('Loading orders')).toBeTruthy();
+    expect(queryClient.getQueryData(['invoices'])).toBeUndefined();
+    answer('Orders of the next session');
+    expect(await screen.findByText('Orders of the next session')).toBeTruthy();
+  });
+
+  it.each([
+    ['a different user', { ...user, sub: 'u2', name: 'Grace' }],
+    ['the same user in a different tenant', { ...user, tenantId: 'globex' }],
+  ])(
+    'as %s through an ordinary page load shows that user when the tab returns',
+    async (_, next) => {
+      const { loadOrders, answer } = ordersOf("Ada's orders");
+      const { queryClient } = setup(
+        [() => json(user), () => json(next)],
+        undefined,
+        false,
+        <OrdersPage loadOrders={loadOrders} />,
+      );
+      await screen.findByText("Ada's orders");
+
+      backInTheTab();
+
+      expect(await screen.findByText('Loading orders')).toBeTruthy();
+      expect(queryClient.getQueryData(userQueryKey)).toMatchObject({
+        id: next.sub,
+        name: next.name,
+      });
+      answer('Orders of the next session');
+      expect(await screen.findByText('Orders of the next session')).toBeTruthy();
+    },
+  );
+
+  it('as the same user keeps the data and the form, with the reloaded user', async () => {
+    const [here, other] = channelPair();
+    const { loadOrders } = ordersOf("Ada's orders");
+    const { queryClient } = setup(
+      [() => json(user), () => json({ ...user, name: 'Ada Lovelace' })],
+      here,
+      false,
+      <OrdersPage loadOrders={loadOrders} />,
+    );
+    await screen.findByText("Ada's orders");
+    await userEvent.type(screen.getByLabelText('Note'), 'draft');
+
+    other.postMessage('signed-in');
+    await waitFor(() => {
+      expect(queryClient.getQueryData(userQueryKey)).toMatchObject({ name: 'Ada Lovelace' });
+    });
+
+    expect(screen.getByText("Ada's orders")).toBeTruthy();
+    expect(screen.getByLabelText('Note')).toHaveValue('draft');
+    expect(loadOrders).toHaveBeenCalledTimes(1);
   });
 });
 

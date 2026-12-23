@@ -24,6 +24,7 @@ src/web/       index.html vite.config.ts size-budget.json public/config.json
 src/e2e/        Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
 src/web-api/    @<app>/api: the API client, generated (below)
 src/web-features/<name>/   one package per feature (generated)
+src/web-shared/ @<app>/shared: values more than one feature needs (add when needed)
 ```
 - Root scripts: `build lint typecheck test size` (turbo), `format` · `format:check` (Prettier), `gen:feature` (output formatted with the app's Prettier), `api:generate`, `api:check`.
 - `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `src/web-api/src`, once per app; its `build` runs the check and the turbo `build` task lists the host document as an input, so a changed document re-runs it. Run `dotnet build` before the first `pnpm build`.
@@ -74,7 +75,7 @@ One component per file; the file name says what the user sees (≤ 60 lines a pa
 |`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
 |`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|
 |`…Section`|A titled block without a submit: read-only data or one action (`OrderPriceSection`)|`Card`, `DescriptionList`|
-Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `FormProblem` (shell), `pollWhile`, `defaultPageSize` (api).
+Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `FormProblem` (shell), `pollWhile`, `defaultPageSize` (api). An app value two features need (currency, the pattern of a code) → `src/web-shared` (`@<app>/shared`, add when needed: hand-written, values only, no components). A limit the backend enforces and the page shows comes with the response (`seatMap.maxSeatsPerOrder`), not as a copied number.
 `package.json` scripts: `generate`, `build` (= `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
 
 ## Routing

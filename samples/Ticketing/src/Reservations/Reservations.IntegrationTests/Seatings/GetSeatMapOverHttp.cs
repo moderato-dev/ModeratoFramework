@@ -23,6 +23,7 @@ public sealed class GetSeatMapOverHttp(
         var seatMap = await customer.GetSeatMapAsync(performanceId);
 
         Assert.Equal(8, seatMap.Seats.Count);
+        Assert.Equal(SeatingConstants.MaxSeatsPerOrder, seatMap.MaxSeatsPerOrder);
         Assert.All(
             seatMap.Seats,
             seat => Assert.Equal((SeatState.Free, "Stalls", "S"), (seat.State, seat.Zone, seat.Row)));

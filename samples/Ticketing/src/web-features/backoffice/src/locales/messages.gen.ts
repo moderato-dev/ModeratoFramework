@@ -134,6 +134,8 @@ export interface BackofficeMessages {
   'codes.column.validUntil': NoParameters;
   /** Status */
   'codes.column.state': NoParameters;
+  /** {when, date, long} at {when, time, short} */
+  'codes.validUntil': { when: number | Date | null };
   /** {used} / {max} */
   'codes.redemptions': { used: string | number | boolean | null; max: string | number | boolean | null };
   /** {percentage}% */

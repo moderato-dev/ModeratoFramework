@@ -1,0 +1,28 @@
+{
+  "name": "@ticketing/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Values more than one feature needs (features never import each other): one home per value.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@moderato-dev/eslint-config": "0.0.0-dev",
+    "@moderato-dev/tsconfig": "0.0.0-dev",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3"
+  }
+}

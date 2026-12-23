@@ -52,5 +52,8 @@ describe('the areas.json of the app template', () => {
   test('a change the host depends on selects every area', () =>
     assert.deepEqual(selectTags(['src/ModeratoApp.Host/Program.cs'], template), ['@app', '@browser']));
 
+  test('a change to a value the features share selects every area', () =>
+    assert.deepEqual(selectTags(['src/web-shared/src/currency.ts'], template), ['@app', '@browser']));
+
   test('a change to docs selects nothing', () => assert.deepEqual(selectTags(['README.md'], template), []));
 });

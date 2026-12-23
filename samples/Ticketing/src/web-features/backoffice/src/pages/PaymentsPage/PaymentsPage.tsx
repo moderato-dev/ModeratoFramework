@@ -20,7 +20,6 @@ import {
   Table,
   TextField,
   type TableColumn,
-  type Tone,
 } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -28,17 +27,11 @@ import { useMemo, useState } from 'react';
 import { z } from 'zod/mini';
 import type * as Model from '@ticketing/api/model';
 import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
+import { paymentStateTone } from '../../lib/paymentStateTone.js';
 import { findPayments } from '../../queries.js';
 import { paymentsRoute as route } from '../../routes.js';
 
 type Item = Model.PaymentListItem;
-const stateTone: Record<Item['state'], Tone> = {
-  Pending: 'warning',
-  Succeeded: 'success',
-  Failed: 'danger',
-  Cancelled: 'neutral',
-  Refunded: 'info',
-};
 
 export function PaymentsPage() {
   const { t } = useTranslation('backoffice');
@@ -62,7 +55,7 @@ export function PaymentsPage() {
     {
       id: 'state',
       header: t('payments.column.state'),
-      cell: (p) => <Badge tone={stateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge>,
+      cell: (p) => <Badge tone={paymentStateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge>,
     },
     {
       id: 'started',
