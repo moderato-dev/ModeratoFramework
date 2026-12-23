@@ -22,7 +22,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
 |Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
 |Project template (copyable files)|`templates/project/`|Built|
-|Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt`, `CHANGELOG.md`|Built|
+|Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt` (made at a release, attached to it), `CHANGELOG.md`|Built|
 |Skill evals|`claude/EVALS.md`|Built|
 |CI|`.github/workflows/` (CI on ready PRs; on demand: nightly slow tests + smoke gates + Ticketing, evals, E2E), Dependabot; apps: `templates/app/azure-pipelines.yml`|Framework CI on GitHub Actions; the app template's Azure Pipelines file has not run|
 |Docs site, remote MCP (ADR-0016)|—|Planned|

@@ -25,7 +25,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |Template or generator|`new-feature`/`new-module` skill; an app template parameter → `moderato-app.schema.json` (`Moderato.Cli`)|`template-smoke`, `cli-smoke`|
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|
-|Skill or plugin|`llms.txt` (`build-llms-txt`)|docs-check|
+|Skill or plugin|— (`llms.txt` is made at a release)|docs-check|
 |New convention test or rule|every module: Banking, each Ticketing module, the module template|convention tests|
 |A type other packages use|tests of every package that uses it|their tests|
 |Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
@@ -54,7 +54,7 @@ node scripts/cli-smoke.mjs                # gate for Moderato.Cli: dnx the packe
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
 pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/web
-node scripts/docs-check.mjs               # also sync-version, build-llms-txt and snippets --check
+node scripts/docs-check.mjs               # also sync-version, snippets and build-llms-txt --check
 node scripts/snippets.mjs                 # inject Banking regions into skill code blocks (docs/MAINTAINING.md, Snippets)
 node --test "scripts/tests/*.test.mjs"    # script tests
 node scripts/evals.mjs --only <id>        # skill eval with token counts (claude/EVALS.md; uses your Claude login)

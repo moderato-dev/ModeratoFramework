@@ -12,7 +12,7 @@ describe('isPackInput', () => {
     assert.equal(isPackInput('claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md'), true);
   });
   test('docs, skills, samples, tests, scripts and CI are not inputs', () => {
-    for (const f of ['docs/MAINTAINING.md', 'claude/plugins/x/SKILL.md', 'samples/Ticketing/a.cs', 'tests/Banking/a.cs', 'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/a.cs', 'scripts/template-smoke.mjs', '.github/workflows/ci.yml', 'src/devcontainer/Dockerfile', 'README.md', 'llms.txt']) {
+    for (const f of ['docs/MAINTAINING.md', 'claude/plugins/x/SKILL.md', 'samples/Ticketing/a.cs', 'tests/Banking/a.cs', 'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/a.cs', 'scripts/template-smoke.mjs', '.github/workflows/ci.yml', 'src/devcontainer/Dockerfile', 'README.md']) {
       assert.equal(isPackInput(f), false, f);
     }
   });

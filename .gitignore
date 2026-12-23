@@ -25,3 +25,6 @@ tests/PackSmoke/**/packages.lock.json
 
 # Claude Code agent worktrees (local)
 .claude/worktrees/
+
+# AI index: made at a release (scripts/build-llms-txt.mjs, ADR-0014)
+/llms.txt

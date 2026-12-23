@@ -9,7 +9,7 @@ const EVERYTHING = ['.github/workflows/ci.yml', '.github/workflows/e2e-fast.yml'
 
 // Files no .NET build or test reads (checked: the tests read only the package references under claude/).
 const NOT_DOTNET = [
-  'docs/**', '*.md', 'llms.txt', 'LICENSE', 'cliff.toml',
+  'docs/**', '*.md', 'LICENSE', 'cliff.toml',
   'claude/**', '!claude/plugins/moderato-dotnet/skills/packages/references/**',
   'src/web/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc',
   'samples/**', 'src/devcontainer/**', '.devcontainer/**',

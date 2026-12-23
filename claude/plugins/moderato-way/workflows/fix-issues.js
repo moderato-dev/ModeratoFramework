@@ -57,7 +57,7 @@ const lean = `Token rules: read only what the task needs; long builds/tests run 
 
 const implement = n => agent(
   `Implement GitHub issue #${n} (gh issue view ${n}). Branch fix/${n}, worked on detached: git fetch origin && git checkout --detach origin/${base}. If origin/fix/${n} already exists it holds unfinished, unreviewed work: check that out detached instead, merge origin/${base} into it and check everything on it.
-Follow the issue's "Done when" list fully: failing test first; update the framework everywhere it applies (skills + checklist, templates, Banking snippets via node scripts/snippets.mjs, docs, llms.txt, sample) per the CLAUDE.md change-impact table.
+Follow the issue's "Done when" list fully: failing test first; update the framework everywhere it applies (skills + checklist, templates, Banking snippets via node scripts/snippets.mjs, docs, sample) per the CLAUDE.md change-impact table.
 Run the gates that table names for what you changed (affected ones only). Report anything not run as notRun.
 Commit with "#${n}" in every message, then git push origin HEAD:refs/heads/fix/${n}. Set label status/in-progress on the issue at start; never set status/implemented or comment a final status (the merge step does).
 If the issue needs an owner decision you cannot make: commit what is safe, add label status/blocked with a one-line comment, and say so in summary.${tell('Before you start, format "Doing: <what>"')}
