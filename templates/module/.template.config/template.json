@@ -39,16 +39,10 @@
       "type": "computed",
       "value": "integration != \"\""
     },
-    "moduleKebab": {
-      "type": "derived",
-      "valueSource": "name",
-      "valueTransform": "kebabCase",
-      "replaces": "moderato-module"
-    },
     "moduleCamel": {
       "type": "derived",
       "valueSource": "name",
-      "valueTransform": "firstLowerCase",
+      "valueTransform": "moduleName",
       "replaces": "moderatoModule"
     },
     "integrationKebab": {
@@ -56,6 +50,17 @@
       "valueSource": "integration",
       "valueTransform": "kebabCase",
       "replaces": "moderato-integration"
+    }
+  },
+  "forms": {
+    "moduleName": {
+      "identifier": "chain",
+      "steps": [ "kebabCase", "titleCase", "withoutDashes", "firstLowerCase" ]
+    },
+    "withoutDashes": {
+      "identifier": "replace",
+      "pattern": "-",
+      "replacement": ""
     }
   },
   "sources": [
