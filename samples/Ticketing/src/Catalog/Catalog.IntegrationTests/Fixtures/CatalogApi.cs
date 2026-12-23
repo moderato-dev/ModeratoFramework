@@ -36,7 +36,7 @@ public sealed class CatalogApi(
     }
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
-        [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+        [HostSettings.DefaultConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         ModeratoMigrator.MigrateAsync(

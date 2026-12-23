@@ -20,10 +20,6 @@ public sealed class RunningEveryBackgroundWork
                 ConfigurationPath.Combine(
                     HostSettings.ConnectionStringsSection,
                     HostSettings.DefaultConnectionStringName)] = Unused,
-            [
-                ConfigurationPath.Combine(
-                    HostSettings.ConnectionStringsSection,
-                    HostSettings.AuditConnectionStringName)] = Unused,
         });
         builder.AddAppModules();
         using var host = builder.Build();
