@@ -22,7 +22,7 @@ Status: an entry ending in **Resolved** names where it was fixed (package fixes:
 
 ## Contracts, wire format
 - **friction** — No framework stance on enum serialization. `PerformanceState`/`TicketType` would go out as numbers with the default host options; I put `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in Domain.Shared (OpenAPI then shows `enum: [...]` of names). `api.md`/`results-and-errors.md` should say "enums are strings on the wire" and the host defaults should register `JsonStringEnumConverter` (then the attribute is not needed). **Resolved** (api.md (enums are strings; attribute per enum)).
-- **friction** — The generated OpenAPI document shows the framework's own example for `ProblemDetails.type`: `https://docs.example.com/errors/accounts.max-reached` (a Banking error code) in every app. Suggest a neutral example (`.../errors/<code>`). (#55)
+- **friction** — The generated OpenAPI document shows the framework's own example for `ProblemDetails.type`: `https://docs.example.com/errors/accounts.max-reached` (a Banking error code) in every app. Suggest a neutral example (`.../errors/<code>`). **Resolved** (`Moderato.AspNetCore.OpenApi`: `…/errors/<code>`). (#55)
 - **friction** — JSON Patch `test` compares the *serialized text*, not the value: a `DateTimeOffset` test value written with `:O` (`...T09:00:00.0000000+00:00`) fails against the same instant serialized by the host (`...T09:00:00+00:00`) → 409 `patch.conflict`. The client must echo the value exactly as it read it. Suggest: one line in the PATCH part of `api.md`, or compare deserialized values in `ApplyWithTests`. **Resolved** (api.md (PATCH)).
 
 ## Testing
