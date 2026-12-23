@@ -1,6 +1,8 @@
-import { RuleTester } from 'eslint';
+import { join } from 'node:path';
+import { ESLint, RuleTester } from 'eslint';
 import tseslint from 'typescript-eslint';
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { moderato } from '../src/index.js';
 import { shownMutationError } from '../src/rules/shown-mutation-error.js';
 
 RuleTester.describe = describe;
@@ -23,7 +25,10 @@ tester.run('shown-mutation-error', shownMutationError, {
     { name: 'the whole mutation handed on', code: component(`${save} return <X m={save} />;`) },
     { name: 'the mutation returned by a hook', code: component('return useApiMutation(m);') },
     { name: 'catch', code: component(`${save} void save.mutateAsync({}).catch(f); ${shown}`) },
-    { name: 'then with a rejection', code: component(`${save} save.mutateAsync({}).then(a, b); ${shown}`) },
+    {
+      name: 'then with a rejection',
+      code: component(`${save} save.mutateAsync({}).then(a, b); ${shown}`),
+    },
     {
       name: 'awaited in try/catch',
       code: `async function f() { ${save} try { await save.mutateAsync({}); } catch { g(save.error); } }`,
@@ -67,4 +72,16 @@ tester.run('shown-mutation-error', shownMutationError, {
       errors: [{ messageId: 'unhandledRejection' }],
     },
   ],
+});
+
+describe('The shared config', () => {
+  it.each(['library', 'feature', 'app'] as const)('checks a %s', async (role) => {
+    const cwd = join(import.meta.dirname, 'fixtures/features-accounts');
+    const overrideConfig = moderato({ tsconfigRootDir: cwd, role });
+    const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig });
+    const config = (await eslint.calculateConfigForFile('src/Page.tsx')) as {
+      rules: Record<string, unknown[]>;
+    };
+    expect(config.rules['moderato/shown-mutation-error']?.[0]).toBe(2);
+  });
 });

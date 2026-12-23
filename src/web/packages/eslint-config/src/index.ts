@@ -132,16 +132,13 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
     configs.push(
       { files: jsxFiles, ...reactHooks.configs.flat['recommended-latest'] },
       { files: jsxFiles, ...jsxA11y.flatConfigs.strict },
+      {
+        files: tsFiles,
+        ignores: testAndStoryFiles,
+        plugins: { moderato: plugin },
+        rules: { 'moderato/shown-mutation-error': 'error' },
+      },
     );
-  }
-
-  if (react) {
-    configs.push({
-      files: tsFiles,
-      ignores: testAndStoryFiles,
-      plugins: { moderato: plugin },
-      rules: { 'moderato/shown-mutation-error': 'error' },
-    });
   }
 
   if (role === 'feature') {

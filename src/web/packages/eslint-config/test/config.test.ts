@@ -53,12 +53,6 @@ describe('a feature package', () => {
     expect(rules).not.toContain('moderato/feature-boundaries');
   });
 
-  it('shows the error of every mutation', async () => {
-    const code = 'export function f() { const save = useApiMutation(m); save.mutate({}); }\n';
-    const rules = await lint('feature', 'features-accounts', 'src/index.ts', code);
-    expect(rules).toContain('moderato/shown-mutation-error');
-  });
-
   it('renders no HTML elements in its business components', async () => {
     const code = 'export const AccountCard = () => <div>x</div>;\n';
     const rules = await lint(
