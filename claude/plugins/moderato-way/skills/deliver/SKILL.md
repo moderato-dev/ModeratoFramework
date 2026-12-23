@@ -15,6 +15,7 @@ description: Refine a release with the owner, then implement, review, test, merg
 `Workflow({ scriptPath: "<pluginRoot>/workflows/deliver.js", args: { ...<.claude/way.json>, milestone, pluginRoot, evidence, verify, dryRun: true } })`
 - `evidence`: absolute folder outside the repository, one per release (`~/moderato-releases/<version>`).
 - `verify`: earlier issues still on `status/implemented` that nobody tested; `[]` when none.
+- `passed`: issues the tester passed in an earlier run of this release (`status/tested`) that no later fix touched; they are not tested again and close with the release.
 - Show the waves; wait for the owner's go, unless the owner already gave it for this release.
 
 ## 3. Run
