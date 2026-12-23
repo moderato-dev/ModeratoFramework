@@ -95,7 +95,7 @@ const ordersRoute = createRoute({
   component: OrdersPage,
 });
 
-/** What the orders page showed, in order: 30 orders, 25 per page; `?q=none` finds nothing. */
+// What the orders page showed, in order: 30 orders, 25 per page; `?q=none` finds nothing.
 export const shown: string[] = [];
 
 function OrdersPage() {
