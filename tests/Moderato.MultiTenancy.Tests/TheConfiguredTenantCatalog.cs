@@ -17,13 +17,26 @@ public sealed class TheConfiguredTenantCatalog
             validateScopes: true);
     }
 
+    private static readonly TenantInfo Acme = new(
+        TenantId.Parse(TestTenants.Acme, null),
+        TenantSlug.From("acme"),
+        "Acme Corp");
+
+    private static readonly TenantInfo Globex = new(
+        TenantId.Parse(TestTenants.Globex, null),
+        TenantSlug.From("globex"),
+        "Globex");
+
     private static readonly (string, string)[] TwoTenants =
-    [
-        ("Moderato:MultiTenancy:Tenants:0:Id", "globex"),
-        ("Moderato:MultiTenancy:Tenants:0:Name", "Globex"),
-        ("Moderato:MultiTenancy:Tenants:1:Id", "acme"),
-        ("Moderato:MultiTenancy:Tenants:1:Name", "Acme"),
-    ];
+        [.. Tenant(0, TestTenants.Globex, "globex", "Globex"), .. Tenant(1, TestTenants.Acme, "acme", "Acme Corp")];
+
+    // A null value is left out of the settings.
+    private static (string, string)[] Tenant(int index, string? id, string? slug, string? name) =>
+        [
+            .. new[] { ("Id", id), ("Slug", slug), ("Name", name) }
+                .Where(setting => setting.Item2 is not null)
+                .Select(setting => ($"Moderato:MultiTenancy:Tenants:{index}:{setting.Item1}", setting.Item2!))
+        ];
 
     // What the host runs on start for ValidateOnStart.
     private static async Task StartAsync(ServiceProvider provider) =>
@@ -44,9 +57,7 @@ public sealed class TheConfiguredTenantCatalog
         var tenants = await provider.GetRequiredService<ITenantCatalog>().GetAllAsync(
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(
-            [new TenantInfo(TenantId.From("acme"), "Acme"), new TenantInfo(TenantId.From("globex"), "Globex")],
-            tenants);
+        Assert.Equal([Acme, Globex], tenants);
     }
 
     [Fact]
@@ -55,10 +66,10 @@ public sealed class TheConfiguredTenantCatalog
         using var provider = Build(TwoTenants);
 
         var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(
-            TenantId.From("acme"),
+            Acme.Id,
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(new TenantInfo(TenantId.From("acme"), "Acme"), tenant);
+        Assert.Equal(Acme, tenant);
     }
 
     [Fact]
@@ -67,7 +78,7 @@ public sealed class TheConfiguredTenantCatalog
         using var provider = Build(TwoTenants);
 
         var tenant = await provider.GetRequiredService<ITenantCatalog>().FindAsync(
-            TenantId.From("initech"),
+            TenantId.Parse(TestTenants.Initech, null),
             TestContext.Current.CancellationToken);
 
         Assert.Null(tenant);
@@ -84,30 +95,59 @@ public sealed class TheConfiguredTenantCatalog
     [Fact]
     public async Task Fails_on_start_without_tenants() =>
         Assert.Contains(
-            "Moderato:MultiTenancy: Tenants",
+            "Moderato:MultiTenancy:Tenants is empty",
             (await StartFailureAsync()).Message,
             StringComparison.Ordinal);
 
-    [Fact]
-    public async Task Fails_on_start_with_an_invalid_tenant_id() =>
-        Assert.Contains("Tenants[0].Id", (await StartFailureAsync(
-            ("Moderato:MultiTenancy:Tenants:0:Id", "Acme Corp"),
-            ("Moderato:MultiTenancy:Tenants:0:Name", "Acme"))).Message, StringComparison.Ordinal);
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("acme")]
+    [InlineData("00000000-0000-0000-0000-000000000000")]
+    public async Task Fails_on_start_with_a_tenant_without_a_guid_as_id(string? id) =>
+        Assert.Contains(
+            $"Moderato:MultiTenancy:Tenants:0:Id is '{id}'; a tenant needs its own GUID that never changes",
+            (await StartFailureAsync(Tenant(0, id, "acme", "Acme"))).Message,
+            StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("Acme Corp")]
+    public async Task Fails_on_start_with_a_tenant_without_a_valid_slug(string? slug) =>
+        Assert.Contains(
+            $"Moderato:MultiTenancy:Tenants:0:Slug is '{slug}'; a slug has lowercase letters, digits and inner hyphens",
+            (await StartFailureAsync(Tenant(0, TestTenants.Acme, slug, "Acme"))).Message,
+            StringComparison.Ordinal);
 
     [Fact]
     public async Task Fails_on_start_with_a_tenant_without_a_name() =>
         Assert.Contains(
-            "Tenants[0].Name",
-            (await StartFailureAsync(("Moderato:MultiTenancy:Tenants:0:Id", "acme"))).Message,
+            "Moderato:MultiTenancy:Tenants:0:Name is missing",
+            (await StartFailureAsync(Tenant(0, TestTenants.Acme, "acme", null))).Message,
             StringComparison.Ordinal);
 
     [Fact]
-    public async Task Fails_on_start_with_a_duplicate_tenant_id() =>
-        Assert.Contains("'acme' is configured more than once", (await StartFailureAsync(
-            ("Moderato:MultiTenancy:Tenants:0:Id", "acme"),
-            ("Moderato:MultiTenancy:Tenants:0:Name", "Acme"),
-            ("Moderato:MultiTenancy:Tenants:1:Id", "acme"),
-            ("Moderato:MultiTenancy:Tenants:1:Name", "Acme again"))).Message, StringComparison.Ordinal);
+    public async Task Fails_on_start_with_two_tenants_of_the_same_id_however_it_is_written() =>
+        Assert.Contains(
+            $"Moderato:MultiTenancy:Tenants: id '{TestTenants.Acme}' is used by more than one tenant (acme, globex)",
+            (await StartFailureAsync(
+                [
+                    .. Tenant(0, TestTenants.Acme, "acme", "Acme"),
+                    .. Tenant(1, TestTenants.Acme.ToUpperInvariant(), "globex", "Globex")
+                ])).Message,
+            StringComparison.Ordinal);
+
+    [Fact]
+    public async Task Fails_on_start_with_two_tenants_of_the_same_slug() =>
+        Assert.Contains(
+            "Moderato:MultiTenancy:Tenants: slug 'acme' is used by more than one tenant",
+            (await StartFailureAsync(
+                [
+                    .. Tenant(0, TestTenants.Acme, "acme", "Acme"),
+                    .. Tenant(1, TestTenants.Globex, "acme", "Acme again")
+                ])).Message,
+            StringComparison.Ordinal);
 
     [Fact]
     public void Is_not_registered_without_configuration()
