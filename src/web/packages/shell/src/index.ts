@@ -1,5 +1,7 @@
 export { appFetch, configureApi, createShellQueryClient, shouldRetry } from './api.js';
-export { Authorized, AuthProvider, useAuth, usePermission, usePermissions } from './auth-react.js';
+export { AuthProvider } from './auth-provider.js';
+export { Authorized } from './authorized.js';
+export { useAuth, usePermission, usePermissions } from './use-auth.js';
 export { userQueryKey } from './user-query.js';
 export {
   BffContractError,
@@ -35,7 +37,9 @@ export {
   type EnvironmentWatch,
 } from './environment.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
-export { ErrorBoundary, FormProblem, ProblemView } from './errors.js';
+export { ErrorBoundary } from './error-boundary.js';
+export { FormProblem } from './form-problem.js';
+export { ProblemView } from './problem-view.js';
 export {
   bindCheckbox,
   bindField,
@@ -95,7 +99,8 @@ export {
   withAppVersion,
   type AppVersionWatch,
 } from './version.js';
-export { ShellProvider, startApp, type ShellProviderProps, type StartAppOptions } from './start.js';
+export { ShellProvider, type ShellProviderProps } from './shell-provider.js';
+export { startApp, type StartAppOptions } from './start.js';
 export {
   createTelemetrySink,
   errorLogger,

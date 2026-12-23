@@ -4,7 +4,7 @@ import { UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ShellContext, type ShellContextValue } from '../src/context.js';
-import { ProblemView } from '../src/errors.js';
+import { ProblemView } from '../src/problem-view.js';
 import { defaultShellMessages } from '../src/messages.js';
 import { testComponents } from './ui.js';
 

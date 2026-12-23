@@ -6,7 +6,8 @@ import {
   NumberField as AriaNumberField,
   Text as AriaText,
 } from 'react-aria-components';
-import { fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 /** React Aria NumberField: locale-aware parsing and formatting (`1.234,5` in nl), increment keys. */
 export function NumberField({

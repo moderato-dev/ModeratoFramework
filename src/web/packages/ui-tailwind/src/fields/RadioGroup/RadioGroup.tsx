@@ -1,6 +1,8 @@
 import type { RadioGroupProps } from '@moderato-dev/ui-contracts';
 import styles from '../fields.module.css';
-import { cx, FieldHelp, fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { FieldHelp } from '../../shared/FieldHelp.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { cx, fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 /** Native radios (arrow keys, one tab stop) in a labelled `role="radiogroup"`, which carries aria-invalid/required. */
 export function RadioGroup({

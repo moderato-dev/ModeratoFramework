@@ -1,4 +1,4 @@
-import { createContext, use, useId, type ReactNode } from 'react';
+import { createContext, use, useId } from 'react';
 import styles from './shared.module.css';
 
 export const cx = (...classes: (string | false | null | undefined)[]): string =>
@@ -31,55 +31,6 @@ export function useFieldIds(
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
   return { id, descriptionId, errorId, describedBy };
-}
-
-export function VisuallyHidden({ children }: { children: ReactNode }) {
-  return <span className={styles['visually-hidden']}>{children}</span>;
-}
-
-/** Label text with a visual required marker; `required` on the control tells assistive technology. */
-export function LabelText({
-  label,
-  isRequired,
-}: {
-  label: string;
-  isRequired?: boolean | undefined;
-}) {
-  return (
-    <>
-      {label}
-      {isRequired ? (
-        <span className={styles['field__required']} aria-hidden="true">
-          {' *'}
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-export function FieldHelp({
-  ids,
-  description,
-  error,
-}: {
-  ids: FieldIds;
-  description?: string | undefined;
-  error?: string | undefined;
-}) {
-  return (
-    <>
-      {description ? (
-        <p id={ids.descriptionId} className={styles['field__description']}>
-          {description}
-        </p>
-      ) : null}
-      {error ? (
-        <p id={ids.errorId} className={styles['field__error']}>
-          {error}
-        </p>
-      ) : null}
-    </>
-  );
 }
 
 export const fieldStyles = styles;

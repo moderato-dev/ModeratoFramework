@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { changedFiles, generateClient, writeClient } from './generate.js';
+import { generateClient } from './generate.js';
+import { changedFiles, writeClient } from './generated-files.js';
 
 const usage = `Usage: moderato-api <generate|check> --input <openapi.json> --output <dir> [--fetch <module>] [--cwd <dir>]
 

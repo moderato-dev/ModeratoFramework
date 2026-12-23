@@ -5,8 +5,8 @@ import {
   I18nextProvider,
   useTranslation as useI18nextTranslation,
 } from 'react-i18next';
+import { formatMessageKey } from './message-key.js';
 import {
-  formatMessageKey,
   getTranslator,
   type Namespace,
   type ResourceNamespaceMap,

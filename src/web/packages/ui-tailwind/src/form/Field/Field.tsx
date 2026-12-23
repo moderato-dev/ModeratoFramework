@@ -1,5 +1,7 @@
 import type { FieldProps } from '@moderato-dev/ui-contracts';
-import { FieldHelp, fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { FieldHelp } from '../../shared/FieldHelp.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 /** Label, help and error wiring for a custom control (render prop receives the ARIA attributes). */
 export function Field({

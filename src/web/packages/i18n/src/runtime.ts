@@ -1,5 +1,5 @@
 import i18next, { type BackendModule, type I18nFormatModule, type i18n as I18n } from 'i18next';
-import { formatIcu, formatIcuStrict, type MessageValues } from './icu/formatter.js';
+import { formatIcu, type MessageValues } from './icu/formatter.js';
 
 /** Namespace → its messages type. Each package augments it from its generated `messages.gen.ts`. */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- augmented per package
@@ -149,34 +149,6 @@ export function getTranslator<N extends Namespace>(
   const t = i18n.getFixedT(null, namespace);
   return ((key: string, values?: MessageValues) =>
     t(key, { values } as never) as unknown as string) as TypedTranslate<ResourceNamespaceMap[N]>;
-}
-
-/**
- * The text of a backend `messageKey` (ADR-0009) from the first of `options.ns` that has it, ICU-formatted with the
- * ProblemDetails `parameters` (ISO date strings work for `date`/`time` arguments). `undefined` when no namespace has
- * the key, an argument is missing or the message does not format: the caller falls back to the backend's `detail`.
- */
-export function formatMessageKey(
-  i18n: I18n,
-  key: string,
-  parameters: Record<string, unknown> = {},
-): string | undefined {
-  const namespaces = (i18n.options.ns as string[] | undefined) ?? [];
-  const namespace = namespaces.find((ns) => i18n.exists(key, { ns }));
-  if (namespace === undefined) {
-    return undefined;
-  }
-  const pattern = [i18n.language, ...i18n.languages]
-    .map((language) => i18n.getResource(language, namespace, key) as unknown)
-    .find((resource): resource is string => typeof resource === 'string');
-  if (pattern === undefined) {
-    return undefined;
-  }
-  try {
-    return formatIcuStrict(pattern, parameters, { locale: i18n.language });
-  } catch {
-    return undefined;
-  }
 }
 
 /** First preferred language whose language part is supported; otherwise the first supported one. */
